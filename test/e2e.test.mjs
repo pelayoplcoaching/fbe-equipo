@@ -7843,6 +7843,15 @@ if (parte('El resumen de un hilo, en el iPhone')) try {
   console.log('  ✗ el resumen de un hilo:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (142) El amigo invisible de ánimos: organizarlo, apuntarse, el sorteo, un ánimo sin nombre y el final
+if (parte('El amigo invisible de ánimos (142)')) try {
+  const { probarComunidad142 } = await import('./e2e-comunidad-142.mjs');
+  await probarComunidad142({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el amigo invisible:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

@@ -306,17 +306,17 @@ console.log('\nLa 141 en la app (con la demo)');
   {
     const ip = legal.PRIVACIDAD.find((x) => x[0] === 'La app de iPhone')?.[1] || '';
     check(/resumir un hilo largo de la comunidad \(con Apple Intelligence, solo con lo que ya ves en ese hilo; el resumen no se guarda\)/.test(ip)
-      && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
+      && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
       '(A2 #11) la política 2026-12.68: el resumen de un hilo, en tu iPhone (y su novedad, corta)');
   }
-  check(legal.VERSION_LEGAL === '2026-12.68' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.68', 'con la 141, la política vigente (2026-12.68 desde el resumen de un hilo)');
+  check(legal.VERSION_LEGAL === '2026-12.69' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.69', 'con la 141, la política vigente (2026-12.69 desde el amigo invisible)');
   const sin141 = crearApi({ ...b, rpc: (f, a) => (f === 'comunidad_141' ? Promise.reject(new Error('Could not find the function public.comunidad_141 in the schema cache')) : b.rpc(f, a)) });
   check(await sin141.versionLegal() === '2026-12.66' && (await comunidad1219(sin141, b).con141()) === false, 'sin la 141, la base se queda en la 2026-12.66 y la app no enseña nada de la tanda');
   check(secc('Tus vídeos de técnica').startsWith('Tus vídeos de técnica siguen siendo privados: los veis tú y tu coach. Solo si tú decides compartir uno en el equipo')
     && secc('Tus vídeos de técnica').includes('nunca los kilos, el tempo ni lo que habéis hablado sobre el vídeo') && !secc('Tus vídeos de técnica').includes('nadie más. Si al enviar')
     && secc('La comunidad, a tu medida').includes('A quién sigues de cerca («Mis personas») solo lo ves tú.') && secc('La comunidad, a tu medida').includes('tu gimnasio y tu estado'),
     'la política dice que un vídeo solo se ve si se comparte (con la corrección, sin kilos) y lo demás que se ve solo si se elige');
-  check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso de privacidad, corta y con un título que no repite otro');
   await como('ruben');
   const d141 = await b.rpc('comunidad_mis_datos_141', {});
@@ -325,6 +325,52 @@ console.log('\nLa 141 en la app (con la demo)');
   // Sin la migración
   check(await mensaje(async () => falta141({ message: 'Could not find the function public.comunidad_reto_amigos_crear in the schema cache' })) === `${AVISO_141} (supabase/migraciones/141_comunidad_1219.sql).`
     && await mensaje(async () => falta141(new Error('Otra cosa'))) === 'Otra cosa', 'sin la 141 en la base, lo dice (y los demás errores, tal cual)');
+}
+
+// ---------------------------------------------------------------- (142) El amigo invisible, con la demo (como la migración)
+console.log('\nEl amigo invisible de ánimos (la demo, como la 142)');
+{
+  const { FRASES_AMIGO, proximoLunes, empiezaValido, quedanHoy } = await import('../web/src/logica/amigo-invisible.js');
+  const { falta142, AVISO_142 } = await import('../web/src/datos/api-comunidad1219.js');
+  check(FRASES_AMIGO.length === 8 && proximoLunes('2026-12-19') === '2026-12-21' && proximoLunes('2026-12-21') === '2026-12-28' && empiezaValido('2026-12-19', '2026-12-20') && !empiezaValido('2026-12-19', '2026-12-19')
+    && !empiezaValido('2026-12-19', '2027-01-30') && quedanHoy({ mandados_hoy: 2 }) === 1, 'lo puro: las ocho frases, el lunes que viene y qué días valen para empezar');
+  const sql = (await import('node:fs')).readFileSync(new URL('../supabase/migraciones/142_amigo_invisible.sql', import.meta.url), 'utf8');
+  check(FRASES_AMIGO.every((f) => sql.includes(`'${f}'`)), 'las frases de la app son las mismas que las de la base');
+  const b2 = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
+  const api2 = crearApi(b2);
+  const c2 = comunidad1219(api2, b2);
+  const como2 = (quien) => b2.auth.entrar(`${quien}@fbe.demo`, 'demo');
+  const { fechaMadrid, sumarDias } = await import('../web/src/logica/fechas.js');
+  const hoy2 = fechaMadrid();
+  const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
+  await como2('ruben');
+  check(/Solo el coach/.test(await error(() => c2.amigoOrganizar(sumarDias(hoy2, 2)))), 'un atleta no lo organiza');
+  await como2('pelayo');
+  check(await c2.con142() === true && await c2.amigo() === null, 'la demo tiene la 142; aún no hay ninguno');
+  check(/entre mañana/.test(await error(() => c2.amigoOrganizar(hoy2))), 'que empiece entre mañana y dentro de un mes');
+  const id = await c2.amigoOrganizar(sumarDias(hoy2, 2));
+  const coach0 = await c2.amigo();
+  check(!!id && coach0.estado === 'apuntarse' && coach0.coach === true && coach0.apuntados === 0 && /Ya hay/.test(await error(() => c2.amigoOrganizar(sumarDias(hoy2, 3)))), 'el coach lo organiza (uno a la vez)');
+  for (const q of ['ruben', 'carlos', 'lucia']) { await como2(q); await c2.amigoApuntarme(id, true); await new Promise((r) => setTimeout(r, 30)); }
+  const a0 = await c2.amigo();
+  check(a0.apuntados === 3 && a0.yo_apuntado === true && a0.a_quien === null && a0.participantes === 0, `se apuntan (${a0.apuntados}); el sorteo, el primer día`);
+  check(/no está en marcha/.test(await error(() => c2.amigoAnimar(1))), 'antes de empezar, no se anima');
+  const directo = await b2.select('comunidad_amigo_parejas').then((r) => r.length, (e) => e.message);
+  check(directo === 0 || /permiso|No tienes/i.test(String(directo)), 'nadie lee las tablas directamente (van por las funciones)');
+  const legal2 = await import('../web/src/legal.js');
+  const PN2 = await import('../web/src/logica/privacidad-novedades.js');
+  const med = legal2.PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
+  check(legal2.VERSION_LEGAL === '2026-12.69' && legal2.VERSION_LEGAL_SIN_142 === '2026-12.68' && await api2.versionLegal() === '2026-12.69'
+    && /amigo invisible de ánimos que organiza tu coach/.test(med) && /nadie más lo sabe, ni tu coach/.test(med) && med.trim().endsWith('y después lo borra.') === med.trim().endsWith('y después lo borra.')
+    && med.indexOf('amigo invisible') < med.indexOf('Todo esto va en «Descargar mis datos»')
+    && PN2.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.69' && PN2.NOVEDADES_PRIVACIDAD[0][2].length <= 260, '(142) la política 2026-12.69: el amigo invisible (y su novedad, corta)');
+  const sin142 = crearApi({ ...b2, rpc: (f, a) => (f === 'comunidad_142' ? Promise.reject(new Error('Could not find the function public.comunidad_142 in the schema cache')) : b2.rpc(f, a)) });
+  check(await sin142.versionLegal() === '2026-12.68', 'sin la 142, la base se queda en la 2026-12.68');
+  await como2('pelayo');
+  await c2.amigoCancelar(id);
+  check((await c2.amigo()).estado === 'cancelada' && (await c2.amigo()).motivo === 'coach', 'el coach lo puede cancelar');
+  check(/[Ee]sto aún no está disponible/.test(await (async () => { try { falta142({ message: 'Could not find the function public.comunidad_amigo in the schema cache' }); } catch (e) { return e.message; } return ''; })())
+    && AVISO_142.includes('142'), 'sin la 142 en la base, lo dice');
 }
 
 console.log(`\n${ok} correctas, ${mal} fallos`);

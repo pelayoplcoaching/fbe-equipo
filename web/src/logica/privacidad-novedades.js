@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.69: el amigo invisible de ánimos, con la 142 (PENDIENTE del visto bueno de Pelayo).
+  ['candado', 'El amigo invisible de ánimos', 'Si te apuntas al amigo invisible que organiza tu coach, la app sortea a quién animas; tus ánimos le llegan sin tu nombre y al final se descubre. Tu coach solo ve cuántos os apuntáis.', '2026-12.69'],
   // 2026-12.68: el resumen de un hilo largo, hecho en el iPhone (PENDIENTE del visto bueno de Pelayo).
   ['candado', 'El resumen de un hilo, en tu iPhone', 'En la app de iPhone puedes pedir a tu móvil que resuma un hilo largo de la comunidad, con Apple Intelligence: usa solo lo que ya ves, no se guarda y no sale del móvil.', '2026-12.68'],
   // 2026-12.67: la comunidad del 19/12 y los vídeos de técnica en el muro (aprobada por Pelayo el 19/12/2026 a las 19:46).

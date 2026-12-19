@@ -9,6 +9,7 @@ import { CabeceraGrande, useApp, useCarga, Pestanas, Cargando } from '../comunes
 import { BandaDemo } from '../App.jsx';
 import { Muro, Retos, Ranking, ListaNormas, ConPerfiles, AvatarEquipo, NotaHoy, EntrenandoAhora, PreguntasEquipo } from '../Comunidad.jsx';
 import { ConFichas, Competiciones } from '../Comunidad141.jsx';
+import { AmigoInvisible } from '../AmigoInvisible.jsx';
 import { fmtCorta } from '../../logica/fechas.js';
 import { Proximos, PanelComunidad, ModerarComunidad, NormasPropiasCoach } from '../ComunidadCoach.jsx';
 import { TiraMomentos } from '../CelebracionEquipo.jsx';
@@ -33,6 +34,8 @@ export function EquipoCoach() {
       <Proximos coach cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} />
       {/* (141) quién compite y cuándo (si hay alguna apuntada) */}
       <Competiciones coach />
+      {/* (142) el amigo invisible de ánimos: organizarlo y cómo va (solo recuentos) */}
+      <AmigoInvisible coach />
       <EntrenandoAhora />
       <Pestanas opciones={VISTAS} valor={vista} alCambiar={setVista} etiqueta="Equipo" idBase="eqc" clase="pestanas-justas" />
       <div class="pestana-panel" role="tabpanel" id="eqc-panel" aria-labelledby={`eqc-${vista}`} key={vista}>

@@ -220,7 +220,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -1991,7 +1991,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (113 y 114) lo de la comunidad a tu medida y la segunda tanda, solo por sus funciones
       'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_retos_propuestas', 'comunidad_amitambien',
       // (141) y lo de la tanda del 19/12
-      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas'].includes(t)) throw sinPermiso();
+      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'comunidad_amigo_rondas', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'comunidad_amigo_animos'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -3390,6 +3390,105 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       default: return undefined;
     }
   }
+  // (142) El amigo invisible de ánimos, como la migración: el coach lo organiza, se apuntan hasta el día antes, el primer día se
+  // sortea en un círculo (sin juntar a quien ha bloqueado a otro si se puede), hasta 3 ánimos al día y al terminar se descubre
+  const FRASES_142 = ['¡A por la sesión de hoy! 💪', 'Se nota tu constancia.', 'Esta semana la vas a bordar.', 'Un día más sumando: ¡bien!',
+    'Tu esfuerzo anima al equipo.', 'Descansa bien, que mañana toca.', '¡Vamos, que tú puedes!', 'Qué bien verte por aquí.'];
+  function rpc142(nombre, args, uid, coach, yo) {
+    if (!/^comunidad_(amigo|142|mis_datos_142)/.test(nombre)) return undefined;
+    const hoy = fechaMadrid();
+    const nombreDe = (pid) => tabla('comunidad_miembros').filter((k) => k.perfil_id === pid).sort((a, b2) => String(b2.creado_en).localeCompare(String(a.creado_en)))[0]?.nombre || 'Alguien del equipo';
+    const dentro = (pid) => tabla('comunidad_miembros').some((m) => m.perfil_id === pid && !m.salido_en);
+    const diaDe = (ts) => fechaMadrid(new Date(ts));
+    const ronda = () => tabla('comunidad_amigo_rondas').filter((r) => (!r.cancelada_en && sumar(r.acaba, 7) >= hoy) || (r.cancelada_en && Date.parse(r.cancelada_en) >= Date.now() - 7 * 864e5))
+      .sort((a, b2) => String(b2.empieza).localeCompare(String(a.empieza)) || String(b2.creado_en).localeCompare(String(a.creado_en)))[0] || null;
+    const sortear = (r) => {
+      if (!r || r.sorteado_en || r.cancelada_en || r.empieza > hoy) return;
+      let v = tabla('comunidad_amigo_apuntados').filter((k) => k.ronda_id === r.id && dentro(k.perfil_id)).map((k) => k.perfil_id);
+      if (v.length < 3) { Object.assign(r, { cancelada_en: ahora(), motivo: 'pocos' }); return; }
+      for (let i = 0; i < 50; i++) {
+        v = v.map((x) => [Math.random(), x]).sort((a, b2) => a[0] - b2[0]).map((x) => x[1]);
+        if (!v.some((x, j) => hayBloqueo(x, v[(j + 1) % v.length]) || hayBloqueo(v[(j + 1) % v.length], x))) break;
+      }
+      v.forEach((x, j) => tabla('comunidad_amigo_parejas').push({ ronda_id: r.id, de: x, para: v[(j + 1) % v.length] }));
+      r.sorteado_en = ahora();
+    };
+    switch (nombre) {
+      case 'comunidad_142': return true;
+      case 'comunidad_amigo_organizar': {
+        if (!coach) throw new Error('Solo el coach organiza el amigo invisible');
+        const e = args.p_empieza;
+        if (!e || e < sumar(hoy, 1) || e > sumar(hoy, 30)) throw new Error('Que empiece entre mañana y dentro de un mes');
+        if (tabla('comunidad_amigo_rondas').some((r) => !r.cancelada_en && r.acaba >= hoy)) throw new Error('Ya hay un amigo invisible organizado');
+        const r = { id: uuid(), creado_por: uid, empieza: e, acaba: sumar(e, 6), sorteado_en: null, cancelada_en: null, motivo: null, creado_en: ahora() };
+        tabla('comunidad_amigo_rondas').push(r);
+        return r.id;
+      }
+      case 'comunidad_amigo_cancelar': {
+        if (!coach) throw new Error('Solo el coach cancela el amigo invisible');
+        const r = buscar('comunidad_amigo_rondas', args.p_ronda);
+        if (!r || r.cancelada_en || r.acaba < hoy) throw new Error('Ese amigo invisible ya no está en marcha');
+        Object.assign(r, { cancelada_en: ahora(), motivo: 'coach' });
+        return null;
+      }
+      case 'comunidad_amigo_apuntarme': {
+        if (!uid || !yo || !soyMiembro()) throw new Error('Para esto tienes que estar en la comunidad');
+        const r = buscar('comunidad_amigo_rondas', args.p_ronda);
+        if (!r || r.cancelada_en || r.empieza <= hoy) throw new Error('Ya no te puedes apuntar: el sorteo está hecho');
+        const ya = tabla('comunidad_amigo_apuntados').find((k) => k.ronda_id === r.id && k.perfil_id === uid);
+        if (args.p_si !== false) { if (!ya) tabla('comunidad_amigo_apuntados').push({ ronda_id: r.id, perfil_id: uid, atleta_id: yo.id, apuntado_en: ahora() }); }
+        else db.comunidad_amigo_apuntados = tabla('comunidad_amigo_apuntados').filter((k) => k !== ya);
+        return null;
+      }
+      case 'comunidad_amigo_animar': {
+        if (!uid || !soyMiembro()) throw new Error('Para esto tienes que estar en la comunidad');
+        const f = args.p_frase;
+        if (!Number.isInteger(f) || f < 0 || f > 7) throw new Error('Ese ánimo no existe');
+        const r = ronda();
+        sortear(r);
+        if (!r || !r.sorteado_en || r.cancelada_en || hoy < r.empieza || hoy > r.acaba) throw new Error('El amigo invisible no está en marcha');
+        const p = tabla('comunidad_amigo_parejas').find((k) => k.ronda_id === r.id && k.de === uid);
+        if (!p) throw new Error('No estás en este amigo invisible');
+        if (!dentro(p.para)) throw new Error('Esa persona ya no está en el equipo');
+        if (tabla('comunidad_amigo_animos').filter((a) => a.ronda_id === r.id && a.de === uid && diaDe(a.creado_en) === hoy).length >= 3) throw new Error('Hoy ya le has mandado tres ánimos: mañana, más');
+        tabla('comunidad_amigo_animos').push({ id: uuid(), ronda_id: r.id, de: uid, para: p.para, frase: f, creado_en: ahora() });
+        return null;
+      }
+      case 'comunidad_amigo': {
+        if (!uid || !(coach || soyMiembro())) return null;
+        const r = ronda();
+        if (!r) return null;
+        sortear(r);
+        const estado = r.cancelada_en ? 'cancelada' : hoy < r.empieza ? 'apuntarse' : hoy <= r.acaba ? 'en_marcha' : 'terminada';
+        const para = coach ? null : tabla('comunidad_amigo_parejas').find((k) => k.ronda_id === r.id && k.de === uid)?.para || null;
+        const de = coach || estado !== 'terminada' ? null : tabla('comunidad_amigo_parejas').find((k) => k.ronda_id === r.id && k.para === uid)?.de || null;
+        const an = tabla('comunidad_amigo_animos').filter((a) => a.ronda_id === r.id);
+        return {
+          id: r.id, empieza: r.empieza, acaba: r.acaba, estado, motivo: r.motivo, coach,
+          apuntados: tabla('comunidad_amigo_apuntados').filter((k) => k.ronda_id === r.id).length,
+          yo_apuntado: tabla('comunidad_amigo_apuntados').some((k) => k.ronda_id === r.id && k.perfil_id === uid),
+          participantes: tabla('comunidad_amigo_parejas').filter((k) => k.ronda_id === r.id).length,
+          total_animos: an.length,
+          a_quien: para ? { perfil_id: para, nombre: nombreDe(para) } : null,
+          era: de ? { perfil_id: de, nombre: nombreDe(de) } : null,
+          mandados: an.filter((a) => a.de === uid).length,
+          mandados_hoy: an.filter((a) => a.de === uid && diaDe(a.creado_en) === hoy).length,
+          recibidos: an.filter((a) => a.para === uid).sort((a, b2) => String(a.creado_en).localeCompare(String(b2.creado_en))).map((a) => ({ frase: a.frase, en: a.creado_en })),
+        };
+      }
+      case 'comunidad_mis_datos_142': {
+        if (!uid) return null;
+        const rd = (id) => buscar('comunidad_amigo_rondas', id);
+        return {
+          amigo_invisible_apuntado: tabla('comunidad_amigo_apuntados').filter((k) => k.perfil_id === uid).map((k) => ({ empieza: rd(k.ronda_id)?.empieza, acaba: rd(k.ronda_id)?.acaba, apuntado_en: k.apuntado_en })),
+          amigo_invisible_animabas_a: tabla('comunidad_amigo_parejas').filter((k) => k.de === uid).map((k) => ({ empieza: rd(k.ronda_id)?.empieza, a: nombreDe(k.para) })),
+          amigo_invisible_animos_mandados: tabla('comunidad_amigo_animos').filter((a) => a.de === uid).map((a) => ({ frase: FRASES_142[a.frase], en: a.creado_en })),
+          amigo_invisible_animos_recibidos: tabla('comunidad_amigo_animos').filter((a) => a.para === uid).map((a) => ({ frase: FRASES_142[a.frase], en: a.creado_en, de: (rd(a.ronda_id)?.acaba || hoy) < hoy ? nombreDe(a.de) : null })),
+        };
+      }
+      default: return undefined;
+    }
+  }
   function rpcComunidad(nombre, args, uid, perfil) {
     const yo = tabla('atletas').find((a) => a.perfil_id === uid);
     const coach = perfil?.rol === 'coach';
@@ -3398,6 +3497,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (conQuien && hayBloqueo(uid, args?.[conQuien])) throw new Error('Con esta persona no se puede');
     const r141 = rpc141(nombre, args || {}, uid, coach, yo);
     if (r141 !== undefined) return r141;
+    const r142 = rpc142(nombre, args || {}, uid, coach, yo);
+    if (r142 !== undefined) return r142;
     const r114 = rpc114(nombre, args || {}, uid, coach, yo);
     if (r114 !== undefined) return r114;
     const r113 = rpc113(nombre, args || {}, uid, coach, yo);
@@ -3449,6 +3550,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         db.comunidad_competiciones = tabla('comunidad_competiciones').filter((c) => !porVenir.has(c.id));
         db.comunidad_competicion_suerte = tabla('comunidad_competicion_suerte').filter((x) => !porVenir.has(x.competicion_id));
       }
+      // (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+      db.comunidad_amigo_apuntados = tabla('comunidad_amigo_apuntados').filter((k) => !(k.perfil_id === uid && !buscar('comunidad_amigo_rondas', k.ronda_id)?.sorteado_en));
       let fotos = [];
       if (args.p_borrar && !coach) {
         // (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
@@ -3457,6 +3560,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           db.comunidad_competiciones = tabla('comunidad_competiciones').filter((c) => !suyas.has(c.id));
           db.comunidad_competicion_suerte = tabla('comunidad_competicion_suerte').filter((x) => !suyas.has(x.competicion_id) && x.perfil_id !== uid);
           db.comunidad_servido = tabla('comunidad_servido').filter((x) => x.perfil_id !== uid);
+          // (142) sus ánimos del amigo invisible, sus parejas y a qué se apuntó
+          db.comunidad_amigo_animos = tabla('comunidad_amigo_animos').filter((a) => a.de !== uid && a.para !== uid);
+          db.comunidad_amigo_parejas = tabla('comunidad_amigo_parejas').filter((k) => k.de !== uid && k.para !== uid);
+          db.comunidad_amigo_apuntados = tabla('comunidad_amigo_apuntados').filter((k) => k.perfil_id !== uid);
         }
         db.comunidad_duelos = tabla('comunidad_duelos').filter((x) => x.de !== uid && x.para !== uid);
         db.comunidad_padrinos = tabla('comunidad_padrinos').filter((x) => x.nuevo !== uid && x.padrino !== uid);

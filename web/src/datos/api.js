@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -534,7 +534,7 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   // (114) las de la segunda tanda que solo leen
   'comunidad_114', 'comunidad_mis_datos_114', 'comunidad_encuesta_cuentas', 'comunidad_amitambien_cuentas',
   // (141) lo de la tanda del 19/12 que solo se lee
-  'comunidad_141', 'comunidad_mis_datos_141', 'comunidad_retos_amigos', 'comunidad_temporada', 'comunidad_llama', 'comunidad_fichas', 'comunidad_competiciones',
+  'comunidad_141', 'comunidad_mis_datos_141', 'comunidad_142', 'comunidad_mis_datos_142', 'comunidad_amigo' /* (142) mirarlo puede hacer el sorteo, pero no cambia nada de lo que se ve */, 'comunidad_retos_amigos', 'comunidad_temporada', 'comunidad_llama', 'comunidad_fichas', 'comunidad_competiciones',
   'comunidad_servido_cuentas', 'comunidad_ayudados', 'comunidad_video_ruta',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
@@ -1375,6 +1375,8 @@ export function crearApi(backend, opciones = {}) {
     async comunidad114() { return sondaComunidad(114); },
     // (141) la tanda del 19/12: retos entre amigos, temporada, llama, «Mis personas», competiciones y los vídeos de técnica en el muro
     async comunidad141() { return sondaComunidad(141); },
+    // (142) el amigo invisible de ánimos
+    async comunidad142() { return sondaComunidad(142); },
     // Mis ajustes sociales: { cumple, ausencia } → { cumple_equipo, ver_ausencia }
     async ajustesSociales({ cumple = null, ausencia = null } = {}) {
       return b.rpc('comunidad_social_ajustes', { p_cumple: cumple, p_ausencia: ausencia }).catch(falta053);
@@ -1952,6 +1954,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.android135()), VERSION_LEGAL_SIN_135],
         // (141) la comunidad del 19/12 (y los vídeos de técnica que se comparten en el muro): sin la 141, la 2026-12.66
         [si(() => api.comunidad141()), VERSION_LEGAL_SIN_141],
+        // (142) el amigo invisible de ánimos: sin la 142, la 2026-12.68
+        [si(() => api.comunidad142()), VERSION_LEGAL_SIN_142],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -6470,6 +6474,9 @@ export function crearApi(backend, opciones = {}) {
         // (141) y tu gimnasio y tu estado, «Mis personas», tus retos entre amigos, tus competiciones y los vídeos de técnica que has compartido
         const extra141 = out.comunidad ? await b.rpc('comunidad_mis_datos_141', {}).catch(() => null) : null;
         if (extra141) out.comunidad = { ...out.comunidad, ...extra141 };
+        // (142) y lo del amigo invisible
+        const extra142 = out.comunidad ? await b.rpc('comunidad_mis_datos_142', {}).catch(() => null) : null;
+        if (extra142) out.comunidad = { ...out.comunidad, ...extra142 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']

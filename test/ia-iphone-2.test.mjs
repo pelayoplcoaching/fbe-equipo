@@ -139,7 +139,7 @@ const legalTxt = leer('web/src/legal.js');
 check(/VERSION_LEGAL = '2026-12\.(5[789]|6\d)'/.test(leer('web/src/legal-version.js')) && /el iPhone le pasa a la app unas palabras de lo que ve \(en inglés, como «salmon» o «salad»\)/.test(legalTxt) && /la foto no nos llega/.test(legalTxt) && /nunca le dice nada tuyo\./.test(legalTxt) && /que solo elige un ejercicio, un periodo o recetas de una lista/.test(legalTxt),
   'la política cuenta lo nuevo: las preguntas y «¿Qué ceno?», la inteligencia visual (sin la foto) y la receta en pantalla');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
-check(PN.NOVEDADES_PRIVACIDAD[11][3] === '2026-12.57' && PN.NOVEDADES_PRIVACIDAD[11][2].length <= 260 && PN.novedadesDesde('2026-12.56', '2026-12.57').length === 1, 'con su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.56)');
+check(PN.NOVEDADES_PRIVACIDAD[12][3] === '2026-12.57' && PN.NOVEDADES_PRIVACIDAD[12][2].length <= 260 && PN.novedadesDesde('2026-12.56', '2026-12.57').length === 1, 'con su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.56)');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

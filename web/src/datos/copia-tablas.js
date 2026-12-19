@@ -100,4 +100,9 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_competicion_suerte: 'quién ha deseado suerte en cada competición: solo sirve para contarlas',
   comunidad_servido: 'quién ha marcado «Me ha servido» en cada respuesta: solo sirve para contarlas',
   comunidad_video_propuestas: 'las propuestas del coach de compartir un vídeo en el equipo: solo sirven mientras el atleta contesta',
+  // (142) el amigo invisible de ánimos: va por funciones (el coach solo ve recuentos), así que una copia normal lo traería vacío
+  comunidad_amigo_rondas: 'los amigos invisibles de ánimos que organiza el coach: duran una semana y solo sirven mientras se juegan',
+  comunidad_amigo_apuntados: 'quién se apunta a cada amigo invisible: va con su ronda, que tampoco va en la copia',
+  comunidad_amigo_parejas: 'a quién anima cada uno en el amigo invisible: es secreto (ni el coach lo ve)',
+  comunidad_amigo_animos: 'los ánimos secretos del amigo invisible: llegan sin el nombre de quien los manda (ni el coach los lee)',
 });

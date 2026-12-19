@@ -322,3 +322,23 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c19-rh-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) > svg { width: var(--ico-16); height: var(--ico-16); }
 .c19-rh-ideas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding-left: var(--esp-16); }
 .c19-rh-resp:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; }
+
+/* ---- (142, 19/12) El amigo invisible de animos: una tarjeta con su sello de regalo, las frases como pastillas que se tocan, lo
+   recibido en una lista suave y, al descubrirse, el nombre en grande */
+.c42-amigo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-10); padding: var(--esp-14) var(--esp-16); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-tarjeta); }
+.c42-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; gap: var(--esp-10); }
+.c42-sello:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-10); background: var(--acento-a12); font-size: var(--letra-20); }
+.c42-tit:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
+.c42-acc:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c42-toca:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c42-era:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
+.c42-toca:not(#e#e#e#e#e#e#e#e#e#e#e#e) > b, .c42-era:not(#e#e#e#e#e#e#e#e#e#e#e#e) > b { color: var(--morado); }
+.c42-era:not(#e#e#e#e#e#e#e#e#e#e#e#e) { font-size: var(--letra-18); }
+.c42-frases:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.c42-frase:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-6) var(--esp-12); border: var(--filo-fino) solid var(--acento-a30); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--tinta); font: inherit; font-size: var(--letra-14); cursor: pointer; }
+.c42-frase:not(#e#e#e#e#e#e#e#e#e#e#e#e):hover:not(:disabled) { background: var(--acento-a22); }
+.c42-frase:not(#e#e#e#e#e#e#e#e#e#e#e#e):disabled { opacity: var(--op-deshabilitado); cursor: default; }
+.c42-frase:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+.c42-rec:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+.c42-rec-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-14); }
+.c42-rec-l:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
+.c42-terminada:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border: var(--filo-medio) solid var(--oro-400); }

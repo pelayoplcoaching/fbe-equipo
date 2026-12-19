@@ -23,6 +23,15 @@ export const falta141 = (e) => {
   }
   throw e;
 };
+// (142) Igual, para el amigo invisible
+export const AVISO_142 = 'Esto aún no está disponible: falta poner al día la base (migración 142)';
+export const falta142 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(amigo[a-z_]*|142)/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_142} (supabase/migraciones/142_amigo_invisible.sql).`);
+  }
+  throw e;
+};
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
@@ -154,6 +163,15 @@ function crear(api, b) {
         retos, miembros, eventos,
       }, ultima, { hoy, yo });
     },
+    // ---- (142) El amigo invisible de ánimos
+    async con142() { return api.comunidad142(); },
+    // Lo que ve cada uno de la ronda de ahora (o null): { id, empieza, acaba, estado, motivo, coach, apuntados, yo_apuntado, participantes,
+    // total_animos, a_quien, era, mandados, mandados_hoy, recibidos: [{ frase, en }] }
+    async amigo() { return (await b.rpc('comunidad_amigo', {}).catch(() => null)) || null; },
+    async amigoOrganizar(empieza) { return b.rpc('comunidad_amigo_organizar', { p_empieza: empieza }).catch(falta142); },
+    async amigoCancelar(id) { return b.rpc('comunidad_amigo_cancelar', { p_ronda: id }).catch(falta142); },
+    async amigoApuntarme(id, si = true) { return b.rpc('comunidad_amigo_apuntarme', { p_ronda: id, p_si: !!si }).catch(falta142); },
+    async amigoAnimar(frase) { return b.rpc('comunidad_amigo_animar', { p_frase: frase }).catch(falta142); },
   };
   return f;
 }

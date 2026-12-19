@@ -77,6 +77,8 @@ import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
 import { TextoConEtiquetas, useFichasEtiquetas } from './Etiquetas.jsx';
 import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } from '../logica/etiquetas.js';
+// (142) el amigo invisible de ánimos
+import { AmigoInvisible } from './AmigoInvisible.jsx';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
 import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
@@ -269,6 +271,8 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {/* (música 3) lo que suena en el equipo y el reto musical del mes */}
       {ver('musica') && <RetoMusical cambios={cambios} />}
       {ver('musica') && <LoQueSuena cambios={cambios} />}
+      {/* (142) el amigo invisible de ánimos, mientras dura (y su final, una semana) */}
+      <AmigoInvisible />
       {/* (diseño) plegados en pastillas, para que el muro empiece por las publicaciones */}
       <div class="equipo-filas">
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
