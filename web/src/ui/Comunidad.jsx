@@ -75,6 +75,7 @@ import { miGrupo } from '../datos/api-juntos.js';
 import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
+import { ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido } from './Comunidad141.jsx';
 import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
 import { datosDePost, datosEquipoSemana, datosReto } from '../logica/compartir.js';
@@ -159,7 +160,7 @@ export function Equipo() {
       </div>
     );
   }
-  return <ConPerfiles><DentroDelEquipo m={m} normasEquipo={ajustesEq.datos?.normas_equipo || null} alCambiar={() => miembro.recargar(true)} /></ConPerfiles>;
+  return <ConFichas><ConPerfiles><DentroDelEquipo m={m} normasEquipo={ajustesEq.datos?.normas_equipo || null} alCambiar={() => miembro.recargar(true)} /></ConPerfiles></ConFichas>;
 }
 
 function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
@@ -269,6 +270,8 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
         {ver('companeros') && <PlegableEquipo id="companeros" titulo="Compañeros de racha" icono="equipo" cuenta=".cp-fila"><CompanerosRacha cambios={cambios} /></PlegableEquipo>}
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
+        {/* (141) quién compite y cuándo */}
+        <PlegableEquipo id="competiciones" titulo="Competiciones" icono="trofeo" cuenta=".comp-item"><Competiciones cambios={cambios} /></PlegableEquipo>
         {ver('album') && <PlegableEquipo id="album" titulo="Álbum" icono="imagen"><AlbumEquipo Foto={FotoPost} cambios={cambios} /></PlegableEquipo>}
       </div>
       </div>
@@ -447,7 +450,10 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
   const [buscar, setBuscar] = useState('');
   const [escrito, setEscrito] = useState('');
   // (114) «Nuevo para ti» es «Todo» con solo lo de los demás desde tu última visita (se mira aquí, no en la base)
-  const muro = useCarga(() => api.muro({ limite: 20 * paginas, filtro: filtro === 'nuevo' || filtro === 'grupo' ? 'todo' : filtro, buscar, autores: filtro === 'grupo' ? grupo.datos?.autores || [] : null }), [paginas, filtro, cambios, buscar]);
+  // (141) «Mis personas»: lo de quienes sigo de cerca (como «Mi grupo»: «Todo», solo con sus autores)
+  const misPersonas = useMisPersonas(cambios);
+  const idsPersonas = Object.keys(misPersonas || {});
+  const muro = useCarga(() => api.muro({ limite: 20 * paginas, filtro: ['nuevo', 'grupo', 'personas'].includes(filtro) ? 'todo' : filtro, buscar, autores: filtro === 'grupo' ? grupo.datos?.autores || [] : filtro === 'personas' ? idsPersonas : null }), [paginas, filtro, cambios, buscar, filtro === 'personas' ? idsPersonas.join() : '']);
   const visto = useRef(coach ? null : leerVistoEquipo(yo)); // la visita anterior (al abrir el muro)
   const d = muro.datos;
   useEffect(() => {
@@ -598,6 +604,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         {filtros.flatMap((x) => (x[0] === 'todo' && !coach ? [x, ['nuevo', 'Nuevo para ti']] : [x])).map(([k, t]) => (
           <button key={k} type="button" class="chip-filtro" data-filtro={k} aria-pressed={filtro === k ? 'true' : 'false'} onClick={() => cambiarFiltro(k)}>{ICONO_FILTRO[k] && <Icono n={ICONO_FILTRO[k]} class="ieq-16 fm-ico" />}{t}</button>
         ))}
+        {!coach && idsPersonas.length > 0 && <button type="button" class="chip-filtro" data-filtro="personas" aria-pressed={filtro === 'personas' ? 'true' : 'false'} onClick={() => cambiarFiltro('personas')}><Icono n="equipo" class="ieq-16 fm-ico" />Mis personas</button>}
         {conGrupo && <button type="button" class="chip-filtro" data-filtro="grupo" aria-pressed={filtro === 'grupo' ? 'true' : 'false'} onClick={() => cambiarFiltro('grupo')}><Icono n="equipo" class="ieq-16 fm-ico" />Mi grupo</button>}
       </div>
       {filtro === 'grupo' && conGrupo && <p class="busqueda-activa peq" role="status"><span>{[lineaSemanaGrupo(grupo.datos, atleta?.esencial_inicio), `Sois ${grupo.datos.personas}; aquí salen los que están en Equipo`].filter(Boolean).join('. ')}.</span></p>}
@@ -1824,6 +1831,8 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
   const { api, aviso } = useApp();
   const [tc] = useTuCoach();
   const lista = useCarga(() => api.comentariosComunidad(post.id), [post.id]);
+  // (141) «Me ha servido» en los comentarios de los demás
+  const servido = useServido((lista.datos || []).map((k) => k.id));
   // (113) lo que empiezas a escribir se guarda (por publicación) si cierras sin comentar
   const [texto, setTexto, olvidarTexto] = useBorrador(`post:${post.id}`);
   const [elegidas, setElegidas] = useState([]);
@@ -1948,6 +1957,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
           {c.retenido && (coach ? <span class="mini terciario">Pendiente de revisión: los atletas no lo ven.</span>
             : c.mio && <span class="mini terciario retenida-linea">Tu comentario está pendiente de revisión: lo verán cuando {tc} lo apruebe.</span>)}
           <span class="fila-envolver comentario-acciones">
+            <BotonServido c={c} servido={servido} ocupado={ocupado} />
             {c.con041 && !c.oculto && (c.con114
               ? <ReaccionesComentario c={c} ocupado={ocupado} abierto={abanico === c.id} alAbrir={() => setAbanico(c.id)} alCerrar={() => setAbanico(null)} alReaccionar={(k) => reaccionarCom(c, k)} />
               : (
@@ -2236,6 +2246,8 @@ export function Retos({ coach = false, miembro = null, cambios = 0, alCompartirL
             p.listo(); retos.recargar(true);
           }} />
       )}
+      {/* (141) los retos que montan entre ellos, con código */}
+      {!coach && miembro && <RetosAmigos cambios={cambios} />}
     </div>
   );
 }
@@ -2538,6 +2550,7 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
 // cada uno, «Semana completa» y «Animar» 🙌
 export function Ranking({ miembro = null }) {
   const { api, aviso } = useApp();
+  const abrirPerfilR = usePerfil();
   const ranking = useCarga(() => api.rankingComunidad(), []);
   const animos = useCarga(() => api.animosComunidad().catch(() => null), []);
   // v0.70 (042): las insignias conseguidas, junto al nombre (sin la 042, ninguna)
@@ -2607,6 +2620,9 @@ export function Ranking({ miembro = null }) {
           </>
         )}
       {/* (social, 053) el compañero de la semana, elegido por el equipo */}
+      {/* (141) la llama del equipo y la temporada (por trimestre) */}
+      <LlamaEquipo coach={!miembro} />
+      <Temporada alAbrirPerfil={abrirPerfilR} />
       <CompaneroSemana />
       <FilaAnioEquipo />
       <HitosEquipo />
@@ -2726,6 +2742,8 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
               {x.retos_titulos.map((t) => <li key={t} class="chip aviso"><Icono n="trofeo" />{t}</li>)}
             </ul>
           )}
+          {/* (141) su estado, dónde entrena y a cuántas personas ha ayudado */}
+          {!x.coach && <FichaEnPerfil perfilId={perfilId} yo={x.yo} />}
           <InsigniasPerfil lista={insignias.datos?.[perfilId] || []} yo={x.yo} />
           {/* (19/12/2026) lo que tenéis en común y «Comparar constancia» (solo si los dos salís en el ranking; nunca kilos) */}
           {!x.yo && !x.coach && !soyCoach && <CompararConstancia perfilId={perfilId} nombre={x.nombre} retos={x.retos_titulos || []} />}
@@ -2756,6 +2774,8 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
           )}
           {hojaCoach === 'destacar' && <HojaDestacar perfilId={perfilId} alCerrar={() => setHojaCoach(null)} alGuardar={() => setHojaCoach(null)} />}
           {hojaCoach === 'silenciar' && <HojaSilenciar perfilId={perfilId} nombre={x.nombre} hasta={silenciadoHasta(x)} alCerrar={() => setHojaCoach(null)} alCambiar={() => p.recargar(true)} />}
+          {/* (141) «Mis personas» */}
+          {!x.yo && !x.coach && !soyCoach && <SeguirDeCerca perfilId={perfilId} nombre={x.nombre} />}
           {!x.yo && !x.coach && mias.datos && !yaConmigo && libres > 0 && (
             <button type="button" class="btn" disabled={ocupado} onClick={invitar}><span aria-hidden="true">🤝</span> Invitar a ser compañeros de racha</button>
           )}
@@ -2863,6 +2883,8 @@ function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambia
           <div class="campo"><label for="eq-nombre-aj">Tu nombre en el equipo</label><input id="eq-nombre-aj" class="entrada" maxLength={40} value={nombre} onInput={(e) => setNombre(e.currentTarget.value)} /></div>
           <button class="btn btn-peq" style="justify-self:start" disabled={ocupado || !nombreValido(nombre) || nombre.trim() === miembro.nombre}>Guardar el nombre</button>
         </form>
+        {/* (141) el gimnasio y el estado, voluntarios */}
+        <FichaMiembro miembro={miembro} />
         <div class="panel"><ul class="lista">
           <Interruptor id="eq-sin-ranking" texto="No salir en el ranking" ayuda="Ni en el ranking ni en su podio, ni en los retos de los demás (lo tuyo no suma en los de «Entre todos» ni en los de «Por equipos»), ni tu racha, tus retos, tus insignias ni tus compañeros de racha en tu perfil. Tú sigues viendo lo tuyo." valor={!!miembro.sin_ranking} desactivado={ocupado}
             alCambiar={(v) => hacer(() => api.ajustesComunidad({ sinRanking: v }), v ? 'Ya no sales en el ranking' : 'Vuelves a salir en el ranking')} />

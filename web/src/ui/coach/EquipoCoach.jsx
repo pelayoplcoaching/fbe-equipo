@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { CabeceraGrande, useApp, useCarga, Pestanas, Cargando } from '../comunes.jsx';
 import { BandaDemo } from '../App.jsx';
 import { Muro, Retos, Ranking, ListaNormas, ConPerfiles, AvatarEquipo, NotaHoy, EntrenandoAhora, PreguntasEquipo } from '../Comunidad.jsx';
+import { ConFichas, Competiciones } from '../Comunidad141.jsx';
 import { fmtCorta } from '../../logica/fechas.js';
 import { Proximos, PanelComunidad, ModerarComunidad, NormasPropiasCoach } from '../ComunidadCoach.jsx';
 import { TiraMomentos } from '../CelebracionEquipo.jsx';
@@ -27,9 +28,11 @@ export function EquipoCoach() {
     <div class="contenido coach equipo">
       <CabeceraGrande><div class="titulo"><h1>Equipo</h1><div class="sub">El muro de tus atletas: avisos, encuestas, retos y constancia</div></div></CabeceraGrande>
       <BandaDemo />
-      <ConPerfiles>
+      <ConFichas><ConPerfiles>
       <TiraMomentos coach />
       <Proximos coach cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} />
+      {/* (141) quién compite y cuándo (si hay alguna apuntada) */}
+      <Competiciones coach />
       <EntrenandoAhora />
       <Pestanas opciones={VISTAS} valor={vista} alCambiar={setVista} etiqueta="Equipo" idBase="eqc" clase="pestanas-justas" />
       <div class="pestana-panel" role="tabpanel" id="eqc-panel" aria-labelledby={`eqc-${vista}`} key={vista}>
@@ -51,7 +54,7 @@ export function EquipoCoach() {
           </div>
         )}
       </div>
-      </ConPerfiles>
+      </ConPerfiles></ConFichas>
     </div>
   );
 }

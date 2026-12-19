@@ -7824,6 +7824,16 @@ if (parte('La comunidad, tanda del 19/12')) try {
   console.log('  ✗ la comunidad, tanda del 19/12:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (141) La comunidad, tanda del 19/12 con base: la llama y la temporada, un reto entre amigos con su código, «Mis personas», el
+// gimnasio y el estado y una competición
+if (parte('La comunidad, migración 141')) try {
+  const { probarComunidad141 } = await import('./e2e-comunidad-141.mjs');
+  await probarComunidad141({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad, migración 141:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

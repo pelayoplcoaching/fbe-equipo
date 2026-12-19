@@ -68,3 +68,33 @@
 .c19-frente:not(#n) { list-style: none; margin: var(--esp-12) 0 0; padding: 0; display: grid; width: 100%; max-width: 26rem; }
 .c19-fr:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--esp-10); padding: var(--esp-8) 0; border-bottom: var(--filo-fino) solid rgba(255, 255, 255, .14); font-size: var(--letra-15); }
 .c19-fr-n:not(#n) { font-size: var(--letra-17); }
+
+/* ---- (141) Retos entre amigos, temporada, llama, mis personas, ficha, competiciones y «Me ha servido» (clases c41-) */
+.c41-t:not(#n) { margin: 0; font-size: var(--letra-16); }
+.c41-estado:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.c41-reto-t:not(#n) { font-size: var(--letra-16); }
+.c41-reto-total:not(#n) { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-6); font-size: var(--letra-20); }
+.c41-barra:not(#n) { display: block; height: 10px; border-radius: var(--r-pildora); background: var(--hoja-2); overflow: hidden; }
+.c41-barra-l:not(#n) { display: block; height: 100%; border-radius: inherit; background: var(--morado); }
+.c41-personas:not(#n), .c41-temp-lista:not(#n), .c41-comp-lista:not(#n) { display: grid; }
+.c41-persona:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-8); padding: var(--esp-6) 0; border-top: var(--filo-fino) solid var(--linea); }
+.c41-persona:not(#n):has(> .c41-pos) { grid-template-columns: 1.5rem auto minmax(0, 1fr) auto; }
+.c41-pos:not(#n) { font-weight: 700; color: var(--tinta-2); text-align: center; }
+.c41-persona-n:not(#n) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c41-yo:not(#n) { font-weight: 700; }
+.c41-codigo:not(#n) { letter-spacing: .08em; font-weight: 700; }
+.c41-codigo-grande:not(#n) { margin: 0; font-size: var(--letra-24); font-weight: 800; letter-spacing: .25em; text-align: center; padding: var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+.c41-cod-entrada:not(#n) { letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
+.c41-temp-fila:not(#n) { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--esp-8); padding: var(--esp-8) 0; border-top: var(--filo-fino) solid var(--linea); }
+.c41-temp-n:not(#n) { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 44px; }
+.c41-temp-v:not(#n) { white-space: nowrap; }
+.c41-podio-antes:not(#n) { margin: 0; display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-10); align-items: baseline; }
+.c41-podio-p:not(#n) { white-space: nowrap; }
+.c41-encendida:not(#n) { border-left: var(--filo-fuerte) solid var(--aviso); }
+.c41-llama-pct:not(#n) { max-width: 16rem; }
+.c41-ficha-perfil:not(#n) { display: grid; gap: var(--esp-6); }
+.c41-comp-fila:not(#n) { display: grid; gap: var(--esp-8); padding: var(--esp-10) 0; border-top: var(--filo-fino) solid var(--linea); }
+.c41-pasada:not(#n) { opacity: 1; }
+.c41-resultado:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-6); }
+.c41-servido:not(#n) { min-height: 44px; display: inline-flex; align-items: center; gap: var(--esp-4); }
+.c41-servido:not(#n)[aria-pressed="true"] { color: var(--morado); font-weight: 700; }

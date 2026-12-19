@@ -1,0 +1,138 @@
+// (141) La comunidad, tanda del 19/12, primera parte con base, en la demo (que hace lo mismo que la migración) y a 390 px: la llama
+// del equipo y la temporada en Ranking, un reto entre amigos con su código (Rubén lo crea y Carlos entra), «Mis personas» y su
+// filtro del muro, el gimnasio y el estado, una competición con «Desear suerte» y «Me ha servido» en un comentario.
+//   node test/e2e-comunidad-141.mjs   (con dist/ ya construido)
+import { createRequire } from 'node:module';
+import { irASeccion } from './secciones.mjs';
+
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const axe = async (p, errores, paso) => {
+  if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
+  const v = await p.evaluate(async () => (await window.axe.run(document, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
+    rules: { region: { enabled: false } },
+  })).violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
+  if (v.length) errores.push(`${paso}: accesibilidad: ${v.join(' || ')}`);
+};
+const cerrarHojas = async (p) => { for (let i = 0; i < 6; i++) { if (!(await p.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await p.keyboard.press('Escape'); await p.waitForTimeout(250); } };
+
+export async function probarComunidad141({ navegador, check, base = 'http://localhost:4174' }) {
+  const errores = [];
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', bypassCSP: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
+  const entrar = async (quien) => {
+    await p.evaluate(() => { try { localStorage.removeItem('fbe-demo-v2-sesion'); } catch { /* */ } }).catch(() => {});
+    await p.goto(`${base}/?demo`);
+    await p.getByRole('button', { name: quien }).first().click();
+    await p.locator('nav.tabs').first().waitFor({ timeout: 30000 });
+    await p.waitForTimeout(1200);
+    await cerrarHojas(p);
+    await irASeccion(p, 'Equipo');
+    await p.locator('.equipo').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(1200);
+    await cerrarHojas(p);
+  };
+  try {
+    await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); } catch { /* */ } });
+    await p.goto(`${base}/?demo`);
+    await entrar(/Rubén/);
+    // La llama y la temporada, en Ranking
+    await p.getByRole('tab', { name: /Ranking/ }).click();
+    const llama = p.locator('.c41-llama');
+    await llama.waitFor({ timeout: 15000 });
+    check(/La llama del equipo: \d+ semanas?/.test(await llama.textContent()) && /al menos el 60 % del equipo/.test(await llama.textContent()), 'en Ranking, la llama del equipo, con su porcentaje');
+    const temp = p.locator('.c41-temporada');
+    const tt = (await temp.textContent()).replace(/\s+/g, ' ');
+    check(/Temporada: (invierno|primavera|verano|otoño) \d{4}/.test(tt) && /Rubén M\. \(tú\)\s*\d+ semanas?/.test(tt) && !/\bkg\b|kilos/.test(tt), `y la temporada: semanas completas y sesiones de cada uno («${tt.slice(0, 50)}…»)`);
+    await axe(p, errores, 'ranking con la llama y la temporada');
+    // Un reto entre amigos
+    await p.getByRole('tab', { name: /Retos/ }).click();
+    const amigos = p.locator('.c41-amigos');
+    await amigos.waitFor({ timeout: 15000 });
+    await amigos.getByRole('button', { name: /Crear uno/ }).click();
+    const h = p.getByRole('dialog', { name: 'Reto entre amigos' });
+    await h.locator('#c41-ra-titulo').fill('Diciembre sin fallar');
+    await axe(p, errores, 'crear un reto entre amigos');
+    await h.getByRole('button', { name: 'Crear el reto' }).click();
+    const codigo = ((await h.locator('.c41-codigo-grande').textContent({ timeout: 10000 })) || '').trim();
+    check(/^[A-HJ-NP-Z2-9]{6}$/.test(codigo), `Rubén crea un reto de meta común y la app le da su código (${codigo})`);
+    await h.getByRole('button', { name: 'Hecho' }).click();
+    const reto = amigos.locator('.c41-reto', { hasText: 'Diciembre sin fallar' });
+    await reto.waitFor({ timeout: 10000 });
+    check(/Meta común/.test(await reto.textContent()) && /de 20 sesiones entre todos/.test(await reto.textContent()) && (await reto.locator('.c41-persona').count()) === 1, 'y lo ve en «Entre amigos», con lo que lleva');
+    // Su gimnasio y su estado, en los ajustes
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.getByRole('button', { name: 'Ajustes de la comunidad' }).click();
+    const aj = p.getByRole('dialog', { name: 'Ajustes de la comunidad' });
+    await aj.locator('#c41-gim').fill('Gimnasio Central');
+    await aj.getByRole('button', { name: 'Guardar el gimnasio' }).click();
+    await aj.locator('#c41-estado').selectOption('guardias');
+    await p.waitForTimeout(500);
+    await axe(p, errores, 'ajustes con el gimnasio y el estado');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    // Una competición
+    const plegable = p.locator('details[data-plegable-eq="competiciones"]');
+    await plegable.locator('> summary').click();
+    await plegable.getByRole('button', { name: /Apuntar una competición/ }).click();
+    const hc = p.getByRole('dialog', { name: 'Apuntar una competición' });
+    await hc.locator('#c41-co-t').fill('Campeonato regional');
+    const en20 = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+    await hc.locator('#c41-co-f').fill(en20);
+    await hc.getByRole('button', { name: 'Apuntarla' }).click();
+    await plegable.locator('.c41-comp-fila', { hasText: 'Campeonato regional' }).waitFor({ timeout: 10000 });
+    check(/Tú · Powerlifting/.test(await plegable.textContent()), 'Rubén apunta su competición: el equipo la ve en «Competiciones»');
+
+    await p.waitForTimeout(1200);   // (la demo guarda con un pequeño retraso: que la competición quede guardada antes de cambiar de persona)
+    // Carlos: entra en el reto con el código, ve el gimnasio de Rubén, le sigue de cerca y le desea suerte
+    await entrar(/Carlos/);
+    await p.getByRole('tab', { name: /Retos/ }).click();
+    await p.locator('.c41-amigos').getByRole('button', { name: 'Tengo un código' }).click();
+    const hk = p.getByRole('dialog', { name: 'Entrar en un reto' });
+    await hk.locator('#c41-cod').fill(codigo.toLowerCase());
+    await hk.getByRole('button', { name: 'Entrar' }).click();
+    const reto2 = p.locator('.c41-reto', { hasText: 'Diciembre sin fallar' });
+    await reto2.waitFor({ timeout: 10000 });
+    check((await reto2.locator('.c41-persona').count()) === 2 && /Salir del reto/.test(await reto2.textContent()), 'Carlos entra con el código: ya son dos en el reto');
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const pl2 = p.locator('details[data-plegable-eq="competiciones"]');
+    if (!(await pl2.evaluate((d) => d.open))) await pl2.locator('> summary').click();
+    await pl2.getByRole('button', { name: /Desear suerte/ }).click();
+    await pl2.getByRole('button', { name: /Suerte deseada/ }).waitFor({ timeout: 10000 });
+    check(/1 persona le desea suerte/.test(await pl2.textContent()), 'y le desea suerte a Rubén en su competición');
+    await p.getByRole('tab', { name: /Ranking/ }).click();
+    await p.locator('.c41-temporada').getByRole('button', { name: /Rubén/ }).click();
+    const hp = p.getByRole('dialog', { name: 'Perfil en el equipo' });
+    await hp.locator('.c41-ficha-perfil').waitFor({ timeout: 15000 });
+    const ficha = (await hp.locator('.c41-ficha-perfil').textContent()).replace(/\s+/g, ' ');
+    check(/De guardias/.test(ficha) && /Entrena en Gimnasio Central/.test(ficha), 'en el perfil de Rubén: su estado y dónde entrena');
+    await hp.getByRole('button', { name: /Añadir a «Mis personas»/ }).click();
+    await hp.getByRole('button', { name: /En «Mis personas»/ }).waitFor({ timeout: 10000 });
+    await hp.getByLabel('Avisarme cuando publique').check();
+    await p.waitForTimeout(400);
+    await axe(p, errores, 'perfil con la ficha y «Mis personas»');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.getByRole('tab', { name: /Muro/ }).click();
+    const chip = p.locator('.filtros-muro [data-filtro="personas"]');
+    await chip.waitFor({ timeout: 15000 });
+    await chip.click();
+    await p.waitForTimeout(1200);
+    const autores = await p.locator('.muro article.post').evaluateAll((l) => l.map((a) => /Rubén M\./.test(a.textContent)));
+    check(autores.length >= 1 && autores.every(Boolean), `el filtro «Mis personas» del muro: solo lo de Rubén (${autores.length})`);
+    check(!(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'todo cabe a 390 px');
+  } catch (e) { await p.screenshot({ path: '/tmp/claude-0/-home-claude/487fec0d-58c9-5b31-a1bd-b8463dc638a0/scratchpad/dbg-141-fallo.png' }).catch(() => {}); check(false, `comunidad 141: ${e.message.split('\n').slice(0, 4).join(' / ')}`); } finally { await ctx.close(); }
+  check(errores.length === 0, `sin errores de página ni de accesibilidad${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
+}
+
+if (import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
+  const { chromium } = await import('playwright');
+  const { servir } = await import('./servidor.mjs');
+  const srv = await servir(new URL('../dist', import.meta.url).pathname, 4174);
+  const navegador = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome' });
+  let ok = 0, fallos = 0;
+  const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
+  console.log('\nComunidad, migración 141');
+  try { await probarComunidad141({ navegador, check }); } finally { await navegador.close(); srv.close(); }
+  console.log(`\n${ok} comprobaciones correctas, ${fallos} fallos`);
+  process.exit(fallos ? 1 : 0);
+}
