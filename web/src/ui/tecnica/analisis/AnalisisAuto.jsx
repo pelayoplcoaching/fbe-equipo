@@ -103,7 +103,7 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
   const otras = (res?.comprobaciones || []).filter((c) => c.estado === 'mejorar' && c !== principal);
   const repsMal = new Set(principal?.reps || []);
   return (
-    <section class="aa-tarjeta panel-pad pila-s" aria-labelledby={idT}>
+    <div class="aa-tarjeta panel-pad pila-s" role="group" aria-labelledby={idT}>
       <div class="separa aa-cab">
         <h3 id={idT} class="aa-tit">{cab}</h3>
         <span class="chip aviso experimental">Experimental</span>
@@ -170,6 +170,6 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
         </div>
       )}
       <p class="mini terciario">Se calcula en tu móvil: el vídeo no sale de aquí y no se guarda. Es una ayuda experimental; si algo no cuadra con lo que ves, fíate de lo que ves.</p>
-    </section>
+    </div>
   );
 }
