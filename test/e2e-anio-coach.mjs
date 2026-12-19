@@ -30,7 +30,7 @@ export async function probarAnioCoach({ navegador, check, base = 'http://localho
     }
     const todo = vistas.join(' | ');
     check(/este ha sido tu año/.test(vistas[0]) && /atletas? entrenando contigo/.test(vistas[0]), 'la portada: a cuántos atletas ha acompañado');
-    check(/Has programado\d+ ?sesiones/.test(todo) && /Tu equipo ha entrenado\d+ ?sesiones/.test(todo) && /Has revisado\d+ ?revisiones/.test(todo), 'lo programado, lo entrenado por el equipo (mes a mes) y lo revisado');
+    check(/Has programado\d+ ?sesiones/.test(todo) && /Tu equipo ha entrenado\d+ ?sesiones/.test(todo) && /Has revisado\d+ ?entre sesiones, check-ins, vídeos y tareas/.test(todo), 'lo programado, lo entrenado por el equipo (mes a mes) y lo revisado');
     check(/Récords de tu equipo\d+ ?récords/.test(todo) && /Has escrito\d+ ?mensajes? a tus atletas/.test(todo), 'los récords del equipo y los mensajes');
     check(!/Ana|Tomás|Lucía|Rubén/.test(todo), 'sin nombres de atletas');
     await h.getByRole('button', { name: 'Compartir' }).click();

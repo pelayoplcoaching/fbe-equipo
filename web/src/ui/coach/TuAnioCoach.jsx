@@ -105,7 +105,7 @@ function HistoriaPantalla({ resumen: r, alCerrar }) {
     ...(r.totalRevisadas ? [{ id: 'revisado', render: () => (
       <>
         <span class="historia-etq">Has revisado</span>
-        <p class="historia-cifra num">{r.totalRevisadas}<small>{pl(r.totalRevisadas, 'revisión', 'revisiones')}</small></p>
+        <p class="historia-cifra num">{r.totalRevisadas}<small>entre sesiones, check-ins, vídeos y tareas</small></p>
         <ul class="anio-frente">
           {[['Sesiones', rv.sesiones], ['Check-ins', rv.checkins], ['Vídeos de técnica', rv.videos], ['Tareas', rv.tareas]].filter(([, n]) => n > 0).map(([t, n]) => (
             <li key={t}><span>{t}</span><span class="num"><strong>{n}</strong></span></li>
