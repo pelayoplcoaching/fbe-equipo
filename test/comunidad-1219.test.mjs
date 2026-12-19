@@ -2,6 +2,10 @@
 //   node test/comunidad-1219.test.mjs
 import { mesesDeAnio, resumenAnioEquipo, datosCompartirAnioEquipo } from '../web/src/logica/anio-equipo.js';
 import { palabrasClave, preguntasParecidas, hablaDeCuerpo, ritmoReto, pasosPrimeraSemana, textoPresentacion, diasFuera, resumenAusencia, preguntasPendientes, textoEspera, compararConstancia } from '../web/src/logica/comunidad-1219.js';
+import { crearBackendMemoria } from '../web/src/datos/backend-memoria.js';
+import { semillaDemo } from '../web/src/datos/semilla-demo.js';
+import { crearApi } from '../web/src/datos/api.js';
+import { comunidad1219, falta141, AVISO_141 } from '../web/src/datos/api-comunidad1219.js';
 
 let ok = 0, mal = 0;
 const check = (c, m) => { if (c) { ok++; console.log(`  ✓ ${m}`); } else { mal++; console.log(`  ✗ ${m}`); } };
@@ -117,6 +121,68 @@ console.log('\nTú y otra persona');
   check(compararConstancia({ ranking, otroId: 'tom' }).filas[0][2] === 'Sin sesiones' && compararConstancia({ ranking, otroId: 'tom' }).filas[1][2] === 'Sin racha', 'sin sesiones esta semana o sin racha, lo dice');
   check(compararConstancia({ ranking, otroId: 'nadie' }) === null && compararConstancia({ ranking, otroId: 'ana', yoFuera: true }) === null && compararConstancia({ ranking: ranking.slice(1), otroId: 'ana' }) === null, 'si alguno de los dos no sale en el ranking, nada');
   check(!/kg|kilo|peso/i.test(JSON.stringify(r)), 'nunca kilos');
+}
+
+// ---------------------------------------------------------------- (141) con la demo, que hace lo mismo que la migración
+console.log('\nLa 141 en la app (con la demo)');
+{
+  const mensaje = async (fn) => { try { await fn(); return null; } catch (e) { return e.message; } };
+  const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
+  const api = crearApi(b);
+  const c = comunidad1219(api, b);
+  const como = (quien) => b.auth.entrar(`${quien}@fbe.demo`, 'demo');
+  await como('ruben');
+  check((await c.con141()) === true, 'la sonda: la demo tiene la 141');
+  const rub = api.uid();
+  // Retos entre amigos
+  const r = await c.crearRetoAmigos({ titulo: 'Entre amigos, 12 sesiones', tipo: 'meta', medida: 'sesiones', objetivo: 12 });
+  check(/^[A-HJ-NP-Z2-9]{6}$/.test(r.codigo), `Rubén crea un reto entre amigos (código ${r.codigo})`);
+  check(/objetivo/.test(await mensaje(() => c.crearRetoAmigos({ titulo: 'Sin objetivo', tipo: 'meta' }))), 'uno de meta común pide su objetivo');
+  await como('carlos');
+  const car = api.uid();
+  check((await c.unirmeRetoAmigos(r.codigo.toLowerCase())) === r.id && /ningún reto en marcha/.test(await mensaje(() => c.unirmeRetoAmigos('ZZZZZZ'))), 'Carlos entra con el código');
+  let mios = await c.retosAmigos();
+  check(mios.length === 1 && mios[0].personas.length === 2 && mios[0].personas.every((x) => Number.isInteger(x.valor)) && mios[0].mio === false, 'y lo ve, con lo que lleva cada uno');
+  // Temporada y llama
+  const t = await c.temporada();
+  check(t && t.filas.length >= 2 && t.filas.some((x) => x.yo) && t.filas.every((x) => Number.isInteger(x.semanas) && Number.isInteger(x.sesiones)) && Array.isArray(t.anterior.podio), 'la temporada: semanas completas y sesiones de cada uno, y el podio anterior');
+  const ll = await c.llama();
+  check(ll && ll.pct === 60 && Number.isInteger(ll.semanas) && /Solo el coach/.test(await mensaje(() => c.ajustarLlama(50))), 'la llama del equipo, y su porcentaje no lo cambia un atleta');
+  // Mis personas
+  await c.seguirPersona(rub, true, true);
+  check((await c.misPersonas())[rub]?.avisar === true && /ya te sigues/.test(await mensaje(() => c.seguirPersona(car, true))), 'Carlos sigue de cerca a Rubén, con aviso');
+  await c.seguirPersona(rub, false);
+  check(Object.keys(await c.misPersonas()).length === 0, 'y deja de seguirle');
+  // Gimnasio y estado
+  await c.guardarGimnasio('  Gimnasio   Central ');
+  await c.guardarEstado('viaje');
+  await como('ruben');
+  const fichas = await c.fichas();
+  check(fichas[car]?.gimnasio === 'Gimnasio Central' && fichas[car]?.estado === 'viaje', 'Rubén ve el gimnasio y el estado de Carlos');
+  // Competiciones
+  const hoy = new Date().toISOString().slice(0, 10);
+  const en20 = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  const comp = await c.guardarCompeticion({ titulo: 'Campeonato regional', deporte: 'powerlifting', fecha: en20, lugar: 'Madrid' });
+  check(!!comp && /de hoy a dentro de un año/.test(await mensaje(() => c.guardarCompeticion({ titulo: 'Pasada', deporte: 'carrera', fecha: '2020-01-01' }))), 'Rubén apunta su competición');
+  await como('carlos');
+  check((await c.suerteCompeticion(comp, true)) === 1, 'Carlos le desea suerte');
+  const comps = await c.competiciones();
+  check(comps.length === 1 && comps[0].nombre === 'Rubén M.' && comps[0].suerte === 1 && comps[0].yo_suerte === true && comps[0].fecha > hoy, 'y el equipo la ve con sus cuentas');
+  // Me ha servido
+  const muro = await api.muro({ limite: 30 });
+  const pregunta = muro.posts.find((p) => p.tema === 'pregunta');
+  const comentarios = await b.select('comunidad_comentarios', { eq: { post_id: pregunta.id }, cols: 'id,autor_id' });
+  const delCoach = comentarios.find((k) => k.autor_id !== car);
+  check((await c.meHaServido(delCoach.id, true)) === 1 && (await c.servidoCuentas([delCoach.id]))[delCoach.id]?.mio === true, 'Carlos marca «Me ha servido» en la respuesta del coach');
+  check((await c.ayudados(delCoach.autor_id)) === 1, 'y cuenta en a cuántas personas ha ayudado');
+  // Salir
+  await api.salirComunidad({ borrar: false });
+  await como('ruben');
+  mios = await c.retosAmigos();
+  check(mios[0].personas.length === 1 && !(await c.fichas())[car], 'al salir Carlos: fuera del reto y sin su gimnasio a la vista');
+  // Sin la migración
+  check(await mensaje(async () => falta141({ message: 'Could not find the function public.comunidad_reto_amigos_crear in the schema cache' })) === `${AVISO_141} (supabase/migraciones/141_comunidad_1219.sql).`
+    && await mensaje(async () => falta141(new Error('Otra cosa'))) === 'Otra cosa', 'sin la 141 en la base, lo dice (y los demás errores, tal cual)');
 }
 
 console.log(`\n${ok} correctas, ${mal} fallos`);

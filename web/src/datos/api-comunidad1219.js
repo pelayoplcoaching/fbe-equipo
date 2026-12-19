@@ -12,8 +12,76 @@ export function comunidad1219(api, b) {
   return f;
 }
 
+// Sin la migración 141, el error de la base se traduce; cualquier otro, tal cual
+export const AVISO_141 = 'Esto aún no está disponible: falta poner al día la base (migración 141)';
+export const falta141 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(reto[s]?_amigos[a-z_]*|temporada|llama[a-z_]*|seguir_persona|mi_gimnasio|mi_estado|fichas|competicion[a-z_]*|servido[a-z_]*|ayudados|141)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_141} (supabase/migraciones/141_comunidad_1219.sql).`);
+  }
+  throw e;
+};
+export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
+  ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
+export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
+  ['ciclismo', 'Ciclismo'], ['natacion', 'Natación'], ['crossfit', 'CrossFit'], ['hyrox', 'Hyrox'], ['otro', 'Otro']];
+
 function crear(api, b) {
+  let sonda141 = null;
   const f = {
+    // ¿Tiene la base la 141? (true | false; null si no se ha podido saber: se vuelve a preguntar)
+    async con141() {
+      if (!sonda141) {
+        const pr = b.rpc('comunidad_141', {}).then((x) => x === true).catch((e) => {
+          const m = `${e?.message || ''} ${e?.code || ''}`;
+          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(m) ? false : null;
+        });
+        sonda141 = pr;
+        pr.then((x) => { if (x == null && sonda141 === pr) sonda141 = null; });
+      }
+      return sonda141;
+    },
+    // ---- (141) Retos entre amigos
+    async retosAmigos() { return (await b.rpc('comunidad_retos_amigos', {}).catch(() => null)) || []; },
+    async crearRetoAmigos({ titulo, tipo = 'meta', medida = 'sesiones', objetivo = null, desde = null, hasta = null }) {
+      return b.rpc('comunidad_reto_amigos_crear', { p_titulo: String(titulo || '').trim(), p_tipo: tipo, p_medida: medida, p_objetivo: tipo === 'meta' ? Number(objetivo) || null : null, p_desde: desde, p_hasta: hasta }).catch(falta141);
+    },
+    async unirmeRetoAmigos(codigo) { return b.rpc('comunidad_reto_amigos_unirme', { p_codigo: String(codigo || '').trim().toUpperCase() }).catch(falta141); },
+    async salirRetoAmigos(id) { return b.rpc('comunidad_reto_amigos_salir', { p_reto: id }).catch(falta141); },
+    // ---- (141) Temporadas y la llama
+    async temporada(dia = null) { return b.rpc('comunidad_temporada', { p_dia: dia }).catch(() => null); },
+    async llama() { return b.rpc('comunidad_llama', {}).catch(() => null); },
+    async ajustarLlama(pct) { return b.rpc('comunidad_llama_ajustar', { p_pct: Number(pct) }).catch(falta141); },
+    // ---- (141) «Mis personas»: a quién sigo ({ [perfil_id]: { avisar } })
+    async misPersonas() {
+      const filas = await b.select('comunidad_seguidos', { eq: { quien: api.uid() }, cols: 'a_quien,avisar' }).catch(() => []);
+      return Object.fromEntries(filas.map((x) => [x.a_quien, { avisar: !!x.avisar }]));
+    },
+    async seguirPersona(perfilId, seguir, avisar = false) { return b.rpc('comunidad_seguir_persona', { p_perfil: perfilId, p_seguir: !!seguir, p_avisar: !!avisar }).catch(falta141); },
+    // ---- (141) El gimnasio y el estado de cada uno ({ [perfil_id]: { gimnasio, estado, estado_hasta } })
+    async fichas() {
+      const filas = (await b.rpc('comunidad_fichas', {}).catch(() => [])) || [];
+      return Object.fromEntries(filas.map((x) => [x.perfil_id, x]));
+    },
+    async guardarGimnasio(nombre) { return b.rpc('comunidad_mi_gimnasio', { p_gimnasio: String(nombre || '').trim() || null }).catch(falta141); },
+    async guardarEstado(estado, hasta = null) { return b.rpc('comunidad_mi_estado', { p_estado: estado || null, p_hasta: estado ? hasta || null : null }).catch(falta141); },
+    // ---- (141) Competiciones
+    async competiciones() { return (await b.rpc('comunidad_competiciones', {}).catch(() => null)) || []; },
+    async guardarCompeticion({ id = null, titulo, deporte = 'otro', fecha, lugar = '' }) {
+      return b.rpc('comunidad_competicion_guardar', { p_id: id, p_titulo: String(titulo || '').trim(), p_deporte: deporte, p_fecha: fecha, p_lugar: String(lugar || '').trim() || null }).catch(falta141);
+    },
+    async resultadoCompeticion(id, resultado) { return b.rpc('comunidad_competicion_resultado', { p_id: id, p_resultado: String(resultado || '').trim() || null }).catch(falta141); },
+    async borrarCompeticion(id) { return b.rpc('comunidad_competicion_borrar', { p_id: id }).catch(falta141); },
+    async suerteCompeticion(id, si) { return b.rpc('comunidad_competicion_suerte', { p_id: id, p_si: !!si }).catch(falta141); },
+    // ---- (141) «Me ha servido» ({ [comentario_id]: { n, mio } }) y a cuántas personas ha ayudado alguien
+    async servidoCuentas(ids = []) {
+      if (!ids.length) return {};
+      const filas = (await b.rpc('comunidad_servido_cuentas', { p_comentarios: ids.slice(0, 300) }).catch(() => [])) || [];
+      return Object.fromEntries(filas.map((x) => [x.comentario_id, { n: x.n, mio: !!x.mio }]));
+    },
+    async meHaServido(comentarioId, si) { return b.rpc('comunidad_servido', { p_comentario: comentarioId, p_si: !!si }).catch(falta141); },
+    async ayudados(perfilId) { return (await b.rpc('comunidad_ayudados', { p_perfil: perfilId }).catch(() => 0)) || 0; },
     // «El año del equipo» (logica/anio-equipo.js): los «<Mes> en el equipo» del año sumados (comunidad_mes_equipo, 045), las
     // quedadas y quién ha entrado. Sin la 045 (o sin nada que contar), null
     async anioEquipo(anio, hoy = hoyISO()) {
