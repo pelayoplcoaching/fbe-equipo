@@ -1616,7 +1616,8 @@ export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, ra
   morph.finales.current = { linea: d, area };
   const franjas = conFechas && bloques?.length ? franjasBloques(bloques, ini, fin, fin) : [];
   const prev = conMeta && conFechas && conMeta.hasta ? puntoPrevision({ x: dN, y: ultimo.y }, { x: conMeta.hasta, y: conMeta.y }, fin) : null;
-  const conU = (v) => `${num(v, dec)}${unidad ? ` ${unidad}` : ''}`;
+  // (los grados, pegados a la cifra: «51°»)
+  const conU = (v) => `${num(v, dec)}${unidad ? `${unidad === '°' ? '' : ' '}${unidad}` : ''}`;
   const textoPunto = (i) => `${fmtCorta(puntos[i].x)}: ${conU(puntos[i].y)}${prs.includes(i) ? `, récord${puntos[i].texto ? ` (${puntos[i].texto})` : ''}` : ''}${enCursoOk && i === n - 1 ? ', semana en curso' : ''}`;
   const ys = puntos.map((p) => p.y);
   const iMax = ys.indexOf(Math.max(...ys));

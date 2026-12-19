@@ -30,7 +30,7 @@ export function AnalisisVideo({ video, esCoach = false, revision = null, alGuard
   return (
     <section class="analisis panel-pad pila-s" aria-labelledby={id}>
       <div class="separa analisis-cab">
-        <h3 id={id}>{esCoach ? 'Análisis automático' : guardado ? 'El análisis de tu coach' : 'Analizar tu barra'}</h3>
+        <h3 id={id}>{esCoach ? 'Análisis a fondo' : guardado ? 'El análisis de tu coach' : 'Analizar tu barra'}</h3>
         <span class="chip aviso experimental">Experimental</span>
       </div>
       {error && <p class="nota peq" role="alert">{error}</p>}
