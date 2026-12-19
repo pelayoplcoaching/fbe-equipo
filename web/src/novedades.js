@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.343': {
+    // (19/12/2026, noche: la comunidad, tanda A2: «#ejercicio» enlaza a su ficha de técnica y el calendario del mes del coach.
+    // Pelayo dio el visto bueno a todo a las 22:09: «sigue ejecutando según lo previsto, te doy visto bueno a todo»)
+    atleta: [
+      'En el muro, escribe # y el nombre de un ejercicio («#sentadilla»): enlaza a su ficha de técnica.',
+    ],
+    coach: [
+      'El calendario del equipo es ya el del mes: eventos y quedadas, lo programado, los retos y las competiciones, juntos.',
+    ],
+  },
   '0.342': {
     // (19/12/2026: la comunidad, tanda del 19/12, segunda parte, con la migración 141: los vídeos de técnica en el muro, los retos
     // entre amigos, la temporada, la llama, «Mis personas», el gimnasio y el estado, las competiciones y «Me ha servido»; y la
