@@ -7,7 +7,7 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.341': {
-    // (19/12/2026: la comunidad, tanda del 19/12, primera parte; textos pendientes del visto bueno de Pelayo)
+    // (19/12/2026: la comunidad, tanda del 19/12, primera parte; textos aprobados por Pelayo a las 17:05: «Visto bueno a todo»)
     atleta: [
       'En Equipo, «El año del equipo»: lo que habéis hecho entre todos en 2026.',
       'Los avisos del coach, juntos en la pestaña «Avisos» de Equipo.',
