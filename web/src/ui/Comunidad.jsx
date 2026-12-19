@@ -77,6 +77,8 @@ import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
 import { TextoConEtiquetas, useFichasEtiquetas } from './Etiquetas.jsx';
 import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } from '../logica/etiquetas.js';
+// (A2 #11) el resumen de un hilo largo, hecho en el iPhone
+import { ResumenHilo } from './ResumenHilo.jsx';
 import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
 import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
@@ -2042,6 +2044,8 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
       <div class="pila">
         {/* (belleza 16) la publicación, en pequeño, arriba */}
         <PostMini post={post} />
+        {/* (A2 #11) con 8 comentarios o más, en la app de iPhone con Apple Intelligence: el hilo, resumido por el móvil */}
+        {lista.datos && <ResumenHilo post={post} comentarios={lista.datos} />}
         {lista.cargando && !lista.datos ? <EsqueletoComentarios /> : !(lista.datos || []).length ? (
           <p class="secundario">Aún no hay comentarios. ¡Anímale!</p>
         ) : (

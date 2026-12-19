@@ -8,6 +8,7 @@ import { crearApi } from '../web/src/datos/api.js';
 import { comunidad1219, falta141, AVISO_141 } from '../web/src/datos/api-comunidad1219.js';
 import { cosasDelMes, cuentaPorTipo, textoDiaCalendario, TIPOS_CALENDARIO } from '../web/src/logica/calendario-mes.js';
 import { partesMadrid } from '../web/src/logica/fechas.js';
+import { ofrecerResumen, textoHilo, leerResumenHilo, comentariosConTexto, INSTRUCCIONES_HILO, MIN_COMENTARIOS_RESUMEN } from '../web/src/logica/resumen-hilo.js';
 
 let ok = 0, mal = 0;
 const check = (c, m) => { if (c) { ok++; console.log(`  ✓ ${m}`); } else { mal++; console.log(`  ✗ ${m}`); } };
@@ -189,6 +190,31 @@ console.log('\nEl calendario del mes (logica/calendario-mes.js)');
     'cada día, para los lectores de pantalla, con cuántas cosas tiene');
 }
 
+// ---------------------------------------------------------------- (A2 #11) El resumen de un hilo largo, en el iPhone
+console.log('\nEl resumen de un hilo largo (logica/resumen-hilo.js)');
+{
+  const post = { id: 'p', autor: { nombre: 'Ana L.' }, texto: '¿Alguien más entrena a primera hora? A las 7 el gimnasio está vacío' };
+  const com = (i, extra = {}) => ({ id: `c${i}`, autor: { nombre: i % 3 ? `Persona ${i}` : 'Pelayo', coach: !(i % 3) }, texto: `Comentario número ${i}, entreno a las ${6 + (i % 3)}`, creado_en: `2026-12-1${i % 10}T0${i % 10}:00:00Z`, ...extra });
+  const siete = Array.from({ length: 7 }, (_, i) => com(i + 1));
+  check(MIN_COMENTARIOS_RESUMEN === 8 && !ofrecerResumen(siete) && ofrecerResumen([...siete, com(8)]), 'se ofrece desde 8 comentarios con texto');
+  check(!ofrecerResumen([...siete, com(8, { oculto: true })]) && !ofrecerResumen([...siete, com(8, { retenido: true })]) && !ofrecerResumen([...siete, com(8, { texto: '  ' })]),
+    'los ocultos, los pendientes de revisión y los que no tienen texto (una pegatina, una foto) no cuentan');
+  const ocho = [...siete, com(8)].reverse();
+  const t = textoHilo(post, ocho);
+  const lineas = t.split('\n');
+  check(lineas[0].startsWith('Publicación de Ana L.: ¿Alguien más') && lineas.length === 9 && lineas.some((l) => l.startsWith('Coach: ')) && /Comentario número 1,/.test(lineas[1]),
+    'el texto: la publicación y una línea por comentario, en orden, con «Coach» para el coach');
+  const largo = Array.from({ length: 40 }, (_, i) => com(i + 1, { texto: `${'palabra '.repeat(30)}${i}`, creado_en: `2026-12-19T10:${String(i).padStart(2, '0')}:00Z` }));
+  const tl = textoHilo(post, largo);
+  check(tl.length <= 3700 && /\(antes hubo \d+ comentarios más\)/.test(tl) && tl.trim().endsWith('39'), 'un hilo muy largo: se queda con lo último y dice cuántos quedan fuera');
+  const r = leerResumenHilo('idea: Varios entrenan a las 7 y el gimnasio está vacío\n- idea: El coach recomienda calentar más\nidea: Hay 12 personas a esa hora\nrespuesta: Sí, se puede cambiar el día\nrespuesta: otra', t);
+  check(r && r.ideas.length === 2 && r.ideas[0].startsWith('Varios entrenan a las 7') && r.respuesta === 'Sí, se puede cambiar el día', 'lee las ideas y una respuesta; la que trae una cifra que no está en el hilo («12 personas»), fuera');
+  check(leerResumenHilo('No sé', t) === null && leerResumenHilo('respuesta: algo', t) === null && leerResumenHilo('idea: Se habla de entrenar\nrespuesta: ninguna', t).respuesta === null,
+    'sin ideas, nada; «respuesta: ninguna» no se enseña');
+  check(/no des consejos ni diagnósticos/.test(INSTRUCCIONES_HILO) && /no añadas cifras/.test(INSTRUCCIONES_HILO), 'las instrucciones: solo lo escrito, sin consejos ni cifras inventadas');
+  check(comentariosConTexto([com(2, { creado_en: '2026-12-19T12:00:00Z' }), com(1, { creado_en: '2026-12-19T11:00:00Z' })]).map((c) => c.id).join() === 'c1,c2', 'en orden de llegada');
+}
+
 // ---------------------------------------------------------------- (141) con la demo, que hace lo mismo que la migración
 console.log('\nLa 141 en la app (con la demo)');
 {
@@ -277,14 +303,20 @@ console.log('\nLa 141 en la app (con la demo)');
   const legal = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const secc = (t) => legal.PRIVACIDAD.find((x) => x[0] === t)?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.67' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.67', 'con la 141, la política 2026-12.67');
+  {
+    const ip = legal.PRIVACIDAD.find((x) => x[0] === 'La app de iPhone')?.[1] || '';
+    check(/resumir un hilo largo de la comunidad \(con Apple Intelligence, solo con lo que ya ves en ese hilo; el resumen no se guarda\)/.test(ip)
+      && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
+      '(A2 #11) la política 2026-12.68: el resumen de un hilo, en tu iPhone (y su novedad, corta)');
+  }
+  check(legal.VERSION_LEGAL === '2026-12.68' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.68', 'con la 141, la política vigente (2026-12.68 desde el resumen de un hilo)');
   const sin141 = crearApi({ ...b, rpc: (f, a) => (f === 'comunidad_141' ? Promise.reject(new Error('Could not find the function public.comunidad_141 in the schema cache')) : b.rpc(f, a)) });
   check(await sin141.versionLegal() === '2026-12.66' && (await comunidad1219(sin141, b).con141()) === false, 'sin la 141, la base se queda en la 2026-12.66 y la app no enseña nada de la tanda');
   check(secc('Tus vídeos de técnica').startsWith('Tus vídeos de técnica siguen siendo privados: los veis tú y tu coach. Solo si tú decides compartir uno en el equipo')
     && secc('Tus vídeos de técnica').includes('nunca los kilos, el tempo ni lo que habéis hablado sobre el vídeo') && !secc('Tus vídeos de técnica').includes('nadie más. Si al enviar')
     && secc('La comunidad, a tu medida').includes('A quién sigues de cerca («Mis personas») solo lo ves tú.') && secc('La comunidad, a tu medida').includes('tu gimnasio y tu estado'),
     'la política dice que un vídeo solo se ve si se comparte (con la corrección, sin kilos) y lo demás que se ve solo si se elige');
-  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso de privacidad, corta y con un título que no repite otro');
   await como('ruben');
   const d141 = await b.rpc('comunidad_mis_datos_141', {});

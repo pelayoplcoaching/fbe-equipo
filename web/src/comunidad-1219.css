@@ -313,3 +313,12 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c19-cal-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--r-10); background: var(--hoja-2); color: var(--cal); }
 .c19-cal-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) > svg { width: var(--ico-18); height: var(--ico-18); }
 @media (forced-colors: active) { .c19-cal-ley:not(#e#e#e#e#e#e#e#e#e#e#e#e) > i, i[class^="c19-cal-"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: CanvasText; } }
+
+/* ---- (A2 #11, 19/12) «Resumir el hilo con tu iPhone»: el boton, discreto, y el resumen en una caja con el borde de la marca */
+.c19-rh:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; }
+.c19-rh-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c19-rh-caja:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-10) var(--esp-12); border-left: var(--filo-marca) solid var(--morado); border-radius: var(--r-10); background: var(--acento-a12); }
+.c19-rh-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-6); color: var(--morado); font-size: var(--letra-14); }
+.c19-rh-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) > svg { width: var(--ico-16); height: var(--ico-16); }
+.c19-rh-ideas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding-left: var(--esp-16); }
+.c19-rh-resp:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; }

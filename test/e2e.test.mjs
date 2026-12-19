@@ -7834,6 +7834,15 @@ if (parte('La comunidad, migración 141')) try {
   console.log('  ✗ la comunidad, migración 141:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (A2 #11) El resumen de un hilo largo del muro, hecho en el iPhone (con la app simulada)
+if (parte('El resumen de un hilo, en el iPhone')) try {
+  const { probarResumenHilo } = await import('./e2e-resumen-hilo.mjs');
+  await probarResumenHilo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el resumen de un hilo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
