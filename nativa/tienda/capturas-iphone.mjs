@@ -11,6 +11,9 @@ const srv = await servir(`${app}/dist`, 4192);
 const nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', args: ['--disable-background-networking', '--disable-component-update', '--no-first-run'] });
 async function abrir(quien) {
   const ctx = await nav.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'light' });
+  // (19/12/2026, tienda 1.0.7) FBE_FECHA: la demo en ese dia y esa hora (hora de Madrid, p. ej. 2026-12-17T18:30:00+01:00), con el
+  // reloj andando (clock.install; con setFixedTime las animaciones no avanzan y la hoja de medallas sale a medias)
+  if (process.env.FBE_FECHA) await ctx.clock.install({ time: new Date(process.env.FBE_FECHA) });
   const p = await ctx.newPage(); p.setDefaultTimeout(15000);
   await p.goto('http://localhost:4192/?demo');
   await p.getByRole('button', { name: new RegExp(quien) }).first().click();
