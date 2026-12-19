@@ -8,7 +8,7 @@
 // el reproductor lo abre a 0,25× o 0,5×. Si no lo da (el iPhone, con Safari, solo da 30 o 60 a una web), se dice y se
 // propone la cámara lenta del propio móvil y elegir el vídeo de la galería.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Icono, Segmentos, usePreferencia, useAtraparFoco, Capa } from '../comunes.jsx';
+import { Icono, Segmentos, usePreferencia, useAtraparFoco, Capa, useApp } from '../comunes.jsx';
 import { prepararAudio, vibrarCorto } from '../atleta/sesion-audio.js';
 import { sonarFBE } from '../sonido.js';   // (sonido, tanda 2) la cuenta y la grabación, con la familia de FBE
 import { encuadreDe, nivelDe, textoNivel, CUENTAS_ATRAS, PARAR_SOLA, MAX_GRABACION_SEG, formatoVideo, errorCamara } from '../../logica/tecnica.js';
@@ -48,6 +48,11 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
   const [fpsReal, setFpsReal] = useState(null);
   const [verPorQue, setVerPorQue] = useState(false);
   const [nativa, setNativa] = useState(null); // { fps } de la cámara del iPhone (en la app), si llega a 60
+  // (19/12/2026, análisis automático, punto 1) El encuadre comprobado con los puntos del cuerpo, en directo, hasta empezar a
+  // grabar (ui/tecnica/analisis/encuadre-vivo.js, que se descarga al abrir la cámara)
+  const app = useApp();
+  const demo = app?.modo === 'demo';
+  const [encuadre, setEncuadre] = useState(null);
   useEffect(() => { let vivo = true; capacidadNativa().then((c) => { if (vivo && c && c.fps >= 60) setNativa(c); }); return () => { vivo = false; }; }, []);
   const r = useRef({});
 
@@ -84,6 +89,17 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
       });
     return () => { vivo = false; soltarCamara(); };
   }, [trasera, abrir, lenta]);
+
+  const vigilando = lista && !error && (estado === 'camara' || estado === 'contando');
+  useEffect(() => {
+    if (!vigilando) { setEncuadre(null); return undefined; }
+    let vivo = true, parar = null;
+    import('./analisis/encuadre-vivo.js').then((m) => {
+      if (!vivo || !m.poseParaCamara(demo)) return;
+      parar = m.vigilarEncuadre({ video: () => video.current, vista: enc.vista, demo, alCambio: (x) => vivo && setEncuadre(x) });
+    }).catch(() => {});
+    return () => { vivo = false; parar?.(); };
+  }, [vigilando, enc.vista, trasera, abrir, lenta]);
 
   // El nivel (DeviceOrientation): en iPhone hace falta pedir permiso con un toque; si no hay sensor, no sale
   const escucharNivel = () => {
@@ -231,6 +247,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
             {nivel && (
               <span class={`camara-nivel ${nivel.estado}`} aria-hidden="true"><i style={{ transform: `rotate(${Math.max(-30, Math.min(30, -nivel.inclinacion))}deg)` }} /></span>
             )}
+            {encuadre && vigilando && <span class={`aa-encuadre aa-encuadre-${encuadre.estado}`} role="status" aria-live="polite"><Icono n={encuadre.estado === 'ok' ? 'hecho' : 'camara'} />{encuadre.texto}</span>}
             {cuenta != null && <span class="camara-cuenta num" role="timer" aria-live="assertive">{cuenta}</span>}
             {grabando && <span class="camara-rec num" role="timer" aria-label={`Grabando: ${mmss(seg)}`}><span class="camara-rec-punto" aria-hidden="true" />{mmss(seg)}{pararSola > 0 ? ` / ${mmss(pararSola)}` : ''}</span>}
             {error && <div class="camara-error" role="alert"><p>{error}</p><button class="btn" onClick={cerrar}>Elegir de la galería</button></div>}

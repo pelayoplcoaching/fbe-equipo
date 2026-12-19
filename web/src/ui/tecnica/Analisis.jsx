@@ -49,3 +49,15 @@ export function AnalisisVideo({ video, esCoach = false, revision = null, alGuard
     </section>
   );
 }
+
+// (19/12/2026, análisis automático) «Tu análisis»: arranca solo en cuanto hay vídeo (ui/tecnica/analisis/AnalisisAuto.jsx, que
+// se descarga entonces; el modelo de los puntos del cuerpo, al empezar). modo: 'esencial' (FBE Esencial, sin coach: lo bien y
+// una cosa a mejorar), 'coach' (todo) o 'atleta' (FBE Equipo: solo lo medido; la técnica se la corrige su coach).
+let moduloAuto = null;
+const cargarAuto = () => (moduloAuto ||= import('./analisis/AnalisisAuto.jsx').then((m) => estilosPendientes().then(() => m)).catch((e) => { moduloAuto = null; throw e; }));
+export function AnalisisAutoVideo(props) {
+  const [M, setM] = useState(null);
+  useEffect(() => { let vivo = true; cargarAuto().then((m) => vivo && setM(() => m.default)).catch(() => {}); return () => { vivo = false; }; }, []);
+  return M ? <M {...props} /> : null;
+}
+

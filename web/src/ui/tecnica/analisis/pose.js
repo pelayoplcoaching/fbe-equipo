@@ -4,6 +4,8 @@
 // entonces, no al instalar la app). La imagen va al modelo en este dispositivo: no sale a ningún sitio.
 // crearDetector() → { detectar(lienzo, t) → [33 × { x, y, visibility }] | null, cerrar() }: la misma interfaz para el
 // modelo de verdad y para el de prueba de la demo (window.__fbePosePrueba(t), solo en la demo).
+// (19/12/2026, análisis automático) complejidad: 0, el modelo «lite» (rápido: la cámara en directo y el coach a mano); 1, el
+// «full» (más preciso, para analizar un vídeo grabado). Cada uno se descarga solo la primera vez que se usa.
 
 export const RUTA_POSE = typeof __POSE__ !== 'undefined' ? __POSE__ : null;
 export const poseDisponible = (demo = false) => !!RUTA_POSE || (demo && typeof globalThis.__fbePosePrueba === 'function');
@@ -25,7 +27,7 @@ function cargarScript() {
   return cargando;
 }
 
-export async function crearDetector({ demo = false, alEstado = () => {} } = {}) {
+export async function crearDetector({ demo = false, alEstado = () => {}, complejidad = 0 } = {}) {
   // La demo puede probar la pantalla con puntos de mentira (las pruebas de punta a punta)
   if (demo && typeof globalThis.__fbePosePrueba === 'function') {
     const f = globalThis.__fbePosePrueba;
@@ -35,7 +37,7 @@ export async function crearDetector({ demo = false, alEstado = () => {} } = {}) 
   alEstado('descargando');
   await cargarScript();
   const pose = new window.Pose({ locateFile: (f) => `${RUTA_POSE}${f}` });
-  pose.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, smoothSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false });
+  pose.setOptions({ modelComplexity: complejidad === 1 ? 1 : 0, smoothLandmarks: true, enableSegmentation: false, smoothSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false });
   let pendiente = null;
   pose.onResults((r) => { const f = pendiente; pendiente = null; f?.(r?.poseLandmarks || null); });
   alEstado('preparando');

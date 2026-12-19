@@ -1,0 +1,34 @@
+/* (19/12/2026) Analisis automatico de los videos de tecnica: "Tu analisis" (ui/tecnica/analisis/AnalisisAuto.jsx) y el
+   encuadre comprobado en la camara guiada (CamaraVideo.jsx, encuadre-vivo.js). Clases con el prefijo aa-. */
+.aa { border: var(--filo-fino) solid var(--linea); border-radius: var(--r-16); background: var(--hoja); }
+.aa-cab { gap: var(--esp-8); align-items: center; }
+.aa-cab h3 { margin: 0; font-size: var(--letra-16); }
+.aa-progreso { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-6) var(--esp-10); align-items: center; }
+.aa-progreso progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: var(--morado); }
+.aa-resumen { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.aa-reps { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.aa-rep { min-width: 36px; min-height: 36px; padding: 0 var(--esp-8); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--linea); background: var(--hoja-2); color: var(--tinta); font-weight: 700; cursor: pointer; }
+.aa-rep:disabled { cursor: default; }
+.aa-rep:not(:disabled):hover { border-color: var(--morado); }
+.aa-rep:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.aa-rep-mal { border-color: var(--aviso-borde); background: var(--aviso-suave); color: var(--aviso); }
+.aa-proxima { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--oro-suave); border-left: 4px solid var(--oro); }
+.aa-et { margin: 0 0 var(--esp-2); font-size: var(--letra-12); font-weight: 700; letter-spacing: .02em; color: var(--tinta-2); }
+.aa-texto { margin: 0; font-size: var(--letra-15); font-weight: 600; color: var(--tinta); text-wrap: pretty; }
+.aa-bien, .aa-otras, .aa-avisos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-6); }
+.aa-bien li, .aa-otras li, .aa-avisos li { display: flex; gap: var(--esp-8); align-items: flex-start; }
+.aa-bien li { color: var(--tinta); }
+.aa-bien li > svg { flex: none; color: var(--ok); margin-top: 2px; }
+.aa-otras li > svg { flex: none; color: var(--aviso); margin-top: 2px; }
+.aa-avisos li > svg { flex: none; margin-top: 1px; }
+.aa-mas { justify-self: start; }
+.aa-todo-bien { margin: 0; color: var(--ok); font-weight: 600; }
+.aa-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* El encuadre, encima de la imagen de la camara */
+.aa-encuadre { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: var(--esp-8); padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--noche-0) 80%, transparent); color: var(--blanco); font-size: var(--letra-14); font-weight: 600; text-align: center; pointer-events: none; z-index: 2; }
+.aa-encuadre > svg { flex: none; }
+.aa-encuadre-ok > svg { color: var(--verde-300); }
+.aa-encuadre-ajustar > svg { color: var(--oro-200); }
+.aa-encuadre-nadie > svg { color: var(--tiza); }
+@media (prefers-reduced-motion: no-preference) { .aa-encuadre { transition: background-color var(--mov-breve) ease; } }
+@media (forced-colors: active) { .aa-proxima { border-left-color: CanvasText; } .aa-encuadre { border: 1px solid CanvasText; } }

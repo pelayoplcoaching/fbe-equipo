@@ -10,6 +10,8 @@ import { vibrar } from '../hapticos.js';
 // (1.0.5, punto 7) «Tu técnica, revisada por ti»: lo que mirar (de su ficha) y sus vídeos guardados en el móvil
 import { puntosDeFicha, conQueComparar } from '../../logica/tecnica-propia.js';
 import { hoyISO } from '../../logica/fechas.js';
+// (19/12/2026, análisis automático) «Tu análisis» de lo que grabas (se descarga al haber vídeo) y la cámara con guía
+import { AnalisisAutoVideo } from '../tecnica/Analisis.jsx';
 
 export const PRACTICA = ['emparejar', 'ordenar', 'vf'];
 export const MICRO = ['calc1rm', 'rirpe'];
@@ -223,7 +225,13 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercic
   useEffect(() => () => { if (mio) URL.revokeObjectURL(mio); }, [mio]);
   useEffect(() => () => { if (antes?.url) URL.revokeObjectURL(antes.url); }, [antes]);
   useEffect(() => { if (yo.current) yo.current.playbackRate = lento ? 0.5 : 1; }, [lento, mio]);
-  const elegir = (ev) => { const f = ev.currentTarget.files?.[0]; if (!f) return; if (mio) URL.revokeObjectURL(mio); setMio(URL.createObjectURL(f)); setArchivo(f); setGuardadoId(null); setSinSitio(false); };
+  const usar = (f) => { if (!f) return; if (mio) URL.revokeObjectURL(mio); setMio(URL.createObjectURL(f)); setArchivo(f); setGuardadoId(null); setSinSitio(false); };
+  const elegir = (ev) => usar(ev.currentTarget.files?.[0]);
+  // (19/12/2026, análisis automático, punto 1) La cámara con guía (comprueba el encuadre antes de grabar): si el navegador
+  // puede grabar; si no, la cámara del móvil de siempre
+  const puedeGuia = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof globalThis.MediaRecorder === 'function';
+  const [Camara, setCamara] = useState(null);
+  const abrirCamara = () => import('../tecnica/CamaraVideo.jsx').then((m) => setCamara(() => m.CamaraVideo)).catch(() => {});
   const hoy = hoyISO();
   const candidato = propia ? conQueComparar(guardados, hoy, { sin: guardadoId }) : null;
   async function guardar() {
@@ -241,6 +249,7 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercic
   }
   return (
     <Hoja titulo="Grábate y compáralo" alCerrar={alCerrar} ancho>
+        {Camara && <Camara ejercicio={{ nombre }} titulo={`Grábate: ${nombre || 'tu serie'}`} alCerrar={() => setCamara(null)} alGrabar={(f) => { setCamara(null); usar(f); }} />}
         <div class="comparar">
           {/* (imágenes, 18/12/2026) «Tu técnica, revisada por ti» (FBE Esencial): su dibujo, antes de grabar */}
           {propia && !mio && !antes && <Imagen id="esencial-tecnica-propia" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />}
@@ -249,7 +258,9 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercic
             <figure class="comparar-tuyo">
               {mio
                 ? <video ref={yo} src={mio} controls playsInline loop muted aria-label="Tu vídeo" />
-                : <label class="comparar-grabar btn btn-primario"><Icono n="camara" />Grabar mi serie<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>}
+                : puedeGuia
+                  ? <span class="comparar-grabar pila-xs"><button type="button" class="btn btn-primario" onClick={abrirCamara}><Icono n="camara" />Grabar mi serie</button><label class="btn-texto">Elegir un vídeo<input class="aa-oculto" type="file" accept="video/*" onChange={elegir} /></label></span>
+                  : <label class="comparar-grabar btn btn-primario"><Icono n="camara" />Grabar mi serie<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>}
               <figcaption>Tú{mio && <button type="button" class="btn-texto" aria-pressed={lento ? 'true' : 'false'} onClick={() => setLento(!lento)}>{lento ? 'A cámara lenta' : 'Velocidad normal'}</button>}</figcaption>
             </figure>
             {antes ? (
@@ -264,7 +275,10 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercic
               </figure>
             )}
           </div>
-          {mio && <label class="btn-texto comparar-otro"><Icono n="camara" />Grabar otra<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>}
+          {mio && (puedeGuia
+            ? <button type="button" class="btn-texto comparar-otro" onClick={abrirCamara}><Icono n="camara" />Grabar otra</button>
+            : <label class="btn-texto comparar-otro"><Icono n="camara" />Grabar otra<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>)}
+          {mio && <AnalisisAutoVideo src={mio} ejercicio={{ nombre }} modo={sinCoach ? 'esencial' : 'atleta'} alIr={(t) => { const v = yo.current; if (v) { v.currentTime = t; v.play?.().catch(() => {}); } }} />}
           {propia && (mio || candidato) && (
             <div class="fila-envolver">
               {mio && <button type="button" class="btn btn-peq" disabled={guardando || !!guardadoId} aria-pressed={guardadoId ? 'true' : 'false'} onClick={guardar}><Icono n="guardar" />{guardadoId ? 'Guardado en este móvil' : 'Guardar en este móvil'}</button>}

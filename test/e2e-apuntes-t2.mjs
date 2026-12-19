@@ -174,7 +174,8 @@ export async function probarApuntesPractica({ navegador, check, base = 'http://l
         await tarjeta.getByRole('button', { name: 'Grábate y compáralo' }).click();
         const sheet = p.locator('.hoja-dialogo', { hasText: 'Grábate y compáralo' });
         await sheet.waitFor();
-        const input = sheet.locator('input[type=file][capture]').first();
+        // (19/12/2026) con la cámara con guía, «Elegir un vídeo» (sin capture); sin ella, la cámara del móvil (con capture)
+        const input = sheet.locator('input[type=file]').first();
         const pide = await input.getAttribute('accept') === 'video/*' && /se queda en este móvil/.test(await sheet.textContent());
         await input.setInputFiles({ name: 'serie.mp4', mimeType: 'video/mp4', buffer: Buffer.from('no es un vídeo de verdad') });
         await sheet.locator('video').waitFor({ timeout: 3000 }).catch(() => {});

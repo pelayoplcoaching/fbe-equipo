@@ -22,14 +22,15 @@ rmSync(salida, { recursive: true, force: true });
 mkdirSync(salida, { recursive: true });
 
 // v0.58: el análisis automático de los vídeos. El worker que sigue la barra va aparte (chunks/analisis-<hash>.js) y los
-// puntos del cuerpo usan MediaPipe Pose (@mediapipe/pose, Apache-2.0): su modelo «lite», su wasm y su grafo se copian en
+// puntos del cuerpo usan MediaPipe Pose (@mediapipe/pose, Apache-2.0): sus modelos «lite» y (19/12/2026, el análisis
+// automático) «full», su wasm y su grafo se copian en
 // modelos/pose-<versión>/ y se sirven desde la propia app (nunca de un CDN). Solo se descargan al usarlos: el service worker
 // no los guarda al instalar (los guarda la primera vez que se piden). En la demo de un solo archivo no van (no caben).
 const POSE_PAQUETE = join(raiz, 'node_modules/@mediapipe/pose');
 const POSE_VERSION = JSON.parse(readFileSync(join(POSE_PAQUETE, 'package.json'), 'utf8')).version;
 const POSE_DIR = `modelos/pose-${POSE_VERSION}/`;
 const POSE_ARCHIVOS = ['pose.js', 'pose_solution_packed_assets_loader.js', 'pose_solution_packed_assets.data', 'pose_solution_simd_wasm_bin.js', 'pose_solution_simd_wasm_bin.wasm',
-  'pose_solution_wasm_bin.js', 'pose_solution_wasm_bin.wasm', 'pose_web.binarypb', 'pose_landmark_lite.tflite'];
+  'pose_solution_wasm_bin.js', 'pose_solution_wasm_bin.wasm', 'pose_web.binarypb', 'pose_landmark_lite.tflite', 'pose_landmark_full.tflite'];
 let rutaWorker = null;
 if (!demo) {
   const w = await esbuild.build(opcionesWorker(raiz));

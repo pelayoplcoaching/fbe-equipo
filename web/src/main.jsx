@@ -96,6 +96,8 @@ import './hoy-bello.css';
 import './explica.css';
 import './seguimiento.css';
 import './color-capa.css';
+// (19/12/2026) el análisis automático de los vídeos y el encuadre en la cámara (clases aa-)
+import './analisis-auto.css';
 import { App } from './ui/App.jsx';
 import { configurarRecuerdosGuardados, precargarRecuerdos } from './ui/comunes.jsx';
 import { aplicarTema } from './ui/ajustes.js';

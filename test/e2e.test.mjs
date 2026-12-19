@@ -7794,6 +7794,16 @@ if (parte('Volver a abrir la app el mismo día')) try {
   console.log('  ✗ volver a abrir la app el mismo día:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (19/12/2026) el análisis automático de los vídeos: sale solo (coach: todo; atleta de FBE Equipo: lo medido) y la cámara
+// guiada comprueba el encuadre antes de grabar
+if (parte('Vídeos: el análisis automático')) try {
+  const { probarVideoAuto } = await import('./e2e-video-auto.mjs');
+  await probarVideoAuto({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el análisis automático de los vídeos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

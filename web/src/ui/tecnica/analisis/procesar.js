@@ -30,6 +30,16 @@ export async function abrirVideo(src, senal = null) {
     }), 20000, 'El vídeo tarda demasiado en cargar: prueba otra vez.');
     comprobar(senal);
     if (!v.videoWidth || !v.videoHeight) throw new Error('Este vídeo no tiene imagen que analizar.');
+    // (19/12/2026) Un vídeo recién grabado con la cámara de la web (WebM) no sabe lo que dura hasta leerlo entero: se le
+    // pide ir muy lejos para que lo calcule, y se vuelve al principio
+    if (!Number.isFinite(v.duration) || !(v.duration > 0)) {
+      await conTiempo(new Promise((ok) => {
+        const listo = () => { if (Number.isFinite(v.duration) && v.duration > 0) { v.removeEventListener('durationchange', listo); ok(); } };
+        v.addEventListener('durationchange', listo);
+        try { v.currentTime = 1e7; } catch { ok(); }
+      }), 5000, 'tiempo').catch(() => {});
+      try { v.currentTime = 0; } catch { /* */ }
+    }
     const dur = Number.isFinite(v.duration) ? v.duration : 0;
     return { v, w: v.videoWidth, h: v.videoHeight, dur, cerrar };
   } catch (e) { cerrar(); throw e; }

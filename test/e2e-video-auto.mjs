@@ -1,0 +1,164 @@
+// (19/12/2026) El análisis automático de los vídeos de técnica, en la demo con puntos del cuerpo de prueba (el modelo de
+// verdad no encontraría a nadie en el vídeo de ejemplo, que es un dibujo): una sentadilla corta, dos repeticiones.
+//   · El coach abre el vídeo de Ana en Revisar: «Análisis automático» sale solo, con las repeticiones, el ritmo y, como «Para la
+//     próxima», «Baja algo más»; tocar una repetición lleva el vídeo allí.
+//   · Ana, en su propio vídeo: «Tu análisis» con lo medido y sin correcciones (se las hace su coach).
+//   · La cámara guiada comprueba el encuadre antes de grabar (y en la cuenta atrás); al grabar, se para.
+//   · Sin los puntos de prueba (en la demo), no sale nada ni se pide el modelo.
+//   Dentro de e2e.test.mjs:  const { probarVideoAuto } = await import('./e2e-video-auto.mjs'); await probarVideoAuto({ navegador, check });
+
+// Los puntos de prueba: un monigote de lado que hace dos medias sentadillas en 3 s (lo mismo que test/tecnica-auto.test.mjs)
+function posePrueba() {
+  const W = 360, H = 640;
+  const IDX = { nariz: [0, 0], boca: [9, 10], oreja: [7, 8], hombro: [11, 12], codo: [13, 14], muneca: [15, 16], cadera: [23, 24], rodilla: [25, 26], tobillo: [27, 28], talon: [29, 30], pie: [31, 32] };
+  const arriba = { nariz: [165, 200], boca: [167, 206], oreja: [158, 198], hombro: [152, 225], codo: [150, 250], muneca: [159, 220], cadera: [150, 350], rodilla: [156, 450], tobillo: [150, 550], talon: [141, 555], pie: [181, 556] };
+  const abajo = { nariz: [190, 274], boca: [192, 280], oreja: [183, 272], hombro: [170, 300], codo: [167, 325], muneca: [175, 296], cadera: [135, 415], rodilla: [186, 456], tobillo: [150, 550], talon: [141, 555], pie: [181, 556] };
+  const fase = (t) => { const x = t - 0.2; if (x < 0 || x >= 2.6) return 0; const c = x % 1.3; return c < 0.25 ? 0 : c < 0.75 ? (c - 0.25) / 0.5 : c < 0.85 ? 1 : 1 - (c - 0.85) / 0.45; };
+  window.__fbePosePrueba = (t) => {
+    const u = fase(t);
+    const kp = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.02 }));
+    for (const [n, [i, d]] of Object.entries(IDX)) {
+      const x = arriba[n][0] + (abajo[n][0] - arriba[n][0]) * u, y = arriba[n][1] + (abajo[n][1] - arriba[n][1]) * u;
+      kp[i] = { x: x / W, y: y / H, visibility: 0.95 };
+      if (d !== i) kp[d] = { x: (x + 3) / W, y: (y - 2) / H, visibility: 0.3 };
+    }
+    return kp;
+  };
+}
+
+export async function probarVideoAuto({ navegador, check, base = 'http://localhost:4174' }) {
+  const errores = [];
+  async function abrir(conPrueba = true) {
+    const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errores.push(e.message));
+    const pedidas = [];
+    p.on('request', (r) => pedidas.push(r.url()));
+    if (conPrueba) await p.addInitScript(posePrueba);
+    await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); } catch { /* */ } });
+    await p.goto(`${base}/?demo`);
+    return { ctx, p, pedidas };
+  }
+  const cerrarDialogos = async (p) => {
+    for (let i = 0; i < 6; i++) {
+      const d = p.locator('[role=dialog]').last();
+      if (!(await d.isVisible().catch(() => false))) break;
+      let hecho = false;
+      for (const nombre of ['Entendido', 'Cerrar', 'Ahora no', 'Seguir', 'Empezar', 'Saltar']) {
+        const b = d.getByRole('button', { name: nombre, exact: true }).first();
+        if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 4000 }).catch(() => {}); hecho = true; break; }
+      }
+      if (!hecho) await p.keyboard.press('Escape');
+      await p.waitForTimeout(300);
+    }
+  };
+  const entrar = async (p, quien) => {
+    await p.getByRole('button', { name: new RegExp(quien) }).first().click();
+    await p.locator('nav.tabs, .app.coach').first().waitFor({ timeout: 30000 });
+    await p.waitForTimeout(1500);
+    await cerrarDialogos(p);
+  };
+  // El vídeo de Ana por revisar (el más reciente de los de la sentadilla de ejemplo)
+  const videoAna = (p) => p.evaluate(async () => {
+    const b = globalThis.__fbeDemo;
+    const ana = (await b.select('atletas', {})).find((a) => /^Ana\b/.test(a.nombre || ''));
+    const vs = (await b.select('archivos', {})).filter((a) => a.tipo === 'video_tecnica' && a.atleta_id === ana?.id && /ejemplo-sentadilla\.mp4$/.test(a.ruta)).sort((x, y) => (x.fecha < y.fecha ? 1 : -1));
+    return vs[0]?.id || null;
+  });
+
+  // 1. El coach, en Revisar
+  let { ctx, p, pedidas } = await abrir();
+  try {
+    await entrar(p, 'Pelayo');
+    await p.locator('.tab', { hasText: 'Revisar' }).first().click();
+    await p.getByRole('heading', { name: 'Revisar' }).waitFor();
+    const det = p.locator('.tarjeta-revisar', { hasText: 'Ana' }).filter({ hasText: 'Vídeo:' }).first();
+    await det.waitFor({ timeout: 20000 });
+    await det.getByRole('button', { name: 'Ver y comentar' }).click();
+    await det.locator('video.medio').waitFor({ timeout: 20000 });
+    const aa = det.locator('.aa');
+    await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
+    const resumen = await aa.locator('.aa-resumen').textContent();
+    check(/^2 repeticiones · bajada \d,\d s · subida \d,\d s$/.test(resumen) && (await aa.getByRole('heading', { name: 'Análisis automático' }).count()) === 1 && (await aa.locator('.chip', { hasText: 'Experimental' }).count()) === 1,
+      `el coach abre el vídeo y el análisis sale solo, sin tocar nada («${resumen}»), marcado «Experimental»`);
+    const proxima = await aa.locator('.aa-proxima').textContent().catch(() => '');
+    check(/Para la próxima/.test(proxima) && /Baja algo más/.test(proxima), `con una sola cosa como «Para la próxima»: la profundidad («${proxima.slice(0, 60)}…»)`);
+    check(await aa.locator('.aa-bien li').count() >= 1 && /se calcula en tu móvil: el vídeo no sale de aquí/i.test(await aa.textContent()), 'lo que está bien, en su lista, y que se calcula en el móvil sin que el vídeo salga');
+    check(!pedidas.some((u) => /\/modelos\//.test(u)), 'con los puntos de prueba no se pide el modelo de verdad');
+    await aa.getByRole('button', { name: 'Repetición 2' }).click();
+    await p.waitForTimeout(400);
+    const t = await det.locator('video.medio').evaluate((v) => v.currentTime);
+    check(t > 1.2 && t < 1.8, `tocar la repetición 2 lleva el vídeo a donde empieza (${t.toFixed(2)} s)`);
+  } catch (e) { check(false, `el coach: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+
+  // 2. Ana, en su propio vídeo: lo medido, sin correcciones
+  ({ ctx, p, pedidas } = await abrir());
+  try {
+    await entrar(p, 'Ana');
+    const id = await videoAna(p);
+    await p.evaluate((h) => { location.hash = h; }, `#videos/${id}`);
+    const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
+    await det.locator('video.medio').waitFor({ timeout: 20000 });
+    const aa = det.locator('.aa');
+    await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
+    check((await aa.getByRole('heading', { name: 'Tu análisis' }).count()) === 1 && /2 repeticiones/.test(await aa.locator('.aa-resumen').textContent())
+      && (await aa.locator('.aa-proxima').count()) === 0 && (await aa.locator('.aa-bien').count()) === 0 && /La técnica te la corrige tu coach/.test(await aa.textContent()),
+      'Ana, en su vídeo: «Tu análisis» con las repeticiones y el ritmo, sin correcciones (se las hace su coach)');
+  } catch (e) { check(false, `Ana: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+
+  // 3. La cámara guiada: antes de grabar, el encuadre con los puntos del cuerpo (aquí, los de prueba: de lado y entero)
+  ({ ctx, p, pedidas } = await abrir());
+  try {
+    await entrar(p, 'Ana');
+    const id = await p.evaluate(async () => {
+      const b = globalThis.__fbeDemo;
+      const ana = (await b.select('atletas', {})).find((a) => /^Ana\b/.test(a.nombre || ''));
+      const vs = (await b.select('archivos', {})).filter((a) => a.tipo === 'video_tecnica' && a.atleta_id === ana?.id && a.revisado_en);
+      return vs[0]?.id || null;
+    });
+    await p.evaluate((h) => { location.hash = h; }, `#videos/${id}`);
+    const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
+    await det.locator('video.medio').waitFor({ timeout: 20000 });
+    await det.getByRole('button', { name: 'Grabar de nuevo con la corrección' }).click();
+    const cam = p.getByRole('dialog', { name: /^Repetir:/ });
+    await cam.waitFor();
+    await cam.locator('.camara-espera', { hasText: 'Abriendo' }).waitFor({ state: 'detached', timeout: 15000 });
+    const chip = cam.locator('.aa-encuadre');
+    await chip.waitFor({ timeout: 15000 });
+    check((await chip.textContent()).includes('Bien encuadrado') && (await chip.getAttribute('role')) === 'status', `la cámara comprueba el encuadre antes de grabar («${(await chip.textContent()).trim()}»)`);
+    await cam.getByRole('button', { name: /^Grabar en \d+ segundos/ }).click();
+    await cam.locator('.camara-cuenta').waitFor();
+    check(await chip.count() === 1, 'durante la cuenta atrás (cuando uno se coloca) sigue comprobándolo');
+    await cam.locator('.camara-rec').waitFor({ timeout: 15000 });
+    await p.waitForTimeout(500);
+    check(await cam.locator('.aa-encuadre').count() === 0, 'y al empezar a grabar se para');
+    await cam.getByRole('button', { name: 'Cerrar la cámara' }).click();
+  } catch (e) { check(false, `la cámara: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+
+  // 4. Sin puntos de prueba, en la demo: nada (ni se pide el modelo)
+  ({ ctx, p, pedidas } = await abrir(false));
+  try {
+    await entrar(p, 'Ana');
+    const id = await videoAna(p);
+    await p.evaluate((h) => { location.hash = h; }, `#videos/${id}`);
+    const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
+    await det.locator('video.medio').waitFor({ timeout: 20000 });
+    await p.waitForTimeout(2500);
+    check((await det.locator('.aa').count()) === 0 && !pedidas.some((u) => /\/modelos\//.test(u)), 'en la demo, sin los puntos de prueba, no sale ni se descarga el modelo');
+  } catch (e) { check(false, `sin puntos: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+
+  check(errores.length === 0, `sin errores de página${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
+}
+
+if (import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
+  const { chromium } = await import('playwright');
+  const { servir } = await import('./servidor.mjs');
+  const srv = await servir(new URL('../dist', import.meta.url).pathname, 4174);
+  const navegador = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  let ok = 0, fallos = 0;
+  const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
+  console.log('\nVídeos: el análisis automático');
+  try { await probarVideoAuto({ navegador, check }); } finally { await navegador.close(); srv.close(); }
+  console.log(`\n${ok} comprobaciones correctas, ${fallos} fallos`);
+  process.exit(fallos ? 1 : 0);
+}

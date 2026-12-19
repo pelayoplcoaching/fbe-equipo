@@ -17,7 +17,7 @@ import { useGrabadora, ReproductorVoz, AyudaMicro } from '../chat/NotaVoz.jsx';
 import { textoContador } from '../../logica/notasVoz.js';
 import { AVISO_035 } from '../../datos/api.js';
 import { SubirArchivo, CompararVideos } from '../Archivos.jsx';
-import { AnalisisVideo } from './Analisis.jsx';
+import { AnalisisVideo, AnalisisAutoVideo } from './Analisis.jsx';
 import { AutoevaluacionCoach, AutoevaluacionAtleta } from './Autoevaluacion.jsx';
 import { RecordatoriosCoach } from './Recordatorios.jsx';
 import { HojaTecnica } from './Frases.jsx';
@@ -76,6 +76,7 @@ export function PanelCorreccion({ video, esCoach = false, nombreAtleta = 'Atleta
   if (!con035.datos) return (
     <>
       {esCoach && <p class="mini terciario">La nota, los puntos clave, el tempo y la voz sobre el vídeo: {AVISO_035}.</p>}
+      <AutoDeVideo video={video} esCoach={esCoach} />
       <AnalisisVideo video={video} esCoach={esCoach} revision={null} alGuardado={recargar} />
     </>
   );
@@ -89,9 +90,18 @@ export function PanelCorreccion({ video, esCoach = false, nombreAtleta = 'Atleta
         <BotonExportar video={video} revision={rev.datos} esCoach={esCoach} />
         <AngulosVideo video={video} esCoach={esCoach} revision={rev.datos} alCambiar={alCambiar} />
       </div>
+      <AutoDeVideo video={video} esCoach={esCoach} />
       <AnalisisVideo video={video} esCoach={esCoach} revision={rev.datos} alGuardado={recargar} />
     </>
   );
+}
+
+// (19/12/2026, análisis automático) «Tu análisis» del vídeo, solo: el coach lo ve todo; el atleta (FBE Equipo), en su propio
+// vídeo, lo medido (las repeticiones y su ritmo): la técnica se la corrige su coach
+function AutoDeVideo({ video, esCoach }) {
+  const { atleta } = useApp();
+  if (!esCoach && !(atleta && atleta.id === video.atleta_id)) return null;
+  return <AnalisisAutoVideo fuente={() => reproductorDe(video.id)?.fuente() || null} ejercicio={video.ejercicio || null} modo={esCoach ? 'coach' : 'atleta'} videoId={video.id} alIr={(t) => reproductorDe(video.id)?.ir(t)} />;
 }
 
 // ---------------------------------------------------------------- el coach

@@ -1,0 +1,174 @@
+// (19/12/2026, análisis automático, puntos 2 y 3) «Tu análisis»: en cuanto hay vídeo, los puntos del cuerpo de cada fotograma
+// (el modelo «full», en este dispositivo), las repeticiones, su ritmo y, para quien va por su cuenta y para el coach, lo que
+// está bien y una cosa a mejorar (logica/tecnica-auto.js). Se carga solo al haber un vídeo (import dinámico) y el modelo, aún
+// más tarde. El vídeo no sale del dispositivo y el resultado no se guarda: queda en memoria (los últimos vídeos de esta
+// sesión) para no repetirlo al cerrar y abrir.
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useApp, Icono } from '../../comunes.jsx';
+import { ponerCorrecciones, correccionesDe } from '../correcciones.js';
+import { detectarPose, abrirVideo } from './procesar.js';
+import { crearDetector, poseDisponible } from './pose.js';
+import { analizarSerie, conCorrecciones, textoResumen, textoReps, TEXTOS_AVISO } from '../../../logica/tecnica-auto.js';
+
+// Lo ya analizado en esta sesión (clave: el vídeo y el ejercicio), los 6 últimos
+const hechos = new Map();
+const MAX_HECHOS = 6;
+const recordar = (k, v) => { hechos.delete(k); hechos.set(k, v); while (hechos.size > MAX_HECHOS) hechos.delete(hechos.keys().next().value); };
+export const olvidarAnalisisAuto = () => hechos.clear();
+
+// Cada cuánto se mira un fotograma (15 por segundo: de sobra para contar y medir repeticiones, y la mitad de trabajo)
+const PASO = 1 / 15;
+
+// src: el vídeo (un enlace o blob:); fuente(): lo mismo, si aún no se sabe al pintar. modo: 'esencial' | 'coach' | 'atleta'.
+// videoId: el del reproductor de la app (si lo hay), para marcar las repeticiones en su barra. alIr(t): ir a ese momento.
+export default function AnalisisAuto({ src = null, fuente = null, ejercicio = null, modo = 'esencial', videoId = null, alIr = null, titulo = null }) {
+  const { modo: modoApp } = useApp();
+  const demo = modoApp === 'demo';
+  const idT = useId();
+  // (el enlace del reproductor puede llegar un poco después: se mira cada medio segundo hasta que está)
+  const [deFuente, setDeFuente] = useState(() => (!src && fuente ? fuente() || null : null));
+  useEffect(() => {
+    if (src || !fuente || deFuente) return undefined;
+    const t = setInterval(() => { const x = fuente(); if (x) { setDeFuente(x); clearInterval(t); } }, 500);
+    return () => clearInterval(t);
+  }, [src, deFuente]);
+  const origen = src || deFuente || null;
+  const clave = origen ? `${origen}|${ejercicio?.nombre || ''}` : null;
+  const [res, setRes] = useState(() => (clave ? hechos.get(clave) || null : null));
+  const [fase, setFase] = useState(null); // null | 'descargando' | 'preparando' | 'analizando' | 'error'
+  const [progreso, setProgreso] = useState(0);
+  const [error, setError] = useState('');
+  const [verMas, setVerMas] = useState(false);
+  const [intento, setIntento] = useState(0);
+  const control = useRef(null);
+  // (en la demo, solo con los puntos de prueba: su vídeo de ejemplo es un dibujo y el modelo de verdad no encontraría a nadie)
+  const [disponible] = useState(() => (demo ? typeof globalThis.__fbePosePrueba === 'function' : poseDisponible(false)));
+  // (con «ahorro de datos» en el móvil, no se descarga el modelo sin pedirlo)
+  const ahorro = typeof navigator !== 'undefined' && navigator.connection?.saveData === true;
+  const [pedido, setPedido] = useState(!ahorro);
+
+  useEffect(() => {
+    if (!disponible || !clave || !pedido) return undefined;
+    const ya = hechos.get(clave);
+    if (ya) { setRes(ya); return undefined; }
+    let vivo = true;
+    const ac = new AbortController();
+    control.current = ac;
+    let det = null;
+    setRes(null); setError(''); setProgreso(0);
+    (async () => {
+      try {
+        // Primero, que el vídeo se pueda leer (si no, no hace falta descargar el modelo)
+        setFase('preparando');
+        const prueba = await abrirVideo(origen, ac.signal);
+        prueba.cerrar();
+        if (!vivo) return;
+        setFase('descargando');
+        det = await crearDetector({ demo, complejidad: 1, alEstado: (e) => vivo && setFase(e === 'preparando' ? 'preparando' : 'descargando') });
+        if (!vivo) return;
+        setFase('analizando');
+        const p = await detectarPose({ src: origen, t0: 0, t1: 1e9, detector: det, paso: PASO, alProgreso: (x) => vivo && setProgreso(x), senal: ac.signal });
+        if (!vivo) return;
+        const a = analizarSerie(p.fotos, { ejercicio, w: p.w, h: p.h });
+        const salida = { ...a, fotos: p.fotos, w: p.w, h: p.h, recortado: !!p.recortado };
+        recordar(clave, salida);
+        setRes(salida);
+        setFase(null);
+      } catch (e) {
+        if (!vivo || e?.name === 'AbortError') return;
+        setError(e?.message || 'No se ha podido analizar el vídeo.');
+        setFase('error');
+      } finally { det?.cerrar(); }
+    })();
+    return () => { vivo = false; ac.abort(); det?.cerrar(); };
+  }, [clave, disponible, pedido, intento]);
+
+  // Las repeticiones, para las marcas «Rep 1…n» del reproductor (si el análisis a mano no ha puesto ya las suyas)
+  useEffect(() => {
+    if (!videoId || !res?.reps?.length) return undefined;
+    if (correccionesDe(videoId).repsSesion) return undefined;
+    const mias = res.reps.map((r) => ({ t: r.t, dc: r.subida }));
+    ponerCorrecciones(videoId, 'repsSesion', mias);
+    return () => { if (correccionesDe(videoId).repsSesion === mias) ponerCorrecciones(videoId, 'repsSesion', null); };
+  }, [videoId, res]);
+
+  if (!disponible || !origen) return null;
+  const correcciones = conCorrecciones(modo);
+  const cab = titulo || (modo === 'coach' ? 'Análisis automático' : 'Tu análisis');
+  const enCurso = fase && fase !== 'error';
+  const pct = Math.round(Math.max(0, Math.min(1, progreso)) * 100);
+  const principal = res?.comprobaciones?.find((c) => c.id === res.principal) || null;
+  const bien = (res?.comprobaciones || []).filter((c) => c.estado === 'bien');
+  const otras = (res?.comprobaciones || []).filter((c) => c.estado === 'mejorar' && c !== principal);
+  const repsMal = new Set(principal?.reps || []);
+  return (
+    <section class="aa panel-pad pila-s" aria-labelledby={idT}>
+      <div class="separa aa-cab">
+        <h3 id={idT}>{cab}</h3>
+        <span class="chip aviso experimental">Experimental</span>
+      </div>
+      {!pedido && (
+        <div class="fila-envolver">
+          <button type="button" class="btn btn-peq btn-primario" onClick={() => setPedido(true)}><Icono n="diana" /> Analizar mi serie</button>
+          <span class="mini terciario">Tienes el ahorro de datos puesto: la primera vez descarga el modelo (unos 15 MB).</span>
+        </div>
+      )}
+      {enCurso && (
+        <div class="aa-progreso" role="status">
+          <progress max="100" value={fase === 'analizando' ? pct : undefined} aria-label="Analizando tu serie" />
+          <span class="mini num">{fase === 'analizando' ? `Analizando la serie… ${pct} %` : fase === 'preparando' ? 'Preparando el análisis…' : 'Preparando el análisis (la primera vez descarga unos 15 MB)…'}</span>
+          <button type="button" class="btn btn-peq plano" onClick={() => { control.current?.abort(); setFase(null); setPedido(false); }}>Cancelar</button>
+        </div>
+      )}
+      {fase === 'error' && (
+        <div class="pila-xs">
+          <p class="nota peq" role="alert">{error}</p>
+          <div><button type="button" class="btn btn-peq" onClick={() => { setFase(null); setIntento((x) => x + 1); }}><Icono n="reiniciar" /> Probar otra vez</button></div>
+        </div>
+      )}
+      {res && (
+        <div class="pila-s" aria-live="polite">
+          {res.reps.length > 0 && (
+            <>
+              <p class="aa-resumen">{textoResumen(res)}</p>
+              <div class="aa-reps" role="group" aria-label="Ir a cada repetición">
+                {res.reps.map((r) => (
+                  <button key={r.n} type="button" class={`aa-rep num${repsMal.has(r.n) && correcciones ? ' aa-rep-mal' : ''}`} aria-label={`Repetición ${r.n}`} onClick={() => alIr?.(r.t[0])} disabled={!alIr}>{r.n}</button>
+                ))}
+              </div>
+            </>
+          )}
+          {correcciones && principal && (
+            <div class="aa-proxima">
+              <p class="aa-et">Para la próxima</p>
+              <p class="aa-texto">{principal.texto}</p>
+              {principal.reps.length > 0 && principal.reps.length < res.reps.length && <p class="mini secundario">{textoReps(principal.reps)}.</p>}
+            </div>
+          )}
+          {correcciones && bien.length > 0 && (
+            <ul class="aa-bien">
+              {bien.map((c) => <li key={c.id}><Icono n="hecho" /> <span>{c.texto}</span></li>)}
+            </ul>
+          )}
+          {correcciones && otras.length > 0 && (modo === 'coach' || verMas) && (
+            <ul class="aa-otras">
+              {otras.map((c) => <li key={c.id}><Icono n="alerta" /> <span>{c.texto}{c.reps.length && c.reps.length < res.reps.length ? ` (${textoReps(c.reps).toLowerCase()})` : ''}</span></li>)}
+            </ul>
+          )}
+          {correcciones && otras.length > 0 && modo !== 'coach' && !verMas && (
+            <button type="button" class="btn-texto aa-mas" onClick={() => setVerMas(true)}>{otras.length === 1 ? 'Ver otra cosa que he visto' : `Ver otras ${otras.length} cosas que he visto`}</button>
+          )}
+          {correcciones && res.reps.length > 0 && !principal && !otras.length && bien.length > 0 && <p class="peq aa-todo-bien">Nada que corregir en lo que puedo medir.</p>}
+          {!correcciones && res.reps.length > 0 && <p class="mini secundario">La técnica te la corrige tu coach cuando vea tu vídeo.</p>}
+          {res.avisos.length > 0 && (
+            <ul class="aa-avisos">
+              {res.avisos.map((k) => TEXTOS_AVISO[k] && <li key={k} class="mini secundario"><Icono n="camara" /> {TEXTOS_AVISO[k]}</li>)}
+            </ul>
+          )}
+          {res.recortado && <p class="mini terciario">Solo se analiza el primer minuto del vídeo.</p>}
+        </div>
+      )}
+      <p class="mini terciario">Se calcula en tu móvil: el vídeo no sale de aquí y no se guarda. Es una ayuda experimental; si algo no cuadra con lo que ves, fíate de lo que ves.</p>
+    </section>
+  );
+}
