@@ -112,11 +112,15 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await hf.waitFor({ timeout: 15000 });
     check(true, 'y al tocarla, se abre su ficha de técnica');
     await axe(p, errores, 'la ficha desde una etiqueta');
-    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape');
+    await hf.waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+    await cerrarHojas(p);
 
     // 3. Sin comparaciones
     await p.getByRole('tab', { name: /Ranking/ }).click();
     await p.locator('.ranking').waitFor({ timeout: 15000 });
+    // (la fila del año se pinta cuando llegan sus cifras: en un servidor lento, un poco después que el ranking)
+    await p.locator('.ranking .c19-fila-anio').first().waitFor({ timeout: 15000 }).catch(() => {});
     check((await p.locator('.ranking .c19-fila-anio').count()) === 1, 'en Ranking sigue «El 2026 del equipo», para volver a verlo');
     await p.getByRole('button', { name: 'Ajustes de la comunidad' }).click();
     const aj = p.getByRole('dialog', { name: 'Ajustes de la comunidad' });
