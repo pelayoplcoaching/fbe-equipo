@@ -26,6 +26,11 @@ Con la app en modo demostración (atletas inventados; nunca datos reales). Antes
 - Frases: las seis de siempre más «Marca tu RPE desde la pantalla bloqueada» y «La foto de tu plato, en tus widgets»
   (lista en «claude/app-store-1-0-7.md» del proyecto); `marcos-iphone.mjs <app> <salida> <lista.json>`.
 
+### La 1.0.8 (19/12/2026): el análisis automático
+- `FBE_FECHA=2026-12-17T18:30:00+01:00 node captura-analisis.mjs <app> <salida>`: el vídeo de técnica de Ana con «Tu análisis» y la palanca
+  abierta (con unos puntos de prueba encima del monigote del vídeo de ejemplo: la demo no lleva el modelo).
+- Las nueve, con `marcos-iphone.mjs <app> <salida> <lista.json>` (lista en «claude/app-store-1-0-8.md» del proyecto).
+
 ## Google Play (16/12/2026)
 
 | Qué | Tamaño | Guiones |

@@ -24,6 +24,14 @@ export default function Palanca({ palanca, origen, w, h, alIr = null }) {
   const lienzo = useRef(null);
   const video = useRef(null); // { v, cerrar }
   const rep = reps[Math.min(i, reps.length - 1)] || null;
+  // (lo que se enseña: el trozo del fotograma donde está el cuerpo, el mismo en todas las repeticiones, a lo ancho del vídeo)
+  const zona = (() => {
+    const ys = reps.flatMap((x) => Object.values(x.puntos).filter(Boolean).map((q) => q[1]));
+    if (!ys.length) return [0, 1];
+    let a = Math.max(0, Math.min(...ys) - 0.1), b = Math.min(1, Math.max(...ys) + 0.06);
+    if (b - a < 0.35) { const m = (a + b) / 2; a = Math.max(0, m - 0.175); b = Math.min(1, a + 0.35); }
+    return [a, b];
+  })();
 
   // El vídeo se abre al abrir la palanca y se cierra al cerrarla (o al irse)
   useEffect(() => {
@@ -44,9 +52,10 @@ export default function Palanca({ palanca, origen, w, h, alIr = null }) {
       try {
         await irA(x.v, rep.t);
         if (!vivo) return;
-        const esc = Math.min(1, 720 / Math.max(x.w, x.h));
-        c.width = Math.round(x.w * esc); c.height = Math.round(x.h * esc);
-        c.getContext('2d').drawImage(x.v, 0, 0, c.width, c.height);
+        const sy = zona[0] * x.h, sh = (zona[1] - zona[0]) * x.h;
+        const esc = Math.min(1, 720 / Math.max(x.w, sh));
+        c.width = Math.round(x.w * esc); c.height = Math.round(sh * esc);
+        c.getContext('2d').drawImage(x.v, 0, sy, x.w, sh, 0, 0, c.width, c.height);
         setFoto('ok');
       } catch { if (vivo) setFoto('sin'); }
     };
@@ -54,7 +63,7 @@ export default function Palanca({ palanca, origen, w, h, alIr = null }) {
     let intentos = 0;
     const t = setInterval(() => { if (video.current || ++intentos > 40) { clearInterval(t); if (video.current) pintar(); else if (vivo) setFoto('sin'); } }, 100);
     return () => { vivo = false; clearInterval(t); };
-  }, [abierta, rep?.t]);
+  }, [abierta, rep?.t, zona[0], zona[1]]);
 
   if (!tx) return null;
   if (tx.necesita) return <p class="mini secundario aa-pl-falta"><span class="aa-ico aa-ico-aviso" aria-hidden="true"><Icono n="camara" /></span> {tx.necesita}</p>;
@@ -65,11 +74,12 @@ export default function Palanca({ palanca, origen, w, h, alIr = null }) {
   const pt = (q) => (q ? [q[0] * w, q[1] * h] : null);
   const P = rep ? Object.fromEntries(Object.entries(rep.puntos).map(([k, q]) => [k, pt(q)])) : {};
   const ys = [P.carga, P.cadera, P.rodilla, P.tobillo, P.hombro].filter(Boolean).map((q) => q[1]);
-  const y0 = Math.max(0, Math.min(...ys) - h * 0.06), y1 = Math.min(h, Math.max(...ys) + h * 0.04);
+  const zy = zona[0] * h, zh = (zona[1] - zona[0]) * h;
+  const y0 = Math.max(zy, Math.min(...ys) - h * 0.06), y1 = Math.min(zy + zh, Math.max(...ys) + h * 0.04);
   const cuerpo = [P.hombro, P.cadera, P.rodilla, P.tobillo].filter(Boolean).map((q) => q.join(',')).join(' ');
   const r1 = repartoDe(rep);
   const etiqueta = `Repetición ${rep.n}: ${TEXTOS_PALANCA[r1].replace('{momento}', TEXTOS_PALANCA.momento[palanca.momento] || TEXTOS_PALANCA.momento.abajo)}`;
-  const anchoMax = Math.round((ALTO_MAX * w) / h);
+  const anchoMax = Math.round((ALTO_MAX * w) / zh);
   return (
     <div class="aa-pl pila-xs">
       <p class="aa-et">La palanca</p>
@@ -83,9 +93,9 @@ export default function Palanca({ palanca, origen, w, h, alIr = null }) {
               {reps.map((x, k) => <button key={x.n} type="button" class="aa-rep num" aria-pressed={k === i ? 'true' : 'false'} aria-label={`Palanca de la repetición ${x.n}`} onClick={() => setI(k)}>{x.n}</button>)}
             </div>
           )}
-          <div class={`aa-pl-marco${foto === 'ok' ? ' aa-pl-con-foto' : ''}`} style={{ aspectRatio: `${w} / ${h}`, maxWidth: `min(100%, ${anchoMax}px)` }}>
+          <div class={`aa-pl-marco${foto === 'ok' ? ' aa-pl-con-foto' : ''}`} style={{ aspectRatio: `${w} / ${Math.round(zh)}`, maxWidth: `min(100%, ${anchoMax}px)` }}>
             <canvas ref={lienzo} class="aa-pl-lienzo" aria-hidden="true" />
-            <svg class="aa-pl-svg" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={etiqueta}>
+            <svg class="aa-pl-svg" viewBox={`0 ${Math.round(zy)} ${w} ${Math.round(zh)}`} role="img" aria-label={etiqueta}>
               {cuerpo && <polyline class="aa-pl-cuerpo" points={cuerpo} style={{ strokeWidth: sw }} />}
               <line class="aa-pl-carga" x1={P.carga[0]} y1={y0} x2={P.carga[0]} y2={y1} style={{ strokeWidth: sw * 0.8, strokeDasharray: `${sw * 2.5} ${sw * 1.8}` }} />
               <line class="aa-pl-cadera" x1={P.cadera[0]} y1={P.cadera[1]} x2={P.carga[0]} y2={P.cadera[1]} style={{ strokeWidth: sw * 1.6 }} />
