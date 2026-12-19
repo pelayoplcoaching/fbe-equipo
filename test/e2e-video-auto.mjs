@@ -147,6 +147,60 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     check((await det.locator('.aa').count()) === 0 && !pedidas.some((u) => /\/modelos\//.test(u)), 'en la demo, sin los puntos de prueba, no sale ni se descarga el modelo');
   } catch (e) { check(false, `sin puntos: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
+  // 5. FBE Esencial (Tomás, sin coach): en el descanso, «Grábate y compáralo» con su vídeo: «Tu análisis» con correcciones
+  {
+    const ctx5 = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    const p5 = await ctx5.newPage();
+    p5.on('pageerror', (e) => errores.push(e.message));
+    try {
+      await p5.addInitScript(posePrueba);
+      await p5.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); } catch { /* */ } });
+      await p5.goto(`${base}/?demo=esencial`);
+      await entrar(p5, 'Tomás');
+      await p5.locator('.hero-dia .btn-hero').click();
+      await p5.getByRole('button', { name: 'Empezar', exact: true }).click();
+      const ej = p5.locator('.sesion-vista .ejercicio').first();
+      await ej.waitFor();
+      await cerrarDialogos(p5);
+      for (const b of await p5.locator('.pista').getByRole('button', { name: 'Entendido' }).all()) await b.click().catch(() => {});
+      const antes = ej.locator('.antes-de-empezar');
+      if (await antes.count()) await antes.getByRole('button', { name: 'Vale, a por ello' }).click().catch(() => {});
+      await ej.getByLabel('Repeticiones de la serie 1').fill('6');
+      await p5.keyboard.press('Escape');
+      await ej.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
+      const reloj = p5.locator('.temporizador');
+      await reloj.waitFor();
+      await reloj.getByRole('button', { name: 'Aprender' }).click();
+      const hoja = p5.locator('.apuntes'), tarjeta = hoja.locator('article.apunte');
+      await tarjeta.waitFor();
+      let sheet = null;
+      for (let i = 0; i < 14 && !sheet; i++) {
+        const b = tarjeta.getByRole('button', { name: 'Grábate y compáralo' });
+        if (await b.count()) { await b.click(); sheet = p5.locator('.hoja-dialogo', { hasText: 'Grábate y compáralo' }); break; }
+        if (await hoja.locator('.apunte-recordar').count()) { await hoja.locator('.apunte-recordar').click(); await hoja.getByRole('button', { name: /^Bien/ }).click(); }
+        else if (await tarjeta.locator('.apunte-destapar').count()) { await tarjeta.locator('.apunte-destapar').click(); await hoja.getByRole('button', { name: 'Lo sabía', exact: true }).click(); }
+        else if (await tarjeta.locator('.apunte-opcion').count() && !(await tarjeta.locator('.apunte-opcion[disabled]').count())) { await tarjeta.locator('.apunte-opcion').first().click(); await hoja.locator('.apuntes-pie .btn-primario').click(); }
+        else await hoja.locator('.apuntes-pie .btn').last().click();
+        await p5.waitForTimeout(380);
+      }
+      if (!sheet) throw new Error('no salió «Grábate y compáralo» en el descanso');
+      await sheet.waitFor();
+      const { readFileSync } = await import('node:fs');
+      const fuente = readFileSync(new URL('../web/src/datos/video-demo.js', import.meta.url), 'utf8');
+      const b64 = fuente.match(/base64,([A-Za-z0-9+/=]+)/)[1];
+      await sheet.locator('input[type=file]').first().setInputFiles({ name: 'serie.mp4', mimeType: 'video/mp4', buffer: Buffer.from(b64, 'base64') });
+      const aa = sheet.locator('.aa');
+      await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
+      const txt = await aa.textContent();
+      if (process.env.FBE_CAPTURA_AA) await aa.screenshot({ path: process.env.FBE_CAPTURA_AA });
+      check((await aa.getByRole('heading', { name: 'Tu análisis' }).count()) === 1 && /repeticiones?/.test(await aa.locator('.aa-resumen').textContent())
+        && ((await aa.locator('.aa-proxima').count()) === 1 || /Nada que corregir/.test(txt)) && !/te la corrige tu coach/.test(txt),
+        `FBE Esencial (Tomás, sin coach): «Grábate y compáralo» y su vídeo se analiza solo, con «Para la próxima» («${(await aa.locator('.aa-proxima').textContent().catch(() => txt)).replace(/\s+/g, ' ').slice(0, 70)}»)`);
+      const desborda = await p5.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      check(!desborda, 'y todo cabe a 390 px');
+    } catch (e) { check(false, `FBE Esencial: ${e.message.split('\n')[0]}`); } finally { await ctx5.close(); }
+  }
+
   check(errores.length === 0, `sin errores de página${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }
 
