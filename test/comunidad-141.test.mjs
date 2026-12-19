@@ -279,7 +279,10 @@ await q(`select public.comunidad_seguir_persona($1, true, true)`, [A.u]);
 const d = await r1(`select public.comunidad_mis_datos_141() r`);
 check(d.gimnasio_y_estado.gimnasio === 'Box del barrio' && d.mis_personas.length === 1 && d.mis_personas[0].a === 'Ana L.' && d.retos_entre_amigos.length === 1 && d.competiciones.length === 2,
   'lo de la 141 de cada uno, para «Descargar mis datos»');
+const antesDeSalir = await veArchivo(C.u, v2.ruta);
+await como(B.u);
 await q(`select public.comunidad_salir(false)`);
+check(antesDeSalir && !(await veArchivo(C.u, v2.ruta)) && (await r1(`select public.comunidad_video_ruta($1) r`, [pv2])) == null, 'al salir de la comunidad, su vídeo compartido deja de verse (el archivo sigue siendo solo suyo)');
 await su();
 check((await q(`select 1 from public.comunidad_retos_amigos_miembros where perfil_id = $1`, [B.u])).length === 0 && (await q(`select 1 from public.comunidad_seguidos where quien = $1 or a_quien = $1`, [B.u])).length === 0
   && (await q(`select gimnasio from public.comunidad_miembros where perfil_id = $1`, [B.u]))[0].gimnasio === null

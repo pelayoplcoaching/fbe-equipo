@@ -66,8 +66,10 @@ export function CompartirVideoEquipo({ video, esCoach = false }) {
 }
 
 function HojaCompartirVideo({ video, pendiente = false, alCerrar, alHecho }) {
-  const { api, backend, aviso } = useApp();
+  const { api, backend, aviso, atleta } = useApp();
   const c19 = useMemo(() => videoEquipo(backend), [backend]);
+  // (FBE Esencial) quien va por su cuenta no tiene coach ni corrección: se comparte el vídeo tal cual
+  const suyo = atleta?.modalidad === 'por_su_cuenta';
   const [texto, setTexto] = useState('');
   const [ocupado, una] = useUnaVez();
   const compartir = (e) => {
@@ -87,8 +89,8 @@ function HojaCompartirVideo({ video, pendiente = false, alCerrar, alHecho }) {
           <textarea id="cve-texto" class="area" rows={3} maxLength={MAX_TEXTO} placeholder="Por fin sale la sentadilla sin que se me vayan las rodillas" value={texto} onInput={(e) => setTexto(e.currentTarget.value)} /></div>
         <ul class="lista cve-que peq">
           <li>Lo ven los miembros del equipo, en el muro, con tu nombre.</li>
-          <li>Sale con la corrección de tu coach: la nota y los puntos (bien y a mejorar).</li>
-          <li>No salen los kilos, ni el tempo, ni lo que habéis hablado sobre el vídeo.</li>
+          {!suyo && <li>Sale con la corrección de tu coach: la nota y los puntos (bien y a mejorar).</li>}
+          <li>{suyo ? 'No salen los kilos ni el tempo.' : 'No salen los kilos, ni el tempo, ni lo que habéis hablado sobre el vídeo.'}</li>
           <li>Lo quitas cuando quieras, y deja de verse al momento.</li>
         </ul>
         <button class="btn btn-primario" disabled={ocupado}>{ocupado ? 'Compartiendo…' : 'Compartir el vídeo'}</button>

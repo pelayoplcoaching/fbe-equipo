@@ -533,6 +533,9 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_113', 'comunidad_mis_bloqueos', 'comunidad_vistos', 'comunidad_participacion', 'comunidad_mis_datos_113', 'comunidad_visto',
   // (114) las de la segunda tanda que solo leen
   'comunidad_114', 'comunidad_mis_datos_114', 'comunidad_encuesta_cuentas', 'comunidad_amitambien_cuentas',
+  // (141) lo de la tanda del 19/12 que solo se lee
+  'comunidad_141', 'comunidad_mis_datos_141', 'comunidad_retos_amigos', 'comunidad_temporada', 'comunidad_llama', 'comunidad_fichas', 'comunidad_competiciones',
+  'comunidad_servido_cuentas', 'comunidad_ayudados', 'comunidad_video_ruta',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
