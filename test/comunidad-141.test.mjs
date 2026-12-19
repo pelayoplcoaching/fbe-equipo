@@ -212,6 +212,66 @@ check((await r1(`select public.comunidad_servido($1, false) r`, [cBea])) === 1, 
 await como(D.u);
 check(/comunidad/.test(await motivo(`select public.comunidad_servido($1, true)`, [cBea])) && (await r1(`select public.comunidad_ayudados($1) r`, [B.u])) === 0, 'fuera de la comunidad, nada');
 
+console.log('\nLos vídeos de técnica, en el muro');
+await su();
+await q(`insert into storage.buckets (id, name) values ('archivos', 'archivos') on conflict do nothing`);
+const video = async (p2, n) => {
+  await su();
+  const ruta = `${p2.a}/video${n}.mp4`;
+  const id = (await q(`insert into public.archivos (atleta_id, tipo, ruta) values ($1, 'video_tecnica', $2) returning id`, [p2.a, ruta]))[0].id;
+  await q(`insert into storage.objects (bucket_id, name) values ('archivos', $1)`, [ruta]);
+  return { id, ruta };
+};
+const veArchivo = async (uid, ruta) => { await como(uid); return (await q(`select 1 from storage.objects where bucket_id = 'archivos' and name = $1`, [ruta])).length === 1; };
+const v1 = await video(B, 1), v2 = await video(B, 2), v3 = await video(B, 3);
+await su();
+await q(`insert into public.video_revisiones (archivo_id, atleta_id, puntuacion, checklist, corregido_en) values ($1, $2, 4, $3, now())`,
+  [v1.id, B.a, JSON.stringify({ puntos: [{ t: 'Espalda neutra', e: 'bien', s: 3 }, { t: 'Rodillas hacia fuera', e: 'mal' }, { t: 'Agarre', e: 'na' }] })]);
+check(!(await veArchivo(C.u, v1.ruta)) && !(await veArchivo(A.u, v1.ruta)), 'antes de compartirlo, el vídeo de Bea no lo ve nadie más del equipo');
+await como(A.u);
+check(/vídeo de técnica tuyo/.test(await motivo(`select public.comunidad_compartir_video($1)`, [v1.id]))
+  && /vídeo de técnica tuyo/.test(await motivo(`insert into public.comunidad_posts (tipo, texto, video_archivo_id) values ('post', 'El de otra', $1)`, [v1.id])), 'nadie comparte el vídeo de otra persona (ni por su función ni publicando a mano)');
+await como(B.u);
+const pv = await r1(`select public.comunidad_compartir_video($1, 'Mi sentadilla de hoy') r`, [v1.id]);
+await su();
+const pfila = (await q(`select tema, tecnica, texto from public.comunidad_posts where id = $1`, [pv]))[0];
+check(pfila.tema === 'tecnica' && pfila.tecnica.nota === 4 && pfila.tecnica.puntos.length === 2 && pfila.tecnica.puntos[0].t === 'Espalda neutra' && pfila.tecnica.puntos[0].e === 'bien' && pfila.tecnica.puntos[0].s === undefined && pfila.tecnica.corregido === true,
+  'Bea comparte el suyo: la publicación lleva una copia de la corrección (la nota y los puntos bien y mal, sin los segundos)');
+check(!/kg|kilo|tempo/i.test(JSON.stringify(pfila.tecnica)), 'sin kilos ni tempo');
+check((await veArchivo(C.u, v1.ruta)) && (await veArchivo(A.u, v1.ruta)) && !(await veArchivo(D.u, v1.ruta)) && !(await veArchivo(C.u, v2.ruta)), 'ahora lo ven los del equipo (quien no está dentro, no; y sus otros vídeos, tampoco)');
+await como(C.u);
+check((await r1(`select public.comunidad_video_ruta($1) r`, [pv])) === v1.ruta, 'y la app puede pedir su enlace temporal');
+await como(D.u);
+check((await r1(`select public.comunidad_video_ruta($1) r`, [pv])) == null, 'fuera de la comunidad, no');
+await como(B.u);
+check(/ya está compartido/.test(await motivo(`select public.comunidad_compartir_video($1)`, [v1.id])) && (await motivo(`update public.comunidad_posts set video_archivo_id = $2 where id = $1`, [pBea2, v2.id])) !== '',
+  'un vídeo se comparte una vez, y a una publicación ya hecha no se le pone un vídeo');
+await como(coach, 'aal2');
+await q(`select public.comunidad_moderar($1, null, true)`, [pv]);
+check(!(await veArchivo(C.u, v1.ruta)), 'si el coach oculta la publicación, el vídeo deja de verse');
+await como(coach, 'aal2');
+await q(`select public.comunidad_moderar($1, null, false)`, [pv]);
+await como(B.u);
+await q(`delete from public.comunidad_posts where id = $1`, [pv]);
+check(!(await veArchivo(C.u, v1.ruta)), 'y si Bea quita la publicación, también');
+// El coach lo propone y ella decide
+await como(A.u);
+check(/Solo el coach/.test(await motivo(`select public.comunidad_video_proponer($1)`, [v2.id])), 'proponer compartir un vídeo es cosa del coach');
+await como(coach, 'aal2');
+await q(`select public.comunidad_video_proponer($1)`, [v2.id]);
+await q(`select public.comunidad_video_proponer($1)`, [v3.id]);
+const nB = (await notis(B.u)).filter((n) => n.titulo === 'Tu coach propone compartir un vídeo tuyo en el equipo');
+check(nB.length === 2 && nB[0].url === `#videos/${v2.id}` && !(await veArchivo(C.u, v2.ruta)), 'el coach lo propone: a Bea le llega el aviso, y el vídeo sigue sin verse');
+await como(A.u);
+check(/ya no está/.test(await motivo(`select public.comunidad_video_responder($1, true)`, [v2.id])), 'por ella no contesta nadie');
+await como(B.u);
+const pv2 = await r1(`select public.comunidad_video_responder($1, true) r`, [v2.id]);
+check(!!pv2 && (await veArchivo(C.u, v2.ruta)), 'Bea dice que sí: se comparte (y entonces sí se ve)');
+await como(B.u);
+check((await r1(`select public.comunidad_video_responder($1, false) r`, [v3.id])) === null && !(await veArchivo(C.u, v3.ruta)), 'y a la otra dice que no: se queda como estaba');
+await su();
+check((await q(`select estado from public.comunidad_video_propuestas where archivo_id = $1`, [v3.id]))[0].estado === 'rechazada' && (await q(`select estado from public.comunidad_video_propuestas where archivo_id = $1`, [v2.id]))[0].estado === 'aceptada', 'cada propuesta, con lo que contestó');
+
 console.log('\nSalir y «Descargar mis datos»');
 await como(B.u);
 await q(`select public.comunidad_mi_gimnasio('Box del barrio')`);

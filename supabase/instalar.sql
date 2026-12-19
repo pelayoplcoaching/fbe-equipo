@@ -46246,6 +46246,9 @@ insert into public.fbe_migraciones (numero) values (140)  -- (3) número de esta
 --   * Competiciones del equipo: quien compite lo apunta con su fecha (comunidad_competiciones), los demás le desean suerte
 --     (comunidad_competicion_suerte) y, después, ve su resultado si lo comparte.
 --   * «Me ha servido» en los comentarios (comunidad_servido): cuántos, y a cuántas personas ha ayudado cada uno.
+--   * Los vídeos de técnica, en el muro: el atleta comparte el suyo (comunidad_compartir_video()) o el coach se lo propone y él
+--     decide (comunidad_video_propuestas). Se ve el vídeo con la corrección (una copia: la nota y los puntos clave). El vídeo sigue
+--     en el bucket privado: una regla más de lectura lo abre a los del equipo solo mientras su publicación está a la vista.
 --   * comunidad_salir() y comunidad_mis_datos_141() con lo nuevo; comunidad_141(): la app sabe que la base ya lo tiene.
 --
 -- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 140 (o con instalar.sql en una base nueva).
@@ -46781,7 +46784,148 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------
--- 8. Salir (con lo de la 141) y lo nuevo para «Descargar mis datos»
+-- 8. Los vídeos de técnica, en el muro (Pelayo, 19/12, 17:24: «Quiero poder subir vídeos de revisión técnica a la comunidad
+--    para compartirlos»; decidido: lo comparte el atleta, el suyo, o el coach se lo propone y la app le pide permiso; y se ve el
+--    vídeo con la corrección). El vídeo sigue siendo privado: solo lo ven los del equipo mientras su publicación esté a la vista
+-- ---------------------------------------------------------------------
+alter table public.comunidad_posts add column if not exists video_archivo_id uuid references public.archivos(id) on delete cascade;
+alter table public.comunidad_posts add column if not exists tecnica jsonb;
+create unique index if not exists comunidad_posts_video_unico on public.comunidad_posts (video_archivo_id) where video_archivo_id is not null;
+alter table public.comunidad_posts drop constraint if exists comunidad_posts_141_validos;
+alter table public.comunidad_posts add constraint comunidad_posts_141_validos check (
+  (video_archivo_id is null or (tipo = 'post' and atleta_id is not null and texto is not null))
+  and (tecnica is null or (video_archivo_id is not null and jsonb_typeof(tecnica) = 'object' and pg_column_size(tecnica) <= 8000))
+);
+
+-- Lo que se enseña de la corrección al compartir (una copia de ese momento): el ejercicio, la nota de técnica y los puntos clave
+-- (bien, mal o no aplica; sin los segundos). Nunca los kilos de la serie, ni el tempo, ni la voz, ni la conversación del vídeo
+create or replace function fbe_privado.comunidad_video_tecnica(p_archivo uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'ejercicio', (select concat_ws(' ', e.nombre, nullif('(' || e.variante || ')', '()')) from public.sesion_ejercicios se join public.ejercicios e on e.id = se.ejercicio_id where se.id = a.sesion_ejercicio_id),
+    'fecha', a.fecha,
+    'nota', r.puntuacion,
+    'puntos', (select jsonb_agg(jsonb_build_object('t', left(p ->> 't', 120), 'e', p ->> 'e'))
+               from jsonb_array_elements(case when jsonb_typeof(r.checklist -> 'puntos') = 'array' then r.checklist -> 'puntos' else '[]'::jsonb end) p
+               where p ->> 'e' in ('bien', 'mal')),
+    'corregido', r.corregido_en is not null))
+  from public.archivos a left join public.video_revisiones r on r.archivo_id = a.id
+  where a.id = p_archivo
+$$;
+
+-- Al publicar con un vídeo: tiene que ser un vídeo de técnica de quien publica, y la corrección la copia la base (no vale la
+-- que mande la app). Y un vídeo no se le pone ni se le cambia a una publicación ya hecha
+create or replace function fbe_privado.comunidad_post_141() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    if new.video_archivo_id is distinct from old.video_archivo_id or new.tecnica is distinct from old.tecnica then
+      raise exception 'El vídeo de una publicación no se cambia' using errcode = '42501';
+    end if;
+    return new;
+  end if;
+  if new.video_archivo_id is null then new.tecnica := null; return new; end if;
+  if new.atleta_id is null or not exists (select 1 from public.archivos a where a.id = new.video_archivo_id and a.tipo = 'video_tecnica' and a.atleta_id = new.atleta_id) then
+    raise exception 'Solo puedes compartir un vídeo de técnica tuyo' using errcode = '42501';
+  end if;
+  new.tecnica := coalesce(fbe_privado.comunidad_video_tecnica(new.video_archivo_id), '{}'::jsonb);
+  new.tema := 'tecnica';
+  return new;
+end $$;
+drop trigger if exists comunidad_post_141 on public.comunidad_posts;
+create trigger comunidad_post_141 before insert or update on public.comunidad_posts
+  for each row execute function fbe_privado.comunidad_post_141();
+
+-- Compartir en el muro un vídeo de técnica mío (uno por vídeo). Devuelve la publicación
+create or replace function public.comunidad_compartir_video(p_archivo uuid, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_atleta uuid := public.mi_atleta_id();
+  v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+  v_id uuid;
+begin
+  if v_uid is null or v_atleta is null or not public.comunidad_soy_miembro() then raise exception 'Para compartir tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if not exists (select 1 from public.archivos a where a.id = p_archivo and a.tipo = 'video_tecnica' and a.atleta_id = v_atleta) then
+    raise exception 'Solo puedes compartir un vídeo de técnica tuyo' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.comunidad_posts x where x.video_archivo_id = p_archivo) then raise exception 'Ese vídeo ya está compartido en el equipo' using errcode = '22023'; end if;
+  if v_texto is not null and char_length(v_texto) > 2000 then raise exception 'Hasta 2.000 letras' using errcode = '22023'; end if;
+  v_texto := coalesce(v_texto, 'Mi vídeo de técnica');
+  insert into public.comunidad_posts (tipo, autor_id, atleta_id, texto, video_archivo_id, retenida)
+  values ('post', v_uid, v_atleta, v_texto, p_archivo, fbe_privado.comunidad_moderar_entrada(v_uid, true, v_texto))
+  returning id into v_id;
+  update public.comunidad_video_propuestas set estado = 'aceptada', respondido_en = now() where archivo_id = p_archivo and estado = 'pendiente';
+  return v_id;
+end $$;
+
+-- ¿Se ve este archivo por estar compartido en el muro? (la ruta de un vídeo de técnica con su publicación a la vista)
+create or replace function public.comunidad_video_visible(p_ruta text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.archivos a join public.comunidad_posts x on x.video_archivo_id = a.id
+                 where a.ruta = p_ruta and a.tipo = 'video_tecnica' and public.comunidad_post_visible(x.id))
+$$;
+-- Una regla más de lectura en el bucket privado (se suma a las que hay: no cambia ninguna)
+drop policy if exists fbe_archivos_comunidad_ver on storage.objects;
+create policy fbe_archivos_comunidad_ver on storage.objects for select to authenticated
+  using (bucket_id = 'archivos' and public.comunidad_video_visible(name));
+-- La ruta del vídeo de una publicación que veo (la tabla archivos no la leen los demás): para pedir su enlace temporal
+create or replace function public.comunidad_video_ruta(p_post uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select a.ruta from public.comunidad_posts x join public.archivos a on a.id = x.video_archivo_id
+  where x.id = p_post and auth.uid() is not null and public.comunidad_post_visible(x.id)
+$$;
+
+-- El coach propone compartir un vídeo; el atleta dice que sí (y entonces lo comparte él) o que no
+create table if not exists public.comunidad_video_propuestas (
+  archivo_id     uuid primary key references public.archivos(id) on delete cascade,
+  atleta_id      uuid not null references public.atletas(id) on delete cascade,
+  estado         text not null default 'pendiente' check (estado in ('pendiente', 'aceptada', 'rechazada')),
+  propuesto_en   timestamptz not null default now(),
+  respondido_en  timestamptz
+);
+create index if not exists comunidad_video_propuestas_atleta on public.comunidad_video_propuestas (atleta_id);
+alter table public.comunidad_video_propuestas enable row level security;
+drop policy if exists ver on public.comunidad_video_propuestas;
+create policy ver on public.comunidad_video_propuestas for select to authenticated using (public.es_coach() or atleta_id = public.mi_atleta_id());
+grant select on public.comunidad_video_propuestas to authenticated;
+
+create or replace function public.comunidad_video_proponer(p_archivo uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  a public.archivos;
+  v_perfil uuid;
+begin
+  if not public.es_coach() then raise exception 'Solo el coach propone compartir un vídeo' using errcode = '42501'; end if;
+  select * into a from public.archivos k where k.id = p_archivo and k.tipo = 'video_tecnica';
+  if not found then raise exception 'Ese vídeo ya no está' using errcode = '22023'; end if;
+  select d.perfil_id into v_perfil from fbe_privado.comunidad_dentro d where d.atleta_id = a.atleta_id;
+  if v_perfil is null then raise exception 'Ese atleta no está en la comunidad' using errcode = '22023'; end if;
+  if exists (select 1 from public.comunidad_posts x where x.video_archivo_id = p_archivo) then raise exception 'Ese vídeo ya está compartido en el equipo' using errcode = '22023'; end if;
+  insert into public.comunidad_video_propuestas (archivo_id, atleta_id) values (p_archivo, a.atleta_id)
+  on conflict (archivo_id) do update set estado = 'pendiente', propuesto_en = now(), respondido_en = null
+    where public.comunidad_video_propuestas.estado <> 'pendiente';
+  perform fbe_privado.notificar_seguro(v_perfil, 'comunidad', 'Tu coach propone compartir un vídeo tuyo en el equipo',
+    'Tú decides: no se comparte si no dices que sí.', '#videos/' || p_archivo, 'video-propuesta-' || p_archivo);
+  return 'pendiente';
+end $$;
+
+-- El atleta responde: con «sí», se comparte (como si lo compartiera él); con «no», se queda como estaba. Devuelve la publicación o null
+create or replace function public.comunidad_video_responder(p_archivo uuid, p_si boolean, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_atleta uuid := public.mi_atleta_id();
+begin
+  if auth.uid() is null or v_atleta is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  if not exists (select 1 from public.comunidad_video_propuestas p where p.archivo_id = p_archivo and p.atleta_id = v_atleta and p.estado = 'pendiente') then
+    raise exception 'Esa propuesta ya no está' using errcode = '22023';
+  end if;
+  if coalesce(p_si, false) then return public.comunidad_compartir_video(p_archivo, p_texto); end if;
+  update public.comunidad_video_propuestas set estado = 'rechazada', respondido_en = now() where archivo_id = p_archivo and atleta_id = v_atleta;
+  return null;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 9. Salir (con lo de la 141) y lo nuevo para «Descargar mis datos»
 -- ---------------------------------------------------------------------
 create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
 language plpgsql security definer set search_path = '' as $$
@@ -46807,6 +46951,7 @@ begin
   delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
   update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
   delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
   if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
     -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
     select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
@@ -46873,7 +47018,7 @@ $$;
 create or replace function public.comunidad_141() returns boolean language sql immutable as $$ select true $$;
 
 -- ---------------------------------------------------------------------
--- 9. Permisos (como en la 140)
+-- 10. Permisos (como en la 140)
 -- ---------------------------------------------------------------------
 revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
 revoke execute on all functions in schema public from public, anon;
