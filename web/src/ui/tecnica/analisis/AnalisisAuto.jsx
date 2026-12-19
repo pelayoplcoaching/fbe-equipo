@@ -9,6 +9,7 @@ import { ponerCorrecciones, correccionesDe } from '../correcciones.js';
 import { detectarPose, abrirVideo } from './procesar.js';
 import { crearDetector, poseDisponible, hayPoseNativa } from './pose.js';
 import { analizarSerie, conCorrecciones, textoResumen, textoReps, TEXTOS_AVISO } from '../../../logica/tecnica-auto.js';
+import { resumenPose, limpiarAnalisis } from '../../../logica/analisis.js';
 import Palanca from './Palanca.jsx';
 
 // Lo ya analizado en esta sesión (clave: el vídeo y el ejercicio), los 6 últimos
@@ -22,8 +23,10 @@ const PASO = 1 / 15;
 
 // src: el vídeo (un enlace o blob:); fuente(): lo mismo, si aún no se sabe al pintar. modo: 'esencial' | 'coach' | 'atleta'.
 // videoId: el del reproductor de la app (si lo hay), para marcar las repeticiones en su barra. alIr(t): ir a ese momento.
-export default function AnalisisAuto({ src = null, fuente = null, ejercicio = null, modo = 'esencial', videoId = null, alIr = null, titulo = null }) {
-  const { modo: modoApp } = useApp();
+// (19/12/2026, puntos 6 y 8) guardado: el análisis que ya hay en la corrección (video_revisiones.analisis); alGuardar(a): solo
+// el coach, para guardar en la corrección los ángulos de cada repetición (como «Guardar en la corrección» del análisis a mano)
+export default function AnalisisAuto({ src = null, fuente = null, ejercicio = null, modo = 'esencial', videoId = null, alIr = null, titulo = null, guardado = null, alGuardar = null }) {
+  const { modo: modoApp, aviso } = useApp();
   const demo = modoApp === 'demo';
   const idT = useId();
   // (el enlace del reproductor puede llegar un poco después: se mira cada medio segundo hasta que está)
@@ -41,6 +44,7 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
   const [error, setError] = useState('');
   const [verMas, setVerMas] = useState(false);
   const [intento, setIntento] = useState(0);
+  const [guardando, setGuardando] = useState(false);
   const control = useRef(null);
   // (en la demo, solo con los puntos de prueba: su vídeo de ejemplo es un dibujo y el modelo de verdad no encontraría a nadie)
   const [disponible] = useState(() => (demo ? typeof globalThis.__fbePosePrueba === 'function' : poseDisponible(false)));
@@ -103,6 +107,21 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
   const bien = (res?.comprobaciones || []).filter((c) => c.estado === 'bien');
   const otras = (res?.comprobaciones || []).filter((c) => c.estado === 'mejorar' && c !== principal);
   const repsMal = new Set(principal?.reps || []);
+  // (puntos 6 y 8) lo que se guardaría en la corrección: los ángulos de cada repetición, de lado o a 45° (de frente no valen);
+  // con la barra y la velocidad que ya hubiera guardadas a mano, tal cual
+  const paraGuardar = (() => {
+    if (!alGuardar || !res?.reps?.length || !res.fotos || !['lado', '45'].includes(res.vista)) return null;
+    const pose = resumenPose(res.fotos, res.reps, res.lado, { w: res.w, h: res.h, codo: res.regla === 'banca' || res.regla === 'press_militar' });
+    if (!pose.length) return null;
+    const a = limpiarAnalisis({ barra: guardado?.barra || null, cal: guardado?.cal || null, reps: guardado?.reps || null, pose: { lado: res.lado, reps: pose } });
+    return a?.pose ? a : null;
+  })();
+  const guardar = async () => {
+    if (guardando || !paraGuardar) return;
+    setGuardando(true);
+    try { await alGuardar(paraGuardar); aviso('Análisis guardado en la corrección: tu atleta lo ve en su vídeo'); }
+    catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); } finally { setGuardando(false); }
+  };
   return (
     <div class="aa-tarjeta panel-pad pila-s" role="group" aria-labelledby={idT}>
       <div class="separa aa-cab">
@@ -170,6 +189,15 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
             </ul>
           )}
           {res.recortado && <p class="mini terciario">Solo se analiza el primer minuto del vídeo.</p>}
+          {/* (puntos 6 y 8) el coach lo deja en la corrección: su atleta lo ve en su vídeo y, vídeo a vídeo, en «Mi técnica» */}
+          {alGuardar && res.reps.length > 0 && (guardado?.pose
+            ? <p class="mini secundario aa-guardado"><span class="aa-ico aa-ico-ok" aria-hidden="true"><Icono n="hecho" /></span> Los ángulos de cada repetición ya están en la corrección.</p>
+            : paraGuardar && (
+              <div class="pila-xs">
+                <div><button type="button" class="btn btn-peq" disabled={guardando} onClick={guardar}><Icono n="hecho" /> {guardando ? 'Guardando…' : 'Guardar en la corrección'}</button></div>
+                <p class="mini terciario">Guarda los ángulos de cada repetición (nunca el vídeo ni los puntos del cuerpo): tu atleta los ve en su vídeo y en «Mi técnica», vídeo a vídeo.</p>
+              </div>
+            ))}
         </div>
       )}
       <p class="mini terciario">Se calcula en tu móvil: el vídeo no sale de aquí y no se guarda. Es una ayuda experimental; si algo no cuadra con lo que ves, fíate de lo que ves.</p>

@@ -615,6 +615,20 @@ export function limpiarAnalisis({ barra = null, cal = null, reps = null, pose = 
   return out.barra || out.pose ? out : null;
 }
 
+// (19/12/2026, punto 8: tu técnica en el tiempo) Un ángulo de los guardados en la corrección (pose.reps: los del análisis a
+// mano o los del automático), vídeo a vídeo: la mediana de sus repeticiones; si hay varios vídeos el mismo día, su media.
+// clave: 'rodilla' | 'tronco' | 'codo' | 'cadera'. → [{ x: fecha, y: grados }]
+export const ANGULO_POR_PATRON = { sentadilla: 'rodilla', unilateral: 'rodilla', bisagra: 'tronco', tiron_h: 'tronco', empuje_h: 'codo', empuje_v: 'codo' };
+export function serieAngulos(videos = [], clave = 'rodilla') {
+  const por = new Map();
+  for (const v of videos || []) {
+    const xs = (v?.revision?.analisis?.pose?.reps || []).map((r) => r?.[clave]).filter(esNum).sort((a, b) => a - b);
+    if (!xs.length || !v.fecha) continue;
+    const m = xs.length >> 1, med = xs.length % 2 ? xs[m] : (xs[m - 1] + xs[m]) / 2;
+    (por.get(v.fecha) || por.set(v.fecha, []).get(v.fecha)).push(med);
+  }
+  return [...por.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([x, ys]) => ({ x, y: Math.round(ys.reduce((t, y) => t + y, 0) / ys.length) }));
+}
 // «Mi técnica»: la mejor velocidad media de cada vídeo de un ejercicio a lo largo del tiempo (una por día, la mejor)
 export function serieVelocidad(videos = []) {
   const por = new Map();

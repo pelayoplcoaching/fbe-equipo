@@ -3205,6 +3205,23 @@ console.log('\nv0.58: el análisis automático de los vídeos (seguir la barra, 
     'los mismos topes que la base: 900 puntos, 30 repeticiones, 64 kB, 0–3 m/s, 0–150 cm, discos de 10 a 60 cm');
   check(igual(A.serieVelocidad([{ fecha: '2026-10-02', revision: { analisis: { reps: [{ vm: 0.6 }, { vm: 0.7 }] } } }, { fecha: '2026-10-01', revision: { analisis: { reps: [{ vm: 0.5 }] } } }, { fecha: '2026-10-02', revision: { analisis: { reps: [{ vm: 0.65 }] } } }, { fecha: '2026-10-03', revision: null }]),
     [{ x: '2026-10-01', y: 0.5 }, { x: '2026-10-02', y: 0.7 }]), '«Mi técnica»: la mejor velocidad media de cada día, en orden');
+  {
+    // (19/12/2026, punto 8) el ángulo de cada vídeo: la mediana de sus repeticiones; varios vídeos el mismo día, su media
+    const pv = (fecha, reps) => ({ fecha, revision: { analisis: { v: 1, pose: { lado: 'izq', reps } } } });
+    const vs = [pv('2026-10-05', [{ t: [0, 1], rodilla: 80 }, { t: [1, 2], rodilla: 90 }, { t: [2, 3], rodilla: 120 }]), pv('2026-10-01', [{ t: [0, 1], rodilla: 100 }, { t: [1, 2], rodilla: 110 }]),
+      pv('2026-10-05', [{ t: [0, 1], rodilla: 94 }]), pv('2026-10-03', [{ t: [0, 1], tronco: 40 }]), { fecha: '2026-10-04', revision: null }, { fecha: '2026-10-06', revision: { analisis: { v: 1, reps: [{ vm: 0.5 }] } } }];
+    check(igual(A.serieAngulos(vs, 'rodilla'), [{ x: '2026-10-01', y: 105 }, { x: '2026-10-05', y: 92 }]) && igual(A.serieAngulos(vs, 'tronco'), [{ x: '2026-10-03', y: 40 }]) && igual(A.serieAngulos([], 'codo'), []),
+      '«Mi técnica»: el ángulo de cada día (mediana de sus repeticiones; si hay dos vídeos, su media), en orden y sin los vídeos sin ángulos');
+    const D = await import('../web/src/logica/diseno.js');
+    const cl = (n) => A.ANGULO_POR_PATRON[D.patronEjercicio(n, [], [])];
+    check(cl('Sentadilla trasera') === 'rodilla' && cl('Peso muerto') === 'tronco' && cl('Press de banca') === 'codo' && cl('Press militar') === 'codo' && cl('Zancada búlgara') === 'rodilla' && cl('Curl de bíceps') === undefined,
+      '«Mi técnica»: el ángulo que cuenta cada ejercicio (rodilla en la sentadilla y la zancada, tronco en el peso muerto, codo en los press; ninguno en el resto)');
+    // lo que guarda el coach desde el análisis automático: la pose por repetición, con la barra que ya hubiera, y vale para la base
+    const g = A.limpiarAnalisis({ barra: null, cal: null, reps: null, pose: { lado: 'der', reps: [{ t: [0.2, 1.4], rodilla: 87.6, tronco: 31.2, cadera: 70 }] } });
+    check(A.analisisValido(g, 3) && g.pose.lado === 'der' && g.pose.reps[0].rodilla === 88 && !('barra' in g) && /resumenPose\(res\.fotos/.test(readFileSync(new URL('../web/src/ui/tecnica/analisis/AnalisisAuto.jsx', import.meta.url), 'utf8'))
+      && /api\.guardarAnalisis\(video, a\)/.test(readFileSync(new URL('../web/src/ui/tecnica/Correccion.jsx', import.meta.url), 'utf8')),
+      'el análisis automático guarda en la corrección (solo el coach) los ángulos de cada repetición, con la misma forma que el análisis a mano');
+  }
   // Privacidad, rendimiento y lo que no se toca
   const legal = await import('../web/src/legal.js');
   const filaV = legal.PRIVACIDAD.find(([t]) => t === 'Tus vídeos de técnica')?.[1] || '';

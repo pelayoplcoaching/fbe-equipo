@@ -2,6 +2,7 @@
 // verdad no encontraría a nadie en el vídeo de ejemplo, que es un dibujo): una sentadilla corta, dos repeticiones.
 //   · El coach abre el vídeo de Ana en Revisar: «Análisis automático» sale solo, con las repeticiones, el ritmo y, como «Para la
 //     próxima», «Baja algo más»; tocar una repetición lleva el vídeo allí.
+//   · El coach guarda en la corrección los ángulos de cada repetición y los ve, vídeo a vídeo, en «Su técnica».
 //   · Ana, en su propio vídeo: «Tu análisis» con lo medido y sin correcciones (se las hace su coach).
 //   · La cámara guiada comprueba el encuadre antes de grabar (y en la cuenta atrás); al grabar, se para.
 //   · Sin los puntos de prueba (en la demo), no sale nada ni se pide el modelo.
@@ -107,6 +108,35 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     await p.waitForTimeout(400);
     const t2 = await det.locator('video.medio').evaluate((v) => v.currentTime);
     check(t2 > 1.8 && t2 < 2.8, `«Ver este momento en el vídeo» lleva a abajo de la repetición 2 (${t2.toFixed(2)} s)`);
+    // (19/12/2026, puntos 6 y 8) «Guardar en la corrección»: los ángulos de cada repetición, nunca los puntos del cuerpo
+    const idVid = await videoAna(p);
+    await aa.getByRole('button', { name: 'Guardar en la corrección' }).click();
+    await aa.getByText('Los ángulos de cada repetición ya están en la corrección.').waitFor({ timeout: 15000 });
+    const an = await p.evaluate(async (id) => (await globalThis.__fbeDemo.select('video_revisiones', { eq: { archivo_id: id } }))[0]?.analisis || null, idVid);
+    const repsG = an?.pose?.reps || [];
+    check(repsG.length === 2 && repsG.every((r) => Number.isInteger(r.rodilla) && Array.isArray(r.t) && r.t.length === 2) && ['izq', 'der'].includes(an.pose.lado) && !/kp|fotos/.test(JSON.stringify(an)) && JSON.stringify(an).length < 600,
+      `«Guardar en la corrección»: quedan los ángulos de las 2 repeticiones (rodilla ${repsG.map((r) => r.rodilla).join(' y ')}°), nunca el vídeo ni los puntos del cuerpo`);
+    check((await aa.getByRole('button', { name: 'Guardar en la corrección' }).count()) === 0, 'y el botón deja paso a «ya están en la corrección»');
+    // «Su técnica», vídeo a vídeo: con otro vídeo de la sentadilla analizado (el de hace 28 días), la gráfica del ángulo de la rodilla
+    await p.evaluate(async (id) => {
+      const b = globalThis.__fbeDemo;
+      const [v] = await b.select('archivos', { eq: { id } });
+      const otro = (await b.select('archivos', {})).find((a) => a.tipo === 'video_tecnica' && a.atleta_id === v.atleta_id && a.id !== id && a.ejercicio_id === v.ejercicio_id);
+      await b.update('video_revisiones', { analisis: { v: 1, pose: { lado: 'izq', reps: [{ t: [0.5, 2.5], rodilla: 104, tronco: 30 }, { t: [3, 5], rodilla: 100, tronco: 32 }] } } }, { eq: { archivo_id: otro.id } });
+    }, idVid);
+    await p.keyboard.press('Escape').catch(() => {});
+    await p.locator('.tab', { hasText: 'Atletas' }).first().click();
+    await p.locator('.tarjeta-atleta', { hasText: 'Ana' }).first().click();
+    await p.getByRole('tab', { name: 'Vídeos y fotos' }).click();
+    const mt = p.locator('.mi-tecnica');
+    await mt.waitFor({ timeout: 15000 });
+    const chipS = mt.locator('.selector-chips button', { hasText: 'Sentadilla' });
+    if (await chipS.count()) await chipS.first().click();
+    const ang = mt.locator('.pila-xs', { hasText: 'Ángulo de la rodilla abajo' });
+    await ang.waitFor({ timeout: 10000 });
+    const htmlA = await ang.evaluate((e) => e.outerHTML);
+    check(/Experimental/.test(htmlA) && /Menos grados es bajar más/.test(htmlA) && /de lado/.test(htmlA) && /2 puntos/.test(htmlA),
+      '«Su técnica»: con dos vídeos analizados, el ángulo de la rodilla abajo vídeo a vídeo (experimental, comparable si se graba igual, de lado)');
   } catch (e) { check(false, `el coach: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
   // 2. Ana, en su propio vídeo: lo medido, sin correcciones

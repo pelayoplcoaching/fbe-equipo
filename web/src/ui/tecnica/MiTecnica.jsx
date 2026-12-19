@@ -2,6 +2,7 @@
 // destacados y su estado), la gráfica de su nota de técnica en ese ejercicio y comparar dos cualesquiera.
 // Y el vídeo de un aviso («Pelayo ha corregido tu vídeo»: #videos/<id>@<segundos>), abierto en ese momento.
 // v0.58: y, si tu coach ha guardado el análisis de la barra, cómo evoluciona la velocidad (estimada) en ese ejercicio.
+// (19/12/2026) y cómo evoluciona el ángulo de su ejercicio (rodilla, tronco o codo) con los análisis guardados.
 // v0.61: el perfil carga–velocidad con el 1RM estimado (16) y el informe de cada mes (17). También en la ficha del atleta,
 // para el coach (esCoach: cambia la velocidad mínima de cada ejercicio y le manda el informe).
 import { useEffect, useState } from 'preact/hooks';
@@ -10,7 +11,8 @@ import { CompararVideos } from '../Archivos.jsx';
 import { DetalleArchivo } from '../Diario.jsx';
 import { fmtCorta, fmtConDia } from '../../logica/fechas.js';
 import { NOMBRE_PUNTUACION } from '../../logica/tecnica.js';
-import { serieVelocidad, textoVel } from '../../logica/analisis.js';
+import { serieVelocidad, textoVel, serieAngulos, ANGULO_POR_PATRON } from '../../logica/analisis.js';
+import { patronEjercicio } from '../../logica/diseno.js';
 import { PerfilVelocidad } from './PerfilVelocidad.jsx';
 import { InformesMes } from './InformeMes.jsx';
 
@@ -50,6 +52,7 @@ export function MiTecnica({ atletaId, nombreAtleta, esCoach = false }) {
               : `Tu coach le ha puesto ${g.puntos[0].y}/5 (${NOMBRE_PUNTUACION[g.puntos[0].y].toLowerCase()}) a tu técnica. Con el siguiente vídeo corregido verás cómo evoluciona.`)
             : esCoach ? 'Cuando pongas nota a la técnica de sus vídeos, verás aquí cómo evoluciona.' : 'Cuando tu coach ponga nota a la técnica de tus vídeos, verás aquí cómo evoluciona.'}</p>}
         <VelocidadEjercicio g={g} esCoach={esCoach} />
+        <AngulosEjercicio key={`ang-${g.id}`} g={g} esCoach={esCoach} />
         {/* (revisión L4) con su clave: al cambiar de ejercicio, sin los datos del anterior mientras carga */}
         <PerfilVelocidad key={g.id} g={g} atletaId={atletaId} esCoach={esCoach} />
         <ol class="tecnica-linea">
@@ -99,6 +102,32 @@ export function VideoEnlazado({ id, t, alCerrar }) {
     <DetalleArchivo a={v} lista={lista} atletaId={atleta.id} nombreAtleta={atleta.nombre} nombre={v.ejercicio?.nombre || 'Vídeo'} irA={t}
       alCerrar={alCerrar} alCambiar={() => datos.recargar(true)}
       alBorrar={async () => { try { await api.borrarArchivo(v); aviso('Vídeo borrado'); alCerrar(); } catch (e) { aviso(e.message, 'error'); } }} />
+  );
+}
+
+// (19/12/2026, punto 8) Tu técnica en el tiempo: el ángulo que mejor cuenta cómo haces ese ejercicio (la rodilla abajo en la
+// sentadilla y la zancada, el tronco en el peso muerto y el remo, el codo abajo en los press), vídeo a vídeo, de los ángulos
+// que tu coach ha guardado en la corrección (a mano o con el análisis automático)
+const ANGULO_TXT = {
+  rodilla: { etq: 'Ángulo de la rodilla abajo', nota: 'Menos grados es bajar más.' },
+  tronco: { etq: 'Inclinación del tronco', nota: 'Más grados es el tronco más inclinado.' },
+  codo: { etq: 'Ángulo del codo abajo', nota: 'Menos grados es bajar más la barra.' },
+};
+function AngulosEjercicio({ g, esCoach = false }) {
+  const ej = g.videos.find((v) => v.ejercicio)?.ejercicio || null;
+  const clave = ANGULO_POR_PATRON[patronEjercicio(ej?.nombre || g.nombre || '', ej?.grupos_musculares || [], ej?.tipo || [])];
+  if (!clave) return null;
+  const serie = serieAngulos(g.videos, clave);
+  if (!serie.length) return null;
+  const t = ANGULO_TXT[clave];
+  return (
+    <div class="pila-xs mi-tecnica-velocidad">
+      <div class="separa"><span class="etq">{t.etq}</span><span class="chip aviso experimental">Experimental</span></div>
+      {serie.length > 1
+        ? <Grafica puntos={serie} unidad="°" dec={0} rangoMin={10} clave={`ang-${clave}-${g.id}`} etiqueta={`${t.etq} en ${g.nombre}, vídeo a vídeo`} />
+        : <p class="peq secundario">{esCoach ? 'En su' : 'En tu'} último vídeo analizado: {serie[0].y}°. Con el siguiente verás cómo evoluciona.</p>}
+      <span class="mini terciario">{t.nota} Es una medida del vídeo: compárala entre vídeos grabados igual, de lado.</span>
+    </div>
   );
 }
 
