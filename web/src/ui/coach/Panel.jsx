@@ -313,7 +313,8 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
       {/* (v0.104) quién cumple años hoy */}
       {!cargando && <CumplesHoy lista={lista} abrir={abrir} />}
       {/* (19/12/2026) «Tu año como coach», en diciembre y enero */}
-      {!cargando && <TarjetaAnioCoach />}
+      {/* (con su sitio guardado: llega después de la lista y, si no, empujaba la página) */}
+      <Reserva id="panel-anio-coach" cargando={cargando}>{!cargando && <TarjetaAnioCoach />}</Reserva>
       {/* (personalización 3, tanda 9) los hitos que merecen algo de verdad (un año, el día de su meta) */}
       {!cargando && <EnviosPendientes lista={lista} abrir={abrir} />}
       <ErrorCaja error={res.error} reintentar={res.recargar} />
