@@ -568,7 +568,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
   }, []);
   return (
     <SilencioCtx.Provider value={silencio}>
-    <div class="pila muro muro-caja" ref={caja}>
+    <div class={`pila muro muro-caja${coach ? ' c19-muro-coach' : ''}`} ref={caja}>
       {volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo" onClick={volver.irArriba}><Icono n="arriba" /> Ir a lo nuevo</button>}
       {nuevas > 0 && !volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo hay-nuevas" onClick={verNuevas}><Icono n="arriba" /> Hay publicaciones nuevas</button>}
       {enTodo && destacado.datos?.actual && <TarjetaDestacado d={destacado.datos.actual} alAbrirPerfil={abrirPerfil} />}
@@ -2322,14 +2322,14 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
       {equipos ? <><MarcadorEquipos r={r} u={u} />{fueraDelTotal && <p class="peq reto-yo">No sales en el ranking: sigues en tu equipo, pero lo tuyo no suma a su total.</p>}</> : equipo ? (
         <div class="reto-equipo pila-s">
           <div class="separa re-cifra">
-            <span><strong class="num re-total">{r.total}</strong> <span class="secundario">de {r.objetivo} {u(r.objetivo)} entre todo el equipo</span></span>
+            <span class="c19-recifra"><strong class="num re-total">{r.total}</strong> <span class="secundario">de {r.objetivo} {u(r.objetivo)} entre todo el equipo</span></span>
             {r.total >= r.objetivo && <span class="chip ok"><Icono n="trofeo" /> ¡Conseguido!</span>}
           </div>
           <span class="barra-equipo barra-grande" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(r.total, r.objetivo)} aria-label={`El equipo: ${r.total} de ${r.objetivo} ${u(r.objetivo)}`}>
             <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={r.total >= r.objetivo ? 'lleno' : ''}><span class={`barra-pct${pct < 20 ? ' bp-fuera' : ''}`} aria-hidden="true">{pct} %</span></span>
           </span>
           {estado === 'en_marcha' && <RitmoReto r={r} hoy={hoy} unidad={u} />}
-          {yo && !sinCardio && <p class="peq reto-yo">{fueraDelTotal ? `No sales en el ranking: lo tuyo no cuenta en el total del equipo.` : <>Tú has sumado <strong class="num">{yo.hechas}</strong></>}</p>}
+          {yo && !sinCardio && <p class="peq reto-yo c19-llevas">{fueraDelTotal ? `No sales en el ranking: lo tuyo no cuenta en el total del equipo.` : <>Tú has sumado <strong class="num">{yo.hechas}</strong></>}</p>}
           {top.length > 0 && (
             <div class="pila-xs">
               <span class="mini terciario">Los que más suman</span>
@@ -2346,7 +2346,7 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
         </div>
       ) : (
         <>
-          {yo && !sinCardio && <p class="peq reto-yo">{yo.hechas >= r.objetivo ? <><Icono n="trofeo" /> ¡Conseguido! {yo.hechas} de {r.objetivo}</> : <>Llevas <strong class="num">{yo.hechas}</strong> de {r.objetivo}</>}</p>}
+          {yo && !sinCardio && <p class="peq reto-yo c19-llevas">{yo.hechas >= r.objetivo ? <><Icono n="trofeo" /> ¡Conseguido! {yo.hechas} de {r.objetivo}</> : <>Llevas <strong class="num">{yo.hechas}</strong> de {r.objetivo}</>}</p>}
           {!sinComparar && r.progreso.filter((x) => !(x.yo && sinCardio)).length > 0 && (
             <ul class="lista progreso-equipo">
               {r.progreso.filter((x) => !(x.yo && sinCardio)).map((x) => <FilaProgreso key={x.perfil_id} perfilId={x.perfil_id} nombre={x.nombre} foto={x.foto} yo={x.yo} hechas={x.hechas} total={r.objetivo} texto={`${Math.min(x.hechas, r.objetivo)}/${r.objetivo}`} unidad={u(r.objetivo)} />)}
@@ -2410,7 +2410,7 @@ function MarcadorEquipos({ r, u }) {
             </span>
             {/* (belleza 48, segunda tanda) los de cada equipo, con el aro de su color */}
             {e.personas.length > 0 && (
-              <span class={`me-caras me-caras-${e.equipo}`} aria-hidden="true">
+              <span class={`me-caras me-caras-${e.equipo} c19-caras-eq`} aria-hidden="true">
                 {e.personas.map((id) => hechas[id]).filter(Boolean).slice(0, 8).map((x) => <Avatar key={x.perfil_id} nombre={x.nombre} foto={x.foto} />)}
                 {e.personas.length > 8 && <span class="me-caras-mas num">+{e.personas.length - 8}</span>}
               </span>
@@ -2800,7 +2800,7 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
             {!x.posts.length ? <p class="peq terciario">Nada todavía.</p> : (
               <ul class="lista pe-posts">
                 {x.posts.map((q) => (
-                  <li key={q.id} class="pila-xs">
+                  <li key={q.id} class={`pila-xs c19-pp c19-pp-${q.tipo === 'entreno' || q.tipo === 'logro' ? q.tipo : 'otro'}`}>
                     <span class="mini terciario">{TIPOS_POST[q.tipo] || 'Publicación'} · {cuando(q.creado_en)}</span>
                     <span class="peq pe-post-texto">{String(resumen(q)).slice(0, 160)}</span>
                   </li>
@@ -2809,7 +2809,7 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
             )}
           </section>
           {(con113 || con114) && !x.yo && !x.coach && (
-            <span class="fila-envolver pe-silencio-bloqueo">
+            <span class="fila-envolver pe-silencio-bloqueo c19-sb">
               {con114 && <BotonSilencioPerfil perfilId={perfilId} nombre={x.nombre} />}
               {con113 && <button type="button" class="btn-texto mini peligro pe-bloquear" onClick={() => setHojaCoach('bloquear')}><Icono n="candado" /> Bloquear a {x.nombre}</button>}
             </span>

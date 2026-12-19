@@ -260,3 +260,24 @@
 .cve-q-i:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--ok); }
 .cve-q-no:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--aviso-suave); }
 .cve-q-no:not(#e#e#e#e#e#e#e#e#e#e#e#e) .cve-q-i { color: var(--aviso); }
+
+/* ---- Belleza de la comunidad, tanda 3 (51 a 58): retos, perfil y el muro del coach en el ordenador */
+/* 51. La cifra de un reto de equipo: al partirse la frase ya no queda un hueco grande debajo */
+.c19-recifra:not(#e#e#e#e#e#e#e#e#e#e#e#e) { line-height: 1.3; }
+.c19-recifra:not(#e#e#e#e#e#e#e#e#e#e#e#e) > strong { line-height: 1; }
+/* 52. «Proponer un reto»: un boton ancho, de puntos, que se ve como invitacion */
+.c19-proponer:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: 100%; min-height: 48px; justify-content: flex-start; padding-inline: var(--esp-14); border: var(--filo-fino) dashed var(--acento-a30); border-radius: var(--r-14); background: var(--acento-a12); color: var(--morado); }
+/* 53. Las caras de cada equipo en los retos por equipos: cada una lleva el aro de su color, asi que van separadas, sin montarse */
+.c19-caras-eq:not(#e#e#e#e#e#e#e#e#e#e#e#e) > * + * { margin-left: var(--esp-4); }
+/* 54. «Llevas N de M» y «Tú has sumado N», en su pastilla */
+.c19-llevas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: fit-content; padding: var(--esp-4) var(--esp-12); border-radius: var(--r-pildora); background: var(--acento-a12); }
+/* 55-56. Lo ultimo que ha publicado (en el perfil): cada publicacion en su ficha, con el color de su tipo */
+.c19-pp:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-8) var(--esp-10); border: 0; border-left: var(--filo-marca) solid var(--morado); border-radius: var(--r-10); background: var(--hoja-2); }
+.c19-pp:not(#e#e#e#e#e#e#e#e#e#e#e#e) + .c19-pp { margin-top: var(--esp-6); }
+.c19-pp-entreno:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-left-color: var(--ok-solido); }
+.c19-pp-logro:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-left-color: var(--oro-400); }
+/* 57. Silenciar y bloquear, apartados del resto del perfil */
+.c19-sb:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-content: space-between; padding-top: var(--esp-10); border-top: var(--filo-fino) dashed var(--linea); }
+/* 58. El muro del coach en el ordenador: a un ancho comodo de leer, alineado con las pestanas (antes, las publicaciones ocupaban
+   toda la pantalla) */
+@media (min-width: 1100px) { .c19-muro-coach:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: 100%; max-width: 48rem; } }

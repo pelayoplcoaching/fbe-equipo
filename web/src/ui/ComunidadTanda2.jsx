@@ -357,7 +357,7 @@ export function ProponerReto({ cambios = 0 }) {
           <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => una(async () => {
             try { await c.retirarPropuestaReto(pendiente.id); aviso('Propuesta retirada'); setVuelta((v) => v + 1); } catch (e) { aviso(e.message, 'error'); }
           })}>Retirarla</button></p>
-      ) : <button type="button" class="btn btn-peq plano" onClick={() => setHoja(true)}><Icono n="diana" /> Proponer un reto</button>}
+      ) : <button type="button" class="btn btn-peq plano c19-proponer" onClick={() => setHoja(true)}><Icono n="diana" /> Proponer un reto</button>}
       {hoja && <HojaProponerReto alCerrar={() => setHoja(false)} alPropuesto={() => setVuelta((v) => v + 1)} />}
     </div>
   );
