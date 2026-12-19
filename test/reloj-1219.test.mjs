@@ -107,6 +107,8 @@ console.log('\n4 · Las calorías del entreno');
   check(/Self\.anillos && Self\.tiposEnergia\.contains \{ salud\.authorizationStatus\(for: \$0\) == \.notDetermined \}/.test(ab) && /salud\.startWatchApp\(with: c\)/.test(ab),
     'quien lo activó antes: al empezar la sesión se piden una vez, y luego se abre el reloj');
   check(/Tus sesiones en los anillos», el entreno se guarda en tu Salud con su pulso y sus calorías/.test(leer('web/src/legal.js')), 'la política ya lo dice (con su pulso y sus calorías): no cambia');
+  // (19/12/2026, 15:38, Pelayo: «Me vale el texto si») y el permiso de Salud del iPhone también lo dice
+  check(/tus sesiones de entrenamiento \(con su pulso, sus calorías y su esfuerzo si activas «Tus sesiones en los anillos»\)/.test(leer('nativa/ios/App/App/Info.plist')), 'el permiso de Salud del iPhone nombra las calorías del entreno (texto aprobado)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
