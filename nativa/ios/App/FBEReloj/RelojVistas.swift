@@ -462,8 +462,9 @@ struct SesionReloj: View {
                             if enDescanso, let fin = vivo.fin {
                                 Spacer(minLength: 0)
                                 DescansoReloj(ini: vivo.ini, fin: fin, ultimos: ultimos)
-                                // (20) lo que viene luego, pequeño
-                                if let siguiente = vivo.serie {
+                                // (20) lo que viene luego, pequeño. (19/12/2026, Pelayo: «en el descanso no ve el peso y las
+                                // repeticiones de la siguiente serie») con sus kilos y repeticiones
+                                if let siguiente = Self.luego(vivo) {
                                     Text("Luego: \(siguiente)")
                                         .font(.system(size: 13, weight: .medium)).foregroundStyle(ColorReloj.lavanda)
                                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
@@ -519,10 +520,25 @@ struct SesionReloj: View {
         }
     }
 
-    /// «Serie 2 de 3 · 160 kg × 10» → «Serie 2 de 3» y «160 kg × 10»
+    /// «Serie 2 de 3 · 160 kg × 10» → «Serie 2 de 3» y «160 kg × 10». (19/12/2026) También «Serie 2 de 3: 160 kg × 10»,
+    /// como la manda la app (con solo « · », «Serie 2 de 3» no salía nunca encima de los kilos)
     static func partes(_ s: String) -> (etiqueta: String?, cifras: String) {
-        let p = s.components(separatedBy: " · ")
-        return p.count >= 2 ? (p[0], p.dropFirst().joined(separator: " · ")) : (nil, s)
+        for sep in [" · ", ": "] {
+            if let r = s.range(of: sep) {
+                let a = String(s[..<r.lowerBound]), b = String(s[r.upperBound...])
+                if !a.isEmpty, !b.isEmpty { return (a, b) }
+            }
+        }
+        return (nil, s)
+    }
+
+    /// (19/12/2026) Lo que viene tras el descanso, con sus kilos y repeticiones: la primera serie del plan (la que va
+    /// después) o, si no lo hay, la serie y lo propuesto, que llegan aparte («Serie 3 de 4» y «80 kg × 6»)
+    static func luego(_ v: SesionVivaReloj) -> String? {
+        if let p = v.plan.first { return p.texto }
+        guard let s = v.serie, !s.isEmpty else { return v.ahora }
+        if let a = v.ahora, !a.isEmpty, !s.contains(a) { return "\(s) · \(a)" }
+        return s
     }
 }
 
@@ -895,9 +911,7 @@ struct SerieHechaReloj: View {
         pideRpe = false
         rpe = vivo.rpe ?? 8
     }
-    private func numero(_ v: Double) -> String {
-        v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-    }
+    private func numero(_ v: Double) -> String { PasoReloj.cifraKg(v) }
     private func cifra(_ texto: String, ud: String, activa: Bool, tocar: @escaping () -> Void) -> some View {
         Button(action: tocar) {
             VStack(spacing: 3) {
@@ -1042,12 +1056,15 @@ struct PulsoReloj: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     corazon(bpm)
                     // (34) la cifra del pulso, grande, que cambia sin saltos
+                    // (19/12/2026, Pelayo: «11 ppm» con un «3» debajo) con tres cifras, en una línea: encoge antes que partirse
                     Text("\(bpm)").font(.cifraReloj(52)).foregroundStyle(Color.white)
+                        .lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
                         .contentTransition(.numericText(value: Double(bpm)))
                         .animation(.snappy, value: bpm)
                         // (excelsior 433) VoiceOver sabe que el pulso cambia a menudo
                         .accessibilityAddTraits(.updatesFrequently)
                     Text("ppm").font(.system(size: 14, weight: .semibold)).foregroundStyle(ColorReloj.coral)
+                        .lineLimit(1).fixedSize()
                 }
                 // (excelsior 422) debajo, la línea de las últimas lecturas: se ve si sube o baja
                 if entreno.historial.count >= 3 && !tenue {

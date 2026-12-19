@@ -70,7 +70,8 @@ jobs:
           def ult(f):
               c=[x for x in t if f(x['name'])]
               return c[-1] if c else None
-          for d in [ult(lambda n: '46mm' in n and 'Series' in n) or ult(lambda n: '45mm' in n), ult(lambda n: 'Ultra' in n)]:
+          # (19/12/2026) y uno pequeño (40, 41 o 42 mm), para ver que nada se parte en dos líneas (el pulso de tres cifras)
+          for d in [ult(lambda n: '46mm' in n and 'Series' in n) or ult(lambda n: '45mm' in n), ult(lambda n: 'Ultra' in n), ult(lambda n: '40mm' in n) or ult(lambda n: '41mm' in n) or ult(lambda n: '42mm' in n)]:
               if d: print(d['identifier'] + '|' + d['name'])
           " > "$RUNNER_TEMP/modelos.txt"
           cat "$RUNNER_TEMP/modelos.txt"

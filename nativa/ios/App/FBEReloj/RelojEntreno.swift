@@ -34,6 +34,9 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
             if Self.anillos { escribir.insert(fc) }
         }
         if Self.anillos, let kcal = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) { escribir.insert(kcal); leer.insert(kcal) }
+        // (19/12/2026, Pelayo: «no le registra calorías») y las de reposo, para el total de kilocalorías del entreno (el
+        // entreno solo recoge las que se pueden apuntar)
+        if Self.anillos, let basal = HKObjectType.quantityType(forIdentifier: .basalEnergyBurned) { escribir.insert(basal); leer.insert(basal) }
         return (escribir, leer)
     }
 

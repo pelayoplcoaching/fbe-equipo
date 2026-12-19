@@ -29,6 +29,8 @@ final class EntrenoIphone: NSObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuil
         var escribir: Set<HKSampleType> = [HKObjectType.workoutType()]
         var leer: Set<HKObjectType> = []
         if let fc = HKObjectType.quantityType(forIdentifier: .heartRate) { escribir.insert(fc); leer.insert(fc) }
+        // (19/12/2026, Pelayo: «no le registra calorías») y sus calorías: el entreno solo recoge las que se pueden apuntar
+        for t in RelojPuente.tiposEnergia { escribir.insert(t); leer.insert(t) }
         salud.requestAuthorization(toShare: escribir, read: leer) { [weak self] ok, _ in
             guard let self, ok else { listo(false); return }
             DispatchQueue.main.async {

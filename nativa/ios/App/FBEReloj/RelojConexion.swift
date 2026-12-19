@@ -53,7 +53,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         let ahora = Date().timeIntervalSince1970
         switch escena {
         case "descanso":
-            vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4 · 100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "ini": ahora - 55, "desde": ahora - 1500])
+            vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4", "ahora": "100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "ini": ahora - 55, "desde": ahora - 1500,
+                                    "plan": [["m": "demo:4", "e": "Sentadilla", "s": "Serie 4 de 4", "kg": 100.0, "reps": 6, "d": 150]]])
             EntrenoReloj.shared.demo(bpm: 118)
         case "serie", "lista", "pulso":
             // (belleza 2) la serie como se ve de verdad: con sus kilos y repeticiones para apuntarla desde el reloj
@@ -91,6 +92,9 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         let s = WCSession.default
         // (nativas 5) sin el iPhone, el descanso de aquí
         if !(s.activationState == .activated && s.isReachable) { accionSinIphone(accion); return }
+        // (19/12/2026) «Saltar», con la serie que viene en el plan: sale aquí al momento, sin esperar al iPhone (dormido con
+        // el móvil bloqueado, no la manda)
+        if accion == "saltar", let v = vivo, v.modo == "descanso", let p = v.plan.first { siguienteTras?.cancel(); vivo = v.en(p) }
         // (excelsior 405) «+30 s» se siente como algo que sube; (406) «Saltar», como algo que baja: se distinguen sin mirar
         WKInterfaceDevice.current().play(accion == "mas30" ? .directionUp : .directionDown)
         s.sendMessage(["accion": accion], replyHandler: nil, errorHandler: nil)
@@ -107,8 +111,11 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         // (16/12/2026) el RPE elegido con la corona (si la serie lo pide y no se ha saltado)
         if let rpe { m["rpe"] = rpe }
         guard s.activationState == .activated, s.isReachable else { hechaSinIphone(m); return }
-        // (si el mensaje no llega, se guarda para cuando vuelva el iPhone y se sigue aquí)
-        s.sendMessage(m, replyHandler: nil, errorHandler: { _ in Task { @MainActor in self.hechaSinIphone(m) } })
+        // (si el mensaje no llega, se guarda para cuando vuelva el iPhone y se sigue aquí). (19/12/2026) Y si el iPhone dice
+        // que no la ha podido tomar (la app se había cerrado y no sabe qué serie tocaba), igual: le llega aparte y se apunta
+        s.sendMessage(m, replyHandler: { r in
+            if (r["ok"] as? Bool) == false { Task { @MainActor in self.hechaSinIphone(m) } }
+        }, errorHandler: { _ in Task { @MainActor in self.hechaSinIphone(m) } })
     }
 
     /// (nativas 3) El entreno se ha guardado en Salud desde el reloj: el iPhone no lo apunta otra vez
@@ -138,8 +145,12 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         n.hechas = (v.hechas ?? 0) + 1
         n.marca = nil
         let d = i.map { v.plan[$0].d } ?? (v.descanso ?? 0)
+        // (19/12/2026) el plan sigue desde la serie que viene: en el descanso, la primera es la de después
+        if let i { n.plan = Array(v.plan.dropFirst(i + 1)) }
         if let siguiente, d > 0 {
             n.modo = "descanso"; n.ini = Date(); n.fin = Date().addingTimeInterval(TimeInterval(d)); n.serie = siguiente.texto
+            // (arriba, el ejercicio que viene, como en el descanso que manda el iPhone)
+            if !siguiente.e.isEmpty { n.ejercicio = siguiente.e }
             vivo = n
             programarVibracion(n)
             esperarDescanso(siguiente)
@@ -193,6 +204,12 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
             if nueva?.marca != antes?.marca { TempoReloj.shared.parar() }
             vivo = nueva
             programarVibracion(nueva)
+            // (19/12/2026, Pelayo: «no le deja pasar al siguiente», con una foto de «Serie 4 de 4» sin «Hecha») con el móvil
+            // bloqueado la app del iPhone duerme y no manda la serie que viene al acabar el descanso: el descanso trae el plan
+            // (la primera es esa serie) y, al llegar a cero, sale aquí sola, con sus kilos, sus repeticiones y «Hecha»
+            if let n = nueva, n.modo == "descanso", let p = n.plan.first {
+                if let f = n.fin, f > Date() { esperarDescanso(p) } else { vivo = n.en(p) }
+            }
             tacto(antes, nueva)
             // la sesión ha terminado en el iPhone: el entreno del reloj, también
             if nueva == nil, antes != nil { EntrenoReloj.shared.terminar() }
@@ -331,10 +348,16 @@ struct PasoReloj: Equatable {
 
     /// «Serie 2 de 4 · 100 kg × 6» (como la serie que manda el iPhone)
     var texto: String {
-        let carga = kg.map { k -> String in
-            let n = k == k.rounded() ? String(Int(k)) : String(format: "%.1f", k).replacingOccurrences(of: ".", with: ",")
-            return "\(n) kg × \(reps)"
-        } ?? "\(reps) reps."
+        let carga = kg.map { "\(PasoReloj.cifraKg($0)) kg × \(reps)" } ?? "\(reps) reps."
         return s.isEmpty ? carga : "\(s) · \(carga)"
+    }
+
+    /// (19/12/2026) Los kilos con hasta dos decimales y coma: 100, 62,5, 1,25 (con uno, 1,25 salía «1,2»)
+    static func cifraKg(_ k: Double) -> String {
+        let r = (k * 100).rounded() / 100
+        if r == r.rounded() { return String(Int(r)) }
+        var t = String(format: "%.2f", r)
+        if t.hasSuffix("0") { t.removeLast() }
+        return t.replacingOccurrences(of: ".", with: ",")
     }
 }

@@ -206,6 +206,10 @@ export function descansoVivo({ fin, inicio = Date.now(), serie = null, ejercicio
     const pasos = pasosBloqueo(s.plan, s.unidad);
     if (pasos.length) e.pasos = pasos;
     if (Number(s.desde) > 0) e.desde = Number(s.desde);
+    // (19/12/2026, Pelayo: «en el descanso no ve el peso y las repeticiones» y «no le deja pasar al siguiente») y, para el
+    // Apple Watch, el plan desde la serie que viene: enseña sus kilos y repeticiones en el descanso y, al acabar, la pone sola
+    // con su «Hecha», aunque la app se duerma con el móvil bloqueado
+    if (Array.isArray(s.plan) && s.plan.length) { e.plan = s.plan.slice(0, 30); e.unidad = s.unidad === 'lb' ? 'lb' : 'kg'; }
   }
   Promise.resolve(P.descansoEmpezar(e)).catch(() => {});
 }

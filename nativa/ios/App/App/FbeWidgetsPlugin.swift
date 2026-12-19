@@ -122,10 +122,18 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func descansoEmpezar(_ call: CAPPluginCall) {
         guard let fin = fecha(call, "fin"), fin > Date() else { call.resolve(["ok": false]); return }
-        RelojPuente.shared.mandarVivo(vivoReloj(call, modo: "descanso", fin: fin))
+        let marca = call.getString("marca").map { String($0.prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
+        var v = vivoReloj(call, modo: "descanso", fin: fin)
+        // (19/12/2026, Pelayo: «no le deja pasar al siguiente» y «en el descanso no ve el peso y las repeticiones») y, para el
+        // reloj, las series que vienen (la primera, la de después del descanso): enseña sus kilos y repeticiones y, al acabar,
+        // la pone sola con su «Hecha», aunque la app se duerma con el móvil bloqueado
+        if marca != nil, let plan = call.getArray("plan") as? [[String: Any]], !plan.isEmpty {
+            v["plan"] = Array(plan.prefix(30)).map(RelojPuente.limpiarPaso)
+            if let u = call.getString("unidad") { v["unidad"] = u == "lb" ? "lb" : "kg" }
+        }
+        RelojPuente.shared.mandarVivo(v)
         // (18/12/2026) las series que vienen (para pasar de una a otra en la pantalla bloqueada sin la app); sin serie que
         // marcar, se olvidan las de antes
-        let marca = call.getString("marca").map { String($0.prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
         PasosBloqueo.guardar(marca == nil ? nil : call.getArray("pasos") as? [[String: Any]], desde: fecha(call, "desde"))
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {

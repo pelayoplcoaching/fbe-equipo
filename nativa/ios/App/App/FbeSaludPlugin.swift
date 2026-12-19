@@ -230,6 +230,9 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         var leer: Set<HKObjectType> = [HKObjectType.workoutType()]
         if let fc = HKObjectType.quantityType(forIdentifier: .heartRate) { escribir.insert(fc); leer.insert(fc) }
         if #available(iOS 18.0, *) { escribir.insert(HKQuantityType(.workoutEffortScore)) }
+        // (19/12/2026, Pelayo: «no le registra calorías») las calorías del entreno (activas y de reposo): sin poder
+        // apuntarlas, el entreno del reloj o del iPhone las deja a cero
+        for t in RelojPuente.tiposEnergia { escribir.insert(t); leer.insert(t) }
         almacen.requestAuthorization(toShare: escribir, read: leer) { _, _ in call.resolve(["si": si]) }
     }
 

@@ -37,20 +37,68 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         // (tanda de diciembre) «Hecha» en la pantalla bloqueada: el reloj pasa al descanso a la vez
         NotificationCenter.default.addObserver(forName: .fbeDescanso, object: nil, queue: .main) { [weak self] n in
             guard (n.userInfo?["accion"] as? String) == "hecha", (n.userInfo?["origen"] as? String) != "reloj" else { return }
-            self?.trasHecha(fin: (n.userInfo?["fin"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) })
+            self?.trasHecha(marca: n.userInfo?["marca"] as? String, fin: (n.userInfo?["fin"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) })
         }
     }
 
-    /// (tanda de diciembre) Lo que ve el reloj tras «Hecha»: una serie más y, si hay descanso detrás, su cuenta atrás
-    private func trasHecha(fin: Date?) {
-        guard var v = vivo, (v["modo"] as? String) == "serie" else { return }
+    /// (tanda de diciembre) Lo que ve el reloj tras «Hecha»: una serie más y, si hay descanso detrás, su cuenta atrás.
+    /// (19/12/2026, Pelayo: «no le deja pasar al siguiente») Con el móvil bloqueado la app duerme y no manda la serie que
+    /// viene: el descanso lleva el plan desde ella (el reloj enseña sus kilos y repeticiones y, al acabar, la pone sola con su
+    /// «Hecha»); sin descanso detrás (superserie), la siguiente ya. marca: la que se marcó (la que toca o, si el reloj ya ha
+    /// pasado solo a la que venía tras el descanso, la primera del plan)
+    private func trasHecha(marca: String?, fin: Date?) {
+        guard var v = vivo else { return }
+        if (v["modo"] as? String) != "serie" || (marca != nil && (v["marca"] as? String) != marca) {
+            guard let marca, let p = Self.pasoDel(v, marca) else { return }
+            v = Self.en(v, p)
+        }
+        let plan = (v["plan"] as? [[String: Any]]) ?? []
+        let i = plan.firstIndex { ($0["m"] as? String) == (v["marca"] as? String) }
+        let resto: [[String: Any]] = i.map { Array(plan.dropFirst($0 + 1)) } ?? []
         v["marca"] = nil
         v["hechas"] = ((v["hechas"] as? Int) ?? 0) + 1
         if let fin, fin > Date() {
             v["modo"] = "descanso"; v["fin"] = fin.timeIntervalSince1970; v["ini"] = Date().timeIntervalSince1970; v["serie"] = nil
+            v["plan"] = resto
+            // (arriba, el ejercicio que viene, como en el descanso que manda la app)
+            if let e = resto.first?["e"] as? String, !e.isEmpty { v["ejercicio"] = e }
+        } else if let p = resto.first {
+            v["plan"] = resto
+            v = Self.en(v, p)
+        } else {
+            v["serie"] = nil; v["plan"] = nil
         }
         vivo = v
         enviar(["vivo": v])
+    }
+
+    /// (19/12/2026) La serie `marca` del plan de la sesión del reloj, si está
+    private static func pasoDel(_ v: [String: Any], _ marca: String) -> [String: Any]? {
+        (v["plan"] as? [[String: Any]])?.first { ($0["m"] as? String) == marca }
+    }
+
+    /// (19/12/2026) La sesión del reloj pasada a la serie `p` del plan (como SesionVivaReloj.en en el reloj)
+    private static func en(_ v: [String: Any], _ p: [String: Any]) -> [String: Any] {
+        var n = v
+        n["modo"] = "serie"; n["fin"] = nil; n["ini"] = nil
+        n["marca"] = p["m"]; n["kg"] = p["kg"]; n["reps"] = p["reps"]; n["tempo"] = p["t"]; n["descanso"] = p["d"]; n["rpe"] = p["r"]
+        if let e = p["e"] as? String, !e.isEmpty { n["ejercicio"] = e }
+        n["serie"] = textoPaso(p, unidad: v["unidad"] as? String)
+        return n
+    }
+
+    /// (19/12/2026) «Serie 2 de 4 · 1,25 kg × 8» (como lo escribe el reloj, PasoReloj.texto)
+    static func textoPaso(_ p: [String: Any], unidad: String?) -> String? {
+        let s = (p["s"] as? String) ?? ""
+        guard let reps = p["reps"] as? Int else { return s.isEmpty ? nil : s }
+        var carga = "\(reps) reps."
+        if let kg = p["kg"] as? Double {
+            let r = (kg * 100).rounded() / 100
+            var t = r == r.rounded() ? String(Int(r)) : String(format: "%.2f", r)
+            if t.contains("."), t.hasSuffix("0") { t.removeLast() }
+            carga = "\(t.replacingOccurrences(of: ".", with: ",")) \(unidad == "lb" ? "lb" : "kg") × \(reps)"
+        }
+        return s.isEmpty ? carga : "\(s) · \(carga)"
     }
 
     /// Lo de hoy (el JSON de los widgets, tal cual)
@@ -75,12 +123,26 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if empieza { abrirEnReloj() }
     }
 
+    /// (19/12/2026) Las calorías del entreno (activas y de reposo)
+    static var tiposEnergia: [HKQuantityType] {
+        [HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned), HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned)].compactMap { $0 }
+    }
+
     private func abrirEnReloj() {
         guard let s = sesion, s.activationState == .activated, s.isPaired, s.isWatchAppInstalled, HKHealthStore.isHealthDataAvailable() else { return }
         let c = HKWorkoutConfiguration()
         c.activityType = .traditionalStrengthTraining
         c.locationType = .indoor
-        salud.startWatchApp(with: c) { _, _ in }
+        // (19/12/2026, Pelayo: «no le registra calorías») con «Tus sesiones en los anillos», si aún no se ha pedido apuntar
+        // las calorías (quien lo activó antes de esta versión), se pide aquí una vez: el reloj las recoge solo si puede
+        // apuntarlas, y lo que se permite en el iPhone vale también para la app del reloj
+        let falta = Self.anillos && Self.tiposEnergia.contains { salud.authorizationStatus(for: $0) == .notDetermined }
+        guard falta else { salud.startWatchApp(with: c) { _, _ in }; return }
+        let escribir = Set<HKSampleType>(Self.tiposEnergia.map { $0 as HKSampleType })
+        let leer = Set<HKObjectType>(Self.tiposEnergia.map { $0 as HKObjectType })
+        salud.requestAuthorization(toShare: escribir, read: leer) { [weak self] _, _ in
+            self?.salud.startWatchApp(with: c) { _, _ in }
+        }
     }
 
     /// (nativas 3) Los ajustes del reloj (de Ajustes de la app)
@@ -146,8 +208,22 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         recibir(message)
     }
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+        // (19/12/2026) «Hecha» con respuesta: si no se ha podido tomar (la app se había cerrado y no sabe qué serie tocaba), el
+        // reloj sigue solo y la manda aparte (transferUserInfo), que se apunta igual
+        if (message["accion"] as? String) == "hecha" {
+            let r: [String: Any] = Thread.isMainThread ? respuestaHecha(message) : DispatchQueue.main.sync { self.respuestaHecha(message) }
+            replyHandler(r)
+            return
+        }
         recibir(message)
         replyHandler(contexto())
+    }
+
+    private func respuestaHecha(_ m: [String: Any]) -> [String: Any] {
+        let ok = hecha(m)
+        var c = contexto()
+        c["ok"] = ok
+        return c
     }
 
     /// (nativas 3 y 5) Lo que el reloj deja para cuando el iPhone lo tenga cerca: las series apuntadas sin el iPhone y el
@@ -182,10 +258,17 @@ final class RelojPuente: NSObject, WCSessionDelegate {
 
     /// (tanda de diciembre) «Hecha» desde el reloj, con los kilos y las repeticiones que se dejaron con la corona: se guarda
     /// para la sesión (SeriesHechas), el descanso empieza en el iPhone y en el reloj, y la web, si está despierta, lo apunta
-    private func hecha(_ m: [String: Any]) {
-        guard let marca = m["marca"] as? String, !marca.isEmpty, (vivo?["marca"] as? String) == marca else { return }
+    @discardableResult
+    private func hecha(_ m: [String: Any]) -> Bool {
+        guard let marca = m["marca"] as? String, !marca.isEmpty, var v = vivo else { return false }
+        if (v["marca"] as? String) != marca {
+            // (19/12/2026) el reloj ha pasado solo a la serie que venía tras el descanso (aquí aún es el descanso): esa
+            guard let p = Self.pasoDel(v, marca) else { return false }
+            v = Self.en(v, p)
+            vivo = v
+        }
         let x = SeriesHechas.anadir(marca: marca, kg: m["kg"] as? Double, reps: m["reps"] as? Int, rpe: m["rpe"] as? Double)
-        let descanso = (vivo?["descanso"] as? Int) ?? 0
+        let descanso = (v["descanso"] as? Int) ?? 0
         Task {
             var fin: Date? = nil
             #if canImport(ActivityKit)
@@ -196,9 +279,10 @@ final class RelojPuente: NSObject, WCSessionDelegate {
             await MainActor.run {
                 var u = x; u["origen"] = "reloj"
                 SeriesHechas.avisar(u, fin: fin)
-                self.trasHecha(fin: fin)
+                self.trasHecha(marca: marca, fin: fin)
             }
         }
+        return true
     }
 
     /// «+30 s» y «Saltar» desde el reloj: lo mismo que los botones de la pantalla bloqueada (Descanso.swift), que la web
@@ -219,6 +303,10 @@ final class RelojPuente: NSObject, WCSessionDelegate {
                 await Descanso.terminar()
                 AvisoDescanso.quitar()
                 NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "saltar"])
+                // (19/12/2026) y aquí el descanso se acaba ya: el reloj pasa a la serie que viene aunque la web duerma
+                await MainActor.run {
+                    if var v = self.vivo, (v["modo"] as? String) == "descanso" { v["fin"] = Date().timeIntervalSince1970; self.vivo = v; self.enviar(["vivo": v]) }
+                }
             default:
                 break
             }

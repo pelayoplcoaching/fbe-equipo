@@ -31,7 +31,7 @@ check(leer('.github/workflows/ios-capturas-reloj.yml').includes('-capturas "$esc
 
 console.log('El iPhone');
 const pu = leer('nativa/ios/App/App/RelojPuente.swift'), wp = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift'), ap = leer('nativa/ios/App/App/FbeAppPlugin.swift');
-check(wp.includes('RelojPuente.shared.mandarDatos(texto)') && wp.includes('RelojPuente.shared.mandarVivo(vivoReloj(call, modo: "descanso", fin: fin))') && wp.includes('RelojPuente.shared.mandarVivo(nil)'), 'manda al reloj lo de hoy, la sesión y el descanso, y avisa al terminar');
+check(wp.includes('RelojPuente.shared.mandarDatos(texto)') && /var v = vivoReloj\(call, modo: "descanso", fin: fin\)[\s\S]{0,900}RelojPuente\.shared\.mandarVivo\(v\)/.test(wp) && wp.includes('RelojPuente.shared.mandarVivo(nil)'), 'manda al reloj lo de hoy, la sesión y el descanso, y avisa al terminar');
 check(pu.includes('startWatchApp(with: c)') && pu.includes('let empieza = vivo == nil && (v?["modo"] as? String) == "serie"'), 'abre el reloj en modo entreno al empezar una sesión (no con un descanso suelto)');
 check(ap.includes('"nombre": "Apple Watch"') && pu.includes('bpm > 25, bpm < 250'), 'el pulso del reloj llega a la sesión como el de una banda');
 check(pu.includes('Descanso.sumar(30)') && pu.includes('"accion": "saltar"'), '«+30 s» y «Saltar» del reloj, como en la pantalla bloqueada');
