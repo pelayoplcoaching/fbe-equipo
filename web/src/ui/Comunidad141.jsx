@@ -39,6 +39,9 @@ export function ChipEstado({ perfilId }) {
   return <span class="chip c41-estado"><span aria-hidden="true">{e[1]}</span> {e[2]}</span>;
 }
 
+// El disco del puesto: oro, plata y bronce (las clases, enteras: así el reparto de estilos las encuentra)
+const PUESTO = ['c41-p1', 'c41-p2', 'c41-p3'];
+
 // ---------------------------------------------------------------- 1. Retos entre amigos
 const DURACIONES = [[14, '2 semanas'], [28, '4 semanas'], [56, '8 semanas']];
 export function RetosAmigos({ cambios = 0 }) {
@@ -58,14 +61,15 @@ export function RetosAmigos({ cambios = 0 }) {
   const copiar = async (codigo) => { try { await navigator.clipboard.writeText(codigo); aviso('Código copiado'); } catch { aviso(`El código es ${codigo}`); } };
   return (
     <section class="pila-s c41-amigos" aria-labelledby="c41-amigos-t">
-      <div class="pila-xs">
+      <div class="c41-cab">
+        <span class="c41-sello c41-sello-amigos" aria-hidden="true"><Icono n="equipo" class="c41-sello-i" /></span>
         <h2 id="c41-amigos-t" class="c41-t">Entre amigos</h2>
-        <span class="fila-envolver">
+        <span class="fila-envolver c41-cab-acc">
           <button type="button" class="btn btn-peq" onClick={() => setHoja('codigo')}>Tengo un código</button>
           <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja('crear')}><Icono n="mas" /> Crear uno</button>
         </span>
       </div>
-      {!retos.length && <p class="peq secundario">Retos pequeños, de 2 a 10 personas, que montáis vosotros: una meta entre todos o una clasificación. Se entra con un código.</p>}
+      {!retos.length && <p class="peq secundario c41-amigos-vacio">Retos pequeños, de 2 a 10 personas, que montáis vosotros: una meta entre todos o una clasificación. Se entra con un código.</p>}
       {retos.map((r) => {
         const total = r.personas.reduce((a, x) => a + x.valor, 0);
         const u = (n) => (r.medida === 'semanas' ? pl(n, 'semana completa', 'semanas completas') : pl(n, 'sesión', 'sesiones'));
@@ -73,29 +77,29 @@ export function RetosAmigos({ cambios = 0 }) {
         const terminado = r.hasta < hoy;
         const pct = r.objetivo ? Math.min(100, Math.round((total / r.objetivo) * 100)) : 0;
         return (
-          <article key={r.id} class="panel panel-pad pila-s c41-reto" aria-label={`Reto entre amigos: ${r.titulo}`}>
+          <article key={r.id} class={`panel panel-pad pila-s c41-reto c41-reto-${r.tipo === 'meta' ? 'meta' : 'clas'}${terminado ? ' c41-reto-fin' : ''}${r.tipo === 'meta' && total >= r.objetivo ? ' c41-reto-ok' : ''}`} aria-label={`Reto entre amigos: ${r.titulo}`}>
             <div class="pila-xs">
               <strong class="c41-reto-t">{r.titulo}</strong>
               <span class="mini terciario">{r.tipo === 'meta' ? 'Meta común' : 'Clasificación'} · {fmtCorta(r.desde)} – {fmtCorta(r.hasta)} · {terminado ? 'Terminado' : diasEntre(hoy, r.hasta) === 0 ? 'Último día' : `Quedan ${diasEntre(hoy, r.hasta)} días`}</span>
             </div>
             {r.tipo === 'meta' && (
               <>
-                <p class="c41-reto-total"><strong class="num">{total}</strong> <span class="secundario">de {r.objetivo} {u(r.objetivo)} entre todos</span>{total >= r.objetivo && <span class="chip ok"><Icono n="trofeo" /> ¡Conseguido!</span>}</p>
-                <span class="c41-barra" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(total, r.objetivo)} aria-label={`Entre todos: ${total} de ${r.objetivo}`}><span class="c41-barra-l" style={{ width: `${pct}%` }} /></span>
+                <p class="c41-reto-total"><strong class="num c41-total-n">{total}</strong> <span class="secundario c41-total-de">de {r.objetivo} {u(r.objetivo)} entre todos</span>{total >= r.objetivo && <span class="chip ok"><Icono n="trofeo" /> ¡Conseguido!</span>}</p>
+                <span class="c41-barra" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(total, r.objetivo)} aria-label={`Entre todos: ${total} de ${r.objetivo}`}><span class="c41-barra-l" style={{ width: `${pct}%` }} /><Icono n="bandera" class="c41-barra-meta" /></span>
               </>
             )}
             <ol class="lista c41-personas">
               {orden.map((x, i) => (
                 <li key={x.perfil_id} class={`c41-persona${x.yo ? ' c41-yo' : ''}`}>
-                  {r.tipo === 'ranking' && <span class="c41-pos num" aria-hidden="true">{i + 1}</span>}
+                  {r.tipo === 'ranking' && <span class={`c41-pos num ${PUESTO[i] || 'c41-pn'}`} aria-hidden="true">{i + 1}</span>}
                   <Avatar nombre={x.nombre} />
                   <span class="c41-persona-n">{x.nombre}{x.yo ? ' (tú)' : ''}</span>
-                  <span class="num"><strong>{x.valor}</strong> <span class="mini terciario">{u(x.valor)}</span></span>
+                  <span class="num c41-persona-v"><strong>{x.valor}</strong> <span class="mini terciario">{u(x.valor)}</span></span>
                 </li>
               ))}
             </ol>
-            <div class="separa">
-              {!terminado ? <button type="button" class="btn btn-peq plano" onClick={() => copiar(r.codigo)} aria-label={`Código ${r.codigo}: copiarlo para invitar`}><Icono n="copiar" /> Código <span class="num c41-codigo">{r.codigo}</span></button> : <span />}
+            <div class="separa c41-reto-pie">
+              {!terminado ? <button type="button" class="btn btn-peq plano c41-codigo-b" onClick={() => copiar(r.codigo)} aria-label={`Código ${r.codigo}: copiarlo para invitar`}><Icono n="copiar" /> Código <span class="num c41-codigo">{r.codigo}</span></button> : <span />}
               <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => salir(r)}>{r.mio ? 'Borrar el reto' : 'Salir del reto'}</button>
             </div>
           </article>
@@ -193,20 +197,21 @@ export function Temporada({ alAbrirPerfil = null }) {
   const quedan = Math.max(0, diasEntre(hoyISO(), x.hasta));
   return (
     <section class="panel panel-pad pila-s c41-temporada" aria-labelledby="c41-temp-t">
-      <div class="pila-xs">
+      <div class="c41-cab">
+        <span class="c41-sello c41-sello-temp" aria-hidden="true"><Icono n="trofeo" class="c41-sello-i" /></span>
         <h2 id="c41-temp-t" class="c41-t">Temporada: {nombreTemporada(x.desde).toLowerCase()}</h2>
-        <span class="mini terciario">De {nombreMes(x.desde)} a {nombreMes(x.hasta)} · {quedan === 0 ? 'último día' : `quedan ${quedan} días`}. Cuentan las semanas completas; a igualdad, las sesiones.</span>
+        <span class="mini terciario c41-cab-sub">De {nombreMes(x.desde)} a {nombreMes(x.hasta)} · {quedan === 0 ? 'último día' : `quedan ${quedan} días`}. Cuentan las semanas completas; a igualdad, las sesiones.</span>
       </div>
       {sinComparar || yo?.fuera ? (
-        yo && <p class="peq">Tu temporada: <strong class="num">{yo.semanas}</strong> {pl(yo.semanas, 'semana completa', 'semanas completas')} y <strong class="num">{yo.sesiones}</strong> {pl(yo.sesiones, 'sesión', 'sesiones')}.</p>
+        yo && <p class="peq c41-temp-mia">Tu temporada: <strong class="num">{yo.semanas}</strong> {pl(yo.semanas, 'semana completa', 'semanas completas')} y <strong class="num">{yo.sesiones}</strong> {pl(yo.sesiones, 'sesión', 'sesiones')}.</p>
       ) : !filas.length ? <p class="peq secundario">Aún no hay semanas completas esta temporada.</p> : (
         <ol class="lista c41-temp-lista">
           {filas.map((f, i) => (
             <li key={f.perfil_id} class={`c41-temp-fila${f.yo ? ' c41-yo' : ''}`}>
-              <span class="c41-pos num" aria-hidden="true">{i + 1}</span>
+              <span class={`c41-pos num ${PUESTO[i] || 'c41-pn'}`} aria-hidden="true">{i + 1}</span>
               {alAbrirPerfil ? <button type="button" class="btn-texto c41-temp-n" onClick={() => alAbrirPerfil(f.perfil_id)}>{f.nombre}{f.yo ? ' (tú)' : ''}</button> : <span class="c41-temp-n">{f.nombre}{f.yo ? ' (tú)' : ''}</span>}
               <span class="num c41-temp-v"><strong>{f.semanas}</strong> <span class="mini terciario">{pl(f.semanas, 'semana', 'semanas')}</span></span>
-              <span class="num mini terciario">{f.sesiones} {pl(f.sesiones, 'sesión', 'sesiones')}</span>
+              <span class="num mini terciario c41-temp-s">{f.sesiones} {pl(f.sesiones, 'sesión', 'sesiones')}</span>
             </li>
           ))}
         </ol>
@@ -234,9 +239,18 @@ export function LlamaEquipo({ coach = false }) {
   const cambiar = (pct) => una(async () => { try { await c19.ajustarLlama(pct); aviso(`La llama, con el ${pct} % del equipo`); setV((n) => n + 1); } catch (e) { aviso(e.message, 'error'); } });
   return (
     <section class={`panel panel-pad pila-xs c41-llama${x.semanas > 0 ? ' c41-encendida' : ''}`} aria-labelledby="c41-llama-t">
-      <h2 id="c41-llama-t" class="c41-t"><span aria-hidden="true">🔥</span> La llama del equipo: <span class="num">{x.semanas}</span> {pl(x.semanas, 'semana', 'semanas')}</h2>
-      <p class="peq secundario">Semanas seguidas en que al menos el {x.pct} % del equipo completa su semana.</p>
-      {esta.con_plan >= 2 && <p class="peq">{yaSuma ? `Esta semana ya suma: la han completado ${esta.completas} de ${esta.con_plan}.` : `Esta semana: ${esta.completas} de ${esta.con_plan} la han completado; hacen falta ${hacenFalta}.`}</p>}
+      <div class="c41-cab">
+        <span class="c41-sello c41-sello-llama" aria-hidden="true">🔥</span>
+        <h2 id="c41-llama-t" class="c41-t">La llama del equipo: <span class="num c41-llama-n">{x.semanas}</span> {pl(x.semanas, 'semana', 'semanas')}</h2>
+        <p class="peq secundario c41-cab-sub">Semanas seguidas en que al menos el {x.pct} % del equipo completa su semana.</p>
+      </div>
+      {esta.con_plan >= 2 && (
+        <div class={`pila-xs c41-semana${yaSuma ? ' c41-semana-ok' : ''}`}>
+          {/* la barra dice lo mismo que la frase: cuántos la han completado y dónde está el listón */}
+          <span class="c41-meta" aria-hidden="true" style={{ '--v': `${Math.min(100, Math.round((esta.completas / esta.con_plan) * 100))}%`, '--m': `${Math.min(100, x.pct)}%` }}><span class="c41-meta-l" /><span class="c41-meta-m" /></span>
+          <p class="peq c41-semana-t">{yaSuma ? `Esta semana ya suma: la han completado ${esta.completas} de ${esta.con_plan}.` : `Esta semana: ${esta.completas} de ${esta.con_plan} la han completado; hacen falta ${hacenFalta}.`}</p>
+        </div>
+      )}
       {coach && (
         <div class="campo c41-llama-pct"><label for="c41-llama-pct" class="peq">Cuánta gente tiene que cumplir</label>
           <select id="c41-llama-pct" class="entrada entrada-peq" value={x.pct} disabled={ocupado} onChange={(e) => cambiar(Number(e.currentTarget.value))}>
@@ -329,8 +343,8 @@ export function FichaEnPerfil({ perfilId, yo = false }) {
   return (
     <ul class="lista c41-ficha-perfil">
       {e && <li><span class="chip c41-estado"><span aria-hidden="true">{e[1]}</span> {e[2]}{f.estado_hasta ? ` hasta el ${fmtCorta(f.estado_hasta)}` : ''}</span></li>}
-      {f.gimnasio && <li class="peq"><span aria-hidden="true">📍</span> Entrena en <strong>{f.gimnasio}</strong></li>}
-      {ayudados.datos > 0 && <li class="peq"><span aria-hidden="true">🤝</span> {yo ? 'Has ayudado' : 'Ha ayudado'} a <strong class="num">{ayudados.datos}</strong> {pl(ayudados.datos, 'persona', 'personas')} con sus respuestas</li>}
+      {f.gimnasio && <li class="peq c41-fp"><span class="c41-fp-sello" aria-hidden="true">📍</span><span>Entrena en <strong>{f.gimnasio}</strong></span></li>}
+      {ayudados.datos > 0 && <li class="peq c41-fp"><span class="c41-fp-sello" aria-hidden="true">🤝</span><span>{yo ? 'Has ayudado' : 'Ha ayudado'} a <strong class="num">{ayudados.datos}</strong> {pl(ayudados.datos, 'persona', 'personas')} con sus respuestas</span></li>}
     </ul>
   );
 }
@@ -354,21 +368,23 @@ export function Competiciones({ cambios = 0, coach = false }) {
   const deporte = (k) => DEPORTES_COMPETICION.find(([d]) => d === k)?.[1] || 'Otro';
   return (
     <section class="pila-s c41-comp" aria-label="Competiciones del equipo">
-      {!filas.length ? <p class="peq secundario">¿Vas a competir? Apúntalo y el equipo te desea suerte.</p> : (
+      {!filas.length ? <p class="peq secundario c41-comp-vacio">¿Vas a competir? Apúntalo y el equipo te desea suerte.</p> : (
         <ul class="lista c41-comp-lista">
           {filas.map((c) => {
             const pasada = c.fecha < hoy;
             const d = diasEntre(hoy, c.fecha);
             return (
               <li key={c.id} class={`c41-comp-fila comp-item${pasada ? ' c41-pasada' : ''}`}>
-                <span class="pila-xs">
-                  <strong>{c.titulo}</strong>
+                {/* la hoja del calendario repite la fecha de la línea de abajo */}
+                <span class="c41-dia" aria-hidden="true"><span class="c41-dia-m">{fmtCorta(c.fecha).split(' ')[1]}</span><span class="c41-dia-n num">{fmtCorta(c.fecha).split(' ')[0]}</span></span>
+                <span class="pila-xs c41-comp-cuerpo">
+                  <strong class="c41-comp-t">{c.titulo}</strong>
                   <span class="mini terciario">{c.mia ? 'Tú' : c.nombre} · {deporte(c.deporte)} · {fmtConDia(c.fecha)}{c.lugar ? ` · ${c.lugar}` : ''}{!pasada ? ` · ${d === 0 ? 'hoy' : d === 1 ? 'mañana' : `en ${d} días`}` : ''}</span>
                   {c.resultado && <span class="peq c41-resultado"><Icono n="trofeo" class="c19-ico" /> {c.resultado}</span>}
-                  {c.suerte > 0 && <span class="mini terciario">{c.suerte} {pl(c.suerte, 'persona le desea suerte', 'personas le desean suerte')}</span>}
+                  {c.suerte > 0 && <span class="mini c41-suerte-n">{c.suerte} {pl(c.suerte, 'persona le desea suerte', 'personas le desean suerte')}</span>}
                 </span>
                 <span class="fila-envolver c41-comp-acc">
-                  {!c.mia && !pasada && <button type="button" class={`btn btn-peq${c.yo_suerte ? ' hecho' : ''}`} aria-pressed={c.yo_suerte ? 'true' : 'false'} disabled={ocupado} onClick={() => suerte(c)}><span aria-hidden="true">🍀</span> {c.yo_suerte ? 'Suerte deseada' : 'Desear suerte'}</button>}
+                  {!c.mia && !pasada && <button type="button" class={`btn btn-peq c41-suerte-b${c.yo_suerte ? ' hecho' : ''}`} aria-pressed={c.yo_suerte ? 'true' : 'false'} disabled={ocupado} onClick={() => suerte(c)}><span aria-hidden="true">🍀</span> {c.yo_suerte ? 'Suerte deseada' : 'Desear suerte'}</button>}
                   {c.mia && pasada && <button type="button" class="btn btn-peq" onClick={() => setHoja({ tipo: 'resultado', c })}>{c.resultado ? 'Cambiar el resultado' : 'Contar cómo fue'}</button>}
                   {(c.mia || coach) && <button type="button" class="btn btn-icono btn-peq plano" aria-label={`Quitar «${c.titulo}»`} disabled={ocupado} onClick={() => borrar(c)}><Icono n="basura" /></button>}
                 </span>
@@ -478,18 +494,22 @@ export function VideoDePost({ post }) {
     <div class="pila-s c41-video">
       {url ? <video class="c41-video-v" src={url} controls playsInline preload="metadata" aria-label={`Vídeo de técnica de ${post.autor?.nombre || 'un compañero'}${t.ejercicio ? `: ${t.ejercicio}` : ''}`} />
         : (
-          <button type="button" class="c41-video-ver" disabled={estado === 'pidiendo'} onClick={ver}>
-            <Icono n="play" class="c41-video-play" />
-            <span>{estado === 'pidiendo' ? 'Cargando el vídeo…' : estado === 'fallo' ? 'Este vídeo ya no se puede ver' : `Ver el vídeo${t.ejercicio ? ` de ${t.ejercicio}` : ' de técnica'}`}</span>
+          <button type="button" class={`c41-video-ver${estado === 'fallo' ? ' c41-video-fallo' : estado === 'pidiendo' ? ' c41-video-pide' : ''}`} disabled={estado === 'pidiendo'} onClick={ver}>
+            <span class="c41-video-disco" aria-hidden="true"><Icono n="play" class="c41-video-play" /></span>
+            <span class="c41-video-txt">{estado === 'pidiendo' ? 'Cargando el vídeo…' : estado === 'fallo' ? 'Este vídeo ya no se puede ver' : `Ver el vídeo${t.ejercicio ? ` de ${t.ejercicio}` : ' de técnica'}`}</span>
           </button>
         )}
       {(t.nota || bien.length > 0 || mal.length > 0) && (
         <div class="pila-xs c41-correccion">
-          <span class="mini c41-correccion-t">La corrección del coach{t.nota ? <> · técnica <strong class="num">{t.nota}</strong> de 5</> : null}</span>
+          <span class="c41-correccion-cab">
+            <span class="mini c41-correccion-t">La corrección del coach{t.nota ? <> · técnica <strong class="num">{t.nota}</strong> de 5</> : null}</span>
+            {/* la nota, en cinco puntos (la frase ya la dice) */}
+            {t.nota ? <span class="c41-nota" aria-hidden="true">{[1, 2, 3, 4, 5].map((k) => <i key={k} class={k <= t.nota ? 'c41-nota-p c41-nota-si' : 'c41-nota-p'} />)}</span> : null}
+          </span>
           {(bien.length > 0 || mal.length > 0) && (
             <ul class="lista c41-puntos">
-              {bien.map((k) => <li key={`b${k.t}`} class="c41-punto"><span class="c41-p-ok" aria-hidden="true">✓</span><span><span class="sr">Bien: </span>{k.t}</span></li>)}
-              {mal.map((k) => <li key={`m${k.t}`} class="c41-punto"><span class="c41-p-mal" aria-hidden="true">✗</span><span><span class="sr">A mejorar: </span>{k.t}</span></li>)}
+              {bien.map((k) => <li key={`b${k.t}`} class="c41-punto"><span class="c41-p c41-p-ok" aria-hidden="true"><Icono n="hecho" class="c41-p-i" /></span><span><span class="sr">Bien: </span>{k.t}</span></li>)}
+              {mal.map((k) => <li key={`m${k.t}`} class="c41-punto c41-punto-mal"><span class="c41-p c41-p-mal" aria-hidden="true"><Icono n="cerrar" class="c41-p-i" /></span><span><span class="sr">A mejorar: </span>{k.t}</span></li>)}
             </ul>
           )}
         </div>

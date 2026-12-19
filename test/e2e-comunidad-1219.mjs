@@ -2,6 +2,7 @@
 // equipo», las preguntas ya contestadas al escribir, el aviso de peso y calorías, «Sin comparaciones» y, en el coach, las
 // preguntas por contestar.
 //   node test/e2e-comunidad-1219.mjs   (con dist/ ya construido)
+import { foto } from './fotos.mjs';
 import { createRequire } from 'node:module';
 import { irASeccion } from './secciones.mjs';
 
@@ -28,7 +29,7 @@ const cerrarHojas = async (p) => { for (let i = 0; i < 6; i++) { if (!(await p.l
 
 export async function probarComunidad1219({ navegador, check, base = 'http://localhost:4174' }) {
   const errores = [];
-  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', bypassCSP: true });
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: process.env.OSCURO ? 'dark' : 'light', bypassCSP: true });
   await ctx.clock.install({ time: new Date('2026-12-19T10:00:00+01:00') });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errores.push(e.message));
@@ -86,6 +87,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await par.locator('summary').first().click();
     check(/Después, salvo que ese día/.test((await par.locator('details[open] .c19-par-r').first().textContent()) || ''), 'y se abre con la respuesta del coach');
     await axe(p, errores, 'preguntas parecidas');
+    await foto(p, 'a-parecidas', par);
     await caja.fill('');
 
     // 3. Sin comparaciones
@@ -98,6 +100,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     check((await p.locator('.c19-sin-comparar').count()) === 1 && (await p.locator('.ranking .podio, .ranking .fila-ranking').count()) === 0, 'con «Sin comparaciones», en Ranking no hay podio ni lista: solo tu semana');
     await axe(p, errores, 'sin comparaciones');
+    await foto(p, 'a-sin-comparar', p.locator('.c19-sin-comparar'));
     await p.getByRole('button', { name: 'Ajustes de la comunidad' }).click();
     await aj.locator('#eq-sin-comparar').uncheck();
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
@@ -112,6 +115,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     check(/Tú\s*Carlos V\./.test(tabla) && /Esta semana\s*\d+ de \d+/.test(tabla) && /Racha/.test(tabla) && /Insignias\s*\d+\s*\d+/.test(tabla), `en el perfil de un compañero, «Comparar constancia»: la semana, la racha y las insignias de los dos («${tabla.slice(0, 60)}…»)`);
     check(!/\bkg\b|kilos/.test(tabla) && /ni kilos ni nada de salud/.test(await cmp.textContent()), 'solo constancia: ni kilos ni salud');
     await axe(p, errores, 'comparar constancia');
+    await foto(p, 'a-comparar', cmp);
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     // 3c. El canal de avisos del coach
     await p.getByRole('tab', { name: /Avisos/ }).click();
@@ -121,11 +125,13 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     const autores = await canal.locator('article.post').evaluateAll((l) => l.map((a) => /Aviso del coach|Encuesta/.test(a.textContent)));
     check(autores.length >= 1 && autores.every(Boolean), `la pestaña «Avisos»: solo lo que publica el coach (${autores.length}), sin el resto del muro`);
     await axe(p, errores, 'canal de avisos');
+    await foto(p, 'a-avisos');
     // 4. «A este ritmo…» en los retos de equipo
     await p.getByRole('tab', { name: /Retos/ }).click();
     const ritmo = p.locator('.reto-de-equipo .c19-ritmo').first();
     await ritmo.waitFor({ timeout: 15000 });
     check(/A este ritmo(, el equipo llega el | no se llega a tiempo: harían falta \d+ )/.test(await ritmo.textContent()), `en un reto «Entre todos» en marcha: «${(await ritmo.textContent()).slice(0, 60)}…»`);
+    await foto(p, 'a-ritmo', ritmo);
     check((await p.locator('.reto:not(.reto-de-equipo) .c19-ritmo').count()) === 0, 'en los retos de cada uno, no');
     // 5. Lo que va de mes y «Mientras no estabas»
     await p.getByRole('tab', { name: /Muro/ }).click();
@@ -134,6 +140,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await mes.waitFor({ timeout: 15000 });
     await mes.click();
     check(/Lo que va de diciembre, entre todos.*sesi(ón|ones)\s*\d+/.test(await p.locator('.c19-mes-curso').textContent()), 'pasado el día 7, «Lo que va de diciembre, entre todos» (plegado hasta que se abre)');
+    await foto(p, 'a-mes-curso', p.locator('.c19-mes-curso'));
     check((await p.locator('.c19-ausencia').count()) === 0, 'sin haber faltado, no sale «Mientras no estabas»');
     await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('fbe-equipo-visita:')) localStorage.setItem(k, new Date(Date.now() - 20 * 864e5).toISOString()); });
     await p.reload();
@@ -146,6 +153,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     const ta = (await aus.textContent()).replace(/\s+/g, ' ');
     check(/Hace 20 días que no pasabas por aquí/.test(ta) && /\d+ avisos? del coach/.test(ta) && /\d+ publicaci(ón|ones) del equipo/.test(ta), `al volver tras 20 días: «Mientras no estabas» («${ta.slice(20, 110)}…»)`);
     await axe(p, errores, 'mientras no estabas');
+    await foto(p, 'a-ausencia', p.locator('.c19-ausencia'));
     await aus.getByRole('button', { name: /avisos? del coach/ }).click();
     await p.waitForTimeout(800);
     check((await p.locator('.filtros-muro [aria-pressed="true"]').textContent().catch(() => '')).includes('Avisos'), 'y «avisos del coach» pone el filtro de avisos');
@@ -153,7 +161,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
   } catch (e) { check(false, `comunidad del 19/12 (atleta): ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
   // El coach: las preguntas por contestar
-  const ctx2 = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', bypassCSP: true });
+  const ctx2 = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: process.env.OSCURO ? 'dark' : 'light', bypassCSP: true });
   const p2 = await ctx2.newPage();
   p2.on('pageerror', (e) => errores.push(e.message));
   try {
@@ -170,12 +178,14 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await ps.waitFor({ timeout: 20000 });
     check((await ps.locator('.c19-paso').count()) === 4 && /Tu primera semana en el equipo/.test(await ps.textContent()), 'recién llegada: «Tu primera semana en el equipo», con sus cuatro pasos');
     await axe(p2, errores, 'primera semana');
+    await foto(p2, 'a-primera-semana', ps);
     await ps.getByRole('button', { name: 'Empezar: preséntate' }).click();
     const hp = p2.getByRole('dialog', { name: 'Preséntate al equipo' });
     await hp.waitFor({ timeout: 10000 });
     await hp.locator('#c19-pr-entrena').fill('Fuerza tres días por semana');
     await hp.locator('#c19-pr-busca').fill('Compañía para no fallar');
     await axe(p2, errores, 'presentación');
+    await foto(p2, 'a-presentacion');
     await hp.getByRole('button', { name: 'Ver cómo queda' }).click();
     const escrito = await hp.locator('#c19-pr-texto').inputValue();
     check(/^¡Hola! Soy Ana y acabo de entrar en el equipo\. Entreno fuerza tres días por semana\. Aquí busco compañía para no fallar\.$/.test(escrito), `las respuestas, hechas un texto que se puede retocar («${escrito.slice(0, 60)}…»)`);
@@ -204,6 +214,7 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     const fila = pend.locator('li', { hasText: 'día de pierna' });
     check((await fila.count()) === 1, 'el coach ve la pregunta nueva en «Preguntas por contestar»');
     await axe(p2, errores, 'preguntas por contestar');
+    await foto(p2, 'a-pendientes', p2.locator('.c19-pendientes'));
     await fila.getByRole('button', { name: /Contestar/ }).click();
     const hc = p2.locator('[role=dialog]').last();
     await hc.waitFor({ timeout: 10000 });

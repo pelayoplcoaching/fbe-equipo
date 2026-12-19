@@ -87,19 +87,21 @@ export function PrimeraSemana({ miembro, cambios = 0, alIr, alPublicar }) {
   const { pasos, hechos, total } = pasosPrimeraSemana(d.datos);
   if (hechos === total) return null;
   const ir = (k) => { if (k === 'presentate') setPresentar(true); else alIr?.(k); };
+  const siguiente = pasos.find((p) => !p.hecho)?.k;   // el primero que falta: su botón, resaltado
   return (
     <section class="panel panel-pad pila-s c19-primera" aria-labelledby="c19-primera-t">
-      <div class="separa">
+      <div class="separa c19-cab">
+        <span class="c19-sello c19-sello-primera" aria-hidden="true"><Icono n="bandera" class="c19-sello-i" /></span>
         <h2 id="c19-primera-t" class="c19-primera-t">Tu primera semana en el equipo</h2>
         <button type="button" class="btn btn-icono btn-peq plano" aria-label="Ocultar «Tu primera semana en el equipo»" onClick={() => setOculta(true)}><Icono n="cerrar" /></button>
       </div>
-      <span class="c19-primera-barra" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow={hechos} aria-label={`${hechos} de ${total} pasos`}><span class="c19-pb" style={{ width: `${(hechos / total) * 100}%` }} /></span>
+      <span class="c19-primera-barra" role="progressbar" aria-valuemin="0" aria-valuemax={total} aria-valuenow={hechos} aria-label={`${hechos} de ${total} pasos`}>{pasos.map((p) => <span key={p.k} class={`c19-pb${p.hecho ? ' c19-pb-si' : ''}`} />)}</span>
       <ol class="lista c19-pasos">
         {pasos.map((p) => (
-          <li key={p.k} class={`c19-paso${p.hecho ? ' c19-hecho' : ''}`}>
+          <li key={p.k} class={`c19-paso${p.hecho ? ' c19-hecho' : ''}${p.k === siguiente ? ' c19-ahora' : ''}`}>
             <span class="c19-paso-ico" aria-hidden="true">{p.hecho ? <Icono n="hecho" class="c19-ico-s" /> : null}</span>
             <span class="pila-xs c19-paso-texto"><strong class="c19-paso-n">{p.titulo}{p.hecho && <span class="sr"> (hecho)</span>}</strong><span class="mini terciario">{p.texto}</span></span>
-            {!p.hecho && <button type="button" class="btn btn-peq" onClick={() => ir(p.k)} aria-label={`${p.k === 'presentate' ? 'Empezar' : 'Ir'}: ${p.titulo.toLowerCase()}`}>{p.k === 'presentate' ? 'Empezar' : 'Ir'}</button>}
+            {!p.hecho && <button type="button" class={`btn btn-peq${p.k === siguiente ? ' btn-primario' : ''}`} onClick={() => ir(p.k)} aria-label={`${p.k === 'presentate' ? 'Empezar' : 'Ir'}: ${p.titulo.toLowerCase()}`}>{p.k === 'presentate' ? 'Empezar' : 'Ir'}</button>}
           </li>
         ))}
       </ol>
@@ -173,22 +175,23 @@ export function MientrasNoEstabas({ alVer = null }) {
   const x = d.datos;
   if (!x || x.vacio || cerrada) return null;
   const lineas = [
-    x.avisos > 0 && [`${x.avisos} ${pl(x.avisos, 'aviso del coach', 'avisos del coach')}`, 'avisos'],
-    x.publicaciones > 0 && [`${x.publicaciones} ${pl(x.publicaciones, 'publicación del equipo', 'publicaciones del equipo')}`, 'todo'],
-    x.retos > 0 && [`${x.retos} ${pl(x.retos, 'reto nuevo', 'retos nuevos')} (en la pestaña Retos)`, null],
-    x.quedadas > 0 && [`${x.quedadas} ${pl(x.quedadas, 'quedada por venir', 'quedadas por venir')}`, null],
-    x.nuevos > 0 && [`${x.nuevos} ${pl(x.nuevos, 'persona nueva en el equipo', 'personas nuevas en el equipo')}`, null],
+    x.avisos > 0 && [`${x.avisos} ${pl(x.avisos, 'aviso del coach', 'avisos del coach')}`, 'avisos', 'altavoz'],
+    x.publicaciones > 0 && [`${x.publicaciones} ${pl(x.publicaciones, 'publicación del equipo', 'publicaciones del equipo')}`, 'todo', 'mensaje'],
+    x.retos > 0 && [`${x.retos} ${pl(x.retos, 'reto nuevo', 'retos nuevos')} (en la pestaña Retos)`, null, 'diana'],
+    x.quedadas > 0 && [`${x.quedadas} ${pl(x.quedadas, 'quedada por venir', 'quedadas por venir')}`, null, 'calendario'],
+    x.nuevos > 0 && [`${x.nuevos} ${pl(x.nuevos, 'persona nueva en el equipo', 'personas nuevas en el equipo')}`, null, 'equipo'],
   ].filter(Boolean);
   return (
     <section class="panel panel-pad pila-s c19-ausencia" aria-labelledby="c19-ausencia-t">
-      <div class="separa">
+      <div class="separa c19-cab">
+        <span class="c19-sello c19-sello-ausencia" aria-hidden="true"><Icono n="reloj" class="c19-sello-i" /></span>
         <h2 id="c19-ausencia-t" class="c19-ausencia-t">Mientras no estabas</h2>
         <button type="button" class="btn btn-icono btn-peq plano" aria-label="Cerrar «Mientras no estabas»" onClick={() => setCerrada(true)}><Icono n="cerrar" /></button>
       </div>
       <p class="mini terciario">Hace {x.dias >= 2 * DIAS_AUSENCIA ? `${Math.floor(x.dias / 7)} semanas` : `${x.dias} días`} que no pasabas por aquí. Qué bien verte de vuelta.</p>
       <ul class="lista c19-ausencia-lista">
-        {lineas.map(([t, a]) => (
-          <li key={t} class="c19-aus-l">{a && alVer ? <button type="button" class="btn-texto c19-aus-b" onClick={() => alVer(a)}>{t}</button> : <span>{t}</span>}</li>
+        {lineas.map(([t, a, ico]) => (
+          <li key={t} class={`c19-aus-l c19-aus-${ico}`}><span class="c19-aus-i" aria-hidden="true"><Icono n={ico} class="c19-ico" /></span>{a && alVer ? <button type="button" class="btn-texto c19-aus-b" onClick={() => alVer(a)}>{t}<Icono n="derecha" class="c19-ico c19-aus-ir" /></button> : <span>{t}</span>}</li>
         ))}
       </ul>
     </section>
@@ -248,7 +251,7 @@ export function InterruptorSinComparar() {
 export function RankingSinComparar({ yo = null, textoRacha = (n) => `${n} semanas` }) {
   return (
     <section class="panel panel-pad pila-s c19-sin-comparar">
-      <p class="peq">Tienes puesto «Sin comparaciones»: aquí no ves el ranking.</p>
+      <p class="peq c19-sc-l"><span class="c19-sello c19-sello-calma" aria-hidden="true"><Icono n="ojo" class="c19-sello-i" /></span><span>Tienes puesto «Sin comparaciones»: aquí no ves el ranking.</span></p>
       {yo && <p class="c19-mi-semana">Tu semana: <strong class="num">{yo.hechas} de {yo.previstas}</strong>{yo.racha ? <> · tu racha: <strong>{textoRacha(yo.racha)}</strong></> : null}</p>}
       <p class="mini terciario">Lo cambias en los ajustes del equipo (arriba, la rueda).</p>
     </section>
@@ -298,8 +301,8 @@ export function CompararConstancia({ perfilId, nombre, retos = [] }) {
       {abierta && (
         <div class="pila-xs">
           <table class="c19-tabla">
-            <thead><tr><th scope="col"><span class="sr">Qué</span></th><th scope="col">Tú</th><th scope="col">{nombre}</th></tr></thead>
-            <tbody>{x.filas.map(([t, a, b]) => <tr key={t}><th scope="row">{t}</th><td class="num">{a}</td><td class="num">{b}</td></tr>)}</tbody>
+            <thead><tr><th scope="col"><span class="sr">Qué</span></th><th scope="col" class="c19-tu">Tú</th><th scope="col">{nombre}</th></tr></thead>
+            <tbody>{x.filas.map(([t, a, b]) => <tr key={t}><th scope="row">{t}</th><td class="num c19-tu">{a}</td><td class="num">{b}</td></tr>)}</tbody>
           </table>
           <p class="mini terciario">Solo constancia: ni kilos ni nada de salud. Sale porque los dos estáis en el ranking.</p>
         </div>
