@@ -64,9 +64,13 @@ jobs:
           fi
           echo "watchOS: $rt"
           # los modelos: el de 46 mm más nuevo y el Ultra más nuevo que traiga este Xcode
-          xcrun simctl list devicetypes -j | python3 -c "
-          import json,sys
-          t=[x for x in json.load(sys.stdin)['devicetypes'] if 'Apple Watch' in x['name']]
+          # (solo los que admite este watchOS: un modelo viejo da «Incompatible device»)
+          xcrun simctl list runtimes -j > "$RUNNER_TEMP/runtimes.json"
+          xcrun simctl list devicetypes -j | RT="$rt" RJ="$RUNNER_TEMP/runtimes.json" python3 -c "
+          import json,sys,os
+          r=[x for x in json.load(open(os.environ['RJ']))['runtimes'] if x.get('identifier')==os.environ['RT']]
+          ok={d['identifier'] for d in (r[0].get('supportedDeviceTypes') or [])} if r else set()
+          t=[x for x in json.load(sys.stdin)['devicetypes'] if 'Apple Watch' in x['name'] and (not ok or x['identifier'] in ok)]
           def ult(f):
               c=[x for x in t if f(x['name'])]
               return c[-1] if c else None
