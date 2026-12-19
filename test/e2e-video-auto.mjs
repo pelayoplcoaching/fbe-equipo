@@ -76,7 +76,7 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     await det.waitFor({ timeout: 20000 });
     await det.getByRole('button', { name: 'Ver y comentar' }).click();
     await det.locator('video.medio').waitFor({ timeout: 20000 });
-    const aa = det.locator('.aa');
+    const aa = det.locator('.aa-tarjeta');
     await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
     const resumen = await aa.locator('.aa-resumen').textContent();
     check(/^2 repeticiones · bajada \d,\d s · subida \d,\d s$/.test(resumen) && (await aa.getByRole('heading', { name: 'Análisis automático' }).count()) === 1 && (await aa.locator('.chip', { hasText: 'Experimental' }).count()) === 1,
@@ -99,7 +99,7 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     await p.evaluate((h) => { location.hash = h; }, `#videos/${id}`);
     const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
     await det.locator('video.medio').waitFor({ timeout: 20000 });
-    const aa = det.locator('.aa');
+    const aa = det.locator('.aa-tarjeta');
     await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
     check((await aa.getByRole('heading', { name: 'Tu análisis' }).count()) === 1 && /2 repeticiones/.test(await aa.locator('.aa-resumen').textContent())
       && (await aa.locator('.aa-proxima').count()) === 0 && (await aa.locator('.aa-bien').count()) === 0 && /La técnica te la corrige tu coach/.test(await aa.textContent()),
@@ -144,7 +144,7 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
     await det.locator('video.medio').waitFor({ timeout: 20000 });
     await p.waitForTimeout(2500);
-    check((await det.locator('.aa').count()) === 0 && !pedidas.some((u) => /\/modelos\//.test(u)), 'en la demo, sin los puntos de prueba, no sale ni se descarga el modelo');
+    check((await det.locator('.aa-tarjeta').count()) === 0 && !pedidas.some((u) => /\/modelos\//.test(u)), 'en la demo, sin los puntos de prueba, no sale ni se descarga el modelo');
   } catch (e) { check(false, `sin puntos: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
   // 5. FBE Esencial (Tomás, sin coach): en el descanso, «Grábate y compáralo» con su vídeo: «Tu análisis» con correcciones
@@ -189,7 +189,7 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
       const fuente = readFileSync(new URL('../web/src/datos/video-demo.js', import.meta.url), 'utf8');
       const b64 = fuente.match(/base64,([A-Za-z0-9+/=]+)/)[1];
       await sheet.locator('input[type=file]').first().setInputFiles({ name: 'serie.mp4', mimeType: 'video/mp4', buffer: Buffer.from(b64, 'base64') });
-      const aa = sheet.locator('.aa');
+      const aa = sheet.locator('.aa-tarjeta');
       await aa.locator('.aa-resumen').waitFor({ timeout: 60000 });
       const txt = await aa.textContent();
       if (process.env.FBE_CAPTURA_AA) await aa.screenshot({ path: process.env.FBE_CAPTURA_AA });

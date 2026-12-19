@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { useApp, Icono } from '../../comunes.jsx';
 import { ponerCorrecciones, correccionesDe } from '../correcciones.js';
 import { detectarPose, abrirVideo } from './procesar.js';
-import { crearDetector, poseDisponible } from './pose.js';
+import { crearDetector, poseDisponible, hayPoseNativa } from './pose.js';
 import { analizarSerie, conCorrecciones, textoResumen, textoReps, TEXTOS_AVISO } from '../../../logica/tecnica-auto.js';
 
 // Lo ya analizado en esta sesión (clave: el vídeo y el ejercicio), los 6 últimos
@@ -44,7 +44,8 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
   // (en la demo, solo con los puntos de prueba: su vídeo de ejemplo es un dibujo y el modelo de verdad no encontraría a nadie)
   const [disponible] = useState(() => (demo ? typeof globalThis.__fbePosePrueba === 'function' : poseDisponible(false)));
   // (con «ahorro de datos» en el móvil, no se descarga el modelo sin pedirlo)
-  const ahorro = typeof navigator !== 'undefined' && navigator.connection?.saveData === true;
+  // (en la app de iPhone con el modelo del propio iPhone, no hay nada que descargar)
+  const ahorro = typeof navigator !== 'undefined' && navigator.connection?.saveData === true && !hayPoseNativa();
   const [pedido, setPedido] = useState(!ahorro);
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
         const prueba = await abrirVideo(origen, ac.signal);
         prueba.cerrar();
         if (!vivo) return;
-        setFase('descargando');
+        setFase(hayPoseNativa() ? 'preparando' : 'descargando');
         det = await crearDetector({ demo, complejidad: 1, alEstado: (e) => vivo && setFase(e === 'preparando' ? 'preparando' : 'descargando') });
         if (!vivo) return;
         setFase('analizando');
@@ -102,9 +103,9 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
   const otras = (res?.comprobaciones || []).filter((c) => c.estado === 'mejorar' && c !== principal);
   const repsMal = new Set(principal?.reps || []);
   return (
-    <section class="aa panel-pad pila-s" aria-labelledby={idT}>
+    <section class="aa-tarjeta panel-pad pila-s" aria-labelledby={idT}>
       <div class="separa aa-cab">
-        <h3 id={idT}>{cab}</h3>
+        <h3 id={idT} class="aa-tit">{cab}</h3>
         <span class="chip aviso experimental">Experimental</span>
       </div>
       {!pedido && (
@@ -115,7 +116,7 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
       )}
       {enCurso && (
         <div class="aa-progreso" role="status">
-          <progress max="100" value={fase === 'analizando' ? pct : undefined} aria-label="Analizando tu serie" />
+          <progress class="aa-barra" max="100" value={fase === 'analizando' ? pct : undefined} aria-label="Analizando tu serie" />
           <span class="mini num">{fase === 'analizando' ? `Analizando la serie… ${pct} %` : fase === 'preparando' ? 'Preparando el análisis…' : 'Preparando el análisis (la primera vez descarga unos 15 MB)…'}</span>
           <button type="button" class="btn btn-peq plano" onClick={() => { control.current?.abort(); setFase(null); setPedido(false); }}>Cancelar</button>
         </div>
@@ -147,12 +148,12 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
           )}
           {correcciones && bien.length > 0 && (
             <ul class="aa-bien">
-              {bien.map((c) => <li key={c.id}><Icono n="hecho" /> <span>{c.texto}</span></li>)}
+              {bien.map((c) => <li key={c.id} class="aa-li aa-li-bien"><span class="aa-ico aa-ico-ok" aria-hidden="true"><Icono n="hecho" /></span> <span>{c.texto}</span></li>)}
             </ul>
           )}
           {correcciones && otras.length > 0 && (modo === 'coach' || verMas) && (
             <ul class="aa-otras">
-              {otras.map((c) => <li key={c.id}><Icono n="alerta" /> <span>{c.texto}{c.reps.length && c.reps.length < res.reps.length ? ` (${textoReps(c.reps).toLowerCase()})` : ''}</span></li>)}
+              {otras.map((c) => <li key={c.id} class="aa-li"><span class="aa-ico aa-ico-mal" aria-hidden="true"><Icono n="alerta" /></span> <span>{c.texto}{c.reps.length && c.reps.length < res.reps.length ? ` (${textoReps(c.reps).toLowerCase()})` : ''}</span></li>)}
             </ul>
           )}
           {correcciones && otras.length > 0 && modo !== 'coach' && !verMas && (
@@ -162,7 +163,7 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
           {!correcciones && res.reps.length > 0 && <p class="mini secundario">La técnica te la corrige tu coach cuando vea tu vídeo.</p>}
           {res.avisos.length > 0 && (
             <ul class="aa-avisos">
-              {res.avisos.map((k) => TEXTOS_AVISO[k] && <li key={k} class="mini secundario"><Icono n="camara" /> {TEXTOS_AVISO[k]}</li>)}
+              {res.avisos.map((k) => TEXTOS_AVISO[k] && <li key={k} class="aa-li mini secundario"><span class="aa-ico aa-ico-aviso" aria-hidden="true"><Icono n="camara" /></span> {TEXTOS_AVISO[k]}</li>)}
             </ul>
           )}
           {res.recortado && <p class="mini terciario">Solo se analiza el primer minuto del vídeo.</p>}

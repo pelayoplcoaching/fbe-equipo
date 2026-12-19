@@ -77,6 +77,7 @@
 		FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5C9B70EAF94AD6CEB676F /* Compras.swift */; };
 		FBE5C2BC26DB6C91ADB78E8E /* Juego.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57673D5BB17E323C87D0A /* Juego.swift */; };
 		FBE5454CFFFF4DA336993516 /* Iconos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE55E21E61392CA56670C75 /* Iconos.swift */; };
+		FBE5330E3A49A5869F12F22E /* Pose.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5B30ADF886779DD486D29 /* Pose.swift */; };
 		FBE52957BF4F7E6D474277FD /* TravesiaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */; };
 		FBE58E7E5D8C1773A4FBC359 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */; };
 		FBE56D159C1B45C175E0D0DC /* FBEAvisosContenido.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -259,6 +260,7 @@
 		FBE5C9B70EAF94AD6CEB676F /* Compras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compras.swift; sourceTree = "<group>"; };
 		FBE57673D5BB17E323C87D0A /* Juego.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Juego.swift; sourceTree = "<group>"; };
 		FBE55E21E61392CA56670C75 /* Iconos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iconos.swift; sourceTree = "<group>"; };
+		FBE5B30ADF886779DD486D29 /* Pose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pose.swift; sourceTree = "<group>"; };
 		FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravesiaWidget.swift; sourceTree = "<group>"; };
 		FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
 		FBE542AE8E5BB4948ECD2F22 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -362,6 +364,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE55E21E61392CA56670C75 /* Iconos.swift */,
+				FBE5B30ADF886779DD486D29 /* Pose.swift */,
 				FBE57673D5BB17E323C87D0A /* Juego.swift */,
 				FBE5C9B70EAF94AD6CEB676F /* Compras.swift */,
 				FBE54083EA9AEB16146DFB18 /* Compartir.swift */,
@@ -781,6 +784,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FBE5454CFFFF4DA336993516 /* Iconos.swift in Sources */,
+				FBE5330E3A49A5869F12F22E /* Pose.swift in Sources */,
 				FBE5C2BC26DB6C91ADB78E8E /* Juego.swift in Sources */,
 				FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */,
 				FBE546B7C4605944423B8E9F /* Compartir.swift in Sources */,

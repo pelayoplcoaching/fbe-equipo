@@ -7,8 +7,30 @@
 // (19/12/2026, análisis automático) complejidad: 0, el modelo «lite» (rápido: la cámara en directo y el coach a mano); 1, el
 // «full» (más preciso, para analizar un vídeo grabado). Cada uno se descarga solo la primera vez que se usa.
 
+// (19/12/2026, punto 2) En la app de iPhone desde la 1.0.8, el modelo del propio iPhone (Vision, nativa/ios/App/App/Pose.swift):
+// la web le pasa cada fotograma reducido (JPEG) y recibe los 33 puntos en el mismo orden. Sin descargas y más rápido. En una
+// versión vieja de la app (sin poseImagen) o en el navegador, el de la web, como siempre.
+import { pluginNativo } from '../../nativo.js';
+
 export const RUTA_POSE = typeof __POSE__ !== 'undefined' ? __POSE__ : null;
-export const poseDisponible = (demo = false) => !!RUTA_POSE || (demo && typeof globalThis.__fbePosePrueba === 'function');
+const appPose = () => pluginNativo('FbeApp');
+export const hayPoseNativa = () => { try { return typeof appPose()?.poseImagen === 'function'; } catch { return false; } };
+export const poseDisponible = (demo = false) => !!RUTA_POSE || (!demo && hayPoseNativa()) || (demo && typeof globalThis.__fbePosePrueba === 'function');
+
+function detectorNativo() {
+  let cerrado = false;
+  return {
+    nativo: true,
+    async detectar(lienzo) {
+      if (cerrado) return null;
+      const url = lienzo.toDataURL('image/jpeg', 0.85);
+      const r = await appPose().poseImagen({ base64: url.slice(url.indexOf(',') + 1) });
+      if (cerrado || !Array.isArray(r?.puntos) || r.puntos.length < 33) return null;
+      return r.puntos.map((q) => ({ x: Number(q?.[0]) || 0, y: Number(q?.[1]) || 0, visibility: Number(q?.[2]) || 0 }));
+    },
+    cerrar() { cerrado = true; },
+  };
+}
 
 let cargando = null;
 // El script del modelo, una vez (y solo cuando se usa)
@@ -33,6 +55,7 @@ export async function crearDetector({ demo = false, alEstado = () => {}, complej
     const f = globalThis.__fbePosePrueba;
     return { prueba: true, async detectar(_c, t) { return f(t) || null; }, cerrar() {} };
   }
+  if (!demo && hayPoseNativa()) return detectorNativo();
   if (!RUTA_POSE) throw new Error('Los puntos del cuerpo no están disponibles en esta versión de la app.');
   alEstado('descargando');
   await cargarScript();

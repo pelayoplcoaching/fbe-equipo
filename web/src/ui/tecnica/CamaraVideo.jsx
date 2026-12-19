@@ -247,7 +247,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
             {nivel && (
               <span class={`camara-nivel ${nivel.estado}`} aria-hidden="true"><i style={{ transform: `rotate(${Math.max(-30, Math.min(30, -nivel.inclinacion))}deg)` }} /></span>
             )}
-            {encuadre && vigilando && <span class={`aa-encuadre aa-encuadre-${encuadre.estado}`} role="status" aria-live="polite"><Icono n={encuadre.estado === 'ok' ? 'hecho' : 'camara'} />{encuadre.texto}</span>}
+            {encuadre && vigilando && <span class={`aa-encuadre aa-encuadre-${encuadre.estado}`} role="status" aria-live="polite"><span class="aa-enc-ico" aria-hidden="true"><Icono n={encuadre.estado === 'ok' ? 'hecho' : 'camara'} /></span>{encuadre.texto}</span>}
             {cuenta != null && <span class="camara-cuenta num" role="timer" aria-live="assertive">{cuenta}</span>}
             {grabando && <span class="camara-rec num" role="timer" aria-label={`Grabando: ${mmss(seg)}`}><span class="camara-rec-punto" aria-hidden="true" />{mmss(seg)}{pararSola > 0 ? ` / ${mmss(pararSola)}` : ''}</span>}
             {error && <div class="camara-error" role="alert"><p>{error}</p><button class="btn" onClick={cerrar}>Elegir de la galería</button></div>}

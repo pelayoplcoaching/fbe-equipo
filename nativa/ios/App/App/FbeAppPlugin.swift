@@ -66,6 +66,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "camaraBloqueada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camaraBorrar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise),
+        // (19/12/2026) los puntos del cuerpo con Vision, para el análisis automático de los vídeos (Pose.swift)
+        CAPPluginMethod(name: "poseImagen", returnType: CAPPluginReturnPromise),
         // (nativas: 9) «Bloquear con Face ID» (Bloqueo.swift)
         CAPPluginMethod(name: "bloqueoEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bloqueoPoner", returnType: CAPPluginReturnPromise),
@@ -255,6 +257,16 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         BloqueoApp.comprobar(motivo: "Activar el bloqueo de FBE Equipo") { ok in
             if ok { BloqueoApp.shared.poner(activo: true, tras: tras) }
             call.resolve(["activo": BloqueoApp.shared.activo, "tras": BloqueoApp.shared.tras, "cancelado": !ok])
+        }
+    }
+
+    // MARK: los puntos del cuerpo (Pose.swift)
+
+    /// poseImagen({ base64 }) -> { puntos: [[x, y, visibilidad] × 33] } o { puntos: null } si no se ve a nadie
+    @objc func poseImagen(_ call: CAPPluginCall) {
+        guard let img = PoseNativa.imagen(base64: call.getString("base64") ?? "") else { call.resolve(["puntos": NSNull()]); return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            if let p = PoseNativa.puntos(de: img) { call.resolve(["puntos": p]) } else { call.resolve(["puntos": NSNull()]) }
         }
     }
 
