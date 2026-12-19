@@ -98,6 +98,8 @@ import './seguimiento.css';
 import './color-capa.css';
 // (19/12/2026) el análisis automático de los vídeos y el encuadre en la cámara (clases aa-)
 import './analisis-auto.css';
+// (19/12/2026) la comunidad, tanda del 19/12: detras de todo y con :not(#n) en cada regla, para que vaya con el trozo de Equipo
+import './comunidad-1219.css';
 import { App } from './ui/App.jsx';
 import { configurarRecuerdosGuardados, precargarRecuerdos } from './ui/comunes.jsx';
 import { aplicarTema } from './ui/ajustes.js';

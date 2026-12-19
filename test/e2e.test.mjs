@@ -7813,6 +7813,17 @@ if (parte('Tu año como coach')) try {
   console.log('  ✗ tu año como coach:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (19/12/2026) La comunidad, tanda del 19/12 (sin migración): «El año del equipo», las preguntas ya contestadas, el aviso de peso y
+// calorías, «Sin comparaciones», «A este ritmo…», lo que va de mes, «Mientras no estabas», la primera semana y, el coach, las preguntas
+// por contestar
+if (parte('La comunidad, tanda del 19/12')) try {
+  const { probarComunidad1219 } = await import('./e2e-comunidad-1219.mjs');
+  await probarComunidad1219({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad, tanda del 19/12:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

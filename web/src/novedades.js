@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.341': {
+    // (19/12/2026: la comunidad, tanda del 19/12, primera parte; textos pendientes del visto bueno de Pelayo)
+    atleta: [
+      'En Equipo, «El año del equipo»: lo que habéis hecho entre todos en 2026.',
+      'Los avisos del coach, juntos en la pestaña «Avisos» de Equipo.',
+      'Si prefieres no compararte, en los ajustes del equipo tienes «Sin comparaciones».',
+    ],
+    coach: [
+      'En Equipo, «Preguntas por contestar»: las que esperan tu respuesta, con las que llevan más de 24 horas.',
+    ],
+  },
   '0.340': {
     // (19/12/2026: el coach guarda en la corrección los ángulos del análisis automático y «Mi técnica» enseña cómo evolucionan;
     // y lo que lee VoiceOver, tercera vuelta. Experimental y en su sitio: sin hoja)

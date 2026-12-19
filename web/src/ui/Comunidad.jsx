@@ -74,12 +74,15 @@ import { HojaCompartir } from './Compartir.jsx';
 import { miGrupo } from '../datos/api-juntos.js';
 import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
+import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
+import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
 import { datosDePost, datosEquipoSemana, datosReto } from '../logica/compartir.js';
 
 const VISTAS = [['muro', 'Muro'], ['retos', 'Retos'], ['ranking', 'Ranking']];
 // v0.71: con la 043, también las preguntas del equipo
-const VISTAS_043 = [...VISTAS, ['preguntas', 'Preguntas']];
+// (19/12/2026) y «Avisos»: el canal del coach, sin el resto del muro
+const VISTAS_043 = [...VISTAS, ['preguntas', 'Preguntas'], ['avisos', 'Avisos']];
 
 // ---------------------------------------------------------------- lo que recuerda este móvil (v0.47)
 // (pulido 2.10: en ui/comunidad-local.js, para que la app lo lea al arrancar sin cargar esta pantalla)
@@ -214,7 +217,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
   const deBienvenida = bienvenidas.datos || [];
   // (belleza 36, segunda tanda) un punto en Retos y en Preguntas si hay algo nuevo desde la última vez que las abriste
   const punto = usePuntosPestanas({ vista, desde: m.entrado_en || m.creado_en || null, cambios });
-  const vistas = (con043.datos ? VISTAS_043 : VISTAS).map(([k, t]) => [k, punto(k) ? <>{t}<span class="pestana-punto"><span class="sr"> (hay algo nuevo)</span></span></> : t]);
+  const puntoAvisos = usePuntoAvisos({ vista, cambios });
+  const [tuCoach] = useTuCoach();
+  const vistas = (con043.datos ? VISTAS_043 : VISTAS).map(([k, t]) => [k, punto(k) || (k === 'avisos' && puntoAvisos) ? <>{t}<span class="pestana-punto"><span class="sr"> (hay algo nuevo)</span></span></> : t]);
   return (
     <div class="contenido equipo muro-cielo">
       <CabeceraGrande>
@@ -231,6 +236,12 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {/* (113) mientras dura la pausa, a la vista y con «Quitar la pausa» */}
       {enPausa(m) && <LineaPausa hasta={enPausa(m)} alQuitar={alCambiar} />}
       <TarjetaAniversario />
+      {/* (19/12/2026) en sus siete primeros días: cuatro pasos para empezar, con la presentación guiada */}
+      <PrimeraSemana miembro={m} cambios={cambios} alPublicar={() => setCambios((c) => c + 1)}
+        alIr={(k) => {
+          if (k === 'anima') setVista('ranking'); else if (k === 'reacciona') setVista('muro');
+          requestAnimationFrame(() => document.querySelector(k === 'cuando' ? '.hoy-entrenan' : '#eq-panel')?.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }));
+        }} />
       {ver('momentos') && <TiraMomentos silencio={silenciadoHasta(m)} cambios={cambios} />}
       {/* (belleza B) lo de al lado del muro: en el móvil, todo seguido (sin caja); en el escritorio, la columna de la derecha.
           El muro (pestañas y panel) no va envuelto: deslizar.js recorta el panel con su padre mientras se mueve */}
@@ -267,6 +278,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {vista === 'retos' && <Retos miembro={m} cambios={cambios} alCompartirLogro={(r) => setCelebrar({ reto: r, celebracion: false })} />}
         {vista === 'ranking' && <Ranking miembro={m} />}
         {vista === 'preguntas' && <PreguntasEquipo />}
+        {vista === 'avisos' && <CanalAvisos Tarjeta={TarjetaPost} cambios={cambios} tuCoach={tuCoach} />}
       </div>
       {ajustes && <HojaAjustesComunidad miembro={m} normasEquipo={normasEquipo} alCerrar={() => setAjustes(false)} alCambiar={alCambiar} />}
       {celebrar && <HojaCelebracion reto={celebrar.reto} celebracion={celebrar.celebracion} alCerrar={() => cerrarCelebracion(false)} alCompartir={() => cerrarCelebracion(true)} />}
@@ -551,9 +563,14 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo" onClick={volver.irArriba}><Icono n="arriba" /> Ir a lo nuevo</button>}
       {nuevas > 0 && !volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo hay-nuevas" onClick={verNuevas}><Icono n="arriba" /> Hay publicaciones nuevas</button>}
       {enTodo && destacado.datos?.actual && <TarjetaDestacado d={destacado.datos.actual} alAbrirPerfil={abrirPerfil} />}
+      {/* (19/12/2026) «El año del equipo», en diciembre y enero, hasta que se abre o se quita */}
+      {enTodo && <TarjetaAnioEquipo />}
+      {!coach && enTodo && <MientrasNoEstabas alVer={(a) => { setFiltro(a); setPaginas(1); }} />}
       {/* (diseño) los recuentos, plegados; los del mes (solo salen del 1 al 7) vienen abiertos hasta que se cierran */}
       <div class="equipo-filas">
         {enTodo && <PlegableEquipo id="mes" titulo="Resumen del mes" icono="trofeo" abiertaDeEntrada><MesEnEquipo cambios={cambios} /></PlegableEquipo>}
+        {/* (19/12/2026) y el resto del mes, lo que va del mes en curso (plegado) */}
+        {enTodo && <PlegableEquipo id="mes-curso" titulo="Lo que va de mes" icono="trofeo"><MesEnCurso cambios={cambios} /></PlegableEquipo>}
         <PlegableEquipo id="semana" titulo="Resumen de la semana" icono="progreso"><ResumenSemana cambios={cambios} /></PlegableEquipo>
       </div>
       {filtro === 'todo' && !buscar && <BienvenidaNuevos />}
@@ -561,6 +578,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {enTodo && d?.con053 && <LoMejorSemana posts={d.posts} Foto={FotoPost} />}
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
       {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} con114={!!d?.con114} alPublicar={recargar} />}
+      {coach && con043 && enTodo && <PreguntasPendientes cambios={cambios + vProg} alAbrir={setEnlazada} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
       {con043 && buscarAbierto && (
         <form class="buscar-muro" role="search" aria-label="Buscar en el muro" onSubmit={lanzarBusqueda}>
@@ -1147,6 +1165,9 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
           ? `Te contesta ${tc} en los comentarios: aquí van las dudas de salud, lesiones, fármacos, suplementos o dieta.`
           : 'Dudas de salud, lesiones, fármacos, suplementos o dieta: al coach, con el tema «Pregunta para el coach».'}</p>
       )}
+      {/* (19/12/2026) mientras escribes una pregunta, las que ya están contestadas; y si hablas de peso corporal o calorías, un aviso */}
+      {!encuesta && esPregunta && <PreguntasParecidas texto={texto} />}
+      {!encuesta && !coach && !esPregunta && <AvisoCuerpo texto={texto} tuCoach={tc} alPreguntar={con043 ? () => setTema('pregunta') : null} />}
       {!encuesta && fotos.length > 0 && (
         <ul class={`compositor-fotos${fotos.length > 1 ? ' ordenables' : ''}`} aria-label={fotos.length === 1 ? 'La foto que vas a publicar' : `Las ${fotos.length} fotos que vas a publicar (arrástralas para cambiar el orden)`}>
           {fotos.map((f, i) => (
@@ -2248,7 +2269,9 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
   const fueraDelTotal = !!yo && !!miembro?.sin_ranking && (equipo || equipos);
   // En uno de cardio, mis minutos solo cuentan si lo he encendido (v0.70)
   const sinCardio = medida === 'cardio' && !!yo && !!miembro && !miembro.cardio_en_retos && !cardioYa;
-  const top = r.progreso.filter((x) => x.hechas > 0 && !(x.yo && (fueraDelTotal || sinCardio))).slice(0, 3);
+  // (19/12/2026) «Sin comparaciones»: de los demás, nada; solo lo tuyo y el total
+  const [sinComparar] = useSinComparar();
+  const top = sinComparar ? [] : r.progreso.filter((x) => x.hechas > 0 && !(x.yo && (fueraDelTotal || sinCardio))).slice(0, 3);
   const pct = r.objetivo ? Math.min(100, Math.round((r.total / r.objetivo) * 100)) : 0;
   const contarCardio = () => una(async () => {
     try { await api.cardioEnRetos(true); aviso('Tus minutos de cardio ya cuentan en los retos'); alContarCardio?.(); } catch (e) { aviso(e.message, 'error'); }
@@ -2288,6 +2311,7 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
           <span class="barra-equipo barra-grande" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(r.total, r.objetivo)} aria-label={`El equipo: ${r.total} de ${r.objetivo} ${u(r.objetivo)}`}>
             <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={r.total >= r.objetivo ? 'lleno' : ''}><span class={`barra-pct${pct < 20 ? ' bp-fuera' : ''}`} aria-hidden="true">{pct} %</span></span>
           </span>
+          {estado === 'en_marcha' && <RitmoReto r={r} hoy={hoy} unidad={u} />}
           {yo && !sinCardio && <p class="peq reto-yo">{fueraDelTotal ? `No sales en el ranking: lo tuyo no cuenta en el total del equipo.` : <>Tú has sumado <strong class="num">{yo.hechas}</strong></>}</p>}
           {top.length > 0 && (
             <div class="pila-xs">
@@ -2306,7 +2330,7 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
       ) : (
         <>
           {yo && !sinCardio && <p class="peq reto-yo">{yo.hechas >= r.objetivo ? <><Icono n="trofeo" /> ¡Conseguido! {yo.hechas} de {r.objetivo}</> : <>Llevas <strong class="num">{yo.hechas}</strong> de {r.objetivo}</>}</p>}
-          {r.progreso.filter((x) => !(x.yo && sinCardio)).length > 0 && (
+          {!sinComparar && r.progreso.filter((x) => !(x.yo && sinCardio)).length > 0 && (
             <ul class="lista progreso-equipo">
               {r.progreso.filter((x) => !(x.yo && sinCardio)).map((x) => <FilaProgreso key={x.perfil_id} perfilId={x.perfil_id} nombre={x.nombre} foto={x.foto} yo={x.yo} hechas={x.hechas} total={r.objetivo} texto={`${Math.min(x.hechas, r.objetivo)}/${r.objetivo}`} unidad={u(r.objetivo)} />)}
             </ul>
@@ -2523,6 +2547,7 @@ export function Ranking({ miembro = null }) {
   const filas = (ranking.datos || []).map((x) => ({ ...x, insignias: insignias.datos?.[x.perfil_id] || [] }));
   const yo = filas.find((x) => x.yo);
   const fuera = !!miembro?.sin_ranking;
+  const [sinComparar] = useSinComparar();
   const lista = ordenarRanking(filas.filter((x) => !(fuera && x.yo)));
   const pos = posicionesRanking(lista);
   let n = 0;
@@ -2539,7 +2564,8 @@ export function Ranking({ miembro = null }) {
       <p class="peq secundario">Sesiones hechas de las que tenéis esta semana. Solo cuenta la constancia: ni kilos ni peso.</p>
       <ErrorCaja error={ranking.error} reintentar={() => ranking.recargar()} />
       {fuera && <p class="nota peq">No sales en el ranking (lo cambias en los ajustes del equipo).{yo ? ` Tu semana: ${yo.hechas} de ${yo.previstas}.` : ''}{yo?.racha ? ` Tu racha: ${textoRacha(yo.racha)}.` : ''}</p>}
-      {ranking.cargando && !ranking.datos ? <Siluetas forma="lista" n={4} texto="Cargando el ranking" />
+      {sinComparar ? <RankingSinComparar yo={yo} textoRacha={textoRacha} />
+        : ranking.cargando && !ranking.datos ? <Siluetas forma="lista" n={4} texto="Cargando el ranking" />
         : !lista.length ? <Vacio icono="progreso" imagen="vacio-ranking" titulo="Aún no hay nadie en el ranking">Salen los del equipo con sesiones publicadas esta semana.</Vacio> : (
           <>
             {podio.length > 0 && (
@@ -2582,6 +2608,7 @@ export function Ranking({ miembro = null }) {
         )}
       {/* (social, 053) el compañero de la semana, elegido por el equipo */}
       <CompaneroSemana />
+      <FilaAnioEquipo />
       <HitosEquipo />
     </div>
   );
@@ -2700,6 +2727,8 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
             </ul>
           )}
           <InsigniasPerfil lista={insignias.datos?.[perfilId] || []} yo={x.yo} />
+          {/* (19/12/2026) lo que tenéis en común y «Comparar constancia» (solo si los dos salís en el ranking; nunca kilos) */}
+          {!x.yo && !x.coach && !soyCoach && <CompararConstancia perfilId={perfilId} nombre={x.nombre} retos={x.retos_titulos || []} />}
           {conPareja.length > 0 && (
             <div class="pila-s">
               <h3 class="pe-sub">Compañeros de racha</h3>
@@ -2837,6 +2866,8 @@ function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambia
         <div class="panel"><ul class="lista">
           <Interruptor id="eq-sin-ranking" texto="No salir en el ranking" ayuda="Ni en el ranking ni en su podio, ni en los retos de los demás (lo tuyo no suma en los de «Entre todos» ni en los de «Por equipos»), ni tu racha, tus retos, tus insignias ni tus compañeros de racha en tu perfil. Tú sigues viendo lo tuyo." valor={!!miembro.sin_ranking} desactivado={ocupado}
             alCambiar={(v) => hacer(() => api.ajustesComunidad({ sinRanking: v }), v ? 'Ya no sales en el ranking' : 'Vuelves a salir en el ranking')} />
+          {/* (19/12/2026) y al revés: no ver el ranking ni lo de los demás en los retos (un ajuste de este móvil) */}
+          <InterruptorSinComparar />
           {/* v0.69 (041): «Entrenando ahora», voluntario y apagado de entrada; sin la 041 en la base, lo dice */}
           <Interruptor id="eq-entrenando" texto="Que el equipo vea cuándo estoy entrenando"
             ayuda={con041 ? 'Sales en «Entrenando ahora» mientras apuntas una sesión (hasta 20 minutos después de tu última serie) y te pueden mandar ánimo. Solo tu nombre y tu foto: ni la hora ni lo que haces.' : AVISO_041}
