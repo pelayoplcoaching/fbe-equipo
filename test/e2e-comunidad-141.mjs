@@ -72,7 +72,7 @@ export async function probarComunidad141({ navegador, check, base = 'http://loca
     const aj = p.getByRole('dialog', { name: 'Ajustes de la comunidad' });
     await aj.locator('#c41-gim').fill('Gimnasio Central');
     await aj.getByRole('button', { name: 'Guardar el gimnasio' }).click();
-    await aj.locator('#c41-estado').selectOption('guardias');
+    await aj.getByRole('button', { name: /De guardias/ }).click();
     await p.waitForTimeout(500);
     await axe(p, errores, 'ajustes con el gimnasio y el estado');
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
@@ -177,6 +177,7 @@ export async function probarComunidad141({ navegador, check, base = 'http://loca
     await p.locator('.tarjeta-atleta', { hasText: 'Rubén' }).first().click();
     await p.getByRole('tab', { name: 'Vídeos y fotos' }).click();
     const abrirSinCompartir = async () => {
+      await p.locator('.diario-item').first().waitFor({ timeout: 15000 });   // (la lista tarda un poco en salir)
       const n = await p.locator('.diario-item').count();
       for (let k = 0; k < n; k++) {
         await p.locator('.diario-item').nth(k).click();

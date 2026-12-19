@@ -25,8 +25,8 @@ export function CompartirVideoEquipo({ video, esCoach = false }) {
   if (esCoach) {
     return (
       <div class="pila-xs cve">
-        {x.post ? <p class="peq cve-linea"><Icono n="equipo" class="cve-ico" /> Compartido en el equipo.</p>
-          : x.propuesta === 'pendiente' ? <p class="peq cve-linea"><Icono n="reloj" class="cve-ico" /> Le has propuesto compartirlo en el equipo: falta su respuesta.</p>
+        {x.post ? <p class="peq cve-linea cve-ok"><Icono n="equipo" class="cve-ico" /> Compartido en el equipo.</p>
+          : x.propuesta === 'pendiente' ? <p class="peq cve-linea cve-espera"><Icono n="reloj" class="cve-ico" /> Le has propuesto compartirlo en el equipo: falta su respuesta.</p>
             : (
               <>
                 {x.propuesta === 'rechazada' && <p class="peq secundario">Prefirió no compartirlo.</p>}
@@ -43,14 +43,14 @@ export function CompartirVideoEquipo({ video, esCoach = false }) {
     <div class="pila-xs cve">
       {x.post ? (
         <>
-          <p class="peq cve-linea"><Icono n="equipo" class="cve-ico" /> Este vídeo está compartido en el equipo.</p>
-          <button type="button" class="btn-texto mini" style="justify-self:start" disabled={ocupado} onClick={() => hacer(() => api.borrarDeComunidad({ id: x.post }), 'Vídeo quitado del equipo')}>Quitarlo del equipo</button>
+          <p class="peq cve-linea cve-ok"><Icono n="equipo" class="cve-ico" /> Este vídeo está compartido en el equipo.</p>
+          <button type="button" class="btn-texto mini cve-quitar" style="justify-self:start" disabled={ocupado} onClick={() => hacer(() => api.borrarDeComunidad({ id: x.post }), 'Vídeo quitado del equipo')}>Quitarlo del equipo</button>
         </>
       ) : (
         <>
           {x.propuesta === 'pendiente' && (
             <div class="nota pila-xs cve-propuesta">
-              <p class="peq"><strong>Tu coach propone compartir este vídeo en el equipo.</strong> Lo verían tus compañeros, con su corrección. Tú decides.</p>
+              <p class="peq cve-prop-t"><span class="cve-sello" aria-hidden="true"><Icono n="equipo" class="cve-ico" /></span><span><strong>Tu coach propone compartir este vídeo en el equipo.</strong> Lo verían tus compañeros, con su corrección. Tú decides.</span></p>
               <span class="fila-envolver">
                 <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja(true)}>Compartirlo</button>
                 <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => hacer(() => c19.responderVideo(video.id, false), 'Sin problema: no se comparte')}>No, gracias</button>
@@ -88,10 +88,11 @@ function HojaCompartirVideo({ video, pendiente = false, alCerrar, alHecho }) {
         <div class="campo"><label for="cve-texto">Qué quieres contar (opcional)</label>
           <textarea id="cve-texto" class="area" rows={3} maxLength={MAX_TEXTO} placeholder="Por fin sale la sentadilla sin que se me vayan las rodillas" value={texto} onInput={(e) => setTexto(e.currentTarget.value)} /></div>
         <ul class="lista cve-que peq">
-          <li>Lo ven los miembros del equipo, en el muro, con tu nombre.</li>
-          {!suyo && <li>Sale con la corrección de tu coach: la nota y los puntos (bien y a mejorar).</li>}
-          <li>{suyo ? 'No salen los kilos ni el tempo.' : 'No salen los kilos, ni el tempo, ni lo que habéis hablado sobre el vídeo.'}</li>
-          <li>Lo quitas cuando quieras, y deja de verse al momento.</li>
+          {/* cada punto con su icono: lo que se ve, lo que no y cómo se quita */}
+          <li class="cve-q"><Icono n="equipo" class="cve-q-i" /><span>Lo ven los miembros del equipo, en el muro, con tu nombre.</span></li>
+          {!suyo && <li class="cve-q"><Icono n="hecho" class="cve-q-i" /><span>Sale con la corrección de tu coach: la nota y los puntos (bien y a mejorar).</span></li>}
+          <li class="cve-q cve-q-no"><Icono n="candado" class="cve-q-i" /><span>{suyo ? 'No salen los kilos ni el tempo.' : 'No salen los kilos, ni el tempo, ni lo que habéis hablado sobre el vídeo.'}</span></li>
+          <li class="cve-q"><Icono n="deshacer" class="cve-q-i" /><span>Lo quitas cuando quieras, y deja de verse al momento.</span></li>
         </ul>
         <button class="btn btn-primario" disabled={ocupado}>{ocupado ? 'Compartiendo…' : 'Compartir el vídeo'}</button>
       </form>

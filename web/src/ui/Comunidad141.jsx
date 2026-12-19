@@ -74,6 +74,8 @@ export function RetosAmigos({ cambios = 0 }) {
         const total = r.personas.reduce((a, x) => a + x.valor, 0);
         const u = (n) => (r.medida === 'semanas' ? pl(n, 'semana completa', 'semanas completas') : pl(n, 'sesión', 'sesiones'));
         const orden = [...r.personas].sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
+        // (belleza) la barrita de cada uno: en la meta común, su parte del total; en la clasificación, respecto al que más lleva
+        const tope = r.tipo === 'meta' ? Math.max(1, total) : Math.max(1, ...r.personas.map((x) => x.valor));
         const terminado = r.hasta < hoy;
         const pct = r.objetivo ? Math.min(100, Math.round((total / r.objetivo) * 100)) : 0;
         return (
@@ -95,6 +97,7 @@ export function RetosAmigos({ cambios = 0 }) {
                   <Avatar nombre={x.nombre} />
                   <span class="c41-persona-n">{x.nombre}{x.yo ? ' (tú)' : ''}</span>
                   <span class="num c41-persona-v"><strong>{x.valor}</strong> <span class="mini terciario">{u(x.valor)}</span></span>
+                  <span class="c41-persona-barra" aria-hidden="true" style={{ '--p': `${Math.round((x.valor / tope) * 100)}%` }} />
                 </li>
               ))}
             </ol>
@@ -128,8 +131,8 @@ function HojaRetoAmigos({ alCerrar, alCrear }) {
   };
   const copiar = async () => { try { await navigator.clipboard.writeText(hecho.codigo); aviso('Código copiado'); } catch { /* */ } };
   const seg = (campo, opciones, etiqueta) => (
-    <div class="segmentos" role="group" aria-label={etiqueta}>
-      {opciones.map(([k, t]) => <button key={k} type="button" aria-pressed={f[campo] === k ? 'true' : 'false'} onClick={() => setF({ ...f, [campo]: k })}>{t}</button>)}
+    <div class={`segmentos${opciones.some((o) => o[2]) ? ' c41-seg' : ''}`} role="group" aria-label={etiqueta}>
+      {opciones.map(([k, t, ico]) => <button key={k} type="button" aria-pressed={f[campo] === k ? 'true' : 'false'} onClick={() => setF({ ...f, [campo]: k })}>{ico && <Icono n={ico} class="c41-seg-i" />}{t}</button>)}
     </div>
   );
   return (
@@ -147,16 +150,16 @@ function HojaRetoAmigos({ alCerrar, alCrear }) {
         <form class="pila" onSubmit={crear}>
           <div class="campo"><label for="c41-ra-titulo">Título</label>
             <input id="c41-ra-titulo" class="entrada" maxLength={60} placeholder="Diciembre sin fallar" value={f.titulo} onInput={(e) => setF({ ...f, titulo: e.currentTarget.value })} /></div>
-          <div class="campo"><span class="etiqueta">Cómo se juega</span>{seg('tipo', [['meta', 'Meta común'], ['ranking', 'Clasificación']], 'Cómo se juega')}
+          <div class="campo"><span class="etiqueta">Cómo se juega</span>{seg('tipo', [['meta', 'Meta común', 'diana'], ['ranking', 'Clasificación', 'trofeo']], 'Cómo se juega')}
             <span class="ayuda">{f.tipo === 'meta' ? 'Sumáis entre todos hasta llegar a la meta.' : 'Cada uno suma lo suyo y se ve quién lleva más.'}</span></div>
-          <div class="campo"><span class="etiqueta">Qué cuenta</span>{seg('medida', [['sesiones', 'Sesiones'], ['semanas', 'Semanas completas']], 'Qué cuenta')}
+          <div class="campo"><span class="etiqueta">Qué cuenta</span>{seg('medida', [['sesiones', 'Sesiones', 'rayo'], ['semanas', 'Semanas completas', 'calendario']], 'Qué cuenta')}
             <span class="ayuda">Solo constancia: nunca kilos ni nada de salud.</span></div>
           {f.tipo === 'meta' && (
             <div class="campo"><label for="c41-ra-obj">Meta entre todos</label>
-              <input id="c41-ra-obj" class="entrada" type="number" inputMode="numeric" min="1" max="2000" value={f.objetivo} onInput={(e) => setF({ ...f, objetivo: e.currentTarget.value })} /></div>
+              <input id="c41-ra-obj" class="entrada c41-obj" type="number" inputMode="numeric" min="1" max="2000" value={f.objetivo} onInput={(e) => setF({ ...f, objetivo: e.currentTarget.value })} /></div>
           )}
           <div class="campo"><span class="etiqueta">Cuánto dura (empieza hoy)</span>{seg('dias', DURACIONES, 'Cuánto dura')}</div>
-          <p class="mini terciario">Quien entre verá lo que lleváis los demás del reto (sesiones o semanas completas), salgáis o no en el ranking.</p>
+          <p class="mini c41-priv"><Icono n="ojo" class="c41-priv-i" /><span>Quien entre verá lo que lleváis los demás del reto (sesiones o semanas completas), salgáis o no en el ranking.</span></p>
           <button class="btn btn-primario" disabled={ocupado || f.titulo.trim().length < 3 || (f.tipo === 'meta' && !(Number(f.objetivo) >= 1))}>{ocupado ? 'Creando…' : 'Crear el reto'}</button>
         </form>
       )}
@@ -177,7 +180,7 @@ function HojaCodigoReto({ alCerrar, alEntrar }) {
       <form class="pila" onSubmit={entrar}>
         <div class="campo"><label for="c41-cod">Código del reto</label>
           <input id="c41-cod" class="entrada c41-cod-entrada" maxLength={6} autoCapitalize="characters" autoComplete="off" placeholder="ABC234" value={codigo} onInput={(e) => setCodigo(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></div>
-        <p class="mini terciario">Al entrar, los demás del reto verán lo que llevas (sesiones o semanas completas), salgas o no en el ranking.</p>
+        <p class="mini c41-priv"><Icono n="ojo" class="c41-priv-i" /><span>Al entrar, los demás del reto verán lo que llevas (sesiones o semanas completas), salgas o no en el ranking.</span></p>
         <button class="btn btn-primario" disabled={ocupado || codigo.length !== 6}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
       </form>
     </Hoja>
@@ -288,15 +291,15 @@ export function SeguirDeCerca({ perfilId, nombre }) {
   });
   return (
     <div class="pila-xs c41-seguir">
-      <button type="button" class={`btn${sigo ? ' hecho' : ''}`} aria-pressed={sigo ? 'true' : 'false'} disabled={ocupado}
+      <button type="button" class={`btn c41-seguir-b${sigo ? ' hecho c41-seguir-si' : ''}`} aria-pressed={sigo ? 'true' : 'false'} disabled={ocupado}
         onClick={() => hacer(!sigo, false, sigo ? `${nombre} ya no está en «Mis personas»` : `${nombre}, en «Mis personas»: lo suyo, junto en el muro`)}>
         <Icono n={sigo ? 'hecho' : 'equipo'} /> {sigo ? 'En «Mis personas»' : 'Añadir a «Mis personas»'}
       </button>
       {sigo && (
-        <label class="casilla casilla-peq"><input type="checkbox" checked={!!sigo.avisar} disabled={ocupado}
+        <label class="casilla casilla-peq c41-avisar"><input type="checkbox" checked={!!sigo.avisar} disabled={ocupado}
           onChange={(e) => hacer(true, e.currentTarget.checked, e.currentTarget.checked ? `Te avisaré cuando ${nombre} publique` : 'Sin avisos de sus publicaciones')} /><span>Avisarme cuando publique</span></label>
       )}
-      <span class="mini terciario">Solo lo ves tú: nadie sabe quién le sigue de cerca.</span>
+      <span class="mini c41-priv"><Icono n="candado" class="c41-priv-i" /><span>Solo lo ves tú: nadie sabe quién le sigue de cerca.</span></span>
     </div>
   );
 }
@@ -317,15 +320,19 @@ export function FichaMiembro({ miembro }) {
     <div class="pila-s c41-ficha">
       <form class="pila-xs" onSubmit={guardarGim}>
         <div class="campo"><label for="c41-gim">Tu gimnasio (opcional)</label>
-          <input id="c41-gim" class="entrada" maxLength={60} placeholder="Dónde entrenas" value={gim} onInput={(e) => setGim(e.currentTarget.value)} />
+          <input id="c41-gim" class="entrada c41-gim" maxLength={60} placeholder="Dónde entrenas" value={gim} onInput={(e) => setGim(e.currentTarget.value)} />
           <span class="ayuda">Lo ve el equipo en tu perfil, por si alguien entrena en el mismo. Déjalo vacío para quitarlo.</span></div>
         <button class="btn btn-peq" style="justify-self:start" disabled={ocupado || gim.trim() === (miembro?.gimnasio || '')}>Guardar el gimnasio</button>
       </form>
-      <div class="campo"><label for="c41-estado">Tu estado (opcional)</label>
-        <select id="c41-estado" class="entrada" value={estado} disabled={ocupado} onChange={(e) => cambiarEstado(e.currentTarget.value)}>
-          <option value="">Sin estado</option>
-          {ESTADOS_MIEMBRO.map(([k, emoji, t]) => <option key={k} value={k}>{emoji} {t}</option>)}
-        </select>
+      <div class="campo"><span id="c41-estado-t" class="etiqueta">Tu estado (opcional)</span>
+        {/* las opciones, en fichas que se tocan (antes, un desplegable); la pulsada lleva aria-pressed */}
+        <div class="c41-estados" role="group" aria-labelledby="c41-estado-t">
+          {[['', '', 'Sin estado'], ...ESTADOS_MIEMBRO].map(([k, emoji, t]) => (
+            <button key={k || 'nada'} type="button" class={k ? 'c41-est' : 'c41-est c41-est-nada'} aria-pressed={estado === k ? 'true' : 'false'} disabled={ocupado} onClick={() => estado !== k && cambiarEstado(k)}>
+              {emoji ? <span aria-hidden="true">{emoji}</span> : null} {t}
+            </button>
+          ))}
+        </div>
         <span class="ayuda">Sale junto a tu nombre en tu perfil, para que se entienda una ausencia. Nada de salud.</span></div>
     </div>
   );
@@ -414,7 +421,7 @@ function HojaCompeticion({ alCerrar, alGuardar }) {
           <select id="c41-co-d" class="entrada" value={f.deporte} onChange={(e) => setF({ ...f, deporte: e.currentTarget.value })}>{DEPORTES_COMPETICION.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
         <div class="campo"><label for="c41-co-f">Día</label><input id="c41-co-f" class="entrada" type="date" min={hoy} max={sumarDias(hoy, 400)} value={f.fecha} onInput={(e) => setF({ ...f, fecha: e.currentTarget.value })} /></div>
         <div class="campo"><label for="c41-co-l">Dónde (opcional)</label><input id="c41-co-l" class="entrada" maxLength={80} placeholder="Ciudad" value={f.lugar} onInput={(e) => setF({ ...f, lugar: e.currentTarget.value })} /></div>
-        <p class="mini terciario">La ve todo el equipo, con tu nombre. La quitas cuando quieras.</p>
+        <p class="mini c41-priv"><Icono n="ojo" class="c41-priv-i" /><span>La ve todo el equipo, con tu nombre. La quitas cuando quieras.</span></p>
         <button class="btn btn-primario" disabled={ocupado || f.titulo.trim().length < 3 || !f.fecha}>{ocupado ? 'Guardando…' : 'Apuntarla'}</button>
       </form>
     </Hoja>

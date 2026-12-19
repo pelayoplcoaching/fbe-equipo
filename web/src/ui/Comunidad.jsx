@@ -275,7 +275,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {ver('album') && <PlegableEquipo id="album" titulo="Álbum" icono="imagen"><AlbumEquipo Foto={FotoPost} cambios={cambios} /></PlegableEquipo>}
       </div>
       </div>
-      <Pestanas opciones={vistas} valor={vista} alCambiar={desliz.cambiar} etiqueta="Equipo" idBase="eq" clase={con043.datos ? 'pestanas-justas' : ''} />
+      <Pestanas opciones={vistas} valor={vista} alCambiar={desliz.cambiar} etiqueta="Equipo" idBase="eq" clase={con043.datos ? 'pestanas-justas c19-pestanas' : ''} />
       <div class="pestana-panel deslizable" role="tabpanel" id="eq-panel" aria-labelledby={`eq-${vista}`} key={vista} ref={desliz.panel} {...desliz.gesto}>
         {vista === 'muro' && <Muro cambios={cambios} miembro={m} eventos={eventos} alEventos={() => setEventos((v) => v + 1)} />}
         {vista === 'retos' && <Retos miembro={m} cambios={cambios} alCompartirLogro={(r) => setCelebrar({ reto: r, celebracion: false })} />}
@@ -1394,7 +1394,7 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
         const caras = todos.slice(0, 3).map((n) => Object.values(personas).find((x) => x.nombre === n)).filter(Boolean);
         return (
           <button type="button" class={`btn-texto mini quien-reacciona${caras.length ? ' con-caras' : ''}`} onClick={() => setHoja('quien')}>
-            {caras.length > 0 && <span class="qr-caras" aria-hidden="true">{caras.map((x) => <Avatar key={x.nombre} nombre={x.nombre} foto={x.foto} clase="qr-cara" />)}</span>}
+            {caras.length > 0 && <span class="qr-caras c19-caras" aria-hidden="true">{caras.map((x) => <Avatar key={x.nombre} nombre={x.nombre} foto={x.foto} clase="qr-cara" />)}</span>}
             {quienes(todos)}
           </button>
         );
@@ -1550,8 +1550,8 @@ function EncuestaPost({ post, coach, personas = {}, alCambiar, alVerVotos }) {
             </>
           );
           return puede
-            ? <button key={i} type="button" class={`encuesta-opcion ${mia ? 'mia' : ''}${gana ? ' gana' : ''}${varias ? ' varias' : ''}`} aria-pressed={mia ? 'true' : 'false'} aria-label={etiqueta} disabled={ocupado} onClick={() => votar(i)}>{dentro}</button>
-            : <div key={i} class={`encuesta-opcion solo ${mia ? 'mia' : ''}${gana ? ' gana' : ''}`} role="img" aria-label={etiqueta}>{dentro}</div>;
+            ? <button key={i} type="button" class={`encuesta-opcion c19-eo ${mia ? 'mia' : ''}${gana ? ' gana' : ''}${varias ? ' varias' : ''}`} aria-pressed={mia ? 'true' : 'false'} aria-label={etiqueta} disabled={ocupado} onClick={() => votar(i)}>{dentro}</button>
+            : <div key={i} class={`encuesta-opcion c19-eo solo ${mia ? 'mia' : ''}${gana ? ' gana' : ''}`} role="img" aria-label={etiqueta}>{dentro}</div>;
         })}
       </div>
       <div class="separa encuesta-pie">
@@ -2172,7 +2172,7 @@ export function PreguntasEquipo({ coach = false }) {
           {filas.map((q) => (
             <li key={q.id} class="panel pregunta-equipo">
               <details>
-                <summary><span class="pe-pregunta">{q.pregunta}</span></summary>
+                <summary class="c19-pq-s"><span class="pe-pregunta">{q.pregunta}</span></summary>
                 <div class="pila-xs pe-respuesta">
                   <span class="mini le-k">Respuesta del coach</span>
                   <p class="post-texto peq">{q.respuesta}</p>

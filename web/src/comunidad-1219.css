@@ -119,7 +119,7 @@
 .c41-barra-meta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { position: absolute; right: -1.5rem; top: 50%; width: var(--ico-16); height: var(--ico-16); transform: translateY(-50%); color: var(--tinta-3); }
 .c41-reto-ok:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c41-barra-meta { color: var(--ok); }
 .c41-personas:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c41-temp-lista:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-2); }
-.c41-persona:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-8); padding: var(--esp-6) var(--esp-8); border-radius: var(--r-10); }
+.c41-persona:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-4) var(--esp-8); padding: var(--esp-6) var(--esp-8); border-radius: var(--r-10); }
 .c41-persona:not(#e#e#e#e#e#e#e#e#e#e#e#e):has(> .c41-pos) { grid-template-columns: 1.5rem auto minmax(0, 1fr) auto; }
 .c41-persona-n:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c41-yo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { font-weight: 700; background: var(--acento-a12); }
@@ -127,7 +127,7 @@
 .c41-codigo-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border: var(--filo-fino) dashed var(--tinta-3); border-radius: var(--r-10); }
 .c41-codigo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { letter-spacing: .12em; font-weight: 800; color: var(--morado); }
 .c41-codigo-grande:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-16) var(--esp-12); border: var(--filo-fuerte) dashed var(--morado); border-radius: var(--r-14); background: var(--acento-a12); color: var(--morado); font-size: var(--letra-24); font-weight: 800; letter-spacing: .3em; text-indent: .3em; text-align: center; }
-.c41-cod-entrada:not(#e#e#e#e#e#e#e#e#e#e#e#e) { letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
+.c41-cod-entrada:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-height: 3.5rem; font-size: var(--letra-24); font-weight: 800; letter-spacing: .35em; text-indent: .35em; text-align: center; text-transform: uppercase; }
 
 /* El puesto, en un disco (oro, plata y bronce los tres primeros) */
 .c41-pos:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--hoja-3); color: var(--tinta-2); font-size: var(--letra-13); font-weight: 800; }
@@ -201,4 +201,62 @@
 .c41-p-i:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.6; }
 .cve-linea:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
 .cve-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; width: var(--ico-16); height: var(--ico-16); }
-.cve-que:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-4); padding-left: var(--esp-16); list-style: disc; color: var(--tinta-2); }
+
+/* ---- Belleza de la comunidad, tanda 2 (26 a 50): las pestanas, las preguntas, las encuestas, las hojas de lo nuevo y la
+   correccion compartida */
+/* 26. Las cinco pestanas de Equipo caben a 390 px (con «Avisos», la quinta se cortaba) */
+.c19-pestanas:not(#e#e#e#e#e#e#e#e#e#e#e#e) [role="tab"] { padding-inline: var(--esp-6); font-size: var(--letra-15); }
+/* 27-28. Las preguntas del equipo: sin el triangulo del desplegable y con su flecha a la derecha */
+.c19-pq-s:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-10); min-height: 44px; cursor: pointer; list-style: none; }
+.c19-pq-s:not(#e#e#e#e#e#e#e#e#e#e#e#e)::-webkit-details-marker { display: none; }
+.c19-pq-s:not(#e#e#e#e#e#e#e#e#e#e#e#e)::after { content: ''; flex: none; width: .5rem; height: .5rem; margin-right: var(--esp-4); border-right: var(--filo-medio) solid currentColor; border-bottom: var(--filo-medio) solid currentColor; transform: rotate(45deg); opacity: .6; }
+[open] > .c19-pq-s:not(#e#e#e#e#e#e#e#e#e#e#e#e)::after { transform: rotate(-135deg); }
+/* 29. Las caras de quien reacciona, menos montadas: ya no se comen las iniciales */
+.c19-caras:not(#e#e#e#e#e#e#e#e#e#e#e#e) > * + * { margin-left: calc(-1 * var(--esp-4)); }
+/* 30. El porcentaje de cada opcion de una encuesta, a la derecha (iba pegado al texto) */
+.c19-eo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
+/* 31-32. Crear un reto entre amigos: los segmentos con su icono y la meta, en grande */
+.c41-seg:not(#e#e#e#e#e#e#e#e#e#e#e#e) > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-6); }
+.c41-seg-i:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; width: var(--ico-16); height: var(--ico-16); color: var(--tinta-3); }
+.c41-seg:not(#e#e#e#e#e#e#e#e#e#e#e#e) > [aria-pressed="true"] .c41-seg-i { color: var(--morado); }
+.c41-obj:not(#e#e#e#e#e#e#e#e#e#e#e#e) { max-width: 9rem; font-size: var(--letra-20); font-weight: 700; }
+/* 33. Lo que veran los demas (en las hojas), en su recuadro con un ojo o un candado */
+.c41-priv:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: 0; padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta-2); }
+.c41-priv-i:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--tinta-3); }
+/* 34. El codigo de un reto, en grande y centrado al escribirlo (arriba, la regla de .c41-cod-entrada) */
+/* 35-36. «Mis personas» en el perfil: en su recuadro, y el boton, morado cuando ya esta */
+.c41-seguir:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-12); border-radius: var(--r-14); background: var(--hoja-2); }
+.c41-seguir-si:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-a30); background: var(--acento-a12); color: var(--morado); }
+.c41-avisar:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-height: 44px; }
+/* 37-38. Tu estado: fichas que se tocan en vez de un desplegable; la elegida, en ambar como en el perfil */
+.c41-estados:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.c41-est:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 44px; padding: 0 var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-14); font-weight: 600; cursor: pointer; }
+.c41-est:not(#e#e#e#e#e#e#e#e#e#e#e#e)[aria-pressed="true"] { border-color: var(--aviso-borde); background: var(--aviso-suave); }
+.c41-est-nada:not(#e#e#e#e#e#e#e#e#e#e#e#e)[aria-pressed="true"] { border-color: var(--tinta-3); background: var(--hoja-3); }
+.c41-est:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+/* 39. Sin retos entre amigos ni competiciones: la invitacion, en un recuadro de puntos */
+.c41-amigos-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c41-comp-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-12) var(--esp-14); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-14); }
+/* 40-41. Cada persona de un reto entre amigos, con su barrita (su parte del total o respecto al primero) */
+.c41-persona-barra:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: -3 / -1; height: var(--esp-4); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 90deg, var(--morado) var(--p), var(--hoja-3) var(--p)); }
+.c41-reto-clas:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c41-persona-barra { background: linear-gradient(var(--oklab,) 90deg, var(--oro-400) var(--p), var(--hoja-3) var(--p)); }
+/* 42. Un reto ya terminado y una competicion pasada, en gris */
+.c41-reto-fin:not(#e#e#e#e#e#e#e#e#e#e#e#e)::before { background: var(--hoja-3); }
+.c41-reto-fin:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c41-total-n { color: var(--tinta-2); }
+.c41-pasada:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--hoja-2); }
+/* 43. «Le ha servido a N», en tus comentarios, en su pastilla */
+.c41-servido-n:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--morado); font-weight: 600; }
+/* 44-46. La correccion de un video: «Compartido en el equipo» en verde, «falta su respuesta» en ambar */
+.cve-ok:not(#e#e#e#e#e#e#e#e#e#e#e#e), .cve-espera:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); font-weight: 600; }
+.cve-ok:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--ok-suave); color: var(--ok); }
+.cve-espera:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--aviso-suave); color: var(--tinta); }
+.cve-espera:not(#e#e#e#e#e#e#e#e#e#e#e#e) .cve-ico { color: var(--aviso); }
+/* 47. Cuando el coach lo propone: una tarjeta morada con su sello */
+.cve-propuesta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-12); border: var(--filo-fino) solid var(--acento-a22); border-radius: var(--r-14); background: var(--acento-a12); }
+.cve-prop-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-10); margin: 0; }
+.cve-sello:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-10); background: var(--hoja); color: var(--morado); }
+/* 48-50. Antes de compartir: cada punto en su fila con su icono (lo que se ve en verde, lo que nunca en ambar) */
+.cve-que:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.cve-q:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-8); padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta); }
+.cve-q-i:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--ok); }
+.cve-q-no:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--aviso-suave); }
+.cve-q-no:not(#e#e#e#e#e#e#e#e#e#e#e#e) .cve-q-i { color: var(--aviso); }
