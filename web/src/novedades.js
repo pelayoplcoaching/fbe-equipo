@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.339': {
+    // (19/12/2026: la palanca en el análisis automático, «Tu año como coach» y el arreglo de «Tu año en FBE», que se cerraba
+    // al abrirlo. Lo nuevo sale en su sitio (el análisis sigue siendo experimental) y lo del coach es solo suyo: sin hoja)
+  },
   '0.338': {
     // (19/12/2026: el análisis automático de los vídeos de técnica, puntos 1-4, «me fío de tu criterio». Es experimental y
     // sale en su sitio: el encuadre en la cámara guiada y «Tu análisis» / «Análisis automático» al abrir un vídeo. Hasta
