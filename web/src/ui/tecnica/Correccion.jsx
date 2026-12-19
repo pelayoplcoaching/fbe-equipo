@@ -7,6 +7,7 @@
 // el atleta ve el guardado y puede analizar su barra en su móvil.
 // v0.60: «Grabar la revisión» (el coach: lo que hace en el reproductor y su voz, al hilo del vídeo), «Exportar con
 // correcciones» (el coach y el atleta, en su móvil) y los dos ángulos de la serie.
+import { CompartirVideoEquipo } from './CompartirEquipo.jsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { VideoYoutube } from '../YouTube.jsx';
 import { esYoutube } from '../../logica/youtube.js';
@@ -90,6 +91,8 @@ export function PanelCorreccion({ video, esCoach = false, nombreAtleta = 'Atleta
         <BotonExportar video={video} revision={rev.datos} esCoach={esCoach} />
         <AngulosVideo video={video} esCoach={esCoach} revision={rev.datos} alCambiar={alCambiar} />
       </div>
+      {/* (141) el vídeo, en el muro del equipo: lo comparte el atleta, o el coach se lo propone */}
+      <CompartirVideoEquipo video={video} esCoach={esCoach} />
       <AutoDeVideo video={video} esCoach={esCoach} revision={rev.datos} alGuardado={recargar} />
       <AnalisisVideo video={video} esCoach={esCoach} revision={rev.datos} alGuardado={recargar} />
     </>

@@ -220,7 +220,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -345,6 +345,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_competiciones: (x) => x.perfil_id === sesion?.user.id,
     comunidad_competicion_suerte: (x) => x.perfil_id === sesion?.user.id,
     comunidad_servido: (x) => x.perfil_id === sesion?.user.id,
+    comunidad_video_propuestas: (x) => esCoach() || tabla('atletas').some((a) => a.id === x.atleta_id && a.perfil_id === sesion?.user.id),
     comunidad_evento_espera: (x) => esCoach() || (soyMiembro() && autorVisible(x.perfil_id)),
     comunidad_retos_propuestas: (x) => esCoach() || x.perfil_id === sesion?.user.id,
     comunidad_posts: (x) => esCoach() || (postALaVista(x) && soyMiembro() && autorVisible(x.autor_id)),
@@ -553,7 +554,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const subidoPor = (a) => a?.subido_por ?? (tabla('comentarios').some((c) => c.archivo_id === a?.id && c.autor === 'atleta') ? 'atleta'
     : tabla('comentarios').some((c) => c.archivo_id === a?.id && c.autor === 'coach') ? 'coach' : null);
   const archivoDeRuta = (ruta) => tabla('archivos').find((a) => a.ruta === ruta || a.poster_ruta === ruta);
-  const archivoVisible = (ruta) => { if (esCoach()) return true; if (modeloVisible(ruta)) return true; const a = archivoDeRuta(ruta); return !!a && !!miAtletaId() && a.atleta_id === miAtletaId() && ruta.split('/')[0] === miAtletaId(); };
+  const archivoVisible = (ruta) => { if (esCoach()) return true; if (modeloVisible(ruta)) return true; if (videoDelMuroVisible(ruta)) return true; const a = archivoDeRuta(ruta); return !!a && !!miAtletaId() && a.atleta_id === miAtletaId() && ruta.split('/')[0] === miAtletaId(); };
+  // Como la 141 (fbe_archivos_comunidad_ver): un vídeo de técnica compartido en el muro, a quien ve su publicación
+  const videoDelMuroVisible = (ruta) => tabla('archivos').some((a) => a.ruta === ruta && a.tipo === 'video_tecnica' && tabla('comunidad_posts').some((x) => x.video_archivo_id === a.id && postVisible(x.id)));
   // Como la 037 (fbe_modelos_ver): un vídeo modelo (o su miniatura), a los atletas vinculados que no están de baja; nada más de modelos/
   const modeloVisible = (ruta) => String(ruta || '').split('/')[0] === 'modelos' && !!miAtletaId() && !deBaja() && tabla('videos_modelo').some((m) => m.ruta === ruta || m.poster_ruta === ruta);
   const archivoBorrable = (ruta) => { if (esCoach()) return true; const a = archivoDeRuta(ruta); return !!a && archivoVisible(ruta) && !DEL_CHAT.includes(a.tipo); };
@@ -1988,7 +1991,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (113 y 114) lo de la comunidad a tu medida y la segunda tanda, solo por sus funciones
       'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_retos_propuestas', 'comunidad_amitambien',
       // (141) y lo de la tanda del 19/12
-      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido'].includes(t)) throw sinPermiso();
+      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -3323,6 +3326,50 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         if (!ve()) return 0;
         const suyos = new Set(tabla('comunidad_comentarios').filter((k) => k.autor_id === args.p_perfil).map((k) => k.id));
         return new Set(tabla('comunidad_servido').filter((x) => suyos.has(x.comentario_id) && autorVisible(x.perfil_id)).map((x) => x.perfil_id)).size;
+      }
+      // ---- Los vídeos de técnica, en el muro
+      case 'comunidad_compartir_video': {
+        miembro();
+        const a = buscar('archivos', args.p_archivo);
+        if (!yo || !a || a.tipo !== 'video_tecnica' || a.atleta_id !== yo.id) throw new Error('Solo puedes compartir un vídeo de técnica tuyo');
+        if (tabla('comunidad_posts').some((x) => x.video_archivo_id === a.id)) throw new Error('Ese vídeo ya está compartido en el equipo');
+        const texto = String(args.p_texto || '').trim() || 'Mi vídeo de técnica';
+        if (texto.length > 2000) throw new Error('Hasta 2.000 letras');
+        const r = tabla('video_revisiones').find((k) => k.archivo_id === a.id) || null;
+        const se = a.sesion_ejercicio_id ? buscar('sesion_ejercicios', a.sesion_ejercicio_id) : null;
+        const e = se ? buscar('ejercicios', se.ejercicio_id) : null;
+        const puntos = (r?.checklist?.puntos || []).filter((k) => k.e === 'bien' || k.e === 'mal').map((k) => ({ t: String(k.t).slice(0, 120), e: k.e }));
+        const tecnica = { ...(e ? { ejercicio: [e.nombre, e.variante ? `(${e.variante})` : ''].filter(Boolean).join(' ') } : {}), fecha: a.fecha, ...(r?.puntuacion ? { nota: r.puntuacion } : {}),
+          ...(puntos.length ? { puntos } : {}), corregido: !!r?.corregido_en };
+        const post = { id: uuid(), tipo: 'post', autor_id: uid, atleta_id: yo.id, texto, foto_ruta: null, sesion_id: null, resumen: null, fijada: false, oculta: false, creado_en: ahora(), menciones: [],
+          encuesta: null, reto_id: null, tema: 'tecnica', fotos: null, mejor_comentario: null, publicar_en: null, retenida: false, video_archivo_id: a.id, tecnica };
+        tabla('comunidad_posts').push(post);
+        for (const k of tabla('comunidad_video_propuestas')) if (k.archivo_id === a.id && k.estado === 'pendiente') Object.assign(k, { estado: 'aceptada', respondido_en: ahora() });
+        return post.id;
+      }
+      case 'comunidad_video_ruta': {
+        const x = buscar('comunidad_posts', args.p_post);
+        if (!uid || !x?.video_archivo_id || !postVisible(x.id)) return null;
+        return buscar('archivos', x.video_archivo_id)?.ruta || null;
+      }
+      case 'comunidad_video_proponer': {
+        if (!coach) throw new Error('Solo el coach propone compartir un vídeo');
+        const a = buscar('archivos', args.p_archivo);
+        if (!a || a.tipo !== 'video_tecnica') throw new Error('Ese vídeo ya no está');
+        if (!dentroTodos().some((m) => m.atleta_id === a.atleta_id)) throw new Error('Ese atleta no está en la comunidad');
+        if (tabla('comunidad_posts').some((x) => x.video_archivo_id === a.id)) throw new Error('Ese vídeo ya está compartido en el equipo');
+        const ya = tabla('comunidad_video_propuestas').find((k) => k.archivo_id === a.id);
+        if (ya) { if (ya.estado !== 'pendiente') Object.assign(ya, { estado: 'pendiente', propuesto_en: ahora(), respondido_en: null }); }
+        else tabla('comunidad_video_propuestas').push({ archivo_id: a.id, atleta_id: a.atleta_id, estado: 'pendiente', propuesto_en: ahora(), respondido_en: null });
+        return 'pendiente';
+      }
+      case 'comunidad_video_responder': {
+        if (!uid || !yo) throw new Error('Necesitas iniciar sesión');
+        const k = tabla('comunidad_video_propuestas').find((x) => x.archivo_id === args.p_archivo && x.atleta_id === yo.id && x.estado === 'pendiente');
+        if (!k) throw new Error('Esa propuesta ya no está');
+        if (args.p_si) return rpc141('comunidad_compartir_video', { p_archivo: args.p_archivo, p_texto: args.p_texto ?? null }, uid, coach, yo);
+        Object.assign(k, { estado: 'rechazada', respondido_en: ahora() });
+        return null;
       }
       case 'comunidad_mis_datos_141': {
         if (!uid) return null;

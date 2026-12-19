@@ -175,6 +175,33 @@ console.log('\nLa 141 en la app (con la demo)');
   const delCoach = comentarios.find((k) => k.autor_id !== car);
   check((await c.meHaServido(delCoach.id, true)) === 1 && (await c.servidoCuentas([delCoach.id]))[delCoach.id]?.mio === true, 'Carlos marca «Me ha servido» en la respuesta del coach');
   check((await c.ayudados(delCoach.autor_id)) === 1, 'y cuenta en a cuántas personas ha ayudado');
+  // Un vídeo de técnica, en el muro
+  await como('ruben');
+  const rubAtleta = (await b.select('atletas', { eq: { perfil_id: rub }, cols: 'id' }))[0].id;
+  const vids = (await b.select('archivos', { eq: { tipo: 'video_tecnica', atleta_id: rubAtleta }, cols: 'id,atleta_id,fecha,ruta' })).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)));
+  const [vNuevo, vViejo] = vids;
+  check((await c.videoCompartido(vNuevo.id)).post === null, 'el vídeo de Rubén, sin compartir todavía');
+  const pv = await c.compartirVideo(vNuevo.id, '  Por fin sale  ');
+  check(!!pv && (await c.videoCompartido(vNuevo.id)).post === pv && /ya está compartido/.test(await mensaje(() => c.compartirVideo(vNuevo.id))), 'Rubén comparte su vídeo en el equipo (una vez por vídeo)');
+  await como('carlos');
+  const deMuro = await c.videosDePosts((await api.muro({ limite: 40 })).posts.map((x) => x.id));
+  const tec = deMuro[pv]?.tecnica;
+  check(tec && /Sentadilla/.test(tec.ejercicio) && tec.nota === 3 && tec.puntos.length === 3 && tec.puntos.filter((k) => k.e === 'mal').length === 1 && tec.corregido === true
+    && !/kg|tempo|reps/i.test(JSON.stringify(tec)), 'Carlos lo ve en el muro con la corrección (nota y puntos), sin kilos ni tempo');
+  check(/^(blob:|https?:)/.test(String(await c.urlVideoDePost(pv))) && /Solo puedes compartir un vídeo de técnica tuyo/.test(await mensaje(() => c.compartirVideo(vViejo.id)))
+    && /Solo el coach/.test(await mensaje(() => c.proponerVideo(vViejo.id))), 'puede reproducirlo; y ni comparte el de otro ni lo propone');
+  await como('pelayo');
+  check((await c.proponerVideo(vViejo.id)) === 'pendiente' && (await c.videoCompartido(vViejo.id)).propuesta === 'pendiente' && /ya está compartido/.test(await mensaje(() => c.proponerVideo(vNuevo.id))), 'el coach propone compartir otro vídeo de Rubén');
+  await como('ruben');
+  await c.responderVideo(vViejo.id, false);
+  check((await c.videoCompartido(vViejo.id)).propuesta === 'rechazada' && (await c.videoCompartido(vViejo.id)).post === null, 'Rubén dice que no: no se comparte');
+  await como('pelayo'); await c.proponerVideo(vViejo.id);
+  await como('ruben');
+  const pv2 = await c.responderVideo(vViejo.id, true, 'Mi primera semana, para que veáis el cambio');
+  check(!!pv2 && (await c.videoCompartido(vViejo.id)).propuesta === 'aceptada' && (await c.videosDePosts([pv2]))[pv2]?.tecnica?.nota === 2, 'y a la segunda dice que sí: compartido, con su nota');
+  await api.borrarDeComunidad({ id: pv });
+  await como('carlos');
+  check((await c.urlVideoDePost(pv)) === null && !(await c.videosDePosts([pv]))[pv], 'Rubén lo quita del equipo: Carlos deja de verlo al momento');
   // Salir
   await api.salirComunidad({ borrar: false });
   await como('ruben');

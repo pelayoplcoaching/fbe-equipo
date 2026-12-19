@@ -75,7 +75,7 @@ import { miGrupo } from '../datos/api-juntos.js';
 import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
-import { ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido } from './Comunidad141.jsx';
+import { ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
 import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
 import { datosDePost, datosEquipoSemana, datosReto } from '../logica/compartir.js';
@@ -627,7 +627,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
                 ? <Vacio icono="ojo" imagen="vacio-buscar" titulo="Nada por aquí">Lo que hay ahora es de lo que has elegido no ver.</Vacio>
                 : <Vacio ilustracion="equipo" imagen="vacio-comunidad" titulo="Aún no hay nada en el muro">{coach ? 'Publica un aviso para darles la bienvenida.' : 'Sé el primero: cuenta qué tal tu semana o comparte tu próximo entreno.'}</Vacio>)
               : <Vacio icono="equipo" imagen="vacio-buscar" titulo="Nada por aquí">No hay publicaciones con este filtro. Prueba con «Todo».</Vacio>
-        ) : lista.map((p, i) => (
+        ) : <ConVideosMuro posts={lista}>{lista.map((p, i) => (
           <Fragment key={p.id}>
             {i === primeraV && filtro !== 'nuevo' && <div class="muro-separa nuevo"><span>Nuevo<span class="sr"> desde tu última visita</span></span></div>}
             {seps[i] && <div class={`muro-dia muro-dia-${seps[i]}`}><span>{NOMBRE_GRUPO_DIA[seps[i]]}</span></div>}
@@ -636,7 +636,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
                 nuevo={!coach && !!visto.current && !p.mio && p.creado_en > visto.current && !!p.autor?.coach && ['aviso', 'encuesta'].includes(p.tipo)} />}
             {i === ultimaV && i < lista.length - 1 && filtro !== 'nuevo' && <div class="muro-separa"><span>Ya lo habías visto</span></div>}
           </Fragment>
-        ))}
+        ))}</ConVideosMuro>}
       </ResaltarCtx.Provider>
       {d?.hayMas && <button class="btn" onClick={() => setPaginas(paginas + 1)}>Ver más</button>}
       <BotonVolverArriba oculto={volver.hayArriba} />
@@ -1361,6 +1361,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
           {/* (113) la nota de voz de una pregunta y el vídeo del canal de un aviso del coach */}
           {post.audio_ruta && <VozComunidad ruta={post.audio_ruta} seg={post.audio_seg} propio={post.mio} />}
           <VideoCanalPost post={post} />
+          {/* (141) un vídeo de técnica compartido, con la corrección del coach */}
+          <VideoDePost post={post} />
           {/* (social, 053) la publicación citada */}
           {post.cita && <PostCitado cita={post.cita} />}
           {(post.fotos || []).length > 0 ? <GaleriaPost rutas={post.fotos} autor={post.autor.nombre} alt={post.foto_alt} /> : post.foto_ruta && <FotoPost ruta={post.foto_ruta} autor={post.autor.nombre} alt={post.foto_alt} />}

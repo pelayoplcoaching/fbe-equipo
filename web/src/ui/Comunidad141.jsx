@@ -445,3 +445,55 @@ export function BotonServido({ c, servido, ocupado = false }) {
     </button>
   );
 }
+
+// ---------------------------------------------------------------- 8. Un vídeo de técnica, en el muro
+// Qué publicaciones de las que hay en pantalla llevan vídeo ({ [post_id]: { tecnica } }), en una sola consulta
+const VideosCtx = createContext(null);
+export function ConVideosMuro({ posts = [], children }) {
+  const c19 = useComunidad1219();
+  const con141 = useCon141();
+  const ids = posts.filter((x) => x.tipo === 'post' && x.tema === 'tecnica').map((x) => x.id);
+  const r = useCarga(() => (con141 && ids.length ? c19.videosDePosts(ids).catch(() => ({})) : Promise.resolve({})), [con141, ids.join(',')]);
+  return <VideosCtx.Provider value={r.datos || {}}>{children}</VideosCtx.Provider>;
+}
+// En la tarjeta de una publicación: su vídeo (se pide al tocarlo) y la corrección del coach
+export function VideoDePost({ post }) {
+  const c19 = useComunidad1219();
+  const con141 = useCon141();
+  const delMuro = useContext(VideosCtx);
+  const candidato = post.tipo === 'post' && post.tema === 'tecnica';
+  const suelto = useCarga(() => (con141 && candidato && !delMuro ? c19.videosDePosts([post.id]).catch(() => ({})) : Promise.resolve(null)), [con141, post.id, !!delMuro]);
+  const [url, setUrl] = useState(null);
+  const [estado, setEstado] = useState('quieto');   // 'quieto' | 'pidiendo' | 'fallo'
+  const v = (delMuro || suelto.datos || {})[post.id];
+  if (!v) return null;
+  const t = v.tecnica || {};
+  const ver = async () => {
+    setEstado('pidiendo');
+    const u = await c19.urlVideoDePost(post.id);
+    if (u) { setUrl(u); setEstado('quieto'); } else setEstado('fallo');
+  };
+  const bien = (t.puntos || []).filter((k) => k.e === 'bien'), mal = (t.puntos || []).filter((k) => k.e === 'mal');
+  return (
+    <div class="pila-s c41-video">
+      {url ? <video class="c41-video-v" src={url} controls playsInline preload="metadata" aria-label={`Vídeo de técnica de ${post.autor?.nombre || 'un compañero'}${t.ejercicio ? `: ${t.ejercicio}` : ''}`} />
+        : (
+          <button type="button" class="c41-video-ver" disabled={estado === 'pidiendo'} onClick={ver}>
+            <Icono n="play" class="c41-video-play" />
+            <span>{estado === 'pidiendo' ? 'Cargando el vídeo…' : estado === 'fallo' ? 'Este vídeo ya no se puede ver' : `Ver el vídeo${t.ejercicio ? ` de ${t.ejercicio}` : ' de técnica'}`}</span>
+          </button>
+        )}
+      {(t.nota || bien.length > 0 || mal.length > 0) && (
+        <div class="pila-xs c41-correccion">
+          <span class="mini c41-correccion-t">La corrección del coach{t.nota ? <> · técnica <strong class="num">{t.nota}</strong> de 5</> : null}</span>
+          {(bien.length > 0 || mal.length > 0) && (
+            <ul class="lista c41-puntos">
+              {bien.map((k) => <li key={`b${k.t}`} class="c41-punto"><span class="c41-p-ok" aria-hidden="true">✓</span><span><span class="sr">Bien: </span>{k.t}</span></li>)}
+              {mal.map((k) => <li key={`m${k.t}`} class="c41-punto"><span class="c41-p-mal" aria-hidden="true">✗</span><span><span class="sr">A mejorar: </span>{k.t}</span></li>)}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

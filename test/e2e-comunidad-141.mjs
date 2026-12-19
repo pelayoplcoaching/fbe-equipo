@@ -3,7 +3,7 @@
 // filtro del muro, el gimnasio y el estado, una competición con «Desear suerte» y «Me ha servido» en un comentario.
 //   node test/e2e-comunidad-141.mjs   (con dist/ ya construido)
 import { createRequire } from 'node:module';
-import { irASeccion } from './secciones.mjs';
+import { irASeccion, subProgreso } from './secciones.mjs';
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const axe = async (p, errores, paso) => {
@@ -120,6 +120,86 @@ export async function probarComunidad141({ navegador, check, base = 'http://loca
     const autores = await p.locator('.muro article.post').evaluateAll((l) => l.map((a) => /Rubén M\./.test(a.textContent)));
     check(autores.length >= 1 && autores.every(Boolean), `el filtro «Mis personas» del muro: solo lo de Rubén (${autores.length})`);
     check(!(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'todo cabe a 390 px');
+    // Un vídeo de técnica, en el muro: Rubén comparte el suyo (con su corrección) y Carlos lo ve
+    await entrar(/Rubén/);
+    await p.locator('nav.tabs .tab', { hasText: 'Progreso' }).first().click();
+    await subProgreso(p, 'fuerza');
+    await p.locator('.diario-item').first().click();
+    const det = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
+    await det.locator('video.medio').first().waitFor({ timeout: 15000 });
+    const compartir = det.getByRole('button', { name: 'Compartir en el equipo' });
+    await compartir.scrollIntoViewIfNeeded();
+    await compartir.click();
+    const hcv = p.getByRole('dialog', { name: 'Compartir en el equipo' });
+    await hcv.locator('#cve-texto').fill('Por fin sale la sentadilla');
+    const queSale = (await hcv.locator('.cve-que').textContent()).replace(/\s+/g, ' ');
+    check(/No salen los kilos/.test(queSale) && /Lo quitas cuando quieras/.test(queSale), 'antes de compartir un vídeo, la app dice qué se ve y qué no');
+    await axe(p, errores, 'compartir un vídeo en el equipo');
+    if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/v1-hoja.png` });
+    await hcv.getByRole('button', { name: 'Compartir el vídeo' }).click();
+    await det.getByText('Este vídeo está compartido en el equipo.').waitFor({ timeout: 10000 });
+    check(await det.getByRole('button', { name: 'Quitarlo del equipo' }).count() === 1, 'Rubén comparte su vídeo de técnica desde su corrección, y puede quitarlo');
+    await p.waitForTimeout(1200);
+    await entrar(/Carlos/);
+    await p.getByRole('tab', { name: /Muro/ }).click();
+    const todo = p.locator('.filtros-muro [data-filtro="todo"]');
+    if (await todo.count()) await todo.click();
+    const tarjeta = p.locator('.muro article.post', { hasText: 'Por fin sale la sentadilla' }).first();
+    await tarjeta.waitFor({ timeout: 15000 });
+    await tarjeta.scrollIntoViewIfNeeded();
+    const tv = (await tarjeta.locator('.c41-video').textContent({ timeout: 10000 })).replace(/\s+/g, ' ');
+    check(/Ver el vídeo de Sentadilla/.test(tv) && /La corrección del coach · técnica 3 de 5/.test(tv) && /Bien: Pie entero apoyado/.test(tv) && /A mejorar: Cadera y pecho suben a la vez/.test(tv) && !/\bkg\b|kilos|tempo/i.test(tv),
+      `Carlos lo ve en el muro con la corrección del coach, sin kilos («${tv.slice(0, 90)}…»)`);
+    await axe(p, errores, 'el muro con un vídeo de técnica');
+    if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/v2-muro.png` });
+    await tarjeta.getByRole('button', { name: /Ver el vídeo de Sentadilla/ }).click();
+    await tarjeta.locator('video.c41-video-v').waitFor({ timeout: 10000 });
+    check(/^blob:|^https?:/.test(await tarjeta.locator('video.c41-video-v').getAttribute('src') || ''), 'y al tocarlo, se reproduce ahí mismo');
+    if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/v3-muro-video.png` });
+    check(!(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'y cabe a 390 px');
+    // El coach propone compartir otro vídeo de Rubén, y Rubén decide
+    await p.evaluate(() => { try { localStorage.removeItem('fbe-demo-v2-sesion'); } catch { /* */ } });
+    await p.goto(`${base}/?demo`);
+    await p.getByRole('button', { name: /Pelayo/ }).first().click();
+    await p.locator('nav.tabs').first().waitFor({ timeout: 30000 });
+    await p.waitForTimeout(1200);
+    await cerrarHojas(p);
+    await p.locator('.tab', { hasText: 'Atletas' }).first().click();
+    await p.locator('.tarjeta-atleta', { hasText: 'Rubén' }).first().click();
+    await p.getByRole('tab', { name: 'Vídeos y fotos' }).click();
+    const abrirSinCompartir = async () => {
+      const n = await p.locator('.diario-item').count();
+      for (let k = 0; k < n; k++) {
+        await p.locator('.diario-item').nth(k).click();
+        const d = p.getByRole('dialog').filter({ has: p.locator('video.medio') }).last();
+        await d.locator('video.medio').first().waitFor({ timeout: 15000 });
+        await d.locator('.cve').waitFor({ timeout: 10000 }).catch(() => {});
+        if (!(await d.getByText(/ompartido en el equipo\./).count())) return d;
+        await cerrarHojas(p);
+      }
+      return null;
+    };
+    const dc = await abrirSinCompartir();
+    await dc.getByRole('button', { name: 'Proponer compartirlo en el equipo' }).click();
+    await dc.getByText('Le has propuesto compartirlo en el equipo: falta su respuesta.').waitFor({ timeout: 10000 });
+    check(true, 'el coach propone compartir otro vídeo de Rubén: queda a la espera de su respuesta');
+    await axe(p, errores, 'la corrección con la propuesta de compartir');
+    if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/v4-coach.png` });
+    await p.waitForTimeout(1200);
+    await cerrarHojas(p);
+    await entrar(/Rubén/);
+    await p.locator('nav.tabs .tab', { hasText: 'Progreso' }).first().click();
+    await subProgreso(p, 'fuerza');
+    const dr = await abrirSinCompartir();
+    const prop = dr.locator('.cve-propuesta');
+    await prop.scrollIntoViewIfNeeded();
+    check(/Tu coach propone compartir este vídeo en el equipo\./.test(await prop.textContent()) && await prop.getByRole('button', { name: 'No, gracias' }).count() === 1, 'Rubén ve la propuesta en su vídeo, con «Compartirlo» y «No, gracias»');
+    await axe(p, errores, 'la propuesta de compartir, vista por el atleta');
+    if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/v5-propuesta.png` });
+    await prop.getByRole('button', { name: 'Compartirlo' }).click();
+    await p.getByRole('dialog', { name: 'Compartir en el equipo' }).getByRole('button', { name: 'Compartir el vídeo' }).click();
+    await dr.getByText('Este vídeo está compartido en el equipo.').waitFor({ timeout: 10000 });
+    check(true, 'y al decir que sí, queda compartido');
   } catch (e) { await p.screenshot({ path: '/tmp/claude-0/-home-claude/487fec0d-58c9-5b31-a1bd-b8463dc638a0/scratchpad/dbg-141-fallo.png' }).catch(() => {}); check(false, `comunidad 141: ${e.message.split('\n').slice(0, 4).join(' / ')}`); } finally { await ctx.close(); }
   check(errores.length === 0, `sin errores de página ni de accesibilidad${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }

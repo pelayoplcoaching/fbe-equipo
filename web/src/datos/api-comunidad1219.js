@@ -2,6 +2,7 @@
 // lo que piden las piezas nuevas de Equipo que no necesitan nada nuevo en la base. Va aparte de datos/api.js, que se carga al
 // abrir la app: la pantalla lo usa con comunidad1219(api, backend) (useComunidad1219, en ui/Comunidad1219.jsx).
 import { hoyISO } from '../logica/fechas.js';
+import { videoEquipo } from './api-video-equipo.js';
 import { mesesDeAnio, resumenAnioEquipo } from '../logica/anio-equipo.js';
 import { preguntasPendientes, resumenAusencia, compararConstancia } from '../logica/comunidad-1219.js';
 
@@ -16,7 +17,7 @@ export function comunidad1219(api, b) {
 export const AVISO_141 = 'Esto aún no está disponible: falta poner al día la base (migración 141)';
 export const falta141 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
-  if (/comunidad_(reto[s]?_amigos[a-z_]*|temporada|llama[a-z_]*|seguir_persona|mi_gimnasio|mi_estado|fichas|competicion[a-z_]*|servido[a-z_]*|ayudados|141)/.test(m)
+  if (/comunidad_(reto[s]?_amigos[a-z_]*|temporada|llama[a-z_]*|seguir_persona|mi_gimnasio|mi_estado|fichas|competicion[a-z_]*|servido[a-z_]*|ayudados|compartir_video|video_[a-z_]*|141)/.test(m)
     && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
     throw new Error(`${AVISO_141} (supabase/migraciones/141_comunidad_1219.sql).`);
   }
@@ -82,6 +83,20 @@ function crear(api, b) {
     },
     async meHaServido(comentarioId, si) { return b.rpc('comunidad_servido', { p_comentario: comentarioId, p_si: !!si }).catch(falta141); },
     async ayudados(perfilId) { return (await b.rpc('comunidad_ayudados', { p_perfil: perfilId }).catch(() => 0)) || 0; },
+    // ---- (141) Los vídeos de técnica, en el muro
+    // Compartir, proponer y responder (y cómo está un vídeo): en api-video-equipo.js, que también usa la corrección del vídeo
+    ...videoEquipo(b),
+    // Las publicaciones con vídeo de una lista: { [post_id]: { tecnica } }
+    async videosDePosts(ids = []) {
+      if (!ids.length) return {};
+      const filas = await b.select('comunidad_posts', { in: { id: ids.slice(0, 100) }, cols: 'id,video_archivo_id,tecnica' }).catch(() => []);
+      return Object.fromEntries(filas.filter((x) => x.video_archivo_id).map((x) => [x.id, { tecnica: x.tecnica || {} }]));
+    },
+    // El enlace temporal del vídeo de una publicación que veo (null si ya no se ve)
+    async urlVideoDePost(postId) {
+      const ruta = await b.rpc('comunidad_video_ruta', { p_post: postId }).catch(() => null);
+      return ruta ? api.urlArchivo(ruta, { tipo: 'video_tecnica' }).catch(() => null) : null;
+    },
     // «El año del equipo» (logica/anio-equipo.js): los «<Mes> en el equipo» del año sumados (comunidad_mes_equipo, 045), las
     // quedadas y quién ha entrado. Sin la 045 (o sin nada que contar), null
     async anioEquipo(anio, hoy = hoyISO()) {
