@@ -1,4 +1,4 @@
-// (19/12/2026, análisis automático, puntos 2 y 3) «Tu análisis»: en cuanto hay vídeo, los puntos del cuerpo de cada fotograma
+// (19/12/2026, análisis automático, puntos 2, 3 y 7) «Tu análisis»: en cuanto hay vídeo, los puntos del cuerpo de cada fotograma
 // (el modelo «full», en este dispositivo), las repeticiones, su ritmo y, para quien va por su cuenta y para el coach, lo que
 // está bien y una cosa a mejorar (logica/tecnica-auto.js). Se carga solo al haber un vídeo (import dinámico) y el modelo, aún
 // más tarde. El vídeo no sale del dispositivo y el resultado no se guarda: queda en memoria (los últimos vídeos de esta
@@ -9,6 +9,7 @@ import { ponerCorrecciones, correccionesDe } from '../correcciones.js';
 import { detectarPose, abrirVideo } from './procesar.js';
 import { crearDetector, poseDisponible, hayPoseNativa } from './pose.js';
 import { analizarSerie, conCorrecciones, textoResumen, textoReps, TEXTOS_AVISO } from '../../../logica/tecnica-auto.js';
+import Palanca from './Palanca.jsx';
 
 // Lo ya analizado en esta sesión (clave: el vídeo y el ejercicio), los 6 últimos
 const hechos = new Map();
@@ -161,6 +162,8 @@ export default function AnalisisAuto({ src = null, fuente = null, ejercicio = nu
           )}
           {correcciones && res.reps.length > 0 && !principal && !otras.length && bien.length > 0 && <p class="peq aa-todo-bien">Nada que corregir en lo que puedo medir.</p>}
           {!correcciones && res.reps.length > 0 && <p class="mini secundario">La técnica te la corrige tu coach cuando vea tu vídeo.</p>}
+          {/* (punto 7) la palanca: para todos (explica, no corrige), en la sentadilla, el peso muerto y el rumano */}
+          {res.palanca && <Palanca palanca={res.palanca} origen={origen} w={res.w} h={res.h} alIr={alIr} />}
           {res.avisos.length > 0 && (
             <ul class="aa-avisos">
               {res.avisos.map((k) => TEXTOS_AVISO[k] && <li key={k} class="aa-li mini secundario"><span class="aa-ico aa-ico-aviso" aria-hidden="true"><Icono n="camara" /></span> {TEXTOS_AVISO[k]}</li>)}

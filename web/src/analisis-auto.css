@@ -25,6 +25,29 @@
 .aa-mas { justify-self: start; }
 .aa-todo-bien { margin: 0; color: var(--ok); font-weight: 600; }
 .aa-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* (punto 7) La palanca: el fotograma del momento mas dificil con la linea de la carga y los brazos de palanca encima */
+.aa-pl { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+.aa-pl-frase { margin: 0; font-weight: 600; color: var(--tinta); text-wrap: pretty; }
+.aa-pl-cambio { margin: 0; color: var(--tinta-2); text-wrap: pretty; }
+.aa-pl-falta { display: flex; gap: var(--esp-8); align-items: flex-start; margin: 0; }
+.aa-pl-marco { position: relative; width: 100%; margin-inline: auto; border-radius: var(--r-14); overflow: hidden; background: var(--noche-1); }
+.aa-pl-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.aa-pl-con-foto .aa-pl-lienzo { opacity: .78; }
+.aa-pl-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.aa-pl-cuerpo { fill: none; stroke: var(--tiza); stroke-opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
+.aa-pl-carga { stroke: var(--blanco); stroke-linecap: round; }
+.aa-pl-cadera { stroke: var(--oro-300); stroke-linecap: round; }
+.aa-pl-rodilla { stroke: var(--verde-300); stroke-linecap: round; }
+.aa-pl-punto-cadera { fill: var(--oro-300); }
+.aa-pl-punto-rodilla { fill: var(--verde-300); }
+.aa-pl-barra { fill: none; stroke: var(--blanco); }
+.aa-pl-leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-12); color: var(--tinta-2); }
+.aa-pl-ley { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.aa-pl-muestra { flex: none; width: 18px; height: 0; border-top: var(--filo-marca) solid var(--tinta-2); border-radius: 2px; }
+.aa-pl-m-carga { border-top-style: dashed; }
+.aa-pl-m-cadera { border-top-color: var(--oro-500); }
+.aa-pl-m-rodilla { border-top-color: var(--verde-500); }
+.aa-rep[aria-pressed="true"] { border-color: var(--morado); background: var(--morado-suave); color: var(--morado); }
 /* El encuadre, encima de la imagen de la camara */
 .aa-encuadre { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); max-width: calc(100% - 24px); display: inline-flex; align-items: center; gap: var(--esp-8); padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--noche-0) 80%, transparent); color: var(--blanco); font-size: var(--letra-14); font-weight: 600; text-align: center; pointer-events: none; z-index: 2; }
 .aa-enc-ico { flex: none; display: inline-flex; }

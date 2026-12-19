@@ -89,6 +89,24 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     await p.waitForTimeout(400);
     const t = await det.locator('video.medio').evaluate((v) => v.currentTime);
     check(t > 1.2 && t < 1.8, `tocar la repetición 2 lleva el vídeo a donde empieza (${t.toFixed(2)} s)`);
+    // (punto 7) La palanca: la frase de abajo y, al abrirla, el fotograma con la línea de la carga y las dos palancas
+    const pl = aa.locator('.aa-pl');
+    const frase = await pl.locator('.aa-pl-frase').textContent().catch(() => '');
+    check(/^Abajo, la línea de la carga pasa /.test(frase) && /(le exige más a la (cadera|rodilla)|se reparte entre las dos)\.$/.test(frase), `«La palanca», en una frase («${frase}»)`);
+    await pl.getByRole('button', { name: 'Ver la palanca' }).click();
+    const svg = pl.getByRole('img', { name: /^Repetición 1: Abajo, la línea de la carga/ });
+    await svg.waitFor({ timeout: 10000 });
+    check((await pl.locator('.aa-pl-carga').count()) === 1 && (await pl.locator('.aa-pl-cadera').count()) === 1 && (await pl.locator('.aa-pl-rodilla').count()) === 1 && /Línea de la carga/.test(await pl.textContent()),
+      'al abrirla: la línea de la carga y las palancas de la cadera y de la rodilla, con su leyenda');
+    await p.waitForFunction(() => !!document.querySelector('.aa-pl-con-foto'), null, { timeout: 10000 }).catch(() => {});
+    check((await pl.locator('.aa-pl-con-foto').count()) === 1, 'sobre el fotograma de ese momento del vídeo');
+    await pl.getByRole('button', { name: 'Palanca de la repetición 2' }).click();
+    await pl.getByRole('img', { name: /^Repetición 2:/ }).waitFor({ timeout: 5000 });
+    check((await pl.getByRole('button', { name: 'Palanca de la repetición 2' }).getAttribute('aria-pressed')) === 'true', 'y se cambia de repetición');
+    await pl.getByRole('button', { name: 'Ver este momento en el vídeo' }).click();
+    await p.waitForTimeout(400);
+    const t2 = await det.locator('video.medio').evaluate((v) => v.currentTime);
+    check(t2 > 1.8 && t2 < 2.8, `«Ver este momento en el vídeo» lleva a abajo de la repetición 2 (${t2.toFixed(2)} s)`);
   } catch (e) { check(false, `el coach: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
   // 2. Ana, en su propio vídeo: lo medido, sin correcciones
@@ -104,6 +122,7 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     check((await aa.getByRole('heading', { name: 'Tu análisis' }).count()) === 1 && /2 repeticiones/.test(await aa.locator('.aa-resumen').textContent())
       && (await aa.locator('.aa-proxima').count()) === 0 && (await aa.locator('.aa-bien').count()) === 0 && /La técnica te la corrige tu coach/.test(await aa.textContent()),
       'Ana, en su vídeo: «Tu análisis» con las repeticiones y el ritmo, sin correcciones (se las hace su coach)');
+    check((await aa.locator('.aa-pl-frase').count()) === 1, 'y la palanca, que explica y no corrige, también para ella');
   } catch (e) { check(false, `Ana: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
   // 3. La cámara guiada: antes de grabar, el encuadre con los puntos del cuerpo (aquí, los de prueba: de lado y entero)

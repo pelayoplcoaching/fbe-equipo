@@ -300,7 +300,8 @@ export function analizarSerie(fotos, { ejercicio = null, w = 1, h = 1 } = {}) {
     comprobaciones.push({ id, estado: mejorar ? 'mejorar' : 'bien', reps: malas, texto: TEXTOS_COMPROBACION[id][mejorar ? 'mejorar' : 'bien'], ...(res.valor != null ? { valor: res.valor } : {}) });
   }
   const principal = comprobaciones.find((c) => c.estado === 'mejorar')?.id || null;
-  return { regla: regla.clave, lado, vista, reps, resumen, comprobaciones, principal, avisos: [...new Set(avisos)] };
+  const palanca = palancaDe(ctx);
+  return { regla: regla.clave, lado, vista, reps, resumen, comprobaciones, principal, avisos: [...new Set(avisos)], ...(palanca ? { palanca } : {}) };
 }
 
 // ---------------------------------------------------------------- las comprobaciones
@@ -579,6 +580,78 @@ const COMPROBAR = {
     return { malas: ctx.reps.filter((r) => esNum(r.bajada) && r.bajada < U.bajada).map((r) => r.n), medidas: bs.length, serie: m < U.bajada };
   },
 };
+
+// ---------------------------------------------------------------- la palanca (19/12/2026, punto 7: «biomecánica a lo Cualigrafía»)
+// En el momento más difícil de cada repetición (abajo en la sentadilla y el rumano; al despegar la barra del suelo en el
+// peso muerto), la línea vertical de la carga (por la barra: el hombro en la sentadilla, las manos en el peso muerto y el
+// rumano) y lo lejos que pasa de la cadera y de la rodilla: el brazo de palanca de la carga sobre cada una. Cuanto más
+// lejos, más fuerza tiene que hacer esa articulación. Solo de lado (de frente o a 45° no se ve esa distancia) y sin cifras
+// de carga en la articulación: lo que se dice es cuál de las dos se lleva más y si cambia de la primera a la última.
+// Es una aproximación: la carga se toma en la barra y no cuenta el peso del propio cuerpo.
+export const PALANCA = {
+  sentadilla: { carga: 'hombro', momento: 'abajo' },
+  rumano: { carga: 'muneca', momento: 'abajo' },
+  peso_muerto: { carga: 'muneca', momento: 'despegue' },
+};
+// En largos de muslo: diferencia entre los dos brazos para decir que una se lleva más; cambio de la primera a la última
+export const UMBRALES_PALANCA = { reparto: 0.25, cambio: 0.15 };
+const r4 = (x) => Math.round(x * 10000) / 10000;
+function palancaDe(ctx) {
+  const cfg = PALANCA[ctx.regla.clave];
+  if (!cfg || !ctx.reps.length) return null;
+  if (ctx.vista !== 'lado') return { necesita: 'lado', momento: cfg.momento };
+  const muslo = ctx.S.muslo;
+  if (!(muslo > 0)) return null;
+  const l = ctx.lado;
+  const donde = (f, n) => (n === 'muneca' ? P(ctx, f, 'muneca', 'medio') || P(ctx, f, 'muneca', l) : P(ctx, f, n, l));
+  const norm = (q) => (q ? [r4(q[0] / ctx.w), r4(q[1] / ctx.h)] : null);
+  const reps = [];
+  for (const r of ctx.reps) {
+    // El momento: el fotograma de «abajo» (cuando empieza a subir) y sus vecinos, con la mediana para quitar el temblor
+    const cerca = fotosEntre(ctx, r.t[1] - 0.07, r.t[1] + 0.07);
+    if (!cerca.length) continue;
+    const medio = (n) => {
+      const ps = cerca.map((f) => donde(f, n)).filter(Boolean);
+      return ps.length * 2 >= cerca.length ? [mediana(ps.map((q) => q[0])), mediana(ps.map((q) => q[1]))] : null;
+    };
+    const carga = medio(cfg.carga), cadera = medio('cadera'), rodilla = medio('rodilla');
+    if (!carga || !cadera || !rodilla) continue;
+    reps.push({
+      n: r.n, t: r2(r.t[1]),
+      puntos: { carga: norm(carga), hombro: norm(medio('hombro')), cadera: norm(cadera), rodilla: norm(rodilla), tobillo: norm(medio('tobillo')) },
+      brazo: { cadera: r2(Math.abs(cadera[0] - carga[0]) / muslo), rodilla: r2(Math.abs(rodilla[0] - carga[0]) / muslo) },
+    });
+  }
+  if (!reps.length) return null;
+  const d = mediana(reps.map((x) => x.brazo.cadera - x.brazo.rodilla));
+  const reparto = d >= UMBRALES_PALANCA.reparto ? 'cadera' : d <= -UMBRALES_PALANCA.reparto ? 'rodilla' : 'repartido';
+  let cambio = null;
+  if (reps.length >= 3) {
+    const a = reps[0].brazo, b = reps[reps.length - 1].brazo;
+    const dc = b.cadera - a.cadera, dr = b.rodilla - a.rodilla;
+    if (dc >= UMBRALES_PALANCA.cambio && dc >= dr) cambio = 'cadera_mas';
+    else if (dr >= UMBRALES_PALANCA.cambio) cambio = 'rodilla_mas';
+  }
+  return { momento: cfg.momento, carga: cfg.carga, reparto, cambio, reps };
+}
+export const TEXTOS_PALANCA = {
+  momento: { abajo: 'Abajo', despegue: 'Al despegar la barra' },
+  cadera: '{momento}, la línea de la carga pasa más lejos de tu cadera que de tu rodilla: le exige más a la cadera.',
+  rodilla: '{momento}, la línea de la carga pasa más lejos de tu rodilla que de tu cadera: le exige más a la rodilla.',
+  repartido: '{momento}, la línea de la carga pasa a una distancia parecida de tu cadera y de tu rodilla: se reparte entre las dos.',
+  cadera_mas: 'En las últimas repeticiones, la carga se aleja de tu cadera: la cadera trabaja más que al principio.',
+  rodilla_mas: 'En las últimas repeticiones, la carga se aleja de tu rodilla: la rodilla trabaja más que al principio.',
+  por_que: 'Cuanto más lejos pasa la línea de la carga de una articulación, más palanca tiene sobre ella y más fuerza tiene que hacer.',
+  aproximacion: 'Es una aproximación: toma la carga en la barra y no cuenta el peso de tu cuerpo.',
+  necesita_lado: 'Para ver la palanca, graba la serie de lado.',
+};
+// Las frases de la palanca de una serie: { reparto, cambio } (o { necesita } si no está grabada de lado)
+export function textosPalanca(p) {
+  if (!p) return null;
+  if (p.necesita) return { necesita: TEXTOS_PALANCA.necesita_lado };
+  const m = TEXTOS_PALANCA.momento[p.momento] || TEXTOS_PALANCA.momento.abajo;
+  return { reparto: TEXTOS_PALANCA[p.reparto].replace('{momento}', m), cambio: p.cambio ? TEXTOS_PALANCA[p.cambio] : null };
+}
 
 // Qué ve cada uno: en FBE Esencial (sin coach) y el coach, todo; un atleta de FBE Equipo, solo lo medido (las repeticiones,
 // el ritmo y el recorrido): la técnica se la corrige su coach.

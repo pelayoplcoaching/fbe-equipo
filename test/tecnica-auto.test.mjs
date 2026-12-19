@@ -3,7 +3,7 @@
 // encuadre antes de grabar y que no diga nada de lo que no se ve bien.
 import {
   reglaDe, analizarSerie, revisarEncuadre, vistaDe, crearEstabilizador, TEXTOS_COMPROBACION, REGLAS_AUTO, TEXTOS_AVISO,
-  conCorrecciones, textoResumen, textoReps,
+  conCorrecciones, textoResumen, textoReps, textosPalanca, TEXTOS_PALANCA, PALANCA,
 } from '../web/src/logica/tecnica-auto.js';
 
 let ok = 0, mal = 0;
@@ -231,6 +231,53 @@ r = analizarSerie(serie(sArriba, sAbajo), { ejercicio: { nombre: 'Prensa 45º', 
 check(r.regla === 'otro' && r.reps.length === 5 && r.comprobaciones.every((c) => ['recorrido_igual', 'bajada'].includes(c.id)), 'otro ejercicio: solo lo común (recorrido igual y bajada)');
 check(conCorrecciones('esencial') && conCorrecciones('coach') && !conCorrecciones('atleta'), 'FBE Esencial y el coach ven las correcciones; un atleta de FBE Equipo, solo lo medido');
 check(Object.values(TEXTOS_AVISO).every((t) => typeof t === 'string' && t.length > 10), 'cada aviso tiene su frase');
+
+// ---------------------------------------------------------------- la palanca (punto 7)
+console.log('\nLa palanca (abajo en la sentadilla y el rumano, al despegar en el peso muerto)');
+// Abajo: el hombro (la barra) y dónde quedan la cadera y la rodilla respecto a su vertical
+const conAbajo = (cambios) => ({ ...sAbajo, ...cambios });
+const muyCadera = conAbajo({ hombro: [420, 760], cadera: [240, 940], rodilla: [440, 930] });
+const muyRodilla = conAbajo({ hombro: [330, 720], nariz: [360, 660], boca: [364, 672], oreja: [346, 656], codo: [330, 770], muneca: [345, 712], cadera: [250, 930], rodilla: [470, 920] });
+const parecida = conAbajo({ hombro: [360, 740], nariz: [390, 680], boca: [394, 692], oreja: [376, 676], codo: [356, 790], muneca: [372, 732], cadera: [250, 930], rodilla: [470, 920] });
+r = analizarSerie(serie(sArriba, muyCadera), { ejercicio: sq, w: W, h: H });
+check(r.palanca?.reps.length === 5 && r.palanca.momento === 'abajo' && r.palanca.carga === 'hombro', `una por repetición, abajo y con la barra en el hombro (${r.palanca?.reps.length})`);
+check(r.palanca.reparto === 'cadera' && textosPalanca(r.palanca).reparto.startsWith('Abajo, la línea de la carga pasa más lejos de tu cadera'), `tronco inclinado: «le exige más a la cadera» (${r.palanca.reps[0].brazo.cadera} / ${r.palanca.reps[0].brazo.rodilla} muslos)`);
+const p0 = r.palanca.reps[0];
+check(Math.abs(p0.puntos.carga[0] - 420 / W) < 0.01 && Math.abs(p0.puntos.cadera[0] - 240 / W) < 0.01 && Math.abs(p0.puntos.rodilla[1] - 930 / H) < 0.01, 'con los puntos del momento (para dibujarlos), de 0 a 1 como el vídeo');
+check(Math.abs(p0.t - r.reps[0].t[1]) < 0.01, 'en el momento de abajo de cada repetición');
+r = analizarSerie(serie(sArriba, muyRodilla), { ejercicio: sq, w: W, h: H });
+check(r.palanca.reparto === 'rodilla' && /le exige más a la rodilla/.test(textosPalanca(r.palanca).reparto), `tronco recto y rodillas delante: «le exige más a la rodilla» (${r.palanca.reps[0].brazo.cadera} / ${r.palanca.reps[0].brazo.rodilla})`);
+r = analizarSerie(serie(sArriba, parecida), { ejercicio: sq, w: W, h: H });
+check(r.palanca.reparto === 'repartido' && /se reparte entre las dos/.test(textosPalanca(r.palanca).reparto), `a una distancia parecida: «se reparte entre las dos» (${r.palanca.reps[0].brazo.cadera} / ${r.palanca.reps[0].brazo.rodilla})`);
+check(r.palanca.cambio === null && textosPalanca(r.palanca).cambio === null, 'igual en todas: no dice que cambie');
+// Las dos últimas, con el tronco más inclinado (como al cansarse): la carga se aleja de la cadera
+{
+  const ciclo = { reps: 5, inicio: 0.6, arriba: 0.4, bajada: 1.2, abajo: 0.1, subida: 0.8 };
+  const T = 2.5, fotos = [];
+  for (let t = 0; t <= 14; t += 1 / 15) {
+    const f = fase(t, ciclo);
+    const i = Math.floor((t - ciclo.inicio) / T);
+    const abajo = i >= 3 ? muyCadera : parecida;
+    const pose = {};
+    for (const n of Object.keys(sArriba)) pose[n] = lerp(sArriba[n], abajo[n], f.u);
+    fotos.push({ t: Math.round(t * 1000) / 1000, kp: fotograma(pose) });
+  }
+  r = analizarSerie(fotos, { ejercicio: sq, w: W, h: H });
+  check(r.palanca.cambio === 'cadera_mas' && textosPalanca(r.palanca).cambio === TEXTOS_PALANCA.cadera_mas, `de la primera a la última, la carga se aleja de la cadera: «la cadera trabaja más que al principio» (${r.palanca.reps.map((x) => x.brazo.cadera).join(' → ')})`);
+}
+// Peso muerto: al despegar, con las manos (la barra) delante de la rodilla y lejos de la cadera
+r = analizarSerie(serie(dArriba, dAbajo, { ciclo: cicloDm, dur: 16 }), { ejercicio: dm, w: W, h: H });
+check(r.palanca?.momento === 'despegue' && r.palanca.carga === 'muneca' && r.palanca.reps.length === 5, 'peso muerto: al despegar la barra, con la carga en las manos');
+check(r.palanca.reparto === 'cadera' && textosPalanca(r.palanca).reparto.startsWith('Al despegar la barra, la línea de la carga pasa más lejos de tu cadera'), `y, como es normal al despegar, le exige más a la cadera (${r.palanca.reps[0].brazo.cadera} / ${r.palanca.reps[0].brazo.rodilla})`);
+check(Math.abs(r.palanca.reps[0].puntos.carga[1] - 960 / H) < 0.02, 'el momento es con la barra aún abajo (al empezar a subir)');
+// Rumano: abajo; de frente: no se ve la palanca y pide grabar de lado; los demás ejercicios: no hay palanca
+r = analizarSerie(serie(dArriba, dAbajo, { ciclo: { abajo: 0.2, subida: 1.0, arriba: 0.4, bajada: 1.2 } }), { ejercicio: { nombre: 'Peso muerto rumano' }, w: W, h: H });
+check(r.palanca?.momento === 'abajo' && r.palanca.reps.length >= 4 && textosPalanca(r.palanca).reparto.startsWith('Abajo,'), `rumano: abajo (${r.palanca?.reps.length})`);
+r = analizarSerie(serie(deFrente(sArriba), deFrente(sAbajo), { frente: true }), { ejercicio: sq, w: W, h: H });
+check(r.palanca?.necesita === 'lado' && textosPalanca(r.palanca).necesita === 'Para ver la palanca, graba la serie de lado.', 'de frente: «para ver la palanca, graba la serie de lado» (y nada más)');
+r = analizarSerie(serie(sArriba, sAbajo), { ejercicio: { nombre: 'Press de banca' }, w: W, h: H });
+check(!r.palanca && !PALANCA.banca, 'en la banca (y el resto), no hay palanca');
+check(Object.values(TEXTOS_PALANCA).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v))).every((t) => !/\d/.test(t)), 'sin cifras en las frases (nada de cargas en la articulación)');
 
 // ---------------------------------------------------------------- el encuadre antes de grabar
 console.log('\nEl encuadre antes de grabar');
