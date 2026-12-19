@@ -290,3 +290,10 @@
 /* 61-62. «Lo que suena en el equipo»: el titulo, a su tamano y en una linea si cabe; el boton baja si no cabe */
 .c19-suena-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; }
 .c19-suena-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) > h2 { flex: 1 1 12rem; font-size: var(--letra-16); }
+
+/* ---- (A2, 19/12) «#sentadilla»: la etiqueta de un ejercicio, como enlace a su ficha de tecnica, y las fichas que se
+   proponen al escribirla */
+.c19-tag:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline; padding: 0 var(--esp-4); border: 0; border-radius: var(--r-6); background: var(--acento-a12); color: var(--morado); font: inherit; font-weight: 600; cursor: pointer; }
+.c19-tag:not(#e#e#e#e#e#e#e#e#e#e#e#e):hover { background: var(--acento-a22); }
+.c19-tag:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+.c19-tag-sug:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; color: var(--morado); font-weight: 700; }

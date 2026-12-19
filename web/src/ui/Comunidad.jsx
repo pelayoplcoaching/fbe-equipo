@@ -75,6 +75,8 @@ import { miGrupo } from '../datos/api-juntos.js';
 import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
+import { TextoConEtiquetas, useFichasEtiquetas } from './Etiquetas.jsx';
+import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } from '../logica/etiquetas.js';
 import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
 import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
@@ -933,7 +935,17 @@ function AreaConMenciones({ id, etiqueta, valor, alCambiar, personas = {}, alMen
   const [activa, setActiva] = useState(0);
   const lista = useMemo(() => Object.entries(personas).map(([perfil_id, p]) => ({ perfil_id, ...p })), [personas]);
   const sug = en ? sugerenciasMencion(en.consulta, lista, api.uid()) : [];
-  const mirar = (el) => { setEn(mencionEnCurso(el.value, el.selectionStart ?? el.value.length)); setActiva(0); };
+  // (A2, 19/12) y al escribir «#», las fichas de técnica (se piden la primera vez que hace falta)
+  const [et, setEt] = useState(null);
+  const fichas = useFichasEtiquetas(!!et);
+  const sugE = !sug.length && et && fichas ? sugerenciasEtiqueta(et.consulta, fichas) : [];
+  const mirar = (el) => { const c = el.selectionStart ?? el.value.length; setEn(mencionEnCurso(el.value, c)); setEt(etiquetaEnCurso(el.value, c)); setActiva(0); };
+  const elegirE = (f) => {
+    const r = insertarEtiqueta(valor, et, f.nombre);
+    alCambiar(r.texto);
+    setEt(null);
+    requestAnimationFrame(() => { const el = ref.current; if (el) { el.focus(); try { el.setSelectionRange(r.cursor, r.cursor); } catch { /* */ } } });
+  };
   const elegir = (p) => {
     const r = insertarMencion(valor, en, p.nombre);
     alCambiar(r.texto);
@@ -942,6 +954,13 @@ function AreaConMenciones({ id, etiqueta, valor, alCambiar, personas = {}, alMen
     requestAnimationFrame(() => { const el = ref.current; if (el) { el.focus(); try { el.setSelectionRange(r.cursor, r.cursor); } catch { /* */ } } });
   };
   const tecla = (e) => {
+    if (!sug.length && sugE.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActiva((activa + 1) % sugE.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActiva((activa - 1 + sugE.length) % sugE.length); }
+      else if (e.key === 'Enter') { e.preventDefault(); elegirE(sugE[Math.min(activa, sugE.length - 1)]); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEt(null); }
+      return;
+    }
     if (!sug.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); setActiva((activa + 1) % sug.length); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActiva((activa - 1 + sug.length) % sug.length); }
@@ -949,14 +968,14 @@ function AreaConMenciones({ id, etiqueta, valor, alCambiar, personas = {}, alMen
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEn(null); }
   };
   // Al salir del cuadro (y de sus propuestas), se cierran; con un margen para que llegue el toque en una propuesta
-  const salir = () => setTimeout(() => { if (caja.current && !caja.current.contains(document.activeElement)) setEn(null); }, 300);
+  const salir = () => setTimeout(() => { if (caja.current && !caja.current.contains(document.activeElement)) { setEn(null); setEt(null); } }, 300);
   return (
     <div class="area-menciones" ref={caja} onFocusOut={salir}>
       <label class={claseEtiqueta} for={id}>{etiqueta}</label>
       <textarea id={id} ref={ref} class="area" maxLength={maxLength} rows={rows} placeholder={placeholder} value={valor} aria-describedby={`${id}-ayuda`}
         onInput={(e) => { alCambiar(e.currentTarget.value); mirar(e.currentTarget); }} onKeyDown={tecla}
         onKeyUp={(e) => { if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) mirar(e.currentTarget); }} onClick={(e) => mirar(e.currentTarget)} />
-      <span id={`${id}-ayuda`} class="sr">Escribe @ para mencionar a alguien del equipo.</span>
+      <span id={`${id}-ayuda`} class="sr">Escribe @ para mencionar a alguien del equipo, y # para enlazar la ficha de técnica de un ejercicio.</span>
       {sug.length > 0 && (
         <div class="menciones-sugeridas" role="group" aria-label="Mencionar a">
           {sug.map((p, i) => (
@@ -966,7 +985,17 @@ function AreaConMenciones({ id, etiqueta, valor, alCambiar, personas = {}, alMen
           ))}
         </div>
       )}
-      <span class="sr" aria-live="polite">{sug.length ? `${sug.length === 1 ? 'Una persona' : `${sug.length} personas`} para mencionar: con las flechas eliges y con Intro la mencionas.` : ''}</span>
+      {sugE.length > 0 && (
+        <div class="menciones-sugeridas c19-tags-sug" role="group" aria-label="Fichas de técnica">
+          {sugE.map((f, i) => (
+            <button key={f.id} type="button" class={i === activa ? 'activa' : ''} onMouseDown={(e) => e.preventDefault()} onClick={() => elegirE(f)}>
+              <span class="c19-tag-sug">{etiquetaDe(f.nombre)}</span><span class="ms-nombre">{f.nombre}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <span class="sr" aria-live="polite">{sug.length ? `${sug.length === 1 ? 'Una persona' : `${sug.length} personas`} para mencionar: con las flechas eliges y con Intro la mencionas.`
+        : sugE.length ? `${sugE.length === 1 ? 'Una ficha de técnica' : `${sugE.length} fichas de técnica`}: con las flechas eliges y con Intro la pones.` : ''}</span>
     </div>
   );
 }
@@ -982,7 +1011,7 @@ function TextoConMenciones({ texto, mencionados = [], clase = 'post-texto', como
     <Etiqueta class={clase}>
       {trozos.map((t, i) => (t.perfil_id
         ? <button key={i} type="button" class={`mencion${personas?.[t.perfil_id] ? ' con-cara' : ''}`} onClick={() => abrir(t.perfil_id)}>{personas?.[t.perfil_id] && <Avatar nombre={personas[t.perfil_id].nombre} foto={personas[t.perfil_id].foto} clase="mencion-cara" />}{t.texto}</button>
-        : <Fragment key={i}><TextoConEnlaces texto={t.texto} /></Fragment>))}
+        : <Fragment key={i}><TextoConEtiquetas texto={t.texto} Texto={TextoConEnlaces} /></Fragment>))}
     </Etiqueta>
   );
 }

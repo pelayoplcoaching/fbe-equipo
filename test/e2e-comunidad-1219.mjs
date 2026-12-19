@@ -90,6 +90,30 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     await foto(p, 'a-parecidas', par);
     await caja.fill('');
 
+    // 2b. (A2) «#sentadilla»: al escribir «#», las fichas de técnica; la etiqueta publicada abre su ficha
+    await p.locator('#eq-tema').selectOption('tecnica');
+    await caja.fill('Hoy toca #sent');
+    const sugE = p.getByRole('group', { name: 'Fichas de técnica' });
+    await sugE.waitFor({ timeout: 10000 });
+    check(/Sentadilla con barra alta/.test(await sugE.textContent()) && /#sentadilla-barra-alta/.test(await sugE.textContent()), 'al escribir «#sent», propone la ficha de técnica de la sentadilla');
+    await axe(p, errores, 'fichas de técnica al escribir');
+    await foto(p, 'a2-tag-sug', p.locator('.area-menciones').first());
+    await sugE.getByRole('button', { name: /Sentadilla con barra alta/ }).click();
+    check((await caja.inputValue()) === 'Hoy toca #sentadilla-barra-alta ', `y al elegirla, se pone su etiqueta («${await caja.inputValue()}»)`);
+    await caja.pressSequentially('con calma, que la #dominada no me sale');
+    await p.getByRole('button', { name: /^Publicar$/ }).click();
+    const conTag = p.locator('.muro article.post', { hasText: 'Hoy toca #sentadilla-barra-alta' }).first();
+    await conTag.waitFor({ timeout: 15000 });
+    const tags = conTag.locator('.c19-tag');
+    check((await tags.count()) === 1 && (await tags.first().textContent()) === '#sentadilla-barra-alta', 'publicada, la etiqueta con ficha es un enlace (y «#dominada», sin ficha en la demo, se queda como texto)');
+    await foto(p, 'a2-tag-post', conTag);
+    await tags.first().click();
+    const hf = p.getByRole('dialog', { name: 'Sentadilla con barra alta' });
+    await hf.waitFor({ timeout: 15000 });
+    check(true, 'y al tocarla, se abre su ficha de técnica');
+    await axe(p, errores, 'la ficha desde una etiqueta');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+
     // 3. Sin comparaciones
     await p.getByRole('tab', { name: /Ranking/ }).click();
     await p.locator('.ranking').waitFor({ timeout: 15000 });

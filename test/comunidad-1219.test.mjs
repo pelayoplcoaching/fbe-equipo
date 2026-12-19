@@ -123,6 +123,31 @@ console.log('\nTú y otra persona');
   check(!/kg|kilo|peso/i.test(JSON.stringify(r)), 'nunca kilos');
 }
 
+// ---------------------------------------------------------------- (A2) «#sentadilla»: la etiqueta de un ejercicio, con su ficha
+console.log('\n«#sentadilla» en el muro (logica/etiquetas.js)');
+{
+  const E = await import('../web/src/logica/etiquetas.js');
+  const fichas = [{ id: 'f1', nombre: 'Press de banca con barra' }, { id: 'f2', nombre: 'Press inclinado con mancuernas' }, { id: 'f3', nombre: 'Sentadilla con barra alta' },
+    { id: 'f4', nombre: 'Sentadilla goblet' }, { id: 'f5', nombre: 'Peso muerto rumano' }, { id: 'f6', nombre: 'Dominadas' }];
+  check(E.claveEjercicio('Sentadilla con barra alta') === 'sentadillabarraalta' && E.etiquetaDe('Sentadilla con barra alta') === '#sentadilla-barra-alta' && E.etiquetaDe('Peso muerto rumano') === '#peso-muerto-rumano',
+    'la etiqueta de una ficha: sin tildes, sin palabras vacías, con guiones');
+  check(E.fichaDeEtiqueta('sentadilla', fichas)?.id === 'f3' && E.fichaDeEtiqueta('sentadilla-goblet', fichas)?.id === 'f4' && E.fichaDeEtiqueta('SentadillaGoblet', fichas)?.id === 'f4'
+    && E.fichaDeEtiqueta('dominadas', fichas)?.id === 'f6' && E.fichaDeEtiqueta('pesomuerto', fichas)?.id === 'f5' && E.fichaDeEtiqueta('sentadillas', fichas)?.id === 'f3',
+    'cada etiqueta, a su ficha: la que se llama igual o la primera que empieza así (y en plural)');
+  check(E.fichaDeEtiqueta('se', fichas) === null && E.fichaDeEtiqueta('fbe', fichas) === null && E.fichaDeEtiqueta('sentadilla', []) === null, 'con menos de 3 letras, o sin ficha, ninguna');
+  const t = E.trozosConEtiquetas('Hoy #sentadilla y #press-banca. Mira https://web.com/#sentadilla y #fbe, y a#dominadas', fichas);
+  check(t.length === 5 && t[1].texto === '#sentadilla' && t[1].ficha.id === 'f3' && t[3].texto === '#press-banca' && t[3].ficha.id === 'f1' && t.map((x) => x.texto).join('') === 'Hoy #sentadilla y #press-banca. Mira https://web.com/#sentadilla y #fbe, y a#dominadas',
+    'en un texto: las etiquetas con ficha enlazan; las de dentro de un enlace, las pegadas a una palabra y las que no tienen ficha, no; y el texto queda igual');
+  check(E.trozosConEtiquetas('(#dominadas) ¿#sentadilla-?', fichas).filter((x) => x.ficha).map((x) => x.texto).join() === '#dominadas,#sentadilla', 'entre paréntesis, tras «¿» y sin el guion del final');
+  check(E.hayEtiqueta('a #s') && !E.hayEtiqueta('web.com/#s') && !E.hayEtiqueta('sin nada'), 'saber si un texto lleva alguna (para no pedir las fichas si no)');
+  const en = E.etiquetaEnCurso('Hoy toca #sent', 14);
+  check(en?.inicio === 9 && en.consulta === 'sent' && E.etiquetaEnCurso('Hoy toca #sent y', 16) === null && E.etiquetaEnCurso('web.com/#se', 11) === null, 'mientras se escribe: la etiqueta a medias, justo antes del cursor');
+  check(E.sugerenciasEtiqueta('sent', fichas).map((f) => f.id).join() === 'f3,f4' && E.sugerenciasEtiqueta('goblet', fichas).map((f) => f.id).join() === 'f4' && E.sugerenciasEtiqueta('s', fichas).length === 0
+    && E.sugerenciasEtiqueta('pre', fichas, 1).length === 1, 'las fichas que se proponen: por el principio del nombre o de una palabra, con 2 letras o más y como mucho las que se pidan');
+  const r = E.insertarEtiqueta('Hoy toca #sent con calma', en, 'Sentadilla con barra alta');
+  check(r.texto === 'Hoy toca #sentadilla-barra-alta con calma' && r.cursor === 9 + '#sentadilla-barra-alta'.length + 1, 'al elegir una, se pone su etiqueta en lugar de lo escrito');
+}
+
 // ---------------------------------------------------------------- (141) con la demo, que hace lo mismo que la migración
 console.log('\nLa 141 en la app (con la demo)');
 {
