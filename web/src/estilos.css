@@ -4251,7 +4251,7 @@ html.hay-chat-lista { overflow-anchor: none; }
 .rep-elegir { position: absolute; inset: 0; cursor: crosshair; touch-action: none; z-index: 2; }
 .rep-elegir-texto { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: calc(100% - 20px); padding: var(--esp-4) var(--esp-12); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--noche-0) 85%, transparent); color: var(--blanco); font-size: var(--letra-13); font-weight: 700; text-align: center; pointer-events: none; }
 .reproductor.eligiendo .rep-marco { box-shadow: 0 0 0 3px var(--morado); }
-.mi-tecnica-velocidad { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-8); }
+.mi-tecnica-velocidad, .mi-tecnica-angulos { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-8); }
 
 /* ---------------------------------------------------------------- v0.59: los vídeos de técnica, tanda A */
 /* Una marca por repetición encima de la barra de tiempo, «la peor» y sus mandos */

@@ -34,7 +34,10 @@ function UnRecuerda({ r }) {
 function cortoPorPalabras(t, max) {
   if (t.length <= max) return t;
   const c = t.slice(0, max - 2), i = c.lastIndexOf(' ');
-  return `${(i > max / 2 ? c.slice(0, i) : c).replace(/[\s,.;:]+$/, '')}…`;
+  let x = i > max / 2 ? c.slice(0, i) : c;
+  // (un paréntesis abierto y sin cerrar se quita entero: lo de dentro no cuenta en el nombre)
+  if ((x.match(/\(/g) || []).length > (x.match(/\)/g) || []).length) x = x.slice(0, x.lastIndexOf('('));
+  return `${x.replace(/[\s,.;:]+$/, '')}…`;
 }
 export function RecuerdaEjercicio({ recordatorios = [] }) {
   if (!recordatorios.length) return null;

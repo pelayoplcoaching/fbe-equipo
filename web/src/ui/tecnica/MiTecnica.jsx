@@ -121,7 +121,7 @@ function AngulosEjercicio({ g, esCoach = false }) {
   if (!serie.length) return null;
   const t = ANGULO_TXT[clave];
   return (
-    <div class="pila-xs mi-tecnica-velocidad">
+    <div class="pila-xs mi-tecnica-angulos">
       <div class="separa"><span class="etq">{t.etq}</span><span class="chip aviso experimental">Experimental</span></div>
       {serie.length > 1
         ? <Grafica puntos={serie} unidad="°" dec={0} rangoMin={10} clave={`ang-${clave}-${g.id}`} etiqueta={`${t.etq} en ${g.nombre}, vídeo a vídeo`} />

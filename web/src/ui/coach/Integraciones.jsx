@@ -144,9 +144,10 @@ export function AtajosCoach() {
         <ul class="lista">
           {atajos.map(([k, titulo, detalle]) => (
             <li key={k} class="atajo-fila" data-k={k} data-puesto={m[k] ? '1' : undefined}>
-              <button class="fila-ios fila-boton" onClick={() => setEditar(k)} aria-label={`${titulo}: ${m[k] ? 'cambiar el enlace' : 'poner el enlace'}`}>
-                <span class="fila-ios-texto"><span class="fila-ios-titulo">{titulo}</span><span class="peq terciario">{m[k] ? 'Enlace puesto' : detalle}</span></span>
-                <Icono n={m[k] ? 'editar' : 'mas'} />
+              {/* (accesibilidad, axe 4.14) su nombre es lo que se ve y, al final, lo que hace */}
+              <button class="fila-ios fila-boton" onClick={() => setEditar(k)}>
+                <span class="fila-ios-texto"><span class="fila-ios-titulo">{titulo}</span>{' '}<span class="peq terciario">{m[k] ? 'Enlace puesto' : detalle}</span></span>
+                <Icono n={m[k] ? 'editar' : 'mas'} /><span class="sr">. {m[k] ? 'Cambiar el enlace' : 'Poner el enlace'}</span>
               </button>
             </li>
           ))}
