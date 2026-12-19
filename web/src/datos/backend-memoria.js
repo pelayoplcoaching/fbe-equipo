@@ -3383,6 +3383,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           competiciones: tabla('comunidad_competiciones').filter((c) => c.perfil_id === uid).map((c) => ({ titulo: c.titulo, deporte: c.deporte, fecha: c.fecha, lugar: c.lugar, resultado: c.resultado, creado_en: c.creado_en })),
           suerte_deseada: tabla('comunidad_competicion_suerte').filter((x) => x.perfil_id === uid).map((x) => ({ competicion_id: x.competicion_id, desde: x.creado_en })),
           me_ha_servido: tabla('comunidad_servido').filter((x) => x.perfil_id === uid).map((x) => ({ comentario_id: x.comentario_id, desde: x.creado_en })),
+          videos_compartidos: tabla('comunidad_posts').filter((x) => x.autor_id === uid && x.video_archivo_id).map((x) => ({ publicacion_id: x.id, texto: x.texto, compartido_en: x.creado_en, lo_que_se_ve: x.tecnica })),
+          propuestas_de_compartir_video: yo ? tabla('comunidad_video_propuestas').filter((k) => k.atleta_id === yo.id).map((k) => ({ estado: k.estado, propuesto_en: k.propuesto_en, respondido_en: k.respondido_en })) : [],
         };
       }
       default: return undefined;

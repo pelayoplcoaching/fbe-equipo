@@ -207,6 +207,23 @@ console.log('\nLa 141 en la app (con la demo)');
   await como('ruben');
   mios = await c.retosAmigos();
   check(mios[0].personas.length === 1 && !(await c.fichas())[car], 'al salir Carlos: fuera del reto y sin su gimnasio a la vista');
+  // La política 2026-12.67 y «Descargar mis datos»
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const secc = (t) => legal.PRIVACIDAD.find((x) => x[0] === t)?.[1] || '';
+  check(legal.VERSION_LEGAL === '2026-12.67' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.67', 'con la 141, la política 2026-12.67');
+  const sin141 = crearApi({ ...b, rpc: (f, a) => (f === 'comunidad_141' ? Promise.reject(new Error('Could not find the function public.comunidad_141 in the schema cache')) : b.rpc(f, a)) });
+  check(await sin141.versionLegal() === '2026-12.66' && (await comunidad1219(sin141, b).con141()) === false, 'sin la 141, la base se queda en la 2026-12.66 y la app no enseña nada de la tanda');
+  check(secc('Tus vídeos de técnica').startsWith('Tus vídeos de técnica siguen siendo privados: los veis tú y tu coach. Solo si tú decides compartir uno en el equipo')
+    && secc('Tus vídeos de técnica').includes('nunca los kilos, el tempo ni lo que habéis hablado sobre el vídeo') && !secc('Tus vídeos de técnica').includes('nadie más. Si al enviar')
+    && secc('La comunidad, a tu medida').includes('A quién sigues de cerca («Mis personas») solo lo ves tú.') && secc('La comunidad, a tu medida').includes('tu gimnasio y tu estado'),
+    'la política dice que un vídeo solo se ve si se comparte (con la corrección, sin kilos) y lo demás que se ve solo si se elige');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
+    && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso de privacidad, corta y con un título que no repite otro');
+  await como('ruben');
+  const d141 = await b.rpc('comunidad_mis_datos_141', {});
+  check(d141.videos_compartidos.length === 1 && d141.videos_compartidos[0].lo_que_se_ve?.nota === 2 && d141.propuestas_de_compartir_video.length === 1 && d141.propuestas_de_compartir_video[0].estado === 'aceptada'
+    && !/kg|tempo/i.test(JSON.stringify(d141.videos_compartidos)), '«Descargar mis datos» lleva los vídeos que ha compartido y las propuestas de su coach');
   // Sin la migración
   check(await mensaje(async () => falta141({ message: 'Could not find the function public.comunidad_reto_amigos_crear in the schema cache' })) === `${AVISO_141} (supabase/migraciones/141_comunidad_1219.sql).`
     && await mensaje(async () => falta141(new Error('Otra cosa'))) === 'Otra cosa', 'sin la 141 en la base, lo dice (y los demás errores, tal cual)');

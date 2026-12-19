@@ -279,6 +279,8 @@ await q(`select public.comunidad_seguir_persona($1, true, true)`, [A.u]);
 const d = await r1(`select public.comunidad_mis_datos_141() r`);
 check(d.gimnasio_y_estado.gimnasio === 'Box del barrio' && d.mis_personas.length === 1 && d.mis_personas[0].a === 'Ana L.' && d.retos_entre_amigos.length === 1 && d.competiciones.length === 2,
   'lo de la 141 de cada uno, para «Descargar mis datos»');
+check(d.videos_compartidos.length >= 1 && d.videos_compartidos.every((x) => x.publicacion_id && !/kg|tempo/i.test(JSON.stringify(x.lo_que_se_ve || {}))) && d.propuestas_de_compartir_video.length >= 1
+  && d.propuestas_de_compartir_video.every((x) => ['pendiente', 'aceptada', 'rechazada'].includes(x.estado)), `y los vídeos que ha compartido (${d.videos_compartidos.length}) y las propuestas de su coach (${d.propuestas_de_compartir_video.length})`);
 const antesDeSalir = await veArchivo(C.u, v2.ruta);
 await como(B.u);
 await q(`select public.comunidad_salir(false)`);

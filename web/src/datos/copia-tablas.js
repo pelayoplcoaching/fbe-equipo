@@ -92,4 +92,12 @@ export const FUERA_DE_COPIA = Object.freeze({
   // (114) la segunda tanda
   comunidad_silenciados: 'a quién ha silenciado cada atleta en el muro: solo lo sabe él, ni siquiera su coach',
   comunidad_amitambien: 'quién ha marcado «A mí también» en cada pregunta: solo sirve para contarlas (el coach ve cuántas)',
+  // (141) lo de la comunidad del 19/12: el coach no lo lee directamente (va por funciones), así que una copia normal lo traería vacío
+  comunidad_retos_amigos: 'los retos entre amigos: pequeños y de pocas semanas, los montan los atletas entre ellos (el coach no los lee)',
+  comunidad_retos_amigos_miembros: 'quién está en cada reto entre amigos: va con su reto, que tampoco va en la copia',
+  comunidad_seguidos: 'a quién sigue de cerca cada atleta («Mis personas»): solo lo sabe él, ni siquiera su coach',
+  comunidad_competiciones: 'las competiciones que apunta cada atleta para el equipo: las pone y las quita él (el coach no las lee aparte)',
+  comunidad_competicion_suerte: 'quién ha deseado suerte en cada competición: solo sirve para contarlas',
+  comunidad_servido: 'quién ha marcado «Me ha servido» en cada respuesta: solo sirve para contarlas',
+  comunidad_video_propuestas: 'las propuestas del coach de compartir un vídeo en el equipo: solo sirven mientras el atleta contesta',
 });

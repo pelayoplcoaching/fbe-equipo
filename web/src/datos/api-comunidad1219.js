@@ -29,20 +29,9 @@ export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['haltero
   ['ciclismo', 'Ciclismo'], ['natacion', 'Natación'], ['crossfit', 'CrossFit'], ['hyrox', 'Hyrox'], ['otro', 'Otro']];
 
 function crear(api, b) {
-  let sonda141 = null;
   const f = {
-    // ¿Tiene la base la 141? (true | false; null si no se ha podido saber: se vuelve a preguntar)
-    async con141() {
-      if (!sonda141) {
-        const pr = b.rpc('comunidad_141', {}).then((x) => x === true).catch((e) => {
-          const m = `${e?.message || ''} ${e?.code || ''}`;
-          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(m) ? false : null;
-        });
-        sonda141 = pr;
-        pr.then((x) => { if (x == null && sonda141 === pr) sonda141 = null; });
-      }
-      return sonda141;
-    },
+    // ¿Tiene la base la 141? (true | false; null si no se ha podido saber: se vuelve a preguntar). La pregunta, en api.js
+    async con141() { return api.comunidad141(); },
     // ---- (141) Retos entre amigos
     async retosAmigos() { return (await b.rpc('comunidad_retos_amigos', {}).catch(() => null)) || []; },
     async crearRetoAmigos({ titulo, tipo = 'meta', medida = 'sesiones', objetivo = null, desde = null, hasta = null }) {

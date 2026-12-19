@@ -6,6 +6,20 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.342': {
+    // (19/12/2026: la comunidad, tanda del 19/12, segunda parte, con la migración 141: los vídeos de técnica en el muro, los retos
+    // entre amigos, la temporada, la llama, «Mis personas», el gimnasio y el estado, las competiciones y «Me ha servido»; y la
+    // primera tanda de belleza de la comunidad. Frases aprobadas por Pelayo a las 18:57: «Perfecto visto a bueno todo seguimos»)
+    atleta: [
+      'Comparte en Equipo un vídeo de técnica tuyo, con la corrección de tu coach y sin kilos: desde el propio vídeo.',
+      'Retos entre amigos: montad uno de 2 a 10 personas y entrad con un código.',
+      'En Ranking, la temporada y la llama del equipo. Y apunta tu competición: el equipo te desea suerte.',
+    ],
+    coach: [
+      'Puedes proponer a un atleta compartir un vídeo de técnica en el equipo: solo se comparte si dice que sí.',
+      'La llama del equipo: tú eliges cuánta gente tiene que cumplir la semana.',
+    ],
+  },
   '0.341': {
     // (19/12/2026: la comunidad, tanda del 19/12, primera parte; textos aprobados por Pelayo a las 17:05: «Visto bueno a todo»)
     atleta: [

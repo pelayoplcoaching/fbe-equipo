@@ -129,7 +129,7 @@ console.log('La política 2026-12.63');
   const { VERSION_LEGAL } = await import('../web/src/legal-version.js');
   const { NOVEDADES_PRIVACIDAD } = await import('../web/src/logica/privacidad-novedades.js');
   const legal = await import('../web/src/legal.js');
-  check(VERSION_LEGAL === '2026-12.66' && NOVEDADES_PRIVACIDAD[3][3] === '2026-12.63' && NOVEDADES_PRIVACIDAD[3][2].length <= 260, 'la versión y su novedad, corta');
+  check(VERSION_LEGAL === '2026-12.67' && NOVEDADES_PRIVACIDAD[4][3] === '2026-12.63' && NOVEDADES_PRIVACIDAD[4][2].length <= 260, 'la versión y su novedad, corta');
   const t = JSON.stringify(legal);
   check(t.includes('las guías, las fichas de técnica y las palabras del glosario de Aprende') && t.includes('El aviso «Apuntes por repasar» puede enseñar en tu pantalla la pregunta de un apunte tuyo') && t.includes('El widget «Tu travesía»'), 'la política cuenta lo nuevo');
 }

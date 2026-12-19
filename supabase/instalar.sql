@@ -47010,7 +47010,11 @@ language sql stable security definer set search_path = '' as $$
     'suerte_deseada', coalesce((select jsonb_agg(jsonb_build_object('competicion_id', s.competicion_id, 'desde', s.creado_en) order by s.creado_en)
                                from public.comunidad_competicion_suerte s where s.perfil_id = auth.uid()), '[]'::jsonb),
     'me_ha_servido', coalesce((select jsonb_agg(jsonb_build_object('comentario_id', s.comentario_id, 'desde', s.creado_en) order by s.creado_en)
-                              from public.comunidad_servido s where s.perfil_id = auth.uid()), '[]'::jsonb)
+                              from public.comunidad_servido s where s.perfil_id = auth.uid()), '[]'::jsonb),
+    'videos_compartidos', coalesce((select jsonb_agg(jsonb_build_object('publicacion_id', x.id, 'texto', x.texto, 'compartido_en', x.creado_en, 'lo_que_se_ve', x.tecnica) order by x.creado_en)
+                                   from public.comunidad_posts x where x.autor_id = auth.uid() and x.video_archivo_id is not null), '[]'::jsonb),
+    'propuestas_de_compartir_video', coalesce((select jsonb_agg(jsonb_build_object('estado', p.estado, 'propuesto_en', p.propuesto_en, 'respondido_en', p.respondido_en) order by p.propuesto_en)
+                                              from public.comunidad_video_propuestas p join public.atletas a on a.id = p.atleta_id where a.perfil_id = auth.uid()), '[]'::jsonb)
   ) end
 $$;
 

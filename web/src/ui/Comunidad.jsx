@@ -75,7 +75,7 @@ import { miGrupo } from '../datos/api-juntos.js';
 import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
 import { TarjetaAnioEquipo, FilaAnioEquipo } from './AnioEquipo.jsx';
-import { ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
+import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
 import { PreguntasParecidas, AvisoCuerpo, RitmoReto, PrimeraSemana, MientrasNoEstabas, PreguntasPendientes, useSinComparar, InterruptorSinComparar, RankingSinComparar, MesEnCurso, CompararConstancia, CanalAvisos, usePuntoAvisos } from './Comunidad1219.jsx';
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
 import { datosDePost, datosEquipoSemana, datosReto } from '../logica/compartir.js';
@@ -299,6 +299,8 @@ function QueSeComparte() {
   // (FBE Esencial) quien va por su cuenta no tiene coach ni chat: las encuestas son de Pelayo
   const { atleta } = useApp();
   const suyo = atleta?.modalidad === 'por_su_cuenta';
+  // (141) lo que se ve solo si se elige, y los vídeos de técnica: privados salvo el que se comparta
+  const con141 = useCon141();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -308,11 +310,12 @@ function QueSeComparte() {
           <li>Lo que publiques, comentes o compartas, tus reacciones, tus votos en las encuestas {suyo ? 'de Pelayo' : 'del coach'}, los ánimos que mandas y a quién mencionas.</li>
           <li>Cuántas sesiones llevas en los retos y en el ranking de la semana, tu racha de semanas completas y, si juegas a La travesía, los metros de tu lobo en la semana (puedes no salir).</li>
           <li>Tu perfil del equipo: desde cuándo estás, tu racha, cuántos retos has conseguido (y cuáles) y cuántos entrenos has compartido.</li>
+          {con141 && <li>Solo si tú lo eliges: tu gimnasio y tu estado, tus competiciones, lo que llevas en los retos entre amigos en los que entres y el vídeo de técnica que compartas, con su corrección.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
         <strong><span class="qsc-ico" aria-hidden="true"><Icono n="candado" /></span>Lo que nunca se comparte</strong>
-        <p class="secundario">{suyo ? 'Tu peso, tus medidas, la nutrición, los check-ins ni las molestias.' : 'Tu peso, tus medidas, la nutrición, los check-ins, las molestias, los vídeos de técnica ni lo que hablas con tu coach.'} Los kilos de un entreno, solo si tú lo eliges al compartirlo.</p>
+        <p class="secundario">{suyo ? 'Tu peso, tus medidas, la nutrición, los check-ins ni las molestias.' : con141 ? 'Tu peso, tus medidas, la nutrición, los check-ins, las molestias ni lo que hablas con tu coach. Tus vídeos de técnica, solo el que tú decidas compartir.' : 'Tu peso, tus medidas, la nutrición, los check-ins, las molestias, los vídeos de técnica ni lo que hablas con tu coach.'} Los kilos de un entreno, solo si tú lo eliges al compartirlo.</p>
       </div>
     </>
   );

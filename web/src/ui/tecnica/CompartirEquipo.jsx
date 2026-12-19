@@ -14,7 +14,7 @@ export function CompartirVideoEquipo({ video, esCoach = false }) {
   const [hoja, setHoja] = useState(false);
   const [ocupado, una] = useUnaVez();
   const d = useCarga(async () => {
-    if (!(await c19.con141Video().catch(() => false))) return null;
+    if ((await api.comunidad141().catch(() => false)) !== true) return null;
     if (!esCoach) { const m = await api.miembroComunidad().catch(() => null); if (!api.dentroDeComunidad(m)) return null; }
     return c19.videoCompartido(video.id);
   }, [video.id, v]);
