@@ -586,7 +586,7 @@ export const METODOS_COACH = [
   'sesionParaRevisar', 'enviarResumenSesion', 'revisionAjustes', 'guardarRevisionAjustes', 'revisionDeSemana',
   'notaDeRevision', 'detalleRevision', 'progresoEquipo', 'videoAnterior', 'revisarLoDe', 'deshacerRevisados',
   'contextoRevisar', 'marcasSesiones', 'apartadosRevisar', 'guardarApartado', 'panelAtletas', 'guardarPanelAtleta',
-  'guardarPanelAjustes', 'guardarEstiloRadar', 'radarAjustes', 'guardarRadarAjustes', 'crearRespuesta', 'hitosEquipo',
+  'guardarPanelAjustes', 'guardarEstiloRadar', 'radarAjustes', 'guardarRadarAjustes', 'crearRespuesta', 'hitosEquipo', 'anioCoach',
   'prepararSiguienteVarios', 'patronesRevisar', 'ajustarProxima', 'notaParaRevision', 'tiemposRevisar', 'fotoAnterior',
   'revisadosHoy', 'guardarVozCoach', 'quitarVozCoach', 'abrirComunidad', 'resolverReporte', 'expulsarDeComunidad',
   'seriesCsv', 'copiaCompleta', 'migracionesPendientes', 'actualizarAtleta', 'esencialAltaEstado',

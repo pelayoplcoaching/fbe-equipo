@@ -18,7 +18,8 @@ import { APARTADOS_CHECKIN } from '../logica/preguntas.js';
 import { objetivoDePropuesta } from '../logica/objetivos-atleta.js';
 import { textoVisible } from '../logica/texto.js';
 import { limpiarResumen } from '../logica/sesionVideos.js';
-import { e1rm, seriesACsv, seriesPorGrupo } from '../logica/calculos.js';
+import { e1rm, eventosRecord, seriesACsv, seriesPorGrupo } from '../logica/calculos.js';
+import { resumenAnioCoach } from '../logica/anio-coach.js';
 import { TABLAS_COPIA, TABLAS_OPCIONALES } from './copia-tablas.js';
 import { migracionesQueFaltan } from './migracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
@@ -835,6 +836,50 @@ export function metodosCoach(C) {
       const cumples = {};
       for (const p of personal || []) if (p?.atleta_id && p.cumple_mes && p.cumple_dia) cumples[p.atleta_id] = { mes: p.cumple_mes, dia: p.cumple_dia };
       return { cumples, carreras: agrupar((carreras || []).filter((e) => e.decision !== 'no'), 'atleta_id') };
+    },
+    // (19/12/2026) «Tu año como coach» (logica/anio-coach.js): los recuentos del año de todo el equipo (sin el atleta propio
+    // del coach). Lo que falte por una migración sin ejecutar cuenta 0. Los récords, del historial de cada atleta que entrenó
+    // ese año (de cuatro en cuatro).
+    async anioCoach(anio, hoy = hoyISO()) {
+      const desde = `${anio}-01-01`, hasta = `${anio}-12-31`, t0 = `${desde}T00:00:00`, t1 = `${hasta}T23:59:59.999`;
+      const sel = (t, o) => b.select(t, o).catch(() => []);
+      const atletas = await api.atletas();
+      const ids = atletas.map((a) => a.id);
+      if (!ids.length) return resumenAnioCoach({ atletas: [] }, anio, hoy);
+      const mios = new Set(ids);
+      const bloques = await sel('bloques', { in: { atleta_id: ids }, eq: { es_plantilla: false }, cols: 'id,atleta_id' });
+      const deBloque = Object.fromEntries(bloques.map((x) => [x.id, x.atleta_id]));
+      const semanas = bloques.length ? await sel('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,bloque_id,fecha_inicio,programacion' }) : [];
+      const deSemana = Object.fromEntries(semanas.map((w) => [w.id, deBloque[w.bloque_id]]));
+      // (lo programado por el coach: sin las semanas de FBE Esencial, que salen de las rutinas)
+      const esencial = new Set(atletas.filter((a) => a.modalidad === 'por_su_cuenta').map((a) => a.id));
+      const semProg = semanas.filter((w) => w.programacion === 'programada' && w.fecha_inicio >= desde && w.fecha_inicio <= hasta && !esencial.has(deSemana[w.id]));
+      const [hechas, deProg, sesRev, chkRev, vidRev, tarRev, mensajes] = await Promise.all([
+        sel('sesiones', { eq: { completada: true }, gte: { fecha_realizada: desde }, lte: { fecha_realizada: hasta }, cols: 'id,semana_id,fecha_realizada' }),
+        semProg.length ? sel('sesiones', { in: { semana_id: semProg.map((w) => w.id) }, cols: 'id' }) : [],
+        sel('sesiones', { gte: { revisada_en: t0 }, lte: { revisada_en: t1 }, cols: 'id,semana_id' }),
+        sel('checkins', { gte: { revisado_en: t0 }, lte: { revisado_en: t1 }, cols: 'id,atleta_id' }),
+        sel('archivos', { eq: { tipo: 'video_tecnica' }, gte: { revisado_en: t0 }, lte: { revisado_en: t1 }, cols: 'id,atleta_id' }),
+        sel('tareas', { gte: { revisada_en: t0 }, lte: { revisada_en: t1 }, cols: 'id,atleta_id' }),
+        sel('comentarios', { eq: { autor: 'coach' }, gte: { creado_en: t0 }, lte: { creado_en: t1 }, cols: 'id,atleta_id,eliminado_en' }),
+      ]);
+      const deEllos = (xs) => xs.filter((x) => mios.has(x.atleta_id)).length;
+      const lasHechas = hechas.map((x) => ({ atleta_id: deSemana[x.semana_id] || null, fecha_realizada: x.fecha_realizada })).filter((x) => x.atleta_id);
+      // Los récords: de quien entrenó ese año
+      const records = [];
+      const entrenaron = [...new Set(lasHechas.map((x) => x.atleta_id))];
+      for (let i = 0; i < entrenaron.length; i += 4) {
+        const trozo = await Promise.all(entrenaron.slice(i, i + 4).map((id) => api.historial(id).then((h) => eventosRecord(h).eventos).catch(() => [])));
+        for (const ev of trozo) for (const e of ev) records.push({ fecha: e.fecha, ejercicio_id: e.ejercicio_id });
+      }
+      return resumenAnioCoach({
+        atletas,
+        hechas: lasHechas,
+        programadas: { sesiones: deProg.length, semanas: semProg.length },
+        revisadas: { sesiones: sesRev.filter((x) => mios.has(deSemana[x.semana_id])).length, checkins: deEllos(chkRev), videos: deEllos(vidRev), tareas: deEllos(tarRev) },
+        records,
+        mensajes: mensajes.filter((x) => mios.has(x.atleta_id) && !x.eliminado_en).length,
+      }, anio, hoy);
     },
     // (v0.199) Preparar la semana que viene de varios a la vez, en borrador (lo mismo que «Preparar las siguientes» desde
     // su última semana; respeta los candados; no publica nada). → [{ atleta_id, estado: 'hecha'|'ya'|'sin_bloque'|'error', numero, error }]

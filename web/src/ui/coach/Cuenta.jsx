@@ -14,6 +14,7 @@ import { RendimientoApp } from './Rendimiento.jsx';
 import { VocesCoach } from './VocesCoach.jsx';
 import { MensajesAutomaticos, AvisosZona, MusicaCoach } from './PersonalCoach.jsx';
 import { AtajosCoach } from './Integraciones.jsx';
+import { FilaAnioCoach } from './TuAnioCoach.jsx';
 import { separarErrores, agruparErrores } from '../../logica/errores-app.js';
 import { pendientes as solicitudesPendientes, cerrar as cerrarSolicitudBorrado, retirarApple } from '../../datos/api-borrado.js';
 
@@ -34,6 +35,8 @@ export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
           <li class="panel-pad separa"><span>Cerrar sesión en este dispositivo</span><button class="btn btn-peq" onClick={salir}><Icono n="salir" /> Salir</button></li>
         </ul>
       </div>
+      {/* (19/12/2026) «Tu año como coach», en diciembre y enero */}
+      <FilaAnioCoach />
       {backend.auth.mfa && <DosPasos />}
       <SeccionComunidad alCambiar={alCambiarComunidad} />
       {/* (v0.104) lo que les sale a sus atletas en los momentos importantes */}

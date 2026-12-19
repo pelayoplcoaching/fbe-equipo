@@ -28,7 +28,9 @@ export function TarjetaAnio({ salud = false }) {
   const anio = anioParaResumen(hoyISO());
   const [visto, setVisto] = usePreferencia('fbe-tu-anio-visto', null);
   const [abierta, setAbierta] = useState(false);
-  const r = useResumenAnio(anio && visto !== anio ? anio : null);
+  // (19/12/2026) abierta, se sigue teniendo aunque ya cuente como vista: si no, al tocarla se apuntaba como vista, dejaba de
+  // tener datos y la historia se cerraba sola nada más abrirse
+  const r = useResumenAnio(anio && (visto !== anio || abierta) ? anio : null);
   if (!anio || (visto === anio && !abierta) || !r.datos || r.datos.vacio || r.datos.sesiones < 4) return null;
   return (
     <>

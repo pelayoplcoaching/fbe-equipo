@@ -19,6 +19,7 @@ import { ConAro } from '../Aro.jsx';
 import { resumenDiaCoach, tonoColumna } from '../../logica/belleza.js';
 import { AvisoAlmacenamientoPanel } from '../tecnica/Limpieza.jsx';
 import { CumplesHoy } from './PersonalCoach.jsx';
+import { TarjetaAnioCoach } from './TuAnioCoach.jsx';
 import { EnviosPendientes } from '../atleta/CoachSabe.jsx';
 import { useContactos } from './Integraciones.jsx';
 import { enlaceWhatsApp } from '../../logica/integraciones.js';
@@ -311,6 +312,8 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
       <AvisoAlmacenamientoPanel abrirCuenta={abrirCuenta} />
       {/* (v0.104) quién cumple años hoy */}
       {!cargando && <CumplesHoy lista={lista} abrir={abrir} />}
+      {/* (19/12/2026) «Tu año como coach», en diciembre y enero */}
+      {!cargando && <TarjetaAnioCoach />}
       {/* (personalización 3, tanda 9) los hitos que merecen algo de verdad (un año, el día de su meta) */}
       {!cargando && <EnviosPendientes lista={lista} abrir={abrir} />}
       <ErrorCaja error={res.error} reintentar={res.recargar} />

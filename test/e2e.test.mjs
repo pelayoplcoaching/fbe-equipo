@@ -7804,6 +7804,15 @@ if (parte('Vídeos: el análisis automático')) try {
   console.log('  ✗ el análisis automático de los vídeos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (19/12/2026) «Tu año como coach»: en diciembre (reloj fijo), la tarjeta del panel, la historia, compartir sin nombres y Cuenta
+if (parte('Tu año como coach')) try {
+  const { probarAnioCoach } = await import('./e2e-anio-coach.mjs');
+  await probarAnioCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu año como coach:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
