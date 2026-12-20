@@ -33,7 +33,9 @@
 .pestanas.perfil-vistas[data-raya]::after { content: none; }
 
 /* (7) Cifras iguales en toda la app: números tabulares, la unidad pequeña y la variación en su chip */
-:is(.num, .marcador, [class*="cifra"] .v) { font-variant-numeric: tabular-nums; }
+/* (fluidez, 20/12/2026) antes «[class*="cifra"] .v»: con ese selector, cualquier cambio de clase en cualquier pieza obligaba a
+   recalcular el estilo de todo lo que llevaba dentro (en el chat, las 2.000 piezas al enviar). Todos los .v son cifras */
+:is(.num, .marcador, .v) { font-variant-numeric: tabular-nums; }
 :is(.perfil-tile dd.num small, .pt-valor small, .perfil-cifras dd small, .cifra .u, .resumen-num .u, .salud-cifra .u) { font-size: max(var(--letra-12), .5em); font-weight: 600; letter-spacing: 0; font-stretch: 100%; }
 .perfil-dif { align-self: flex-start; display: inline-flex; align-items: center; margin: var(--esp-2) 0 0; padding: 1px var(--esp-6); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .perfil-dif.sube { background: var(--ok-suave); color: var(--ok); }

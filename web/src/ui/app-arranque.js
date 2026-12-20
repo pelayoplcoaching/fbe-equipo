@@ -9,8 +9,11 @@
 //     manifiesto publicado con la web; si es otra versión y vale para esta app (nativoMin), baja solo los archivos que han
 //     cambiado y la usa la vez siguiente que se abra. Si una web nueva no arrancara, el plugin vuelve sola a la anterior
 //     (por eso aquí se avisa de que la app ha arrancado bien: notifyAppReady). logica/version-nativa.js lo explica.
+//   · (fluidez, 1.0.9) El teclado: con el plugin Keyboard, la vista se encoge hasta él y en el chat no sale la barra de
+//     flechas y «OK» (teclado-nativo.js).
 import { pluginNativo, esAppAndroid } from './nativo.js';
 import { NATIVO, WEB_APP, MANIFIESTO_APP, versionMayor } from '../logica/version-nativa.js';
+import { instalarTecladoNativo } from './teclado-nativo.js';
 
 // La versión de esta web (package.json, al compilar)
 const ESTA = typeof __APP_VERSION__ !== 'undefined' ? String(__APP_VERSION__) : '';
@@ -155,4 +158,6 @@ export function arrancar() {
   try { instalarDescargas(); } catch { /* */ }
   try { instalarBarra(); } catch { /* */ }
   try { instalarActualizaciones(); } catch { /* */ }
+  // (fluidez, 1.0.9) el teclado del sistema encoge la vista (teclado-nativo.js; sin el plugin, nada)
+  try { instalarTecladoNativo(); } catch { /* */ }
 }

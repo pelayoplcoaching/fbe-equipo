@@ -59,6 +59,9 @@
   /* (tanda del fin de semana, 18/12/2026) durante la sesion los copos se quedan quietos donde iban: detras de la
      cabecera apenas se ven y en el descanso eran un tercio del trabajo de fondo (los pone Sesion.jsx, data-en-sesion) */
   html[data-en-sesion] .temporada-capa i { animation-play-state: paused; }
+  /* (fluidez, 20/12/2026) y en el chat: detras de la lista no se ven y cada copo pedia un fotograma nuevo al escribir y al
+     desplazar */
+  html.hay-chat-lista .temporada-capa i { animation-play-state: paused; }
 }
 @keyframes cielo-titila { from { opacity: .25; transform: scale(.8); } to { opacity: .8; transform: scale(1); } }
 @keyframes cielo-respira { from { transform: scale(1); } to { transform: scale(1.12); } }

@@ -1799,7 +1799,9 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .burbuja-ctx svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .medio-chat { position: relative; display: block; width: min(100%, 280px); aspect-ratio: 4 / 5; border: 0; padding: 0; border-radius: var(--r-s); overflow: hidden; background: var(--hoja-2); cursor: pointer; }
 .medio-chat img, .medio-chat video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.medio-chat-hueco { display: block; width: 100%; height: 100%; background: linear-gradient(var(--oklab,) 90deg, var(--hoja-2) 0%, var(--linea) 45%, var(--hoja-2) 90%); background-size: 220% 100%; animation: sil-brillo 1.4s ease-in-out infinite; }
+.medio-chat-hueco { display: block; width: 100%; height: 100%; background: linear-gradient(var(--oklab,) 90deg, var(--hoja-2) 0%, var(--linea) 45%, var(--hoja-2) 90%); background-size: 220% 100%; animation: sil-brillo 1.4s ease-in-out 3; }
+/* (fluidez) tres pasadas y quieto: una foto de mas abajo no se pide hasta acercarse, y su brillo sin fin repintaba la pantalla
+   en cada fotograma por cada foto del chat */
 .medio-chat-play { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-8) var(--esp-4) var(--esp-4); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--neutro-950) 72%, transparent); color: var(--blanco); font-size: var(--letra-12); font-weight: 700; }
 .medio-chat-play svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .chat-nota { text-align: center; padding: var(--esp-10) 0 0; }
@@ -3656,10 +3658,18 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
 :root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
+/* (fluidez, app de iPhone 1.0.9: teclado-nativo.js) con el teclado del sistema la vista se encoge hasta el: el menu de abajo, fuera
+   en toda la app, y la caja del chat y sus flechas, pegadas abajo (el teclado ya no tapa nada) */
+:root[data-teclado-sistema] .app .tabs { display: none; }
+:root[data-teclado-sistema] .chat-barra { bottom: 0; }
+:root[data-teclado-sistema] .chat-abajo { bottom: 72px; }
 /* (v0.331.1) El hueco del final del chat: donde esta la caja de escribir (64 px, la zona segura y el teclado) mas lo que mide
    de verdad (--chat-barra-alto, de Chat.jsx: crece con varias lineas, una respuesta, fotos o los emojis). Mas fuerte que el
    hueco de la barra flotante (html.barra-flota .contenido, ambas-a.css), que lo pisaba: el ultimo mensaje se quedaba debajo
    de la caja y no se podia bajar mas. */
+ /* (fluidez, 20/12/2026) registrada sin herencia: solo la usa la propia pagina del chat, y al cambiar (al enviar, con varias
+   lineas, al citar) ya no obliga a recalcular el estilo de las 2.000 piezas del chat, que la heredaban sin usarla */
+@property --chat-barra-alto { syntax: '<length>'; inherits: false; initial-value: 70px; }
 :root .chat-pagina.chat-pagina { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px) + var(--chat-barra-alto, 70px) + var(--esp-16)); }
 /* (arreglo 12/12/2026) Si en el iPhone lo visible se queda por debajo de lo fijo (ui/pulido.js pone --vv-ajuste), el menu de
    abajo, la caja del chat y su flecha bajan eso: ya no se quedan a media pantalla */
@@ -3776,7 +3786,9 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
   transform: translate(-50%, -6px); opacity: 0; transition: opacity var(--mov-medio) ease-out, transform var(--mov-medio) ease-out; }
 .chat-dia-flotante:empty { display: none; }
 .chat-dia-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
-.chat:has(.chat-fijado) .chat-dia-flotante { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 56px); }
+/* (fluidez) con clase y no con :has(): con :has() en el chat, cada mensaje nuevo recalculaba el estilo del chat entero */
+.chat-flotantes { display: contents; }
+.chat.con-fijado .chat-dia-flotante { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 56px); }
 @media (min-width: 900px) { .app.coach .chat-dia-flotante { left: calc(50% + 110px); } }
 
 /* El botón ⌄ (abajo a la derecha, con lo nuevo): sustituye a «Mensajes nuevos» (v0.49) */
@@ -3875,9 +3887,11 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 .conv-ultimo .visto.leido { color: var(--leido); }
 
 /* Animaciones (como WhatsApp): la burbuja nueva sube, la reacción salta, ↩ crece al deslizar y llega con un toque */
-.burbuja.nueva { animation: burbuja-sube .26s cubic-bezier(.2, .9, .3, 1.1) both; }
+/* (fluidez, 20/12/2026) sin «both»: una animacion que se queda rellenando tiene su propia capa para siempre, y en un chat largo
+   eran cientos (cada ✓✓, cada reaccion). La reaccion solo salta si llega con el chat abierto (clase «salta», ui/Chat.jsx) */
+.burbuja.nueva { animation: burbuja-sube .26s cubic-bezier(.2, .9, .3, 1.1) backwards; }
 @keyframes burbuja-sube { from { transform: translateY(14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
-.burbuja-reacciones { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+.burbuja-reacciones.salta { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 @keyframes reaccion-salta { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .burbuja-deslizar { transition: transform var(--mov-rapido) ease-out; }
 .burbuja.umbral .burbuja-deslizar { background: var(--morado); color: var(--sobre-morado); }
