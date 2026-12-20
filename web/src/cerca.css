@@ -61,20 +61,18 @@
   .cer-sigue { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* (146, 20/12/2026) FBE Esencial, el grupo de salida: «Tus cuatro primeras semanas» y la orla del grupo */
+/* (146, 20/12/2026) FBE Esencial, el grupo de salida: las cuatro primeras semanas y la orla del grupo */
 .e46-reto, .e46-orla { display: grid; gap: var(--esp-10); padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--anillo); }
 .e46-orla { box-shadow: var(--anillo-acento); }
 .e46-cab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); }
 .e46-sello { display: inline-flex; align-items: center; justify-content: center; width: 2.2em; height: 2.2em; border-radius: var(--r-10); background: var(--acento-a12); color: var(--morado); }
 .e46-sello.e46-oro { background: var(--oro-suave); color: var(--oro-600); }
-.e46-semanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.e46-semanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-6); }
 .e46-s { display: grid; justify-items: center; gap: var(--esp-4); color: var(--tinta-2); text-align: center; }
-.e46-punto { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border: var(--filo-medio) solid var(--linea); border-radius: 50%; background: var(--hoja-2); font-weight: 700; }
+.e46-punto { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border: var(--filo-medio) solid var(--linea); border-radius: 50%; background: var(--hoja-2); }
 .e46-si .e46-punto { border-color: var(--ok); background: var(--ok-suave); color: var(--ok); }
 .e46-no .e46-punto { border-style: dashed; color: var(--tinta-3); }
 .e46-pausa .e46-punto { color: var(--tinta-3); }
 .e46-ahora .e46-punto { border-color: var(--morado); box-shadow: 0 0 0 var(--filo-medio) var(--acento-a22); }
-.e46-linea, .e46-nombres { margin: 0; }
-.e46-nombres { font-weight: 600; }
-.e46-casilla { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-8); cursor: pointer; }
-.e46-casilla input { margin-top: var(--esp-2); accent-color: var(--morado); }
+.e46-casilla { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-8); cursor: pointer; }
+.e46-casilla input { accent-color: var(--morado); }
