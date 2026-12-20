@@ -92,7 +92,7 @@ export async function probarComunidad151({ navegador, check, base = 'http://loca
     // y en su sesión, la tira
     await p.locator('.tab', { hasText: 'Hoy' }).first().click().catch(() => {});
     await p.waitForTimeout(1500); await cerrar();
-    const empezar = p.getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).first();
+    const empezar = p.getByRole('button', { name: /Empezar sesión|Continuar sesión|Entrenar hoy igualmente/ }).first();
     if (await empezar.waitFor({ timeout: 15000 }).then(() => true).catch(() => false)) {
       await empezar.click();
       const portada = p.locator('.portada-vista');
@@ -107,7 +107,11 @@ export async function probarComunidad151({ navegador, check, base = 'http://loca
       await p.getByText('Mano chocada con Lucía F. 👋').first().waitFor({ timeout: 10000 });
       check(true, 'y desde la tira le choca la mano a Lucía');
       await foto(p, 'b2i-tira', tira);
-    } else check(false, 'Carlos no tiene sesión para empezar hoy');
+    } else {
+      if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/b2i-hoy.png`, fullPage: true }).catch(() => {});
+      const botones = await p.locator('main button').allTextContents().catch(() => []);
+      check(false, `Carlos no tiene sesión para empezar hoy (botones: ${botones.map((b) => b.trim()).filter(Boolean).slice(0, 15).join(' | ')})`);
+    }
     // 3. Pelayo, en su Panel
     await p.waitForTimeout(1500);
     await entrar(/Pelayo/);
