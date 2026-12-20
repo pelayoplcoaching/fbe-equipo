@@ -1,0 +1,75 @@
+// Mensajes con la app oficial, tercera parte (la app de iPhone, 1.0.9): el chat desde el aviso sin abrir la app, ver el mensaje
+// en el aviso, quitar los avisos al leer en otro dispositivo y la llave del móvil. Aquí no se compila Swift: se comprueba lo
+// escrito (como las demás pruebas nativas) y que encaja con lo que manda el servidor (apns.js) y con la web.
+// Uso: node test/mensajes-iphone.test.mjs
+import { readFileSync } from 'node:fs';
+
+let ok = 0, fallos = 0;
+const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fallos++; console.log(`  ✗ ${t}`); } };
+const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
+
+const widgets = leer('nativa/ios/App/Compartido/WidgetsDatos.swift');
+const nse = leer('nativa/ios/App/FBEAvisos/NotificationService.swift');
+const router = leer('nativa/ios/App/App/AvisosRouter.swift');
+const delegado = leer('nativa/ios/App/App/AppDelegate.swift');
+const info = leer('nativa/ios/App/App/Info.plist');
+const plugin = leer('nativa/ios/App/App/FbeAppPlugin.swift');
+const apns = leer('supabase/functions/enviar-notificaciones/apns.js');
+const avisosApp = leer('web/src/datos/avisos-app.js');
+const appExtra = leer('web/src/ui/app-extra.js');
+const nativo = leer('web/src/ui/nativo.js');
+const hoja = leer('web/src/ui/NotificacionesHoja.jsx');
+const dentro = leer('web/src/ui/AvisoDentro.jsx');
+
+console.log('Lo compartido (WidgetsDatos.swift, en la app y en la extensión de los avisos)');
+check(/struct AjustesChat: Codable/.test(widgets) && /static let cuenta = "chat"/.test(widgets) && /var contenido: Bool\?/.test(widgets), 'los ajustes del chat, en el llavero compartido (todo opcional: un JSON viejo no rompe nada)');
+check(/borrar\(AjustesChat\.cuenta\)/.test(widgets.slice(widgets.indexOf('static func borrarTodo()'), widgets.indexOf('static func borrarTodo()') + 400)), 'al cerrar sesión (borrarTodo) se borran también «Ver el mensaje en el aviso» y la llave');
+check(/host\.hasSuffix\("\.supabase\.co"\)/.test(widgets) && /url\.path == "\/functions\/v1\/animar-aviso"/.test(widgets) && /url\.scheme == "https"/.test(widgets), 'los vales solo se mandan a la función «animar-aviso» de Supabase (https)');
+check(/v\.hasPrefix\("m\."\)/.test(widgets) && /l\.hasPrefix\("m\."\)/.test(widgets), 'solo vales del chat («m.…»), los del aviso y la llave');
+check(/\(hasta \?\? 0\) > Date\(\)\.timeIntervalSince1970/.test(widgets), 'una llave caducada no se usa');
+check(/datos\["vale_m"\] = v\.vale/.test(widgets) && /j\["resultado"\]/.test(widgets), 'manda { vale_m, accion, … } y lee el «resultado», como espera animar.js');
+
+console.log('\nLa extensión de los avisos (FBEAvisos)');
+check(/let vale = ChatAviso\.vale\(c\.userInfo\)/.test(nse) && /c\.categoryIdentifier = tipo == "mensaje" \? "fbe-mensaje-coach" : "fbe-mensaje-atleta"/.test(nse), 'con el vale, los botones nuevos (al coach y al atleta, los suyos)');
+check(/if let v = vale, AjustesChat\.actual\(\)\.verContenido \{/.test(nse) && /\["accion": "contenido"\]/.test(nse), 'lo que dice el mensaje solo se descarga si la persona lo ha encendido');
+const tipos = (nse.match(/let tipos = \[([^\]]+)\]/) || [])[1] || '';
+check(/"image\/jpeg": "jpg"/.test(tipos) && /"audio\/mp4": "m4a"/.test(tipos) && !/webm|ogg/.test(tipos), 'adjuntos solo en formatos que el iPhone enseña en un aviso (las notas de voz del navegador, webm u ogg, se quedan sin él)');
+check(/5_000_000/.test(nse) && /10_000_000/.test(nse), 'con los tamaños máximos de Apple (5 MB de audio, 10 MB de imagen)');
+check(/private let cerrojo = NSLock\(\)/.test(nse) && /listo = nil/.test(nse) && /override func serviceExtensionTimeWillExpire\(\) \{\s*if let c = contenido \{ entregar\(c\) \}/.test(nse), 'el aviso se entrega una sola vez (la descarga o el sistema, lo que llegue antes)');
+check(/c\.body = "📷 Foto"/.test(nse) && /c\.body = "🎤 Nota de voz"/.test(nse) && /c\.body = String\(t\.prefix\(600\)\)/.test(nse), 'el texto del mensaje (o «📷 Foto», «🎤 Nota de voz»)');
+
+console.log('\nLos botones (AvisosRouter.swift)');
+const cat = (id) => (router.match(new RegExp(`identifier: "${id}", actions: \\[([^\\]]*)\\]`)) || [])[1] || '';
+check(cat('fbe-mensaje-atleta') === 'responderFondo, corazon, fuerza, leido', 'al atleta: Responder, ❤️, 💪 y Marcar como leído');
+check(cat('fbe-mensaje-coach') === 'responderFondo, pulgar, leido, recordar', 'al coach: Responder, 👍, Marcar como leído y Recuérdamelo en 1 hora');
+check(cat('fbe-mensaje') === 'responder', 'sin vale (servidor sin la 153 o una app anterior), el «Responder» de siempre, que abre la app');
+check([cat('fbe-mensaje-atleta'), cat('fbe-mensaje-coach')].every((x) => x.split(',').length <= 4), 'como mucho cuatro botones por aviso');
+check(/UNTextInputNotificationAction\(identifier: Self\.responderFondo, title: "Responder", options: \[\]/.test(router), '«Responder» sin abrir la app (sin .foreground)');
+check(/case AvisosRouter\.corazon: cuerpo = \["accion": "reaccion", "emoji": "❤️"\]/.test(router) && /case AvisosRouter\.fuerza: cuerpo = \["accion": "reaccion", "emoji": "💪"\]/.test(router) && /case AvisosRouter\.pulgar: cuerpo = \["accion": "reaccion", "emoji": "👍"\]/.test(router), 'las reacciones, las del chat');
+check(/"cliente": UUID\(\)\.uuidString\.lowercased\(\)/.test(router), 'la respuesta lleva su identificador (si se repite, no sale dos veces)');
+check(/beginBackgroundTask\(withName: "fbe-chat-aviso"\)/.test(router), 'con el tiempo de fondo que da el sistema');
+check(/info\["borrador"\] = String\(texto\.prefix\(4000\)\)/.test(router) && /No se ha podido enviar desde aquí\. Tócalo y se envía desde la app\./.test(router), 'si no sale, un aviso que lo manda desde la app (lo escrito no se pierde)');
+check(/quitarDelChat\(url\)/.test(router) && /removeDeliveredNotifications\(withIdentifiers: ids\)/.test(router), 'al responder o marcar como leído, fuera los demás avisos de esa conversación');
+check(/UNTimeIntervalNotificationTrigger\(timeInterval: 3600, repeats: false\)/.test(router) && /"recordar": true/.test(router), '«Recuérdamelo en 1 hora»: un aviso del propio móvil que lleva a la conversación');
+check(/tipo == "respuesta" \|\| tipo == "mensaje"\), notification\.request\.trigger is UNPushNotificationTrigger/.test(router) && /completionHandler\(\[\.list\]\)/.test(router), 'con la app abierta, el aviso de un mensaje no sale arriba (lo enseña la app; a la web le llega igual)');
+
+console.log('\nLeer en otro dispositivo quita el aviso');
+check(/didReceiveRemoteNotification userInfo/.test(delegado) && /userInfo\["quitar"\] as\? String/.test(delegado) && /ChatDesdeAviso\.quitarDelChat\(url\)/.test(delegado), 'el aviso silencioso «quitar» quita los de esa conversación');
+check(/<string>remote-notification<\/string>/.test(info), 'la app puede recibir avisos silenciosos (UIBackgroundModes)');
+check(/quitar: url/.test(apns) && /'apns-push-type': 'background'/.test(apns), 'y el servidor los manda así (apns.js, quitarApns)');
+
+console.log('\nLo que pide la web (FbeAppPlugin.swift)');
+for (const m of ['avisoContenido', 'ponerAvisoContenido', 'avisoPropio', 'ponerLlave', 'quitarLlave']) {
+  check(plugin.includes(`CAPPluginMethod(name: "${m}"`) && plugin.includes(`@objc func ${m}(_ call: CAPPluginCall)`), `FbeApp.${m}`);
+}
+check(/min\(max\(call\.getInt\("dias"\) \?\? 30, 1\), 30\)/.test(plugin) && /llave\.hasPrefix\("m\."\)/.test(plugin), 'la llave: solo del chat y como mucho 30 días');
+check(/F\?\.avisoContenido/.test(hoja) && /F\.ponerAvisoContenido/.test(hoja), 'el interruptor «Ver el mensaje en el aviso» usa esos métodos (solo sale con esta app)');
+check(/pluginNativo\('FbeApp'\)\?\.avisoPropio/.test(dentro), 'el aviso dentro de la app sale en el iPhone desde esta versión');
+check(/F\.ponerLlave\(/.test(appExtra) && /quitarLlave/.test(nativo), 'la web pide la llave con su sesión y la quita al salir');
+
+console.log('\nEncaja con el servidor (apns.js) y la web');
+check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');
+check(/x\.borrador && \/\^#mensajes/.test(avisosApp) && /m\.ponerRespuesta\(String\(x\.borrador\), String\(x\.url\)\)/.test(avisosApp), 'al tocar el aviso de «no se ha podido», el chat lo manda al abrirse');
+
+console.log(`\n${ok} correctas, ${fallos} fallos`);
+if (fallos) process.exit(1);

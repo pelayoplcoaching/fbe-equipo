@@ -175,6 +175,13 @@ export function escucharAvisos() {
       avisos()?.addListener?.('localNotificationActionPerformed', (a) => {
         const x = a?.notification?.extra || {};
         if (x.recordar && /^#mensajes/.test(String(x.url || ''))) import('../ui/recordar-chat.js').then((m) => m.irAlMensaje(String(x.url), x.m)).catch(() => {});
+        // (153, iPhone) una respuesta desde el aviso que no salió (sin cobertura): al tocar su aviso, la manda el chat al abrirse
+        else if (x.borrador && /^#mensajes(\/[0-9a-f-]{36})?$/.test(String(x.url || ''))) {
+          import('../ui/respuesta-aviso.js').then((m) => {
+            if (!m.ponerRespuesta(String(x.borrador), String(x.url))) return;
+            if (location.hash !== String(x.url)) location.hash = String(x.url);
+          }).catch(() => {});
+        }
       });
     } catch { /* sin avisos del móvil */ }
   } catch { escuchando = false; }

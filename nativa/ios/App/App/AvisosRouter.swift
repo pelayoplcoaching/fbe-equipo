@@ -11,6 +11,10 @@ import WidgetKit
 ///   · (1.0.9, migración 144) lo que publica alguien de «Mis personas» y los avisos del coach: «💪», sin abrir la app. El
 ///     aviso trae un vale firmado por el servidor y la dirección de la función «animar-aviso»; el iPhone se lo manda y la
 ///     función pone el 💪 en esa publicación. Si no hay cobertura, un aviso que lleva a la publicación.
+///   · (mensajes con la app oficial, migración 153) los mensajes que traen el vale del servidor (la extensión FBEAvisos les
+///     cambia la categoría): «Responder» sin abrir la app, ❤️ y 💪 (el atleta) o 👍 (el coach), «Marcar como leído» y, al
+///     coach, «Recuérdamelo en 1 hora» (un aviso del propio móvil). Lo hace ChatDesdeAviso, con la función «animar-aviso».
+///     Con la app abierta, el aviso de un mensaje no sale arriba: lo enseña la propia app (ui/AvisoDentro.jsx).
 /// «Hecho» y «Me lo he comido» se apuntan como lo marcado desde los widgets (AlmacenWidgets.marcar): se ve al momento en
 /// los widgets y la web lo apunta en la base al abrirse (o al momento, si estaba abierta). Para saber qué es cada aviso
 /// usa lo que la web dejó para los widgets: el nombre que dice el aviso («Te toca: …») y la hora de su aviso.
@@ -32,6 +36,14 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
     static let noSabia = "fbe-no-sabia"
     /// (1.0.9) «💪» en lo que publica alguien del equipo
     static let animar = "fbe-animar-boton"
+    /// (153) el chat sin abrir la app
+    static let responderFondo = "fbe-responder-fondo"
+    static let leido = "fbe-leido"
+    static let corazon = "fbe-reaccion-corazon"
+    static let fuerza = "fbe-reaccion-fuerza"
+    static let pulgar = "fbe-reaccion-pulgar"
+    static let recordar = "fbe-recordar-1h"
+    static let delChat: Set<String> = [AvisosRouter.responderFondo, AvisosRouter.leido, AvisosRouter.corazon, AvisosRouter.fuerza, AvisosRouter.pulgar]
 
     private weak var capacitor: UNUserNotificationCenterDelegate?
     private var pendientes: [UNNotificationResponse] = []
@@ -66,7 +78,20 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
                                            icon: UNNotificationActionIcon(systemImageName: "arrow.counterclockwise.circle"))
         let animar = UNNotificationAction(identifier: Self.animar, title: "💪 Mandar ánimo", options: [],
                                           icon: UNNotificationActionIcon(systemImageName: "hands.clap.fill"))
+        // (153) sin abrir la app: lo manda el iPhone con el vale del aviso
+        let responderFondo = UNTextInputNotificationAction(identifier: Self.responderFondo, title: "Responder", options: [],
+                                                           icon: UNNotificationActionIcon(systemImageName: "arrowshape.turn.up.left.fill"),
+                                                           textInputButtonTitle: "Enviar", textInputPlaceholder: "Escribe tu respuesta")
+        let leido = UNNotificationAction(identifier: Self.leido, title: "Marcar como leído", options: [],
+                                         icon: UNNotificationActionIcon(systemImageName: "checkmark.message"))
+        let corazon = UNNotificationAction(identifier: Self.corazon, title: "❤️", options: [])
+        let fuerza = UNNotificationAction(identifier: Self.fuerza, title: "💪", options: [])
+        let pulgar = UNNotificationAction(identifier: Self.pulgar, title: "👍", options: [])
+        let recordar = UNNotificationAction(identifier: Self.recordar, title: "Recuérdamelo en 1 hora", options: [],
+                                            icon: UNNotificationActionIcon(systemImageName: "clock.arrow.circlepath"))
         return [
+            UNNotificationCategory(identifier: "fbe-mensaje-atleta", actions: [responderFondo, corazon, fuerza, leido], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "fbe-mensaje-coach", actions: [responderFondo, pulgar, leido, recordar], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-mensaje", actions: [responder], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-hecho", actions: [hecho], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-comida", actions: [comido], intentIdentifiers: [], options: []),
@@ -80,6 +105,17 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // (153) con la app abierta, el aviso de un mensaje del servidor no sale arriba ni suena: lo enseña la propia app
+        // (ui/AvisoDentro.jsx; el chat abierto suena él). Se queda en el centro de avisos. A la web le llega igual.
+        let tipo = notification.request.content.userInfo["tipo"] as? String ?? ""
+        if (tipo == "respuesta" || tipo == "mensaje"), notification.request.trigger is UNPushNotificationTrigger {
+            if let c = capacitor, c.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))) {
+                c.userNotificationCenter?(center, willPresent: notification, withCompletionHandler: { _ in completionHandler([.list]) })
+            } else {
+                completionHandler([.list])
+            }
+            return
+        }
         if let c = capacitor, c.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))) {
             c.userNotificationCenter?(center, willPresent: notification, withCompletionHandler: completionHandler)
         } else {
@@ -101,6 +137,16 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
         if accion == Self.sabia || accion == Self.noSabia,
            let t = response.notification.request.content.userInfo["repaso"] as? [String: Any], let id = t["id"] as? String, !id.isEmpty {
             AlmacenWidgets.marcar(tipo: "repaso", id: id, hecho: accion == Self.sabia)
+        }
+        // (153) el chat sin abrir la app: responder, reaccionar o marcar como leído (la web no hace nada más)
+        if Self.delChat.contains(accion) {
+            ChatDesdeAviso.hacer(accion, response, listo: completionHandler)
+            return
+        }
+        if accion == Self.recordar {
+            ChatDesdeAviso.recordar(response.notification.request.content)
+            completionHandler()
+            return
         }
         // (1.0.9) el 💪: lo manda el iPhone a la función «animar-aviso» con el vale del aviso (la web no hace nada más)
         if accion == Self.animar {
@@ -169,6 +215,89 @@ enum Animar {
         n.userInfo = ["url": c.userInfo["url"] ?? "#equipo", "tipo": c.userInfo["tipo"] ?? "comunidad"]
         n.threadIdentifier = c.threadIdentifier
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "fbe-animar-fallo", content: n, trigger: nil))
+    }
+}
+
+/// (mensajes con la app oficial, migración 153) Responder, reaccionar o marcar como leído un mensaje desde su aviso, sin abrir la
+/// app. El aviso trae un vale firmado por el servidor que solo sirve para esa conversación (7 días); el iPhone lo manda a la
+/// función «animar-aviso», que lo hace como quien recibió el aviso (mensaje_desde_aviso). Con el tiempo de fondo que da el
+/// sistema. Si no sale (sin cobertura), un aviso que, al tocarlo, lo manda desde la app: lo escrito no se pierde.
+enum ChatDesdeAviso {
+    static func hacer(_ accion: String, _ respuesta: UNNotificationResponse, listo: @escaping () -> Void) {
+        let c = respuesta.notification.request.content
+        let texto = (respuesta as? UNTextInputNotificationResponse)?.userText.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let cuerpo: [String: Any]
+        switch accion {
+        case AvisosRouter.responderFondo:
+            guard !texto.isEmpty else { listo(); return }
+            cuerpo = ["accion": "responder", "texto": String(texto.prefix(4000)), "cliente": UUID().uuidString.lowercased()]
+        case AvisosRouter.corazon: cuerpo = ["accion": "reaccion", "emoji": "❤️"]
+        case AvisosRouter.fuerza: cuerpo = ["accion": "reaccion", "emoji": "💪"]
+        case AvisosRouter.pulgar: cuerpo = ["accion": "reaccion", "emoji": "👍"]
+        default: cuerpo = ["accion": "leido"]
+        }
+        let url = c.userInfo["url"] as? String ?? "#mensajes"
+        guard let vale = ChatAviso.vale(c.userInfo) else {
+            if accion != AvisosRouter.leido { fallo(c, texto: texto) }
+            listo()
+            return
+        }
+        var tarea: UIBackgroundTaskIdentifier = .invalid
+        tarea = UIApplication.shared.beginBackgroundTask(withName: "fbe-chat-aviso") {
+            UIApplication.shared.endBackgroundTask(tarea)
+            tarea = .invalid
+        }
+        ChatAviso.pedir(vale, cuerpo) { res in
+            DispatchQueue.main.async {
+                if res == nil {
+                    if accion != AvisosRouter.leido { fallo(c, texto: texto) }
+                } else if accion == AvisosRouter.responderFondo || accion == AvisosRouter.leido {
+                    // al responder o marcarlo como leído, la conversación queda leída: fuera sus otros avisos de este iPhone
+                    quitarDelChat(url)
+                }
+                listo()
+                if tarea != .invalid { UIApplication.shared.endBackgroundTask(tarea); tarea = .invalid }
+            }
+        }
+    }
+
+    /// Los avisos de una conversación, fuera de este iPhone (también cuando se lee en otro dispositivo: AppDelegate, «quitar»)
+    static func quitarDelChat(_ url: String, hecho: (() -> Void)? = nil) {
+        guard url == "#mensajes" || url.hasPrefix("#mensajes/") else { hecho?(); return }
+        let centro = UNUserNotificationCenter.current()
+        centro.getDeliveredNotifications { lista in
+            let ids = lista.filter { ($0.request.content.userInfo["url"] as? String) == url }.map { $0.request.identifier }
+            if !ids.isEmpty { centro.removeDeliveredNotifications(withIdentifiers: ids) }
+            hecho?()
+        }
+    }
+
+    /// Al coach: el mismo aviso otra vez dentro de una hora (del propio móvil; al tocarlo, a esa conversación)
+    static func recordar(_ c: UNNotificationContent) {
+        let n = UNMutableNotificationContent()
+        n.title = c.title
+        n.body = "Te lo recuerdo, como pediste."
+        n.sound = .default
+        var info: [String: Any] = ["url": c.userInfo["url"] as? String ?? "#mensajes", "recordar": true, "tipo": c.userInfo["tipo"] as? String ?? "mensaje"]
+        if let m = c.userInfo["m"] as? String { info["m"] = m }
+        n.userInfo = info
+        n.threadIdentifier = c.threadIdentifier
+        let cuando = UNTimeIntervalNotificationTrigger(timeInterval: 3600, repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "fbe-recordar-\(UUID().uuidString)", content: n, trigger: cuando))
+    }
+
+    /// Sin cobertura (o con un vale que ya no vale): un aviso que lo hace desde la app al tocarlo (lo escrito va en «borrador»;
+    /// datos/avisos-app.js lo deja para el chat, que lo manda al abrirse)
+    private static func fallo(_ c: UNNotificationContent, texto: String) {
+        let n = UNMutableNotificationContent()
+        n.title = c.title
+        n.body = texto.isEmpty ? "No se ha podido desde aquí. Tócalo y lo haces en la app." : "No se ha podido enviar desde aquí. Tócalo y se envía desde la app."
+        var info: [String: Any] = ["url": c.userInfo["url"] as? String ?? "#mensajes", "tipo": c.userInfo["tipo"] as? String ?? "mensaje"]
+        if !texto.isEmpty { info["borrador"] = String(texto.prefix(4000)) }
+        if let m = c.userInfo["m"] as? String { info["m"] = m }
+        n.userInfo = info
+        n.threadIdentifier = c.threadIdentifier
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "fbe-chat-fallo-\(UUID().uuidString)", content: n, trigger: nil))
     }
 }
 

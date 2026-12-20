@@ -94,10 +94,55 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "audioDeFuera", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "hapticoPatron", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "iconosEstado", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "iconoPoner", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "iconoPoner", returnType: CAPPluginReturnPromise),
+        // (mensajes con la app oficial, 153) el chat desde el aviso (AvisosRouter.swift y FBEAvisos)
+        CAPPluginMethod(name: "avisoContenido", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ponerAvisoContenido", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "avisoPropio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ponerLlave", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "quitarLlave", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
+
+    // MARK: (mensajes con la app oficial, 153) el chat desde el aviso
+
+    /// «Ver el mensaje en el aviso» (Avisos → Mensajes; apagado de serie)
+    @objc func avisoContenido(_ call: CAPPluginCall) {
+        call.resolve(["si": AjustesChat.actual().verContenido])
+    }
+
+    @objc func ponerAvisoContenido(_ call: CAPPluginCall) {
+        var a = AjustesChat.actual()
+        a.contenido = call.getBool("si") ?? false
+        call.resolve(["ok": a.guardar(), "si": a.verContenido])
+    }
+
+    /// Desde esta versión, con la app abierta el aviso de un mensaje no sale arriba (AvisosRouter): lo enseña la web
+    /// (ui/AvisoDentro.jsx). Que exista el método es la señal.
+    @objc func avisoPropio(_ call: CAPPluginCall) {
+        call.resolve(["si": true])
+    }
+
+    /// La llave del móvil (la pide la web con su sesión: ui/app-extra.js, renovarLlave), en el llavero compartido
+    @objc func ponerLlave(_ call: CAPPluginCall) {
+        guard let llave = call.getString("llave"), llave.hasPrefix("m."), llave.count < 400 else { call.reject("Llave no válida"); return }
+        var a = AjustesChat.actual()
+        a.llave = llave
+        if let u = call.getString("url"), ChatAviso.funcion(u) != nil { a.url = u }
+        let dias = min(max(call.getInt("dias") ?? 30, 1), 30)
+        // (una hora antes de que caduque en el servidor, para no mandar una que ya no vale)
+        a.hasta = Date().addingTimeInterval(Double(dias) * 86400 - 3600).timeIntervalSince1970
+        call.resolve(["ok": a.guardar()])
+    }
+
+    @objc func quitarLlave(_ call: CAPPluginCall) {
+        var a = AjustesChat.actual()
+        a.llave = nil
+        a.url = nil
+        a.hasta = nil
+        call.resolve(["ok": a.guardar()])
+    }
 
     @objc func pedirValoracion(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

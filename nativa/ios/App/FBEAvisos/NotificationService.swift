@@ -9,10 +9,24 @@ import WidgetKit
 ///     abrirse: FbeWidgets.guardarRemitente). Al coach, cuando le escribe un atleta: su nombre (con sus iniciales).
 ///   · Con el permiso de «Avisos de comunicación» activado en la cuenta de Apple (FBEComunicacion en el Info.plist), sale
 ///     como en las apps de mensajes: la foto redonda a la izquierda. Sin él, la foto va pequeña a la derecha del aviso.
+/// (mensajes con la app oficial, 153) Y con el vale del servidor («mensaje»: { u, v }), los botones para responder, reaccionar o
+/// marcarlo como leído sin abrir la app (categorías «fbe-mensaje-atleta» y «fbe-mensaje-coach», AvisosRouter.swift). Si la
+/// persona ha encendido «Ver el mensaje en el aviso» (AjustesChat), lo que dice el mensaje se descarga de la función
+/// «animar-aviso» (no pasa por Apple): el texto y, si es una foto, un vídeo o una nota de voz, su imagen o su audio.
 /// Si algo falla o tarda, el aviso sale como llegó.
 final class NotificationService: UNNotificationServiceExtension {
     private var listo: ((UNNotificationContent) -> Void)?
     private var contenido: UNMutableNotificationContent?
+    private let cerrojo = NSLock()
+
+    /// Entrega el aviso una sola vez (lo puede pedir la descarga o el sistema, si se acaba el tiempo)
+    private func entregar(_ c: UNNotificationContent) {
+        cerrojo.lock()
+        let l = listo
+        listo = nil
+        cerrojo.unlock()
+        l?(c)
+    }
 
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         listo = contentHandler
@@ -33,21 +47,73 @@ final class NotificationService: UNNotificationServiceExtension {
             u["repaso"] = ["id": t.id, "q": t.q, "r": t.r]
             c.userInfo = u
             c.categoryIdentifier = "fbe-repaso"
-            contentHandler(c)
+            entregar(c)
             return
         }
-        guard tipo == "respuesta" || tipo == "mensaje" else { contentHandler(c); return }
+        guard tipo == "respuesta" || tipo == "mensaje" else { entregar(c); return }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
-        if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {
-            contentHandler(nuevo)
+        // (153) con el vale: los botones del chat que no abren la app
+        let vale = ChatAviso.vale(c.userInfo)
+        if vale != nil { c.categoryIdentifier = tipo == "mensaje" ? "fbe-mensaje-coach" : "fbe-mensaje-atleta" }
+        // (153) «Ver el mensaje en el aviso», si lo ha encendido: lo que dice, de «animar-aviso»
+        if let v = vale, AjustesChat.actual().verContenido {
+            // (la extensión vive hasta que se entrega el aviso: aquí no hace falta una referencia débil)
+            ChatAviso.pedir(v, ["accion": "contenido"], espera: 12) { res in
+                NotificationService.ponerContenido(c, res) { self.terminar(c, r) }
+            }
             return
         }
-        if let foto = r.foto, let adjunto = Self.adjunto(foto) { c.attachments = [adjunto] }
-        contentHandler(c)
+        terminar(c, r)
+    }
+
+    /// Como mensaje (con «Avisos de comunicación») o con la foto de quien escribe a la derecha
+    private func terminar(_ c: UNMutableNotificationContent, _ r: QuienEscribe) {
+        if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {
+            entregar(nuevo)
+            return
+        }
+        if c.attachments.isEmpty, let foto = r.foto, let adjunto = Self.adjunto(foto) { c.attachments = [adjunto] }
+        entregar(c)
     }
 
     override func serviceExtensionTimeWillExpire() {
-        if let l = listo, let c = contenido { l(c) }
+        if let c = contenido { entregar(c) }
+    }
+
+    /// (153) Lo que dice el mensaje: el texto y, si lo hay, su imagen o su audio como adjunto (una foto, el fotograma de un vídeo
+    /// o una nota de voz grabada en un iPhone; las de otros formatos se quedan sin adjunto). `hecho` se llama siempre una vez.
+    private static func ponerContenido(_ c: UNMutableNotificationContent, _ x: [String: Any]?, hecho: @escaping () -> Void) {
+        guard let x = x else { hecho(); return }
+        let medio = x["medio"] as? String ?? ""
+        if let t = (x["texto"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty {
+            c.body = String(t.prefix(600))
+        } else if medio == "foto" {
+            c.body = "📷 Foto"
+        } else if medio == "video" {
+            c.body = "🎬 Vídeo"
+        } else if medio == "audio" {
+            c.body = "🎤 Nota de voz"
+        }
+        guard medio == "foto" || medio == "video" || medio == "audio", let s = x["url"] as? String, let u = URL(string: s),
+              u.scheme == "https", let host = u.host, host.hasSuffix(".supabase.co") else { hecho(); return }
+        URLSession.shared.downloadTask(with: URLRequest(url: u, timeoutInterval: 10)) { archivo, respuesta, error in
+            defer { hecho() }
+            guard error == nil, let archivo = archivo, let http = respuesta as? HTTPURLResponse, http.statusCode == 200 else { return }
+            let tipos = ["image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/gif": "gif",
+                         "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/m4a": "m4a", "audio/mpeg": "mp3", "audio/mp3": "mp3"]
+            guard let ext = tipos[(http.mimeType ?? "").lowercased()] else { return }
+            let atributos = try? FileManager.default.attributesOfItem(atPath: archivo.path)
+            let tam = (atributos?[.size] as? NSNumber)?.intValue ?? 0
+            let maximo = (ext == "m4a" || ext == "mp3") ? 5_000_000 : 10_000_000
+            guard tam > 0, tam < maximo else { return }
+            let destino = FileManager.default.temporaryDirectory.appendingPathComponent("mensaje-\(UUID().uuidString).\(ext)")
+            do {
+                try FileManager.default.moveItem(at: archivo, to: destino)
+                c.attachments = [try UNNotificationAttachment(identifier: "mensaje", url: destino, options: nil)]
+            } catch {
+                // sin adjunto: el aviso sale con el texto
+            }
+        }.resume()
     }
 
     /// Como un mensaje (INSendMessageIntent): la foto o las iniciales de quien escribe a la izquierda

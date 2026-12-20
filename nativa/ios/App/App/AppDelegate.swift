@@ -62,4 +62,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
+
+    /// (mensajes con la app oficial, migración 153) El aviso silencioso que manda el servidor cuando se lee un chat en otro
+    /// dispositivo («quitar»: «#mensajes» o «#mensajes/<atleta>»): fuera de este iPhone los avisos de esa conversación. Lo
+    /// demás que llegue por aquí no se toca (los avisos normales los lleva AvisosRouter).
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard let url = userInfo["quitar"] as? String else { completionHandler(.noData); return }
+        ChatDesdeAviso.quitarDelChat(url) { completionHandler(.newData) }
+    }
 }

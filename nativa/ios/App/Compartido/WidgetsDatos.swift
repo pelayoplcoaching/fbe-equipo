@@ -321,6 +321,8 @@ enum AlmacenWidgets {
         borrar(cuentaCola)
         borrar(cuentaRemitente)
         borrar(cuentaFotoMenu)
+        // (153) y lo del chat: «Ver el mensaje en el aviso» y la llave del móvil
+        borrar(AjustesChat.cuenta)
     }
 
     // MARK: (1.0.7) la foto del plato de «Menú de hoy»
@@ -410,5 +412,79 @@ enum FechaMadrid {
         c.timeZone = zona
         let hoy = c.startOfDay(for: d)
         return c.date(byAdding: .day, value: 1, to: hoy) ?? d.addingTimeInterval(86400)
+    }
+}
+
+// MARK: (mensajes con la app oficial, migración 153) el chat desde el aviso del iPhone
+
+/// Lo del chat que comparten la app y la extensión de los avisos (FBEAvisos), en el mismo llavero que los widgets:
+///   · «Ver el mensaje en el aviso» (apagado de serie; cada uno lo enciende en Avisos → Mensajes): la extensión descarga lo
+///     que dice el mensaje de la función «animar-aviso» al llegar el aviso. No pasa por Apple.
+///   · la llave del móvil (30 días, solo para el chat), para escribir a tu coach sin abrir la app. La pide la web con su sesión
+///     (ui/app-extra.js, renovarLlave) y se borra al cerrar sesión (FbeApp.quitarLlave y AlmacenWidgets.borrarTodo).
+struct AjustesChat: Codable {
+    var contenido: Bool?
+    var llave: String?
+    var url: String?
+    /// Hasta cuándo vale la llave (segundos desde 1970)
+    var hasta: Double?
+
+    static let cuenta = "chat"
+
+    static func actual() -> AjustesChat {
+        guard let d = AlmacenWidgets.leer(cuenta), let a = try? JSONDecoder().decode(AjustesChat.self, from: d) else { return AjustesChat() }
+        return a
+    }
+
+    @discardableResult
+    func guardar() -> Bool {
+        guard let d = try? JSONEncoder().encode(self) else { return false }
+        return AlmacenWidgets.escribir(Self.cuenta, d)
+    }
+
+    var verContenido: Bool { contenido == true }
+
+    /// La llave y su función, si aún vale
+    var llaveViva: ValeChat? {
+        guard let l = llave, l.hasPrefix("m."), let u = ChatAviso.funcion(url), (hasta ?? 0) > Date().timeIntervalSince1970 else { return nil }
+        return ValeChat(url: u, vale: l)
+    }
+}
+
+/// Un vale del chat (el del aviso, 7 días, o la llave del móvil, 30) y la función a la que se manda
+struct ValeChat {
+    let url: URL
+    let vale: String
+}
+
+/// La función «animar-aviso» del proyecto: el aviso trae su dirección y su vale («mensaje»: { u, v }; supabase/functions/
+/// enviar-notificaciones/apns.js). Solo se manda a esa función de Supabase.
+enum ChatAviso {
+    static func funcion(_ u: String?) -> URL? {
+        guard let u = u, let url = URL(string: u), url.scheme == "https", let host = url.host, host.hasSuffix(".supabase.co"),
+              url.path == "/functions/v1/animar-aviso" else { return nil }
+        return url
+    }
+
+    /// El vale que trae el aviso de un mensaje
+    static func vale(_ info: [AnyHashable: Any]) -> ValeChat? {
+        guard let m = info["mensaje"] as? [String: Any], let url = funcion(m["u"] as? String),
+              let v = m["v"] as? String, v.hasPrefix("m."), v.count < 400 else { return nil }
+        return ValeChat(url: url, vale: v)
+    }
+
+    /// Lo manda a la función con el vale ({ vale_m, accion, … }). `listo` recibe su «resultado» (o nil si falla)
+    static func pedir(_ v: ValeChat, _ cuerpo: [String: Any], espera: TimeInterval = 20, listo: @escaping ([String: Any]?) -> Void) {
+        var datos = cuerpo
+        datos["vale_m"] = v.vale
+        var r = URLRequest(url: v.url, timeoutInterval: espera)
+        r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.httpBody = try? JSONSerialization.data(withJSONObject: datos)
+        URLSession.shared.dataTask(with: r) { d, respuesta, error in
+            guard error == nil, (respuesta as? HTTPURLResponse)?.statusCode == 200, let d = d,
+                  let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { listo(nil); return }
+            listo((j["resultado"] as? [String: Any]) ?? [:])
+        }.resume()
     }
 }
