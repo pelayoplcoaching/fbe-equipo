@@ -81,6 +81,8 @@ const almacen = () => { try { return window.localStorage; } catch { return null;
 // En el ordenador (ratón y teclado), Enter envía; en el móvil, salta de línea (como WhatsApp)
 const enOrdenador = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 const ahorroDatos = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
+// (fluidez, 20/12/2026) en una pantalla muy estrecha (menos de 360 px), el texto de ayuda de la caja, corto: en una línea no cabía
+const estrecho = () => typeof window !== 'undefined' && window.innerWidth < 360;
 
 export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coach', fotoOtro = null, irContexto, alLeer, alCambiar, cabecera = null, perfilOtro = null, saltarA = null, archivosIniciales = null, insertar = null }) {
   const { api, perfil, aviso, modo } = useApp();
@@ -1301,7 +1303,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               <textarea ref={area} class={`area chat-area ${luzBorrador ? 'con-borrador' : ''}`} rows={1} aria-label={editando ? 'Editar el mensaje' : yo === 'coach' ? `Escribir a ${primerNombre}` : 'Escribir a tu coach'}
                 aria-autocomplete={yo === 'coach' ? 'list' : undefined} aria-controls={verRapidas ? 'chat-rapidas' : undefined}
                 aria-activedescendant={verRapidas && filtradas[iRapida] ? `rapida-${filtradas[iRapida].id}` : undefined}
-                placeholder={adjuntos.length ? 'Pie (opcional)…' : yo === 'coach' ? `Escribe a ${primerNombre}… («/» para tus respuestas)` : 'Escribe a tu coach…'} value={texto}
+                placeholder={adjuntos.length ? 'Pie (opcional)…' : estrecho() ? 'Escribe…' : yo === 'coach' ? (enOrdenador() ? `Escribe a ${primerNombre}… («/» para tus respuestas)` : `Escribe a ${primerNombre}…`) : 'Escribe a tu coach…'} value={texto}
                 onFocus={() => { if (emojis && !enOrdenador()) setEmojis(false); }} onSelect={recordarCursor} onKeyUp={recordarCursor} onClick={recordarCursor}
                 onInput={(e) => { setTexto(e.currentTarget.value); setRapidasFuera(false); ajustarAlto(e.currentTarget); recordarCursor(); if (e.currentTarget.value.trim()) canal.current?.escribiendo(yo); }}
                 onKeyDown={teclaArea} onPaste={pegar} />

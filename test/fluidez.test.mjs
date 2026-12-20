@@ -25,6 +25,12 @@ check(/_fbeMax/.test(aj) && /_fbeMaxClave !== clave/.test(aj), 'el tope de 6 lí
 check(/const crece = /.test(aj) && /if \(crece\) \{\s*if \(el\.scrollHeight > el\.clientHeight/.test(aj), 'al escribir, el alto solo se toca si ya no cabe');
 check(/classList\.toggle\('desborda'/.test(aj) && /\.chat-area\.desborda:focus/.test(src('mensajes-a.css')), 'el degradado de arriba, solo cuando hay más texto del que se ve');
 
+const msjA = src('mensajes-a.css');
+check(/\.msjc \.chat-campo \.chat-area:is\(:focus, :focus-visible\):not\(\.con-borrador\)[^{]*\{ box-shadow: none; outline: none; \}/.test(msjA), 'dentro de la pastilla, la caja no lleva su propio aro (asomaba como dos rayas a los lados)');
+check(/\.msjc \.chat-escribir \.btn-icono\.btn-primario[^{]*\{ color: var\(--sobre-morado\); \}/.test(msjA), 'la flecha de enviar y el micro, claros sobre el morado');
+check(/estrecho\(\) \? 'Escribe…'/.test(chat) && /enOrdenador\(\) \? `Escribe a \$\{primerNombre\}… \(«\/» para tus respuestas\)` : `Escribe a \$\{primerNombre\}…`/.test(chat) && /::placeholder \{ white-space: nowrap;/.test(msjA),
+  'el texto de ayuda cabe en una línea (el «/» de las respuestas, solo con teclado de ordenador; en pantallas estrechas, «Escribe…»)');
+
 console.log('\nAnimaciones que no dejan capas vivas');
 const todo = ['estilos.css', 'mensajes-a.css', 'diseno.css'].map(css).join('\n');
 const reglas = todo.split('}').map((r) => r.trim());
@@ -33,6 +39,7 @@ check(!conBoth(/\.visto\b/) && !conBoth(/\.burbuja-reacciones/) && !conBoth(/\.b
 check(!reglas.some((r) => { const [s, d] = r.split('{'); return d && /\.visto\.leido/.test(s) && /animation:/.test(d); }), 'el ✓✓ leído no salta (solo cambia de color)');
 check(reglas.some((r) => /\.burbuja-reacciones\.salta/.test(r) && /animation:/.test(r)) && !reglas.some((r) => { const [s, d] = r.split('{'); return d && /\.burbuja-reacciones(?!\.salta)(?![\w-])/.test(s) && !/\.salta/.test(s) && /animation:\s*(?!none)/.test(d); }), 'la reacción solo salta con la clase «salta»');
 check(/function useCambio\(valor\)/.test(chat) && /saltaReaccion = useCambio\(/.test(chat) && /burbuja-reacciones \$\{saltaReaccion \? 'salta' : ''\}/.test(chat) && /burbuja-estrella \$\{saltaEstrella \? 'salta' : ''\}/.test(chat), 'y «salta» solo si cambia con el chat abierto (no al abrirlo, en todas)');
+check(/\.conversacion \.conv-n[^{]*\{ animation: msjf-salta [^;]*backwards; \}/.test(msjA), 'el número de sin leer de la lista del coach, igual (y acaba en su tamaño)');
 check(/@keyframes msjf-salta \{[^}]*100% \{ transform: none; \}/.test(src('mensajes-a.css')), 'su animación acaba en el tamaño normal');
 check(/\.medio-chat-hueco \{[^}]*animation: sil-brillo 1\.4s ease-in-out 3;/.test(src('estilos.css')), 'el brillo de la foto que aún no ha llegado: tres pasadas y quieto');
 

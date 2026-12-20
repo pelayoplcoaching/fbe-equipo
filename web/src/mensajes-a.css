@@ -92,6 +92,13 @@
 /* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima. (fluidez) Solo cuando de verdad hay mas
    (clase «desborda», la pone ui/Chat.jsx): con la mascara siempre puesta, cada letra repintaba la caja entera */
 .msjc .chat-area.desborda:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
+/* (fluidez, 20/12/2026) Dentro de la pastilla, la caja no lleva su propio aro al escribir (el aro ya lo lleva la pastilla): el de
+   todas las cajas (.area:focus) asomaba como dos rayas a los lados del texto. Y el texto de ayuda, en una sola linea */
+.msjc .chat-campo .chat-area:is(:focus, :focus-visible):not(.con-borrador):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: none; outline: none; }
+.msjc .chat-area:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* (fluidez) enviar y el microfono, con su flecha y su micro claros sobre el morado: la regla de los botones de la caja
+   (.chat-escribir .btn-icono, color de texto secundario) les ponia el dibujo gris oscuro sobre morado */
+.msjc .chat-escribir .btn-icono.btn-primario:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--sobre-morado); }
 /* B18 el menu de adjuntar sale de su boton */
 @media (prefers-reduced-motion: no-preference) {
   .chat-adjuntar li:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .26s cubic-bezier(.25, 1.4, .5, 1) both; }
@@ -170,9 +177,9 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 /* B70 los fijados, arriba y destacados */
 .conv-fila .conversacion.fijada:not(.actual):not(:hover):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--morado) 5%, var(--hoja)); }
 .conv-fila .conversacion.fijada .avatar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px var(--acento-a45); }
-/* B71 los numeros sin leer saltan al cambiar */
+/* B71 los numeros sin leer saltan al cambiar (fluidez: acaban en su tamano y sin quedarse con una capa cada uno) */
 @media (prefers-reduced-motion: no-preference) {
-  .conversacion .conv-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .conversacion .conv-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 }
 /* B72 Borrador: con un lapiz y en rojo suave */
 .conv-borrador:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: 3px; color: var(--alerta); }
