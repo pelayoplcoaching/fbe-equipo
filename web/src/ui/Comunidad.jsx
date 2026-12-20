@@ -82,6 +82,7 @@ import { AmigoInvisible } from './AmigoInvisible.jsx';
 import { PreguntaDia, GraciasEquipo, BingoMes, PulsoEquipo, HorasEquipo, SelectorGrupo, ChipGrupo, AYUDA_GRUPO, useCon143 } from './Comunidad143.jsx';
 import { useCon145, useMensajesRetos, ProtocoloReto, MensajesReto, ClubesEquipo } from './Comunidad145.jsx';
 import { useCon147 } from './Comunidad147.jsx';
+import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunidad148.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -322,6 +323,7 @@ function QueSeComparte() {
   const con143 = useCon143();
   const con145 = useCon145();
   const con147 = useCon147();
+  const con148 = useCon148();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -335,6 +337,7 @@ function QueSeComparte() {
           {con143 && <li>Tus respuestas a la pregunta del día y las gracias que das, con tu nombre. El pulso del equipo es anónimo: solo se guardan los recuentos.</li>}
           {con145 && <li>En los retos de un protocolo o de vídeos de técnica, cuántos días o vídeos llevas (nunca los vídeos); y tu nombre en los clubes a los que llegas o en los que entras.</li>}
           {con147 && <li>Si confirmas con el código que estuviste en una quedada, tu nombre entre los que fueron; y tu grupo de ritmo en las salidas de carrera.</li>}
+          {con148 && <li>Las guías y los protocolos que compartes, y tus fotos de una quedada o de la receta de la semana, con tu nombre.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
@@ -612,6 +615,8 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
       {/* (143) la pregunta del día (el lunes y el viernes, los rituales de la semana) */}
       {enTodo && <PreguntaDia coach={coach} cambios={cambios} />}
+      {/* (148) la guía de la semana y «Cocinamos la misma» */}
+      {enTodo && <SemanaEquipo coach={coach} cambios={cambios} alAbrir={setEnlazada} />}
       {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} con114={!!d?.con114} alPublicar={recargar} />}
       {coach && con043 && enTodo && <PreguntasPendientes cambios={cambios + vProg} alAbrir={setEnlazada} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
@@ -1417,6 +1422,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
           {post.tipo === 'aniversario' && <TarjetaAniversarioPost post={post} />}
           {/* (114) la receta compartida del recetario */}
           {post.tipo === 'receta' && <TarjetaReceta post={post} />}
+          {/* (148) una guía o un protocolo compartidos */}
+          {post.adjunto && <TarjetaAdjunto post={post} coach={coach} />}
           {post.texto && !soloVoz(post) && <TextoLargo><TextoConMenciones texto={post.texto} mencionados={post.mencionados} personas={personas} /></TextoLargo>}
           {/* (113) la nota de voz de una pregunta y el vídeo del canal de un aviso del coach */}
           {post.audio_ruta && <VozComunidad ruta={post.audio_ruta} seg={post.audio_seg} propio={post.mio} />}
@@ -1425,6 +1432,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
           <VideoDePost post={post} />
           {/* (social, 053) la publicación citada */}
           {post.cita && <PostCitado cita={post.cita} />}
+          {/* (148) la foto de una quedada o de la receta de la semana */}
+          {(post.evento_id || post.cocinada_id) && <MarcaFoto148 post={post} />}
           {(post.fotos || []).length > 0 ? <GaleriaPost rutas={post.fotos} autor={post.autor.nombre} alt={post.foto_alt} /> : post.foto_ruta && <FotoPost ruta={post.foto_ruta} autor={post.autor.nombre} alt={post.foto_alt} />}
           {pop > 0 && <span class="pop-fuerza" key={pop} aria-hidden="true">💪</span>}
         </div>

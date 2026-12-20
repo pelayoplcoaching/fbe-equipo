@@ -490,3 +490,40 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c47-fueron:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; color: var(--ok); overflow-wrap: anywhere; }
 .c47-casilla:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-8); cursor: pointer; }
 .c47-casilla:not(#e#e#e#e#e#e#e#e#e#e#e#e) input { accent-color: var(--acento-500); }
+
+/* (148, 20/12/2026) Compartir y cocinar juntos: la tarjeta de una guia o un protocolo en el muro, la guia y la receta de la
+   semana arriba del muro, el album de la quedada y el Panel del coach */
+.c48-adjunto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja-2); }
+.c48-adj-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c48-sello:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; justify-content: center; width: 2.4em; height: 2.4em; border-radius: var(--r-10); background: var(--acento-a12); color: var(--morado); }
+.c48-protocolo .c48-adj-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c48-sello-receta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--oro-suave); color: var(--oro-400); }
+.c48-adj-k:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c48-k:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--tinta-3); letter-spacing: 0.02em; }
+.c48-adj-t:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c48-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; }
+.c48-adj-texto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; }
+.c48-marca:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; background: var(--acento-a8); color: var(--tinta-2); }
+.c48-marca-receta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--oro-suave); }
+.c48-semana:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-10); }
+.c48-tarjeta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-8); padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-tarjeta); }
+.c48-receta-sem:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-left: var(--filo-fuerte) solid var(--oro-400); }
+.c48-guia-sem:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-left: var(--filo-fuerte) solid var(--acento-400); }
+.c48-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); }
+.c48-receta-foto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: 3.4em; height: 3.4em; border-radius: var(--r-10); object-fit: cover; }
+.c48-porque:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding-left: var(--esp-10); border-left: var(--filo-medio) solid var(--linea); color: var(--tinta-2); overflow-wrap: anywhere; }
+.c48-hechas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; }
+.c48-botones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; gap: var(--esp-6); }
+.c48-hecha:not(#e#e#e#e#e#e#e#e#e#e#e#e), .c48-anadir:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c48-tira:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.c48-tira-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: block; padding: 0; border: 0; border-radius: var(--r-10); background: none; cursor: pointer; }
+.c48-tira-b:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-medio) solid var(--foco); outline-offset: 2px; }
+.c48-mini:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: block; width: 3.6em; height: 3.6em; border-radius: var(--r-10); object-fit: cover; background: var(--hoja-3); }
+.c48-sin:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; justify-content: center; color: var(--tinta-3); }
+.c48-mas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; justify-content: center; width: 3.6em; height: 3.6em; border-radius: var(--r-10); background: var(--hoja-3); color: var(--tinta-2); }
+.c48-grande:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: block; width: 100%; max-height: 60vh; border-radius: var(--r-14); object-fit: contain; background: var(--hoja-3); }
+.c48-elegir:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; cursor: pointer; }
+.c48-album:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); }
+.c48-album-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; }
+.c48-panel-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
+.c48-panel-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+.c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-content: space-between; gap: var(--esp-8); overflow-wrap: anywhere; }
+.c48-al-equipo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { white-space: nowrap; }
+.c48-al-equipo-prot:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--morado); }
+@media (max-width: 380px) { .c48-adjunto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c48-adj-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: start; } }

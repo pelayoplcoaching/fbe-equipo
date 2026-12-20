@@ -62,12 +62,35 @@ export const falta147 = (e) => {
   }
   throw e;
 };
+// (148) Igual, para compartir una guía o un protocolo, la semana del equipo y las fotos
+export const AVISO_148 = 'Esto aún no está disponible: falta poner al día la base (migración 148)';
+export const falta148 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(compartir_(guia|protocolo)|guia_semana_poner|receta_semana_poner|semana_quitar|semana|foto_(receta_semana|quedada)|fotos_148|148)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_148} (supabase/migraciones/148_comunidad_compartir.sql).`);
+  }
+  throw e;
+};
+// (un nombre de archivo al azar, como el de las fotos del muro)
+const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
   ['ciclismo', 'Ciclismo'], ['natacion', 'Natación'], ['crossfit', 'CrossFit'], ['hyrox', 'Hyrox'], ['otro', 'Otro']];
 
 function crear(api, b) {
+  // (148) subir una foto pegada a una quedada o a la receta de la semana
+  const subir148 = async (alta, blob) => {
+    if (!blob) throw new Error('Elige una foto');
+    const yo = await api.perfil();
+    const carpeta = yo?.rol === 'coach' ? 'coach' : (await api.miAtleta().catch(() => null))?.id;
+    if (!carpeta) throw new Error('Para compartir tienes que estar en la comunidad');
+    const ruta = `${carpeta}/${aleatorio148()}.jpg`;
+    const id = await alta(ruta).catch(falta148);
+    try { await b.storage.subir(ruta, blob, 'image/jpeg', { bucket: 'comunidad' }); } catch (e) { await b.delete('comunidad_posts', { eq: { id } }).catch(() => {}); throw e; }
+    return id;
+  };
   const f = {
     // ¿Tiene la base la 141? (true | false; null si no se ha podido saber: se vuelve a preguntar). La pregunta, en api.js
     async con141() { return api.comunidad141(); },
@@ -253,6 +276,21 @@ function crear(api, b) {
     async codigoEvento(id) { return b.rpc('comunidad_evento_codigo', { p_evento: id }).catch(falta147); },
     // → 'ok' | 'ya' | 'mal' | 'tope' | 'cerrado'
     async estuveEvento(id, codigo) { return b.rpc('comunidad_evento_estuve', { p_evento: id, p_codigo: String(codigo ?? '') }).catch(falta147); },
+    // ---- (148) Compartir una guía o un protocolo, la guía y la receta de la semana y las fotos (de la quedada y de la receta)
+    async con148() { return api.comunidad148(); },
+    async compartirGuia(id, texto = '') { return b.rpc('comunidad_compartir_guia', { p_guia: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    async compartirProtocolo(id, texto = '') { return b.rpc('comunidad_compartir_protocolo', { p_protocolo: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    // { lunes, guia: { guia_id, clave, titulo, subtitulo, texto, post_id, comentarios } | null, receta: { receta_id, nombre, kcal…, texto, hechas, yo } | null }
+    async semana148() { return b.rpc('comunidad_semana', {}).catch(() => null); },
+    async ponerGuiaSemana(id, texto) { return b.rpc('comunidad_guia_semana_poner', { p_guia: id, p_texto: String(texto ?? '').trim() }).catch(falta148); },
+    async ponerRecetaSemana(id, texto = '') { return b.rpc('comunidad_receta_semana_poner', { p_receta: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    async quitarSemana(tipo) { return b.rpc('comunidad_semana_quitar', { p_tipo: tipo }).catch(falta148); },
+    // [{ clase: 'quedada' | 'receta', ref, post_id, foto_ruta, nombre, yo, en }]
+    async fotos148() { return (await b.rpc('comunidad_fotos_148', {}).catch(() => null)) || []; },
+    // Primero la publicación (la base comprueba quién y cuándo) y después la foto, a la ruta que se le ha dado; si la foto no
+    // sube, la publicación se borra
+    async subirFotoQuedada(eventoId, blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_quedada', { p_evento: eventoId, p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
+    async subirFotoReceta(blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_receta_semana', { p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
   };
   return f;
 }

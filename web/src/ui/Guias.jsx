@@ -5,6 +5,7 @@ import { audioParaMicro } from './sonido.js';
 import { Fragment } from 'preact';
 import { useState, useMemo, useRef, useEffect, useId } from 'preact/hooks';
 import { tomarBusqueda, pedirBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
+import { BotonGuiaAlEquipo } from './AlEquipo148.jsx';
 import { IndiceLateral } from './IndiceLateral.jsx';
 import { BarraLectura, guiasLeidas, marcarLeida, useAlVerse, usePellizco, leerPorDonde } from './lectura.jsx';
 // (App Store, 15/12/2026) «Seguir leyendo», los enlaces de Aprende (Spotlight y compartir) y el glosario en el buscador
@@ -281,6 +282,8 @@ export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, a
       <div class="fila-chips lec-acciones">
         <Escuchar clave={`guia:${clave}`} titulo={d.datos.guia?.titulo || 'Guía'} de="Guía" partes={() => partesDeGuia(g)} etiqueta="Escuchar la guía" />
         {compartir && <BotonCompartirAprende tipo="guia" valor={clave} titulo={d.datos.guia?.titulo || 'Guía'} />}
+        {/* (148) y en el muro del equipo */}
+        {compartir && <BotonGuiaAlEquipo guia={d.datos.guia} />}
       </div>
       {pellizco && <p class="lec-escala-aviso num" role="status">{pellizco}</p>}
       {hayImagen(imagenPortadaGuia(clave)) && <Imagen id={imagenPortadaGuia(clave)} clase="franja-ilu portada-guia lec-portada" tamanos="(min-width: 720px) 640px, 100vw" prioridad />}

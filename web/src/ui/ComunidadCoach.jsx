@@ -27,6 +27,7 @@ import { useCon141 } from './Comunidad141.jsx';
 import { DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
 import { Panel143, useCon143 } from './Comunidad143.jsx';
 import { EventoVivo, CarreraEnEvento, carreraDelFormulario, useCon147 } from './Comunidad147.jsx';
+import { FotosQuedada, Panel148 } from './Comunidad148.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -107,6 +108,8 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
       {e.descripcion && <p class="peq post-texto">{e.descripcion}</p>}
       {/* (147) la salida de carrera, el código para confirmar que estuviste y «Fueron N» */}
       {estado !== 'cancelado' && <EventoVivo e={e} coach={coach} gestiona={gestiona} alCambiar={alCambiar} />}
+      {/* (148) el álbum de la quedada (cuando ya ha empezado) */}
+      {estado !== 'cancelado' && <FotosQuedada e={e} coach={coach} gestiona={gestiona} alCambiar={alCambiar} />}
       <div class="ev-quien">
         {e.van.length > 0 && (
           <span class="ev-caras" aria-hidden="true">
@@ -701,6 +704,7 @@ export function PanelComunidad() {
       <PanelParticipacion />
       {/* (143) los rituales y la pregunta del día, el pulso, las horas del equipo y las gracias */}
       <Panel143 />
+      <Panel148 />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>

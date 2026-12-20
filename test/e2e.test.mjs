@@ -7878,6 +7878,14 @@ if (parte('Quedadas de verdad: el código y los grupos de ritmo (147)')) try {
   fallos++;
   console.log('  ✗ la comunidad 147:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (148) Compartir y cocinar juntos: la guía y la receta de la semana, compartir una guía y el álbum de la quedada
+if (parte('Compartir y cocinar juntos (148)')) try {
+  const { probarComunidad148 } = await import('./e2e-comunidad-148.mjs');
+  await probarComunidad148({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 148:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

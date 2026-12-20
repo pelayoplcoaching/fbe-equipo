@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.349': {
+    // (20/12/2026: compartir y cocinar juntos, con la migración 148. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'Comparte en el equipo una guía de Aprende o un protocolo: sale en el muro con su tarjeta.',
+      'Arriba del muro, la guía de la semana para comentarla y «Cocinamos la misma»: si la haces, sube tu foto.',
+      'Después de una quedada, sube tus fotos a su álbum (hasta tres días después).',
+    ],
+    coach: [
+      'En el Panel de Equipo, elige la guía y la receta de la semana. Y sube fotos al álbum de cada quedada.',
+    ],
+  },
   '0.348': {
     // (20/12/2026: las quedadas de verdad, con la migración 147. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

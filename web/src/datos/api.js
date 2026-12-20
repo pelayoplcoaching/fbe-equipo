@@ -48,7 +48,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_148, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -229,6 +229,8 @@ const medida113 = async (api, b) => (await import('./api-medida.js')).medida(api
 export const COLS_POST_114 = ',comentario_fijado,destacada_hasta,receta_id';
 // (143) para qué grupo es (solo lo del coach: corredores, nuevos o quien va por su cuenta)
 export const COLS_POST_143 = ',para_grupo';
+// (148) lo que lleva pegado (una guía o un protocolo) y de qué quedada o receta de la semana es una foto
+export const COLS_POST_148 = ',adjunto,evento_id,cocinada_id';
 const c114 = async (api, b) => (await import('./api-comunidad114.js')).comunidad114(api, b);
 const falta053 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
@@ -548,6 +550,8 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'esencial_146', 'esencial_mis_datos_146', 'esencial_reto_inicio', 'esencial_orla',
   // (147) las quedadas de verdad, lo que solo se lee
   'comunidad_147', 'comunidad_mis_datos_147', 'comunidad_eventos_ritmos', 'comunidad_eventos_presentes',
+  // (148) compartir una guía o un protocolo, la semana del equipo y las fotos, lo que solo se lee
+  'comunidad_148', 'comunidad_mis_datos_148', 'comunidad_semana', 'comunidad_fotos_148',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
@@ -1393,6 +1397,7 @@ export function crearApi(backend, opciones = {}) {
     async comunidad143() { return sondaComunidad(143); },
     async comunidad145() { return sondaComunidad(145); },
     async comunidad147() { return sondaComunidad(147); },
+    async comunidad148() { return sondaComunidad(148); },
     // (146) la de FBE Esencial (su función se llama esencial_146)
     async esencial146() {
       if (!api._v146) {
@@ -1989,6 +1994,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.esencial146()), VERSION_LEGAL_SIN_146],
         // (147) las quedadas de verdad (el código y los grupos de ritmo): sin la 147, la 2026-12.72
         [si(() => api.comunidad147()), VERSION_LEGAL_SIN_147],
+        // (148) compartir una guía o un protocolo y las fotos de la quedada y de la receta de la semana: sin la 148, la 2026-12.73
+        [si(() => api.comunidad148()), VERSION_LEGAL_SIN_148],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -5609,7 +5616,9 @@ export function crearApi(backend, opciones = {}) {
       const con114 = con113 && (await api.comunidad114()) === true;
       // (143) para qué grupo es lo del coach
       const con143 = con114 && (await api.comunidad143()) === true;
-      const cols = con143 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}${COLS_POST_143}` : con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
+      // (148) lo pegado (una guía o un protocolo) y las fotos de una quedada o de la receta de la semana
+      const con148 = con143 && (await api.comunidad148()) === true;
+      const cols = con148 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}${COLS_POST_143}${COLS_POST_148}` : con143 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}${COLS_POST_143}` : con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
       let f = id ? { eq: { id } } : autores ? { in: { autor_id: autores } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
       if (!id && con043 && filtro === 'guardados') {
@@ -6534,6 +6543,9 @@ export function crearApi(backend, opciones = {}) {
         // (147) y las quedadas en las que confirmaste que estuviste, y tus grupos de ritmo
         const extra147 = out.comunidad ? await b.rpc('comunidad_mis_datos_147', {}).catch(() => null) : null;
         if (extra147) out.comunidad = { ...out.comunidad, ...extra147 };
+        // (148) y las guías y protocolos que compartiste y tus fotos de quedadas y de la receta de la semana
+        const extra148 = out.comunidad ? await b.rpc('comunidad_mis_datos_148', {}).catch(() => null) : null;
+        if (extra148) out.comunidad = { ...out.comunidad, ...extra148 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']

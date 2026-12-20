@@ -189,7 +189,7 @@ const api5 = crearApi(b5);
 const c5 = comunidad1219(api5, b5);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b5.auth.entrar('ruben@fbe.demo', 'demo');
-check(await c5.con145() === true && await api5.versionLegal() === '2026-12.73', 'la demo tiene la 145 (y la política vigente)');
+check(await c5.con145() === true && await api5.versionLegal() === '2026-12.74', 'la demo tiene la 145 (y la política vigente)');
 let msj = await c5.mensajesRetos();
 check(msj.length === 3 && msj.some((m) => m.abierto && m.texto) && msj.every((m) => m.abierto || m.texto === null), 'los mensajes del reto de constancia: los abiertos, con texto; los otros, sin él');
 check(/Solo el coach/.test(await error(() => c5.ponerMensajeReto(msj[0].reto_id, 50, 'Hola'))) && /Solo el coach/.test(await error(() => c5.crearClub({ titulo: 'Mío', tipo: 'propio' }))), 'un atleta no deja mensajes ni crea clubes');
@@ -219,7 +219,7 @@ check(/de 1 a 120 meses/.test(await error(() => c5.crearClub({ titulo: 'Diez añ
 console.log('\nLa política');
 const med = (PRIVACIDAD.find((x) => /La comunidad, a tu medida/.test(x[0])) || [])[1] || '';
 check(legal.VERSION_LEGAL_SIN_146 === '2026-12.71' && legal.VERSION_LEGAL_SIN_145 === '2026-12.70' && /cuántos vídeos has mandado a tu coach/.test(med) && /En los clubes del equipo sales con tu nombre/.test(med)
-  && med.indexOf('clubes del equipo') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.71' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260,
+  && med.indexOf('clubes del equipo') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.71' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260,
   'la política 2026-12.71, con su párrafo y su novedad corta');
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);

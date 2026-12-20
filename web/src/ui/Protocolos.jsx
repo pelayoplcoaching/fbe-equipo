@@ -38,6 +38,7 @@ import { ExtraAlimentacion } from './AlimentacionFicha.jsx';
 import { EntradaLuz, BotonUV } from './LuzEntrada.jsx';
 import { EntradaMotivacion, PlanEscrito } from './MotivacionEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
+import { BotonProtocoloAlEquipo } from './AlEquipo148.jsx';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocolosTambien, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
   proximoAviso, textoProximo, atajosHora, textoCompartir, resumenSemana, siguienteProtocolo, primerProtocolo, protocolosVistos, apuntarVisto,
@@ -662,6 +663,8 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
             <button type="button" class="prot-redondo" aria-pressed={leyendo || nativo ? 'true' : 'false'} aria-label={leyendo || nativo ? 'Parar la lectura' : 'Escuchar esta ficha'} onClick={escuchar}><Icono n={leyendo || nativo ? 'parar' : 'altavoz'} style={ico(18)} /></button>
           )}
           <button type="button" class="prot-redondo prot-compartir" aria-label="Compartir" onClick={compartir}><Icono n="compartir" style={ico(18)} /></button>
+          {/* (148) y en el muro del equipo (los que se comparten) */}
+          <BotonProtocoloAlEquipo p={p} clase="prot-redondo c48-al-equipo-prot" estilo={ico(18)} />
         </span>
       </div>
       {/* (79, 80, 76) la portada de borde a borde, con el título sobre el velo; se mueve algo más despacio al bajar */}

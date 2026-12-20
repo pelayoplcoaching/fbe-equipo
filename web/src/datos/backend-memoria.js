@@ -20,7 +20,7 @@ import { emojiValido } from '../logica/emojis.js';
 import { leerDatos as leerDatosRendimiento, leerEntorno as leerEntornoRendimiento } from '../logica/rendimiento.js';
 import { opcionesEncuesta } from '../logica/encuestas.js';
 import { preguntaDe as preguntaDe143, ordenBingo as ordenBingo143, lineasBingo as lineasBingo143 } from '../logica/comunidad-143.js';
-import { PROTOCOLOS_RETO as PROTOCOLOS_RETO_145, META_CLUB as META_CLUB_145, MAX_CLUBES as MAX_CLUBES_145 } from '../logica/comunidad-145.js';
+import { PROTOCOLOS_RETO as PROTOCOLOS_RETO_145, NOMBRES_PROTOCOLO_RETO as NOMBRES_PROTOCOLO_145, META_CLUB as META_CLUB_145, MAX_CLUBES as MAX_CLUBES_145 } from '../logica/comunidad-145.js';
 import { limpiarPersonal, MOMENTO_VALIDO, LIMITES as LIMITES_PERSONAL, urlMusica } from '../logica/personal.js';
 import { claveValida as claveMusica, ETIQUETAS_LISTA } from '../logica/musica.js';
 import { MATERIAL_PERFIL } from '../logica/material.js';
@@ -141,7 +141,9 @@ const DEFECTOS = {
   // Migración 027: la comunidad del equipo
   comunidad_posts: () => ({ tipo: 'post', texto: null, foto_ruta: null, sesion_id: null, resumen: null, fijada: false, oculta: false, atleta_id: null, creado_en: ahora(), menciones: [], encuesta: null, reto_id: null, tema: null, fotos: null, mejor_comentario: null, publicar_en: null, retenida: false, editado_en: null, foto_alt: null, video_id: null, video_titulo: null, audio_ruta: null, audio_seg: null, fijada_perfil_en: null,
     // (114) el comentario fijado, lo destacado y la receta compartida
-    comentario_fijado: null, destacada_hasta: null, receta_id: null }),
+    comentario_fijado: null, destacada_hasta: null, receta_id: null,
+    // (148) lo pegado (una guía o un protocolo) y de qué quedada o receta de la semana es una foto
+    adjunto: null, evento_id: null, cocinada_id: null }),
   comunidad_comentarios: () => ({ oculto: false, atleta_id: null, creado_en: ahora(), menciones: [], responde_a: null, retenido: false, pegatina: null, audio_ruta: null, audio_seg: null, editado_en: null, foto_ruta: null }),
   // (044) eventos, plantillas y el atleta de la semana
   comunidad_eventos: () => ({ descripcion: null, plazas: null, cancelado_en: null, creado_en: ahora(), actualizado_en: ahora(), creado_por: null }),
@@ -183,7 +185,7 @@ const CASCADA = {
     ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['carrera_peticiones', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
-  guias: [['fichas_ejercicio', 'guia_id']],
+  guias: [['fichas_ejercicio', 'guia_id'], ['comunidad_semana_elegida', 'guia_id']],
   fichas_ejercicio: [['ejercicios_fichas', 'ficha_id']],
   ejercicios: [['ejercicios_fichas', 'ejercicio_id'], ['tecnica_plantillas', 'ejercicio_id'], ['recordatorios_tecnica', 'ejercicio_id'], ['frases_correccion', 'ejercicio_id'], ['videos_modelo', 'ejercicio_id'], ['umbrales_velocidad', 'ejercicio_id']],
   // Como la 032: las reacciones y los destacados se van con su mensaje; (033) y lo fijado
@@ -198,7 +200,7 @@ const CASCADA = {
   // Como la 042: el reparto de un reto por equipos se va con el reto
   comunidad_retos: [['comunidad_reto_equipos', 'reto_id'], ['comunidad_reto_mensajes', 'reto_id']],
   comunidad_eventos: [['comunidad_evento_asistentes', 'evento_id'], ['comunidad_evento_espera', 'evento_id'], ['comunidad_evento_codigos', 'evento_id'], ['comunidad_evento_presentes', 'evento_id'], ['comunidad_evento_intentos', 'evento_id']],
-  recetas: [['recetas_atleta', 'receta_id'], ['recetas_favoritas', 'receta_id']],
+  recetas: [['recetas_atleta', 'receta_id'], ['recetas_favoritas', 'receta_id'], ['comunidad_semana_elegida', 'receta_id']],
   habitos: [['registros_habito', 'habito_id']],
   menu_comidas: [['menu_fotos', 'entrada_id']],   // (079) la foto se va con su comida
   bloques: [['semanas', 'bloque_id']],
@@ -207,7 +209,7 @@ const CASCADA = {
   sesion_ejercicios: [['series', 'sesion_ejercicio_id']],
 };
 // Al borrar estas filas, los comentarios se quedan sin el enlace (on delete set null)
-const ANULAR = { plan_fases: [['bloques', 'fase_id']], objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id'], ['comunidad_retos_propuestas', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id'], ['comunidad_posts', 'comentario_fijado']], recetas: [['menu_comidas', 'receta_id'], ['comunidad_posts', 'receta_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
+const ANULAR = { comunidad_eventos: [['comunidad_posts', 'evento_id']], plan_fases: [['bloques', 'fase_id']], objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id'], ['comunidad_retos_propuestas', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id'], ['comunidad_semana_elegida', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id'], ['comunidad_posts', 'comentario_fijado']], recetas: [['menu_comidas', 'receta_id'], ['comunidad_posts', 'receta_id'], ['comunidad_posts', 'cocinada_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
 
 const cumple = (fila, f = {}) => {
   for (const [k, v] of Object.entries(f.eq || {})) if ((fila[k] ?? null) !== v) return false;
@@ -222,7 +224,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['comunidad_semana_elegida', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -360,6 +362,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_evento_codigos: () => false,
     comunidad_evento_presentes: () => false,
     comunidad_evento_intentos: () => false,
+    // (148) la guía y la receta de la semana, por sus funciones
+    comunidad_semana_elegida: () => false,
     comunidad_retos_amigos_miembros: (x) => x.perfil_id === sesion?.user.id,
     comunidad_seguidos: (x) => x.quien === sesion?.user.id,
     comunidad_competiciones: (x) => x.perfil_id === sesion?.user.id,
@@ -1442,7 +1446,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // (114: y las recetas compartidas, con su resumen; lo destacado, solo de un atleta)
     comunidad_posts: (f) => ['aviso', 'post', 'entreno', 'logro', 'encuesta', 'momento', 'aniversario', 'receta'].includes(f.tipo) && textoCorto(f.texto, 2000) && (!['aviso', 'encuesta'].includes(f.tipo) || f.texto != null)
       && (f.tipo !== 'encuesta' || String(f.texto).length <= 300)
-      && (f.tipo !== 'post' || f.texto != null || f.foto_ruta != null) && ['entreno', 'logro', 'aniversario', 'receta'].includes(f.tipo) === (f.resumen != null) && (!f.fijada || ['aviso', 'encuesta'].includes(f.tipo))
+      && (f.tipo !== 'post' || f.texto != null || f.foto_ruta != null || f.adjunto != null) && ['entreno', 'logro', 'aniversario', 'receta'].includes(f.tipo) === (f.resumen != null) && (!f.fijada || ['aviso', 'encuesta'].includes(f.tipo))
+      // (148: lo pegado, en publicaciones y avisos y sin foto; la quedada y la receta, con su foto; una cosa a la vez)
+      && (f.adjunto == null || (['post', 'aviso'].includes(f.tipo) && f.foto_ruta == null && f.fotos == null)) && (f.evento_id == null || (['post', 'aviso'].includes(f.tipo) && f.foto_ruta != null))
+      && (f.cocinada_id == null || (f.tipo === 'post' && f.foto_ruta != null)) && [f.adjunto, f.evento_id, f.cocinada_id].filter((v) => v != null).length <= 1
       && (f.tipo === 'receta' || f.receta_id == null) && (f.destacada_hasta == null || (f.atleta_id != null && ['post', 'entreno', 'logro', 'receta'].includes(f.tipo)))
       && (f.tipo === 'logro' || f.reto_id == null) && (['post', 'aviso', 'momento'].includes(f.tipo) || f.foto_ruta == null)
       // (045: un momento, con su foto y hasta 140; un aniversario, sin texto ni foto)
@@ -2019,7 +2026,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'comunidad_amigo_rondas', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'comunidad_amigo_animos',
       'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_gracias', 'comunidad_pulso', 'comunidad_pulso_hecho',
       // (145)
-      'comunidad_reto_mensajes', 'comunidad_clubes', 'comunidad_club_miembros', 'esencial_orla', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos'].includes(t)) throw sinPermiso();
+      'comunidad_reto_mensajes', 'comunidad_clubes', 'comunidad_club_miembros', 'esencial_orla', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'comunidad_semana_elegida'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -3522,6 +3529,121 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   }
   // (143) La pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso (solo recuentos), los
   // grupos y las horas del equipo, como la migración
+  // (148) Como la 148: compartir una guía o un protocolo, la guía y la receta de la semana y las fotos (de la quedada y de la receta)
+  function rpc148(nombre, args, uid, coach, yo) {
+    if (!/^comunidad_(148|mis_datos_148|compartir_(guia|protocolo)|guia_semana_poner|receta_semana_poner|semana_quitar|semana|foto_(receta_semana|quedada)|fotos_148)$/.test(nombre)) return undefined;
+    const linea = (s) => String(s ?? '').trim() || null;
+    const lunes = lunesHoy();
+    const desdeLunes = instanteMadrid(lunes, '00:00');
+    const nombreDe = (pid) => dentroTodos().find((m) => m.perfil_id === pid)?.nombre || String(tabla('perfiles').find((p) => p.id === pid && p.rol === 'coach')?.nombre || '').split(' ')[0] || 'Alguien del equipo';
+    const ve = () => !!uid && (coach || soyMiembro());
+    const elegida = (tipo) => tabla('comunidad_semana_elegida').find((s) => s.lunes === lunes && s.tipo === tipo) || null;
+    const soloCoach = () => { if (!coach) throw new Error('Solo el coach'); };
+    // (como fbe_privado.comunidad_publicar_148: un atleta, «post»; el coach, «aviso», que necesita texto)
+    const publicar = ({ texto, adjunto = null, foto = null, evento = null, receta = null }) => {
+      if (!uid || (!coach && !soyMiembro())) throw new Error('Para compartir tienes que estar en la comunidad');
+      const t = linea(texto);
+      if (t && t.length > 2000) throw new Error('Hasta 2.000 letras');
+      if (coach && !t) throw new Error('Escribe unas palabras para el equipo');
+      if (foto != null && !new RegExp(`^${coach ? 'coach' : (yo?.id || '-')}/[A-Za-z0-9]{8,40}\\.jpg$`).test(foto)) throw new Error('Esa foto no vale');
+      const post = { ...DEFECTOS.comunidad_posts(), id: uuid(), tipo: coach ? 'aviso' : 'post', tema: coach ? null : 'charla', autor_id: uid, atleta_id: coach ? null : yo?.id || null, texto: t,
+        adjunto, foto_ruta: foto, evento_id: evento, cocinada_id: receta, retenida: !coach && !!t && moderarEntrada(uid, true, t) };
+      comprobarChecks('comunidad_posts', post);
+      gastarCupo('post');
+      tabla('comunidad_posts').push(post);
+      return post.id;
+    };
+    const compartirGuia = (id, texto) => {
+      const g = tabla('guias').find((k) => k.id === id && k.publicada);
+      if (!g) throw new Error('Esa guía no está en Aprende');
+      return publicar({ texto, adjunto: { tipo: 'guia', guia_id: g.id, clave: g.clave, titulo: g.titulo, ...(g.subtitulo ? { subtitulo: g.subtitulo } : {}) } });
+    };
+    const fotosAbiertas = (e) => !!e && !e.cancelado_en && Date.now() >= Date.parse(e.empieza_en) && Date.now() <= Date.parse(e.empieza_en) + 3 * 864e5
+      && (coach || e.creado_por === uid || tabla('comunidad_evento_asistentes').some((a) => a.evento_id === e.id && a.perfil_id === uid && a.va)
+          || tabla('comunidad_evento_presentes').some((p) => p.evento_id === e.id && p.perfil_id === uid));
+    switch (nombre) {
+      case 'comunidad_148': return true;
+      case 'comunidad_compartir_guia': return compartirGuia(args.p_guia, args.p_texto);
+      case 'comunidad_compartir_protocolo': {
+        const n = PROTOCOLOS_RETO_145.includes(args.p_protocolo) ? NOMBRES_PROTOCOLO_145[args.p_protocolo] : null;
+        if (!n) throw new Error('Ese protocolo no se comparte en el equipo');
+        return publicar({ texto: args.p_texto, adjunto: { tipo: 'protocolo', id: args.p_protocolo, titulo: n } });
+      }
+      case 'comunidad_guia_semana_poner': {
+        soloCoach();
+        const t = linea(args.p_texto);
+        if (!t || t.length < 3 || t.length > 300) throw new Error('Cuenta por qué esta guía, entre 3 y 300 letras');
+        const post = compartirGuia(args.p_guia, t);
+        const s = elegida('guia');
+        if (s) Object.assign(s, { guia_id: args.p_guia, post_id: post, texto: t, puesta_en: ahora() });
+        else tabla('comunidad_semana_elegida').push({ lunes, tipo: 'guia', guia_id: args.p_guia, receta_id: null, post_id: post, texto: t, puesta_en: ahora() });
+        return post;
+      }
+      case 'comunidad_receta_semana_poner': {
+        soloCoach();
+        if (!tabla('recetas').some((r) => r.id === args.p_receta && r.para_todos)) throw new Error('Esa receta no está en el recetario del equipo');
+        const t = linea(args.p_texto);
+        if (t && (t.length < 3 || t.length > 300)) throw new Error('Unas palabras, entre 3 y 300 letras');
+        const s = elegida('receta');
+        if (s) Object.assign(s, { receta_id: args.p_receta, texto: t, puesta_en: ahora() });
+        else tabla('comunidad_semana_elegida').push({ lunes, tipo: 'receta', guia_id: null, receta_id: args.p_receta, post_id: null, texto: t, puesta_en: ahora() });
+        return null;
+      }
+      case 'comunidad_semana_quitar': {
+        soloCoach();
+        db.comunidad_semana_elegida = tabla('comunidad_semana_elegida').filter((s) => !(s.lunes === lunes && s.tipo === args.p_tipo));
+        return null;
+      }
+      case 'comunidad_semana': {
+        if (!ve()) return null;
+        const sg = elegida('guia'), sr = elegida('receta');
+        const g = sg && tabla('guias').find((k) => k.id === sg.guia_id && k.publicada);
+        const r = sr && tabla('recetas').find((k) => k.id === sr.receta_id && k.para_todos);
+        const suyas = r ? tabla('comunidad_posts').filter((x) => x.cocinada_id === r.id && x.creado_en >= desdeLunes) : [];
+        const limpio = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
+        return {
+          lunes,
+          guia: g ? limpio({ guia_id: g.id, clave: g.clave, titulo: g.titulo, subtitulo: g.subtitulo, texto: sg.texto, post_id: sg.post_id && postVisible(sg.post_id) ? sg.post_id : null,
+            comentarios: tabla('comunidad_comentarios').filter((c) => c.post_id === sg.post_id && !c.oculto && !c.retenido).length }) : null,
+          receta: r ? limpio({ receta_id: r.id, nombre: r.nombre, kcal: r.kcal, proteina_g: r.proteina_g, carbos_g: r.carbos_g, grasa_g: r.grasa_g, minutos: r.minutos, raciones: r.raciones, texto: sr.texto,
+            hechas: new Set(suyas.filter((x) => postVisible(x.id)).map((x) => x.autor_id)).size, yo: suyas.some((x) => x.autor_id === uid) }) : null,
+        };
+      }
+      case 'comunidad_foto_receta_semana': {
+        if (coach) throw new Error('La foto de la receta la suben los atletas');
+        const s = elegida('receta');
+        if (!s) throw new Error('Esta semana no hay receta del equipo');
+        if (tabla('comunidad_posts').some((x) => x.cocinada_id === s.receta_id && x.autor_id === uid && x.creado_en >= desdeLunes)) throw new Error('Ya has subido tu foto de esta receta');
+        if (!args.p_ruta) throw new Error('Elige una foto');
+        return publicar({ texto: args.p_texto, foto: args.p_ruta, receta: s.receta_id });
+      }
+      case 'comunidad_foto_quedada': {
+        if (!fotosAbiertas(buscar('comunidad_eventos', args.p_evento))) throw new Error('Las fotos de una quedada las suben quienes iban, desde que empieza hasta tres días después');
+        if (tabla('comunidad_posts').filter((x) => x.evento_id === args.p_evento && x.autor_id === uid).length >= 3) throw new Error('Como mucho tres fotos tuyas por quedada');
+        if (!args.p_ruta) throw new Error('Elige una foto');
+        return publicar({ texto: args.p_texto, foto: args.p_ruta, evento: args.p_evento });
+      }
+      case 'comunidad_fotos_148': {
+        if (!ve()) return [];
+        const sr = elegida('receta');
+        const hace60 = new Date(Date.now() - 60 * 864e5).toISOString();
+        return tabla('comunidad_posts').filter((x) => ((x.evento_id && x.creado_en > hace60) || (sr && x.cocinada_id === sr.receta_id && x.creado_en >= desdeLunes)) && postVisible(x.id))
+          .sort((a, b2) => String(b2.creado_en).localeCompare(String(a.creado_en)))
+          .map((x) => ({ clase: x.evento_id ? 'quedada' : 'receta', ref: x.evento_id || x.cocinada_id, post_id: x.id, foto_ruta: x.foto_ruta, nombre: nombreDe(x.autor_id), yo: x.autor_id === uid, en: x.creado_en }));
+      }
+      case 'comunidad_mis_datos_148': {
+        if (!uid) return null;
+        const mias = tabla('comunidad_posts').filter((x) => x.autor_id === uid);
+        return {
+          guias_y_protocolos_compartidos: mias.filter((x) => x.adjunto).map((x) => ({ cuando: x.creado_en, que: x.adjunto.tipo, titulo: x.adjunto.titulo, texto: x.texto })),
+          fotos_de_quedadas: mias.filter((x) => x.evento_id).map((x) => ({ cuando: x.creado_en, evento: buscar('comunidad_eventos', x.evento_id)?.titulo || null, foto: x.foto_ruta, texto: x.texto })),
+          recetas_de_la_semana_hechas: mias.filter((x) => x.cocinada_id).map((x) => ({ cuando: x.creado_en, receta: tabla('recetas').find((r) => r.id === x.cocinada_id)?.nombre || null, foto: x.foto_ruta, texto: x.texto })),
+        };
+      }
+      default: return undefined;
+    }
+  }
+
   // (147) Como la 147: las quedadas de verdad (salidas de carrera por ritmos y el código para confirmar que se estuvo)
   function rpc147(nombre, args, uid, coach, yo) {
     if (!/^comunidad_(147|mis_datos_147|evento_carrera|evento_ritmo|evento_codigo|evento_estuve|eventos_ritmos|eventos_presentes)$/.test(nombre)) return undefined;
@@ -3950,6 +4072,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (r145 !== undefined) return r145;
     const r147 = rpc147(nombre, args || {}, uid, coach, yo);
     if (r147 !== undefined) return r147;
+    const r148 = rpc148(nombre, args || {}, uid, coach, yo);
+    if (r148 !== undefined) return r148;
     const r114 = rpc114(nombre, args || {}, uid, coach, yo);
     if (r114 !== undefined) return r114;
     const r113 = rpc113(nombre, args || {}, uid, coach, yo);
