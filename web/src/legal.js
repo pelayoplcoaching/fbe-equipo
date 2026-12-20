@@ -200,7 +200,7 @@
 // Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (143, 20/12/2026) 2026-12.70: «La comunidad, a tu medida»: la pregunta del día y los rituales, las gracias, el bingo, el pulso
 // (anónimo), las horas del equipo y publicar para un grupo. Solo con la 143 (api.comunidad143()); sin ella, la 2026-12.69
-// (VERSION_LEGAL_SIN_143). PENDIENTE del visto bueno de Pelayo.
+// (VERSION_LEGAL_SIN_143). Aprobado por Pelayo el 20/12/2026 a las 11:54 («te doy visto bueno a todo»).
 // (A2 #11, 19/12/2026) 2026-12.68: «La app de iPhone»: resumir un hilo largo de la comunidad en el propio iPhone (Apple
 // Intelligence; solo con lo que ya ve quien lo pide; no se guarda). Sin migración.
 // Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).

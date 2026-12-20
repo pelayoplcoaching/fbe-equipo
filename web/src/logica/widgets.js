@@ -81,6 +81,18 @@ export function piezaTravesia({ total = 0, estrellas = 0, semana = 0, ruta = nul
   return p;
 }
 
+// (iPhone 1.0.9, 20/12/2026) «Tu equipo hoy» (y los ánimos en el reloj): quién del equipo ha dicho que entrena hoy y a qué
+// hora (sin ti; hasta 4 nombres y cuántos son), cómo va el reto del equipo en marcha y quién te ha animado esta semana (hasta
+// 3 nombres y cuántos). Solo nombres del equipo y recuentos de constancia: nada de salud ni de kilos. Sin nada que enseñar, null
+const UNIDAD_RETO = { sesiones: 'sesiones', cardio: 'min', semanas: 'semanas' };
+export function piezaEquipo({ entrenan = [], reto = null, animos = [] } = {}) {
+  const hoy = (entrenan || []).filter((x) => x?.nombre).map((x) => ({ n: corta(x.nombre, 18), ...(x.hora ? { h: String(x.hora).slice(0, 5) } : {}) }));
+  const an = (animos || []).filter(Boolean).map((n) => corta(n, 18));
+  const r = reto?.titulo && Number(reto.objetivo) > 0 ? { t: corta(reto.titulo, 40), v: Math.max(0, entero(reto.valor) || 0), m: entero(reto.objetivo), u: UNIDAD_RETO[reto.medida] || 'sesiones', ...(reto.equipo ? { eq: true } : {}) } : null;
+  if (!hoy.length && !an.length && !r) return null;
+  return { ...(hoy.length ? { hoy: hoy.slice(0, 4), nHoy: hoy.length } : {}), ...(r ? { reto: r } : {}), ...(an.length ? { animos: an.slice(0, 3), nAnimos: an.length } : {}) };
+}
+
 // (App Store, 15/12/2026) 11 · El apunte que toca repasar, para el aviso de «Apuntes por repasar»
 export function piezaRepaso(x) {
   if (!x?.id || !x.q || !x.r) return null;
@@ -161,6 +173,7 @@ export function datosWidgets(piezas = {}, { fecha, ahora = new Date() } = {}) {
   if (piezas.menu) d.menu = piezas.menu;
   if (piezas.travesia) d.travesia = piezas.travesia;
   if (piezas.repaso) d.repaso = piezas.repaso;
+  if (piezas.equipo) d.equipo = piezas.equipo;
   // lo de mañana: lo de hoy sin marcar (lo ya cumplido de la semana, como está)
   if (piezas.manana) d.manana = { ...piezas.manana, falta: falta.length ? falta.map((x) => ({ ...x, hecho: !!x.sem })) : undefined };
   return d;

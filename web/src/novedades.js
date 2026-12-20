@@ -7,7 +7,7 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.345': {
-    // (20/12/2026: la tanda B2 de la comunidad, segunda parte, con la migración 143. PENDIENTE del visto bueno de Pelayo)
+    // (20/12/2026: la tanda B2 de la comunidad, segunda parte, con la migración 143. Pelayo dio el visto bueno a todo a las 11:54)
     atleta: [
       'En el muro, la pregunta del día: el lunes, tu objetivo de la semana; el viernes, tu victoria. Se contesta en una línea.',
       'En Equipo, da las gracias a quien te ha echado una mano, y mira a qué horas entrena el equipo.',

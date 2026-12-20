@@ -32,7 +32,7 @@ const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
   // (lo de mañana: Hoy deja la fecha y la sesión que toca; la semana, su número y el bloque salen de sus piezas de hoy, sin
   // la racha, que cambia según lo de hoy)
-  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), equipo: (L, e) => L.piezaEquipo(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 // (App de iPhone 1.0.7, foto del plato) «Menú de hoy» enseña la foto de la comida que toca: la de la casa de esa receta o,
@@ -346,7 +346,7 @@ export function oirDescanso() {
 // (13/12/2026, remate de widgets) cada casilla de «Lo de hoy» abre su tarjeta (suplementos o protocolos); «Menú de hoy»,
 // la comida que toca en Comidas (fbeequipo://ir/comidas/cena); «Por revisar», la bandeja con su filtro
 // (fbeequipo://ir/revisar/sesiones: lo recoge CoachApp)
-const SITIOS = { sesion: '#sesion', empezar: '#empezar', travesia: '#travesia', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const SITIOS = { sesion: '#sesion', empezar: '#empezar', travesia: '#travesia', equipo: '#equipo', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
 const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy', suplementos: 'suplementos', protocolos: 'protocolos' };
 export function anclaDeEnlace(url) {
   const u = String(url || '').trim();

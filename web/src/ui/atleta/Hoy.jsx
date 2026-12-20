@@ -92,6 +92,8 @@ const DirectoHoy = perezoso(() => import('../Videos.jsx'), 'DirectoHoy', { mient
 // (y lo del estante «Para aprender», que está más abajo y con su hueco guardado, y el plan de la semana, que se abre al tocar)
 const TarjetaApuntes = perezoso(() => import('./ApuntesTarjeta.jsx'), 'TarjetaApuntes', { mientras: null });
 const TarjetaTravesia = perezoso(() => import('./TravesiaTarjeta.jsx'), 'TarjetaTravesia', { mientras: null });
+// (iPhone 1.0.9) «Tu equipo hoy» y los ánimos en el reloj: solo en la app (en el navegador no pide nada)
+const PiezaEquipo = perezoso(() => import('./PiezaEquipo.jsx'), 'PiezaEquipo', { mientras: null });
 const PlanSemana = perezoso(() => import('./Plan.jsx'), 'PlanSemana', { mientras: null });
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
@@ -1112,6 +1114,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       </Reserva>
       {/* (diseño 9) Lo de debajo es detalle: va plegado en filas que se abren al tocarlas (y «Tu día» las abre al ir a ellas).
           (v0.140) en el orden que haya elegido el atleta («Ordenar Hoy»); lo que oculta, plegado al final */}
+      {!propio && dentroDeLaApp() && <PiezaEquipo />}
       <Tramo titulo="El detalle de hoy" apilado>{visibles.map((id) => <Fragment key={id}>{bloquesHoy[id]}</Fragment>)}</Tramo>
       {carreraAbierta && <TuCarrera alCerrar={() => setCarreraAbierta(false)} />}
       {verRacha && <PantallaRacha racha={constancia.datos?.racha || 0} semanas={constancia.datos?.semanas || []} diasSemana={constancia.datos?.diasSemana || null} hoy={hoy} alCerrar={() => setVerRacha(false)} />}
