@@ -25,6 +25,7 @@ struct FBEWidgets: WidgetBundle {
             ControlSesion()
             ControlDescanso()
             ControlGrabarSerie()
+            ControlEscribirCoach()
         }
     }
 }
@@ -85,5 +86,31 @@ struct ControlGrabarSerie: ControlWidget {
         }
         .displayName("Grabar la serie")
         .description("Abre la cámara para grabar tu serie, también con la pantalla bloqueada.")
+    }
+}
+
+/// (mensajes con la app oficial, 153) Abre el chat (al atleta, con su coach; al coach, sus mensajes). En el Centro de control,
+/// en la pantalla bloqueada o en el botón de Acción.
+@available(iOS 18.0, *)
+struct AbrirChat: AppIntent {
+    static var title: LocalizedStringResource = "Escribir a mi coach"
+    static var openAppWhenRun: Bool = true
+    init() {}
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(Enlace.url("ir/mensajes")))
+    }
+}
+
+@available(iOS 18.0, *)
+struct ControlEscribirCoach: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "fbe.control.chat") {
+            ControlWidgetButton(action: AbrirChat()) {
+                Label("Escribir a mi coach", systemImage: "bubble.left.and.bubble.right.fill")
+            }
+            .tint(Paleta.lila)
+        }
+        .displayName("Escribir a mi coach")
+        .description("Abre el chat con tu coach.")
     }
 }

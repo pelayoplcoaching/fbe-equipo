@@ -67,6 +67,14 @@ check(/F\?\.avisoContenido/.test(hoja) && /F\.ponerAvisoContenido/.test(hoja), '
 check(/pluginNativo\('FbeApp'\)\?\.avisoPropio/.test(dentro), 'el aviso dentro de la app sale en el iPhone desde esta versión');
 check(/F\.ponerLlave\(/.test(appExtra) && /quitarLlave/.test(nativo), 'la web pide la llave con su sesión y la quita al salir');
 
+console.log('\nSiri, Atajos y el Centro de control');
+const atajos = leer('nativa/ios/App/App/Atajos.swift');
+const fbeW = leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift');
+check(/struct EscribirACoach: AppIntent/.test(atajos) && /AjustesChat\.actual\(\)\.llaveViva/.test(atajos) && /requestConfirmation\(/.test(atajos) && /confirmationActionName: \.send/.test(atajos), '«Escribir a mi coach»: con la llave del móvil y pidiendo confirmación antes de enviar');
+check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, 'las frases de Siri de la app no pasan de diez (el máximo de Apple)');
+check(/ControlEscribirCoach\(\)/.test(fbeW) && /OpenURLIntent\(Enlace\.url\("ir\/mensajes"\)\)/.test(fbeW), 'el control del Centro de control abre el chat');
+check(/mensajes: '#mensajes'|RUTA_SEGURA/.test(leer('web/src/ui/widgets-app.js')), 'y la web sabe abrir fbeequipo://ir/mensajes');
+
 console.log('\nEncaja con el servidor (apns.js) y la web');
 check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');
 check(/x\.borrador && \/\^#mensajes/.test(avisosApp) && /m\.ponerRespuesta\(String\(x\.borrador\), String\(x\.url\)\)/.test(avisosApp), 'al tocar el aviso de «no se ha podido», el chat lo manda al abrirse');

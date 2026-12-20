@@ -241,6 +241,33 @@ struct PreguntarAFBE: AppIntent {
     }
 }
 
+/// (mensajes con la app oficial, 153) «Escribir a mi coach»: dictas o escribes, te lo lee y, si dices que sí, se manda al chat
+/// sin abrir la app (con la llave del móvil, que la app renueva al abrirse: AjustesChat, WidgetsDatos.swift). Para el atleta.
+/// Sale en la app Atajos y en el botón de Acción (las frases de Siri de la app ya son diez, el máximo de Apple).
+@available(iOS 17.0, *)
+struct EscribirACoach: AppIntent {
+    static var title: LocalizedStringResource = "Escribir a mi coach"
+    static var description = IntentDescription("Manda un mensaje a tu coach sin abrir la app. Te lo lee antes de enviarlo.")
+    @Parameter(title: "Mensaje", requestValueDialog: IntentDialog("¿Qué le digo a tu coach?"))
+    var mensaje: String
+    init() {}
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let texto = mensaje.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !texto.isEmpty else { return .result(dialog: "No me has dicho nada para tu coach.") }
+        guard let llave = AjustesChat.actual().llaveViva else {
+            return .result(dialog: "Abre FBE Equipo una vez y vuelve a probar.")
+        }
+        try await requestConfirmation(result: .result(dialog: IntentDialog(stringLiteral: "¿Le mando a tu coach: «\(String(texto.prefix(200)))»?")),
+                                      confirmationActionName: .send)
+        let enviado = await withCheckedContinuation { (seguir: CheckedContinuation<Bool, Never>) in
+            ChatAviso.pedir(llave, ["accion": "responder", "texto": String(texto.prefix(4000)), "cliente": UUID().uuidString.lowercased()]) { res in
+                seguir.resume(returning: res != nil)
+            }
+        }
+        return .result(dialog: IntentDialog(stringLiteral: enviado ? "Enviado a tu coach." : "No he podido enviarlo. Inténtalo desde la app."))
+    }
+}
+
 @available(iOS 17.0, *)
 struct AtajosFBE: AppShortcutsProvider {
     /// (Belleza Excelsior 579) en la app Atajos y en Spotlight, las fichas de FBE Equipo en el morado de la app (antes, el color por defecto)
