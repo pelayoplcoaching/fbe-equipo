@@ -387,25 +387,6 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: sinMovimiento() ? 'auto' : 'smooth' });
   };
 
-  // v0.55: la píldora del día arriba mientras se desplaza (se va al parar). Solo transform y opacidad; lo que se mide va
-  // en un requestAnimationFrame y el estado solo cambia cuando cambia el día o aparece/se va
-  const [pildora, setPildora] = useState({ dia: '', ver: false });
-  useEffect(() => {
-    let raf = 0, t = null;
-    const medir = () => {
-      raf = 0;
-      const tope = (document.querySelector('.cabecera')?.getBoundingClientRect().bottom || 0) + (document.querySelector('.chat-fijado')?.getBoundingClientRect().height || 0) + 8;
-      let dia = '';
-      for (const s of document.querySelectorAll('.chat-lista .chat-dia')) { if (s.getBoundingClientRect().top <= tope) dia = s.dataset.dia || ''; else break; }
-      setPildora((p) => (p.dia === dia && p.ver === !!dia ? p : { dia, ver: !!dia }));
-      clearTimeout(t);
-      t = setTimeout(() => setPildora((p) => (p.ver ? { ...p, ver: false } : p)), 1300);
-    };
-    const al = () => { if (!raf) raf = requestAnimationFrame(medir); };
-    window.addEventListener('scroll', al, { passive: true });
-    return () => { window.removeEventListener('scroll', al); cancelAnimationFrame(raf); clearTimeout(t); };
-  }, []);
-
   // v0.55: el cuadro de escribir, pegado encima del teclado del móvil (visualViewport: lo que tapa el teclado se pone
   // en --teclado y la barra sube eso); si estabas abajo del todo, sigues abajo al abrirse
   useEffect(() => {
@@ -414,18 +395,23 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const raizDoc = document.documentElement;
     let raf = 0;
     let antes = 0;
+    let primeraVez = true;
     const poner = () => {
       raf = 0;
       // (lo que tapa menos de 80 px es la barra del navegador o un pellizco, no el teclado)
       const medida = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       const tapa = medida > 80 && vv.scale <= 1.01 ? medida : 0;
       const estaba = abajoRef.current;
-      raizDoc.style.setProperty('--teclado', `${tapa}px`);
-      if (tapa) raizDoc.dataset.teclado = ''; else delete raizDoc.dataset.teclado;
       // (v0.58.1) solo si se abre o se cierra el teclado: en el iPhone, visualViewport también avisa al moverse la barra de
       // Safari o al rebotar, y eso devolvía abajo del todo a quien empezaba a subir
       const cambia = tapa !== antes;
       antes = tapa;
+      // (fluidez, 20/12/2026) y solo entonces se toca la página: --teclado está en <html> y cambiarlo, aunque fuera al mismo
+      // valor, recalculaba el estilo de toda la app en cada aviso de visualViewport (al desplazar, varios por segundo)
+      if (!cambia && primeraVez === false) return;
+      primeraVez = false;
+      raizDoc.style.setProperty('--teclado', `${tapa}px`);
+      if (tapa) raizDoc.dataset.teclado = ''; else delete raizDoc.dataset.teclado;
       if (estaba && cambia) requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
     };
     const al = () => { if (!raf) raf = requestAnimationFrame(poner); };
@@ -665,7 +651,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const limpiarCompositor = () => {
     setTexto(''); setCitando(null); setEditando(null); setRapidasFuera(false);
     borrarBorrador(almacen(), miId, atletaId);
-    if (area.current) area.current.style.height = 'auto';
+    if (area.current) { area.current.style.height = 'auto'; area.current.classList.remove('desborda'); area.current._fbeLargo = -1; }
   };
 
   async function enviar(e) {
@@ -1040,6 +1026,27 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         alContexto={() => (c.contexto.tipo === 'archivo' ? setAbierto(c) : enBurbuja.current.irContexto?.(c.contexto))} alReacciones={() => setQuien(c)} alFallo={() => setFallido(c)}
         alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()} />
   );
+  // (fluidez, 20/12/2026) La lista, memorizada: al escribir (cada tecla cambia «texto») el chat se vuelve a pintar, pero lo de
+  // dentro de la lista es el mismo y Preact se lo salta entero (antes repasaba las 400 burbujas en cada tecla). Aquí va todo
+  // lo que usa la lista; si una burbuja pasa a depender de algo más, hay que añadirlo.
+  const listaPintada = useMemo(() => grupos.map((g) => (
+          <section key={g.clave} class="chat-dia" data-dia={g.dia} aria-label={g.dia}>
+            <span class="chat-sep">{g.dia}</span>
+            {gruposMosaico(g.items, fotoSola, cortesMosaico).map((x) => (x.tipo === 'mosaico' ? (
+              <Fragment key={x.clave}>
+                {sep?.id === x.cs[0].id && separadorSinLeer}
+                <div class={`chat-mosaico ${x.cs[0].autor === yo ? 'mio' : 'suyo'}`} data-n={Math.min(x.cs.length, 4)} role="group" aria-label={`${x.cs.length} fotos`}>
+                  {x.cs.map((c) => <Fragment key={c.cliente_id || c.id}>{pintar(c, true)}</Fragment>)}
+                </div>
+              </Fragment>
+            ) : (
+              <Fragment key={x.c.cliente_id || x.c.id}>
+                {sep?.id === x.c.id && separadorSinLeer}
+                {pintar(x.c)}
+              </Fragment>
+            )))}
+          </section>
+        )), [grupos, agrupado, porId, yo, miId, primerNombre, buscando, consulta, actualId, resaltada, hayMas, vigente?.comentario_id, seleccion, sep?.id, sep?.n, sinLeerDelOtro, !!conocidos.current]);
   const herramientas = (
     <>
       <button type="button" class="btn btn-icono plano" aria-label="Buscar en el chat" onClick={abrirBusqueda}><Icono n="buscar" /></button>
@@ -1131,7 +1138,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   useMarcaPagina('hay-chat-barra');
   enBurbuja.current = { alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
   return (
-    <div class={`chat msjc ${fondo && cabecera ? 'con-fondo' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
+    <div class={`chat msjc ${fondo && cabecera ? 'con-fondo' : ''} ${vigente ? 'con-fijado' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
       {soltando && <div class="chat-soltar" aria-hidden="true"><Icono n="clip" /><strong>Suelta aquí para adjuntarlo</strong><span class="peq">Fotos, vídeos o PDF</span></div>}
       {fondo && cabecera && <FondoChat />}
       {cabecera ? (
@@ -1184,30 +1191,13 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
                 : 'Para lo que no es de una sesión concreta (un viaje, una molestia, una duda): tu coach lo recibe al momento, también fotos, vídeos y PDF.'}
             </Vacio>
           </div>
-        ) : grupos.map((g) => (
-          <section key={g.clave} class="chat-dia" data-dia={g.dia} aria-label={g.dia}>
-            <span class="chat-sep">{g.dia}</span>
-            {gruposMosaico(g.items, fotoSola, cortesMosaico).map((x) => (x.tipo === 'mosaico' ? (
-              <Fragment key={x.clave}>
-                {sep?.id === x.cs[0].id && separadorSinLeer}
-                <div class={`chat-mosaico ${x.cs[0].autor === yo ? 'mio' : 'suyo'}`} data-n={Math.min(x.cs.length, 4)} role="group" aria-label={`${x.cs.length} fotos`}>
-                  {x.cs.map((c) => <Fragment key={c.cliente_id || c.id}>{pintar(c, true)}</Fragment>)}
-                </div>
-              </Fragment>
-            ) : (
-              <Fragment key={x.c.cliente_id || x.c.id}>
-                {sep?.id === x.c.id && separadorSinLeer}
-                {pintar(x.c)}
-              </Fragment>
-            )))}
-          </section>
-        ))}
+        ) : listaPintada}
         {/* (mensajes, B41) «escribiendo…» también abajo, como una burbuja en su sitio */}
         {escribe && vista.length > 0 && <div class={`chat-escribe-burbuja ${escribe === 'voz' ? 'voz' : ''}`} aria-hidden="true"><i /><i /><i /></div>}
         {modo === 'demo' && !conv.cargando && <p class="mini terciario chat-nota">En la demo no hay nadie al otro lado: lo que escribas se queda aquí.</p>}
         <span ref={fin} class="chat-fin" aria-hidden="true" />
       </div>
-      <span class={`chat-dia-flotante ${pildora.ver ? 'visible' : ''}`} aria-hidden="true">{pildora.dia}</span>
+      <PildoraDia />
       {volverA && (
         <button type="button" class={`chat-volver ${volverA.abajo ? 'abajo' : 'arriba'}`} aria-label="Volver a donde estabas"
           onClick={() => { const y = volverA.y; setVolverA(null); window.scrollTo({ top: y, behavior: sinMovimiento() ? 'auto' : 'smooth' }); }}>
@@ -1481,10 +1471,36 @@ function volverAlAncla(a) {
 }
 
 function ajustarAlto(el) {
-  // Hasta unas 6 líneas; después, se desplaza dentro
-  const max = Math.round(parseFloat(getComputedStyle(el).lineHeight || '20') * 6 + 20) || 150;
-  el.style.height = 'auto';
-  el.style.height = `${Math.min(max, el.scrollHeight)}px`;
+  // Hasta unas 6 líneas; después, se desplaza dentro. (fluidez, 20/12/2026) El tope se mide una vez por tamaño de letra (antes,
+  // en cada tecla). Al escribir, solo se toca el alto si el texto ya no cabe (antes se ponía «auto» y se volvía a medir en
+  // cada tecla: dos cambios de estilo y dos recálculos por letra); al borrar o al cambiarlo entero, sí se mide de nuevo.
+  const clave = document.documentElement.className.match(/\bletra-\S+/)?.[0] || '';
+  if (!el._fbeMax || el._fbeMaxClave !== clave) {
+    el._fbeMax = Math.round(parseFloat(getComputedStyle(el).lineHeight || '20') * 6 + 20) || 150;
+    el._fbeMaxClave = clave;
+    el._fbeLargo = -1;
+  }
+  const largo = el.value.length;
+  const crece = el._fbeLargo >= 0 && largo >= el._fbeLargo;
+  el._fbeLargo = largo;
+  if (crece) {
+    if (el.scrollHeight > el.clientHeight + 1 && el.clientHeight < el._fbeMax) el.style.height = `${Math.min(el._fbeMax, el.scrollHeight + (el.offsetHeight - el.clientHeight))}px`;
+  } else {
+    const antes = el.style.height;
+    el.style.height = 'auto';
+    const alto = `${Math.min(el._fbeMax, el.scrollHeight + (el.offsetHeight - el.clientHeight))}px`;
+    el.style.height = alto === antes ? antes : alto;
+  }
+  // (el degradado de arriba, solo si ya no cabe todo: mensajes-a.css B16)
+  el.classList.toggle('desborda', el.scrollHeight > el.clientHeight + 1);
+}
+// (fluidez) true desde que «valor» cambia con el componente ya montado (y para siempre): la animación de llegada va
+// solo en lo que cambia a la vista, no en todo lo que se pinta al abrir
+function useCambio(valor) {
+  const r = useRef(null);
+  if (r.current === null) r.current = { v: valor, cambio: false };
+  else if (r.current.v !== valor) { r.current.v = valor; r.current.cambio = true; }
+  return r.current.cambio;
 }
 const textoAdjuntos = (xs) => {
   if (xs.length === 1) return xs[0].esPdf ? 'Documento PDF' : xs[0].esVideo ? 'Vídeo' : 'Foto';
@@ -1546,6 +1562,9 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const responder = !eliminado && !c.programado && !c.pendiente && !c.fallo && !seleccionando;
   const conMenu = (!eliminado || mio) && !c.pendiente;
   const reacciones = resumenReacciones(c.reacciones, miId);
+  // (fluidez, 20/12/2026) la reacción y la estrella saltan solo si llegan con el chat abierto (no al abrirlo, en todas)
+  const saltaReaccion = useCambio(reacciones.map((r) => r.emoji).join(''));
+  const saltaEstrella = useCambio(!!c.destacado);
   const est = estadoEnvio(c, yo);
   const emojis = !c.archivo && !citado && !etq && !eliminado && !c.responde_a && !c.reenviado ? soloEmojis(c.texto) : 0;
   const largo = !eliminado && !entero && !esMarcador(c) ? recortarLargo(c.texto) : { texto: c.texto, cortado: false };
@@ -1608,7 +1627,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const pieDentro = (
     <>
       {fijado && <span class="burbuja-fijada" title="Fijado"><Icono n="chincheta" /><span class="sr">Fijado</span></span>}
-      {c.destacado && <span class="burbuja-estrella" title="Destacado"><Icono n="estrella" /><span class="sr">Destacado</span></span>}
+      {c.destacado && <span class={`burbuja-estrella ${saltaEstrella ? 'salta' : ''}`} title="Destacado"><Icono n="estrella" /><span class="sr">Destacado</span></span>}
       {c.editado_en && !eliminado && <span class="burbuja-editado">Editado</span>}
       {c.programado ? <span class="programado"><Icono n="reloj" />Programado para el {fmtProgramado(c.enviar_en)}</span> : <span class="burbuja-hora">{hora}</span>}
       <Ticks estado={est} />
@@ -1659,7 +1678,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       <span class={`burbuja-pie ${c.programado ? 'pie-bloque' : ''} ${soloMedio ? 'sobre-medio' : ''}`}>{pieDentro}</span>
       {conMenu && !seleccionando && <button type="button" class="burbuja-mas" aria-label="Más opciones" aria-haspopup="dialog" onClick={alMenu} style={soloBotones() ? 'opacity:1;pointer-events:auto' : undefined}><Icono n="abajo" /></button>}
       {reacciones.length > 0 && (
-        <button type="button" class="burbuja-reacciones" key={reacciones.map((r) => r.emoji).join('')} onClick={alReacciones}
+        <button type="button" class={`burbuja-reacciones ${saltaReaccion ? 'salta' : ''}`} key={reacciones.map((r) => r.emoji).join('')} onClick={alReacciones}
           aria-label={`Reacciones: ${reacciones.map((r) => `${NOMBRE_EMOJI[r.emoji]} ${r.n}`).join(', ')}. Ver quién ha reaccionado`}>
           {reacciones.map((r) => <span key={r.emoji} aria-hidden="true">{r.emoji}</span>)}
           {c.reacciones.length > 1 && <span class="num" aria-hidden="true">{c.reacciones.length}</span>}
@@ -1856,6 +1875,31 @@ function SubidaChat({ x, alCancelar, alReintentar }) {
       )}
     </div>
   );
+}
+
+// v0.55: la píldora del día arriba mientras se desplaza (se va al parar). Solo transform y opacidad; lo que se mide va
+// en un requestAnimationFrame y el estado solo cambia cuando cambia el día o aparece/se va. (fluidez, 20/12/2026) En su
+// propio componente: al salir y al irse ya no se vuelve a pintar el chat entero (con 400 mensajes, a cada rato al desplazar)
+function PildoraDia() {
+  const [pildora, setPildora] = useState({ dia: '', ver: false });
+  useEffect(() => {
+    let raf = 0, t = null;
+    const medir = () => {
+      raf = 0;
+      const tope = (document.querySelector('.cabecera')?.getBoundingClientRect().bottom || 0) + (document.querySelector('.chat-fijado')?.getBoundingClientRect().height || 0) + 8;
+      // (de abajo arriba con búsqueda por mitades: antes medía todos los días, del primero al de la pantalla)
+      const dias = document.querySelectorAll('.chat-lista .chat-dia');
+      let a = 0, b = dias.length - 1, dia = '';
+      while (a <= b) { const m = (a + b) >> 1; if (dias[m].getBoundingClientRect().top <= tope) { dia = dias[m].dataset.dia || ''; a = m + 1; } else b = m - 1; }
+      setPildora((p) => (p.dia === dia && p.ver === !!dia ? p : { dia, ver: !!dia }));
+      clearTimeout(t);
+      t = setTimeout(() => setPildora((p) => (p.ver ? { ...p, ver: false } : p)), 1300);
+    };
+    const al = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    window.addEventListener('scroll', al, { passive: true });
+    return () => { window.removeEventListener('scroll', al); cancelAnimationFrame(raf); clearTimeout(t); };
+  }, []);
+  return <span class={`chat-dia-flotante ${pildora.ver ? 'visible' : ''}`} aria-hidden="true">{pildora.dia}</span>;
 }
 
 // La foto o el vídeo dentro de la burbuja: la miniatura si la hay; si no (o si no carga), el propio archivo.

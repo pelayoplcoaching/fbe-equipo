@@ -16,10 +16,11 @@
 
 /* (B28, el salto del emoji solo, quitado: la animacion de la reaccion acaba mas grande y la burbuja se salia de la pantalla) */
 
-/* B30 y B31 la reaccion vuela a su esquina y su numero entra rodando */
+/* B30 y B31 la reaccion vuela a su esquina y su numero entra rodando (solo la que llega con el chat abierto) */
+@keyframes msjf-salta { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-reacciones:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .msjc .burbuja-reacciones .num:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-block; animation: abajo-entra .3s ease-out both; }
+  .msjc .burbuja-reacciones.salta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .msjc .burbuja-reacciones.salta .num:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-block; animation: abajo-entra .3s ease-out backwards; }
 }
 
 /* B32 las fotos seguidas, en mosaico */
@@ -56,9 +57,7 @@
 
 /* B40 leido: el doble check se pinta del color de tu acento al llegar a leido */
 .msjc .burbuja-pie .visto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: color .45s ease-out; }
-@media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-pie .visto.leido:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .45s ease-out both; }
-}
+/* (fluidez) sin el salto: corria en cada ✓✓ al abrir el chat y dejaba una capa por cada uno (200 en un chat largo) */
 
 /* B41 escribiendo... como una burbuja fantasma en su sitio (los puntos respiran solo mientras escribe) */
 .chat-escribe-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { justify-self: start; display: inline-flex; gap: 4px; align-items: center; padding: var(--esp-10) var(--esp-14); margin-top: var(--esp-4); border-radius: var(--r); border-bottom-left-radius: var(--r-6); background: var(--hoja); box-shadow: var(--sombra); }
@@ -78,7 +77,7 @@
 
 /* B43 destacar: la estrella dorada se dibuja (una vez, al aparecer) */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-pie .burbuja-estrella svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .msjc .burbuja-pie .burbuja-estrella.salta svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 }
 
 /* B44 el mensaje borrado, como un hueco con trazo discontinuo */
@@ -88,10 +87,11 @@
 /* ---------- B. Escribir ---------- */
 /* B14 enviar se transforma en microfono (y al reves) cambiando de forma */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .24s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .24s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 }
-/* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima */
-.msjc .chat-area:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
+/* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima. (fluidez) Solo cuando de verdad hay mas
+   (clase «desborda», la pone ui/Chat.jsx): con la mascara siempre puesta, cada letra repintaba la caja entera */
+.msjc .chat-area.desborda:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
 /* B18 el menu de adjuntar sale de su boton */
 @media (prefers-reduced-motion: no-preference) {
   .chat-adjuntar li:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .26s cubic-bezier(.25, 1.4, .5, 1) both; }
@@ -116,7 +116,7 @@ html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: sa
 /* ---------- D. Moverse por el chat ---------- */
 /* B47 saltar a un mensaje citado: late una vez al llegar */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja.resaltada:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .35s ease-out both; }
+  .msjc .burbuja.resaltada:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .35s ease-out backwards; }
 }
 /* B48 Volver a donde estabas */
 .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(190px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); z-index: calc(var(--capa-pegado) + 1);
