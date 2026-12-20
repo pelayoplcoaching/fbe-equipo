@@ -7852,6 +7852,15 @@ if (parte('El amigo invisible de ánimos (142)')) try {
   console.log('  ✗ el amigo invisible:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (143) La pregunta del día y los rituales, el pulso, las gracias, las horas, el bingo, publicar para un grupo y un evento que se repite
+if (parte('La pregunta del día, las gracias, el bingo y el pulso (143)')) try {
+  const { probarComunidad143 } = await import('./e2e-comunidad-143.mjs');
+  await probarComunidad143({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 143:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

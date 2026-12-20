@@ -105,4 +105,9 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_amigo_apuntados: 'quién se apunta a cada amigo invisible: va con su ronda, que tampoco va en la copia',
   comunidad_amigo_parejas: 'a quién anima cada uno en el amigo invisible: es secreto (ni el coach lo ve)',
   comunidad_amigo_animos: 'los ánimos secretos del amigo invisible: llegan sin el nombre de quien los manda (ni el coach los lee)',
+  comunidad_dia_preguntas: 'las preguntas del día que pone el coach para un día concreto: solo sirven ese día',
+  comunidad_dia_respuestas: 'las respuestas de una línea a la pregunta del día: son de cada atleta (van en «Descargar mis datos») y solo sirven ese día',
+  comunidad_gracias: 'las gracias públicas entre los del equipo: se ven dos semanas y son de quien las da (van en «Descargar mis datos»)',
+  comunidad_pulso: 'los recuentos del pulso del equipo (cuántos contestaron 1, 2, 3, 4 y 5 cada mes): anónimos, sin nada de nadie',
+  comunidad_pulso_hecho: 'quién ha contestado ya el pulso de cada mes (no qué contestó): solo sirve para no contestar dos veces',
 });

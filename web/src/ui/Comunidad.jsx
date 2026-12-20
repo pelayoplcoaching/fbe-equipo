@@ -79,6 +79,7 @@ import { TextoConEtiquetas, useFichasEtiquetas } from './Etiquetas.jsx';
 import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } from '../logica/etiquetas.js';
 // (142) el amigo invisible de ánimos
 import { AmigoInvisible } from './AmigoInvisible.jsx';
+import { PreguntaDia, GraciasEquipo, BingoMes, PulsoEquipo, HorasEquipo, SelectorGrupo, ChipGrupo, AYUDA_GRUPO, useCon143 } from './Comunidad143.jsx';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
 import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
@@ -273,6 +274,8 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {ver('musica') && <LoQueSuena cambios={cambios} />}
       {/* (142) el amigo invisible de ánimos, mientras dura (y su final, una semana) */}
       <AmigoInvisible />
+      {/* (143) el pulso del equipo: una pregunta al mes, anónima (si el coach lo ha encendido y aún no has contestado) */}
+      <PulsoEquipo />
       {/* (diseño) plegados en pastillas, para que el muro empiece por las publicaciones */}
       <div class="equipo-filas">
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
@@ -280,6 +283,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
         {/* (141) quién compite y cuándo */}
         <PlegableEquipo id="competiciones" titulo="Competiciones" icono="trofeo" cuenta=".comp-item"><Competiciones cambios={cambios} /></PlegableEquipo>
+        {/* (143) las gracias de esta semana y la pasada, y a qué horas entrena el equipo */}
+        <GraciasEquipo cambios={cambios} />
+        <HorasEquipo />
         {ver('album') && <PlegableEquipo id="album" titulo="Álbum" icono="imagen"><AlbumEquipo Foto={FotoPost} cambios={cambios} /></PlegableEquipo>}
       </div>
       </div>
@@ -309,6 +315,8 @@ function QueSeComparte() {
   const suyo = atleta?.modalidad === 'por_su_cuenta';
   // (141) lo que se ve solo si se elige, y los vídeos de técnica: privados salvo el que se comparta
   const con141 = useCon141();
+  // (143) la pregunta del día y las gracias, con tu nombre; el pulso, anónimo
+  const con143 = useCon143();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -319,6 +327,7 @@ function QueSeComparte() {
           <li>Cuántas sesiones llevas en los retos y en el ranking de la semana, tu racha de semanas completas y, si juegas a La travesía, los metros de tu lobo en la semana (puedes no salir).</li>
           <li>Tu perfil del equipo: desde cuándo estás, tu racha, cuántos retos has conseguido (y cuáles) y cuántos entrenos has compartido.</li>
           {con141 && <li>Solo si tú lo eliges: tu gimnasio y tu estado, tus competiciones, lo que llevas en los retos entre amigos en los que entres y el vídeo de técnica que compartas, con su corrección.</li>}
+          {con143 && <li>Tus respuestas a la pregunta del día y las gracias que das, con tu nombre. El pulso del equipo es anónimo: solo se guardan los recuentos.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
@@ -594,6 +603,8 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {/* (social, 053) lo mejor de la semana pasada (lunes y martes) y quienes han hecho hoy la misma sesión */}
       {enTodo && d?.con053 && <LoMejorSemana posts={d.posts} Foto={FotoPost} />}
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
+      {/* (143) la pregunta del día (el lunes y el viernes, los rituales de la semana) */}
+      {enTodo && <PreguntaDia coach={coach} cambios={cambios} />}
       {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} con114={!!d?.con114} alPublicar={recargar} />}
       {coach && con043 && enTodo && <PreguntasPendientes cambios={cambios + vProg} alAbrir={setEnlazada} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
@@ -1059,6 +1070,7 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
   const [programar, setProgramar] = useState(false);
   const [plantillas, setPlantillas] = useState(false);
   const [modo, setModo] = useState('aviso'); // el coach: aviso o encuesta (v0.47)
+  const [paraGrupo, setParaGrupo] = useState(null); // (143) el coach: para todo el equipo o para un grupo
   // (113) lo que empiezas a escribir se guarda si cierras sin publicar
   const [texto, setTexto, olvidarTexto, recuperado] = useBorrador('muro');
   const [verBorrador, setVerBorrador] = useState(recuperado);
@@ -1101,18 +1113,19 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
       try {
         const cuando = publicarEn ? ` para el ${fmtProgramado(publicarEn)}` : '';
         if (encuesta) {
-          await api.publicarEnComunidad({ encuesta: { pregunta, opciones, cierre: cierre ? new Date(cierre).toISOString() : null, anonima: con114 && anonima, varias: con114 && varias }, fijada, publicarEn });
+          await api.publicarEnComunidad({ encuesta: { pregunta, opciones, cierre: cierre ? new Date(cierre).toISOString() : null, anonima: con114 && anonima, varias: con114 && varias }, fijada, publicarEn, paraGrupo: coach ? paraGrupo : null });
           setPregunta(''); setOpciones(['', '']); setCierre(''); setFijada(false); setAnonima(false); setVarias(false);
           aviso(publicarEn ? `Encuesta programada${cuando}` : coach ? 'Encuesta publicada en el muro' : 'Encuesta publicada: el equipo ya puede votar');
           setModo('aviso');
         } else {
-          const post = await api.publicarEnComunidad({ texto, fotos: fotos.map((f) => f.blob), tema: con043 ? tema : null, fijada, menciones: mencionesDeTexto(texto, elegidas), publicarEn,
+          const post = await api.publicarEnComunidad({ texto, fotos: fotos.map((f) => f.blob), tema: con043 ? tema : null, fijada, menciones: mencionesDeTexto(texto, elegidas), publicarEn, paraGrupo: coach ? paraGrupo : null,
             ...(con113 && alt.trim() && fotos.length ? { alt } : {}), ...(con113 && video ? { video } : {}), alSubir: fotos.length ? (n, total) => setSubida({ n, total }) : null });
           olvidarTexto(); setVerBorrador(false); setFotos([]); setFijada(false); setElegidas([]); setAlt(''); setVideo(null);
           aviso(publicarEn ? `Aviso programado${cuando}` : post?.retenida ? 'Tu publicación está pendiente de revisión' : coach ? 'Aviso publicado en el muro' : tema === 'pregunta' && con043 ? `Pregunta publicada: ${tc} te contesta en los comentarios` : 'Publicado en el equipo');
           setTema(temaPorDefecto(coach));
         }
         setProgramar(false);
+        setParaGrupo(null);
         alPublicar();
       } catch (err) { aviso(err.message, 'error'); } finally { setSubida(null); }
     });
@@ -1254,6 +1267,8 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
           {!encuesta && coach && con113 && !video && <button type="button" class="btn btn-peq plano" onClick={() => setElegirVideo(true)}><Icono n="video" /> Vídeo del canal</button>}
           {!encuesta && esPregunta && con113 && !voz.ocupada && <button type="button" class="btn btn-peq plano" disabled={ocupado} onClick={voz.empezar}><Icono n="micro" /> Nota de voz</button>}
           {coach && <label class="casilla casilla-peq"><input type="checkbox" checked={fijada} onChange={(e) => setFijada(e.currentTarget.checked)} /><span>Fijar arriba</span></label>}
+          {coach && <SelectorGrupo valor={paraGrupo} alCambiar={setParaGrupo} />}
+          {coach && paraGrupo && <span class="mini terciario c43-grupo-ayuda">{AYUDA_GRUPO}</span>}
           {/* (belleza 42) así lo verá el equipo */}
           {!encuesta && !plegado && !vacio && <button type="button" class="btn btn-peq plano" onClick={() => setPrevia(true)}><Icono n="ojo" /> Vista previa</button>}
         </span>
@@ -1375,7 +1390,7 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
       <header class="post-cab">
         <BotonPersona perfilId={post.autor_id} nombre={post.autor.nombre} foto={post.autor.foto} clase="post-autor" claseAvatar="">
           <span class="post-quien">
-            <span class="fila-envolver"><strong>{post.autor.nombre}</strong>{post.autor.coach && <span class="chip morado">Coach</span>}{menciona && <span class="chip chip-mini te-menciona">Te menciona</span>}</span>
+            <span class="fila-envolver"><strong>{post.autor.nombre}</strong>{post.autor.coach && <span class="chip morado">Coach</span>}<ChipGrupo grupo={post.para_grupo} />{menciona && <span class="chip chip-mini te-menciona">Te menciona</span>}</span>
             <span class="mini terciario">{meta ? `${meta} · ` : ''}{cuando(post.creado_en)}{post.editado_en ? <span class="post-editado"> · editado</span> : ''}</span>
           </span>
         </BotonPersona>
@@ -2258,6 +2273,8 @@ export function Retos({ coach = false, miembro = null, cambios = 0, alCompartirL
   const tarjeta = (r, i) => <TarjetaReto key={r.id} ilu={i === 0} r={r} hoy={hoy} coach={coach} miembro={miembro} alEditar={() => setEditar(r)} alCompartirLogro={alCompartirLogro} cardioYa={cardioYa} alContarCardio={() => { setCardioYa(true); setVuelta((v) => v + 1); }} />;
   return (
     <div class="pila retos">
+      {/* (143) el bingo del mes: se marca solo */}
+      <BingoMes coach={coach} />
       {coach && <button class="btn" style="justify-self:start" onClick={() => setEditar({})}><Icono n="mas" /> Nuevo reto</button>}
       {coach && con114 && <PropuestasRetoCoach cambios={vuelta} alSacar={(x, listo) => setPropuesta({ x, listo })} />}
       {!coach && con114 && <ProponerReto cambios={cambios} />}

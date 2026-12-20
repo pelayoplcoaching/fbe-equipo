@@ -32,6 +32,16 @@ export const falta142 = (e) => {
   }
   throw e;
 };
+// (143) Igual, para la pregunta del día, las gracias, el bingo, las quedadas que se repiten, el pulso, los grupos y las horas
+export const AVISO_143 = 'Esto aún no está disponible: falta poner al día la base (migración 143)';
+export const falta143 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(pregunta_[a-z_]*|rituales|ajustes_143|dar_gracias|gracias_[a-z_]*|bingo|evento_repetir|serie_cancelar|pulso_[a-z_]*|grupos|horas|143)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_143} (supabase/migraciones/143_comunidad_rituales.sql).`);
+  }
+  throw e;
+};
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
@@ -172,6 +182,34 @@ function crear(api, b) {
     async amigoCancelar(id) { return b.rpc('comunidad_amigo_cancelar', { p_ronda: id }).catch(falta142); },
     async amigoApuntarme(id, si = true) { return b.rpc('comunidad_amigo_apuntarme', { p_ronda: id, p_si: !!si }).catch(falta142); },
     async amigoAnimar(frase) { return b.rpc('comunidad_amigo_animar', { p_frase: frase }).catch(falta142); },
+    // ---- (143) La pregunta del día y los rituales
+    async con143() { return api.comunidad143(); },
+    // La de hoy, con sus respuestas: { dia, pregunta, tipo, respuestas: [{ perfil_id, texto, creado_en, yo }], objetivo_lunes } (o null)
+    async preguntaDia() { return (await b.rpc('comunidad_pregunta_dia', {}).catch(() => null)) || null; },
+    async responderPregunta(texto) { return b.rpc('comunidad_pregunta_responder', { p_texto: String(texto ?? '') }).catch(falta143); },
+    async quitarRespuesta(dia, perfilId) { return b.rpc('comunidad_pregunta_quitar', { p_dia: dia, p_perfil: perfilId }).catch(falta143); },
+    async ponerPregunta(dia, pregunta) { return b.rpc('comunidad_pregunta_poner', { p_dia: dia, p_pregunta: String(pregunta ?? '') }).catch(falta143); },
+    // El coach: { rituales, pregunta_dia, pulso, dias: [{ dia, pregunta, tipo }] } (o null)
+    async rituales() { return (await b.rpc('comunidad_rituales', {}).catch(() => null)) || null; },
+    async ajustes143({ rituales = null, preguntaDia = null, pulso = null } = {}) {
+      return b.rpc('comunidad_ajustes_143', { p_rituales: rituales, p_pregunta_dia: preguntaDia, p_pulso: pulso }).catch(falta143);
+    },
+    // ---- (143) Gracias: [{ id, de, para, texto, creado_en, mia, para_mi }] de esta semana y la pasada
+    async gracias() { return (await b.rpc('comunidad_gracias_lista', {}).catch(() => null)) || []; },
+    async darGracias(para, texto) { return b.rpc('comunidad_dar_gracias', { p_para: para, p_texto: String(texto ?? '').trim() }).catch(falta143); },
+    async borrarGracias(id) { return b.rpc('comunidad_gracias_borrar', { p_id: id }).catch(falta143); },
+    // ---- (143) El bingo del mes: { mes, hasta, orden, hechas, equipo: { personas, con_linea, con_bingo } } (o null)
+    async bingo() { return (await b.rpc('comunidad_bingo', {}).catch(() => null)) || null; },
+    // ---- (143) Quedadas que se repiten (el coach)
+    async repetirEvento(id, semanas) { return b.rpc('comunidad_evento_repetir', { p_evento: id, p_semanas: Number(semanas) }).catch(falta143); },
+    async cancelarSerie(serieId) { return b.rpc('comunidad_serie_cancelar', { p_serie: serieId }).catch(falta143); },
+    // ---- (143) El pulso: el atleta { activo, mes, hecho }; el coach { activo, personas, meses: [{ mes, n, media, reparto }] }
+    async pulso() { return (await b.rpc('comunidad_pulso_estado', {}).catch(() => null)) || null; },
+    async votarPulso(nota) { return b.rpc('comunidad_pulso_votar', { p_nota: Number(nota) }).catch(falta143); },
+    // ---- (143) Cuántos hay en cada grupo (el coach): { corredores, nuevos, esencial }
+    async grupos() { return (await b.rpc('comunidad_grupos', {}).catch(() => null)) || null; },
+    // ---- (143) Las horas del equipo: { personas, horas: [24], dias: [7] } o { personas, pocos: true }. que: 'entreno' | 'muro' (el coach)
+    async horas(que = 'entreno') { return (await b.rpc('comunidad_horas', { p_que: que }).catch(() => null)) || null; },
   };
   return f;
 }

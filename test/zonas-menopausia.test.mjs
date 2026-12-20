@@ -133,7 +133,7 @@ console.log('\nLa política 2026-12.61 (1.0.4)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
   const datos = legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.69' && PN.NOVEDADES_PRIVACIDAD[8][3] === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[8][2].length <= 260 && PN.novedadesDesde('2026-12.60', '2026-12.61').length === 1
+  check(legal.VERSION_LEGAL === '2026-12.70' && PN.NOVEDADES_PRIVACIDAD[9][3] === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[9][2].length <= 260 && PN.novedadesDesde('2026-12.60', '2026-12.61').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
   check(datos.includes('frecuencia cardiaca (también el tiempo en cada zona de pulso de tus cardios)') && datos.endsWith('tu VO2max, el día de tu ciclo y si estás en la perimenopausia o en la menopausia.'),
     '«Qué datos»: las zonas de los cardios y la perimenopausia o la menopausia');

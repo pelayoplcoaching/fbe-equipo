@@ -306,17 +306,17 @@ console.log('\nLa 141 en la app (con la demo)');
   {
     const ip = legal.PRIVACIDAD.find((x) => x[0] === 'La app de iPhone')?.[1] || '';
     check(/resumir un hilo largo de la comunidad \(con Apple Intelligence, solo con lo que ya ves en ese hilo; el resumen no se guarda\)/.test(ip)
-      && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
+      && PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
       '(A2 #11) la política 2026-12.68: el resumen de un hilo, en tu iPhone (y su novedad, corta)');
   }
-  check(legal.VERSION_LEGAL === '2026-12.69' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.69', 'con la 141, la política vigente (2026-12.69 desde el amigo invisible)');
+  check(legal.VERSION_LEGAL === '2026-12.70' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.70', 'con la 141, la política vigente (2026-12.69 desde el amigo invisible)');
   const sin141 = crearApi({ ...b, rpc: (f, a) => (f === 'comunidad_141' ? Promise.reject(new Error('Could not find the function public.comunidad_141 in the schema cache')) : b.rpc(f, a)) });
   check(await sin141.versionLegal() === '2026-12.66' && (await comunidad1219(sin141, b).con141()) === false, 'sin la 141, la base se queda en la 2026-12.66 y la app no enseña nada de la tanda');
   check(secc('Tus vídeos de técnica').startsWith('Tus vídeos de técnica siguen siendo privados: los veis tú y tu coach. Solo si tú decides compartir uno en el equipo')
     && secc('Tus vídeos de técnica').includes('nunca los kilos, el tempo ni lo que habéis hablado sobre el vídeo') && !secc('Tus vídeos de técnica').includes('nadie más. Si al enviar')
     && secc('La comunidad, a tu medida').includes('A quién sigues de cerca («Mis personas») solo lo ves tú.') && secc('La comunidad, a tu medida').includes('tu gimnasio y tu estado'),
     'la política dice que un vídeo solo se ve si se comparte (con la corrección, sin kilos) y lo demás que se ve solo si se elige');
-  check(PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso de privacidad, corta y con un título que no repite otro');
   await como('ruben');
   const d141 = await b.rpc('comunidad_mis_datos_141', {});
@@ -361,10 +361,10 @@ console.log('\nEl amigo invisible de ánimos (la demo, como la 142)');
   const legal2 = await import('../web/src/legal.js');
   const PN2 = await import('../web/src/logica/privacidad-novedades.js');
   const med = legal2.PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
-  check(legal2.VERSION_LEGAL === '2026-12.69' && legal2.VERSION_LEGAL_SIN_142 === '2026-12.68' && await api2.versionLegal() === '2026-12.69'
+  check(legal2.VERSION_LEGAL === '2026-12.70' && legal2.VERSION_LEGAL_SIN_142 === '2026-12.68' && await api2.versionLegal() === '2026-12.70'
     && /amigo invisible de ánimos que organiza tu coach/.test(med) && /nadie más lo sabe, ni tu coach/.test(med) && med.trim().endsWith('y después lo borra.') === med.trim().endsWith('y después lo borra.')
     && med.indexOf('amigo invisible') < med.indexOf('Todo esto va en «Descargar mis datos»')
-    && PN2.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.69' && PN2.NOVEDADES_PRIVACIDAD[0][2].length <= 260, '(142) la política 2026-12.69: el amigo invisible (y su novedad, corta)');
+    && PN2.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.69' && PN2.NOVEDADES_PRIVACIDAD[1][2].length <= 260, '(142) la política 2026-12.69: el amigo invisible (y su novedad, corta)');
   const sin142 = crearApi({ ...b2, rpc: (f, a) => (f === 'comunidad_142' ? Promise.reject(new Error('Could not find the function public.comunidad_142 in the schema cache')) : b2.rpc(f, a)) });
   check(await sin142.versionLegal() === '2026-12.68', 'sin la 142, la base se queda en la 2026-12.68');
   await como2('pelayo');
@@ -372,6 +372,93 @@ console.log('\nEl amigo invisible de ánimos (la demo, como la 142)');
   check((await c2.amigo()).estado === 'cancelada' && (await c2.amigo()).motivo === 'coach', 'el coach lo puede cancelar');
   check(/[Ee]sto aún no está disponible/.test(await (async () => { try { falta142({ message: 'Could not find the function public.comunidad_amigo in the schema cache' }); } catch (e) { return e.message; } return ''; })())
     && AVISO_142.includes('142'), 'sin la 142 en la base, lo dice');
+}
+
+// ---------------------------------------------------------------- (143) La pregunta del día, las gracias, el bingo, el pulso, los grupos y las horas
+console.log('\nLa pregunta del día, las gracias, el bingo, el pulso, los grupos y las horas (la demo, como la 143)');
+{
+  const mensaje = async (fn) => { try { await fn(); return null; } catch (e) { return e.message; } };
+  const { hoyISO, sumarDias } = await import('../web/src/logica/fechas.js');
+  const L = await import('../web/src/logica/comunidad-143.js');
+  const { falta143, AVISO_143 } = await import('../web/src/datos/api-comunidad1219.js');
+  const sql = (await import('node:fs')).readFileSync(new URL('../supabase/migraciones/143_comunidad_rituales.sql', import.meta.url), 'utf8');
+  check(L.PREGUNTAS_LIGERAS.length === 30 && L.PREGUNTAS_LIGERAS.every((q) => sql.includes(`'${q}'`)) && sql.includes(`'${L.PREGUNTA_LUNES}'`) && sql.includes(`'${L.PREGUNTA_VIERNES}'`)
+    && L.BINGO.every(([id]) => sql.includes(`'${id}'`)), 'las preguntas y las casillas de la app son las de la base');
+  check(L.preguntaDe('2026-12-21').tipo === 'lunes' && L.preguntaDe('2026-12-25').tipo === 'viernes' && L.preguntaDe('2026-12-22') === null
+    && L.preguntaDe('2026-12-22', { ligera: true }).tipo === 'ligera' && L.preguntaDe('2026-12-21', { rituales: false, ligera: true }).tipo === 'ligera'
+    && L.preguntaDe('2026-12-21', { propia: '¿Y hoy?' }).tipo === 'coach' && L.preguntaLigera('2026-01-05') === L.PREGUNTAS_LIGERAS[0] && L.preguntaLigera('2026-02-04') === L.PREGUNTAS_LIGERAS[0],
+    'lo puro: el lunes y el viernes, los rituales; el resto, la ligera (una por día, en orden); la del coach manda');
+  check(L.limpiarRespuesta('  hola   equipo ').texto === 'hola equipo' && !!L.limpiarRespuesta('x'.repeat(81)).error, 'una respuesta: una línea, hasta 80 letras');
+  const orden = L.ordenBingo('2026-12-01');
+  check(orden.length === 9 && new Set(orden).size === 9 && orden.join() === L.ordenBingo('2026-12-20').join() && orden.join() !== L.ordenBingo('2027-01-01').join()
+    && L.lineasBingo(orden, [orden[0], orden[4], orden[8]]).n === 1 && L.lineasBingo(orden, orden).bingo && !L.lineasBingo(orden, orden.slice(1)).bingo,
+    'el cartón: el mismo todo el mes, otro el siguiente; líneas y bingo');
+  check(L.textoHorasPunta([0, 0, 0, 0, 0, 0, 0, 3, 1, ...Array(10).fill(0), 2, 0, 0, 0, 0]) === 'Las horas con más compañía: de 7:00 a 8:00 y de 19:00 a 20:00.'
+    && L.textoHorasPunta(Array(24).fill(0)) === null && L.textoDiaPunta([1, 4, 2, 0, 0, 0, 0]) === 'El día con más gente, el martes.', 'las horas punta, en una frase');
+  const b3 = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
+  const api3 = crearApi(b3);
+  const c3 = comunidad1219(api3, b3);
+  const como3 = (quien) => b3.auth.entrar(`${quien}@fbe.demo`, 'demo');
+  await como3('ruben');
+  check(await c3.con143() === true && await api3.versionLegal() === '2026-12.70', 'la demo tiene la 143 (y la política 2026-12.70)');
+  let pd = await c3.preguntaDia();
+  check(pd?.pregunta === '¿Qué vais a entrenar hoy?' && pd.tipo === 'coach' && pd.respuestas.length === 2 && !pd.respuestas.some((r) => r.yo), 'Rubén ve la pregunta de hoy (la del coach) y lo que han contestado Carlos y Lucía');
+  await c3.responderPregunta('  Espalda   y bíceps ');
+  pd = await c3.preguntaDia();
+  check(pd.respuestas.length === 3 && pd.respuestas.find((r) => r.yo)?.texto === 'Espalda y bíceps', 'contesta en una línea');
+  check(await mensaje(() => c3.responderPregunta('x'.repeat(81))) === 'La respuesta, en una línea: como mucho 80 letras', 'como mucho 80 letras');
+  const personas = await api3.personasComunidad();
+  const carlos = Object.entries(personas).find(([, p]) => p.nombre === 'Carlos V.')?.[0];
+  check(await mensaje(() => c3.darGracias(carlos, 'ok')) === 'Cuenta por qué, entre 3 y 140 letras', 'las gracias: cuenta por qué');
+  await c3.darGracias(carlos, 'por la idea de la quedada');
+  let gr = await c3.gracias();
+  check(gr.length === 3 && gr.some((g) => g.mia && g.para === carlos) && gr.some((g) => g.para_mi), 'da las gracias a Carlos y ve las de la semana (las suyas y las que le han dado)');
+  const bg = await c3.bingo();
+  check(bg.orden.length === 9 && ['pregunta', 'gracias'].every((k) => bg.hechas.includes(k)) && bg.equipo.personas >= 2, `el bingo se marca solo (${bg.hechas.join(', ')})`);
+  let pu = await c3.pulso();
+  check(pu.activo === true && pu.hecho === false, 'el pulso está en marcha y Rubén aún no ha contestado');
+  await c3.votarPulso(4);
+  check((await c3.pulso()).hecho === true && await mensaje(() => c3.votarPulso(5)) === 'Este mes ya has contestado', 'contesta una vez');
+  const hs = await c3.horas();
+  check(hs && typeof hs.personas === 'number', 'cuándo entrena el equipo (o «hacen falta 3»)');
+  check(await c3.rituales() === null && await c3.grupos() === null && await c3.horas('muro') === null, 'lo del coach, no');
+  await como3('carlos'); await c3.votarPulso(5);
+  await como3('lucia'); await c3.votarPulso(3);
+  await como3('pelayo');
+  pu = await c3.pulso();
+  check(pu.meses[0].n === 3 && pu.meses[0].media === 4 && pu.meses[0].reparto.join() === '0,0,1,1,1', 'el coach: con tres respuestas, la media y el reparto (nunca quién)');
+  const rt = await c3.rituales();
+  check(rt.rituales && rt.pregunta_dia && rt.pulso && rt.dias.length === 14 && rt.dias[0].tipo === 'coach', 'el coach ve los ajustes y las dos semanas que vienen');
+  await c3.ponerPregunta(rt.dias[1].dia, '¿Qué música lleváis?');
+  check((await c3.rituales()).dias[1].pregunta === '¿Qué música lleváis?', 'pone su pregunta para mañana');
+  const gp = await c3.grupos();
+  check(gp && gp.corredores >= 1, `cuántos hay en cada grupo (${JSON.stringify(gp)})`);
+  await api3.publicarEnComunidad({ texto: 'Domingo, rodaje largo zz143', paraGrupo: 'corredores' });
+  await como3('ruben');
+  const muroR = await api3.muro({ limite: 40 });
+  await como3('carlos');
+  const muroC = await api3.muro({ limite: 40 });
+  check(!muroR.posts.some((x) => x.texto === 'Domingo, rodaje largo zz143') && muroC.posts.some((x) => x.texto === 'Domingo, rodaje largo zz143' && x.para_grupo === 'corredores'),
+    'un aviso para los corredores: Carlos (corredor) lo ve; Rubén, no');
+  await como3('pelayo');
+  const ev = await api3.guardarEvento({ titulo: 'Rodaje zz143', fecha: sumarDias(hoyISO(), 3), hora: '10:00', lugar: 'El Retiro' });
+  check(await c3.repetirEvento(ev.id, 4) === 4, 'el coach repite un evento cuatro semanas más');
+  const evs = (await api3.eventosComunidad()).filter((x) => x.titulo === 'Rodaje zz143');
+  check(evs.length === 5 && new Set(evs.map((x) => x.serie_id)).size === 1, 'cinco eventos, la misma serie');
+  check(await c3.cancelarSerie(evs[0].serie_id) === 5, 'y los cancela todos de una vez');
+  await como3('ruben');
+  const md = await b3.rpc('comunidad_mis_datos_143', {});
+  check(md.pregunta_del_dia.length === 1 && md.gracias_dadas.length === 1 && md.gracias_recibidas.length === 1 && md.pulso_contestado.length === 1 && !JSON.stringify(md).includes('"nota"'),
+    '«Descargar mis datos» lleva sus respuestas, sus gracias y qué meses contestó el pulso (no qué contestó)');
+  const legal3 = await import('../web/src/legal.js');
+  const PN3 = await import('../web/src/logica/privacidad-novedades.js');
+  const med = legal3.PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
+  check(legal3.VERSION_LEGAL === '2026-12.70' && legal3.VERSION_LEGAL_SIN_143 === '2026-12.69' && /pregunta del día/.test(med) && /no se guarda con tu nombre/.test(med)
+    && med.indexOf('pulso') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN3.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.70' && PN3.NOVEDADES_PRIVACIDAD[0][2].length <= 260
+    && new Set(PN3.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN3.NOVEDADES_PRIVACIDAD.length, '(143) la política 2026-12.70 (y su novedad, corta y con título propio)');
+  const sin143 = crearApi({ ...b3, rpc: (f, a) => (f === 'comunidad_143' ? Promise.reject(new Error('Could not find the function public.comunidad_143 in the schema cache')) : b3.rpc(f, a)) });
+  check(await sin143.versionLegal() === '2026-12.69', 'sin la 143, la base se queda en la 2026-12.69');
+  check(await mensaje(async () => falta143({ message: 'Could not find the function public.comunidad_dar_gracias in the schema cache' })) === `${AVISO_143} (supabase/migraciones/143_comunidad_rituales.sql).`, 'sin la 143 en la base, lo dice');
 }
 
 console.log(`\n${ok} correctas, ${mal} fallos`);

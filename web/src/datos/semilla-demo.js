@@ -691,6 +691,9 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
   // (carrera, 056) Carlos prepara una media maratón: zonas, plan de 19 semanas, sus carreras, revisiones y una sesión de
   // calidad por partes esta semana (al final: no cambia lo aleatorio de lo anterior)
   sembrarCarrera(db, { hoy, lunesHoy, carlos, ahoraISO });
+  // (143) la pregunta del día (hoy, una que ha puesto el coach), con lo que han contestado Carlos y Lucía; las gracias de esta semana;
+  // y el pulso encendido (aún nadie ha contestado este mes)
+  sembrar143(db, { hoy, hace, ruben, carlos });
   // (v0.173, 076) el cuestionario de objetivos: en la demo todos lo han contestado ya en este bloque, menos Iván (a él
   // le sale la tarjeta en Hoy). Nadie tiene propuestas esperando
   db.objetivos_rondas = db.atletas.filter((a) => a.email !== 'ivan@fbe.demo').map((a) => ({ atleta_id: a.id, contestado_en: ahoraISO }));
@@ -1009,6 +1012,19 @@ function sembrarSocial(db, { hoy, hace, lunesHoy, ruben, carlos }) {
   db.comunidad_votos_semana.push({ semana: pasada, de: carlos.perfil_id, para: ruben.perfil_id, de_atleta: carlos.id, para_atleta: ruben.id, creado_en: hace(60 * 24 * 4) });
   if (lucia) db.comunidad_votos_semana.push({ semana: pasada, de: lucia.perfil_id, para: ruben.perfil_id, de_atleta: lucia.id, para_atleta: ruben.id, creado_en: hace(60 * 24 * 3) });
   db.comunidad_votos_semana.push({ semana: pasada, de: ruben.perfil_id, para: carlos.perfil_id, de_atleta: ruben.id, para_atleta: carlos.id, creado_en: hace(60 * 24 * 3) });
+}
+
+function sembrar143(db, { hoy, hace, ruben, carlos }) {
+  const lucia = db.atletas.find((a) => a.nombre === 'Lucía Ferrer');
+  const coach = db.perfiles.find((p) => p.rol === 'coach');
+  Object.assign(db.comunidad_ajustes[0], { rituales: true, pregunta_dia: true, pulso: true });
+  db.comunidad_dia_preguntas = [{ dia: hoy, pregunta: '¿Qué vais a entrenar hoy?', creado_por: coach?.id || null, creado_en: hace(60 * 10) }];
+  db.comunidad_dia_respuestas = [{ dia: hoy, perfil_id: carlos.perfil_id, pregunta: '¿Qué vais a entrenar hoy?', texto: 'Pierna y un rodaje suave', creado_en: hace(60 * 3) }];
+  if (lucia) db.comunidad_dia_respuestas.push({ dia: hoy, perfil_id: lucia.perfil_id, pregunta: '¿Qué vais a entrenar hoy?', texto: 'Mi primera sesión de fuerza', creado_en: hace(60 * 2) });
+  db.comunidad_gracias = [{ id: crypto.randomUUID(), de: carlos.perfil_id, para: ruben.perfil_id, texto: 'por animarme el martes, que no me apetecía nada', creado_en: hace(60 * 26) }];
+  if (lucia) db.comunidad_gracias.push({ id: crypto.randomUUID(), de: lucia.perfil_id, para: carlos.perfil_id, texto: 'por acompañarme en mi primera semana', creado_en: hace(60 * 4) });
+  db.comunidad_pulso = [];
+  db.comunidad_pulso_hecho = [];
 }
 
 // (carrera, 056) Las sesiones de calidad de partida de la biblioteca del coach (las mismas que pone la migración 056)

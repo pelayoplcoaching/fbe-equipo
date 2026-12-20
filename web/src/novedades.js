@@ -6,6 +6,18 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.345': {
+    // (20/12/2026: la tanda B2 de la comunidad, segunda parte, con la migración 143. PENDIENTE del visto bueno de Pelayo)
+    atleta: [
+      'En el muro, la pregunta del día: el lunes, tu objetivo de la semana; el viernes, tu victoria. Se contesta en una línea.',
+      'En Equipo, da las gracias a quien te ha echado una mano, y mira a qué horas entrena el equipo.',
+      'En Retos, el bingo del mes: se marca solo con lo que haces.',
+    ],
+    coach: [
+      'En el Panel de Equipo: los rituales y la pregunta del día, el pulso anónimo del equipo y la mejor hora para publicar.',
+      'Publica un aviso solo para los corredores, los nuevos o FBE Esencial, y repite una quedada cada semana.',
+    ],
+  },
   '0.344': {
     // (20/12/2026: el amigo invisible de ánimos, con la migración 142, y el resumen de un hilo largo en el iPhone.
     // Pelayo dio el visto bueno a todo a las 8:53: «te doy el visto bueno a todo»)

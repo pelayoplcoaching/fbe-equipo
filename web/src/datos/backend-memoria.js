@@ -19,6 +19,7 @@ import { fechaMadrid as fMadrid, instanteMadrid, partesMadrid } from '../logica/
 import { emojiValido } from '../logica/emojis.js';
 import { leerDatos as leerDatosRendimiento, leerEntorno as leerEntornoRendimiento } from '../logica/rendimiento.js';
 import { opcionesEncuesta } from '../logica/encuestas.js';
+import { preguntaDe as preguntaDe143, ordenBingo as ordenBingo143, lineasBingo as lineasBingo143 } from '../logica/comunidad-143.js';
 import { limpiarPersonal, MOMENTO_VALIDO, LIMITES as LIMITES_PERSONAL, urlMusica } from '../logica/personal.js';
 import { claveValida as claveMusica, ETIQUETAS_LISTA } from '../logica/musica.js';
 import { MATERIAL_PERFIL } from '../logica/material.js';
@@ -220,7 +221,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -321,7 +322,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const postALaVista = (x) => !x.oculta && (!x.retenida || x.autor_id === sesion?.user.id) && (!x.publicar_en || Date.parse(x.publicar_en) <= Date.now())
     && (x.tipo !== 'momento' || Date.parse(x.creado_en) > Date.now() - HORAS_MOMENTO * 3600e3)
     // (revisión) un aniversario, los demás solo mientras su autor sale en el ranking
-    && (x.tipo !== 'aniversario' || x.autor_id === sesion?.user.id || !tabla('comunidad_miembros').some((m) => m.perfil_id === x.autor_id && m.sin_ranking));
+    && (x.tipo !== 'aniversario' || x.autor_id === sesion?.user.id || !tabla('comunidad_miembros').some((m) => m.perfil_id === x.autor_id && m.sin_ranking))
+    // (143) lo que el coach publica para un grupo, solo los del grupo (y quien lo publica)
+    && (!x.para_grupo || x.autor_id === sesion?.user.id || grupoDe143(sesion?.user.id, x.para_grupo, x.publicar_en || x.creado_en));
   const encuestaAnonima = (id) => buscar('comunidad_posts', id)?.encuesta?.anonima === true;
   const postVisible = (id) => { const x = buscar('comunidad_posts', id); return !!x && (esCoach() || (postALaVista(x) && soyMiembro() && autorVisible(x.autor_id))); };
   const comentarioALaVista = (k) => !k.oculto && (!k.retenido || k.autor_id === sesion?.user.id);
@@ -340,6 +343,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_amitambien: (x) => x.perfil_id === sesion?.user.id,
     // (141) cada uno, lo suyo: lo demás, por sus funciones
     comunidad_retos_amigos: () => false,
+    // (143) la pregunta del día, las gracias y el pulso, solo por sus funciones
+    comunidad_dia_preguntas: () => false,
+    comunidad_dia_respuestas: () => false,
+    comunidad_gracias: () => false,
+    comunidad_pulso: () => false,
+    comunidad_pulso_hecho: () => false,
     comunidad_retos_amigos_miembros: (x) => x.perfil_id === sesion?.user.id,
     comunidad_seguidos: (x) => x.quien === sesion?.user.id,
     comunidad_competiciones: (x) => x.perfil_id === sesion?.user.id,
@@ -624,8 +633,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (f.tipo !== 'aviso' && f.tipo !== 'encuesta' && f.tipo !== 'momento') throw new Error('Como coach, en el muro publicas avisos, encuestas y momentos');
       if (f.foto_ruta && (!['aviso', 'momento'].includes(f.tipo) || !String(f.foto_ruta).startsWith('coach/'))) throw new Error('La foto no va en su sitio');
       f.encuesta = f.tipo === 'encuesta' ? encuestaLimpia(f.encuesta) : null;
+      // (143) para un grupo: solo avisos, encuestas y momentos
+      if (!['corredores', 'nuevos', 'esencial'].includes(f.para_grupo) || !['aviso', 'encuesta', 'momento'].includes(f.tipo)) f.para_grupo = null;
     } else {
       if (!soyMiembro()) throw sinPermiso();
+      f.para_grupo = null;
       f.atleta_id = miAtletaId();
       f.fijada = false;
       if (f.tipo !== 'post' && f.tipo !== 'momento' && f.tipo !== 'encuesta') throw new Error('Los avisos son del coach, y los entrenos y los logros se comparten desde su sitio');
@@ -1991,7 +2003,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (113 y 114) lo de la comunidad a tu medida y la segunda tanda, solo por sus funciones
       'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_retos_propuestas', 'comunidad_amitambien',
       // (141) y lo de la tanda del 19/12
-      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'comunidad_amigo_rondas', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'comunidad_amigo_animos'].includes(t)) throw sinPermiso();
+      'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'comunidad_amigo_rondas', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'comunidad_amigo_animos',
+      'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_gracias', 'comunidad_pulso', 'comunidad_pulso_hecho'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -3489,6 +3502,243 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       default: return undefined;
     }
   }
+  // (143) La pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso (solo recuentos), los
+  // grupos y las horas del equipo, como la migración
+  function rpc143(nombre, args, uid, coach, yo) {
+    if (!/^comunidad_(143|mis_datos_143|pregunta_|rituales|ajustes_143|dar_gracias|gracias_|bingo|evento_repetir|serie_cancelar|pulso_|grupos|horas)/.test(nombre)) return undefined;
+    const hoy = fechaMadrid();
+    const aj = () => tabla('comunidad_ajustes').find((x) => x.id === true) || {};
+    const ve = () => !!uid && (coach || soyMiembro());
+    const miembro = () => { if (!uid || coach || !soyMiembro()) throw new Error('Para esto tienes que estar en la comunidad'); };
+    const soloCoach = (t = 'Solo el coach') => { if (!coach) throw new Error(t); };
+    const pregunta = (dia) => preguntaDe143(dia, { propia: tabla('comunidad_dia_preguntas').find((x) => x.dia === dia)?.pregunta || null, rituales: aj().rituales !== false, ligera: aj().pregunta_dia === true });
+    const linea = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+    const madrid = (ts) => partesMadrid(new Date(ts));
+    const mes = `${hoy.slice(0, 8)}01`;
+    const enGrupo = (pid, g, cuando) => grupoDe143(pid, g, cuando);
+    switch (nombre) {
+      case 'comunidad_143': return true;
+      // ---- La pregunta del día
+      case 'comunidad_pregunta_dia': {
+        if (!ve()) return null;
+        const q = pregunta(hoy);
+        if (!q) return null;
+        const lunes = sumar(hoy, -4);
+        return { dia: hoy, pregunta: q.pregunta, tipo: q.tipo,
+          respuestas: tabla('comunidad_dia_respuestas').filter((r) => r.dia === hoy && (r.perfil_id === uid || autorVisible(r.perfil_id)))
+            .sort((a, b2) => String(a.creado_en).localeCompare(String(b2.creado_en))).map((r) => ({ perfil_id: r.perfil_id, texto: r.texto, creado_en: r.creado_en, yo: r.perfil_id === uid })),
+          objetivo_lunes: q.tipo === 'viernes' && pregunta(lunes)?.tipo === 'lunes' ? tabla('comunidad_dia_respuestas').find((r) => r.dia === lunes && r.perfil_id === uid)?.texto || null : null };
+      }
+      case 'comunidad_pregunta_responder': {
+        miembro();
+        const q = pregunta(hoy);
+        if (!q) throw new Error('Hoy no hay pregunta del día');
+        const t = linea(args.p_texto);
+        if (t.length > 80) throw new Error('La respuesta, en una línea: como mucho 80 letras');
+        if (t && moderarEntrada(uid, false, t)) throw new Error('Hay palabras que no van en el equipo');
+        db.comunidad_dia_respuestas = tabla('comunidad_dia_respuestas').filter((r) => !(r.dia === hoy && r.perfil_id === uid));
+        if (!t) return null;
+        tabla('comunidad_dia_respuestas').push({ dia: hoy, perfil_id: uid, pregunta: q.pregunta, texto: t, creado_en: ahora() });
+        return null;
+      }
+      case 'comunidad_pregunta_quitar': {
+        soloCoach();
+        db.comunidad_dia_respuestas = tabla('comunidad_dia_respuestas').filter((r) => !(r.dia === args.p_dia && r.perfil_id === args.p_perfil));
+        return null;
+      }
+      case 'comunidad_pregunta_poner': {
+        soloCoach('Solo el coach pone la pregunta del día');
+        const dia = args.p_dia;
+        if (!dia || dia < hoy || dia > sumar(hoy, 60)) throw new Error('Para un día entre hoy y dentro de dos meses');
+        const t = linea(args.p_pregunta);
+        if (t && (t.length < 5 || t.length > 140)) throw new Error('La pregunta, entre 5 y 140 letras');
+        db.comunidad_dia_preguntas = tabla('comunidad_dia_preguntas').filter((x) => x.dia !== dia);
+        if (!t) return null;
+        tabla('comunidad_dia_preguntas').push({ dia, pregunta: t, creado_por: uid, creado_en: ahora() });
+        return null;
+      }
+      case 'comunidad_rituales': {
+        if (!coach) return null;
+        return { rituales: aj().rituales !== false, pregunta_dia: aj().pregunta_dia === true, pulso: aj().pulso === true,
+          dias: Array.from({ length: 14 }, (_, i) => { const d = sumar(hoy, i); const q = pregunta(d); return { dia: d, pregunta: q?.pregunta ?? null, tipo: q?.tipo ?? null }; }) };
+      }
+      case 'comunidad_ajustes_143': {
+        soloCoach();
+        const a = aj();
+        if (args.p_rituales != null) a.rituales = !!args.p_rituales;
+        if (args.p_pregunta_dia != null) a.pregunta_dia = !!args.p_pregunta_dia;
+        if (args.p_pulso != null) a.pulso = !!args.p_pulso;
+        return null;
+      }
+      // ---- Gracias
+      case 'comunidad_dar_gracias': {
+        miembro();
+        const para = args.p_para;
+        if (!para || para === uid) throw new Error('Elige a quién le das las gracias');
+        if ((!esMiembro(para) && perfilDe(para)?.rol !== 'coach') || hayBloqueo(uid, para)) throw new Error('Esa persona no está en el equipo');
+        const t = linea(args.p_texto);
+        if (t.length < 3 || t.length > 140) throw new Error('Cuenta por qué, entre 3 y 140 letras');
+        if (moderarEntrada(uid, false, t)) throw new Error('Hay palabras que no van en el equipo');
+        if (tabla('comunidad_gracias').filter((g) => g.de === uid && Date.parse(g.creado_en) > Date.now() - 864e5).length >= 5) throw new Error('Hoy ya has dado cinco veces las gracias: mañana, más');
+        const g = { id: uuid(), de: uid, para, texto: t, creado_en: ahora() };
+        tabla('comunidad_gracias').push(g);
+        return g.id;
+      }
+      case 'comunidad_gracias_lista': {
+        if (!ve()) return null;
+        const desde = Date.parse(instanteMadrid(sumar(lunesHoy(), -7), '00:00'));
+        return tabla('comunidad_gracias').filter((g) => Date.parse(g.creado_en) >= desde && (g.de === uid || autorVisible(g.de)) && (g.para === uid || autorVisible(g.para)))
+          .sort((a, b2) => String(b2.creado_en).localeCompare(String(a.creado_en)))
+          .map((g) => ({ id: g.id, de: g.de, para: g.para, texto: g.texto, creado_en: g.creado_en, mia: g.de === uid, para_mi: g.para === uid }));
+      }
+      case 'comunidad_gracias_borrar': {
+        if (!uid) throw new Error('Necesitas iniciar sesión');
+        const g = buscar('comunidad_gracias', args.p_id);
+        if (!g || !(g.de === uid || coach)) throw new Error('Eso ya no está (o no es tuyo)');
+        db.comunidad_gracias = tabla('comunidad_gracias').filter((x) => x !== g);
+        return null;
+      }
+      // ---- El bingo del mes
+      case 'comunidad_bingo': {
+        if (!ve()) return null;
+        const orden = ordenBingo143(mes);
+        const dentro = (ts) => { const f = fechaMadrid(new Date(ts)); return f >= mes && f <= hoy; };
+        const hechasDe = (m) => {
+          const h = [];
+          const misSeries = new Set(tabla('sesion_ejercicios').filter((se) => atletaDeSesion(se.sesion_id) === m.atleta_id).map((se) => se.id));
+          if (tabla('series').some((x) => misSeries.has(x.sesion_ejercicio_id) && x.registrada_en && dentro(x.registrada_en) && Number(madrid(x.registrada_en).hora.slice(0, 2)) < 10)) h.push('manana');
+          if (semanasDe(m.atleta_id).some((w) => w.lunes <= hoy && sumar(w.lunes, 6) >= mes && w.previstas > 0 && w.hechas >= w.previstas)) h.push('semana');
+          if (sesionesValidas(m.atleta_id).some((x) => x.fecha_realizada >= mes && x.fecha_realizada <= hoy && [0, 6].includes(new Date(`${x.fecha_realizada}T12:00:00Z`).getUTCDay()))) h.push('finde');
+          if (new Set(tabla('comunidad_animos').filter((a) => a.de === m.perfil_id && dentro(a.creado_en)).map((a) => a.para)).size >= 3) h.push('animar');
+          if (tabla('comunidad_posts').some((x) => x.autor_id === m.perfil_id && !x.oculta && x.tipo !== 'aniversario' && dentro(x.creado_en))) h.push('publicar');
+          if (tabla('comunidad_reacciones').filter((r) => r.autor_id === m.perfil_id && dentro(r.creado_en)).length >= 5) h.push('reaccionar');
+          if (tabla('comunidad_comentarios').some((k) => k.autor_id === m.perfil_id && dentro(k.creado_en) && buscar('comunidad_posts', k.post_id)?.autor_id !== m.perfil_id)) h.push('comentar');
+          if (tabla('comunidad_dia_respuestas').some((r) => r.perfil_id === m.perfil_id && r.dia >= mes && r.dia <= hoy)) h.push('pregunta');
+          if (tabla('comunidad_gracias').some((g) => g.de === m.perfil_id && dentro(g.creado_en))) h.push('gracias');
+          return h;
+        };
+        let mias = null, conLinea = 0, conBingo = 0;
+        const todos = dentroTodos();
+        for (const m of todos) {
+          const h = hechasDe(m);
+          if (m.perfil_id === uid) mias = h;
+          const l = lineasBingo143(orden, h);
+          if (l.n > 0) conLinea++;
+          if (l.bingo) conBingo++;
+        }
+        const [an, mn] = [Number(mes.slice(0, 4)), Number(mes.slice(5, 7))];
+        return { mes, hasta: sumar(mn === 12 ? `${an + 1}-01-01` : `${an}-${String(mn + 1).padStart(2, '0')}-01`, -1),
+          orden, hechas: coach ? null : mias || [], equipo: { personas: todos.length, con_linea: conLinea, con_bingo: conBingo } };
+      }
+      // ---- Quedadas que se repiten
+      case 'comunidad_evento_repetir': {
+        soloCoach('Solo el coach repite un evento');
+        const n = args.p_semanas;
+        if (!Number.isInteger(n) || n < 1 || n > 12) throw new Error('Entre 1 y 12 semanas más');
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (!e || e.cancelado_en || e.creado_por) throw new Error('Ese evento ya no está (o no es tuyo)');
+        if (e.serie_id) throw new Error('Ese evento ya se repite');
+        e.serie_id = uuid();
+        const p = madrid(e.empieza_en);
+        let puestos = 0;
+        for (let k = 1; k <= n; k++) {
+          const cuando = instanteMadrid(sumar(p.fecha, 7 * k), p.hora);
+          if (Date.parse(cuando) > Date.now() + 365 * 864e5) break;
+          tabla('comunidad_eventos').push({ ...e, id: uuid(), empieza_en: cuando, cancelado_en: null, creado_en: ahora(), actualizado_en: ahora() });
+          puestos++;
+        }
+        return puestos;
+      }
+      case 'comunidad_serie_cancelar': {
+        soloCoach();
+        let n = 0;
+        for (const e of tabla('comunidad_eventos')) if (e.serie_id === args.p_serie && !e.cancelado_en && Date.parse(e.empieza_en) > Date.now()) { e.cancelado_en = ahora(); n++; }
+        return n;
+      }
+      // ---- El pulso (solo recuentos)
+      case 'comunidad_pulso_votar': {
+        miembro();
+        if (aj().pulso !== true) throw new Error('El pulso no está en marcha');
+        const nota = args.p_nota;
+        if (!Number.isInteger(nota) || nota < 1 || nota > 5) throw new Error('Del 1 al 5');
+        if (tabla('comunidad_pulso_hecho').some((h) => h.mes === mes && h.perfil_id === uid)) throw new Error('Este mes ya has contestado');
+        tabla('comunidad_pulso_hecho').push({ mes, perfil_id: uid });
+        let fila = tabla('comunidad_pulso').find((x) => x.mes === mes);
+        if (!fila) { fila = { mes, n: [0, 0, 0, 0, 0] }; tabla('comunidad_pulso').push(fila); }
+        fila.n[nota - 1]++;
+        return null;
+      }
+      case 'comunidad_pulso_estado': {
+        if (!uid) return null;
+        const activo = aj().pulso === true;
+        if (coach) {
+          const limite = sumar(mes, -31 * 5);
+          return { activo, personas: dentroTodos().length,
+            meses: tabla('comunidad_pulso').filter((x) => x.mes >= limite.slice(0, 8) + '01').sort((a, b2) => b2.mes.localeCompare(a.mes)).map((x) => {
+              const total = x.n.reduce((a, b2) => a + b2, 0);
+              return { mes: x.mes, n: total, media: total >= 3 ? Math.round((x.n.reduce((a, c, i) => a + c * (i + 1), 0) / total) * 10) / 10 : null, reparto: total >= 3 ? [...x.n] : null };
+            }) };
+        }
+        if (!soyMiembro()) return null;
+        return { activo, mes, hecho: tabla('comunidad_pulso_hecho').some((h) => h.mes === mes && h.perfil_id === uid) };
+      }
+      // ---- Los grupos
+      case 'comunidad_grupos': {
+        if (!coach) return null;
+        const t = dentroTodos();
+        return Object.fromEntries(['corredores', 'nuevos', 'esencial'].map((g) => [g, t.filter((m) => enGrupo(m.perfil_id, g, ahora())).length]));
+      }
+      // ---- Las horas del equipo
+      case 'comunidad_horas': {
+        if (!uid) return null;
+        const que = args.p_que || 'entreno';
+        if (!['entreno', 'muro'].includes(que)) throw new Error('Eso no se cuenta');
+        if (que === 'entreno' ? !ve() : !coach) return null;
+        const desde = Date.now() - 28 * 864e5;
+        const marcas = new Set();
+        const apuntar = (quien, ts) => { if (!ts || Date.parse(ts) < desde) return; const p = madrid(ts); marcas.add(`${quien}|${p.fecha}|${Number(p.hora.slice(0, 2))}`); };
+        if (que === 'entreno') {
+          for (const m of dentroTodos().filter((x) => !x.sin_ranking)) {
+            const suyas = new Set(tabla('sesion_ejercicios').filter((se) => atletaDeSesion(se.sesion_id) === m.atleta_id).map((se) => se.id));
+            for (const x of tabla('series')) if (suyas.has(x.sesion_ejercicio_id)) apuntar(m.perfil_id, x.registrada_en);
+          }
+        } else {
+          const dentro = new Set(dentroTodos().map((m) => m.perfil_id));
+          for (const r of tabla('comunidad_reacciones')) if (dentro.has(r.autor_id)) apuntar(r.autor_id, r.creado_en);
+          for (const k of tabla('comunidad_comentarios')) if (dentro.has(k.autor_id)) apuntar(k.autor_id, k.creado_en);
+          for (const l of tabla('comunidad_lecturas')) if (dentro.has(l.perfil_id)) apuntar(l.perfil_id, l.visto_en);
+        }
+        const filas = [...marcas].map((x) => { const [quien, dia, h] = x.split('|'); return { quien, dia, h: Number(h) }; });
+        const personas = new Set(filas.map((f) => f.quien)).size;
+        if (personas < 3) return { personas, pocos: true };
+        const horas = Array(24).fill(0), dias = Array(7).fill(0);
+        for (const f of filas) horas[f.h]++;
+        for (const x of new Set(filas.map((f) => `${f.quien}|${f.dia}`))) { const d = x.split('|')[1]; dias[(new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7]++; }
+        return { personas, horas, dias };
+      }
+      case 'comunidad_mis_datos_143': {
+        if (!uid) return null;
+        return {
+          pregunta_del_dia: tabla('comunidad_dia_respuestas').filter((r) => r.perfil_id === uid).sort((a, b2) => a.dia.localeCompare(b2.dia)).map((r) => ({ dia: r.dia, pregunta: r.pregunta, respuesta: r.texto })),
+          gracias_dadas: tabla('comunidad_gracias').filter((g) => g.de === uid).map((g) => ({ a: nombreDe(g.para), texto: g.texto, en: g.creado_en })),
+          gracias_recibidas: tabla('comunidad_gracias').filter((g) => g.para === uid).map((g) => ({ de: nombreDe(g.de), texto: g.texto, en: g.creado_en })),
+          pulso_contestado: tabla('comunidad_pulso_hecho').filter((h) => h.perfil_id === uid).map((h) => h.mes).sort(),
+        };
+      }
+      default: return undefined;
+    }
+  }
+  // (143) ¿Es alguien de un grupo? (como fbe_privado.comunidad_en_grupo)
+  function grupoDe143(pid, g, cuando) {
+    if (!g) return true;
+    const m = tabla('comunidad_miembros').find((x) => x.perfil_id === pid && !x.salido_en);
+    const a = m && buscar('atletas', m.atleta_id);
+    if (!a) return false;
+    if (g === 'corredores') return !!a.carrera;
+    if (g === 'esencial') return a.modalidad === 'por_su_cuenta';
+    if (g === 'nuevos') return Date.parse(m.creado_en) > Date.parse(cuando || ahora()) - 30 * 864e5;
+    return false;
+  }
   function rpcComunidad(nombre, args, uid, perfil) {
     const yo = tabla('atletas').find((a) => a.perfil_id === uid);
     const coach = perfil?.rol === 'coach';
@@ -3499,6 +3749,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (r141 !== undefined) return r141;
     const r142 = rpc142(nombre, args || {}, uid, coach, yo);
     if (r142 !== undefined) return r142;
+    const r143 = rpc143(nombre, args || {}, uid, coach, yo);
+    if (r143 !== undefined) return r143;
     const r114 = rpc114(nombre, args || {}, uid, coach, yo);
     if (r114 !== undefined) return r114;
     const r113 = rpc113(nombre, args || {}, uid, coach, yo);
@@ -3564,6 +3816,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           db.comunidad_amigo_animos = tabla('comunidad_amigo_animos').filter((a) => a.de !== uid && a.para !== uid);
           db.comunidad_amigo_parejas = tabla('comunidad_amigo_parejas').filter((k) => k.de !== uid && k.para !== uid);
           db.comunidad_amigo_apuntados = tabla('comunidad_amigo_apuntados').filter((k) => k.perfil_id !== uid);
+          // (143) sus respuestas a la pregunta del día, sus gracias (dadas y recibidas) y qué meses contestó el pulso
+          db.comunidad_dia_respuestas = tabla('comunidad_dia_respuestas').filter((r) => r.perfil_id !== uid);
+          db.comunidad_gracias = tabla('comunidad_gracias').filter((g) => g.de !== uid && g.para !== uid);
+          db.comunidad_pulso_hecho = tabla('comunidad_pulso_hecho').filter((h) => h.perfil_id !== uid);
         }
         db.comunidad_duelos = tabla('comunidad_duelos').filter((x) => x.de !== uid && x.para !== uid);
         db.comunidad_padrinos = tabla('comunidad_padrinos').filter((x) => x.nuevo !== uid && x.padrino !== uid);

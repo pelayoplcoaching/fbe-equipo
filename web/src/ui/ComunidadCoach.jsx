@@ -25,6 +25,7 @@ import { cosasDelMes, cuentaPorTipo, textoDiaCalendario } from '../logica/calend
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { useCon141 } from './Comunidad141.jsx';
 import { DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
+import { Panel143, useCon143 } from './Comunidad143.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -86,6 +87,11 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
   const anular = () => una(async () => {
     try { await api.cancelarEvento(e.id); aviso(mia ? 'Quedada cancelada: a quien iba le llega un aviso' : 'Evento cancelado: a quien iba le llega un aviso'); setCancelar(false); await alCambiar?.(); } catch (err) { aviso(err.message, 'error'); }
   });
+  // (143) el que se repite cada semana: el coach puede cancelar este y los siguientes
+  const c19 = useComunidad1219();
+  const anularSerie = () => una(async () => {
+    try { const n = await c19.cancelarSerie(e.serie_id); aviso(`${n === 1 ? 'Cancelado 1 evento' : `Cancelados ${n} eventos`}: a quien iba le llega un aviso`); setCancelar(false); await alCambiar?.(); } catch (err) { aviso(err.message, 'error'); }
+  });
   return (
     <article tabIndex={-1} class={`panel panel-pad pila-s evento-equipo ${estado} ${e.propuestaPor ? 'quedada-atleta' : ''}${faltan === 0 ? ' ev-hoy' : ''}`} aria-label={`${e.propuestaPor ? 'Quedada' : 'Evento'}: ${e.titulo}`}>
       <div class="ev-cab">
@@ -93,7 +99,7 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
         <div class="pila-xs ev-texto">
           <span class="mini le-k">{estado === 'cancelado' ? (e.propuestaPor ? 'Quedada cancelada' : 'Evento cancelado') : estado === 'pasado' ? (e.propuestaPor ? 'Quedada pasada' : 'Evento pasado') : e.propuestaPor ? `Quedada de ${mia ? 'ti' : e.propuestaPor}` : 'Evento del equipo'}</span>
           <strong class="ev-titulo">{e.titulo}</strong>
-          <span class="peq secundario ev-cuando"><Icono n="calendario" /> {cuandoEvento(e)}{textoFaltan(faltan) && <span class={`chip chip-mini ev-faltan${faltan === 0 ? ' hoy' : ''}`}>{textoFaltan(faltan)}</span>}</span>
+          <span class="peq secundario ev-cuando"><Icono n="calendario" /> {cuandoEvento(e)}{textoFaltan(faltan) && <span class={`chip chip-mini ev-faltan${faltan === 0 ? ' hoy' : ''}`}>{textoFaltan(faltan)}</span>}{e.serie_id && <span class="chip chip-mini c43-ev-serie"><Icono n="girar" class="ieq-12" />Cada semana</span>}</span>
           <Lugar lugar={e.lugar} />
         </div>
       </div>
@@ -131,7 +137,8 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
           <span class="peq">¿Cancelar «{e.titulo}»? A quien va le llega un aviso; el evento queda como cancelado.</span>
           <span class="fila-envolver">
             <button type="button" class="btn btn-peq" onClick={() => setCancelar(false)}>No</button>
-            <button type="button" class="btn btn-peq btn-peligro" disabled={ocupado} onClick={anular}>Sí, cancelarlo</button>
+            <button type="button" class="btn btn-peq btn-peligro" disabled={ocupado} onClick={anular}>{coach && e.serie_id ? 'Cancelar solo este' : 'Sí, cancelarlo'}</button>
+            {coach && e.serie_id && <button type="button" class="btn btn-peq btn-peligro" disabled={ocupado} onClick={anularSerie}>Este y los siguientes</button>}
           </span>
         </div>
       )}
@@ -317,12 +324,22 @@ export function HojaEvento({ evento = null, alCerrar, alGuardar, quedada = false
   const p0 = evento ? partesMadrid(evento.empieza_en) : { fecha: sumarDias(fechaMadrid(), 3), hora: '10:00' };
   const [f, setF] = useState({ titulo: evento?.titulo || '', fecha: p0.fecha, hora: p0.hora, lugar: evento?.lugar || '', descripcion: evento?.descripcion || '', plazas: evento?.plazas ?? '' });
   const [ocupado, una] = useUnaVez();
+  // (143) el coach, al crear un evento: que se repita cada semana (de 1 a 12 semanas más)
+  const c19 = useComunidad1219();
+  const con143 = useCon143();
+  const [repetir, setRepetir] = useState(0);
+  const puedeRepetir = con143 && !evento && !quedada;
   const c = (k) => (ev) => setF({ ...f, [k]: ev.currentTarget.value });
   const problema = eventoValido(f);
   const guardar = (ev) => {
     ev.preventDefault();
     una(async () => {
-      try { await api.guardarEvento(f, evento?.id || null); aviso(evento ? (quedada ? 'Quedada guardada' : 'Evento guardado') : quedada ? 'Quedada propuesta: ya la ven en el muro (y tú vas)' : 'Evento creado: ya lo ven en el muro'); alGuardar(); } catch (err) { aviso(err.message, 'error'); }
+      try {
+        const r = await api.guardarEvento(f, evento?.id || null);
+        const n = puedeRepetir && repetir > 0 && r?.id ? await c19.repetirEvento(r.id, repetir) : 0;
+        aviso(evento ? (quedada ? 'Quedada guardada' : 'Evento guardado') : quedada ? 'Quedada propuesta: ya la ven en el muro (y tú vas)' : n ? `Evento creado, y ${n === 1 ? '1 semana más' : `${n} semanas más`}: ya lo ven en el muro` : 'Evento creado: ya lo ven en el muro');
+        alGuardar();
+      } catch (err) { aviso(err.message, 'error'); }
     });
   };
   return (
@@ -340,6 +357,13 @@ export function HojaEvento({ evento = null, alCerrar, alGuardar, quedada = false
           <textarea id="ev-desc" class="area" rows={3} maxLength={MAX_DESCRIPCION_EVENTO} value={f.descripcion} onInput={c('descripcion')} /></div>
         <div class="campo"><label for="ev-plazas">Plazas (opcional)</label>
           <input id="ev-plazas" type="number" inputMode="numeric" min="1" max={quedada ? 30 : MAX_PLAZAS_EVENTO} class="entrada entrada-num" value={f.plazas} onInput={c('plazas')} placeholder="Sin límite" /></div>
+        {puedeRepetir && (
+          <div class="campo"><label for="ev-repetir">Se repite</label>
+            <select id="ev-repetir" class="entrada" value={repetir} onChange={(ev) => setRepetir(Number(ev.currentTarget.value))}>
+              <option value={0}>No, solo este día</option>
+              {[4, 8, 12].map((n) => <option key={n} value={n}>Cada semana, {n} semanas más</option>)}
+            </select></div>
+        )}
         <p class="mini terciario">Hora de Madrid. Lo ven los del equipo en el muro y en «Próximos»; a quien se apunta le llega un recordatorio 2 horas antes.{quedada ? ' Como mucho tres quedadas abiertas y 30 plazas; tú vas de entrada.' : ''}</p>
         <button class="btn btn-primario" disabled={ocupado || !!problema}>{evento ? 'Guardar' : quedada ? 'Proponer la quedada' : 'Crear el evento'}</button>
       </form>
@@ -665,6 +689,8 @@ export function PanelComunidad() {
       </section>
       {/* (113) quién participa y quién solo mira, en números (sin nombres) */}
       <PanelParticipacion />
+      {/* (143) los rituales y la pregunta del día, el pulso, las horas del equipo y las gracias */}
+      <Panel143 />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>

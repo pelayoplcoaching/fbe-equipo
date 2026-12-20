@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -226,6 +226,8 @@ const medida113 = async (api, b) => (await import('./api-medida.js')).medida(api
 // (114) la segunda tanda: lo de sus botones va en datos/api-comunidad114.js (aquí solo se pide con la pantalla Equipo abierta, que ya
 // lo trae: lo destacado y las cuentas de las encuestas anónimas del muro, las reacciones de los comentarios y comentar con una foto)
 export const COLS_POST_114 = ',comentario_fijado,destacada_hasta,receta_id';
+// (143) para qué grupo es (solo lo del coach: corredores, nuevos o quien va por su cuenta)
+export const COLS_POST_143 = ',para_grupo';
 const c114 = async (api, b) => (await import('./api-comunidad114.js')).comunidad114(api, b);
 const falta053 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
@@ -536,6 +538,9 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   // (141) lo de la tanda del 19/12 que solo se lee
   'comunidad_141', 'comunidad_mis_datos_141', 'comunidad_142', 'comunidad_mis_datos_142', 'comunidad_amigo' /* (142) mirarlo puede hacer el sorteo, pero no cambia nada de lo que se ve */, 'comunidad_retos_amigos', 'comunidad_temporada', 'comunidad_llama', 'comunidad_fichas', 'comunidad_competiciones',
   'comunidad_servido_cuentas', 'comunidad_ayudados', 'comunidad_video_ruta',
+  // (143) lo de la segunda parte de la tanda B2 que solo se lee
+  'comunidad_143', 'comunidad_mis_datos_143', 'comunidad_pregunta_dia', 'comunidad_rituales', 'comunidad_gracias_lista', 'comunidad_bingo', 'comunidad_pulso_estado',
+  'comunidad_grupos', 'comunidad_horas',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
@@ -1377,6 +1382,8 @@ export function crearApi(backend, opciones = {}) {
     async comunidad141() { return sondaComunidad(141); },
     // (142) el amigo invisible de ánimos
     async comunidad142() { return sondaComunidad(142); },
+    // (143) la pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso, publicar para un grupo y las horas
+    async comunidad143() { return sondaComunidad(143); },
     // Mis ajustes sociales: { cumple, ausencia } → { cumple_equipo, ver_ausencia }
     async ajustesSociales({ cumple = null, ausencia = null } = {}) {
       return b.rpc('comunidad_social_ajustes', { p_cumple: cumple, p_ausencia: ausencia }).catch(falta053);
@@ -1956,6 +1963,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.comunidad141()), VERSION_LEGAL_SIN_141],
         // (142) el amigo invisible de ánimos: sin la 142, la 2026-12.68
         [si(() => api.comunidad142()), VERSION_LEGAL_SIN_142],
+        // (143) la pregunta del día, las gracias, el bingo, el pulso, publicar para un grupo y las horas del equipo: sin la 143, la 2026-12.69
+        [si(() => api.comunidad143()), VERSION_LEGAL_SIN_143],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -5574,7 +5583,9 @@ export function crearApi(backend, opciones = {}) {
       const con113 = con053 && (await api.comunidad113()) === true;
       // (114) el comentario fijado, lo destacado y la receta compartida
       const con114 = con113 && (await api.comunidad114()) === true;
-      const cols = con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
+      // (143) para qué grupo es lo del coach
+      const con143 = con114 && (await api.comunidad143()) === true;
+      const cols = con143 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}${COLS_POST_143}` : con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
       let f = id ? { eq: { id } } : autores ? { in: { autor_id: autores } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
       if (!id && con043 && filtro === 'guardados') {
@@ -5682,11 +5693,17 @@ export function crearApi(backend, opciones = {}) {
     // (113) alt: la frase que describe las fotos; video: { id, titulo } de un vídeo del canal (el coach, en un aviso); voz: { blob,
     // segundos } una nota de voz en una pregunta al coach (se registra y después se sube, como las fotos)
     // (belleza 41, segunda tanda) alSubir(hechas, total): cómo va la subida de las fotos (para su barra)
-    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null, alt = null, video = null, voz = null, alSubir = null } = {}) {
+    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null, alt = null, video = null, voz = null, alSubir = null, paraGrupo = null } = {}) {
       const yo = await api.perfil();
       const coach = yo?.rol === 'coach';
       const m = { menciones: [...new Set(menciones || [])].slice(0, MAX_MENCIONES) };
       const prog = {};
+      // (143) el coach: solo para un grupo (corredores, nuevos o quien va por su cuenta)
+      if (paraGrupo && coach) {
+        if (!['corredores', 'nuevos', 'esencial'].includes(paraGrupo)) throw new Error('Ese grupo no existe.');
+        if ((await api.comunidad143()) !== true) throw new Error('Publicar para un grupo: falta poner al día la base (migración 143).');
+        prog.para_grupo = paraGrupo;
+      }
       if (publicarEn) {
         if (!coach) throw new Error('Solo el coach programa publicaciones.');
         if ((await api.comunidad044()) !== true) throw new Error(`Programar: ${AVISO_044.toLowerCase()}.`);
@@ -6477,6 +6494,9 @@ export function crearApi(backend, opciones = {}) {
         // (142) y lo del amigo invisible
         const extra142 = out.comunidad ? await b.rpc('comunidad_mis_datos_142', {}).catch(() => null) : null;
         if (extra142) out.comunidad = { ...out.comunidad, ...extra142 };
+        // (143) y tus respuestas a la pregunta del día, tus gracias y qué meses contestaste el pulso (lo que contestaste no se guarda con tu nombre)
+        const extra143 = out.comunidad ? await b.rpc('comunidad_mis_datos_143', {}).catch(() => null) : null;
+        if (extra143) out.comunidad = { ...out.comunidad, ...extra143 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']
