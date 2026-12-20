@@ -132,7 +132,7 @@ check(IDS3.every((id) => hojaIA.includes(`'${id}')}`)) && /hayImagen\('ia-guias'
 
 console.log('\nLa política 2026-12.58');
 const legalTxt = leer('web/src/legal.js');
-check(/VERSION_LEGAL = '2026-12\.(5[89]|6\d)'/.test(leer('web/src/legal-version.js')) && /contestar el check-in hablando \(lo que dices no se guarda: solo rellena las respuestas, que repasas antes de enviarlas\)/.test(legalTxt) && /las que encajan con lo que le escribes; no sale de su móvil\./.test(legalTxt),
+check(/VERSION_LEGAL = '2026-12\.(5[89]|[6-9]\d)'/.test(leer('web/src/legal-version.js')) && /contestar el check-in hablando \(lo que dices no se guarda: solo rellena las respuestas, que repasas antes de enviarlas\)/.test(legalTxt) && /las que encajan con lo que le escribes; no sale de su móvil\./.test(legalTxt),
   'la política cuenta lo nuevo: el check-in hablando, la nota, las guías, las recetas con una foto y las respuestas del coach');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
 check(PN.NOVEDADES_PRIVACIDAD[12][3] === '2026-12.58' && PN.NOVEDADES_PRIVACIDAD[12][2].length <= 260 && PN.novedadesDesde('2026-12.57', '2026-12.58').length === 1, 'con su novedad en el aviso, corta');

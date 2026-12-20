@@ -88,7 +88,7 @@ export async function probarComunidad143({ navegador, check, base = 'http://loca
     await p.getByRole('tab', { name: 'Retos' }).click();
     const bingo = p.locator('section.c43-bingo');
     await bingo.waitFor({ timeout: 20000 });
-    check((await bingo.locator('.c43-bg-c').count()) === 9 && (await bingo.locator('.c43-bg-c.hecha').count()) >= 2, 'el bingo de diciembre: nueve casillas, las de la pregunta y las gracias ya marcadas');
+    check((await bingo.locator('.c43-bg-c').count()) === 9 && (await bingo.locator('.c43-bg-c.c43-hecha').count()) >= 2, 'el bingo de diciembre: nueve casillas, las de la pregunta y las gracias ya marcadas');
     await axe(p, errores, 'el bingo del mes');
     await foto(p, 'b2a-bingo', bingo);
     // 6. Pelayo, en el Panel
