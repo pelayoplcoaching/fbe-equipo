@@ -66,8 +66,10 @@ export async function probarMensajesApp({ navegador, check, base = 'http://local
     check((await p.evaluate(() => JSON.parse(localStorage.getItem('fbe-recordar-chat') || '[]'))).length === 0, 'y se puede quitar');
     // Cuando llega su hora, la app lo dice con «Ver el mensaje»
     await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('fbe-recordar-chat') || '[]'); localStorage.setItem('fbe-recordar-chat', JSON.stringify([...l, { id: 'x', m: 'x', url: '#mensajes', en: Date.now() - 1000, texto: 'Recuerda: lo de la rodilla' }])); });
-    await ctx.clock.runFor(31000);
-    await p.locator('.toast', { hasText: 'Recuerda: lo de la rodilla' }).waitFor({ timeout: 10000 });
+    // (de segundo en segundo: si el reloj saltara 31 s de golpe, el aviso podría salir y cerrarse antes de mirarlo)
+    const aviso = p.locator('.toast', { hasText: 'Recuerda: lo de la rodilla' });
+    for (let i = 0; i < 40 && !(await aviso.count()); i++) await ctx.clock.runFor(1000);
+    await aviso.waitFor({ timeout: 10000 });
     check(await p.locator('.toast .toast-accion', { hasText: 'Ver el mensaje' }).count() === 1, 'a su hora, «Recuerda: …» con «Ver el mensaje»');
     await axe(p, errores, 'el chat de Ana');
     await ancho(p, errores, 'el chat de Ana');
