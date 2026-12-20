@@ -169,7 +169,8 @@ check((await q('select * from public.comunidad_clubes where id = $1', [cDom])).l
 check((await r1('select public.comunidad_145() r')) === true, 'la sonda');
 
 console.log('\nLo puro (logica/comunidad-145.js)');
-check(L.PROTOCOLOS_RETO.length === 6 && L.nombreProtocolo('caminar') === 'Caminar cada día' && !L.protocoloDeReto('alcohol-sueno'), 'los protocolos de un reto, con su nombre del catálogo');
+const { protocoloPorId } = await import('../web/src/logica/protocolos.js');
+check(L.PROTOCOLOS_RETO.length === 6 && L.PROTOCOLOS_RETO.every((id) => protocoloPorId(id)?.titulo === L.nombreProtocolo(id)) && !L.protocoloDeReto('alcohol-sueno'), 'los protocolos de un reto, con el mismo nombre que en el catálogo');
 check(retoMaximo('individual', 'protocolo') === 366 && retoMaximo('equipo', 'tecnica') === 1000 && unidadReto('protocolo', 1) === 'día' && unidadReto('tecnica', 3) === 'vídeos', 'el máximo y la unidad, como la base');
 const pt = L.plantillaReto145('semana_tecnica', '2026-12-23');
 check(pt.desde === '2026-12-21' && pt.hasta === '2026-12-27' && pt.medida === 'tecnica' && pt.objetivo === 1, '«La semana de la técnica», de lunes a domingo');
