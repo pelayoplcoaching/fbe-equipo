@@ -7,6 +7,7 @@ import { postDeAnimar, animarDe, cuerpoApns, configApns } from '../supabase/func
 import { atender } from '../supabase/functions/animar-aviso/animar.js';
 import { PGlite } from '@electric-sql/pglite';
 import { aplicarEsquema } from './esquema.mjs';
+import { generarFuncionPanel } from '../scripts/funcion-panel.mjs';
 
 let ok = 0, fallos = 0;
 const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fallos++; console.log(`  ✗ ${t}`); } };
@@ -51,6 +52,11 @@ check(r.status === 200 && llamadas.length === 1 && llamadas[0].url.endsWith('/re
 r = await atender(pide({ vale: vale.slice(0, -2) + 'xx' }), { env: envF, fetch: f, ahora: () => ahora });
 check(r.status === 403 && llamadas.length === 1, 'con un vale cambiado, nada');
 check((await atender(pide(null, 'GET'), { env: envF, fetch: f })).status === 405 && (await atender(pide({ vale }), { env: { ...envF, AVISOS_FIRMA: '' }, fetch: f })).status === 500, 'solo POST, y sin secreto no hace nada');
+
+{
+  const panel = leer('supabase/animar-aviso-panel.ts');
+  check(panel === await generarFuncionPanel('animar-aviso') && /desactiva «Verify JWT»/.test(panel) && /AVISOS_FIRMA/.test(panel) && /Deno\.serve/.test(panel) && !/\bimport\b/.test(panel.split('\n').filter((l) => !l.startsWith('//')).join('\n')), 'en un solo archivo para el panel de Supabase, al día y diciendo cómo desplegarla');
+}
 
 console.log('En la base (PGlite): comunidad_reaccion_desde_aviso()');
 const db = new PGlite();

@@ -112,12 +112,27 @@ async function enviarPush(sub, mensaje, vapid, { ttl = 86400, urgencia = "normal
   return { estado: r.status, ok, texto, esperar: Number.isFinite(ra) && ra > 0 ? Math.min(ra, 3600) : 0 };
 }
 
+// supabase/functions/enviar-notificaciones/animar-firma.js
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+var VALE_DIAS = 7;
+var b64url2 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hmac2(secreto, texto) {
+  const clave = await globalThis.crypto.subtle.importKey("raw", new TextEncoder().encode(String(secreto)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url2(await globalThis.crypto.subtle.sign("HMAC", clave, new TextEncoder().encode(texto)));
+}
+async function firmarAnimar(secreto, perfil, post, ahora = Date.now()) {
+  if (String(secreto || "").length < 16 || !UUID.test(String(perfil)) || !UUID.test(String(post))) return null;
+  const e = Math.floor(ahora / 1e3) + VALE_DIAS * 86400;
+  const base = `${String(perfil).toLowerCase()}.${String(post).toLowerCase()}.${e}`;
+  return `${base}.${await hmac2(secreto, base)}`;
+}
+
 // supabase/functions/enviar-notificaciones/apns.js
 var TOKEN_APNS = /^apns:([0-9a-f]{64,200})$/;
 var esApns = (endpoint) => TOKEN_APNS.test(String(endpoint || ""));
 var TEMA_APNS = "com.fuerzabasadaenevidencia.equipo";
 var te2 = /* @__PURE__ */ new TextEncoder();
-var b64url2 = (bytes) => {
+var b64url3 = (bytes) => {
   let s = "";
   for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -125,7 +140,16 @@ var b64url2 = (bytes) => {
 function configApns(env = {}) {
   const clave = String(env.APNS_CLAVE || "").trim(), id = String(env.APNS_CLAVE_ID || "").trim(), equipo = String(env.APNS_EQUIPO || "").trim();
   if (!clave || !id || !equipo) return null;
-  return { clave, id, equipo, tema: String(env.APNS_TEMA || TEMA_APNS).trim(), desarrollo: /^(desarrollo|sandbox|development)$/i.test(String(env.APNS_ENTORNO || "").trim()) };
+  return {
+    clave,
+    id,
+    equipo,
+    tema: String(env.APNS_TEMA || TEMA_APNS).trim(),
+    desarrollo: /^(desarrollo|sandbox|development)$/i.test(String(env.APNS_ENTORNO || "").trim()),
+    // (iPhone 1.0.9, 144) el 💪 desde el aviso: con el secreto y la dirección del proyecto (sin ellos, el aviso va sin el botón)
+    firma: String(env.AVISOS_FIRMA || "").trim() || null,
+    base: String(env.SUPABASE_URL || "").trim().replace(/\/+$/, "") || null
+  };
 }
 async function importarClave(pem) {
   const cuerpo = String(pem).replace(/\\n/g, "\n").replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\s+/g, "");
@@ -136,9 +160,9 @@ var guardado = null;
 async function jwtApns(cfg, ahora = Date.now()) {
   if (guardado && guardado.id === cfg.id && guardado.equipo === cfg.equipo && guardado.clave === cfg.clave && ahora >= guardado.en && ahora - guardado.en < 50 * 6e4) return guardado.jwt;
   const clave = await importarClave(cfg.clave);
-  const datos = `${b64url2(te2.encode(JSON.stringify({ alg: "ES256", kid: cfg.id })))}.${b64url2(te2.encode(JSON.stringify({ iss: cfg.equipo, iat: Math.floor(ahora / 1e3) })))}`;
+  const datos = `${b64url3(te2.encode(JSON.stringify({ alg: "ES256", kid: cfg.id })))}.${b64url3(te2.encode(JSON.stringify({ iss: cfg.equipo, iat: Math.floor(ahora / 1e3) })))}`;
   const firma = await globalThis.crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, clave, te2.encode(datos));
-  guardado = { id: cfg.id, equipo: cfg.equipo, clave: cfg.clave, en: ahora, jwt: `${datos}.${b64url2(firma)}` };
+  guardado = { id: cfg.id, equipo: cfg.equipo, clave: cfg.clave, en: ahora, jwt: `${datos}.${b64url3(firma)}` };
   return guardado.jwt;
 }
 var olvidarJwtApns = () => {
@@ -177,14 +201,25 @@ function categoriaApns(n) {
   return null;
 }
 var WIDGET_APNS = { sesion_hecha: "sesiones", checkin_recibido: "checkin", video_recibido: "videos" };
-function cuerpoApns(n) {
+function postDeAnimar(n) {
+  if (n?.tipo !== "comunidad" || !/ ha publicado (un aviso )?en el equipo$/.test(String(n?.titulo || ""))) return null;
+  const m = /^#equipo\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(String(n?.url || ""));
+  return m ? m[1] : null;
+}
+async function animarDe(n, cfg, ahora = Date.now()) {
+  const post = postDeAnimar(n);
+  if (!post || !cfg?.firma || !/^https:\/\//.test(String(cfg.base || "")) || !n?.usuario_id) return null;
+  const vale = await firmarAnimar(cfg.firma, n.usuario_id, post, ahora);
+  return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale } : null;
+}
+function cuerpoApns(n, animar = null) {
   const aps = { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" };
-  const cat = categoriaApns(n);
+  const cat = categoriaApns(n) || (animar ? "fbe-animar" : null);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
   const wh = hoyWidget(n);
   if (cat === "fbe-mensaje" || cat === "fbe-repaso" || w || wh) aps["mutable-content"] = 1;
-  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {}, ...wh ? { wh } : {} };
+  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {}, ...wh ? { wh } : {}, ...cat === "fbe-animar" ? { animar } : {} };
 }
 function hoyWidget(n) {
   const h = n?.hoy;
@@ -229,7 +264,8 @@ async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = 
   };
   if (colapso) cabeceras["apns-collapse-id"] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
-  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n)), redirect: "error", signal: AbortSignal.timeout(espera) });
+  const animar = vivo ? null : await animarDe(n, cfg, ahora).catch(() => null);
+  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar)), redirect: "error", signal: AbortSignal.timeout(espera) });
   let razon = "";
   if (r.status !== 200) {
     try {
@@ -256,7 +292,7 @@ var esFcm = (endpoint) => TOKEN_FCM.test(String(endpoint || ""));
 var AMBITO = "https://www.googleapis.com/auth/firebase.messaging";
 var URL_TOKEN = "https://oauth2.googleapis.com/token";
 var te3 = /* @__PURE__ */ new TextEncoder();
-var b64url3 = (bytes) => {
+var b64url4 = (bytes) => {
   let s = "";
   for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -281,9 +317,9 @@ async function importarClave2(pem) {
 }
 async function jwtFcm(cfg, ahora = Date.now()) {
   const iat = Math.floor(ahora / 1e3);
-  const datos = `${b64url3(te3.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })))}.${b64url3(te3.encode(JSON.stringify({ iss: cfg.correo, scope: AMBITO, aud: URL_TOKEN, iat, exp: iat + 3600 })))}`;
+  const datos = `${b64url4(te3.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })))}.${b64url4(te3.encode(JSON.stringify({ iss: cfg.correo, scope: AMBITO, aud: URL_TOKEN, iat, exp: iat + 3600 })))}`;
   const firma = await globalThis.crypto.subtle.sign("RSASSA-PKCS1-v1_5", await importarClave2(cfg.clave), te3.encode(datos));
-  return `${datos}.${b64url3(firma)}`;
+  return `${datos}.${b64url4(firma)}`;
 }
 var guardado2 = null;
 async function permisoFcm(cfg, { fetch: f = globalThis.fetch, ahora = Date.now(), espera = 1e4 } = {}) {

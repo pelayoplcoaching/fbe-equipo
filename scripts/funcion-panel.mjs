@@ -6,6 +6,7 @@
 //   supabase/youtube-canal-panel.ts          (059, supabase/functions/youtube-canal: los últimos vídeos del canal del coach)
 //   supabase/apple-compras-panel.ts          (133, supabase/functions/apple-compras: FBE Esencial comprado con Apple)
 //   supabase/stripe-esencial-panel.ts        (137, supabase/functions/stripe-esencial: FBE Esencial pagado en la web con Stripe)
+//   supabase/animar-aviso-panel.ts           (144, supabase/functions/animar-aviso: el «💪» de los avisos del iPhone)
 // Es exactamente el mismo código empaquetado; las pruebas comprueban que están al día: npm run funcion-panel
 import { build } from 'esbuild';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -47,6 +48,13 @@ const CABECERAS = {
     '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Stripe, sin sesión; vale la firma de cada aviso).',
     '// Secreto: STRIPE_WEBHOOK_SECRET (el «Signing secret» del webhook en Stripe, whsec_…). Para el correo usa los de los avisos',
     '// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137. Código: supabase/functions/stripe-esencial.',
+  ],
+  'animar-aviso': [
+    '// FBE Equipo · función «animar-aviso» en un solo archivo (generado; no lo edites a mano).',
+    '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: animar-aviso → pega TODO este archivo →',
+    '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama el iPhone desde un aviso, sin sesión; vale la firma del vale).',
+    '// Secreto: AVISOS_FIRMA, el mismo que usa «enviar-notificaciones» (una frase larga, 16 letras o más). Necesita la migración 144.',
+    '// Código: supabase/functions/animar-aviso.',
   ],
 };
 
