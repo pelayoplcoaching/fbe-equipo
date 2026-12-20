@@ -123,4 +123,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_semana_elegida: 'la guía y la receta de la semana del equipo: las elige el coach y se cambian cada semana',
   comunidad_compromisos: 'los compromisos que cada uno hace en el equipo: van en «Descargar mis datos» de cada uno y se borran al salir',
   comunidad_compromiso_animos: 'quién anima el compromiso de quién: van en «Descargar mis datos» de cada uno',
+  comunidad_pareja_apuntados: 'quién se ha apuntado a la pareja del mes: va en «Descargar mis datos» de cada uno',
+  comunidad_parejas_mes: 'las parejas del mes (solo las ve cada uno, la suya): van en «Descargar mis datos» de cada uno',
+  comunidad_capsulas: 'la cápsula del tiempo de cada uno: solo la lee quien la escribe; va en su «Descargar mis datos»',
 });

@@ -84,6 +84,7 @@ import { useCon145, useMensajesRetos, ProtocoloReto, MensajesReto, ClubesEquipo 
 import { useCon147 } from './Comunidad147.jsx';
 import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunidad148.jsx';
 import { CompromisosEquipo, QuienSabe, FichaSeDe, SeDeEnPerfil, useCon149 } from './Comunidad149.jsx';
+import { ParejaMes, CapsulaTiempo, useCon150 } from './Comunidad150.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -281,6 +282,8 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       <AmigoInvisible />
       {/* (143) el pulso del equipo: una pregunta al mes, anónima (si el coach lo ha encendido y aún no has contestado) */}
       <PulsoEquipo />
+      {/* (150) la cápsula del tiempo: en enero y febrero, para escribirla; en diciembre, abierta */}
+      <CapsulaTiempo />
       {/* (diseño) plegados en pastillas, para que el muro empiece por las publicaciones */}
       <div class="equipo-filas">
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
@@ -291,6 +294,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {/* (149) los compromisos del equipo y quién sabe de qué */}
         <CompromisosEquipo cambios={cambios} />
         <QuienSabe cambios={cambios} />
+        {/* (150) la pareja del mes y, cerrada, la cápsula del tiempo */}
+        <ParejaMes cambios={cambios} />
+        <CapsulaTiempo donde="filas" />
         {/* (143) las gracias de esta semana y la pasada, y a qué horas entrena el equipo */}
         <GraciasEquipo cambios={cambios} />
         <HorasEquipo />
@@ -329,6 +335,7 @@ function QueSeComparte() {
   const con147 = useCon147();
   const con148 = useCon148();
   const con149 = useCon149();
+  const con150 = useCon150();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -344,6 +351,7 @@ function QueSeComparte() {
           {con147 && <li>Si confirmas con el código que estuviste en una quedada, tu nombre entre los que fueron; y tu grupo de ritmo en las salidas de carrera.</li>}
           {con148 && <li>Las guías y los protocolos que compartes, y tus fotos de una quedada o de la receta de la semana, con tu nombre.</li>}
           {con149 && <li>Tus compromisos (y a quién animas) y de qué sabes, si lo dices, con tu nombre.</li>}
+          {con150 && <li>Si te apuntas a la pareja del mes, tu nombre a tu pareja (y a nadie más). Tu cápsula del tiempo, solo tú.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">

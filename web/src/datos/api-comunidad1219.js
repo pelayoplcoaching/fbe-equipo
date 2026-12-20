@@ -82,6 +82,16 @@ export const falta149 = (e) => {
   }
   throw e;
 };
+// (150) Igual, para la pareja del mes y la cápsula del tiempo
+export const AVISO_150 = 'Esto aún no está disponible: falta poner al día la base (migración 150)';
+export const falta150 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(pareja(_apuntarme|_saludar)?|capsula(_poner)?|150)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_150} (supabase/migraciones/150_comunidad_pareja_capsula.sql).`);
+  }
+  throw e;
+};
 // (un nombre de archivo al azar, como el de las fotos del muro)
 const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
@@ -312,6 +322,15 @@ function crear(api, b) {
     // [{ perfil_id, nombre, temas, yo }]
     async seDe() { return (await b.rpc('comunidad_se_de', {}).catch(() => null)) || []; },
     async ponerSeDe(temas) { return b.rpc('comunidad_se_de_poner', { p_temas: temas || [] }).catch(falta149); },
+    // ---- (150) La pareja del mes y la cápsula del tiempo
+    async con150() { return api.comunidad150(); },
+    // { apuntado, mes, tengo, pareja: { perfil_id, nombre } | null, saludada, me_saluda } (el coach: { coach, apuntados, parejas })
+    async pareja() { return b.rpc('comunidad_pareja', {}).catch(() => null); },
+    async apuntarmePareja(si) { return b.rpc('comunidad_pareja_apuntarme', { p_si: !!si }).catch(falta150); },
+    async saludarPareja() { return b.rpc('comunidad_pareja_saludar', {}).catch(falta150); },
+    // { anio, escribir, abierta, hay, texto, escrita_en }
+    async capsula() { return b.rpc('comunidad_capsula', {}).catch(() => null); },
+    async ponerCapsula(texto) { return b.rpc('comunidad_capsula_poner', { p_texto: String(texto ?? '').trim() }).catch(falta150); },
   };
   return f;
 }

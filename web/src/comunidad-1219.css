@@ -553,3 +553,19 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c49-sabe:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); }
 .c49-sabe-item:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-2); padding-bottom: var(--esp-6); border-bottom: var(--filo-fino) solid var(--linea); }
 @media (max-width: 380px) { .c49-item:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c49-acciones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: end; } }
+
+/* (150, 20/12/2026) La pareja del mes y la capsula del tiempo */
+.c50-pareja:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-10); align-items: center; }
+.c50-con:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); }
+.c50-cara:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; justify-content: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--acento-a12); color: var(--morado); font-weight: 700; }
+.c50-texto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; }
+.c50-k:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--tinta-3); }
+.c50-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; }
+.c50-botones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; align-items: center; gap: var(--esp-8); }
+.c50-saludada:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--ok-suave); color: var(--ok); }
+.c50-borrarme:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--tinta-3); }
+.c50-coach-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
+.c50-capsula:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); padding: var(--esp-12) var(--esp-14); border: var(--filo-fino) dashed var(--oro-400); border-radius: var(--r-14); background: var(--oro-suave); }
+.c50-abierta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-style: solid; box-shadow: var(--sombra-tarjeta); }
+.c50-carta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja); white-space: pre-wrap; overflow-wrap: anywhere; }
+.c50-guardar:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }

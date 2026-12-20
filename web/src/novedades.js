@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.351': {
+    // (20/12/2026: la pareja del mes y la cápsula del tiempo, con la migración 150. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'Apúntate a «La pareja del mes»: cada mes conoces a otra persona del equipo, al azar.',
+      'En enero, escribe tu cápsula del tiempo: un mensaje a tu yo de diciembre que solo lees tú.',
+    ],
+    coach: [
+      'En el Panel de Equipo ves cuántos se apuntan a la pareja del mes (nunca quién va con quién).',
+    ],
+  },
   '0.350': {
     // (20/12/2026: los compromisos públicos y «Sé de esto», con la migración 149. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [
