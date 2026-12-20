@@ -653,7 +653,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // v0.56: lo que llega desde «Compartir» (Android) para esta conversación: a la bandeja de adjuntos, sin enviarlo
   useEffect(() => {
     if (archivosIniciales?.length) anadirArchivos(archivosIniciales);
-    const coger = () => { const fs = tomarParaChat(atletaId); if (fs?.length) anadirArchivos(fs, { deFuera: true }); };
+    // (153, app de iPhone) y un enlace o un texto compartido desde otra app: se deja escrito, sin enviarlo
+    const coger = () => {
+      const x = tomarParaChat(atletaId, { conTexto: true });
+      if (x?.archivos?.length) anadirArchivos(x.archivos, { deFuera: true });
+      if (x?.texto) setTexto((t) => (t.trim() ? `${t.trimEnd()} ${x.texto}` : x.texto));
+    };
     coger();
     window.addEventListener('fbe-compartidos', coger);
     return () => window.removeEventListener('fbe-compartidos', coger);

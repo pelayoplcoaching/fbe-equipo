@@ -82,6 +82,16 @@ check(fotosJs.indexOf('limpiarEnIphone(archivo, hd)') > fotosJs.indexOf('quitarM
 check(/@objc func guardarEnFotos/.test(plugin) && /requestAuthorization\(for: \.addOnly\)/.test(plugin) && /F\.guardarEnFotos\(/.test(visor), '«Guardar» en el visor: a Fotos, pidiendo solo permiso para añadir');
 check(/<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>[^<]*te mandan en el chat/.test(info), 'con su explicación en el permiso');
 
+console.log('\nCompartir desde otras apps: PDF, enlaces y textos');
+const share = leer('nativa/ios/App/FBECompartir/ShareViewController.swift'), shareInfo = leer('nativa/ios/App/FBECompartir/Info.plist');
+const compDatos = leer('nativa/ios/App/Compartido/CompartirDatos.swift'), compSwift = leer('nativa/ios/App/App/Compartir.swift');
+const compJsx = leer('web/src/ui/Compartido.jsx'), compNat = leer('web/src/ui/compartido-nativo.js'), chatJsx = leer('web/src/ui/Chat.jsx');
+check(/UTType\.pdf\.identifier/.test(share) && /maxPdfBytes: Int64 = 25 \* 1024 \* 1024/.test(compDatos) && /"application\/pdf"/.test(share), 'un PDF, tal cual (hasta 25 MB, como en el chat)');
+check(/UTType\.url\.identifier/.test(share) && /esquema == "https" \|\| esquema == "http"/.test(share) && /UTType\.plainText\.identifier/.test(share), 'un enlace (solo web) o un texto');
+check(/NSExtensionActivationSupportsWebURLWithMaxCount/.test(shareInfo) && /NSExtensionActivationSupportsText/.test(shareInfo) && /NSExtensionActivationSupportsFileWithMaxCount/.test(shareInfo), 'FBE Equipo sale en la hoja de compartir con ellos');
+check(/var texto: String\? = nil/.test(compDatos) && /if p\.archivo\.isEmpty \{/.test(compSwift) && /"texto": String\(t\.prefix\(CompartirDatos\.maxTexto\)\)/.test(compSwift), 'el texto viaja sin archivo (lo de antes sigue leyéndose)');
+check(/out\.textos\.push/.test(compNat) && /textoFuera = nativos\.textos\.join/.test(compJsx) && /x\?\.texto\) setTexto/.test(chatJsx), 'y la app lo deja escrito en el chat, sin enviarlo');
+
 console.log('\nEncaja con el servidor (apns.js) y la web');
 check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');
 check(/x\.borrador && \/\^#mensajes/.test(avisosApp) && /m\.ponerRespuesta\(String\(x\.borrador\), String\(x\.url\)\)/.test(avisosApp), 'al tocar el aviso de «no se ha podido», el chat lo manda al abrirse');

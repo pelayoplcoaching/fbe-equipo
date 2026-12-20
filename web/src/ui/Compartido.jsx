@@ -62,10 +62,14 @@ export function mirarNativos(alHaber) {
   document.addEventListener('visibilitychange', alVolver);
   return () => document.removeEventListener('visibilitychange', alVolver);
 }
+// (153, app de iPhone) un enlace o un texto compartido desde otra app: espera aquí y se deja escrito en el chat
+let textoFuera = '';
+export const hayTextoFuera = () => !!textoFuera;
 export async function leerCompartidos() {
   const nativos = await tomarNativos();
-  if (typeof caches === 'undefined') return nativos;
-  return [...nativos, ...(await leerCache())].slice(0, 10);
+  const cache = typeof caches === 'undefined' ? [] : await leerCache();
+  if (nativos.textos?.length) textoFuera = nativos.textos.join('\n').slice(0, 4000);
+  return [...nativos, ...cache].slice(0, 10);
 }
 async function leerCache() {
   try {
@@ -97,19 +101,21 @@ export async function borrarCompartido() {
 // adjuntos (sin enviarlo: se envía como cualquier foto, vídeo o PDF)
 let paraChat = null;
 export function dejarParaChat(atletaId, archivos) {
-  paraChat = { atletaId, archivos };
+  paraChat = { atletaId, archivos, texto: textoFuera };
+  textoFuera = '';
   try { window.dispatchEvent(new CustomEvent('fbe-compartidos', { detail: { atletaId } })); } catch { /* */ }
 }
-export function tomarParaChat(atletaId) {
+// (con conTexto, { archivos, texto }: el enlace o el texto compartido, para dejarlo escrito)
+export function tomarParaChat(atletaId, { conTexto = false } = {}) {
   if (!paraChat || paraChat.atletaId !== atletaId) return null;
-  const x = paraChat.archivos;
+  const x = paraChat;
   paraChat = null;
-  return x;
+  return conTexto ? { archivos: x.archivos, texto: x.texto || '' } : x.archivos;
 }
 const resumen = (fs) => {
   const n = fs.length;
   const fotos = fs.filter((f) => /^image\//.test(f.type)).length, videos = fs.filter((f) => /^video\//.test(f.type)).length, pdf = n - fotos - videos;
-  return [fotos && `${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`, videos && `${videos} ${videos === 1 ? 'vídeo' : 'vídeos'}`, pdf && `${pdf} PDF`].filter(Boolean).join(', ');
+  return [fotos && `${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`, videos && `${videos} ${videos === 1 ? 'vídeo' : 'vídeos'}`, pdf && `${pdf} PDF`, textoFuera && 'un texto'].filter(Boolean).join(', ');
 };
 
 // Coach: lo que ha compartido, a la conversación que elija (se abre con ello en sus adjuntos)
@@ -118,7 +124,7 @@ export function RecibirCompartidoCoach({ alAbrirChat }) {
   const [archivos, setArchivos] = useState(null);
   const atletas = useCarga(() => (archivos ? api.atletas() : Promise.resolve([])), [!!archivos]);
   useEffect(() => {
-    const recibir = (ok) => leerCompartidos().then((fs) => { if (fs.length) setArchivos(fs); else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error'); });
+    const recibir = (ok) => leerCompartidos().then((fs) => { if (fs.length || textoFuera) setArchivos(fs); else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error'); });
     // (1.0.4) en la app de iPhone, lo compartido desde Fotos: al abrir y al volver a la app
     if (!pideCompartido()) return mirarNativos(() => recibir(true));
     const ok = new URLSearchParams(location.search).get('compartido') === '1';
@@ -157,8 +163,8 @@ export function RecibirCompartido({ programa }) {
       // (v0.56) un vídeo solo: elegir si va como vídeo de técnica o por el chat; lo demás (fotos, PDF, varios), al chat
       const fs = await leerCompartidos();
       setMirado(true);
-      if (fs.length === 1 && TIPOS_VIDEO.includes(fs[0].type)) setArchivo(fs[0]);
-      else if (fs.length) { dejarParaChat(atleta.id, fs); irAlChat(); }
+      if (fs.length === 1 && TIPOS_VIDEO.includes(fs[0].type) && !textoFuera) setArchivo(fs[0]);
+      else if (fs.length || textoFuera) { dejarParaChat(atleta.id, fs); irAlChat(); }
       else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error');
     };
     // (1.0.4) en la app de iPhone, lo compartido desde Fotos: al abrir y al volver a la app

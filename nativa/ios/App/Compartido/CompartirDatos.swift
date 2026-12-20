@@ -13,12 +13,18 @@ enum CompartirDatos {
     static let maximo = 10
     static let maxVideoBytes: Int64 = 200 * 1024 * 1024
 
+    /// (mensajes con la app oficial, 153) también PDF (application/pdf) y un enlace o un texto (text/plain, sin archivo: va
+    /// en «texto» y la app lo deja escrito en el chat)
+    static let maxPdfBytes: Int64 = 25 * 1024 * 1024
+    static let maxTexto = 4000
+
     struct Pendiente: Codable {
-        let archivo: String   // nombre del archivo dentro de la carpeta del grupo
+        let archivo: String   // nombre del archivo dentro de la carpeta del grupo («» si es un texto)
         let nombre: String    // el que se ve («IMG_1234.MOV»)
-        let tipo: String      // image/jpeg, video/quicktime o video/mp4
+        let tipo: String      // image/jpeg, video/quicktime, video/mp4, application/pdf o text/plain
         let bytes: Int64
         let t: Double         // cuándo se compartió (segundos desde 1970)
+        var texto: String? = nil
     }
 
     static var carpeta: URL? {
@@ -45,7 +51,7 @@ enum CompartirDatos {
         var todos = leer() + nuevos
         if todos.count > maximo {
             let fuera = todos.prefix(todos.count - maximo)
-            if let c = carpeta { for p in fuera { try? FileManager.default.removeItem(at: c.appendingPathComponent(p.archivo)) } }
+            if let c = carpeta { for p in fuera where !p.archivo.isEmpty { try? FileManager.default.removeItem(at: c.appendingPathComponent(p.archivo)) } }
             todos = Array(todos.suffix(maximo))
         }
         guardar(todos)

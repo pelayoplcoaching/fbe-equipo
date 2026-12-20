@@ -2,7 +2,8 @@ import UIKit
 import UniformTypeIdentifiers
 import ImageIO
 
-/// (1.0.4, 15/12/2026) «Compartir → FBE Equipo» desde Fotos (u otra app que comparta fotos o vídeos). Pelayo, 09:15: «…y
+/// (1.0.4, 15/12/2026) «Compartir → FBE Equipo» desde Fotos (u otra app que comparta fotos o vídeos; desde la 1.0.9, también
+/// PDF, enlaces y textos, que la app deja escritos en el chat). Pelayo, 09:15: «…y
 /// compartir desde fotos». Guarda lo compartido en el grupo de apps (CompartirDatos) y lo dice; al abrir FBE Equipo, la app lo
 /// pone para enviarlo, igual que al compartir en Android (web/src/ui/Compartido.jsx): un vídeo, como vídeo de un ejercicio o
 /// por el chat; fotos y varios, al chat. Desde aquí no se envía nada ni se abre la app (una extensión de compartir no puede).
@@ -77,12 +78,12 @@ final class ShareViewController: UIViewController {
         if r.nuevos.isEmpty {
             icono.image = UIImage(systemName: "exclamationmark.triangle.fill")
             titulo.text = "No se ha podido guardar"
-            texto.text = "Solo se pueden compartir fotos y vídeos de hasta 200 MB."
+            texto.text = "Solo se pueden compartir fotos, vídeos de hasta 200 MB, PDF de hasta 25 MB, enlaces y textos."
         } else {
             icono.image = UIImage(systemName: "checkmark.circle.fill")
             titulo.text = "Listo para enviar"
             var t = "\(resumen(r)). Abre FBE Equipo y lo tendrás preparado para enviarlo."
-            if r.grandes > 0 { t += r.grandes == 1 ? " Un vídeo pasa de 200 MB y no se ha guardado." : " \(r.grandes) vídeos pasan de 200 MB y no se han guardado." }
+            if r.grandes > 0 { t += r.grandes == 1 ? " Uno pasa del tamaño máximo y no se ha guardado." : " \(r.grandes) pasan del tamaño máximo y no se han guardado." }
             texto.text = t
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
@@ -93,7 +94,10 @@ final class ShareViewController: UIViewController {
         var partes: [String] = []
         if r.fotos > 0 { partes.append(r.fotos == 1 ? "1 foto" : "\(r.fotos) fotos") }
         if r.videos > 0 { partes.append(r.videos == 1 ? "1 vídeo" : "\(r.videos) vídeos") }
-        return partes.joined(separator: " y ")
+        if r.pdfs > 0 { partes.append(r.pdfs == 1 ? "1 PDF" : "\(r.pdfs) PDF") }
+        if r.textos > 0 { partes.append(r.textos == 1 ? "1 texto" : "\(r.textos) textos") }
+        guard let ultima = partes.popLast() else { return "" }
+        return partes.isEmpty ? ultima : partes.joined(separator: ", ") + " y " + ultima
     }
 
     @objc private func cerrar() {
@@ -107,9 +111,10 @@ final class Guardador: @unchecked Sendable {
     struct Resultado: Sendable {
         let nuevos: [CompartirDatos.Pendiente]
         let fotos: Int, videos: Int, grandes: Int
+        var pdfs = 0, textos = 0
     }
     private var nuevos: [CompartirDatos.Pendiente] = []
-    private var fotos = 0, videos = 0, grandes = 0
+    private var fotos = 0, videos = 0, grandes = 0, pdfs = 0, textos = 0
     private var alAcabar: (@Sendable (Resultado) -> Void)?
 
     /// El nombre que se ve, sin su extensión (se pone la del archivo guardado)
@@ -124,7 +129,7 @@ final class Guardador: @unchecked Sendable {
     }
 
     private func paso(_ lista: [NSItemProvider], desde i: Int) {
-        guard i < lista.count else { alAcabar?(Resultado(nuevos: nuevos, fotos: fotos, videos: videos, grandes: grandes)); return }
+        guard i < lista.count else { alAcabar?(Resultado(nuevos: nuevos, fotos: fotos, videos: videos, grandes: grandes, pdfs: pdfs, textos: textos)); return }
         let siguiente = { self.paso(lista, desde: i + 1) }
         let p = lista[i]
         if p.hasItemConformingToTypeIdentifier(UTType.movie.identifier) {
@@ -145,9 +150,50 @@ final class Guardador: @unchecked Sendable {
                     }
                 }
             }
+        } else if p.hasItemConformingToTypeIdentifier(UTType.pdf.identifier) {
+            // (153) un PDF (una analítica, un informe), tal cual
+            p.loadFileRepresentation(forTypeIdentifier: UTType.pdf.identifier) { url, _ in
+                if let url { self.guardarPdf(url, nombre: p.suggestedName) }
+                siguiente()
+            }
+        } else if p.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+            // (153) un enlace (Safari, YouTube, Instagram…): se deja escrito en el chat
+            p.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { item, _ in
+                if let u = item as? URL, let esquema = u.scheme?.lowercased(), esquema == "https" || esquema == "http" { self.guardarTexto(u.absoluteString, enlace: true) }
+                siguiente()
+            }
+        } else if p.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+            p.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, _ in
+                if let t = item as? String { self.guardarTexto(t, enlace: false) }
+                siguiente()
+            }
         } else {
             siguiente()
         }
+    }
+
+    /// (153) Un PDF, hasta 25 MB
+    private func guardarPdf(_ url: URL, nombre: String?) {
+        let bytes = Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        guard bytes > 0 else { return }
+        guard bytes <= CompartirDatos.maxPdfBytes else { grandes += 1; return }
+        guard let carpeta = CompartirDatos.carpeta else { return }
+        let archivo = "\(UUID().uuidString).pdf"
+        do { try FileManager.default.copyItem(at: url, to: carpeta.appendingPathComponent(archivo)) } catch { return }
+        let visible = Guardador.base(nombre ?? url.lastPathComponent, "documento") + ".pdf"
+        nuevos.append(.init(archivo: archivo, nombre: visible, tipo: "application/pdf", bytes: bytes, t: Date().timeIntervalSince1970))
+        pdfs += 1
+    }
+
+    /// (153) Un enlace o un texto: se queda escrito para el chat (no se envía hasta que lo envías tú)
+    private func guardarTexto(_ t: String, enlace: Bool) {
+        let limpio = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !limpio.isEmpty else { return }
+        // (si llegan el enlace y su texto, no se repite)
+        if nuevos.contains(where: { ($0.texto ?? "").contains(limpio) || limpio.contains($0.texto ?? "\u{0}") }) { return }
+        nuevos.append(.init(archivo: "", nombre: enlace ? "enlace" : "texto", tipo: "text/plain", bytes: Int64(limpio.utf8.count),
+                            t: Date().timeIntervalSince1970, texto: String(limpio.prefix(CompartirDatos.maxTexto))))
+        textos += 1
     }
 
     private func guardarVideo(_ url: URL, nombre: String?) {

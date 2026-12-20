@@ -11,7 +11,11 @@ export async function tomarNativos(vale) {
   if (!P?.compartidosTomar) return [];
   const r = await P.compartidosTomar().catch(() => null);
   const out = [];
+  // (mensajes con la app oficial, 153) un enlace o un texto compartido desde otra app: sin archivo; va en out.textos y la app
+  // lo deja escrito en el chat (no se envía solo)
+  out.textos = [];
   for (const a of (r?.archivos || []).slice(0, 10)) {
+    if (typeof a?.texto === 'string') { if (a.texto.trim()) out.textos.push(a.texto.trim().slice(0, 4000)); continue; }
     try {
       const u = globalThis.Capacitor?.convertFileSrc?.(a.ruta);
       if (!u) continue;
