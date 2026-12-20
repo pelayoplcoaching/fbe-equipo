@@ -524,6 +524,8 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c48-panel-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
 .c48-panel-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
 .c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-content: space-between; gap: var(--esp-8); overflow-wrap: anywhere; }
+.c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) > span { flex: 1; min-width: 0; }
+.c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) > button { flex: none; }
 .c48-al-equipo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { white-space: nowrap; }
 .c48-al-equipo-prot:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--morado); }
 @media (max-width: 380px) { .c48-adjunto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c48-adj-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: start; } }
@@ -545,7 +547,7 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c49-nuevo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
 .c49-temas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
 .c49-tema:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-4) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta-2); font-size: var(--letra-14); cursor: pointer; }
-.c49-tema[aria-pressed="true"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-500); background: var(--acento-500); color: var(--hoja); }
+.c49-tema[aria-pressed="true"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--morado); background: var(--acento-a12); color: var(--morado); font-weight: 700; }
 .c49-tema:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-medio) solid var(--foco); outline-offset: 2px; }
 .c49-en-perfil:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; overflow-wrap: anywhere; }
 .c49-sabe:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); }

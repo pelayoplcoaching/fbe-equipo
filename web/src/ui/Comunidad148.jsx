@@ -147,7 +147,7 @@ function GuiaSemana({ g, alAbrir }) {
       {g.texto && <p class="peq c48-porque">{g.texto}</p>}
       <div class="fila c48-botones">
         <button type="button" class="btn btn-peq btn-primario" onClick={abrir}><Icono n="documento" /> Abrir la guía</button>
-        {g.post_id && alAbrir && <button type="button" class="btn btn-peq" onClick={() => alAbrir(g.post_id)}><Icono n="comentario" /> {textoComentarios(Number(g.comentarios) || 0)}</button>}
+        {g.post_id && alAbrir && <button type="button" class="btn btn-peq" onClick={() => alAbrir(g.post_id)}><Icono n="mensaje" /> {textoComentarios(Number(g.comentarios) || 0)}</button>}
       </div>
       {guia && <guia.HojaGuia guia={{ clave: g.clave, titulo: g.titulo }} alCerrar={() => setGuia(null)} />}
     </section>
