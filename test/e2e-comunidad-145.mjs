@@ -1,7 +1,8 @@
 // (145, 20/12/2026) La comunidad, tanda B2 (tercera parte), de punta a punta en la demo (a 390 px, con accesibilidad):
+//   · Pelayo: crea «La semana de la técnica» y «7 días caminando» (un reto de protocolo), le deja a este un mensaje a mitad de
+//     camino y crea el club «100 sesiones».
 //   · Rubén, en Retos: «La semana de la técnica» (cuenta vídeos, no los enseña), los mensajes por el camino del reto de constancia
 //     (los abiertos con su texto; los cerrados, solo que hay uno) y los clubes: entra en «Primera dominada».
-//   · Pelayo: crea «7 días caminando» (un reto de protocolo), le deja un mensaje a mitad de camino y crea el club «100 sesiones».
 //   Dentro de e2e.test.mjs:  const { probarComunidad145 } = await import('./e2e-comunidad-145.mjs'); await probarComunidad145({ navegador, check });
 //   Suelta:  node test/e2e-comunidad-145.mjs  (con dist/ hecho)
 import { createRequire } from 'node:module';
@@ -46,36 +47,16 @@ export async function probarComunidad145({ navegador, check, base = 'http://loca
   const reto = (titulo) => p.locator('article.reto', { hasText: titulo }).first();
   const clubes = () => p.locator('section.c45-clubes');
   try {
-    // 1. Rubén: «La semana de la técnica»
-    await entrar(/Rubén/);
-    await reto('La semana de la técnica').waitFor({ timeout: 20000 });
-    check(/Los vídeos no se ven: solo cuántos/.test(await reto('La semana de la técnica').textContent()), 'Rubén ve «La semana de la técnica»: cuenta los vídeos, no los enseña');
-    // 2. Los mensajes por el camino del reto de constancia
-    const rc = reto('Reto de constancia');
-    await rc.locator('.c45-msj-lista').waitFor({ timeout: 20000 });
-    const abiertos = await rc.locator('.c45-msj-m:not(.c45-cerrado)').count();
-    const cerrados = await rc.locator('.c45-msj-m.c45-cerrado').count();
-    check(abiertos + cerrados === 3 && abiertos >= 1 && /tu coach te dice/.test(await rc.locator('.c45-msj-m').first().textContent()), `los mensajes por el camino: ${abiertos} abiertos con su texto${cerrados ? ` y ${cerrados} esperando` : ''}`);
-    if (cerrados) check(/un mensaje de tu coach/.test(await rc.locator('.c45-cerrado').first().textContent()) && !/Ya se ve la meta/.test(await rc.locator('.c45-cerrado').first().textContent()), 'el cerrado solo dice que hay un mensaje, sin su texto');
-    await axe(p, errores, 'los mensajes por el camino');
-    await foto(p, 'b2b-mensajes', rc);
-    // 3. Los clubes: entra en «Primera dominada»
-    await clubes().waitFor({ timeout: 20000 });
-    const dom = clubes().locator('.c45-club', { hasText: 'Primera dominada' });
-    check(/Carlos V\./.test(await dom.textContent()) && (await clubes().locator('.c45-club').count()) === 3, 'tres clubes; en «Primera dominada», Carlos');
-    await dom.getByRole('button', { name: 'Lo he conseguido' }).click();
-    await dom.getByRole('button', { name: 'Salir del club' }).waitFor({ timeout: 10000 });
-    check(/Rubén M\./.test(await dom.textContent()), 'Rubén entra: sale con su nombre');
-    const ses = clubes().locator('.c45-club', { hasText: 'Diez sesiones' });
-    check(/Te falta|Ya estás dentro/.test(await ses.textContent()), 'en «Diez sesiones» ve lo que le falta');
-    await axe(p, errores, 'los clubes');
-    await ancho(p, errores, 'Retos del atleta');
-    await foto(p, 'b2b-clubes', clubes());
-    await p.waitForTimeout(1500);   // (la demo guarda con un poco de retraso)
-    // 4. Pelayo: un reto de protocolo con un mensaje a mitad de camino
+    // 1. Pelayo: «La semana de la técnica» y un reto de protocolo con un mensaje a mitad de camino
     await entrar(/Pelayo/);
     await p.getByRole('button', { name: /Nuevo reto/ }).first().click();
-    const hr = p.locator('[role=dialog]').last();
+    let hr = p.locator('[role=dialog]').last();
+    await hr.getByRole('button', { name: 'La semana de la técnica' }).click();
+    check((await hr.getByRole('button', { name: 'Vídeos de técnica' }).getAttribute('aria-pressed')) === 'true' && (await hr.locator('#reto-obj').inputValue()) === '1', 'la plantilla «La semana de la técnica»: un vídeo esta semana');
+    await hr.getByRole('button', { name: 'Crear el reto' }).click();
+    await reto('La semana de la técnica').waitFor({ timeout: 20000 });
+    await p.getByRole('button', { name: /Nuevo reto/ }).first().click();
+    hr = p.locator('[role=dialog]').last();
     await hr.getByRole('button', { name: '7 días caminando' }).click();
     check((await hr.locator('#reto-protocolo').inputValue()) === 'caminar' && (await hr.getByRole('button', { name: 'Días de un protocolo' }).getAttribute('aria-pressed')) === 'true', 'la plantilla «7 días caminando»: un reto de «Caminar cada día»');
     await axe(p, errores, 'un reto de protocolo');
@@ -90,7 +71,7 @@ export async function probarComunidad145({ navegador, check, base = 'http://loca
     await hm.getByRole('button', { name: 'Guardar los mensajes' }).click();
     await rcam.getByText('¡Mitad de la semana! Seguid así.').waitFor({ timeout: 10000 });
     check(true, 'le deja un mensaje a mitad de camino');
-    // 5. Un club nuevo
+    // 2. Un club nuevo
     await clubes().getByRole('button', { name: /Nuevo club/ }).click();
     const hc = p.locator('[role=dialog]').last();
     await hc.getByRole('button', { name: '100 sesiones' }).click();
@@ -101,6 +82,32 @@ export async function probarComunidad145({ navegador, check, base = 'http://loca
     check(/Entra solo quien llega a 100 sesiones/.test(await clubes().locator('.c45-club', { hasText: '100 sesiones' }).textContent()), 'crea el club «100 sesiones»');
     await ancho(p, errores, 'Retos del coach');
     await foto(p, 'b2b-coach', clubes());
+    await p.waitForTimeout(1500);   // (la demo guarda con un poco de retraso)
+    // 3. Rubén: «La semana de la técnica»
+    await entrar(/Rubén/);
+    await reto('La semana de la técnica').waitFor({ timeout: 20000 });
+    check(/Los vídeos no se ven: solo cuántos/.test(await reto('La semana de la técnica').textContent()), 'Rubén ve «La semana de la técnica»: cuenta los vídeos, no los enseña');
+    // 4. Los mensajes por el camino del reto de constancia
+    const rc = reto('Reto de constancia');
+    await rc.locator('.c45-msj-lista').waitFor({ timeout: 20000 });
+    const abiertos = await rc.locator('.c45-msj-m:not(.c45-cerrado)').count();
+    const cerrados = await rc.locator('.c45-msj-m.c45-cerrado').count();
+    check(abiertos + cerrados === 3 && abiertos >= 1 && /tu coach te dice/.test(await rc.locator('.c45-msj-m').first().textContent()), `los mensajes por el camino: ${abiertos} abiertos con su texto${cerrados ? ` y ${cerrados} esperando` : ''}`);
+    if (cerrados) check(/un mensaje de tu coach/.test(await rc.locator('.c45-cerrado').first().textContent()) && !/Ya se ve la meta/.test(await rc.locator('.c45-cerrado').first().textContent()), 'el cerrado solo dice que hay un mensaje, sin su texto');
+    await axe(p, errores, 'los mensajes por el camino');
+    await foto(p, 'b2b-mensajes', rc);
+    // 5. Los clubes: entra en «Primera dominada»
+    await clubes().waitFor({ timeout: 20000 });
+    const dom = clubes().locator('.c45-club', { hasText: 'Primera dominada' });
+    check(/Carlos V\./.test(await dom.textContent()) && (await clubes().locator('.c45-club').count()) === 4, 'cuatro clubes (con el nuevo); en «Primera dominada», Carlos');
+    await dom.getByRole('button', { name: 'Lo he conseguido' }).click();
+    await dom.getByRole('button', { name: 'Salir del club' }).waitFor({ timeout: 10000 });
+    check(/Rubén M\./.test(await dom.textContent()), 'Rubén entra: sale con su nombre');
+    const ses = clubes().locator('.c45-club', { hasText: 'Diez sesiones' });
+    check(/Te falta|Ya estás dentro/.test(await ses.textContent()), 'en «Diez sesiones» ve lo que le falta');
+    await axe(p, errores, 'los clubes');
+    await ancho(p, errores, 'Retos del atleta');
+    await foto(p, 'b2b-clubes', clubes());
   } catch (e) {
     check(false, `comunidad 145: ${e.message.split('\n')[0]}`);
     if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/b2b-fallo.png`, fullPage: true }).catch(() => {});

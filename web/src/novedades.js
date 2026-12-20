@@ -13,7 +13,7 @@ export const NOVEDADES = {
       'Tu coach puede dejar mensajes dentro de un reto: se abren al llegar al 25, al 50 y al 75 %.',
     ],
     coach: [
-      'Retos de un protocolo («14 días de luz por la mañana») o de vídeos de técnica («La semana de la técnica»), y mensajes por el camino en cada reto.',
+      'Retos de un protocolo o de vídeos de técnica («La semana de la técnica»), con mensajes por el camino.',
       'Crea clubes de hitos: de sesiones, de semanas completas, de tiempo en el equipo o propios («Primera dominada»).',
     ],
   },
