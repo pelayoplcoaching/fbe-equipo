@@ -178,7 +178,9 @@ export async function probarComunidad070({ navegador, check, base = 'http://loca
     let hojaReto = p.getByRole('dialog', { name: 'Nuevo reto' });
     const plantillas = hojaReto.locator('.plantillas-reto');
     await plantillas.getByRole('button', { name: 'Minutos de cardio', exact: true }).waitFor();
-    check(await plantillas.getByRole('button').count() === 5, 'al crear un reto, cinco plantillas de un toque');
+    // (145) con las tres de la 145 («La semana de la técnica», «14 días de luz por la mañana» y «7 días caminando»), ocho
+    await plantillas.getByRole('button', { name: 'La semana de la técnica', exact: true }).waitFor();
+    check(await plantillas.getByRole('button').count() === 8, 'al crear un reto, ocho plantillas de un toque (con las tres de la 145)');
     await plantillas.getByRole('button', { name: 'Minutos de cardio', exact: true }).click();
     const obj = hojaReto.getByLabel('Minutos de cardio entre todo el equipo');
     check(await hojaReto.getByLabel('Título').inputValue() === 'Minutos de cardio' && await obj.inputValue() === '1000' && await obj.getAttribute('max') === '30000'
