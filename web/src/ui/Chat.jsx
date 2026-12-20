@@ -1144,7 +1144,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const el = lista.current;
     if (!el) return undefined;
     let y0 = null;
-    const empieza = (e) => { y0 = document.documentElement.dataset.teclado != null && e.touches?.length === 1 ? e.touches[0].clientY : null; };
+    const empieza = (e) => { const r = document.documentElement; y0 = (r.dataset.teclado != null || r.hasAttribute('data-teclado-sistema')) && e.touches?.length === 1 ? e.touches[0].clientY : null; };
     const mueve = (e) => {
       if (y0 == null) return;
       if (e.touches[0].clientY - y0 > 48 && document.activeElement === area.current) { area.current.blur(); y0 = null; }

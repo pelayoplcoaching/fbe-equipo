@@ -130,6 +130,7 @@ html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: sa
   width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-alta); display: grid; place-items: center; cursor: pointer; }
 .chat-volver svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-20); height: var(--ico-20); stroke-width: 2.2; }
 :root[data-teclado] .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: calc(126px + var(--teclado, 0px)); }
+:root[data-teclado-sistema] .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 126px; }
 @media (min-width: 900px) { .app.coach .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 150px; } }
 html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: abajo-entra .2s ease-out; } }

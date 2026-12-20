@@ -3658,6 +3658,11 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
 :root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
+/* (fluidez, app de iPhone 1.0.9: teclado-nativo.js) con el teclado del sistema la vista se encoge hasta el: el menu de abajo, fuera
+   en toda la app, y la caja del chat y sus flechas, pegadas abajo (el teclado ya no tapa nada) */
+:root[data-teclado-sistema] .app .tabs { display: none; }
+:root[data-teclado-sistema] .chat-barra { bottom: 0; }
+:root[data-teclado-sistema] .chat-abajo { bottom: 72px; }
 /* (v0.331.1) El hueco del final del chat: donde esta la caja de escribir (64 px, la zona segura y el teclado) mas lo que mide
    de verdad (--chat-barra-alto, de Chat.jsx: crece con varias lineas, una respuesta, fotos o los emojis). Mas fuerte que el
    hueco de la barra flotante (html.barra-flota .contenido, ambas-a.css), que lo pisaba: el ultimo mensaje se quedaba debajo

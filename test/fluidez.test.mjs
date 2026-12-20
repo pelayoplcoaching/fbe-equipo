@@ -88,10 +88,10 @@ const conCapacitor = (plataforma, plugins) => { globalThis.Capacitor = { isNativ
   check(K.llamadas.some(([k, v]) => k === 'modo' && v === 'native'), 'la vista se encoge hasta el teclado (modo «native», puesto desde la web)');
   check(K.llamadas.some(([k, v]) => k === 'barra' && v === false), 'y lo que pidió el chat antes de arrancar (sin la barra de flechas) se aplica');
   K.l.keyboardWillShow({ keyboardHeight: 336.4 });
-  check(d.attrs.has('data-teclado') && d.props.get('--teclado') === '0px' && nativo.tecladoNativo().abierto && nativo.tecladoNativo().alto === 336, 'al empezar a abrirse: data-teclado y --teclado a 0 (no tapa nada)');
+  check(d.attrs.has('data-teclado-sistema') && !d.attrs.has('data-teclado') && !d.props.has('--teclado') && nativo.tecladoNativo().abierto && nativo.tecladoNativo().alto === 336, 'al empezar a abrirse: data-teclado-sistema (y nada de data-teclado ni --teclado, que son de lo que tapa el teclado y del teclado de números)');
   check(w.evs.length === 1 && w.evs[0].type === 'fbe-teclado' && w.evs[0].detail.abierto === true, 'y avisa con «fbe-teclado» (el chat sigue abajo si lo estaba)');
   K.l.keyboardWillHide();
-  check(!d.attrs.has('data-teclado') && !nativo.tecladoNativo().abierto && w.evs[1]?.detail.abierto === false, 'al empezar a cerrarse, fuera');
+  check(!d.attrs.has('data-teclado-sistema') && !nativo.tecladoNativo().abierto && w.evs[1]?.detail.abierto === false, 'al empezar a cerrarse, fuera');
   nativo.barraTeclado(true);
   check(K.llamadas.at(-1)[0] === 'barra' && K.llamadas.at(-1)[1] === true, 'al salir del chat, la barra vuelve (los formularios la usan)');
   check(nativo.instalarTecladoNativo({ doc: d, win: w }) === true && Object.keys(K.l).length === 2, 'instalarlo dos veces no duplica nada');
@@ -104,6 +104,8 @@ const conCapacitor = (plataforma, plugins) => { globalThis.Capacitor = { isNativ
 }
 delete globalThis.Capacitor;
 check(/instalarTecladoNativo\(\)/.test(src('ui/app-arranque.js')), 'se instala al arrancar la app');
+check(/:root\[data-teclado-sistema\] \.app \.tabs \{ display: none; \}/.test(src('estilos.css')) && /:root\[data-teclado-sistema\] \.chat-barra \{ bottom: 0; \}/.test(src('estilos.css')) && /:root\[data-teclado-sistema\] \.chat-volver/.test(src('mensajes-a.css')), 'con el teclado del sistema, el menú de abajo se esconde en toda la app y la caja del chat va pegada abajo');
+check(/hasAttribute\('data-teclado-sistema'\)/.test(chat), 'y arrastrar el chat hacia abajo también lo cierra');
 check(/window\.addEventListener\('fbe-teclado', alTeclado\)/.test(chat) && /barraTeclado\(false\)/.test(chat) && /barraTeclado\(true\)/.test(chat) && /if \(tecladoNativo\(\)\.activo\) \{/.test(chat), 'el chat: sin la barra, sigue abajo al abrirse y no pisa data-teclado');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
