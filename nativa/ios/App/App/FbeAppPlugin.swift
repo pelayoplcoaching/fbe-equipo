@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import CoreSpotlight
+import Photos
 import StoreKit
 import UIKit
 import UniformTypeIdentifiers
@@ -100,7 +101,9 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ponerAvisoContenido", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "avisoPropio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ponerLlave", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "quitarLlave", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "quitarLlave", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fotoLimpia", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarEnFotos", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -134,6 +137,64 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         // (una hora antes de que caduque en el servidor, para no mandar una que ya no vale)
         a.hasta = Date().addingTimeInterval(Double(dias) * 86400 - 3600).timeIntervalSince1970
         call.resolve(["ok": a.guardar()])
+    }
+
+    /// (153) Una foto que el navegador no sabe limpiar (algunas HEIC del iPhone): la abre el iPhone, la reduce y la vuelve a
+    /// guardar en JPEG, que ya no lleva la ubicación ni los datos del móvil (ui/fotos.js, prepararFoto)
+    @objc func fotoLimpia(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("datos"), let datos = Data(base64Encoded: b64), !datos.isEmpty, datos.count < 40_000_000 else {
+            call.reject("Sin foto"); return
+        }
+        let lado = CGFloat(min(max(call.getInt("lado") ?? 1600, 320), 4096))
+        let calidad = CGFloat(min(max(call.getDouble("calidad") ?? 0.82, 0.3), 0.95))
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard let img = UIImage(data: datos), img.size.width > 0, img.size.height > 0 else { call.reject("No se ha podido abrir"); return }
+            let escala = min(1, lado / max(img.size.width, img.size.height))
+            let tam = CGSize(width: (img.size.width * escala).rounded(), height: (img.size.height * escala).rounded())
+            let formato = UIGraphicsImageRendererFormat.default()
+            formato.scale = 1
+            formato.opaque = true
+            let nueva = UIGraphicsImageRenderer(size: tam, format: formato).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: tam))
+                img.draw(in: CGRect(origin: .zero, size: tam))
+            }
+            guard let jpg = nueva.jpegData(compressionQuality: calidad) else { call.reject("No se ha podido guardar"); return }
+            call.resolve(["datos": jpg.base64EncodedString(), "ancho": Int(tam.width), "alto": Int(tam.height)])
+        }
+    }
+
+    /// (153) «Guardar» en el visor del chat: la foto o el vídeo, a la galería del iPhone (solo pide permiso para añadir)
+    @objc func guardarEnFotos(_ call: CAPPluginCall) {
+        guard let s = call.getString("url"), let url = URL(string: s), url.scheme == "https" else { call.reject("Sin archivo"); return }
+        let validas = ["jpg", "jpeg", "png", "heic", "gif", "webp", "mp4", "mov", "m4v"]
+        let ext = (call.getString("ext") ?? "").lowercased()
+        guard validas.contains(ext) else { call.reject("Ese archivo no va a Fotos"); return }
+        let esVideo = ["mp4", "mov", "m4v"].contains(ext)
+        URLSession.shared.downloadTask(with: url) { archivo, respuesta, error in
+            guard error == nil, let archivo = archivo, (respuesta as? HTTPURLResponse)?.statusCode == 200 else {
+                call.reject("No se ha podido descargar"); return
+            }
+            let destino = FileManager.default.temporaryDirectory.appendingPathComponent("fbe-guardar-\(UUID().uuidString).\(ext)")
+            do { try FileManager.default.moveItem(at: archivo, to: destino) } catch { call.reject("No se ha podido guardar"); return }
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { estado in
+                guard estado == .authorized || estado == .limited else {
+                    try? FileManager.default.removeItem(at: destino)
+                    call.resolve(["ok": false, "permiso": false])
+                    return
+                }
+                PHPhotoLibrary.shared().performChanges({
+                    if esVideo {
+                        _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: destino)
+                    } else {
+                        _ = PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: destino)
+                    }
+                }, completionHandler: { ok, _ in
+                    try? FileManager.default.removeItem(at: destino)
+                    call.resolve(["ok": ok, "permiso": true])
+                })
+            }
+        }.resume()
     }
 
     @objc func quitarLlave(_ call: CAPPluginCall) {

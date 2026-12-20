@@ -5,6 +5,7 @@ import { sinMovimiento } from '../transiciones.js';
 import { soloBotones } from '../ajustes.js';
 import { cuandoInfo, esMarcador } from '../../logica/mensajes.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { pluginNativo } from '../nativo.js';
 
 // El visor de fotos y vídeos del chat a pantalla completa (v0.55), como WhatsApp: se pasa de uno a otro deslizando a
 // los lados (todos los del chat, en orden), las fotos se amplían pellizcando o con dos toques (y se mueven ampliadas),
@@ -215,6 +216,19 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
     return `FBE-${esFoto(a) ? 'foto' : 'video'}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.${ext.toLowerCase()}`;
   };
   async function guardar() {
+    // (mensajes con la app oficial, 153) en la app de iPhone (1.0.9), directo a Fotos
+    const F = pluginNativo('FbeApp');
+    if (typeof F?.guardarEnFotos === 'function') {
+      try {
+        const nombre = nombreArchivo(m.archivo);
+        const u = await api.urlArchivo(m.archivo.ruta);
+        const r = await F.guardarEnFotos({ url: u, ext: (/\.([a-z0-9]{1,5})$/i.exec(nombre) || [])[1] || '' });
+        if (r?.ok) aviso(esFoto(m.archivo) ? 'Foto guardada en Fotos' : 'Vídeo guardado en Fotos', 'ok');
+        else if (r?.permiso === false) aviso('Para guardarla, deja que FBE Equipo añada a Fotos (Ajustes del iPhone → FBE Equipo → Fotos)');
+        else aviso('No se ha podido guardar', 'error');
+      } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+      return;
+    }
     try {
       const u = await api.urlDescarga(m.archivo.ruta, nombreArchivo(m.archivo));
       const a = document.createElement('a');

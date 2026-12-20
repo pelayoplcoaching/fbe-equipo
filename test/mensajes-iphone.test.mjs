@@ -75,6 +75,13 @@ check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, 'las frases de
 check(/ControlEscribirCoach\(\)/.test(fbeW) && /OpenURLIntent\(Enlace\.url\("ir\/mensajes"\)\)/.test(fbeW), 'el control del Centro de control abre el chat');
 check(/mensajes: '#mensajes'|RUTA_SEGURA/.test(leer('web/src/ui/widgets-app.js')), 'y la web sabe abrir fbeequipo://ir/mensajes');
 
+console.log('\nFotos limpias y «Guardar» en Fotos');
+const fotosJs = leer('web/src/ui/fotos.js'), visor = leer('web/src/ui/chat/Visor.jsx');
+check(/@objc func fotoLimpia/.test(plugin) && /jpegData\(compressionQuality: calidad\)/.test(plugin) && /F\.fotoLimpia\(\{ datos: btoa\(bin\), lado, calidad \}\)/.test(fotosJs), 'la foto que el navegador no sabe limpiar (una HEIC) la vuelve a guardar el iPhone en JPEG, sin sus datos');
+check(fotosJs.indexOf('limpiarEnIphone(archivo, hd)') > fotosJs.indexOf('quitarMetadatosJpeg(new Uint8Array'), 'solo cuando el navegador no ha podido (lo de siempre va primero)');
+check(/@objc func guardarEnFotos/.test(plugin) && /requestAuthorization\(for: \.addOnly\)/.test(plugin) && /F\.guardarEnFotos\(/.test(visor), '«Guardar» en el visor: a Fotos, pidiendo solo permiso para añadir');
+check(/<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>[^<]*te mandan en el chat/.test(info), 'con su explicación en el permiso');
+
 console.log('\nEncaja con el servidor (apns.js) y la web');
 check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');
 check(/x\.borrador && \/\^#mensajes/.test(avisosApp) && /m\.ponerRespuesta\(String\(x\.borrador\), String\(x\.url\)\)/.test(avisosApp), 'al tocar el aviso de «no se ha podido», el chat lo manda al abrirse');

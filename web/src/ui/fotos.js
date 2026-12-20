@@ -49,5 +49,26 @@ export async function prepararFoto(archivo, { hd = false } = {}) {
       if (limpia) return { archivo: new File([limpia], archivo.name || 'foto.jpg', { type: 'image/jpeg' }), limpia: true, comprimida: false };
     } catch { /* */ }
   }
+  // (mensajes con la app oficial, 153) en la app de iPhone (1.0.9), la que el navegador no sabe abrir la limpia el propio iPhone
+  const delIphone = await limpiarEnIphone(archivo, hd);
+  if (delIphone) return delIphone;
   return { archivo, limpia: false, comprimida: false };
+}
+
+async function limpiarEnIphone(archivo, hd) {
+  try {
+    const { pluginNativo } = await import('./nativo.js');
+    const F = pluginNativo('FbeApp');
+    if (typeof F?.fotoLimpia !== 'function' || archivo.size > 30e6) return null;
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    const { lado, calidad } = opcionesFoto(hd);
+    const r = await F.fotoLimpia({ datos: btoa(bin), lado, calidad });
+    if (typeof r?.datos !== 'string' || !r.datos) return null;
+    const crudo = atob(r.datos);
+    const salida = new Uint8Array(crudo.length);
+    for (let i = 0; i < crudo.length; i++) salida[i] = crudo.charCodeAt(i);
+    return { archivo: new File([salida], nombreJpg(archivo.name), { type: 'image/jpeg' }), limpia: true, comprimida: true, ancho: r.ancho, alto: r.alto };
+  } catch { return null; }
 }

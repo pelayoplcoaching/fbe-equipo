@@ -60,7 +60,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Para entender lo que dictas (una serie o una nota) y pasar a texto las notas de voz, en el propio iPhone: el audio no sale de él.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Para guardar en tu galería las imágenes que compartes desde la app.</string>
+	<string>Para guardar en tu galería las imágenes que compartes desde la app y las fotos y vídeos que te mandan en el chat.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir fotos y vídeos de tu galería.</string>
 	<key>UIBackgroundModes</key>
