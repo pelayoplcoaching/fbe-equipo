@@ -1198,18 +1198,22 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         <span ref={fin} class="chat-fin" aria-hidden="true" />
       </div>
       <PildoraDia />
-      {volverA && (
-        <button type="button" class={`chat-volver ${volverA.abajo ? 'abajo' : 'arriba'}`} aria-label="Volver a donde estabas"
-          onClick={() => { const y = volverA.y; setVolverA(null); window.scrollTo({ top: y, behavior: sinMovimiento() ? 'auto' : 'smooth' }); }}>
-          <Icono n={volverA.abajo ? 'abajo' : 'arriba'} />
-        </button>
-      )}
-      {!abajo && !!conv.datos && vista.length > 0 && (
-        <button type="button" class={`chat-abajo ${nuevos > 0 && fotoOtro ? 'con-foto' : ''}`} onClick={irAbajo} aria-label={nuevos ? `${nuevos} ${nuevos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}: ir al primero` : 'Ir al final del chat'}>
-          {nuevos > 0 && fotoOtro && <img class="chat-abajo-foto" src={fotoOtro} alt="" />}
-          <Icono n="abajo" />{nuevos > 0 && <span class="chat-abajo-n num" aria-hidden="true">{nuevos > 99 ? '99+' : nuevos}</span>}
-        </button>
-      )}
+      {/* (fluidez, 20/12/2026) los botones que van y vienen, dentro de su caja: al salir «⌄» o «Volver» directamente en el
+          chat, el navegador recalculaba el estilo del chat entero (reglas con «* + *»); dentro, solo el de la caja */}
+      <div class="chat-flotantes">
+        {volverA && (
+          <button type="button" class={`chat-volver ${volverA.abajo ? 'abajo' : 'arriba'}`} aria-label="Volver a donde estabas"
+            onClick={() => { const y = volverA.y; setVolverA(null); window.scrollTo({ top: y, behavior: sinMovimiento() ? 'auto' : 'smooth' }); }}>
+            <Icono n={volverA.abajo ? 'abajo' : 'arriba'} />
+          </button>
+        )}
+        {!abajo && !!conv.datos && vista.length > 0 && (
+          <button type="button" class={`chat-abajo ${nuevos > 0 && fotoOtro ? 'con-foto' : ''}`} onClick={irAbajo} aria-label={nuevos ? `${nuevos} ${nuevos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}: ir al primero` : 'Ir al final del chat'}>
+            {nuevos > 0 && fotoOtro && <img class="chat-abajo-foto" src={fotoOtro} alt="" />}
+            <Icono n="abajo" />{nuevos > 0 && <span class="chat-abajo-n num" aria-hidden="true">{nuevos > 99 ? '99+' : nuevos}</span>}
+          </button>
+        )}
+      </div>
       <p class="sr" aria-live="polite">{nuevos && !abajo ? 'Hay mensajes nuevos más abajo' : ''}</p>
 
       <form class="chat-barra" ref={barra} onSubmit={enviar}>

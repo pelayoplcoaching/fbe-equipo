@@ -3782,6 +3782,7 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .chat-dia-flotante:empty { display: none; }
 .chat-dia-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
 /* (fluidez) con clase y no con :has(): con :has() en el chat, cada mensaje nuevo recalculaba el estilo del chat entero */
+.chat-flotantes { display: contents; }
 .chat.con-fijado .chat-dia-flotante { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 56px); }
 @media (min-width: 900px) { .app.coach .chat-dia-flotante { left: calc(50% + 110px); } }
 
