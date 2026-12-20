@@ -206,14 +206,14 @@ export function BingoMes({ coach = false }) {
           <h2 id="c43-bg-t" class="c43-bg-tit">Bingo de {mes}</h2>
           <span class="mini terciario">{coach ? 'Cada atleta tiene este cartón. Se marca solo con lo que hace; nadie apunta nada.' : 'Se marca solo con lo que haces. Tres en raya: línea; las nueve: bingo.'}</span>
         </div>
-        {!coach && (bingo || n > 0) && <span class={`c43-bg-grito${bingo ? ' si' : ''}`} aria-live="polite">{bingo ? '¡Bingo!' : n === 1 ? '¡Línea!' : `¡${n} líneas!`}</span>}
+        {!coach && (bingo || n > 0) && <span class={`c43-bg-grito${bingo ? ' c43-grito-bingo' : ''}`} aria-live="polite">{bingo ? '¡Bingo!' : n === 1 ? '¡Línea!' : `¡${n} líneas!`}</span>}
       </div>
       <ol class="c43-bg-carton" aria-label={coach ? 'Las nueve casillas' : `Tu cartón: ${hechas.size} de 9`}>
         {b.orden.map((id, i) => {
           const c = BINGO_POR_ID[id] || { texto: id, icono: '·' };
           const h = !coach && hechas.has(id);
           return (
-            <li key={id} class={`c43-bg-c${h ? ' hecha' : ''}${h && enLinea.has(i) ? ' en-linea' : ''}`}>
+            <li key={id} class={`c43-bg-c${h ? ' c43-hecha' : ''}${h && enLinea.has(i) ? ' c43-en-linea' : ''}`}>
               <span class="c43-bg-ico" aria-hidden="true">{c.icono}</span>
               <span class="c43-bg-txt">{c.texto}</span>
               {h && <span class="c43-bg-marca" aria-hidden="true"><Icono n="hecho" /></span>}
@@ -276,7 +276,7 @@ function PulsoCoach({ activo }) {
               <span class="mini terciario">{veces(m.n, 'respuesta', 'respuestas')}{m.media == null ? `: la media sale con ${PULSO_MINIMO} o más` : ''}</span>
               {m.reparto && (
                 <span class="c43-pu-reparto" role="img" aria-label={PULSO_NOTAS.map(([n, , t], i) => `${t}: ${m.reparto[i]}`).join(', ')}>
-                  {PULSO_NOTAS.map(([n, cara], i) => <span key={n} class={`c43-pu-seg n${n}`} style={{ flexGrow: m.reparto[i] || 0 }} title={`${cara} ${m.reparto[i]}`} />)}
+                  {PULSO_NOTAS.map(([n, cara], i) => <span key={n} class={`c43-pu-seg c43-n${n}`} style={{ flexGrow: m.reparto[i] || 0 }} title={`${cara} ${m.reparto[i]}`} />)}
                 </span>
               )}
             </li>
@@ -294,7 +294,7 @@ function GraficaHoras({ horas }) {
   return (
     <div class="c43-hr-graf" aria-hidden="true">
       {horas.map((n, h) => (
-        <span key={h} class={`c43-hr-col${n === max ? ' punta' : ''}`}>
+        <span key={h} class={`c43-hr-col${n === max ? ' c43-punta' : ''}`}>
           <span class="c43-hr-barra" style={{ '--h': n / max }} />
           {h % 6 === 0 && <span class="c43-hr-et num">{h}:00</span>}
         </span>
