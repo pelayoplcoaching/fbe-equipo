@@ -210,7 +210,8 @@ console.log('3. El recetario, ligero');
 }
 
 // Las preguntas de «¿está la migración N?» (funciones nombre_NNN) solo consultan: si contaran como escritura, la primera
-// vez que se llaman olvidarían lo recordado (Hoy se vuelve a pedir y se mueve al volver; pasó con la 066 y con la 135)
+// vez que se llaman olvidarían lo recordado (Hoy se vuelve a pedir y se mueve al volver; pasó con la 066 y con la 135).
+// (143) Las sondas se llaman sin nada ({}): una que lleva datos (comunidad_ajustes_143, que cambia ajustes) no es una sonda
 {
   const { readFileSync, readdirSync } = await import('node:fs');
   const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
@@ -218,7 +219,7 @@ console.log('3. El recetario, ligero');
   const lista = new Set([...api.slice(ini, api.indexOf(']);', ini)).matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]));
   const dir = new URL('../web/src/datos/', import.meta.url);
   const sondas = new Set();
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/\.rpc\(\s*'([a-z0-9_]+_\d{3})'/g)) sondas.add(m[1]);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/\.rpc\(\s*'([a-z0-9_]+_\d{3})',\s*\{\s*\}/g)) sondas.add(m[1]);
   const faltan = [...sondas].filter((n) => !lista.has(n));
   check(sondas.size >= 5 && !faltan.length, `las preguntas de si está una migración no olvidan lo recordado (${sondas.size}${faltan.length ? `; faltan: ${faltan.join(', ')}` : ''})`);
 }
