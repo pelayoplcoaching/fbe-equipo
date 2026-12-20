@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.352': {
+    // (20/12/2026: entrenar a la vez, con la migración 151. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'En Equipo, «Entrenamos a la vez»: di a qué hora entrenas hoy y quien quiera se suma.',
+      'Mientras entrenáis, veis cuántas series lleva cada uno y os chocáis la mano entre series 👋',
+    ],
+    coach: [
+      'En el Panel de Equipo ves quién entrena a la vez hoy y puedes quitar uno si hace falta.',
+    ],
+  },
   '0.351': {
     // (20/12/2026: la pareja del mes y la cápsula del tiempo, con la migración 150. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

@@ -92,6 +92,16 @@ export const falta150 = (e) => {
   }
   throw e;
 };
+// (151) Igual, para «Entrenamos a la vez»
+export const AVISO_151 = 'Esto aún no está disponible: falta poner al día la base (migración 151)';
+export const falta151 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(juntos(_crear|_quitar|_unirme|_chocar|_choques_mios)?|151)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_151} (supabase/migraciones/151_comunidad_a_la_vez.sql).`);
+  }
+  throw e;
+};
 // (un nombre de archivo al azar, como el de las fotos del muro)
 const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
@@ -331,6 +341,16 @@ function crear(api, b) {
     // { anio, escribir, abierta, hay, texto, escrita_en }
     async capsula() { return b.rpc('comunidad_capsula', {}).catch(() => null); },
     async ponerCapsula(texto) { return b.rpc('comunidad_capsula_poner', { p_texto: String(texto ?? '').trim() }).catch(falta150); },
+    // ---- (151) Entrenamos a la vez
+    async con151() { return api.comunidad151(); },
+    // [{ id, creado_por, nombre, empieza_en, en_marcha, mio, dentro, miembros: [{ perfil_id, nombre, yo, series }] }]
+    async juntos() { return (await b.rpc('comunidad_juntos', {}).catch(() => null)) || []; },
+    async crearJuntos(empieza) { return b.rpc('comunidad_juntos_crear', { p_empieza: empieza }).catch(falta151); },
+    async quitarJuntos(id) { return b.rpc('comunidad_juntos_quitar', { p_sala: id }).catch(falta151); },
+    async unirmeJuntos(id, si = true) { return b.rpc('comunidad_juntos_unirme', { p_sala: id, p_si: !!si }).catch(falta151); },
+    async chocar(id, para) { return b.rpc('comunidad_juntos_chocar', { p_sala: id, p_para: para }).catch(falta151); },
+    // [{ id, nombre, en }]: los que me han llegado desde un momento
+    async choquesMios(desde) { return (await b.rpc('comunidad_juntos_choques_mios', { p_desde: desde || null }).catch(() => null)) || []; },
   };
   return f;
 }

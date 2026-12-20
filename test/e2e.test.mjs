@@ -7902,6 +7902,14 @@ if (parte('La pareja del mes y la cápsula del tiempo (150)')) try {
   fallos++;
   console.log('  ✗ la comunidad 150:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (151) Entrenamos a la vez
+if (parte('Entrenamos a la vez (151)')) try {
+  const { probarComunidad151 } = await import('./e2e-comunidad-151.mjs');
+  await probarComunidad151({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 151:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

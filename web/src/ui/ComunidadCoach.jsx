@@ -30,6 +30,7 @@ import { EventoVivo, CarreraEnEvento, carreraDelFormulario, useCon147 } from './
 import { FotosQuedada, Panel148 } from './Comunidad148.jsx';
 import { CompromisosEquipo } from './Comunidad149.jsx';
 import { ParejaCoach } from './Comunidad150.jsx';
+import { EntrenamosALaVez } from './Comunidad151.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -709,6 +710,7 @@ export function PanelComunidad() {
       <Panel148 />
       <CompromisosEquipo coach />
       <ParejaCoach />
+      <EntrenamosALaVez coach />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>

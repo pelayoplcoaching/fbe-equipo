@@ -569,3 +569,34 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c50-abierta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-style: solid; box-shadow: var(--sombra-tarjeta); }
 .c50-carta:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja); white-space: pre-wrap; overflow-wrap: anywhere; }
 .c50-guardar:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+
+/* (151, 20/12/2026) Entrenamos a la vez: la lista de hoy (Equipo y Panel del coach) y la tira de la sesion (c51s-) */
+.c51-lista:not(#e#e#e#e#e#e#e#e#e#e#e#e) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-8); }
+.c51-fila:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); }
+.c51-marcha:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-a22); background: var(--acento-a12); }
+.c51-hora:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 3.2em; padding: var(--esp-4) var(--esp-6); border-radius: var(--r-10); background: var(--acento-a12); color: var(--morado); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.c51-marcha:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c51-hora { background: var(--morado); color: var(--sobre-morado); }
+.c51-texto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; }
+.c51-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; }
+.c51-chip:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; background: var(--ok-suave); color: var(--ok); }
+.c51-gente:not(#e#e#e#e#e#e#e#e#e#e#e#e) { list-style: none; margin: var(--esp-4) 0 0; padding: 0; display: grid; gap: var(--esp-6); }
+.c51-persona:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); }
+.c51-series:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.c51-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; min-height: 40px; min-width: 40px; padding: 0 var(--esp-10); border: var(--filo-fino) solid var(--acento-a22); border-radius: 999px; background: var(--hoja); color: var(--tinta); font: inherit; cursor: pointer; }
+.c51-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e):active { transform: scale(0.94); }
+.c51-botones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; }
+.c51-quitar:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--tinta-3); }
+.c51-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; }
+.c51-form:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; align-items: center; gap: var(--esp-8); }
+.c51-label:not(#e#e#e#e#e#e#e#e#e#e#e#e) { align-items: center; gap: var(--esp-8); }
+.c51-hora-in:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: auto; min-height: 40px; font-variant-numeric: tabular-nums; }
+.c51-abrir:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c51-coach-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
+.c51s:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8); padding: var(--esp-8) var(--esp-12); border: var(--filo-fino) solid var(--acento-a22); border-radius: var(--r-14); background: var(--acento-a12); }
+.c51s-punto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--ok); }
+.c51s-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.c51s-manos:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+@media (prefers-reduced-motion: reduce) { .c51-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e):active { transform: none; } }
+.c51s-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; min-height: 40px; min-width: 40px; padding: 0 var(--esp-10); border: var(--filo-fino) solid var(--acento-a22); border-radius: 999px; background: var(--hoja); color: var(--tinta); font: inherit; cursor: pointer; }
+.c51s-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e):active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) { .c51s-mano:not(#e#e#e#e#e#e#e#e#e#e#e#e):active { transform: none; } }

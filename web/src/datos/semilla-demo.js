@@ -696,6 +696,8 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
   sembrar143(db, { hoy, hace, ruben, carlos });
   // (145) mensajes por el camino en el reto de constancia y tres clubes (Carlos, en «Primera dominada»)
   sembrar145(db, { hace, carlos });
+  // (151) Rubén entrena hoy dentro de un rato y Lucía se ha sumado: Carlos lo ve en «Entrenamos a la vez»
+  sembrar151(db, { hace, ruben });
   // (v0.173, 076) el cuestionario de objetivos: en la demo todos lo han contestado ya en este bloque, menos Iván (a él
   // le sale la tarjeta en Hoy). Nadie tiene propuestas esperando
   db.objetivos_rondas = db.atletas.filter((a) => a.email !== 'ivan@fbe.demo').map((a) => ({ atleta_id: a.id, contestado_en: ahoraISO }));
@@ -1027,6 +1029,16 @@ function sembrar143(db, { hoy, hace, ruben, carlos }) {
   if (lucia) db.comunidad_gracias.push({ id: crypto.randomUUID(), de: lucia.perfil_id, para: carlos.perfil_id, texto: 'por acompañarme en mi primera semana', creado_en: hace(60 * 4) });
   db.comunidad_pulso = [];
   db.comunidad_pulso_hecho = [];
+}
+
+function sembrar151(db, { hace, ruben }) {
+  const lucia = db.atletas.find((a) => a.nombre === 'Lucía Ferrer');
+  const empieza = new Date(Math.ceil((Date.now() + 45 * 60000) / 1800000) * 1800000).toISOString();
+  const j = { id: crypto.randomUUID(), creado_por: ruben.perfil_id, empieza_en: empieza, creado_en: hace(30) };
+  db.comunidad_juntos = [j];
+  db.comunidad_juntos_miembros = [{ sala_id: j.id, perfil_id: ruben.perfil_id, atleta_id: ruben.id, unido_en: hace(30) }];
+  if (lucia) db.comunidad_juntos_miembros.push({ sala_id: j.id, perfil_id: lucia.perfil_id, atleta_id: lucia.id, unido_en: hace(10) });
+  db.comunidad_juntos_choques = [];
 }
 
 function sembrar145(db, { hace, carlos }) {

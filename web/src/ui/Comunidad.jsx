@@ -85,6 +85,7 @@ import { useCon147 } from './Comunidad147.jsx';
 import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunidad148.jsx';
 import { CompromisosEquipo, QuienSabe, FichaSeDe, SeDeEnPerfil, useCon149 } from './Comunidad149.jsx';
 import { ParejaMes, CapsulaTiempo, useCon150 } from './Comunidad150.jsx';
+import { EntrenamosALaVez, useCon151 } from './Comunidad151.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -287,6 +288,8 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {/* (diseño) plegados en pastillas, para que el muro empiece por las publicaciones */}
       <div class="equipo-filas">
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
+        {/* (151) quién entrena hoy y a qué hora, para entrenar a la vez */}
+        <EntrenamosALaVez cambios={cambios} />
         {ver('companeros') && <PlegableEquipo id="companeros" titulo="Compañeros de racha" icono="equipo" cuenta=".cp-fila"><CompanerosRacha cambios={cambios} /></PlegableEquipo>}
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
         {/* (141) quién compite y cuándo */}
@@ -336,6 +339,7 @@ function QueSeComparte() {
   const con148 = useCon148();
   const con149 = useCon149();
   const con150 = useCon150();
+  const con151 = useCon151();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -352,6 +356,7 @@ function QueSeComparte() {
           {con148 && <li>Las guías y los protocolos que compartes, y tus fotos de una quedada o de la receta de la semana, con tu nombre.</li>}
           {con149 && <li>Tus compromisos (y a quién animas) y de qué sabes, si lo dices, con tu nombre.</li>}
           {con150 && <li>Si te apuntas a la pareja del mes, tu nombre a tu pareja (y a nadie más). Tu cápsula del tiempo, solo tú.</li>}
+          {con151 && <li>Si entrenas a la vez con otros, tu nombre y a qué hora entrenas; y, mientras dura, cuántas series llevas (nunca los kilos) a quienes entrenan contigo.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">

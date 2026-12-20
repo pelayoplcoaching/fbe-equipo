@@ -187,7 +187,7 @@ check(/\.anio-objetivos \{[^}]*pointer-events: auto;/.test(leer('web/src/persona
 console.log('\nLa política 2026-12.59 y las novedades');
 {
   const lv = leer('web/src/legal-version.js'), lg = leer('web/src/legal.js'), PN = await import('../web/src/logica/privacidad-novedades.js'), { NOVEDADES } = await import('../web/src/novedades.js');
-  check(/VERSION_LEGAL = '2026-12\.[6-9]\d'/.test(lv) && PN.NOVEDADES_PRIVACIDAD[17][3] === '2026-12.59' && PN.NOVEDADES_PRIVACIDAD[17][2].length <= 260 && PN.novedadesDesde('2026-12.58', '2026-12.59').length === 1, 'la política 2026-12.59, con su novedad corta');
+  check(/VERSION_LEGAL = '2026-12\.[6-9]\d'/.test(lv) && PN.NOVEDADES_PRIVACIDAD[18][3] === '2026-12.59' && PN.NOVEDADES_PRIVACIDAD[18][2].length <= 260 && PN.novedadesDesde('2026-12.58', '2026-12.59').length === 1, 'la política 2026-12.59, con su novedad corta');
   check(/la app lee solo su nombre y el apodo que les pusiste, los reconoce igual en tu móvil y solo los guardamos si confirmas tu lista\./.test(lg) && /tu iPhone la guarda y la app la apunta en tu sesión al abrirla/.test(lg)
     && /Escuchar una guía, un apunte o un protocolo lo hace la voz de tu iPhone, en el propio móvil\./.test(lg) && /si son muy pesados, tu iPhone los reduce a 1080p/.test(lg), 'cuenta la medicación de Salud, «Hecha» fuera de la app, la voz y la subida en segundo plano');
   check(NOVEDADES['0.324']?.atleta?.length === 1 && NOVEDADES['0.324'].atleta[0].length <= 140, 'en las novedades de la app, «Tu año» (lo del iPhone va con la app de la tienda)');

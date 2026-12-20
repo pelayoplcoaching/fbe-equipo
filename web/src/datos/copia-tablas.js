@@ -126,4 +126,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_pareja_apuntados: 'quién se ha apuntado a la pareja del mes: va en «Descargar mis datos» de cada uno',
   comunidad_parejas_mes: 'las parejas del mes (solo las ve cada uno, la suya): van en «Descargar mis datos» de cada uno',
   comunidad_capsulas: 'la cápsula del tiempo de cada uno: solo la lee quien la escribe; va en su «Descargar mis datos»',
+  comunidad_juntos: 'los «a la vez» de hoy (se borran a los dos días): van en «Descargar mis datos» de cada uno',
+  comunidad_juntos_miembros: 'quién se suma a cada «a la vez»: va en «Descargar mis datos» de cada uno',
+  comunidad_juntos_choques: 'los choques de mano entre series (se borran con su «a la vez»): cuántos, en «Descargar mis datos»',
 });

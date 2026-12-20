@@ -15,6 +15,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
   // 2026-12.70: la pregunta del día, las gracias, el bingo, el pulso, las horas y los grupos, con la 143 (aprobado por Pelayo el 20/12/2026, 11:54).
+  // 2026-12.77: entrenar a la vez, con la 151 (BORRADOR)
+  ['equipo', 'Entrenamos a la vez', 'Si entrenas a la vez con otros, ven a qué hora entrenas y, mientras dura, cuántas series llevas (nunca los kilos). Se borra a los dos días.', '2026-12.77'],
   // 2026-12.76: la pareja del mes y la cápsula del tiempo, con la 150 (BORRADOR)
   ['equipo', 'La pareja del mes y la cápsula del tiempo', 'Tu pareja del mes solo la sabéis vosotros dos; tu coach, solo cuántos os apuntáis. Tu cápsula del tiempo solo la lees tú, también en diciembre, cuando se abre.', '2026-12.76'],
   // 2026-12.75: los compromisos públicos y «Sé de esto», con la 149 (BORRADOR)
