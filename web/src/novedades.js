@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.355': {
+    // (21/12/2026: fluidez de los mensajes, del teclado y de las cajas de texto. Visto bueno de Pelayo a todo el 20/12/2026 a las 23:13)
+    atleta: [
+      'El chat va más ligero: escribir, enviar y moverte por una conversación larga ya no se traba.',
+      'Las cajas de texto crecen mientras escribes, para que veas todo lo que llevas.',
+    ],
+    coach: [
+      'El chat va más ligero con conversaciones largas: escribir, enviar y desplazarte ya no se traba.',
+    ],
+  },
   '0.354': {
     // (20/12/2026: mensajes con la app oficial, primera parte. Visto bueno de Pelayo a todo el 20/12/2026 a las 18:28)
     atleta: [
