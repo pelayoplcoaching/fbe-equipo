@@ -15,13 +15,13 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
   // 2026-12.70: la pregunta del día, las gracias, el bingo, el pulso, las horas y los grupos, con la 143 (aprobado por Pelayo el 20/12/2026, 11:54).
-  // 2026-12.77: entrenar a la vez, con la 151 (BORRADOR)
+  // 2026-12.77: entrenar a la vez, con la 151 (aprobado por Pelayo el 20/12/2026, 15:28)
   ['equipo', 'Entrenamos a la vez', 'Si entrenas a la vez con otros, ven a qué hora entrenas y, mientras dura, cuántas series llevas (nunca los kilos). Se borra a los dos días.', '2026-12.77'],
-  // 2026-12.76: la pareja del mes y la cápsula del tiempo, con la 150 (BORRADOR)
+  // 2026-12.76: la pareja del mes y la cápsula del tiempo, con la 150 (aprobado por Pelayo el 20/12/2026, 15:28)
   ['equipo', 'La pareja del mes y la cápsula del tiempo', 'Tu pareja del mes solo la sabéis vosotros dos; tu coach, solo cuántos os apuntáis. Tu cápsula del tiempo solo la lees tú, también en diciembre, cuando se abre.', '2026-12.76'],
-  // 2026-12.75: los compromisos públicos y «Sé de esto», con la 149 (BORRADOR)
+  // 2026-12.75: los compromisos públicos y «Sé de esto», con la 149 (aprobado por Pelayo el 20/12/2026, 15:28)
   ['equipo', 'Compromisos y «Sé de esto»', 'Si haces un compromiso, el equipo lo ve con tu nombre y su fecha, y puede animarte. Si dices de qué sabes, sale en tu perfil del equipo. Al salir, se borra.', '2026-12.75'],
-  // 2026-12.74: compartir una guía o un protocolo y las fotos de la quedada y de la receta de la semana, con la 148 (BORRADOR)
+  // 2026-12.74: compartir una guía o un protocolo y las fotos de la quedada y de la receta de la semana, con la 148 (aprobado por Pelayo el 20/12/2026, 15:28)
   ['candado', 'Compartir y cocinar juntos', 'Si compartes una guía o un protocolo, el equipo ve su título con tu nombre. Tus fotos de una quedada o de la receta de la semana van al muro y a su álbum, con tu nombre.', '2026-12.74'],
   ['candado', 'Quedadas de verdad', 'Si confirmas con el código que estuviste en una quedada, el equipo lo ve con tu nombre. En una salida de carrera, también tu grupo de ritmo.', '2026-12.73'],
   ['candado', 'Tu grupo: las cuatro primeras semanas y la orla', 'En FBE Esencial, cuántos de tu grupo van al día en sus cuatro primeras semanas (solo cifras) y, al acabar, la orla: tu nombre de pila solo si eliges salir.', '2026-12.72'],
