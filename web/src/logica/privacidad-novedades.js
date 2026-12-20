@@ -15,7 +15,7 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
   // 2026-12.70: la pregunta del día, las gracias, el bingo, el pulso, las horas y los grupos, con la 143 (aprobado por Pelayo el 20/12/2026, 11:54).
-  // 2026-12.78: los invitados de una semana y los ayudantes, con la 152 (BORRADOR)
+  // 2026-12.78: los invitados de una semana y los ayudantes, con la 152 (aprobado por Pelayo el 20/12/2026, 17:46)
   ['equipo', 'Invitados de una semana y ayudantes', 'Un compañero puede invitar a alguien a ver el muro una semana, sin nombres ni fotos (puedes decir que no vea lo tuyo). Los ayudantes del equipo pueden ocultar publicaciones y comentarios.', '2026-12.78'],
   // 2026-12.77: entrenar a la vez, con la 151 (aprobado por Pelayo el 20/12/2026, 15:28)
   ['equipo', 'Entrenamos a la vez', 'Si entrenas a la vez con otros, ven a qué hora entrenas y, mientras dura, cuántas series llevas (nunca los kilos). Se borra a los dos días.', '2026-12.77'],

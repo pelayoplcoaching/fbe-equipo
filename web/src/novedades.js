@@ -7,7 +7,7 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.353': {
-    // (20/12/2026: los invitados de una semana y los ayudantes, con la migración 152. BORRADOR: falta el visto bueno de Pelayo)
+    // (20/12/2026: los invitados de una semana y los ayudantes, con la migración 152. Aprobado por Pelayo el 20/12/2026 a las 17:46)
     atleta: [
       'Invita a alguien a ver el equipo una semana: verá el muro sin nombres ni fotos, si tu coach lo aprueba.',
     ],

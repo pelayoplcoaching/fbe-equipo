@@ -199,7 +199,7 @@
 // el coach). Solo con la 142 (api.comunidad142()); sin ella, la 2026-12.68 (VERSION_LEGAL_SIN_142).
 // Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (152, 20/12/2026) 2026-12.78: «La comunidad, a tu medida»: los invitados de una semana y los ayudantes. Solo con la 152
-// (api.comunidad152()); sin ella, la 2026-12.77 (VERSION_LEGAL_SIN_152). BORRADOR: falta el visto bueno de Pelayo.
+// (api.comunidad152()); sin ella, la 2026-12.77 (VERSION_LEGAL_SIN_152). Aprobado por Pelayo el 20/12/2026 a las 17:46 («visto bueno»).
 // (151, 20/12/2026) 2026-12.77: «La comunidad, a tu medida»: entrenar a la vez (a qué hora, cuántas series y chocar la mano). Solo
 // con la 151 (api.comunidad151()); sin ella, la 2026-12.76 (VERSION_LEGAL_SIN_151). Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (150, 20/12/2026) 2026-12.76: «La comunidad, a tu medida»: la pareja del mes y la cápsula del tiempo. Solo con la 150
