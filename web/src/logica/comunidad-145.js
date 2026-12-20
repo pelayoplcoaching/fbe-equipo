@@ -1,6 +1,5 @@
 // (145, 20/12/2026) La comunidad, tanda B2 (tercera parte): retos de un protocolo y de vídeos de técnica, mensajes por el
 // camino y clubes de hitos. Lo puro (sin base ni pantalla): lo usan la app, la demo y las pruebas.
-import { protocoloPorId } from './protocolos.js';
 import { lunesDe, sumarDias } from './fechas.js';
 
 // ---------- Retos que cuentan otra cosa ----------
@@ -8,8 +7,12 @@ import { lunesDe, sumarDias } from './fechas.js';
 export const MEDIDAS_145 = [['protocolo', 'Días de un protocolo'], ['tecnica', 'Vídeos de técnica']];
 // Los protocolos que valen para un reto (como la restricción de la 145): luz, el móvil fuera, caminar y movilidad. Nada de
 // alimentación, suplementos, alcohol ni estrés: eso no se comparte
-export const PROTOCOLOS_RETO = ['luz-manana', 'luz-tarde', 'luz-baja', 'movil-fuera', 'caminar', 'movilidad'];
-export const nombreProtocolo = (id) => protocoloPorId(id)?.titulo || id || '';
+// (sus nombres, los del catálogo de logica/protocolos.js: aquí copiados para no cargar el catálogo entero al abrir la app; la prueba
+// comprueba que coinciden)
+export const NOMBRES_PROTOCOLO_RETO = { 'luz-manana': 'Luz natural por la mañana', 'luz-tarde': 'Luz de día por la tarde', 'luz-baja': 'Luz baja por la noche',
+  'movil-fuera': 'El móvil, fuera del dormitorio', caminar: 'Caminar cada día', movilidad: 'Diez minutos de movilidad' };
+export const PROTOCOLOS_RETO = Object.keys(NOMBRES_PROTOCOLO_RETO);
+export const nombreProtocolo = (id) => NOMBRES_PROTOCOLO_RETO[id] || id || '';
 export const protocoloDeReto = (id) => PROTOCOLOS_RETO.includes(id);
 // El texto del pie de un reto (lo que cuenta)
 export function cuentaReto(r) {
