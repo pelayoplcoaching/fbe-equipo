@@ -4,33 +4,17 @@
    Nada se mueve sin parar; todo respeta reducir movimiento, reducir transparencia, mas contraste y Solo botones. */
 
 /* ---------- C. Las burbujas ---------- */
-/* B25 cristal: la cabecera del chat y la caja, mas translucidas y con un filo de luz arriba; los mensajes pasan por detras */
-.msjc .cabecera-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--tiza) 74%, transparent); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px); }
-.msjc .chat-barra:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--tiza) 76%, transparent); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px);
-  box-shadow: var(--brillo); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .msjc .cabecera-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-barra:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--tiza); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
+/* (B25, mas cristal en la cabecera y la caja, quitado: el desenfoque mas fuerte hacia mas lento el desplazamiento del chat largo; se quedan como estaban) */
 
-/* B26 tus burbujas con un degradado que cambia suave segun su altura en la pantalla (ligado al desplazamiento) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .msjc .burbuja.mia:not(.con-medio):not(.solo-emojis):not(.eliminada):not(.seleccionada):not(.resaltada):not(.actual):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) {
-      background-image: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 20%, var(--morado-suave)) 0%, var(--morado-suave) 55%, color-mix(in srgb, var(--morado) 6%, var(--morado-suave)) 100%);
-      background-size: 100% 260%; animation: msj-tono linear both; animation-timeline: view(); }
-    @keyframes msj-tono { from { background-position: 0 100%; } to { background-position: 0 0; } }
-  }
-}
+/* (B26, el degradado de tus burbujas ligado al desplazamiento, quitado: repintaba cada burbuja en cada fotograma del
+   desplazamiento y el chat largo subia mas lento) */
 
 /* B27 las esquinas segun el grupo: las seguidas de la misma persona se juntan por su lado */
 .msjc .burbuja.mia.sigue:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-top-right-radius: var(--r-6); }
 .msjc .burbuja.mia:not(.ultimo):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-bottom-right-radius: var(--r-6); }
 .msjc .burbuja.suya.sigue:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-top-left-radius: var(--r-6); }
 
-/* B28 un emoji solo llega con un pequeno salto (una vez) */
-@media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja.solo-emojis.nueva:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .45s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 90%; }
-}
+/* (B28, el salto del emoji solo, quitado: la animacion de la reaccion acaba mas grande y la burbuja se salia de la pantalla) */
 
 /* B30 y B31 la reaccion vuela a su esquina y su numero entra rodando */
 @media (prefers-reduced-motion: no-preference) {
@@ -67,9 +51,8 @@
   @keyframes msj-linea { to { opacity: .12; } }
 }
 
-/* B39 la pildora de la fecha, de cristal */
-.chat-dia-flotante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--hoja) 70%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .chat-dia-flotante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--hoja); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* (B39 y B17, el cristal de la pildora de la fecha y de las respuestas rapidas, quitados: el desenfoque encima de lo que se
+   desplaza hacia mas lento el chat largo) */
 
 /* B40 leido: el doble check se pinta del color de tu acento al llegar a leido */
 .msjc .burbuja-pie .visto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: color .45s ease-out; }
@@ -109,9 +92,6 @@
 }
 /* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima */
 .msjc .chat-area:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
-/* B17 las respuestas rapidas, en un panel de cristal encima del teclado */
-.msjc .chat-rapidas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--hoja) 82%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .msjc .chat-rapidas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--hoja); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* B18 el menu de adjuntar sale de su boton */
 @media (prefers-reduced-motion: no-preference) {
   .chat-adjuntar li:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .26s cubic-bezier(.25, 1.4, .5, 1) both; }
@@ -146,9 +126,8 @@ html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: sa
 @media (min-width: 900px) { .app.coach .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 150px; } }
 html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: abajo-entra .2s ease-out; } }
-/* B49 buscar: las coincidencias en el amarillo de la casa y el contador rueda */
-.msjc mark.chat-marca:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .burbuja mark:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--oro) 42%, transparent); color: inherit; border-radius: var(--r-2); padding: 0 1px; }
-.msjc .burbuja.actual mark:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--oro); color: var(--negro); }
+/* B49 buscar: la coincidencia en la que estas, con un filo dorado (el amarillo de siempre, que se lee bien), y el contador rueda */
+.msjc .burbuja.actual mark:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: var(--filo-fuerte) solid var(--oro); outline-offset: 0; }
 /* B51 llega un mensaje y estas arriba: la pildora lleva la foto de quien escribe */
 .chat-abajo.con-foto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: auto; min-width: 44px; padding: 0 var(--esp-10) 0 3px; gap: var(--esp-4); grid-auto-flow: column; border-radius: var(--r-pildora); }
 .chat-abajo-foto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
