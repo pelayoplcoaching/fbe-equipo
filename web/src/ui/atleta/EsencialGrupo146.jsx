@@ -22,10 +22,10 @@ export function RetoInicio({ dep = 0 }) {
           <span class="peq secundario">{lineaRetoInicio(r)}</span>
         </span>
       </div>
-      <ol class="e46-semanas" aria-label="Tus cuatro primeras semanas">
+      <ol class="lista e46-semanas" aria-label="Tus cuatro primeras semanas">
         {r.mias.map((x, i) => (
           <li key={i} class={`e46-s e46-${x || 'luego'}${i + 1 === Number(r.semana) ? ' e46-ahora' : ''}`}>
-            <span class="e46-punto" aria-hidden="true">{x === 'si' ? '✓' : x === 'no' ? '·' : x === 'pausa' ? '‖' : i + 1}</span>
+            <b class="e46-punto" aria-hidden="true">{x === 'si' ? '✓' : x === 'no' ? '·' : x === 'pausa' ? '‖' : i + 1}</b>
             <span class="mini">{`Semana ${i + 1}`}<span class="sr">{`: ${x ? ESTADO_SEMANA[x] : 'por llegar'}`}</span></span>
           </li>
         ))}
@@ -58,8 +58,8 @@ export function OrlaGrupo({ dep = 0 }) {
           <span class="mini terciario">{`Los que empezasteis el ${fechaLarga(String(o.lunes).slice(0, 10))}: doce semanas.`}</span>
         </span>
       </div>
-      {lineasOrla(o).map((t) => <p key={t} class="peq e46-linea">{t}</p>)}
-      {nombres && <p class="peq e46-nombres">{`En la orla: ${nombres}.`}</p>}
+      {lineasOrla(o).map((t) => <p key={t} class="peq">{t}</p>)}
+      {nombres && <p class="peq"><strong>{`En la orla: ${nombres}.`}</strong></p>}
       <label class="e46-casilla">
         <input type="checkbox" checked={!!o.con_nombre} disabled={ocupado} onChange={(e) => cambiar(e.currentTarget.checked)} />
         <span class="pila-xs"><span class="peq">Salir con mi nombre en la orla</span><span class="mini terciario">Solo el de pila, y solo lo ven los de tu grupo. Lo quitas cuando quieras.</span></span>
