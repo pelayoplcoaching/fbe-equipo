@@ -92,7 +92,7 @@ async function mensaje(req, cuerpo, { env, f, secreto, ahora }) {
     if (!UUIDV.test(String(usuario?.id || ""))) return json({ error: "No autorizado" }, 401);
     const atleta = UUIDV.test(String(cuerpo.atleta || "")) ? String(cuerpo.atleta) : null;
     const vale = await firmarMensaje(secreto, usuario.id, atleta, null, ahora(), LLAVE_DIAS);
-    return vale ? json({ llave: vale, dias: LLAVE_DIAS }, 200) : json({ error: "No se ha podido" }, 500);
+    return vale ? json({ llave: vale, dias: LLAVE_DIAS, url: `${base}/functions/v1/animar-aviso` }, 200) : json({ error: "No se ha podido" }, 500);
   }
   const ok = await comprobarMensaje(secreto, cuerpo.vale_m, ahora());
   if (!ok) return json({ error: "Vale no válido o caducado" }, 403);

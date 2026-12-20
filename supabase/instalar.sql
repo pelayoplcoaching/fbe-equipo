@@ -51278,7 +51278,7 @@ insert into public.fbe_migraciones (numero) values (152)  -- (3) número de esta
 --     quien lo encienda, ver el texto, la foto o la nota de voz en el propio aviso). Lo hace la función «animar-aviso» con un
 --     vale firmado que lleva el aviso (o la llave de ese móvil, para compartir o escribir con Siri) y la clave de servicio:
 --     mensaje_desde_aviso, solo para el servidor, con las mismas reglas que el chat (lo hace como esa persona).
---   * Los avisos llevan qué mensaje es («m») para abrir el chat en ese mensaje: notificaciones_por_enviar devuelve la clave.
+--   * Los avisos llevan qué mensaje es («m») para abrir el chat en ese mensaje: avisos_mas() da su clave.
 --   * Leer en un dispositivo quita el aviso de los demás: al marcar como leído, una fila en avisos_quitar que la función de los
 --     avisos convierte en un aviso silencioso para los móviles de esa persona (y borra en ese momento).
 --   * Mensaje importante (preparado y apagado en la app): el coach puede marcar un mensaje como importante y su aviso pasa el
@@ -51336,53 +51336,19 @@ create trigger comentarios_zzz_importante after insert on public.comentarios
   for each row when (new.importante) execute function fbe_privado.comentario_importante_aviso();
 
 -- ---------------------------------------------------------------------
--- 2. La cola de avisos: también la clave (qué mensaje es) y si es urgente
+-- 2. De los avisos de la cola: la clave (qué mensaje es) y si es urgente
 -- ---------------------------------------------------------------------
-drop function if exists public.notificaciones_por_enviar(integer, boolean);
-create function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
-returns table (id uuid, usuario_id uuid, tipo text, titulo text, cuerpo text, url text, caduca_en timestamptz,
-               intentos smallint, email text, suscripciones jsonb, clave text, urgente boolean)
+-- (aparte de notificaciones_por_enviar, que se queda como estaba: así las migraciones anteriores se pueden repetir
+-- y, si esta aún no está puesta, la función de envío sigue igual, sin vale)
+create or replace function public.avisos_mas(p_ids uuid[])
+returns table (id uuid, clave text, urgente boolean)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
   perform fbe_privado.solo_servidor();
-  -- (139) la limpieza de las de hace más de 30 días, una vez por hora (el minuto 7) y no en cada pasada
-  if extract(minute from now())::integer = 7 then
-    delete from public.notificaciones n
-    where n.creado_en < now() - interval '30 days' and n.estado in ('enviada', 'caducada', 'fallida');
-  end if;
-  update public.notificaciones n set estado = 'caducada'
-  where n.caduca_en < now()
-    and (n.estado = 'pendiente' or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'));
   return query
-  with candidatas as (
-    select n.id from public.notificaciones n
-    left join public.preferencias_notificaciones p on p.usuario_id = n.usuario_id
-    where ((n.estado = 'pendiente' and n.enviar_desde <= now())
-           or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'))
-      and n.intentos < 5
-      and (exists (select 1 from public.suscripciones_push s where s.usuario_id = n.usuario_id)
-           or (p_email and coalesce(p.email, false)
-               and not exists (select 1 from public.notificaciones x
-                               where x.usuario_id = n.usuario_id and x.canal = 'email' and x.enviada_en > now() - interval '1 hour')))
-    order by n.enviar_desde
-    limit greatest(1, least(coalesce(p_limite, 100), 500))
-    for update of n skip locked
-  ), tomadas as (
-    update public.notificaciones n set estado = 'enviando', tomada_en = now(), intentos = n.intentos + 1
-    from candidatas c where n.id = c.id
-    returning n.id, n.usuario_id, n.tipo, n.titulo, n.cuerpo, n.url, n.caduca_en, n.intentos, n.clave, n.urgente
-  )
-  select t.id, t.usuario_id, t.tipo, t.titulo, t.cuerpo, t.url, t.caduca_en, t.intentos,
-         case when p_email and coalesce(p.email, false) and u.email_confirmed_at is not null then u.email::text end,
-         coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
-                                                       'vapid', s.vapid, 'fallos', s.fallos, 'vivo', s.vivo_token)
-                                    order by s.creada_en)
-                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb),
-         t.clave, t.urgente
-  from tomadas t
-  left join public.preferencias_notificaciones p on p.usuario_id = t.usuario_id
-  left join auth.users u on u.id = t.usuario_id;
+  select n.id, n.clave, n.urgente from public.notificaciones n
+  where n.id = any((coalesce(p_ids, '{}'::uuid[]))[1:500]);
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -51537,6 +51503,11 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- 5. Para que la app sepa que la base ya tiene la 153 (la política de privacidad que toca)
+-- ---------------------------------------------------------------------
+create or replace function public.mensajes_153() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
 -- Permisos (los de siempre y los de la 153)
 -- ---------------------------------------------------------------------
 revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
@@ -51594,8 +51565,10 @@ grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to s
 -- (152) la página del invitado se abre sin sesión: solo esta, que pide el enlace de una invitación aprobada y en vigor
 grant execute on function public.comunidad_invitado_ver(text) to anon;
 -- (153) el chat desde el aviso y los avisos que se quitan: solo el servidor (la función «animar-aviso» y la de los avisos)
-revoke execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer) from public, anon, authenticated;
-grant execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer) to service_role;
+revoke execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer),
+  public.avisos_mas(uuid[]) from public, anon, authenticated;
+grant execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer),
+  public.avisos_mas(uuid[]) to service_role;
 revoke all on table public.avisos_quitar from public, anon, authenticated;
 revoke all on sequence public.avisos_quitar_id_seq from public, anon, authenticated;
 
