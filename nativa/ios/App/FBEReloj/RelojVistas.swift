@@ -112,6 +112,8 @@ struct HoyReloj: View {
                 } else {
                     VacioHoy()
                 }
+                // (iPhone 1.0.9) los ánimos de la semana y quién del equipo entrena hoy (lo de hoy, o nada)
+                if d?.fecha == FechaMadrid.dia(), let q = d?.equipo { EquipoReloj(q: q) }
                 VStack(alignment: .leading, spacing: 8) {
                     BotonEntreno()
                     // (7) la nota de abajo, discreta y con su icono
@@ -134,6 +136,56 @@ struct HoyReloj: View {
         case .some: return ColorReloj.oro
         default: return ColorReloj.morado
         }
+    }
+}
+
+/// (iPhone 1.0.9, 20/12/2026) Tu equipo, en el reloj: quién te ha animado esta semana, quién entrena hoy (con su hora) y cómo
+/// va el reto del equipo (el mismo JSON de los widgets: DatosWidgets.equipo). Solo nombres del equipo y recuentos.
+struct EquipoReloj: View {
+    let q: DatosWidgets.Equipo
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            TituloSeccion(texto: "Tu equipo", icono: "person.3.fill")
+            if let a = q.animos, !a.isEmpty {
+                Label {
+                    Text("Te han animado: \(EquipoReloj.lista(a, total: q.nAnimos ?? a.count))")
+                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "hands.clap.fill").foregroundStyle(ColorReloj.oro)
+                }
+            }
+            if let gente = q.hoy, !gente.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((q.nHoy ?? gente.count) == 1 ? "Entrena hoy" : "Entrenan hoy").font(.system(size: 12, weight: .semibold)).foregroundStyle(ColorReloj.lavanda)
+                    ForEach(Array(gente.prefix(3).enumerated()), id: \.offset) { _, p in
+                        HStack(spacing: 4) {
+                            Text(p.n).font(.system(size: 14, weight: .medium)).foregroundStyle(.white).lineLimit(1)
+                            Spacer(minLength: 2)
+                            if let h = p.h { Text(h).font(.cifraReloj(14)).foregroundStyle(ColorReloj.lavanda) }
+                        }
+                    }
+                    if let n = q.nHoy, n > 3 { Text("y \(n - 3) más").font(.system(size: 12)).foregroundStyle(ColorReloj.lavanda.opacity(0.8)) }
+                }
+            }
+            if let r = q.reto {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(r.t).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
+                    ProgressView(value: Double(min(r.v, r.m)), total: Double(max(r.m, 1)))
+                        .tint(r.v >= r.m ? ColorReloj.verde : ColorReloj.oro)
+                    Text("\(r.v) de \(r.m) \(r.u ?? "sesiones")").font(.cifraReloj(12)).foregroundStyle(ColorReloj.lavanda)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    /// «Ana L., Rubén M. y 2 más»
+    static func lista(_ nombres: [String], total: Int) -> String {
+        let resto = max(0, total - nombres.count)
+        if resto > 0 { return "\(nombres.joined(separator: ", ")) y \(resto) más" }
+        if nombres.count <= 1 { return nombres.first ?? "" }
+        return "\(nombres.dropLast().joined(separator: ", ")) y \(nombres.last ?? "")"
     }
 }
 

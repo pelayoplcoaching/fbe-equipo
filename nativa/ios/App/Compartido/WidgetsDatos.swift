@@ -26,6 +26,37 @@ struct DatosWidgets: Codable {
     /// (App Store) Un apunte que toca repasar, para el aviso de «Apuntes por repasar» (FBEAvisos lo pone en el aviso y
     /// FBEAvisosContenido lo enseña): su id, la pregunta, la respuesta y cuántos tocan
     var repaso: Repaso? = nil
+    /// (iPhone 1.0.9, 20/12/2026) «Tu equipo hoy» y los ánimos en el reloj (web: logica/widgets.js, piezaEquipo): quién del
+    /// equipo ha dicho que entrena hoy y a qué hora, el reto del equipo en marcha y quién te ha animado esta semana. Es de un día
+    var equipo: Equipo? = nil
+
+    struct Equipo: Codable {
+        /// Hasta cuatro de los que entrenan hoy (sin ti) y cuántos son
+        var hoy: [Persona]?
+        var nHoy: Int?
+        var reto: Reto?
+        /// Hasta tres de quienes te han animado esta semana y cuántos son
+        var animos: [String]?
+        var nAnimos: Int?
+
+        struct Persona: Codable, Hashable {
+            /// «Carlos V.»
+            var n: String
+            /// «19:00» (si la dijo)
+            var h: String?
+        }
+        struct Reto: Codable {
+            /// El título del reto
+            var t: String
+            /// Lo que lleva (el equipo entero si es entre todos; si no, tú) y la meta
+            var v: Int
+            var m: Int
+            /// «sesiones», «min» o «semanas»
+            var u: String?
+            /// true: un reto entre todos
+            var eq: Bool?
+        }
+    }
 
     struct Repaso: Codable {
         var id: String
@@ -68,6 +99,7 @@ struct DatosWidgets: Codable {
         d.falta = m.falta
         d.menu = nil
         d.llegas = nil
+        d.equipo = nil
         d.manana = nil
         return d
     }

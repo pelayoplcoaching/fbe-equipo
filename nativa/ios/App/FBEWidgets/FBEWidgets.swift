@@ -3,7 +3,8 @@ import SwiftUI
 import AppIntents
 
 /// (Widgets) La extensión de widgets de FBE Equipo: los ocho del lienzo «Widgets de FBE Equipo».
-///   Atletas: Hoy, Lo de hoy, Tu semana, Cómo llegas hoy, Menú de hoy y el descanso en vivo (con sus controles).
+///   Atletas: Hoy, Lo de hoy, Tu semana, Cómo llegas hoy, Menú de hoy, Tu travesía, Tu equipo hoy (1.0.9) y el descanso en
+///   vivo (con sus controles).
 ///   Coach: Por revisar y A quién escribir.
 /// Los datos los manda la app (FbeWidgetsPlugin, desde la web) y se leen del llavero compartido (WidgetsDatos.swift).
 @main
@@ -16,6 +17,7 @@ struct FBEWidgets: WidgetBundle {
         LlegasWidget()
         MenuWidget()
         TravesiaWidget()
+        EquipoWidget()
         PorRevisarWidget()
         EscribirWidget()
         DescansoVivo()

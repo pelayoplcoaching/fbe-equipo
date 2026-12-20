@@ -8,6 +8,9 @@ import WidgetKit
 ///   · los suplementos y los protocolos de su hora: «Hecho», sin abrir la app.
 ///   · la comida de su hora: «Me lo he comido», sin abrir la app (marca todo lo de esa comida).
 ///   · la sesión de hoy: «Empezar», que abre la app en la sesión que toca.
+///   · (1.0.9, migración 144) lo que publica alguien de «Mis personas» y los avisos del coach: «💪», sin abrir la app. El
+///     aviso trae un vale firmado por el servidor y la dirección de la función «animar-aviso»; el iPhone se lo manda y la
+///     función pone el 💪 en esa publicación. Si no hay cobertura, un aviso que lleva a la publicación.
 /// «Hecho» y «Me lo he comido» se apuntan como lo marcado desde los widgets (AlmacenWidgets.marcar): se ve al momento en
 /// los widgets y la web lo apunta en la base al abrirse (o al momento, si estaba abierta). Para saber qué es cada aviso
 /// usa lo que la web dejó para los widgets: el nombre que dice el aviso («Te toca: …») y la hora de su aviso.
@@ -27,6 +30,8 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
     /// (App Store, 15/12/2026) «Apuntes por repasar»: con la tarjeta en el aviso (FBEAvisosContenido), «Lo sabía» o «No lo sabía»
     static let sabia = "fbe-sabia"
     static let noSabia = "fbe-no-sabia"
+    /// (1.0.9) «💪» en lo que publica alguien del equipo
+    static let animar = "fbe-animar-boton"
 
     private weak var capacitor: UNUserNotificationCenterDelegate?
     private var pendientes: [UNNotificationResponse] = []
@@ -59,12 +64,15 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
                                          icon: UNNotificationActionIcon(systemImageName: "checkmark.circle.fill"))
         let noSabia = UNNotificationAction(identifier: Self.noSabia, title: "No lo sabía", options: [],
                                            icon: UNNotificationActionIcon(systemImageName: "arrow.counterclockwise.circle"))
+        let animar = UNNotificationAction(identifier: Self.animar, title: "💪 Mandar ánimo", options: [],
+                                          icon: UNNotificationActionIcon(systemImageName: "hands.clap.fill"))
         return [
             UNNotificationCategory(identifier: "fbe-mensaje", actions: [responder], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-hecho", actions: [hecho], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-comida", actions: [comido], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-repaso", actions: [sabia, noSabia], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-sesion", actions: [empezar], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "fbe-animar", actions: [animar], intentIdentifiers: [], options: []),
         ]
     }
 
@@ -94,6 +102,11 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
            let t = response.notification.request.content.userInfo["repaso"] as? [String: Any], let id = t["id"] as? String, !id.isEmpty {
             AlmacenWidgets.marcar(tipo: "repaso", id: id, hecho: accion == Self.sabia)
         }
+        // (1.0.9) el 💪: lo manda el iPhone a la función «animar-aviso» con el vale del aviso (la web no hace nada más)
+        if accion == Self.animar {
+            Animar.mandar(response.notification.request.content, listo: completionHandler)
+            return
+        }
         // (a la web también: con la app abierta, apunta lo marcado al momento; los mensajes y «Empezar», los hace ella)
         if let c = capacitor {
             c.userNotificationCenter?(center, didReceive: response, withCompletionHandler: completionHandler)
@@ -111,6 +124,51 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
         n.userInfo = ["url": "#hoy", "tipo": c.userInfo["tipo"] ?? ""]
         n.threadIdentifier = c.threadIdentifier
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "fbe-no-marcado", content: n, trigger: nil))
+    }
+}
+
+/// (1.0.9, migración 144) El 💪 desde el aviso: el vale y la dirección vienen en el aviso («animar»: { u, v }). Solo se manda a una
+/// función de Supabase del proyecto (https://….supabase.co/functions/v1/animar-aviso). Con el tiempo de fondo que da el sistema;
+/// si falla (sin cobertura), un aviso que lleva a la publicación para animar desde la app.
+enum Animar {
+    static func url(_ c: UNNotificationContent) -> URL? {
+        guard let a = c.userInfo["animar"] as? [String: Any], let u = a["u"] as? String, let url = URL(string: u),
+              url.scheme == "https", let host = url.host, host.hasSuffix(".supabase.co"), url.path == "/functions/v1/animar-aviso" else { return nil }
+        return url
+    }
+
+    /// `listo`: lo que espera el sistema cuando se ha terminado con el botón (se llama una vez, al acabar o al fallar)
+    static func mandar(_ c: UNNotificationContent, listo: @escaping () -> Void) {
+        guard let url = url(c), let a = c.userInfo["animar"] as? [String: Any], let vale = a["v"] as? String, !vale.isEmpty else {
+            fallo(c); listo(); return
+        }
+        var r = URLRequest(url: url, timeoutInterval: 20)
+        r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.httpBody = try? JSONSerialization.data(withJSONObject: ["vale": vale])
+        var tarea: UIBackgroundTaskIdentifier = .invalid
+        tarea = UIApplication.shared.beginBackgroundTask(withName: "fbe-animar") {
+            UIApplication.shared.endBackgroundTask(tarea)
+            tarea = .invalid
+        }
+        URLSession.shared.dataTask(with: r) { _, respuesta, error in
+            let ok = error == nil && ((respuesta as? HTTPURLResponse)?.statusCode ?? 0) == 200
+            DispatchQueue.main.async {
+                if !ok { fallo(c) }
+                listo()
+                if tarea != .invalid { UIApplication.shared.endBackgroundTask(tarea); tarea = .invalid }
+            }
+        }.resume()
+    }
+
+    /// Sin cobertura (o con un vale que ya no vale): un aviso que lleva a la publicación
+    private static func fallo(_ c: UNNotificationContent) {
+        let n = UNMutableNotificationContent()
+        n.title = c.title
+        n.body = "No he podido mandar tu 💪 desde aquí. Tócalo y lo mandas desde la app."
+        n.userInfo = ["url": c.userInfo["url"] ?? "#equipo", "tipo": c.userInfo["tipo"] ?? "comunidad"]
+        n.threadIdentifier = c.threadIdentifier
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "fbe-animar-fallo", content: n, trigger: nil))
     }
 }
 

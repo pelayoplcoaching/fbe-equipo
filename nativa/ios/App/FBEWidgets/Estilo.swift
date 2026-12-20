@@ -47,7 +47,7 @@ enum Paleta {
         let osc = esquema == .dark
         switch icono ?? "" {
         case Iconos.loDeHoy: return osc ? verde : verdeHondo
-        case Iconos.semana, "pawprint.fill": return osc ? lila : morado
+        case Iconos.semana, "pawprint.fill", "person.3.fill": return osc ? lila : morado
         case Iconos.llegas: return osc ? celeste : celesteHondo
         case Iconos.menu: return osc ? coral : coralHondo
         case Iconos.escribir: return osc ? celeste : celesteHondo

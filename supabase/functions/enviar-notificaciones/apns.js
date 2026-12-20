@@ -9,6 +9,10 @@
 //     iPhone ni se borran sus tokens.
 //   · Mismo resultado que enviarPush (webpush.js), más «caducada» (el iPhone ya no tiene la app o el token no vale: se
 //     borra) y «config» (fallo de nuestras claves: no cuenta como fallo del iPhone).
+//   · (iPhone 1.0.9, 144) Con AVISOS_FIRMA (un secreto largo, el mismo que tiene la función «animar-aviso»), el aviso de una
+//     publicación lleva el botón «💪» (animarDe).
+import { firmarAnimar } from './animar-firma.js';
+
 export const TOKEN_APNS = /^apns:([0-9a-f]{64,200})$/;
 export const esApns = (endpoint) => TOKEN_APNS.test(String(endpoint || ''));
 export const TEMA_APNS = 'com.fuerzabasadaenevidencia.equipo';
@@ -24,7 +28,9 @@ const b64url = (bytes) => {
 export function configApns(env = {}) {
   const clave = String(env.APNS_CLAVE || '').trim(), id = String(env.APNS_CLAVE_ID || '').trim(), equipo = String(env.APNS_EQUIPO || '').trim();
   if (!clave || !id || !equipo) return null;
-  return { clave, id, equipo, tema: String(env.APNS_TEMA || TEMA_APNS).trim(), desarrollo: /^(desarrollo|sandbox|development)$/i.test(String(env.APNS_ENTORNO || '').trim()) };
+  return { clave, id, equipo, tema: String(env.APNS_TEMA || TEMA_APNS).trim(), desarrollo: /^(desarrollo|sandbox|development)$/i.test(String(env.APNS_ENTORNO || '').trim()),
+    // (iPhone 1.0.9, 144) el 💪 desde el aviso: con el secreto y la dirección del proyecto (sin ellos, el aviso va sin el botón)
+    firma: String(env.AVISOS_FIRMA || '').trim() || null, base: String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '') || null };
 }
 
 // La clave .p8 (PKCS#8 en PEM; también con los saltos de línea escritos como «\n», como a veces se pega en los secretos)
@@ -74,16 +80,30 @@ export function categoriaApns(n) {
 // (nativas 8, 14/12/2026) Lo que cambia al momento en el widget «Por revisar» del coach, sin abrir la app: la extensión de
 // los avisos (nativa/ios/App/FBEAvisos) suma uno a lo suyo y vuelve a pintar los widgets
 export const WIDGET_APNS = { sesion_hecha: 'sesiones', checkin_recibido: 'checkin', video_recibido: 'videos' };
-export function cuerpoApns(n) {
+// (iPhone 1.0.9, 20/12/2026; migración 144) «💪» en el aviso de una publicación de alguien del equipo («Rubén M. ha publicado en el
+// equipo», de «Mis personas») o de un aviso del coach: el botón (categoría «fbe-animar», nativa/ios/App/App/AvisosRouter.swift) y un
+// vale firmado (animar-firma.js) que el iPhone manda a la función «animar-aviso». → el id de la publicación o null
+export function postDeAnimar(n) {
+  if (n?.tipo !== 'comunidad' || !/ ha publicado (un aviso )?en el equipo$/.test(String(n?.titulo || ''))) return null;
+  const m = /^#equipo\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(String(n?.url || ''));
+  return m ? m[1] : null;
+}
+export async function animarDe(n, cfg, ahora = Date.now()) {
+  const post = postDeAnimar(n);
+  if (!post || !cfg?.firma || !/^https:\/\//.test(String(cfg.base || '')) || !n?.usuario_id) return null;
+  const vale = await firmarAnimar(cfg.firma, n.usuario_id, post, ahora);
+  return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale } : null;
+}
+export function cuerpoApns(n, animar = null) {
   const aps = { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' };
-  const cat = categoriaApns(n);
+  const cat = categoriaApns(n) || (animar ? 'fbe-animar' : null);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
   const wh = hoyWidget(n);
   // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos; y los
   // del widget del coach y el Hoy del atleta, por la que los pone al día)
   if (cat === 'fbe-mensaje' || cat === 'fbe-repaso' || w || wh) aps['mutable-content'] = 1;
-  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}) };
+  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}), ...(cat === 'fbe-animar' ? { animar } : {}) };
 }
 // (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento: con el aviso de la sesión de hoy o del
 // plan, las sesiones que le quedan hoy según la base (notificaciones_por_enviar, 131). { f: 'AAAA-MM-DD', s: [nombres] } o null
@@ -134,7 +154,8 @@ export async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, col
   };
   if (colapso) cabeceras['apns-collapse-id'] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
-  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n)), redirect: 'error', signal: AbortSignal.timeout(espera) });
+  const animar = vivo ? null : await animarDe(n, cfg, ahora).catch(() => null);
+  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar)), redirect: 'error', signal: AbortSignal.timeout(espera) });
   let razon = '';
   if (r.status !== 200) { try { razon = String((await r.json())?.reason || '').slice(0, 80); } catch { razon = ''; } }
   if (r.status === 403 && /ProviderToken/.test(razon)) olvidarJwtApns();

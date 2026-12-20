@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 
 /// (remate de widgets, 13/12/2026) Qué widget pinta la entrada: cada uno sube en el montón inteligente a su hora
-enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir, travesia }
+enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir, travesia, equipo }
 
 /// (Widgets) Una entrada: lo último que mandó la app y si es de hoy
 struct EntradaFBE: TimelineEntry {
@@ -103,6 +103,10 @@ enum RelevanciaHora {
             // (App Store) por la tarde, con el reto del día sin cumplir
             guard let t = d.travesia else { return 2 }
             return t.reto != nil && t.retoHecho != true && (16..<22).contains(h) ? 25 : 6
+        case .equipo:
+            // (iPhone 1.0.9) «Tu equipo hoy»: de día, si alguien del equipo ha dicho que entrena hoy
+            guard let q = d.equipo else { return 2 }
+            return (q.nHoy ?? 0) > 0 && (7..<21).contains(h) ? 20 : 5
         }
     }
 }
@@ -154,6 +158,9 @@ enum Muestra {
         // (App Store) «Tu travesía», de ejemplo: a medio camino de Pola de Lena al puerto de Pajares
         d.travesia = .init(km: 24.6, estrellas: 186, semana: 1.8, ruta: "De Mieres a Madrid", desde: "Pola de Lena", hacia: "Puerto de Pajares", faltan: 13.4,
                            tramo: 0.48, reto: "Coge 12 estrellas hoy", retoHecho: false, retoValor: 7, retoMeta: 12)
+        // (iPhone 1.0.9) «Tu equipo hoy», de ejemplo
+        d.equipo = .init(hoy: [.init(n: "Carlos V.", h: "19:00"), .init(n: "Lucía F.", h: "07:30"), .init(n: "Bea R.", h: nil)], nHoy: 3,
+                         reto: .init(t: "Diciembre sin fallar", v: 45, m: 60, u: "sesiones", eq: true), animos: ["Ana L.", "Rubén M."], nAnimos: 2)
         return d
     }
     static var coach: DatosWidgets {

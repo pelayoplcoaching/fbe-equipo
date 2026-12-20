@@ -40,5 +40,31 @@ const { leerEquipo } = await import('../web/src/datos/equipo-widget.js');
   check((await leerEquipo(api, fechaMadrid())) === null, 'quien no está en la comunidad: nada');
 }
 
+console.log('Lo nativo (sin compilar aquí: se comprueba que está todo enlazado)');
+{
+  const { readFileSync } = await import('node:fs');
+  const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
+  const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  const ew = leer('nativa/ios/App/FBEWidgets/EquipoWidget.swift');
+  check((pbx.match(/EquipoWidget\.swift in Sources/g) || []).length === 2 && (pbx.match(/path = EquipoWidget\.swift;/g) || []).length === 1, 'el widget «Tu equipo hoy» está en el proyecto y lo compilan los widgets');
+  check(leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift').includes('EquipoWidget()') && ew.includes('let kind = "fbe.equipo"') && ew.includes('.widgetURL(Enlace.url("equipo"))'), 'va en el paquete de widgets y abre Equipo');
+  check(ew.includes('.systemSmall') && ew.includes('.systemMedium') && ew.includes('.accessoryRectangular') && ew.includes('.accessoryInline'), 'pequeño, mediano y en la pantalla bloqueada');
+  check(!/kg|peso|kcal/i.test(ew) && !/kg|peso/i.test(leer('nativa/ios/App/FBEReloj/RelojVistas.swift').split('struct EquipoReloj')[1].split('\n}\n')[0]), 'ni kilos ni salud en el widget ni en el reloj');
+  const wd = leer('nativa/ios/App/Compartido/WidgetsDatos.swift');
+  check(wd.includes('var equipo: Equipo? = nil') && /struct Equipo: Codable/.test(wd), 'los datos del equipo, en el JSON compartido (opcionales: un JSON viejo se sigue leyendo)');
+  check(leer('nativa/ios/App/FBEReloj/RelojVistas.swift').includes('if d?.fecha == FechaMadrid.dia(), let q = d?.equipo { EquipoReloj(q: q) }'), 'el reloj enseña los ánimos y quién entrena, solo con lo de hoy');
+  const ar = leer('nativa/ios/App/App/AvisosRouter.swift');
+  const ap = leer('supabase/functions/enviar-notificaciones/apns.js');
+  check(ar.includes('UNNotificationCategory(identifier: "fbe-animar"') && ap.includes("'fbe-animar'"), 'el botón «💪 Mandar ánimo»: misma categoría en el aviso y en el iPhone');
+  check(ar.includes('host.hasSuffix(".supabase.co")') && ar.includes('url.path == "/functions/v1/animar-aviso"') && ar.includes('url.scheme == "https"'), 'el iPhone solo manda el vale a la función del proyecto');
+  check(ar.includes('beginBackgroundTask(withName: "fbe-animar")') && ar.includes('fbe-animar-fallo'), 'con tiempo de fondo y, si falla, un aviso para hacerlo desde la app');
+  check(ar.indexOf('if accion == Self.animar') > 0 && ar.indexOf('if accion == Self.animar') < ar.indexOf('if let c = capacitor {'), 'el 💪 no abre la app ni pasa por la web');
+  for (const f of ['App/AvisosRouter.swift', 'FBEWidgets/EquipoWidget.swift', 'FBEReloj/RelojVistas.swift', 'Compartido/WidgetsDatos.swift', 'FBEWidgets/Proveedor.swift']) {
+    const t = leer(`nativa/ios/App/${f}`).replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/[^\n]*/g, '');
+    const cuenta = (c) => t.split(c).length - 1;
+    check(cuenta('{') === cuenta('}') && cuenta('(') === cuenta(')'), `${f}: llaves y paréntesis cerrados`);
+  }
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

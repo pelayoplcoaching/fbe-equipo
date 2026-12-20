@@ -79,6 +79,7 @@
 		FBE5454CFFFF4DA336993516 /* Iconos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE55E21E61392CA56670C75 /* Iconos.swift */; };
 		FBE5330E3A49A5869F12F22E /* Pose.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5B30ADF886779DD486D29 /* Pose.swift */; };
 		FBE52957BF4F7E6D474277FD /* TravesiaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */; };
+		FBE588038651F08AB26756A2 /* EquipoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E79CED01BC2183239896 /* EquipoWidget.swift */; };
 		FBE58E7E5D8C1773A4FBC359 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */; };
 		FBE56D159C1B45C175E0D0DC /* FBEAvisosContenido.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -262,6 +263,7 @@
 		FBE55E21E61392CA56670C75 /* Iconos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iconos.swift; sourceTree = "<group>"; };
 		FBE5B30ADF886779DD486D29 /* Pose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pose.swift; sourceTree = "<group>"; };
 		FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravesiaWidget.swift; sourceTree = "<group>"; };
+		FBE5E79CED01BC2183239896 /* EquipoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipoWidget.swift; sourceTree = "<group>"; };
 		FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
 		FBE542AE8E5BB4948ECD2F22 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBEAvisosContenido.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -416,6 +418,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */,
+				FBE5E79CED01BC2183239896 /* EquipoWidget.swift */,
 				FBE5A1D10000000000000007 /* FBEWidgets.swift */,
 				FBE5A1D10000000000000009 /* Estilo.swift */,
 				FBE5A1D1000000000000000B /* Proveedor.swift */,
@@ -821,6 +824,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FBE52957BF4F7E6D474277FD /* TravesiaWidget.swift in Sources */,
+				FBE588038651F08AB26756A2 /* EquipoWidget.swift in Sources */,
 				FBE5423333FE918BE7BB0F0B /* CamaraIntent.swift in Sources */,
 				FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */,
 				FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */,
