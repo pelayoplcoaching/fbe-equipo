@@ -201,23 +201,23 @@
 // (152, 20/12/2026) 2026-12.78: «La comunidad, a tu medida»: los invitados de una semana y los ayudantes. Solo con la 152
 // (api.comunidad152()); sin ella, la 2026-12.77 (VERSION_LEGAL_SIN_152). BORRADOR: falta el visto bueno de Pelayo.
 // (151, 20/12/2026) 2026-12.77: «La comunidad, a tu medida»: entrenar a la vez (a qué hora, cuántas series y chocar la mano). Solo
-// con la 151 (api.comunidad151()); sin ella, la 2026-12.76 (VERSION_LEGAL_SIN_151). BORRADOR: falta el visto bueno de Pelayo.
+// con la 151 (api.comunidad151()); sin ella, la 2026-12.76 (VERSION_LEGAL_SIN_151). Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (150, 20/12/2026) 2026-12.76: «La comunidad, a tu medida»: la pareja del mes y la cápsula del tiempo. Solo con la 150
-// (api.comunidad150()); sin ella, la 2026-12.75 (VERSION_LEGAL_SIN_150). BORRADOR: falta el visto bueno de Pelayo.
+// (api.comunidad150()); sin ella, la 2026-12.75 (VERSION_LEGAL_SIN_150). Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (149, 20/12/2026) 2026-12.75: «La comunidad, a tu medida»: los compromisos públicos (y quién los anima) y «Sé de esto». Solo con
-// la 149 (api.comunidad149()); sin ella, la 2026-12.74 (VERSION_LEGAL_SIN_149). BORRADOR: falta el visto bueno de Pelayo.
+// la 149 (api.comunidad149()); sin ella, la 2026-12.74 (VERSION_LEGAL_SIN_149). Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (148, 20/12/2026) 2026-12.74: «La comunidad, a tu medida»: compartir en el muro una guía o un protocolo y las fotos de una
 // quedada o de la receta de la semana. Solo con la 148 (api.comunidad148()); sin ella, la 2026-12.73 (VERSION_LEGAL_SIN_148).
-// BORRADOR: falta el visto bueno de Pelayo.
+// Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (147, 20/12/2026) 2026-12.73: «La comunidad, a tu medida»: confirmar con el código que estuviste en una quedada y el grupo de
 // ritmo de una salida de carrera. Solo con la 147 (api.comunidad147()); sin ella, la 2026-12.72 (VERSION_LEGAL_SIN_147).
-// BORRADOR: falta el visto bueno de Pelayo.
+// Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (146, 20/12/2026) 2026-12.72: FBE Esencial, el grupo de salida: «Tus cuatro primeras semanas» (solo cifras) y la orla (el nombre
 // de pila, solo de quien elige salir). Solo con la 146 (api.esencial146()); sin ella, la 2026-12.71 (VERSION_LEGAL_SIN_146).
-// BORRADOR: falta el visto bueno de Pelayo.
+// Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (145, 20/12/2026) 2026-12.71: «La comunidad, a tu medida»: los retos de un protocolo o de vídeos de técnica (solo cuántos días o
 // cuántos vídeos) y los clubes de hitos. Solo con la 145 (api.comunidad145()); sin ella, la 2026-12.70 (VERSION_LEGAL_SIN_145).
-// BORRADOR: falta el visto bueno de Pelayo.
+// Aprobado por Pelayo el 20/12/2026 a las 15:28 («visto bueno»).
 // (143, 20/12/2026) 2026-12.70: «La comunidad, a tu medida»: la pregunta del día y los rituales, las gracias, el bingo, el pulso
 // (anónimo), las horas del equipo y publicar para un grupo. Solo con la 143 (api.comunidad143()); sin ella, la 2026-12.69
 // (VERSION_LEGAL_SIN_143). Aprobado por Pelayo el 20/12/2026 a las 11:54 («te doy visto bueno a todo»).
