@@ -102,6 +102,16 @@ export const falta151 = (e) => {
   }
   throw e;
 };
+// (152) Igual, para la semana de invitado y los ayudantes
+export const AVISO_152 = 'Esto aún no está disponible: falta poner al día la base (migración 152)';
+export const falta152 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(invitado(s|_pedir|_decidir|_quitar|_ver)?|sin_invitados(_poner)?|ayudante(s|_poner|_ocultar|_ocultar_comentario|_fijar_comentario|_panel)?|152)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_152} (supabase/migraciones/152_comunidad_invitados_ayudantes.sql).`);
+  }
+  throw e;
+};
 // (un nombre de archivo al azar, como el de las fotos del muro)
 const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
@@ -351,6 +361,25 @@ function crear(api, b) {
     async chocar(id, para) { return b.rpc('comunidad_juntos_chocar', { p_sala: id, p_para: para }).catch(falta151); },
     // [{ id, nombre, en }]: los que me han llegado desde un momento
     async choquesMios(desde) { return (await b.rpc('comunidad_juntos_choques_mios', { p_desde: desde || null }).catch(() => null)) || []; },
+    // ---- (152) Una semana de invitado y los ayudantes
+    async con152() { return api.comunidad152(); },
+    // el atleta: [{ id, para, estado, pedida_en, caduca_en, vistas, vigente, token }]; el coach: [{ id, para, estado, de, pedida_en, caduca_en, vistas, vigente }]
+    async invitados() { return (await b.rpc('comunidad_invitados', {}).catch(() => null)) || []; },
+    async pedirInvitado(para) { return b.rpc('comunidad_invitado_pedir', { p_para: String(para ?? '').trim() }).catch(falta152); },
+    async decidirInvitado(id, si) { return b.rpc('comunidad_invitado_decidir', { p_id: id, p_si: !!si }).catch(falta152); },
+    async quitarInvitado(id) { return b.rpc('comunidad_invitado_quitar', { p_id: id }).catch(falta152); },
+    async sinInvitados() { return (await b.rpc('comunidad_sin_invitados', {}).catch(() => false)) === true; },
+    async ponerSinInvitados(si) { return b.rpc('comunidad_sin_invitados_poner', { p_si: !!si }).catch(falta152); },
+    // (sin sesión) lo que ve el invitado con su enlace: null si no vale
+    async invitadoVer(token) { return b.rpc('comunidad_invitado_ver', { p_token: token }); },
+    // [{ perfil_id, nombre, yo }]
+    async ayudantes() { return (await b.rpc('comunidad_ayudantes', {}).catch(() => null)) || []; },
+    async ponerAyudante(perfil, si) { return b.rpc('comunidad_ayudante_poner', { p_perfil: perfil, p_si: !!si }).catch(falta152); },
+    async ayudanteOcultar(post, si = true) { return b.rpc('comunidad_ayudante_ocultar', { p_post: post, p_si: !!si }).catch(falta152); },
+    async ayudanteOcultarComentario(id, si = true) { return b.rpc('comunidad_ayudante_ocultar_comentario', { p_comentario: id, p_si: !!si }).catch(falta152); },
+    async ayudanteFijarComentario(post, comentario) { return b.rpc('comunidad_ayudante_fijar_comentario', { p_post: post, p_comentario: comentario || null }).catch(falta152); },
+    // el ayudante: { ayudante, ocultos }; el coach: { coach, acciones }
+    async ayudantePanel() { return b.rpc('comunidad_ayudante_panel', {}).catch(() => null); },
   };
   return f;
 }

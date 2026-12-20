@@ -129,4 +129,8 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_juntos: 'los «a la vez» de hoy (se borran a los dos días): van en «Descargar mis datos» de cada uno',
   comunidad_juntos_miembros: 'quién se suma a cada «a la vez»: va en «Descargar mis datos» de cada uno',
   comunidad_juntos_choques: 'los choques de mano entre series (se borran con su «a la vez»): cuántos, en «Descargar mis datos»',
+  comunidad_invitados: 'las invitaciones de una semana (se borran a los 30 días de terminar): van en «Descargar mis datos» de quien invita',
+  comunidad_ayudantes: 'quiénes son los ayudantes del equipo (lo pone el coach): va en «Descargar mis datos» de cada uno',
+  comunidad_ayudante_ocultos: 'lo que ha ocultado cada ayudante (para que solo un ayudante o el coach lo vuelvan a mostrar)',
+  comunidad_ayudante_acciones: 'lo que hace cada ayudante, para el coach (90 días): va en «Descargar mis datos» de cada ayudante',
 });

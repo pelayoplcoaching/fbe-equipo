@@ -6,6 +6,15 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.353': {
+    // (20/12/2026: los invitados de una semana y los ayudantes, con la migración 152. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'Invita a alguien a ver el equipo una semana: verá el muro sin nombres ni fotos, si tu coach lo aprueba.',
+    ],
+    coach: [
+      'En el Panel de Equipo apruebas las invitaciones de una semana y puedes nombrar hasta dos ayudantes.',
+    ],
+  },
   '0.352': {
     // (20/12/2026: entrenar a la vez, con la migración 151. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

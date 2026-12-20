@@ -7910,6 +7910,14 @@ if (parte('Entrenamos a la vez (151)')) try {
   fallos++;
   console.log('  ✗ la comunidad 151:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (152) Una semana de invitado y los ayudantes
+if (parte('Invitados de una semana y ayudantes (152)')) try {
+  const { probarComunidad152 } = await import('./e2e-comunidad-152.mjs');
+  await probarComunidad152({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 152:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

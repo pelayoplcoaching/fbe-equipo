@@ -143,7 +143,7 @@ const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con150() === true && await api0.versionLegal() === '2026-12.77', 'la demo tiene la 150 (y la política vigente)');
+check(await c0.con150() === true && await api0.versionLegal() === '2026-12.78', 'la demo tiene la 150 (y la política vigente)');
 await c0.apuntarmePareja(true);
 let p0 = await c0.pareja();
 check(p0.apuntado && !p0.tengo, 'Carlos se apunta (solo: aún sin pareja)');
@@ -166,7 +166,7 @@ check(exp0.comunidad?.pareja_del_mes_apuntado === true && exp0.comunidad?.pareja
 console.log('\nLa política, las novedades y los estilos');
 const med = PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
 check(legal.VERSION_LEGAL >= '2026-12.76' && legal.VERSION_LEGAL_SIN_150 === '2026-12.75' && /pareja del mes/.test(med) && /cápsula del tiempo que escribes en enero o febrero solo la lees tú/.test(med), 'la política: la 2026-12.76 (sin la 150, la 2026-12.75), con la frase nueva');
-check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.76' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.75', '2026-12.76').length === 1, 'y su aviso corto');
+check(PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.76' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.75', '2026-12.76').length === 1, 'y su aviso corto');
 check(NOVEDADES['0.351'].atleta.length <= 3 && [...NOVEDADES['0.351'].atleta, ...NOVEDADES['0.351'].coach].every((f) => f.length <= 140), 'las novedades de la 0.351, cortas');
 const css = readFileSync(new URL('../web/src/comunidad-1219.css', import.meta.url), 'utf8').split('/* (150, 20/12/2026)')[1] || '';
 const ui = readFileSync(new URL('../web/src/ui/Comunidad150.jsx', import.meta.url), 'utf8');

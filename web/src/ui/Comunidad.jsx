@@ -86,6 +86,7 @@ import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunid
 import { CompromisosEquipo, QuienSabe, FichaSeDe, SeDeEnPerfil, useCon149 } from './Comunidad149.jsx';
 import { ParejaMes, CapsulaTiempo, useCon150 } from './Comunidad150.jsx';
 import { EntrenamosALaVez, useCon151 } from './Comunidad151.jsx';
+import { InvitarAmigo, InterruptorSinInvitados, PanelAyudante, AyudantesEquipo, BotonAyudantePost, BotonAyudanteComentario, useSoyAyudante, useAyudanteFijar, useCon152 } from './Comunidad152.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -290,6 +291,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
         {/* (151) quién entrena hoy y a qué hora, para entrenar a la vez */}
         <EntrenamosALaVez cambios={cambios} />
+        {/* (152) si eres ayudante, lo que has ocultado; e invitar a alguien una semana */}
+        <PanelAyudante cambios={cambios} />
+        <InvitarAmigo cambios={cambios} />
         {ver('companeros') && <PlegableEquipo id="companeros" titulo="Compañeros de racha" icono="equipo" cuenta=".cp-fila"><CompanerosRacha cambios={cambios} /></PlegableEquipo>}
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
         {/* (141) quién compite y cuándo */}
@@ -340,6 +344,7 @@ function QueSeComparte() {
   const con149 = useCon149();
   const con150 = useCon150();
   const con151 = useCon151();
+  const con152 = useCon152();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -357,6 +362,8 @@ function QueSeComparte() {
           {con149 && <li>Tus compromisos (y a quién animas) y de qué sabes, si lo dices, con tu nombre.</li>}
           {con150 && <li>Si te apuntas a la pareja del mes, tu nombre a tu pareja (y a nadie más). Tu cápsula del tiempo, solo tú.</li>}
           {con151 && <li>Si entrenas a la vez con otros, tu nombre y a qué hora entrenas; y, mientras dura, cuántas series llevas (nunca los kilos) a quienes entrenan contigo.</li>}
+          {con152 && <li>Quien entra una semana con el enlace de un compañero ve lo que publicas, sin tu nombre ni tu foto (puedes decir que no en los ajustes).</li>}
+          <AyudantesEquipo />
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
@@ -1875,6 +1882,8 @@ function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenc
               <Icono n="estrella" /> {destacadaAhora ? 'Quitar lo destacado' : 'Destacar hoy arriba del muro'}</button>
           )}
           {coach && !post.mio && <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.ocultarEnComunidad(post.id, !post.oculta), post.oculta ? 'Vuelve a verse' : 'Oculta para los atletas')}><Icono n="ojo" /> {post.oculta ? 'Volver a mostrarla' : 'Ocultarla'}</button>}
+          {/* (152) un ayudante del equipo oculta la publicación de otro atleta */}
+          {!coach && <BotonAyudantePost post={post} alCambiar={() => { alCerrar(); alCambiar(); }} />}
           {coach && post.con044 && !post.mio && !post.autor.coach && alSilenciar && <button class="btn" onClick={alSilenciar}><Icono n="silencio" /> Silenciar a {post.autor.nombre}</button>}
           {!coach && !post.mio && !post.autor.coach && <button class="btn" onClick={alAvisar}><Icono n="bandera" /> Avisar al coach</button>}
           {/* (compartir) lo mío (un entreno, un logro o un aniversario), como imagen para fuera del equipo */}
@@ -1993,10 +2002,17 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
     } catch (err) { aviso(err.message, 'error'); }
   });
   // (114) fijar un comentario arriba del hilo: quien publicó, o el coach
-  const puedeFijar = con114 && (coach || post.mio);
+  // (152) y un ayudante del equipo, en las publicaciones de los atletas
+  const soyAyudante = useSoyAyudante();
+  const c19Fijar = useAyudanteFijar();
+  const comoAyudante = !coach && !post.mio && soyAyudante && !post.autor?.coach;
+  const puedeFijar = con114 && (coach || post.mio || comoAyudante);
   const fijar = (c) => una(async () => {
     const quitar = fijado === c.id;
-    try { await c114.fijarComentario(post.id, quitar ? null : c.id); setFijado(quitar ? null : c.id); aviso(quitar ? 'Ya no está fijado' : 'Fijado arriba del hilo'); alCambiar(); } catch (err) { aviso(err.message, 'error'); }
+    try {
+      await (comoAyudante ? c19Fijar(post.id, quitar ? null : c.id) : c114.fijarComentario(post.id, quitar ? null : c.id));
+      setFijado(quitar ? null : c.id); aviso(quitar ? 'Ya no está fijado' : 'Fijado arriba del hilo'); alCambiar();
+    } catch (err) { aviso(err.message, 'error'); }
   });
   const reaccionarCom = (c, k) => accion(() => c114.reaccionarComentario(c.id, k));
   const guardarEdicion = (c) => una(async () => {
@@ -2073,6 +2089,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
             )}
             {(coach || c.mio) && <button class="btn-texto mini peligro" disabled={ocupado} onClick={() => accion(() => api.borrarComentarioComunidad(c.id, c.audio_ruta, c.foto_ruta), 'Comentario borrado')}>Borrar</button>}
             {coach && !c.mio && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.ocultarComentarioComunidad(c.id, !c.oculto), c.oculto ? 'Vuelve a verse' : 'Comentario oculto')}>{c.oculto ? 'Mostrar' : 'Ocultar'}</button>}
+            {!coach && <BotonAyudanteComentario comentario={c} alCambiar={recargar} />}
             {coach && c.retenido && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.aprobarComunidad({ comentarioId: c.id }), 'Aprobado: ya se ve')} aria-label={`Aprobar el comentario de ${c.autor.nombre}`}>Aprobar</button>}
             {coach && post.con044 && !c.mio && !c.autor.coach && <button class="btn-texto mini" onClick={() => setSilenciar({ perfilId: c.autor_id, nombre: c.autor.nombre })} aria-label={`Silenciar a ${c.autor.nombre}`}>Silenciar</button>}
             {!coach && !c.mio && !c.autor.coach && <button class="btn-texto mini" onClick={() => setAvisar(c.id)}>Avisar al coach</button>}
@@ -2996,6 +3013,8 @@ function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambia
             alCambiar={(v) => hacer(() => api.ajustesComunidad({ sinRanking: v }), v ? 'Ya no sales en el ranking' : 'Vuelves a salir en el ranking')} />
           {/* (19/12/2026) y al revés: no ver el ranking ni lo de los demás en los retos (un ajuste de este móvil) */}
           <InterruptorSinComparar />
+          {/* (152) que quien entra una semana con un enlace no vea lo que publico */}
+          <InterruptorSinInvitados />
           {/* v0.69 (041): «Entrenando ahora», voluntario y apagado de entrada; sin la 041 en la base, lo dice */}
           <Interruptor id="eq-entrenando" texto="Que el equipo vea cuándo estoy entrenando"
             ayuda={con041 ? 'Sales en «Entrenando ahora» mientras apuntas una sesión (hasta 20 minutos después de tu última serie) y te pueden mandar ánimo. Solo tu nombre y tu foto: ni la hora ni lo que haces.' : AVISO_041}

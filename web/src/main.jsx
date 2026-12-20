@@ -1,6 +1,6 @@
 import { render } from 'preact';
 // (v0.211) antes que nada: los trozos con estilos propios los piden al cargarse
-import './ui/estilos-trozo.js';
+import { estilosPendientes } from './ui/estilos-trozo.js';
 import './color.css';
 import './sistema.css';
 import './estilos.css';
@@ -190,6 +190,15 @@ async function arrancar() {
   api.usarCola(() => cola.operaciones());
   // (belleza 361, v0.288) nada se monta sin sus estilos
   await estilosApp();
+  // (152) la página del invitado: con el enlace de una semana (?invitado=…), sin cuenta y sin la app (ui/VistaInvitado.jsx)
+  const tokenInvitado = (() => { try { const t = new URLSearchParams(location.search).get('invitado'); return t && /^[0-9a-f]{64}$/.test(t) ? t : null; } catch { return null; } })();
+  if (tokenInvitado) {
+    const { VistaInvitado } = await import('./ui/VistaInvitado.jsx');
+    await estilosPendientes();
+    render(<VistaInvitado api={api} backend={backend} token={tokenInvitado} />, document.getElementById('app'));
+    import('./ui/portada.js').then((m) => m.quitarPortada()).catch(() => {});
+    return;
+  }
   // (color, mejora 20) «Paleta»: solo en la demo (?demo&paleta), para revisar el color de un vistazo
   if (!conSupabase && new URLSearchParams(location.search).has('paleta')) {
     const { PaletaDemo } = await import('./ui/PaletaDemo.jsx');
