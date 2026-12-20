@@ -46,6 +46,11 @@ import { comprimible } from '../logica/imagen.js';
 import { useMarcaPagina } from './marca-pagina.js';
 import { perezoso } from './perezoso.jsx';
 import { pluginNativo } from './nativo.js';
+// (mensajes con la app oficial, 20/12/2026) el mosaico de fotos, los mensajes con efecto, «Recuérdamelo», «Volver» tras saltar y
+// el resumen de lo que no has leído (el coach, con el iPhone)
+import { gruposMosaico, efectoDe, horasRecordar, saltoLargo } from '../logica/chat-mas.js';
+import { recordar, recordatorioDe, quitarRecordatorio, mensajePendiente } from './recordar-chat.js';
+const ResumenSinLeer = perezoso(() => import('./chat/ResumenSinLeer.jsx'), 'ResumenSinLeer', { mientras: null });
 // (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: solo en la app de iPhone, en su propio trozo
 const TusFrasesIA = perezoso(() => import('./TusFrasesIA.jsx'), 'TusFrasesIA', { mientras: null });
 
@@ -87,6 +92,9 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const conv = useCarga(async () => { const d = await api.conversacion(atletaId, { limite }); if (d && typeof d === 'object') limiteDe.current.set(d, limite); return d; }, [atletaId, limite]);
   const borradorInicial = useMemo(() => leerBorrador(almacen(), miId, atletaId), [miId, atletaId]);
   const [texto, setTexto] = useState(borradorInicial?.texto || '');
+  // (mensajes, B24) el borrador que estaba, con un brillo suave al volver (una vez)
+  const [luzBorrador, setLuzBorrador] = useState(!!borradorInicial?.texto);
+  useEffect(() => { if (!luzBorrador) return undefined; const t = setTimeout(() => setLuzBorrador(false), 1700); return () => clearTimeout(t); }, []);
   // (v0.193) desde la revisión semanal: un dato que se cita entra en lo que se está escribiendo
   useEffect(() => { if (insertar?.texto) setTexto((t) => (t ? `${t.trimEnd()} ${insertar.texto}` : insertar.texto)); }, [insertar?.n]);
   const [adjuntos, setAdjuntos] = useState([]);      // [{ id, archivo, url, esVideo, esPdf, paginas }]
@@ -100,6 +108,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const [citando, setCitando] = useState(null);      // v0.54: el mensaje al que se responde
   const [editando, setEditando] = useState(null);
   const [menu, setMenu] = useState(null);            // el mensaje con su menú abierto
+  const [recordarDe, setRecordarDe] = useState(null);   // (mensajes, F31) «Recuérdamelo»
   const [eliminar, setEliminar] = useState(null);    // [mensajes] a eliminar para todos
   const [info, setInfo] = useState(null);
   const [quien, setQuien] = useState(null);          // quién ha reaccionado a un mensaje
@@ -296,7 +305,11 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       // (v0.56) un tono suave por lo que acaba de llegar de la otra parte (nunca al abrir ni al cargar lo anterior)
       // (sonido, tanda 1) lo que manda el coach suena con el motivo de FBE (y lo de una difusión, como un mensaje más)
       { const nuevos = vista.slice(cuantosPrevio.current).filter((c) => c.autor !== yo && !c.eliminado_en);
-        if (!ultimoMio && nuevos.length) sonarSi(yo === 'atleta' && nuevos.some((c) => c.autor === 'coach' && !c.difusion_id && !c.difusion) ? 'coach' : 'recibido'); }
+        if (!ultimoMio && nuevos.length) {
+          sonarSi(yo === 'atleta' && nuevos.some((c) => c.autor === 'coach' && !c.difusion_id && !c.difusion) ? 'coach' : 'recibido');
+          // (mensajes, B57) y su toque: dos roces suaves (con el chat a la vista)
+          if (document.visibilityState === 'visible') vibrar('chat-llega', { sonido: false });
+        } }
       // Lo que acaba de llegar de la otra parte quita su «escribiendo…»
       if (!ultimoMio) setEscribe(false);
     }
@@ -425,10 +438,21 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // antiguo que lo cargado, se cargan los anteriores (hasta encontrarlo)
   const salto = useRef(null);
   const tResalte = useRef(null);
-  function irA(id, { resaltar = true } = {}) {
+  // (mensajes, B48) tras saltar lejos a una cita o a un destacado, «Volver a donde estabas»
+  const [volverA, setVolverA] = useState(null);
+  const tVolver = useRef(null);
+  function irA(id, { resaltar = true, volver = false } = {}) {
     const el = document.getElementById(`msg-${id}`);
     if (el) {
       salto.current = null;
+      if (volver) {
+        const desde = window.scrollY;
+        const hasta = el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2;
+        if (saltoLargo(desde, hasta, window.innerHeight)) {
+          setVolverA({ y: desde, abajo: desde > hasta });
+          clearTimeout(tVolver.current); tVolver.current = setTimeout(() => setVolverA(null), 12000);
+        }
+      }
       el.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' });
       el.focus({ preventScroll: true });
       if (resaltar) { setResaltada(id); clearTimeout(tResalte.current); tResalte.current = setTimeout(() => setResaltada(null), 1800); }
@@ -659,6 +683,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       return;
     }
     if ((!t && !adjuntos.length)) return;
+    // (mensajes, B57) enviar, con su clic seco
+    vibrar('chat-enviar', { sonido: false });
     const cita = citando;
     // v0.55: el texto suelto, a la bandeja de salida: sale en el chat al momento (⏱) y se envía (o espera la cobertura)
     if (!adjuntos.length && enElChat(cita) && salida) {
@@ -826,6 +852,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     setMenu(null);
     const mia = (c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji || null;
     const queda = mia === emoji ? null : emoji;
+    if (queda) vibrar('chat-reaccion', { sonido: false });
     const cambio = (lista) => (Array.isArray(lista) ? lista.map((x) => (x.id !== c.id ? x : {
       ...x, reacciones: [...(x.reacciones || []).filter((r) => r.usuario_id !== miId), ...(queda ? [{ comentario_id: c.id, usuario_id: miId, emoji: queda }] : [])],
     })) : lista);
@@ -853,6 +880,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         if (citando?.id === c.id) setCitando(null);
       }
       // (si el coach no ha podido borrar la foto de Storage, lo dice: queda en la cola y se reintenta)
+      if (n) vibrar('chat-borrar', { sonido: false });
       if (pendienteStorage) aviso('No se pudo borrar el archivo del almacenamiento; se reintentará', 'error');
       else aviso(cancelados && cancelados === n ? 'Envío cancelado' : n > 1 ? `${n} mensajes eliminados` : 'Mensaje eliminado');
     } catch (err) { aviso(err.message, 'error'); }
@@ -966,6 +994,11 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // v0.49: los mensajes seguidos de la misma persona van juntos (v0.55: el pico, en el primero de cada grupo)
   const agrupado = useMemo(() => Object.fromEntries(gruposChat(vista.map((c) => ({ ...c, contexto: etiqueta(c) ? c.contexto : null })), { dia: (iso) => aISO(new Date(iso)) }).map((x) => [x.id, x])), [vista, yo]);
   const sep = separador.current;
+  const sinLeerDelOtro = useMemo(() => {
+    if (!sep?.id) return [];
+    const i = vista.findIndex((c) => c.id === sep.id);
+    return i < 0 ? [] : vista.slice(i).filter((c) => c.autor !== yo);
+  }, [sep?.id, vista, yo]);
   // v0.55: lo nuevo desde que se abrió el chat entra deslizándose (lo que ya estaba, o lo anterior que se carga, no)
   const conocidos = useRef(null);
   const abiertoEn = useRef(Date.now());
@@ -988,6 +1021,25 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   }, [mensajes]);
   const vigente = fijadoVigente(fijado.datos) ? fijado.datos : null;
 
+  // (mensajes, B32) las fotos sueltas seguidas del mismo autor, en mosaico; cada una sigue siendo su mensaje
+  const fotoSola = (c) => !!c.archivo && (c.archivo.tipo === 'adjunto' || c.archivo.tipo === 'foto_progreso') && /^image\//.test(c.archivo.mime || '') && esMarcador(c) && !etiqueta(c) && !c.encuesta;
+  const cortesMosaico = new Set(sep?.id ? [sep.id] : []);
+  const separadorSinLeer = sep ? (
+    <>
+      <div id="chat-sin-leer" class="chat-sin-leer" role="separator" aria-label={textoNoLeidos(sep.n).toLowerCase()}><span>{textoNoLeidos(sep.n)}</span></div>
+      {/* (mensajes, F30) el coach, con 5 o más sin leer: «Resumir lo que no has leído» (con el iPhone; si no, nada) */}
+      {yo === 'coach' && <ResumenSinLeer mensajes={sinLeerDelOtro} nombre={primerNombre} />}
+    </>
+  ) : null;
+  const pintar = (c, enMosaico = false) => (
+    <BurbujaFija c={c} enMosaico={enMosaico} yo={yo} miId={miId} gr={agrupado[c.id] || { primero: true, ultimo: true }} etq={etiqueta(c)} citado={c.responde_a ? porId[c.responde_a] || null : null}
+        nombreDe={nombreDe} quienes={primerNombre} consulta={buscando ? consulta : ''} actual={buscando && actualId === c.id} resaltada={resaltada === c.id} hayMas={hayMas}
+        nueva={esNueva(c)} fijado={vigente?.comentario_id === c.id}
+        seleccionando={!!seleccion} seleccionado={!!seleccion?.has(c.id)} alAlternar={() => enBurbuja.current.alternar(c)}
+        alMenu={() => (c.fallo ? setFallido(c) : c.pendiente ? null : setMenu(c))} alResponder={() => enBurbuja.current.responder(c)} alIrA={(...a) => enBurbuja.current.irA(...a)} alAbrir={() => enBurbuja.current.abrirMedio(c)}
+        alContexto={() => (c.contexto.tipo === 'archivo' ? setAbierto(c) : enBurbuja.current.irContexto?.(c.contexto))} alReacciones={() => setQuien(c)} alFallo={() => setFallido(c)}
+        alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()} />
+  );
   const herramientas = (
     <>
       <button type="button" class="btn btn-icono plano" aria-label="Buscar en el chat" onClick={abrirBusqueda}><Icono n="buscar" /></button>
@@ -1037,11 +1089,49 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const mostrarEnviar = conTexto || adjuntos.length > 0 || !!editando;
   const grabandoVoz = grab.estado === 'grabando' || grab.estado === 'pidiendo' || grab.estado === 'pausada';
   // (v0.209) en <html>, que hay chat (la lista y su barra): sin «:has()» que mire la página entera
+  // (mensajes, B29 ◆) un mensaje con 🎉 o «¡felicidades!» de la otra parte suelta confeti una vez, la primera vez que lo ves
+  // (los de los últimos tres días; se recuerda en este móvil). Respeta lo que cada uno quiere celebrar y «reducir movimiento»
+  useEffect(() => {
+    if (!conv.datos || !vista.length) return;
+    let vistos;
+    try { vistos = new Set(JSON.parse(localStorage.getItem('fbe-chat-efectos') || '[]')); } catch { vistos = new Set(); }
+    const desde = Date.now() - 3 * 864e5;
+    const nuevos = vista.slice(-30).filter((c) => c.autor !== yo && !vistos.has(c.id) && Date.parse(c.creado_en) >= desde && efectoDe(c));
+    if (!nuevos.length) return;
+    for (const c of nuevos) vistos.add(c.id);
+    try { localStorage.setItem('fbe-chat-efectos', JSON.stringify([...vistos].slice(-200))); } catch { /* */ }
+    if (document.visibilityState === 'visible') import('./confeti.js').then((m) => m.lanzarConfeti({ vibracion: 'chat-reaccion', momento: 'otros' })).catch(() => {});
+  }, [ultimoClave, !!conv.datos]);
+
+  // (mensajes, F31 y F32) al llegar desde un aviso o un recordatorio con un mensaje concreto, a ese mensaje
+  useEffect(() => {
+    if (!conv.datos) return undefined;
+    const ir = () => { const m = mensajePendiente(); if (m) setTimeout(() => irA(m), 120); };
+    ir();
+    window.addEventListener('fbe-ir-mensaje', ir);
+    return () => window.removeEventListener('fbe-ir-mensaje', ir);
+  }, [!!conv.datos]);
+
+  // (mensajes, B11) con el teclado abierto, arrastrar el chat hacia abajo lo cierra (como en las apps de mensajes)
+  useEffect(() => {
+    const el = lista.current;
+    if (!el) return undefined;
+    let y0 = null;
+    const empieza = (e) => { y0 = document.documentElement.dataset.teclado != null && e.touches?.length === 1 ? e.touches[0].clientY : null; };
+    const mueve = (e) => {
+      if (y0 == null) return;
+      if (e.touches[0].clientY - y0 > 48 && document.activeElement === area.current) { area.current.blur(); y0 = null; }
+    };
+    el.addEventListener('touchstart', empieza, { passive: true });
+    el.addEventListener('touchmove', mueve, { passive: true });
+    return () => { el.removeEventListener('touchstart', empieza); el.removeEventListener('touchmove', mueve); };
+  }, []);
+
   useMarcaPagina('hay-chat-lista');
   useMarcaPagina('hay-chat-barra');
-  enBurbuja.current = { alternar, responder, irA, abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
+  enBurbuja.current = { alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
   return (
-    <div class={`chat ${fondo && cabecera ? 'con-fondo' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
+    <div class={`chat msjc ${fondo && cabecera ? 'con-fondo' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
       {soltando && <div class="chat-soltar" aria-hidden="true"><Icono n="clip" /><strong>Suelta aquí para adjuntarlo</strong><span class="peq">Fotos, vídeos o PDF</span></div>}
       {fondo && cabecera && <FondoChat />}
       {cabecera ? (
@@ -1097,26 +1187,36 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         ) : grupos.map((g) => (
           <section key={g.clave} class="chat-dia" data-dia={g.dia} aria-label={g.dia}>
             <span class="chat-sep">{g.dia}</span>
-            {g.items.map((c) => (
-              <Fragment key={c.cliente_id || c.id}>
-                {sep?.id === c.id && <div id="chat-sin-leer" class="chat-sin-leer" role="separator" aria-label={textoNoLeidos(sep.n).toLowerCase()}><span>{textoNoLeidos(sep.n)}</span></div>}
-                <BurbujaFija c={c} yo={yo} miId={miId} gr={agrupado[c.id] || { primero: true, ultimo: true }} etq={etiqueta(c)} citado={c.responde_a ? porId[c.responde_a] || null : null}
-                  nombreDe={nombreDe} quienes={primerNombre} consulta={buscando ? consulta : ''} actual={buscando && actualId === c.id} resaltada={resaltada === c.id} hayMas={hayMas}
-                  nueva={esNueva(c)} fijado={vigente?.comentario_id === c.id}
-                  seleccionando={!!seleccion} seleccionado={!!seleccion?.has(c.id)} alAlternar={() => enBurbuja.current.alternar(c)}
-                  alMenu={() => (c.fallo ? setFallido(c) : c.pendiente ? null : setMenu(c))} alResponder={() => enBurbuja.current.responder(c)} alIrA={(...a) => enBurbuja.current.irA(...a)} alAbrir={() => enBurbuja.current.abrirMedio(c)}
-                  alContexto={() => (c.contexto.tipo === 'archivo' ? setAbierto(c) : enBurbuja.current.irContexto?.(c.contexto))} alReacciones={() => setQuien(c)} alFallo={() => setFallido(c)}
-                  alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()} />
+            {gruposMosaico(g.items, fotoSola, cortesMosaico).map((x) => (x.tipo === 'mosaico' ? (
+              <Fragment key={x.clave}>
+                {sep?.id === x.cs[0].id && separadorSinLeer}
+                <div class={`chat-mosaico ${x.cs[0].autor === yo ? 'mio' : 'suyo'}`} data-n={Math.min(x.cs.length, 4)} role="group" aria-label={`${x.cs.length} fotos`}>
+                  {x.cs.map((c) => <Fragment key={c.cliente_id || c.id}>{pintar(c, true)}</Fragment>)}
+                </div>
               </Fragment>
-            ))}
+            ) : (
+              <Fragment key={x.c.cliente_id || x.c.id}>
+                {sep?.id === x.c.id && separadorSinLeer}
+                {pintar(x.c)}
+              </Fragment>
+            )))}
           </section>
         ))}
+        {/* (mensajes, B41) «escribiendo…» también abajo, como una burbuja en su sitio */}
+        {escribe && vista.length > 0 && <div class={`chat-escribe-burbuja ${escribe === 'voz' ? 'voz' : ''}`} aria-hidden="true"><i /><i /><i /></div>}
         {modo === 'demo' && !conv.cargando && <p class="mini terciario chat-nota">En la demo no hay nadie al otro lado: lo que escribas se queda aquí.</p>}
         <span ref={fin} class="chat-fin" aria-hidden="true" />
       </div>
       <span class={`chat-dia-flotante ${pildora.ver ? 'visible' : ''}`} aria-hidden="true">{pildora.dia}</span>
+      {volverA && (
+        <button type="button" class={`chat-volver ${volverA.abajo ? 'abajo' : 'arriba'}`} aria-label="Volver a donde estabas"
+          onClick={() => { const y = volverA.y; setVolverA(null); window.scrollTo({ top: y, behavior: sinMovimiento() ? 'auto' : 'smooth' }); }}>
+          <Icono n={volverA.abajo ? 'abajo' : 'arriba'} />
+        </button>
+      )}
       {!abajo && !!conv.datos && vista.length > 0 && (
-        <button type="button" class="chat-abajo" onClick={irAbajo} aria-label={nuevos ? `${nuevos} ${nuevos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}: ir al primero` : 'Ir al final del chat'}>
+        <button type="button" class={`chat-abajo ${nuevos > 0 && fotoOtro ? 'con-foto' : ''}`} onClick={irAbajo} aria-label={nuevos ? `${nuevos} ${nuevos === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}: ir al primero` : 'Ir al final del chat'}>
+          {nuevos > 0 && fotoOtro && <img class="chat-abajo-foto" src={fotoOtro} alt="" />}
           <Icono n="abajo" />{nuevos > 0 && <span class="chat-abajo-n num" aria-hidden="true">{nuevos > 99 ? '99+' : nuevos}</span>}
         </button>
       )}
@@ -1139,7 +1239,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             </ul>
           )}
           {(citando || editando) && (
-            <div class={`chat-cita-compositor ${editando ? 'editando' : ''}`}>
+            <div class={`chat-cita-compositor ${editando ? 'editando' : ''} ${!editando && citando?.autor === yo ? 'de-mi' : 'de-otro'}`}>
               <Icono n={editando ? 'editar' : 'mensaje'} />
               <div class="pila-xs">
                 <strong class="peq">{editando ? 'Editando el mensaje' : citando.autor === yo ? 'Respondiendo a tu mensaje' : `Respondiendo a ${nombreDe(citando.autor).replace(/^Tu coach$/, 'tu coach')}`}</strong>
@@ -1186,7 +1286,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             {grabandoVoz ? <PanelGrabando g={grab} /> : (
             <div class="chat-campo">
               <BotonEmojis abierto={emojis} alCambiar={alternarEmojis} />
-              <textarea ref={area} class="area chat-area" rows={1} aria-label={editando ? 'Editar el mensaje' : yo === 'coach' ? `Escribir a ${primerNombre}` : 'Escribir a tu coach'}
+              <textarea ref={area} class={`area chat-area ${luzBorrador ? 'con-borrador' : ''}`} rows={1} aria-label={editando ? 'Editar el mensaje' : yo === 'coach' ? `Escribir a ${primerNombre}` : 'Escribir a tu coach'}
                 aria-autocomplete={yo === 'coach' ? 'list' : undefined} aria-controls={verRapidas ? 'chat-rapidas' : undefined}
                 aria-activedescendant={verRapidas && filtradas[iRapida] ? `rapida-${filtradas[iRapida].id}` : undefined}
                 placeholder={adjuntos.length ? 'Pie (opcional)…' : yo === 'coach' ? `Escribe a ${primerNombre}… («/» para tus respuestas)` : 'Escribe a tu coach…'} value={texto}
@@ -1244,7 +1344,23 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           alCopiar={() => copiarMensaje(menu)} alEditar={() => editar(menu)} alEliminar={() => { setMenu(null); setEliminar([menu]); }} alDestacar={() => destacar(menu)}
           alInfo={() => { setMenu(null); setInfo(menu); }} alCambiar={() => { setMenu(null); setProgramar(menu); }} alSeleccionar={() => seleccionar(menu)}
           alFijar={() => { setMenu(null); setFijar(menu); }} alDesfijar={desfijar} alReenviar={() => { setMenu(null); setReenviar([menu]); }}
+          alRecordar={() => { const m = menu; setMenu(null); if (recordatorioDe(m.id)) { quitarRecordatorio(m.id); aviso('Recordatorio quitado'); } else setRecordarDe(m); }}
           alRincon={yo === 'atleta' && api.fijarAnimo ? () => { const m = menu; setMenu(null); api.fijarAnimo('chat', m.id, true).then(() => aviso('Guardado en tu rincón de ánimo, en tu perfil')).catch((e) => aviso(e.message, 'error')); } : null} />
+      )}
+      {recordarDe && (
+        <Hoja titulo="Recuérdamelo" alCerrar={() => setRecordarDe(null)}>
+          <p class="peq secundario hoja-mensaje-texto">{extractoCita(recordarDe)}</p>
+          <ul class="lista hoja-acciones">
+            {horasRecordar().map((h) => (
+              <li key={h.k}><button type="button" class="accion-fila" onClick={async () => {
+                const m = recordarDe; setRecordarDe(null);
+                const r = await recordar({ c: m, yo, atletaId, en: h.en });
+                aviso(r === 'movil' ? `Te lo recordaré: ${h.t.toLowerCase()}` : `Te lo recordaré al abrir la app: ${h.t.toLowerCase()}`);
+              }}><span class="ico"><Icono n="reloj" /></span><span class="pila-xs"><strong>{h.t}</strong></span><span /></button></li>
+            ))}
+          </ul>
+          <p class="mini terciario">En la app del móvil te avisa el propio móvil; en el navegador, al abrir la app. Solo en este dispositivo.</p>
+        </Hoja>
       )}
       {fijar && (
         <Hoja titulo="Fijar el mensaje" alCerrar={() => setFijar(null)}>
@@ -1419,7 +1535,7 @@ class BurbujaFija extends Component {
   render(p) { return <Burbuja {...p} />; }
 }
 
-function Burbuja({ c, yo, miId, gr, etq, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo,
+function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo,
   alCancelarSubida, alReintentarSubida, alRecargar }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
@@ -1485,7 +1601,7 @@ function Burbuja({ c, yo, miId, gr, etq, citado, nombreDe, consulta, actual, res
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1554,7 +1670,7 @@ function Burbuja({ c, yo, miId, gr, etq, citado, nombreDe, consulta, actual, res
 }
 
 // El menú de un mensaje (una hoja: en el móvil, abajo): las reacciones arriba y, debajo, lo que se puede hacer
-function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null }) {
+function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
   const mia = (c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji || null;
@@ -1569,13 +1685,15 @@ function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirR
     puedeReaccionar(c) && ['destacar', 'estrella', c.destacado ? 'Quitar destacado' : 'Destacar', alDestacar],
     // (perfil, tanda 4) un mensaje de su coach, a su rincón de ánimo (en su perfil; solo lo ve él)
     alRincon && yo === 'atleta' && c.autor === 'coach' && !eliminado && !c.programado && !esMarcador(c) && c.texto && ['rincon', 'sol', 'A tu rincón de ánimo', alRincon],
+    // (mensajes, F31) a la hora que elijas, un aviso que te trae a este mensaje
+    alRecordar && !eliminado && !c.programado && !c.pendiente && ['recordar', 'reloj', recordatorioDe(c.id) ? 'Quitar el recordatorio' : 'Recuérdamelo', alRecordar],
     ['seleccionar', 'seleccionar', 'Seleccionar', alSeleccionar],
     mio && !c.programado && ['info', 'pregunta', 'Info', alInfo],
     puedeEliminar(c, yo) && ['eliminar', 'basura', c.programado ? 'Cancelar el envío' : 'Eliminar para todos', alEliminar],
   ].filter(Boolean);
   return (
     <Hoja titulo="Mensaje" alCerrar={alCerrar} clase="hoja-mensaje">
-      <p class="peq secundario hoja-mensaje-texto">{extractoCita(c)}</p>
+      <p class={`peq hoja-mensaje-texto msjh-burbuja ${mio ? 'mia' : 'suya'}`}>{extractoCita(c)}</p>
       {puedeReaccionar(c) && (
         <div class="menu-reacciones" role="group" aria-label="Reaccionar">
           {/* v0.56: tus seis (y la tuya, si es otra); «+» para cualquier emoji */}

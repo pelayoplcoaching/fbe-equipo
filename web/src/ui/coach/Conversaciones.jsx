@@ -3,7 +3,10 @@ import { Fragment } from 'preact';
 import { CabeceraGrande, useApp, useCarga, Siluetas, Icono, Avatar, ErrorCaja, Vacio, Hoja, cuando, useSondeo } from '../comunes.jsx';
 import { Chat } from '../Chat.jsx';
 import { BandaDemo } from '../App.jsx';
-import { ordenarConversaciones, filtrarConversaciones, vistaPrevia, leerBorrador, resaltar, normalLetras } from '../../logica/mensajes.js';
+import { ordenarConversaciones, filtrarConversaciones, vistaPrevia, leerBorrador, resaltar, normalLetras, medioDe } from '../../logica/mensajes.js';
+import { soloBotones } from '../ajustes.js';
+import { vibrar } from '../hapticos.js';
+import { tramoConversacion } from '../../logica/chat-mas.js';
 import { silenciado, textoSilencio } from '../../logica/chat.js';
 import { chipsResumenChat } from '../../logica/cierre.js';
 import { conTransicion } from '../transiciones.js';
@@ -24,6 +27,7 @@ import { useMarcaPagina } from '../marca-pagina.js';
 // opciones), «Nuevo mensaje de difusión» y, al tocar una notificación, se abre esa conversación.
 const FILTROS = [['todos', 'Todos'], ['no-leidos', 'No leídos'], ['fijados', 'Fijados']];
 const almacen = () => { try { return window.localStorage; } catch { return null; } };
+const ICONO_ULTIMO = { foto: 'imagen', video: 'video', documento: 'documento', archivo: 'documento', audio: 'micro' };
 
 export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
   const { api, perfil, aviso } = useApp();
@@ -117,7 +121,7 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
           verResumen: (k) => abrirAtleta(a.id, k === 'videos' ? 'videos' : k === 'abiertas' || k === 'sesiones' || k === 'rpe' ? 'registro' : 'seguimiento'),
         }} />
     );
-    if (!dos) return <div class="contenido coach chat-pagina">{chat}</div>;
+    if (!dos) return <BordeVolver alVolver={volver}><div class="contenido coach chat-pagina">{chat}</div></BordeVolver>;
   }
 
   const nq = normalLetras(q);
@@ -148,7 +152,7 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
       )}
       {!q && !archivadas && (
         <button type="button" class="conv-difusion" onClick={() => setDifusion(true)}>
-          <span class="ico" aria-hidden="true"><Icono n="equipo" /></span><strong>Nuevo mensaje de difusión</strong><Icono n="derecha" class="cola" />
+          <span class="ico" aria-hidden="true"><Icono n="altavoz" /></span><strong>Nuevo mensaje de difusión</strong><Icono n="derecha" class="cola" />
         </button>
       )}
       {lista.cargando && !lista.datos ? <Siluetas forma="filas" n={5} texto="Cargando las conversaciones" /> : (
@@ -166,10 +170,21 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
             <div class="panel">
               {q && <h2 class="conv-titulo-busqueda mini terciario">Chats</h2>}
               <ul class="lista conversaciones">
-                {filas.map((fila) => (
-                  <FilaConversacion key={fila.atleta.id} fila={fila} perfilId={perfil?.id} escribiendo={escribiendo.has(fila.atleta.id)} vuelta={vuelta} consulta={q} silencio={silencios.datos?.[fila.atleta.id] || null}
-                    actual={dos && abierta?.atleta.id === fila.atleta.id} alAbrir={() => abrir(fila.atleta)} alOpciones={() => setOpciones(fila)} />
-                ))}
+                {filas.map((fila, i) => {
+                  const tramo = !q && filtro === 'todos' && !archivadas ? tramoConversacion(fila) : null;
+                  const otro = tramo && (i === 0 || tramoConversacion(filas[i - 1]) !== tramo);
+                  return (
+                    <Fragment key={fila.atleta.id}>
+                      {otro && <li class={`conv-tramo ${i === 0 ? 'primero' : ''}`}><span class="mini">{tramo}</span></li>}
+                      <FilaConversacion fila={fila} perfilId={perfil?.id} escribiendo={escribiendo.has(fila.atleta.id)} vuelta={vuelta} consulta={q} silencio={silencios.datos?.[fila.atleta.id] || null}
+                        actual={dos && abierta?.atleta.id === fila.atleta.id} alAbrir={() => abrir(fila.atleta)} alOpciones={() => setOpciones(fila)}
+                        alArchivar={() => cambiarEstado(fila, { archivada: !fila.estado?.archivada_en }, fila.estado?.archivada_en ? 'Ya no está archivada' : 'Archivada: vuelve sola si te escribe')}
+                        alLeido={() => ((fila.sinLeer > 0 || fila.estado?.no_leida)
+                          ? (fila.estado?.no_leida ? cambiarEstado(fila, { noLeida: false }, 'Marcada como leída') : abrir(fila.atleta))
+                          : cambiarEstado(fila, { noLeida: true }, 'Marcada como no leída'))} />
+                    </Fragment>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -238,20 +253,59 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
 }
 
 // Una fila de la lista: tocarla abre el chat; mantenerla pulsada (o el botón derecho, o «Opciones») abre sus opciones
-function FilaConversacion({ fila, perfilId, escribiendo, vuelta, consulta, silencio = null, actual = false, alAbrir, alOpciones }) {
+function FilaConversacion({ fila, perfilId, escribiendo, vuelta, consulta, silencio = null, actual = false, alAbrir, alOpciones, alArchivar = null, alLeido = null }) {
   const { atleta, ultimo, sinLeer: n, estado } = fila;
   const borrador = useMemo(() => leerBorrador(almacen(), perfilId, atleta.id)?.texto || null, [perfilId, atleta.id, vuelta]);
   const prev = vistaPrevia(ultimo, { borrador });
+  const medio = prev && !prev.borrador ? medioDe(ultimo) : null;
   const largo = useRef(null);
   const suprimir = useRef(false);
-  const bajar = (e) => { if (e.pointerType === 'mouse') return; clearTimeout(largo.current); largo.current = setTimeout(() => { suprimir.current = true; alOpciones(); }, 500); };
+  // (mensajes con la app oficial, B68) deslizar la fila: a la izquierda, archivar; a la derecha, «leído» o «no leído». Lo mismo
+  // está en sus opciones (y con «Solo botones», solo ahí)
+  const boton = useRef(null);
+  const gesto = useRef(null);
+  const bajar = (e) => {
+    if (e.pointerType === 'mouse') return;
+    clearTimeout(largo.current); largo.current = setTimeout(() => { suprimir.current = true; alOpciones(); }, 500);
+    gesto.current = soloBotones() || (!alArchivar && !alLeido) ? null : { x0: e.clientX, y0: e.clientY, dx: 0, activo: false, umbral: false, id: e.pointerId };
+  };
   const cancelar = () => clearTimeout(largo.current);
+  const mover = (e) => {
+    if (Math.abs(e.movementY) > 4) cancelar();
+    const g = gesto.current;
+    if (!g) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) cancelar();
+    if (!g.activo && Math.abs(dx) > 14 && Math.abs(dy) < 14) { g.activo = true; try { boton.current?.setPointerCapture?.(g.id); } catch { /* */ } }
+    if (!g.activo) return;
+    g.dx = Math.max(-120, Math.min(120, dx));
+    const el = boton.current;
+    el.style.transform = `translateX(${g.dx}px)`;
+    el.parentNode.dataset.lado = g.dx < 0 ? 'izq' : 'der';
+    const pasa = Math.abs(g.dx) > 80;
+    if (pasa !== g.umbral) { g.umbral = pasa; el.parentNode.classList.toggle('umbral', pasa); if (pasa) vibrar('toque'); }
+    suprimir.current = true;
+  };
+  const soltar = () => {
+    cancelar();
+    const g = gesto.current;
+    gesto.current = null;
+    if (!g?.activo) return;
+    const el = boton.current;
+    el.style.transform = '';
+    el.parentNode.classList.remove('umbral');
+    delete el.parentNode.dataset.lado;
+    setTimeout(() => { suprimir.current = false; }, 350);
+    if (g.dx < -80) alArchivar?.(); else if (g.dx > 80) alLeido?.();
+  };
   const noLeida = n > 0 || !!estado?.no_leida;
   const nombre = consulta ? resaltar(atleta.nombre, consulta).map((p, i) => (p.marca ? <mark key={i} class="chat-marca">{p.v}</mark> : <Fragment key={i}>{p.v}</Fragment>)) : atleta.nombre;
   return (
-    <li class="conv-fila">
-      <button class={`conversacion ${noLeida ? 'sin-leer' : ''} ${estado?.fijada_en ? 'fijada' : ''}${actual ? ' actual' : ''}`} aria-current={actual ? 'true' : undefined} onClick={() => { if (suprimir.current) { suprimir.current = false; return; } alAbrir(); }}
-        onPointerDown={bajar} onPointerUp={cancelar} onPointerCancel={cancelar} onPointerMove={(e) => { if (Math.abs(e.movementY) > 4) cancelar(); }}
+    <li class={`conv-fila ${escribiendo ? 'escribe' : ''}`}>
+      {(alArchivar || alLeido) && <span class="conv-desliza izq" aria-hidden="true"><Icono n="bandeja" /></span>}
+      {(alArchivar || alLeido) && <span class="conv-desliza der" aria-hidden="true"><Icono n={noLeida ? 'hecho' : 'mensaje'} /></span>}
+      <button ref={boton} class={`conversacion ${noLeida ? 'sin-leer' : ''} ${estado?.fijada_en ? 'fijada' : ''}${actual ? ' actual' : ''}`} aria-current={actual ? 'true' : undefined} onClick={() => { if (suprimir.current) { suprimir.current = false; return; } alAbrir(); }}
+        onPointerDown={bajar} onPointerUp={soltar} onPointerCancel={soltar} onPointerMove={mover}
         onContextMenu={(e) => { e.preventDefault(); cancelar(); alOpciones(); }}>
         <Avatar nombre={atleta.nombre} foto={atleta.foto} clase="grande" />
         <span class="conv-texto">
@@ -259,11 +313,11 @@ function FilaConversacion({ fila, perfilId, escribiendo, vuelta, consulta, silen
           <span class="conv-ultimo">
             {escribiendo ? <span class="conv-escribiendo">escribiendo…</span>
               : !prev ? <span class="terciario">Sin mensajes todavía</span>
-              : prev.borrador ? <><span class="conv-borrador">Borrador:</span> {prev.texto}</>
-              : <>{prev.mio && <span class={`visto ${prev.visto ? 'leido' : prev.entregado ? 'entregado' : ''}`} aria-label={prev.visto ? 'Tú, visto:' : prev.entregado ? 'Tú, entregado:' : 'Tú, enviado:'}>{prev.visto || prev.entregado ? '✓✓' : '✓'} </span>}<span class={prev.eliminado ? 'conv-eliminado' : ''}>{prev.texto}</span></>}
+              : prev.borrador ? <><span class="conv-borrador"><Icono n="editar" />Borrador:</span> {prev.texto}</>
+              : <>{prev.mio && <span class={`visto ${prev.visto ? 'leido' : prev.entregado ? 'entregado' : ''}`} aria-label={prev.visto ? 'Tú, visto:' : prev.entregado ? 'Tú, entregado:' : 'Tú, enviado:'}>{prev.visto || prev.entregado ? '✓✓' : '✓'} </span>}{medio && !prev.eliminado ? <><Icono n={ICONO_ULTIMO[medio]} class="conv-medio" /><span>{prev.texto.replace(/^\S+\s/u, '')}{medio === 'audio' && ultimo.archivo?.duracion_seg ? ` · ${Math.floor(ultimo.archivo.duracion_seg / 60)}:${String(Math.round(ultimo.archivo.duracion_seg % 60)).padStart(2, '0')}` : ''}</span></> : <span class={prev.eliminado ? 'conv-eliminado' : ''}>{prev.texto}</span>}</>}
           </span>
         </span>
-        {n > 0 ? <span class="conv-n num" aria-label={`${n} sin leer`}>{n}</span> : estado?.no_leida ? <span class="conv-n conv-punto" role="img" aria-label="Marcada como no leída" /> : null}
+        {n > 0 ? <span key={n} class="conv-n num" aria-label={`${n} sin leer`}>{n}</span> : estado?.no_leida ? <span class="conv-n conv-punto" role="img" aria-label="Marcada como no leída" /> : null}
       </button>
       <button type="button" class="btn btn-icono plano conv-opciones" aria-label={`Opciones de la conversación con ${atleta.nombre}`} onClick={alOpciones}><Icono n="opciones" /></button>
     </li>
@@ -301,4 +355,29 @@ function useEscribiendo(ids) {
     return () => { vivo = false; for (const h of handles) h.soltar(); for (const t of tiempos.values()) clearTimeout(t); window.removeEventListener('fbe-mensaje', releer); };
   }, [clave]);
   return quien;
+}
+
+// (mensajes con la app oficial, B45) en el móvil, el gesto de volver: desde el borde izquierdo, el chat sigue al dedo y, al
+// soltarlo pasada una cuarta parte de la pantalla, vuelve a la lista (el botón ← sigue ahí; con «Solo botones», solo él)
+function BordeVolver({ alVolver, children }) {
+  const caja = useRef(null);
+  const g = useRef(null);
+  const bajar = (e) => { g.current = e.pointerType === 'touch' && e.clientX < 16 && !e.target.closest?.('.burbuja') && !soloBotones() ? { x0: e.clientX, y0: e.clientY, dx: 0, activo: false, id: e.pointerId } : null; };
+  const mover = (e) => {
+    const x = g.current;
+    if (!x) return;
+    const dx = e.clientX - x.x0, dy = e.clientY - x.y0;
+    if (!x.activo) { if (Math.abs(dy) > 14) { g.current = null; return; } if (dx > 12) { x.activo = true; try { caja.current?.setPointerCapture?.(x.id); } catch { /* */ } } else return; }
+    x.dx = Math.max(0, dx);
+    if (caja.current) { caja.current.style.transform = `translateX(${x.dx}px)`; caja.current.classList.add('volviendo'); }
+  };
+  const soltar = () => {
+    const x = g.current;
+    g.current = null;
+    if (!x?.activo || !caja.current) return;
+    caja.current.classList.remove('volviendo');
+    caja.current.style.transform = '';
+    if (x.dx > window.innerWidth / 4) { vibrar('toque'); alVolver(); }
+  };
+  return <div ref={caja} class="borde-volver" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>{children}</div>;
 }

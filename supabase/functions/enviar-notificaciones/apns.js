@@ -11,7 +11,7 @@
 //     borra) y «config» (fallo de nuestras claves: no cuenta como fallo del iPhone).
 //   · (iPhone 1.0.9, 144) Con AVISOS_FIRMA (un secreto largo, el mismo que tiene la función «animar-aviso»), el aviso de una
 //     publicación lleva el botón «💪» (animarDe).
-import { firmarAnimar } from './animar-firma.js';
+import { firmarAnimar, firmarMensaje } from './animar-firma.js';
 
 export const TOKEN_APNS = /^apns:([0-9a-f]{64,200})$/;
 export const esApns = (endpoint) => TOKEN_APNS.test(String(endpoint || ''));
@@ -94,8 +94,27 @@ export async function animarDe(n, cfg, ahora = Date.now()) {
   const vale = await firmarAnimar(cfg.firma, n.usuario_id, post, ahora);
   return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale } : null;
 }
-export function cuerpoApns(n, animar = null) {
+// (mensajes con la app oficial, 153) El aviso de un mensaje del chat: qué mensaje es (m, si se sabe: los del coach al atleta,
+// por su clave «comentario:<id>») y un vale firmado con el que el iPhone responde, reacciona, lo marca como leído o descarga lo
+// que dice (si la persona lo ha encendido) en la función «animar-aviso». → { u, v, m } o null
+export const MENSAJE_CLAVE = /^comentario:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export function datosMensaje(n) {
+  const url = String(n?.url || '');
+  if ((n?.tipo !== 'respuesta' && n?.tipo !== 'mensaje') || !/^#mensajes(\/[0-9a-f-]{36})?$/.test(url)) return null;
+  const atleta = /^#mensajes\/([0-9a-f-]{36})$/.exec(url)?.[1] || null;
+  const m = MENSAJE_CLAVE.exec(String(n?.clave || ''))?.[1] || null;
+  return { atleta, m };
+}
+export async function mensajeDe(n, cfg, ahora = Date.now()) {
+  const d = datosMensaje(n);
+  if (!d || !cfg?.firma || !/^https:\/\//.test(String(cfg.base || '')) || !n?.usuario_id) return null;
+  const vale = await firmarMensaje(cfg.firma, n.usuario_id, d.atleta, d.m, ahora);
+  return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale, ...(d.m ? { m: d.m } : {}) } : null;
+}
+export function cuerpoApns(n, animar = null, mensaje = null) {
   const aps = { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' };
+  // (153) un mensaje importante del coach pasa el modo Concentración
+  if (n.urgente) aps['interruption-level'] = 'time-sensitive';
   const cat = categoriaApns(n) || (animar ? 'fbe-animar' : null);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
@@ -103,7 +122,8 @@ export function cuerpoApns(n, animar = null) {
   // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos; y los
   // del widget del coach y el Hoy del atleta, por la que los pone al día)
   if (cat === 'fbe-mensaje' || cat === 'fbe-repaso' || w || wh) aps['mutable-content'] = 1;
-  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}), ...(cat === 'fbe-animar' ? { animar } : {}) };
+  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}), ...(cat === 'fbe-animar' ? { animar } : {}),
+    ...(cat === 'fbe-mensaje' && mensaje ? { mensaje: { u: mensaje.u, v: mensaje.v }, ...(mensaje.m ? { m: mensaje.m } : {}) } : {}) };
 }
 // (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento: con el aviso de la sesión de hoy o del
 // plan, las sesiones que le quedan hoy según la base (notificaciones_por_enviar, 131). { f: 'AAAA-MM-DD', s: [nombres] } o null
@@ -155,7 +175,8 @@ export async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, col
   if (colapso) cabeceras['apns-collapse-id'] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
   const animar = vivo ? null : await animarDe(n, cfg, ahora).catch(() => null);
-  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar)), redirect: 'error', signal: AbortSignal.timeout(espera) });
+  const mensaje = vivo ? null : await mensajeDe(n, cfg, ahora).catch(() => null);
+  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar, mensaje)), redirect: 'error', signal: AbortSignal.timeout(espera) });
   let razon = '';
   if (r.status !== 200) { try { razon = String((await r.json())?.reason || '').slice(0, 80); } catch { razon = ''; } }
   if (r.status === 403 && /ProviderToken/.test(razon)) olvidarJwtApns();
@@ -168,4 +189,19 @@ export async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, col
     caducada: r.status === 410 || (r.status === 400 && CADUCADA_400.has(razon)),
     config: r.status === 403 || (r.status === 400 && NUESTRAS_400.has(razon)),
   };
+}
+
+// (153) El aviso silencioso que quita de la pantalla bloqueada los avisos de un chat ya leído en otro dispositivo: sin texto
+// ni sonido; el iPhone lo recibe en segundo plano (si iOS lo deja: no es seguro que llegue) y quita los avisos con ese destino
+export async function quitarApns(sub, url, cfg, { fetch: f = globalThis.fetch, espera = 10000, ahora = Date.now() } = {}) {
+  const m = TOKEN_APNS.exec(String(sub?.endpoint || ''));
+  if (!m || !/^#mensajes(\/[0-9a-f-]{36})?$/.test(String(url || ''))) return { ok: false, caducada: !m };
+  const host = cfg.desarrollo ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
+  const r = await f(`${host}/3/device/${m[1]}`, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(espera),
+    headers: { authorization: `bearer ${await jwtApns(cfg, ahora)}`, 'apns-topic': cfg.tema, 'apns-push-type': 'background', 'apns-priority': '5',
+      'apns-expiration': String(Math.floor(ahora / 1000) + 3600), 'apns-collapse-id': `quitar-${String(url).slice(10, 46) || 'coach'}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ aps: { 'content-available': 1 }, quitar: url }),
+  });
+  return { ok: r.status === 200, caducada: r.status === 410 };
 }

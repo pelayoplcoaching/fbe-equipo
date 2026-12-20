@@ -5984,6 +5984,7 @@ if (parte(PRINCIPAL)) try {
   await p.getByRole('heading', { name: 'Espacio de vídeos y fotos' }).waitFor();
   await p.getByRole('button', { name: 'Limpiar vídeos antiguos' }).last().click();
   const hojaL = p.getByRole('dialog', { name: 'Limpiar vídeos antiguos' });
+  check((await hojaL.getByLabel('Vídeos de técnica de hace más de').locator('option').allTextContents()).join('|') === '1 mes|3 meses|6 meses|12 meses|24 meses', 'se pueden limpiar los de más de 1 mes (y 3, 6, 12 o 24)');
   await hojaL.getByLabel('Vídeos de técnica de hace más de').selectOption('3');
   await hojaL.getByRole('button', { name: 'Ver qué se borraría' }).click();
   await hojaL.locator('.limpiar-lista').waitFor();
@@ -7859,6 +7860,72 @@ if (parte('La pregunta del día, las gracias, el bingo y el pulso (143)')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ la comunidad 143:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (145) Retos de un protocolo y de vídeos de técnica, mensajes por el camino y clubes de hitos
+if (parte('Retos de protocolos y de técnica, mensajes por el camino y clubes (145)')) try {
+  const { probarComunidad145 } = await import('./e2e-comunidad-145.mjs');
+  await probarComunidad145({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 145:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (147) Quedadas de verdad: la salida de carrera con sus grupos de ritmo y el código para confirmar que se estuvo
+if (parte('Quedadas de verdad: el código y los grupos de ritmo (147)')) try {
+  const { probarComunidad147 } = await import('./e2e-comunidad-147.mjs');
+  await probarComunidad147({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 147:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (148) Compartir y cocinar juntos: la guía y la receta de la semana, compartir una guía y el álbum de la quedada
+if (parte('Compartir y cocinar juntos (148)')) try {
+  const { probarComunidad148 } = await import('./e2e-comunidad-148.mjs');
+  await probarComunidad148({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 148:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (149) Compromisos públicos y «Sé de esto»
+if (parte('Compromisos y «Sé de esto» (149)')) try {
+  const { probarComunidad149 } = await import('./e2e-comunidad-149.mjs');
+  await probarComunidad149({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 149:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (150) La pareja del mes y la cápsula del tiempo
+if (parte('La pareja del mes y la cápsula del tiempo (150)')) try {
+  const { probarComunidad150 } = await import('./e2e-comunidad-150.mjs');
+  await probarComunidad150({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 150:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (151) Entrenamos a la vez
+if (parte('Entrenamos a la vez (151)')) try {
+  const { probarComunidad151 } = await import('./e2e-comunidad-151.mjs');
+  await probarComunidad151({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 151:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (152) Una semana de invitado y los ayudantes
+if (parte('Invitados de una semana y ayudantes (152)')) try {
+  const { probarComunidad152 } = await import('./e2e-comunidad-152.mjs');
+  await probarComunidad152({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 152:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (20/12/2026) Mensajes con la app oficial: lo de la web
+if (parte('Mensajes con la app oficial (web)')) try {
+  const { probarMensajesApp } = await import('./e2e-mensajes-app.mjs');
+  await probarMensajesApp({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ mensajes con la app oficial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

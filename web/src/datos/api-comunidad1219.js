@@ -42,12 +42,95 @@ export const falta143 = (e) => {
   }
   throw e;
 };
+// (145) Igual, para los mensajes por el camino y los clubes
+export const AVISO_145 = 'Esto aún no está disponible: falta poner al día la base (migración 145)';
+export const falta145 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(reto_mensaje[a-z_]*|club[a-z_]*|145)|protocolo/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|column|columna|PGRST20[245]|42883|42P01|42703/i.test(m)) {
+    throw new Error(`${AVISO_145} (supabase/migraciones/145_comunidad_clubes.sql).`);
+  }
+  throw e;
+};
+// (147) Igual, para las quedadas de verdad
+export const AVISO_147 = 'Esto aún no está disponible: falta poner al día la base (migración 147)';
+export const falta147 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(evento_(carrera|ritmo|codigo|estuve)|eventos_(ritmos|presentes)|147)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_147} (supabase/migraciones/147_comunidad_quedadas.sql).`);
+  }
+  throw e;
+};
+// (148) Igual, para compartir una guía o un protocolo, la semana del equipo y las fotos
+export const AVISO_148 = 'Esto aún no está disponible: falta poner al día la base (migración 148)';
+export const falta148 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(compartir_(guia|protocolo)|guia_semana_poner|receta_semana_poner|semana_quitar|semana|foto_(receta_semana|quedada)|fotos_148|148)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_148} (supabase/migraciones/148_comunidad_compartir.sql).`);
+  }
+  throw e;
+};
+// (149) Igual, para los compromisos públicos y «Sé de esto»
+export const AVISO_149 = 'Esto aún no está disponible: falta poner al día la base (migración 149)';
+export const falta149 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(compromiso(s|_poner|_cumplido|_quitar|_animar)|se_de(_poner)?|149)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_149} (supabase/migraciones/149_comunidad_personas.sql).`);
+  }
+  throw e;
+};
+// (150) Igual, para la pareja del mes y la cápsula del tiempo
+export const AVISO_150 = 'Esto aún no está disponible: falta poner al día la base (migración 150)';
+export const falta150 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(pareja(_apuntarme|_saludar)?|capsula(_poner)?|150)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_150} (supabase/migraciones/150_comunidad_pareja_capsula.sql).`);
+  }
+  throw e;
+};
+// (151) Igual, para «Entrenamos a la vez»
+export const AVISO_151 = 'Esto aún no está disponible: falta poner al día la base (migración 151)';
+export const falta151 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(juntos(_crear|_quitar|_unirme|_chocar|_choques_mios)?|151)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_151} (supabase/migraciones/151_comunidad_a_la_vez.sql).`);
+  }
+  throw e;
+};
+// (152) Igual, para la semana de invitado y los ayudantes
+export const AVISO_152 = 'Esto aún no está disponible: falta poner al día la base (migración 152)';
+export const falta152 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(invitado(s|_pedir|_decidir|_quitar|_ver)?|sin_invitados(_poner)?|ayudante(s|_poner|_ocultar|_ocultar_comentario|_fijar_comentario|_panel)?|152)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_152} (supabase/migraciones/152_comunidad_invitados_ayudantes.sql).`);
+  }
+  throw e;
+};
+// (un nombre de archivo al azar, como el de las fotos del muro)
+const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
   ['ciclismo', 'Ciclismo'], ['natacion', 'Natación'], ['crossfit', 'CrossFit'], ['hyrox', 'Hyrox'], ['otro', 'Otro']];
 
 function crear(api, b) {
+  // (148) subir una foto pegada a una quedada o a la receta de la semana
+  const subir148 = async (alta, blob) => {
+    if (!blob) throw new Error('Elige una foto');
+    const yo = await api.perfil();
+    const carpeta = yo?.rol === 'coach' ? 'coach' : (await api.miAtleta().catch(() => null))?.id;
+    if (!carpeta) throw new Error('Para compartir tienes que estar en la comunidad');
+    const ruta = `${carpeta}/${aleatorio148()}.jpg`;
+    const id = await alta(ruta).catch(falta148);
+    try { await b.storage.subir(ruta, blob, 'image/jpeg', { bucket: 'comunidad' }); } catch (e) { await b.delete('comunidad_posts', { eq: { id } }).catch(() => {}); throw e; }
+    return id;
+  };
   const f = {
     // ¿Tiene la base la 141? (true | false; null si no se ha podido saber: se vuelve a preguntar). La pregunta, en api.js
     async con141() { return api.comunidad141(); },
@@ -210,6 +293,93 @@ function crear(api, b) {
     async grupos() { return (await b.rpc('comunidad_grupos', {}).catch(() => null)) || null; },
     // ---- (143) Las horas del equipo: { personas, horas: [24], dias: [7] } o { personas, pocos: true }. que: 'entreno' | 'muro' (el coach)
     async horas(que = 'entreno') { return (await b.rpc('comunidad_horas', { p_que: que }).catch(() => null)) || null; },
+    // ---- (145) Los mensajes por el camino: [{ reto_id, porcentaje, texto (null si aún no lo has abierto), abierto }]
+    async con145() { return api.comunidad145(); },
+    async mensajesRetos() { return (await b.rpc('comunidad_reto_mensajes', {}).catch(() => null)) || []; },
+    async ponerMensajeReto(retoId, porcentaje, texto) { return b.rpc('comunidad_reto_mensaje_poner', { p_reto: retoId, p_porcentaje: Number(porcentaje), p_texto: String(texto ?? '') }).catch(falta145); },
+    // ---- (145) Los clubes de hitos: [{ id, titulo, tipo, meta, n, personas: [{ perfil_id, nombre, desde }], mio, mi_valor }]
+    async clubes() { return (await b.rpc('comunidad_clubes', {}).catch(() => null)) || []; },
+    async crearClub({ titulo, tipo, meta = null }) { return b.rpc('comunidad_club_crear', { p_titulo: String(titulo ?? '').trim(), p_tipo: tipo, p_meta: tipo === 'propio' ? null : Number(meta) }).catch(falta145); },
+    async borrarClub(id) { return b.rpc('comunidad_club_borrar', { p_club: id }).catch(falta145); },
+    async entrarClub(id) { return b.rpc('comunidad_club_entrar', { p_club: id }).catch(falta145); },
+    async salirClub(id, perfilId = null) { return b.rpc('comunidad_club_salir', { p_club: id, p_perfil: perfilId }).catch(falta145); },
+    // ---- (147) Quedadas de verdad: las salidas de carrera (ritmos) y quién estuvo (con el código)
+    async con147() { return api.comunidad147(); },
+    async carreraEvento(id, km, ritmos) { return b.rpc('comunidad_evento_carrera', { p_evento: id, p_km: km == null ? null : Number(km), p_ritmos: ritmos || null }).catch(falta147); },
+    async ritmoEvento(id, ritmo) { return b.rpc('comunidad_evento_ritmo', { p_evento: id, p_ritmo: ritmo || null }).catch(falta147); },
+    // { ritmos: [{ evento_id, ritmo, perfil_id, nombre }], presentes: [{ evento_id, perfil_id, nombre, yo }] }
+    async eventos147() {
+      const [ritmos, presentes] = await Promise.all([b.rpc('comunidad_eventos_ritmos', {}).catch(() => null), b.rpc('comunidad_eventos_presentes', {}).catch(() => null)]);
+      return { ritmos: ritmos || [], presentes: presentes || [] };
+    },
+    // El código (solo quien organiza, y solo desde media hora antes hasta seis horas después) o null
+    async codigoEvento(id) { return b.rpc('comunidad_evento_codigo', { p_evento: id }).catch(falta147); },
+    // → 'ok' | 'ya' | 'mal' | 'tope' | 'cerrado'
+    async estuveEvento(id, codigo) { return b.rpc('comunidad_evento_estuve', { p_evento: id, p_codigo: String(codigo ?? '') }).catch(falta147); },
+    // ---- (148) Compartir una guía o un protocolo, la guía y la receta de la semana y las fotos (de la quedada y de la receta)
+    async con148() { return api.comunidad148(); },
+    async compartirGuia(id, texto = '') { return b.rpc('comunidad_compartir_guia', { p_guia: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    async compartirProtocolo(id, texto = '') { return b.rpc('comunidad_compartir_protocolo', { p_protocolo: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    // { lunes, guia: { guia_id, clave, titulo, subtitulo, texto, post_id, comentarios } | null, receta: { receta_id, nombre, kcal…, texto, hechas, yo } | null }
+    async semana148() { return b.rpc('comunidad_semana', {}).catch(() => null); },
+    async ponerGuiaSemana(id, texto) { return b.rpc('comunidad_guia_semana_poner', { p_guia: id, p_texto: String(texto ?? '').trim() }).catch(falta148); },
+    async ponerRecetaSemana(id, texto = '') { return b.rpc('comunidad_receta_semana_poner', { p_receta: id, p_texto: String(texto ?? '').trim() || null }).catch(falta148); },
+    async quitarSemana(tipo) { return b.rpc('comunidad_semana_quitar', { p_tipo: tipo }).catch(falta148); },
+    // [{ clase: 'quedada' | 'receta', ref, post_id, foto_ruta, nombre, yo, en }]
+    async fotos148() { return (await b.rpc('comunidad_fotos_148', {}).catch(() => null)) || []; },
+    // Primero la publicación (la base comprueba quién y cuándo) y después la foto, a la ruta que se le ha dado; si la foto no
+    // sube, la publicación se borra
+    async subirFotoQuedada(eventoId, blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_quedada', { p_evento: eventoId, p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
+    async subirFotoReceta(blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_receta_semana', { p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
+    // ---- (149) Compromisos públicos y «Sé de esto»
+    async con149() { return api.comunidad149(); },
+    // [{ id, perfil_id, nombre, texto, fecha, cumplido_en, animos, animado, mio }]
+    async compromisos() { return (await b.rpc('comunidad_compromisos', {}).catch(() => null)) || []; },
+    async ponerCompromiso(texto, fecha) { return b.rpc('comunidad_compromiso_poner', { p_texto: String(texto ?? '').trim(), p_fecha: fecha }).catch(falta149); },
+    async cumplirCompromiso(id) { return b.rpc('comunidad_compromiso_cumplido', { p_id: id }).catch(falta149); },
+    async quitarCompromiso(id) { return b.rpc('comunidad_compromiso_quitar', { p_id: id }).catch(falta149); },
+    async animarCompromiso(id, si = true) { return b.rpc('comunidad_compromiso_animar', { p_id: id, p_si: !!si }).catch(falta149); },
+    // [{ perfil_id, nombre, temas, yo }]
+    async seDe() { return (await b.rpc('comunidad_se_de', {}).catch(() => null)) || []; },
+    async ponerSeDe(temas) { return b.rpc('comunidad_se_de_poner', { p_temas: temas || [] }).catch(falta149); },
+    // ---- (150) La pareja del mes y la cápsula del tiempo
+    async con150() { return api.comunidad150(); },
+    // { apuntado, mes, tengo, pareja: { perfil_id, nombre } | null, saludada, me_saluda } (el coach: { coach, apuntados, parejas })
+    async pareja() { return b.rpc('comunidad_pareja', {}).catch(() => null); },
+    async apuntarmePareja(si) { return b.rpc('comunidad_pareja_apuntarme', { p_si: !!si }).catch(falta150); },
+    async saludarPareja() { return b.rpc('comunidad_pareja_saludar', {}).catch(falta150); },
+    // { anio, escribir, abierta, hay, texto, escrita_en }
+    async capsula() { return b.rpc('comunidad_capsula', {}).catch(() => null); },
+    async ponerCapsula(texto) { return b.rpc('comunidad_capsula_poner', { p_texto: String(texto ?? '').trim() }).catch(falta150); },
+    // ---- (151) Entrenamos a la vez
+    async con151() { return api.comunidad151(); },
+    // [{ id, creado_por, nombre, empieza_en, en_marcha, mio, dentro, miembros: [{ perfil_id, nombre, yo, series }] }]
+    async juntos() { return (await b.rpc('comunidad_juntos', {}).catch(() => null)) || []; },
+    async crearJuntos(empieza) { return b.rpc('comunidad_juntos_crear', { p_empieza: empieza }).catch(falta151); },
+    async quitarJuntos(id) { return b.rpc('comunidad_juntos_quitar', { p_sala: id }).catch(falta151); },
+    async unirmeJuntos(id, si = true) { return b.rpc('comunidad_juntos_unirme', { p_sala: id, p_si: !!si }).catch(falta151); },
+    async chocar(id, para) { return b.rpc('comunidad_juntos_chocar', { p_sala: id, p_para: para }).catch(falta151); },
+    // [{ id, nombre, en }]: los que me han llegado desde un momento
+    async choquesMios(desde) { return (await b.rpc('comunidad_juntos_choques_mios', { p_desde: desde || null }).catch(() => null)) || []; },
+    // ---- (152) Una semana de invitado y los ayudantes
+    async con152() { return api.comunidad152(); },
+    // el atleta: [{ id, para, estado, pedida_en, caduca_en, vistas, vigente, token }]; el coach: [{ id, para, estado, de, pedida_en, caduca_en, vistas, vigente }]
+    async invitados() { return (await b.rpc('comunidad_invitados', {}).catch(() => null)) || []; },
+    async pedirInvitado(para) { return b.rpc('comunidad_invitado_pedir', { p_para: String(para ?? '').trim() }).catch(falta152); },
+    async decidirInvitado(id, si) { return b.rpc('comunidad_invitado_decidir', { p_id: id, p_si: !!si }).catch(falta152); },
+    async quitarInvitado(id) { return b.rpc('comunidad_invitado_quitar', { p_id: id }).catch(falta152); },
+    async sinInvitados() { return (await b.rpc('comunidad_sin_invitados', {}).catch(() => false)) === true; },
+    async ponerSinInvitados(si) { return b.rpc('comunidad_sin_invitados_poner', { p_si: !!si }).catch(falta152); },
+    // (sin sesión) lo que ve el invitado con su enlace: null si no vale
+    async invitadoVer(token) { return b.rpc('comunidad_invitado_ver', { p_token: token }); },
+    // [{ perfil_id, nombre, yo }]
+    async ayudantes() { return (await b.rpc('comunidad_ayudantes', {}).catch(() => null)) || []; },
+    async ponerAyudante(perfil, si) { return b.rpc('comunidad_ayudante_poner', { p_perfil: perfil, p_si: !!si }).catch(falta152); },
+    async ayudanteOcultar(post, si = true) { return b.rpc('comunidad_ayudante_ocultar', { p_post: post, p_si: !!si }).catch(falta152); },
+    async ayudanteOcultarComentario(id, si = true) { return b.rpc('comunidad_ayudante_ocultar_comentario', { p_comentario: id, p_si: !!si }).catch(falta152); },
+    async ayudanteFijarComentario(post, comentario) { return b.rpc('comunidad_ayudante_fijar_comentario', { p_post: post, p_comentario: comentario || null }).catch(falta152); },
+    // el ayudante: { ayudante, ocultos }; el coach: { coach, acciones }
+    async ayudantePanel() { return b.rpc('comunidad_ayudante_panel', {}).catch(() => null); },
   };
   return f;
 }

@@ -32,6 +32,14 @@ export const RICOS = {
   'tv-cuesta': [{ t: 0, i: 0.5, s: 0.25, d: 0.7, curva: [[0, 0.2], [0.55, 1], [0.7, 0]] }],
   'tv-prepara': [{ t: 0, i: 0.7, s: 0.5 }, { t: 0.18, i: 0.7, s: 0.5 }, { t: 0.36, i: 0.9, s: 0.6, d: 0.18 }],
   'tv-meta': [0, 0.07, 0.14, 0.21, 0.28].map((t, k) => ({ t, i: 0.5 + k * 0.1, s: 0.5 + k * 0.1 })).concat([{ t: 0.4, i: 1, s: 0.3, d: 0.25, curva: [[0, 1], [0.25, 0]] }]),
+  // (mensajes con la app oficial) el chat: enviar es un clic seco; llegar, dos roces que bajan; reaccionar, un toque con su
+  // rebote; borrar, un golpe sordo; el tic de los diez últimos segundos de una nota; y el final de escucharla, una caricia
+  'chat-enviar': [{ t: 0, i: 0.55, s: 0.9 }],
+  'chat-llega': [{ t: 0, i: 0.32, s: 0.4 }, { t: 0.09, i: 0.22, s: 0.3 }],
+  'chat-reaccion': [{ t: 0, i: 0.5, s: 0.75 }, { t: 0.06, i: 0.3, s: 0.6 }],
+  'chat-borrar': [{ t: 0, i: 0.7, s: 0.1 }],
+  'chat-tic': [{ t: 0, i: 0.3, s: 1 }],
+  'chat-fin-nota': [{ t: 0, i: 0.25, s: 0.2, d: 0.08 }],
 };
 const FUERZA = { suave: 0.6, normal: 1, marcado: 1.6 };
 

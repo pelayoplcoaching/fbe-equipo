@@ -110,4 +110,28 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_gracias: 'las gracias públicas entre los del equipo: se ven dos semanas y son de quien las da (van en «Descargar mis datos»)',
   comunidad_pulso: 'los recuentos del pulso del equipo (cuántos contestaron 1, 2, 3, 4 y 5 cada mes): anónimos, sin nada de nadie',
   comunidad_pulso_hecho: 'quién ha contestado ya el pulso de cada mes (no qué contestó): solo sirve para no contestar dos veces',
+  // (145) los mensajes por el camino y los clubes van por funciones (cada atleta ve solo lo que ha abierto), así que una copia normal los traería vacíos
+  comunidad_reto_mensajes: 'los mensajes del coach dentro de un reto (al 25, al 50 y al 75 %): van con su reto y solo sirven mientras dura',
+  comunidad_clubes: 'los clubes de hitos que crea el coach: se vuelven a crear en un momento',
+  comunidad_club_miembros: 'quién ha dicho que lo ha conseguido en cada club propio: es de cada atleta (va en «Descargar mis datos»)',
+  // (146) si cada uno quiere salir con su nombre en la orla de su grupo: va por funciones
+  esencial_orla: 'si cada atleta de FBE Esencial quiere salir con su nombre en la orla de su grupo: lo elige él (va en «Descargar mis datos»)',
+  // (147) las quedadas de verdad: van por funciones
+  comunidad_evento_codigos: 'el código de cada quedada para confirmar que se estuvo: solo sirve unas horas',
+  comunidad_evento_presentes: 'quién confirmó con el código que estuvo en cada quedada: es de cada atleta (va en «Descargar mis datos»)',
+  comunidad_evento_intentos: 'cuántas veces ha fallado alguien el código de una quedada: solo sirve para no adivinarlo',
+  comunidad_semana_elegida: 'la guía y la receta de la semana del equipo: las elige el coach y se cambian cada semana',
+  comunidad_compromisos: 'los compromisos que cada uno hace en el equipo: van en «Descargar mis datos» de cada uno y se borran al salir',
+  comunidad_compromiso_animos: 'quién anima el compromiso de quién: van en «Descargar mis datos» de cada uno',
+  comunidad_pareja_apuntados: 'quién se ha apuntado a la pareja del mes: va en «Descargar mis datos» de cada uno',
+  comunidad_parejas_mes: 'las parejas del mes (solo las ve cada uno, la suya): van en «Descargar mis datos» de cada uno',
+  comunidad_capsulas: 'la cápsula del tiempo de cada uno: solo la lee quien la escribe; va en su «Descargar mis datos»',
+  comunidad_juntos: 'los «a la vez» de hoy (se borran a los dos días): van en «Descargar mis datos» de cada uno',
+  comunidad_juntos_miembros: 'quién se suma a cada «a la vez»: va en «Descargar mis datos» de cada uno',
+  comunidad_juntos_choques: 'los choques de mano entre series (se borran con su «a la vez»): cuántos, en «Descargar mis datos»',
+  comunidad_invitados: 'las invitaciones de una semana (se borran a los 30 días de terminar): van en «Descargar mis datos» de quien invita',
+  comunidad_ayudantes: 'quiénes son los ayudantes del equipo (lo pone el coach): va en «Descargar mis datos» de cada uno',
+  comunidad_ayudante_ocultos: 'lo que ha ocultado cada ayudante (para que solo un ayudante o el coach lo vuelvan a mostrar)',
+  comunidad_ayudante_acciones: 'lo que hace cada ayudante, para el coach (90 días): va en «Descargar mis datos» de cada ayudante',
+  avisos_quitar: '(153) los avisos de un chat ya leído que hay que quitar de los iPhone: una cola técnica que se vacía sola',
 });

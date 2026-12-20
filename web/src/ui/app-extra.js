@@ -163,6 +163,23 @@ export async function alEntrar({ api = null, id = null, pestanas = [], protocolo
   remitenteDe = id;
   const [foto, nombre] = await Promise.all([api.fotoCoach?.().catch(() => null), api.nombreCoach?.().catch(() => null)]);
   (await import('./widgets-app.js')).guardarRemitente({ foto, nombre });
+  renovarLlave({ api, atleta: id }).catch(() => {});
+}
+
+// (mensajes con la app oficial, 153) La llave del móvil, para escribir a tu coach desde Siri, el Centro de control o
+// «Compartir» sin abrir la app: se pide con tu sesión y se guarda en el llavero del iPhone (FbeApp.ponerLlave, desde la
+// 1.0.9). Dura 30 días; se renueva una vez por semana. En el navegador o en una app anterior, nada.
+const K_LLAVE = 'fbe-llave-movil';
+export async function renovarLlave({ api = null, atleta = null, ahora = Date.now() } = {}) {
+  const F = pluginNativo('FbeApp');
+  if (typeof F?.ponerLlave !== 'function' || typeof api?.llaveMovil !== 'function') return false;
+  const antes = Number(leer(K_LLAVE)) || 0;
+  if (antes && ahora - antes < 7 * 864e5 && ahora >= antes) return false;
+  const r = await api.llaveMovil(atleta).catch(() => null);
+  if (!r) return false;
+  try { await F.ponerLlave({ llave: r.llave, dias: r.dias, ...(r.url ? { url: r.url } : {}) }); } catch { return false; }
+  poner(K_LLAVE, String(ahora));
+  return true;
 }
 
 export const MINUTOS_ATENCION = { meditar: 5, suspiro: 5, 'descanso-guiado': 10 };

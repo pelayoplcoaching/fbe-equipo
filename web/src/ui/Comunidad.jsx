@@ -80,6 +80,14 @@ import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } fr
 // (142) el amigo invisible de ánimos
 import { AmigoInvisible } from './AmigoInvisible.jsx';
 import { PreguntaDia, GraciasEquipo, BingoMes, PulsoEquipo, HorasEquipo, SelectorGrupo, ChipGrupo, AYUDA_GRUPO, useCon143 } from './Comunidad143.jsx';
+import { useCon145, useMensajesRetos, ProtocoloReto, MensajesReto, ClubesEquipo } from './Comunidad145.jsx';
+import { useCon147 } from './Comunidad147.jsx';
+import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunidad148.jsx';
+import { CompromisosEquipo, QuienSabe, FichaSeDe, SeDeEnPerfil, useCon149 } from './Comunidad149.jsx';
+import { ParejaMes, CapsulaTiempo, useCon150 } from './Comunidad150.jsx';
+import { EntrenamosALaVez, useCon151 } from './Comunidad151.jsx';
+import { InvitarAmigo, InterruptorSinInvitados, PanelAyudante, AyudantesEquipo, BotonAyudantePost, BotonAyudanteComentario, useSoyAyudante, useAyudanteFijar, useCon152 } from './Comunidad152.jsx';
+import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
 import { useCon141, ConFichas, ChipEstado, RetosAmigos, Temporada, LlamaEquipo, useMisPersonas, SeguirDeCerca, FichaMiembro, FichaEnPerfil, Competiciones, useServido, BotonServido, ConVideosMuro, VideoDePost } from './Comunidad141.jsx';
@@ -276,13 +284,26 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       <AmigoInvisible />
       {/* (143) el pulso del equipo: una pregunta al mes, anónima (si el coach lo ha encendido y aún no has contestado) */}
       <PulsoEquipo />
+      {/* (150) la cápsula del tiempo: en enero y febrero, para escribirla; en diciembre, abierta */}
+      <CapsulaTiempo />
       {/* (diseño) plegados en pastillas, para que el muro empiece por las publicaciones */}
       <div class="equipo-filas">
         {ver('proximos') && <PlegableEquipo id="proximos" titulo="Próximos" icono="calendario" cuenta=".pr-item"><Proximos cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} proponer /></PlegableEquipo>}
+        {/* (151) quién entrena hoy y a qué hora, para entrenar a la vez */}
+        <EntrenamosALaVez cambios={cambios} />
+        {/* (152) si eres ayudante, lo que has ocultado; e invitar a alguien una semana */}
+        <PanelAyudante cambios={cambios} />
+        <InvitarAmigo cambios={cambios} />
         {ver('companeros') && <PlegableEquipo id="companeros" titulo="Compañeros de racha" icono="equipo" cuenta=".cp-fila"><CompanerosRacha cambios={cambios} /></PlegableEquipo>}
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
         {/* (141) quién compite y cuándo */}
         <PlegableEquipo id="competiciones" titulo="Competiciones" icono="trofeo" cuenta=".comp-item"><Competiciones cambios={cambios} /></PlegableEquipo>
+        {/* (149) los compromisos del equipo y quién sabe de qué */}
+        <CompromisosEquipo cambios={cambios} />
+        <QuienSabe cambios={cambios} />
+        {/* (150) la pareja del mes y, cerrada, la cápsula del tiempo */}
+        <ParejaMes cambios={cambios} />
+        <CapsulaTiempo donde="filas" />
         {/* (143) las gracias de esta semana y la pasada, y a qué horas entrena el equipo */}
         <GraciasEquipo cambios={cambios} />
         <HorasEquipo />
@@ -317,6 +338,13 @@ function QueSeComparte() {
   const con141 = useCon141();
   // (143) la pregunta del día y las gracias, con tu nombre; el pulso, anónimo
   const con143 = useCon143();
+  const con145 = useCon145();
+  const con147 = useCon147();
+  const con148 = useCon148();
+  const con149 = useCon149();
+  const con150 = useCon150();
+  const con151 = useCon151();
+  const con152 = useCon152();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -328,6 +356,14 @@ function QueSeComparte() {
           <li>Tu perfil del equipo: desde cuándo estás, tu racha, cuántos retos has conseguido (y cuáles) y cuántos entrenos has compartido.</li>
           {con141 && <li>Solo si tú lo eliges: tu gimnasio y tu estado, tus competiciones, lo que llevas en los retos entre amigos en los que entres y el vídeo de técnica que compartas, con su corrección.</li>}
           {con143 && <li>Tus respuestas a la pregunta del día y las gracias que das, con tu nombre. El pulso del equipo es anónimo: solo se guardan los recuentos.</li>}
+          {con145 && <li>En los retos de un protocolo o de vídeos de técnica, cuántos días o vídeos llevas (nunca los vídeos); y tu nombre en los clubes a los que llegas o en los que entras.</li>}
+          {con147 && <li>Si confirmas con el código que estuviste en una quedada, tu nombre entre los que fueron; y tu grupo de ritmo en las salidas de carrera.</li>}
+          {con148 && <li>Las guías y los protocolos que compartes, y tus fotos de una quedada o de la receta de la semana, con tu nombre.</li>}
+          {con149 && <li>Tus compromisos (y a quién animas) y de qué sabes, si lo dices, con tu nombre.</li>}
+          {con150 && <li>Si te apuntas a la pareja del mes, tu nombre a tu pareja (y a nadie más). Tu cápsula del tiempo, solo tú.</li>}
+          {con151 && <li>Si entrenas a la vez con otros, tu nombre y a qué hora entrenas; y, mientras dura, cuántas series llevas (nunca los kilos) a quienes entrenan contigo.</li>}
+          {con152 && <li>Quien entra una semana con el enlace de un compañero ve lo que publicas, sin tu nombre ni tu foto (puedes decir que no en los ajustes).</li>}
+          <AyudantesEquipo />
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
@@ -605,6 +641,8 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
       {/* (143) la pregunta del día (el lunes y el viernes, los rituales de la semana) */}
       {enTodo && <PreguntaDia coach={coach} cambios={cambios} />}
+      {/* (148) la guía de la semana y «Cocinamos la misma» */}
+      {enTodo && <SemanaEquipo coach={coach} cambios={cambios} alAbrir={setEnlazada} />}
       {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} con114={!!d?.con114} alPublicar={recargar} />}
       {coach && con043 && enTodo && <PreguntasPendientes cambios={cambios + vProg} alAbrir={setEnlazada} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
@@ -1410,6 +1448,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
           {post.tipo === 'aniversario' && <TarjetaAniversarioPost post={post} />}
           {/* (114) la receta compartida del recetario */}
           {post.tipo === 'receta' && <TarjetaReceta post={post} />}
+          {/* (148) una guía o un protocolo compartidos */}
+          {post.adjunto && <TarjetaAdjunto post={post} coach={coach} />}
           {post.texto && !soloVoz(post) && <TextoLargo><TextoConMenciones texto={post.texto} mencionados={post.mencionados} personas={personas} /></TextoLargo>}
           {/* (113) la nota de voz de una pregunta y el vídeo del canal de un aviso del coach */}
           {post.audio_ruta && <VozComunidad ruta={post.audio_ruta} seg={post.audio_seg} propio={post.mio} />}
@@ -1418,6 +1458,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false, res
           <VideoDePost post={post} />
           {/* (social, 053) la publicación citada */}
           {post.cita && <PostCitado cita={post.cita} />}
+          {/* (148) la foto de una quedada o de la receta de la semana */}
+          {(post.evento_id || post.cocinada_id) && <MarcaFoto148 post={post} />}
           {(post.fotos || []).length > 0 ? <GaleriaPost rutas={post.fotos} autor={post.autor.nombre} alt={post.foto_alt} /> : post.foto_ruta && <FotoPost ruta={post.foto_ruta} autor={post.autor.nombre} alt={post.foto_alt} />}
           {pop > 0 && <span class="pop-fuerza" key={pop} aria-hidden="true">💪</span>}
         </div>
@@ -1840,6 +1882,8 @@ function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenc
               <Icono n="estrella" /> {destacadaAhora ? 'Quitar lo destacado' : 'Destacar hoy arriba del muro'}</button>
           )}
           {coach && !post.mio && <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.ocultarEnComunidad(post.id, !post.oculta), post.oculta ? 'Vuelve a verse' : 'Oculta para los atletas')}><Icono n="ojo" /> {post.oculta ? 'Volver a mostrarla' : 'Ocultarla'}</button>}
+          {/* (152) un ayudante del equipo oculta la publicación de otro atleta */}
+          {!coach && <BotonAyudantePost post={post} alCambiar={() => { alCerrar(); alCambiar(); }} />}
           {coach && post.con044 && !post.mio && !post.autor.coach && alSilenciar && <button class="btn" onClick={alSilenciar}><Icono n="silencio" /> Silenciar a {post.autor.nombre}</button>}
           {!coach && !post.mio && !post.autor.coach && <button class="btn" onClick={alAvisar}><Icono n="bandera" /> Avisar al coach</button>}
           {/* (compartir) lo mío (un entreno, un logro o un aniversario), como imagen para fuera del equipo */}
@@ -1958,10 +2002,17 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
     } catch (err) { aviso(err.message, 'error'); }
   });
   // (114) fijar un comentario arriba del hilo: quien publicó, o el coach
-  const puedeFijar = con114 && (coach || post.mio);
+  // (152) y un ayudante del equipo, en las publicaciones de los atletas
+  const soyAyudante = useSoyAyudante();
+  const c19Fijar = useAyudanteFijar();
+  const comoAyudante = !coach && !post.mio && soyAyudante && !post.autor?.coach;
+  const puedeFijar = con114 && (coach || post.mio || comoAyudante);
   const fijar = (c) => una(async () => {
     const quitar = fijado === c.id;
-    try { await c114.fijarComentario(post.id, quitar ? null : c.id); setFijado(quitar ? null : c.id); aviso(quitar ? 'Ya no está fijado' : 'Fijado arriba del hilo'); alCambiar(); } catch (err) { aviso(err.message, 'error'); }
+    try {
+      await (comoAyudante ? c19Fijar(post.id, quitar ? null : c.id) : c114.fijarComentario(post.id, quitar ? null : c.id));
+      setFijado(quitar ? null : c.id); aviso(quitar ? 'Ya no está fijado' : 'Fijado arriba del hilo'); alCambiar();
+    } catch (err) { aviso(err.message, 'error'); }
   });
   const reaccionarCom = (c, k) => accion(() => c114.reaccionarComentario(c.id, k));
   const guardarEdicion = (c) => una(async () => {
@@ -2038,6 +2089,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
             )}
             {(coach || c.mio) && <button class="btn-texto mini peligro" disabled={ocupado} onClick={() => accion(() => api.borrarComentarioComunidad(c.id, c.audio_ruta, c.foto_ruta), 'Comentario borrado')}>Borrar</button>}
             {coach && !c.mio && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.ocultarComentarioComunidad(c.id, !c.oculto), c.oculto ? 'Vuelve a verse' : 'Comentario oculto')}>{c.oculto ? 'Mostrar' : 'Ocultar'}</button>}
+            {!coach && <BotonAyudanteComentario comentario={c} alCambiar={recargar} />}
             {coach && c.retenido && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.aprobarComunidad({ comentarioId: c.id }), 'Aprobado: ya se ve')} aria-label={`Aprobar el comentario de ${c.autor.nombre}`}>Aprobar</button>}
             {coach && post.con044 && !c.mio && !c.autor.coach && <button class="btn-texto mini" onClick={() => setSilenciar({ perfilId: c.autor_id, nombre: c.autor.nombre })} aria-label={`Silenciar a ${c.autor.nombre}`}>Silenciar</button>}
             {!coach && !c.mio && !c.autor.coach && <button class="btn-texto mini" onClick={() => setAvisar(c.id)}>Avisar al coach</button>}
@@ -2270,7 +2322,9 @@ export function Retos({ coach = false, miembro = null, cambios = 0, alCompartirL
   const con114 = useCon114() === true;
   const c114 = useComunidad114();
   const [propuesta, setPropuesta] = useState(null); // { x, listo }
-  const tarjeta = (r, i) => <TarjetaReto key={r.id} ilu={i === 0} r={r} hoy={hoy} coach={coach} miembro={miembro} alEditar={() => setEditar(r)} alCompartirLogro={alCompartirLogro} cardioYa={cardioYa} alContarCardio={() => { setCardioYa(true); setVuelta((v) => v + 1); }} />;
+  // (145) los mensajes por el camino de todos los retos, de una vez
+  const mensajes = useMensajesRetos(cambios + vuelta);
+  const tarjeta = (r, i) => <TarjetaReto key={r.id} ilu={i === 0} r={r} hoy={hoy} coach={coach} miembro={miembro} alEditar={() => setEditar(r)} alCompartirLogro={alCompartirLogro} cardioYa={cardioYa} alContarCardio={() => { setCardioYa(true); setVuelta((v) => v + 1); }} mensajes={mensajes} />;
   return (
     <div class="pila retos">
       {/* (143) el bingo del mes: se marca solo */}
@@ -2305,6 +2359,8 @@ export function Retos({ coach = false, miembro = null, cambios = 0, alCompartirL
             p.listo(); retos.recargar(true);
           }} />
       )}
+      {/* (145) los clubes de hitos */}
+      <ClubesEquipo coach={coach} cambios={cambios} />
       {/* (141) los retos que montan entre ellos, con código */}
       {!coach && miembro && <RetosAmigos cambios={cambios} />}
     </div>
@@ -2324,7 +2380,7 @@ function FranjaViva({ id, clase = '', prioridad = false, children }) {
   );
 }
 
-function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alCompartirLogro, cardioYa = false, alContarCardio }) {
+function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alCompartirLogro, cardioYa = false, alContarCardio, mensajes = null }) {
   const { api, aviso } = useApp();
   const [ocupado, una] = useUnaVez();
   // (compartir, tanda 2) el reto en marcha como tarjeta (solo recuentos), para animar a la gente
@@ -2357,7 +2413,7 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
       {cinta && <span class="cinta-nuevo-reto">Nuevo reto</span>}
       <div class="separa reto-cab">
         {/* (belleza 26) el icono de lo que cuenta, en grande */}
-        <span class="reto-ico" data-medida={medida} aria-hidden="true"><Icono n={medida === 'cardio' ? 'intervalos' : medida === 'semanas' ? 'calendario' : 'rayo'} class="ieq-24" /></span>
+        <span class="reto-ico" data-medida={medida} aria-hidden="true"><Icono n={medida === 'cardio' ? 'intervalos' : medida === 'semanas' ? 'calendario' : medida === 'protocolo' ? 'sol' : medida === 'tecnica' ? 'video' : 'rayo'} class="ieq-24" /></span>
         <div class="pila-xs reto-cab-texto">
           <h2 class="reto-titulo">{r.titulo}</h2>
           <span class="mini terciario">{modoTexto}{fmtCorta(r.desde)} – {fmtCorta(r.hasta)} · {r.objetivo} {u(r.objetivo)}{equipo ? ' entre todos' : equipos ? ' por equipo' : ''}</span>
@@ -2424,8 +2480,10 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
           {conseguido > 7 && <span class="rlt-mas num">+{conseguido - 7}</span>}
         </span>
       )}
+      {/* (145) los mensajes por el camino */}
+      {mensajes && <MensajesReto r={r} lista={mensajes.lista} coach={coach} alCambiar={mensajes.recargar} />}
       <div class="separa reto-pie">
-        <span class="mini terciario">{equipos ? 'Cada equipo suma lo de los suyos (menos de quien no sale en el ranking).'
+        <span class="mini terciario">{cuentaReto(r) ? cuentaReto(r) : equipos ? 'Cada equipo suma lo de los suyos (menos de quien no sale en el ranking).'
           : equipo ? (miembro || coach ? `Suman ${medida === 'cardio' ? 'los minutos de cardio' : medida === 'semanas' ? 'las semanas completas' : 'las sesiones terminadas'} de todos (menos de quien no sale en el ranking).` : '')
           : conseguido ? `${conseguido} ${conseguido === 1 ? 'lo ha conseguido' : 'lo han conseguido'}`
             : medida === 'cardio' ? 'Cuentan los minutos de cardio de las sesiones terminadas entre esas fechas.' : medida === 'semanas' ? 'Cuentan las semanas con todas tus sesiones hechas.' : 'Cuentan las sesiones terminadas entre esas fechas.'}</span>
@@ -2496,8 +2554,10 @@ function FilaProgreso({ perfilId, nombre, foto, yo, hechas, total, texto, unidad
 function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar }) {
   const { api, aviso } = useApp();
   const lunes = lunesDe(hoyISO());
-  const [f, setF] = useState(() => reto ? { titulo: reto.titulo, descripcion: reto.descripcion || '', desde: reto.desde, hasta: reto.hasta, objetivo: reto.objetivo, modo: reto.modo || 'individual', medida: reto.medida || 'sesiones', equipos: reto.equipos || [...EQUIPOS_DE_ENTRADA] }
-    : { titulo: '', descripcion: '', desde: lunes, hasta: sumarDias(lunes, 27), objetivo: 10, modo: 'individual', medida: 'sesiones', equipos: [...EQUIPOS_DE_ENTRADA], ...(inicial || {}) });
+  const [f, setF] = useState(() => reto ? { titulo: reto.titulo, descripcion: reto.descripcion || '', desde: reto.desde, hasta: reto.hasta, objetivo: reto.objetivo, modo: reto.modo || 'individual', medida: reto.medida || 'sesiones', protocolo: reto.protocolo || null, equipos: reto.equipos || [...EQUIPOS_DE_ENTRADA] }
+    : { titulo: '', descripcion: '', desde: lunes, hasta: sumarDias(lunes, 27), objetivo: 10, modo: 'individual', medida: 'sesiones', protocolo: null, equipos: [...EQUIPOS_DE_ENTRADA], ...(inicial || {}) });
+  // (145) los retos de un protocolo y de vídeos de técnica
+  const con145 = useCon145() === true;
   const [reparto, setReparto] = useState(null); // { a: [perfil_id], b: [perfil_id] }
   const [borrar, setBorrar] = useState(false);
   const [ocupado, una] = useUnaVez();
@@ -2511,11 +2571,11 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
   }, [equipos, recientes.datos]);
   const c = (k) => (e) => setF({ ...f, [k]: e.currentTarget.value });
   const max = con042 ? retoMaximo(f.modo, f.medida) : RETO_MAX[f.modo] || 100;
-  const cosa = { sesiones: 'Sesiones terminadas', cardio: 'Minutos de cardio', semanas: 'Semanas completas' }[f.medida] || 'Sesiones terminadas';
+  const cosa = { sesiones: 'Sesiones terminadas', cardio: 'Minutos de cardio', semanas: 'Semanas completas', protocolo: 'Días marcados', tecnica: 'Vídeos de técnica' }[f.medida] || 'Sesiones terminadas';
   const cambiarModo = (k) => setF({ ...f, modo: k, objetivo: k !== 'individual' && Number(f.objetivo) <= retoMaximo('individual', f.medida) && !reto ? (f.medida === 'cardio' ? 1000 : f.medida === 'semanas' ? 20 : 60) : f.objetivo });
   const usarPlantilla = (clave) => {
-    const p = plantillaReto(clave, hoyISO());
-    if (p) setF({ ...f, ...p, equipos: f.equipos });
+    const p = esPlantilla145(clave) ? plantillaReto145(clave, hoyISO()) : plantillaReto(clave, hoyISO());
+    if (p) setF({ ...f, protocolo: null, ...p, equipos: f.equipos });
   };
   const mover = (id, a) => setReparto((r) => ({ a: a === 'a' ? [...r.a.filter((x) => x !== id), id] : r.a.filter((x) => x !== id), b: a === 'b' ? [...r.b.filter((x) => x !== id), id] : r.b.filter((x) => x !== id) }));
   const guardar = (e) => {
@@ -2524,7 +2584,7 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
       try { const g = await api.guardarReto({ ...f, objetivo: Number(f.objetivo), reparto }, reto?.id || null); if (!inicial) aviso(reto ? 'Reto guardado' : 'Reto creado'); alGuardar(g); } catch (err) { aviso(err.message, 'error'); }
     });
   };
-  const plantillas = PLANTILLAS_RETO.filter(([k]) => con042 || !plantillaCon042(plantillaReto(k, hoyISO())));
+  const plantillas = [...PLANTILLAS_RETO.filter(([k]) => con042 || !plantillaCon042(plantillaReto(k, hoyISO()))), ...(con042 && con145 ? PLANTILLAS_RETO_145 : [])];
   return (
     <Hoja titulo={reto ? 'Cambiar el reto' : 'Nuevo reto'} alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
@@ -2541,7 +2601,7 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
         <div class="campo">
           <span class="etiqueta" id="reto-medida-t">Qué cuenta</span>
           <div class="segmentos" role="group" aria-labelledby="reto-medida-t">
-            {MEDIDAS_RETO.map(([k, t]) => <button key={k} type="button" aria-pressed={f.medida === k ? 'true' : 'false'} disabled={!con042 && k !== 'sesiones'} onClick={() => setF({ ...f, medida: k, objetivo: Math.min(Number(f.objetivo) || 1, retoMaximo(f.modo, k)) })}>{t}</button>)}
+            {[...MEDIDAS_RETO, ...(con042 && con145 ? MEDIDAS_145 : [])].map(([k, t]) => <button key={k} type="button" aria-pressed={f.medida === k ? 'true' : 'false'} disabled={!con042 && k !== 'sesiones'} onClick={() => setF({ ...f, medida: k, protocolo: k === 'protocolo' ? f.protocolo || 'luz-manana' : null, objetivo: Math.min(Number(f.objetivo) || 1, retoMaximo(f.modo, k)) })}>{t}</button>)}
           </div>
           {!con042 && <span class="ayuda">Minutos de cardio y semanas completas: {AVISO_042}.</span>}
         </div>
@@ -2552,6 +2612,7 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
           </div>
           {!con042 && <span class="ayuda">Por equipos: {AVISO_042}.</span>}
         </div>
+        {f.medida === 'protocolo' && <ProtocoloReto valor={f.protocolo} alCambiar={(x) => setF({ ...f, protocolo: x })} />}
         <div class="campo"><label for="reto-desc">Descripción (opcional)</label><textarea id="reto-desc" class="area" maxLength={500} value={f.descripcion} onInput={c('descripcion')} /></div>
         <div class="fila-envolver">
           <div class="campo"><label for="reto-desde">Desde</label><input id="reto-desde" type="date" class="entrada" required value={f.desde} onInput={c('desde')} /></div>
@@ -2593,7 +2654,8 @@ function HojaReto({ reto, con042 = false, inicial = null, alCerrar, alGuardar })
           : f.modo === 'equipo'
             ? 'Una barra para todo el equipo: suma lo de todos (menos de quien ha elegido no salir en el ranking). Salen por su nombre los que más suman.'
             : `Lo puede conseguir todo el equipo. Cada uno ve cuánto lleva cada miembro (solo el número), menos quien ha elegido no salir en el ranking.`}
-          {f.medida === 'cardio' ? ' Solo cuentan los minutos de cardio de quien los cuenta en los retos (cada atleta lo enciende).' : ''}</p>
+          {f.medida === 'cardio' ? ' Solo cuentan los minutos de cardio de quien los cuenta en los retos (cada atleta lo enciende).' : ''}
+          {f.medida === 'tecnica' ? ' Cuentan los vídeos de técnica que cada uno te manda en esas fechas: el equipo solo ve cuántos, nunca los vídeos.' : ''}</p>
         <button class="btn btn-primario" disabled={ocupado}>{reto ? 'Guardar' : 'Crear el reto'}</button>
         {reto && (borrar ? (
           <div class="fila-envolver"><span class="peq">¿Borrar este reto?</span><button type="button" class="btn btn-peq" onClick={() => setBorrar(false)}>No</button>
@@ -2803,6 +2865,7 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
           )}
           {/* (141) su estado, dónde entrena y a cuántas personas ha ayudado */}
           {!x.coach && <FichaEnPerfil perfilId={perfilId} yo={x.yo} />}
+          {!x.coach && <SeDeEnPerfil perfilId={perfilId} yo={x.yo} />}
           <InsigniasPerfil lista={insignias.datos?.[perfilId] || []} yo={x.yo} />
           {/* (19/12/2026) lo que tenéis en común y «Comparar constancia» (solo si los dos salís en el ranking; nunca kilos) */}
           {!x.yo && !x.coach && !soyCoach && <CompararConstancia perfilId={perfilId} nombre={x.nombre} retos={x.retos_titulos || []} />}
@@ -2944,11 +3007,14 @@ function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambia
         </form>
         {/* (141) el gimnasio y el estado, voluntarios */}
         <FichaMiembro miembro={miembro} />
+        <FichaSeDe />
         <div class="panel"><ul class="lista">
           <Interruptor id="eq-sin-ranking" texto="No salir en el ranking" ayuda="Ni en el ranking ni en su podio, ni en los retos de los demás (lo tuyo no suma en los de «Entre todos» ni en los de «Por equipos»), ni tu racha, tus retos, tus insignias ni tus compañeros de racha en tu perfil. Tú sigues viendo lo tuyo." valor={!!miembro.sin_ranking} desactivado={ocupado}
             alCambiar={(v) => hacer(() => api.ajustesComunidad({ sinRanking: v }), v ? 'Ya no sales en el ranking' : 'Vuelves a salir en el ranking')} />
           {/* (19/12/2026) y al revés: no ver el ranking ni lo de los demás en los retos (un ajuste de este móvil) */}
           <InterruptorSinComparar />
+          {/* (152) que quien entra una semana con un enlace no vea lo que publico */}
+          <InterruptorSinInvitados />
           {/* v0.69 (041): «Entrenando ahora», voluntario y apagado de entrada; sin la 041 en la base, lo dice */}
           <Interruptor id="eq-entrenando" texto="Que el equipo vea cuándo estoy entrenando"
             ayuda={con041 ? 'Sales en «Entrenando ahora» mientras apuntas una sesión (hasta 20 minutos después de tu última serie) y te pueden mandar ánimo. Solo tu nombre y tu foto: ni la hora ni lo que haces.' : AVISO_041}

@@ -25,6 +25,8 @@ import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
 const CentroRespuestasSes = perezoso(() => import('./EsencialAyuda.jsx'), 'CentroRespuestas', { mientras: null });
+// (151) entrenar a la vez: la tira con las series de quienes entrenan contigo (solo si estás en uno en marcha)
+const JuntosSesion = perezoso(() => import('../JuntosSesion151.jsx'), 'JuntosSesion', { mientras: null });
 
 import { PictoEjercicio } from '../Pictograma.jsx';
 import { prepararVocesCoach, sonarVozCoach } from '../voces-coach.js';
@@ -1232,6 +1234,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       {!sesion.completada && ejercicios.length > 0 && (esPorSuCuenta(atleta) && !propio ? <GuiaPrimeraSesion />
         : <Pista id="sesion" icono="hoy">Cada ejercicio trae lo que te toca (series, repeticiones y esfuerzo). Apunta los kilos y las repeticiones de cada serie y márcala como hecha: el descanso arranca solo. El esfuerzo (RPE) va del 6 al 10: 10 es que no podías hacer ni una más; 8, que te quedaban dos.</Pista>)}
       <BandaConexion />
+      {!sesion.completada && !propio && <JuntosSesion />}
       {/* (sonido 2, tanda 4) «¿Se oye bien?», una vez */}
       {/* (17/12/2026, 3) en FBE Esencial, no el primer día: la guía de la primera sesión va antes, y el primer ejercicio, a la vista */}
       {!sesion.completada && !propio && ejercicios.length > 0 && todas.length === 0 && !guiaSinVer && <AvisoPruebaSonido />}

@@ -24,6 +24,10 @@ PATRONES.no = [6, 50, 6];
 PATRONES.cierre = [14, 70, 24];
 // (La travesía, remate) un patrón para cada cosa del juego: corto y suave lo de siempre; marcado lo que importa
 Object.assign(PATRONES, { 'tv-salto': 6, 'tv-doble': [6, 30, 6], 'tv-roce': [10, 40, 24], 'tv-estrella': 4, 'tv-combo': [12, 40, 12, 40, 30], 'tv-tropiezo': 38, 'tv-prepara': [30, 90, 30, 90, 70], 'tv-meta': [20, 50, 20, 50, 20, 50, 90] });
+// (mensajes con la app oficial, B57-B59 y B66) el chat, con un toque para cada cosa: enviar (seco), llegar (dos suaves),
+// reaccionar (con rebote), borrar (grave), el tic de los últimos diez segundos de una nota de voz y el final de escucharla.
+// En la app de iPhone, con el motor de vibración (hapticos-nativo.js, RICOS)
+Object.assign(PATRONES, { 'chat-enviar': 10, 'chat-llega': [6, 70, 8], 'chat-reaccion': [8, 40, 14], 'chat-borrar': 24, 'chat-tic': 5, 'chat-fin-nota': 6 });
 // (belleza 610 ◆, v0.301) «Intensidad del tacto»: suave, normal o marcado (un ajuste; de serie, normal). Escala lo que dura
 // cada golpe, no las pausas entre golpes: suave, un 60 %; marcado, un 160 % (como mucho, 400 ms por golpe; como poco, 4).
 // En el iPhone no hay intensidades: su único toque es el del sistema.

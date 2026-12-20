@@ -16,12 +16,13 @@ import { Imagen } from './Imagen.jsx';
 import LISTA_TROZOS from '../datos/imagenes-trozos.json';
 import { anadirImagenes } from '../logica/imagenes.js';
 import { perezoso } from './perezoso.jsx';
+import { leerAjustes, guardarAjustes } from './ajustes.js';
 import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
 import { DIAS_CHECKIN, ESTADO_NOTIFICACION, momentoNotificacion } from '../logica/notificaciones.js';
 import { enGrupos, ejemploAviso, lineaEjemplo, avisosPorDia, grupoDeTipo, POR_QUE_GRUPO } from '../logica/avisos-grupos.js';
 import { estadoPush, activarPush, desactivarPush, suscripcionActual, conEmail, EVENTO_PUSH } from '../datos/push.js';
-import { esApp, esAppAndroid } from './nativo.js';
+import { esApp, esAppAndroid, pluginNativo } from './nativo.js';
 import { vibrar } from './hapticos.js';
 import { sonarFBE } from './sonido.js';
 import { hoyISO, sumarDias } from '../logica/fechas.js';
@@ -369,6 +370,9 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
 
             {!coach && atleta && conNut && quiere('nutricion') && <AvisosComida atleta={atleta} />}
 
+            {/* (mensajes con la app oficial, F29 y F5) el número del icono y lo que enseña el aviso de un mensaje */}
+            <AvisosMensajes />
+
             <section class="pila-s">
               <h3 class="sub-seccion">No molestar</h3>
               <div class="panel"><ul class="lista">
@@ -432,5 +436,31 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
         {tusAvisos && <HojaTusAvisos coach={coach} alCerrar={() => setTusAvisos(false)} alIr={() => { setTusAvisos(false); alCerrar(); }} />}
       </div>
     </Hoja>
+  );
+}
+
+// (mensajes con la app oficial) «Mensajes»: el número del icono solo con lo que te han escrito (donde la app puede poner un número
+// en su icono) y, en la app de iPhone desde la 1.0.9, «Ver el mensaje en el aviso» (apagado de serie: lo descarga el propio
+// iPhone al llegar el aviso; no pasa por Apple). Los dos son de este móvil.
+function AvisosMensajes() {
+  const [a, setA] = useState(leerAjustes);
+  const F = esApp() ? pluginNativo('FbeApp') : null;
+  const conNumero = esApp() || (typeof navigator !== 'undefined' && 'setAppBadge' in navigator);
+  const conContenido = !!F?.avisoContenido;
+  const [contenido, setContenido] = useState(null);
+  useEffect(() => { if (conContenido) Promise.resolve(F.avisoContenido()).then((r) => setContenido(!!r?.si)).catch(() => {}); }, [conContenido]);
+  if (!conNumero && !conContenido) return null;
+  const cambiar = (k, v) => { const n = { ...leerAjustes(), [k]: v }; guardarAjustes(n); setA(n); try { window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ } };
+  return (
+    <section class="pila-s">
+      <h3 class="sub-seccion">Mensajes</h3>
+      <div class="panel"><ul class="lista">
+        {conNumero && <Interruptor id="nt-insignia-mensajes" texto="El número del icono, solo con mensajes" ayuda="Cuenta solo lo que te han escrito, no lo demás que tengas pendiente." valor={!!a.insigniaMensajes} alCambiar={(v) => cambiar('insigniaMensajes', v)} />}
+        {conContenido && contenido != null && (
+          <Interruptor id="nt-ver-mensaje" texto="Ver el mensaje en el aviso" ayuda="Tu iPhone descarga el texto, la foto o la nota de voz al llegar el aviso (no pasa por Apple). Con la pantalla bloqueada, como digas en Ajustes del iPhone."
+            valor={contenido} alCambiar={(v) => { setContenido(v); Promise.resolve(F.ponerAvisoContenido?.({ si: v })).catch(() => setContenido(!v)); }} />
+        )}
+      </ul></div>
+    </section>
   );
 }

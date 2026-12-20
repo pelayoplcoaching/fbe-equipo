@@ -1,5 +1,5 @@
 -- =====================================================================
--- FBE Atletas: instalación completa en una base nueva (schema.sql y las migraciones 002 a 144)
+-- FBE Atletas: instalación completa en una base nueva (schema.sql y las migraciones 002 a 153)
 -- Generado con «npm run instalador»: no lo edites a mano (los cambios van en schema.sql o en una migración).
 --
 -- Cómo: en Supabase, SQL Editor → New query → pega TODO este archivo → Run. Después, en otra consulta,
@@ -48311,4 +48311,3293 @@ revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) fro
 grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
 
 insert into public.fbe_migraciones (numero) values (144)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/145_comunidad_clubes.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 145: la comunidad, tanda B2 (tercera parte): retos de protocolos y de técnica, mensajes por el
+-- camino y clubes de hitos
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las de «claude/propuesta-comunidad-50.md»; el 20/12 a las 10:38, «ponte de
+-- momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 18 y 19) Retos que cuentan otra cosa (comunidad_retos.medida): los días que cada uno marca un protocolo
+--      ('protocolo', con comunidad_retos.protocolo) o los vídeos de técnica que manda a su coach ('tecnica'). Del protocolo
+--      solo cuenta los días marcados; de los vídeos, cuántos: nunca se enseñan ni se leen. Los protocolos que valen para un
+--      reto son los de luz, el móvil fuera del dormitorio, caminar y la movilidad (nada de alimentación, sueño con
+--      suplementos, alcohol ni estrés: eso no se comparte).
+--   2. (n.º 22) Mensajes por el camino (comunidad_reto_mensajes): el coach deja en un reto hasta tres mensajes, al 25, al 50 y
+--      al 75 %. Cada atleta ve el suyo cuando llega a ese punto: en un reto de cada uno, con lo suyo; entre todos, con el total;
+--      por equipos, con el de su equipo. Hasta entonces solo ve que hay un mensaje esperando (no su texto).
+--   3. (n.º 20) Clubes de hitos (comunidad_clubes): los define el coach («Primera dominada», «100 sesiones», «Un año en el
+--      equipo»). Los de sesiones, semanas completas o meses en el equipo se llenan solos (sale quien llega a la cifra, salvo
+--      quien no sale en el ranking, como en los retos); en los «propios» entra quien dice que lo ha conseguido
+--      (comunidad_club_miembros) y el coach puede sacar a alguien.
+--   Al salir de la comunidad se sale de los clubes propios. «Descargar mis datos» los lleva (comunidad_mis_datos_145).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 144 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 145 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 145 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 145;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 144) then  -- (2) la anterior
+    raise exception 'Falta la migración 144 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Retos de un protocolo y de vídeos de técnica (n.º 18 y 19)
+-- ---------------------------------------------------------------------
+alter table public.comunidad_retos add column if not exists protocolo text;
+
+-- Hasta cuánto puede pedir un reto (042): los días de un protocolo, como mucho los del año; los vídeos, 50 cada uno
+create or replace function public.comunidad_reto_maximo(p_modo text, p_medida text) returns integer
+language plpgsql immutable set search_path = '' as $$
+begin
+  return case
+    when p_modo not in ('individual', 'equipo', 'equipos') then 0
+    when p_medida = 'sesiones' then case when p_modo = 'individual' then 100 else 5000 end
+    when p_medida = 'cardio' then case when p_modo = 'individual' then 3000 else 30000 end
+    when p_medida = 'semanas' then case when p_modo = 'individual' then 52 else 1000 end
+    when p_medida = 'protocolo' then case when p_modo = 'individual' then 366 else 10000 end
+    when p_medida = 'tecnica' then case when p_modo = 'individual' then 50 else 1000 end
+    else 0 end;
+exception when others then
+  return 0;
+end $$;
+
+alter table public.comunidad_retos drop constraint if exists comunidad_retos_validos;
+alter table public.comunidad_retos add constraint comunidad_retos_validos check (
+  char_length(titulo) between 1 and 80 and public.texto_visible(titulo)
+  and (descripcion is null or (char_length(descripcion) between 1 and 500 and public.texto_visible(descripcion)))
+  and desde >= date '2020-01-01' and hasta < date '2100-01-01' and hasta >= desde and hasta - desde <= 366
+  and modo in ('individual', 'equipo', 'equipos')
+  and medida in ('sesiones', 'cardio', 'semanas', 'protocolo', 'tecnica')
+  and objetivo between 1 and public.comunidad_reto_maximo(modo, medida)
+  and (modo = 'equipos') = (equipos is not null)
+  and (equipos is null or public.comunidad_equipos_validos(equipos))
+  -- (145) el protocolo, solo en los retos de un protocolo y de los que se pueden compartir
+  and (medida = 'protocolo') = (protocolo is not null)
+  and (protocolo is null or protocolo in ('luz-manana', 'luz-tarde', 'luz-baja', 'movil-fuera', 'caminar', 'movilidad'))
+);
+
+-- Lo que lleva un atleta en un reto (042), con lo nuevo: los días que ha marcado el protocolo (hasta hoy) y los vídeos de
+-- técnica que ha mandado (uno por serie: el segundo ángulo de la misma serie no cuenta)
+create or replace function fbe_privado.comunidad_valor_reto(p_reto uuid, p_atleta uuid) returns integer
+language sql stable security definer set search_path = '' as $$
+  select coalesce((
+    select case
+      when r.medida = 'cardio' and not coalesce((select m.cardio_en_retos from public.comunidad_miembros m where m.atleta_id = p_atleta), false) then 0
+      when r.medida = 'protocolo' then (
+        select count(*)::integer from public.protocolos_hechos h
+        where h.atleta_id = p_atleta and h.protocolo = r.protocolo and h.fecha between r.desde and least(r.hasta, fbe_privado.comunidad_hoy()))
+      when r.medida = 'tecnica' then (
+        select count(*)::integer from public.archivos f
+        where f.atleta_id = p_atleta and f.tipo = 'video_tecnica' and f.angulo_de is null and f.fecha between r.desde and r.hasta)
+      else fbe_privado.comunidad_valor(r.medida, p_atleta, r.desde, r.hasta) end
+    from public.comunidad_retos r where r.id = p_reto), 0)
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. Mensajes por el camino (n.º 22)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_reto_mensajes (
+  reto_id     uuid not null references public.comunidad_retos(id) on delete cascade,
+  porcentaje  smallint not null check (porcentaje in (25, 50, 75)),
+  texto       text not null check (char_length(texto) between 3 and 280 and public.texto_visible(texto)),
+  creado_en   timestamptz not null default now(),
+  primary key (reto_id, porcentaje)
+);
+alter table public.comunidad_reto_mensajes enable row level security;
+revoke all on public.comunidad_reto_mensajes from public, anon, authenticated;
+
+-- Lo que cuenta para abrir los mensajes de alguien: en un reto de cada uno, lo suyo; entre todos, el total; por equipos, el de
+-- su equipo (si no está en ninguno, nada)
+create or replace function fbe_privado.comunidad_reto_avance(p_reto uuid, p_atleta uuid) returns integer
+language sql stable security definer set search_path = '' as $$
+  select coalesce((
+    select case r.modo
+      when 'equipo' then fbe_privado.comunidad_total_reto(r.id)
+      when 'equipos' then (select fbe_privado.comunidad_total_equipo(r.id, x.equipo) from public.comunidad_reto_equipos x
+                           where x.reto_id = r.id and x.atleta_id = p_atleta)
+      else fbe_privado.comunidad_valor_reto(r.id, p_atleta) end
+    from public.comunidad_retos r where r.id = p_reto), 0)
+$$;
+
+-- El coach pone (o cambia) el mensaje de un punto del reto; vacío, lo quita
+create or replace function public.comunidad_reto_mensaje_poner(p_reto uuid, p_porcentaje integer, p_texto text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_t text := btrim(regexp_replace(coalesce(p_texto, ''), '\s+', ' ', 'g'));
+begin
+  if not public.es_coach() then raise exception 'Solo el coach deja mensajes en un reto' using errcode = '42501'; end if;
+  if not exists (select 1 from public.comunidad_retos r where r.id = p_reto) then raise exception 'Ese reto no existe' using errcode = '22023'; end if;
+  if p_porcentaje is null or p_porcentaje not in (25, 50, 75) then raise exception 'Al 25, al 50 o al 75 %%' using errcode = '22023'; end if;
+  if v_t = '' then delete from public.comunidad_reto_mensajes where reto_id = p_reto and porcentaje = p_porcentaje; return; end if;
+  if char_length(v_t) not between 3 and 280 then raise exception 'El mensaje, entre 3 y 280 letras' using errcode = '22023'; end if;
+  insert into public.comunidad_reto_mensajes (reto_id, porcentaje, texto) values (p_reto, p_porcentaje::smallint, v_t)
+  on conflict (reto_id, porcentaje) do update set texto = excluded.texto, creado_en = now();
+end $$;
+
+-- Los mensajes: el coach, todos; cada miembro, los de cada reto, con el texto solo de los que ya ha abierto
+create or replace function public.comunidad_reto_mensajes()
+returns table (reto_id uuid, porcentaje smallint, texto text, abierto boolean)
+language sql stable security definer set search_path = '' as $$
+  with yo as (select d.atleta_id from fbe_privado.comunidad_dentro d where d.perfil_id = auth.uid())
+  select m.reto_id, m.porcentaje,
+    case when public.es_coach() or a.abierto then m.texto end,
+    case when public.es_coach() then null else a.abierto end
+  from public.comunidad_reto_mensajes m
+  join public.comunidad_retos r on r.id = m.reto_id
+  left join lateral (
+    select (select fbe_privado.comunidad_reto_avance(r.id, yo.atleta_id) from yo) * 100 >= r.objetivo * m.porcentaje as abierto
+  ) a on true
+  where auth.uid() is not null and (public.es_coach() or exists (select 1 from yo))
+  order by m.reto_id, m.porcentaje
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Clubes de hitos (n.º 20)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_clubes (
+  id          uuid primary key default gen_random_uuid(),
+  titulo      text not null,
+  tipo        text not null,
+  meta        integer,
+  creado_por  uuid references public.perfiles(id) on delete set null,
+  creado_en   timestamptz not null default now()
+);
+alter table public.comunidad_clubes drop constraint if exists comunidad_clubes_validos;
+alter table public.comunidad_clubes add constraint comunidad_clubes_validos check (
+  char_length(titulo) between 3 and 60 and public.texto_visible(titulo)
+  and tipo in ('sesiones', 'semanas', 'meses', 'propio')
+  and (tipo = 'propio') = (meta is null)
+  and (meta is null or meta between 1 and case tipo when 'sesiones' then 5000 when 'semanas' then 520 else 120 end)
+);
+alter table public.comunidad_clubes enable row level security;
+revoke all on public.comunidad_clubes from public, anon, authenticated;
+
+create table if not exists public.comunidad_club_miembros (
+  club_id    uuid not null references public.comunidad_clubes(id) on delete cascade,
+  perfil_id  uuid not null references public.perfiles(id) on delete cascade,
+  desde      timestamptz not null default now(),
+  primary key (club_id, perfil_id)
+);
+create index if not exists comunidad_club_miembros_perfil on public.comunidad_club_miembros (perfil_id);
+alter table public.comunidad_club_miembros enable row level security;
+revoke all on public.comunidad_club_miembros from public, anon, authenticated;
+
+-- El coach crea un club (como mucho 12)
+create or replace function public.comunidad_club_crear(p_titulo text, p_tipo text, p_meta integer default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_t text := btrim(regexp_replace(coalesce(p_titulo, ''), '\s+', ' ', 'g'));
+  v_id uuid;
+begin
+  if not public.es_coach() then raise exception 'Solo el coach crea los clubes' using errcode = '42501'; end if;
+  if char_length(v_t) not between 3 and 60 then raise exception 'El nombre del club, entre 3 y 60 letras' using errcode = '22023'; end if;
+  if coalesce(p_tipo, '') not in ('sesiones', 'semanas', 'meses', 'propio') then raise exception 'Ese tipo de club no existe' using errcode = '22023'; end if;
+  if p_tipo <> 'propio' and (p_meta is null or p_meta < 1 or p_meta > case p_tipo when 'sesiones' then 5000 when 'semanas' then 520 else 120 end) then
+    raise exception 'La cifra del club, de 1 a %', case p_tipo when 'sesiones' then '5000 sesiones' when 'semanas' then '520 semanas' else '120 meses' end using errcode = '22023';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('comunidad_clubes'));
+  if (select count(*) from public.comunidad_clubes) >= 12 then raise exception 'Ya hay 12 clubes: borra uno para crear otro' using errcode = '22023'; end if;
+  insert into public.comunidad_clubes (titulo, tipo, meta, creado_por)
+  values (v_t, p_tipo, case when p_tipo = 'propio' then null else p_meta end, auth.uid()) returning id into v_id;
+  return v_id;
+end $$;
+
+create or replace function public.comunidad_club_borrar(p_club uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_coach() then raise exception 'Solo el coach borra los clubes' using errcode = '42501'; end if;
+  delete from public.comunidad_clubes where id = p_club;
+end $$;
+
+-- Entrar en un club propio («Lo he conseguido»). En los que se llenan solos no se entra a mano
+create or replace function public.comunidad_club_entrar(p_club uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid();
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if not exists (select 1 from public.comunidad_clubes c where c.id = p_club) then raise exception 'Ese club no existe' using errcode = '22023'; end if;
+  if not exists (select 1 from public.comunidad_clubes c where c.id = p_club and c.tipo = 'propio') then raise exception 'En este club se entra solo, al llegar a su cifra' using errcode = '22023'; end if;
+  insert into public.comunidad_club_miembros (club_id, perfil_id) values (p_club, v_uid) on conflict do nothing;
+end $$;
+
+-- Salir de un club propio; el coach saca a alguien (p_perfil)
+create or replace function public.comunidad_club_salir(p_club uuid, p_perfil uuid default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  if p_perfil is not null and p_perfil <> auth.uid() and not public.es_coach() then raise exception 'Solo el coach saca a alguien de un club' using errcode = '42501'; end if;
+  delete from public.comunidad_club_miembros where club_id = p_club and perfil_id = coalesce(p_perfil, auth.uid());
+end $$;
+
+-- Los clubes, con quién está en cada uno. Los que se llenan solos: quien llega a la cifra (sesiones que cuentan desde siempre,
+-- semanas completas o meses desde que es atleta del equipo), sin quien no sale en el ranking salvo uno mismo y para el coach;
+-- los propios: quien ha entrado (y sigue en la comunidad). mi_valor: lo que lleva uno en los que se llenan solos
+create or replace function public.comunidad_clubes()
+returns table (id uuid, titulo text, tipo text, meta integer, n integer, personas jsonb, mio boolean, mi_valor integer)
+language sql stable security definer set search_path = '' as $$
+  with valores as (
+    select d.atleta_id, d.perfil_id, d.nombre, d.sin_ranking,
+      fbe_privado.comunidad_hechas(d.atleta_id, date '2000-01-01', fbe_privado.comunidad_hoy()) as sesiones,
+      (select count(*)::integer from fbe_privado.comunidad_semanas_de(array[d.atleta_id]) w where w.hechas >= w.previstas) as semanas,
+      (select (extract(year from age(fbe_privado.comunidad_hoy(), a.fecha_alta)) * 12 + extract(month from age(fbe_privado.comunidad_hoy(), a.fecha_alta)))::integer
+       from public.atletas a where a.id = d.atleta_id) as meses
+    from fbe_privado.comunidad_dentro d
+  ), dentro as (
+    select c.id as club_id, v.perfil_id, v.nombre, null::timestamptz as desde
+    from public.comunidad_clubes c join valores v on c.tipo <> 'propio'
+      and case c.tipo when 'sesiones' then v.sesiones when 'semanas' then v.semanas else v.meses end >= c.meta
+      and (not v.sin_ranking or v.perfil_id = auth.uid() or public.es_coach())
+    union all
+    select k.club_id, v.perfil_id, v.nombre, k.desde
+    from public.comunidad_club_miembros k join valores v on v.perfil_id = k.perfil_id
+  )
+  select c.id, c.titulo, c.tipo, c.meta,
+    (select count(*)::integer from dentro x where x.club_id = c.id),
+    coalesce((select jsonb_agg(jsonb_build_object('perfil_id', x.perfil_id, 'nombre', x.nombre, 'desde', x.desde) order by x.desde nulls last, x.nombre)
+              from dentro x where x.club_id = c.id), '[]'::jsonb),
+    exists (select 1 from dentro x where x.club_id = c.id and x.perfil_id = auth.uid()),
+    case when c.tipo = 'propio' then null
+         else (select case c.tipo when 'sesiones' then v.sesiones when 'semanas' then v.semanas else v.meses end from valores v where v.perfil_id = auth.uid()) end
+  from public.comunidad_clubes c
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+  order by c.creado_en, c.titulo
+$$;
+
+-- ---------------------------------------------------------------------
+-- 4. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+
+-- Lo de la 145 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»: los clubes en los que entró
+create or replace function public.comunidad_mis_datos_145() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'clubes', coalesce((select jsonb_agg(jsonb_build_object('club', c.titulo, 'desde', k.desde) order by k.desde)
+                        from public.comunidad_club_miembros k join public.comunidad_clubes c on c.id = k.club_id
+                        where k.perfil_id = auth.uid()), '[]'::jsonb)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 145
+create or replace function public.comunidad_145() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 5. Permisos (como en la 144)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+insert into public.fbe_migraciones (numero) values (145)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/146_esencial_orla.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 146: FBE Esencial, el grupo de salida: «Tus cuatro primeras semanas» y la orla
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 46 y 47 de «claude/propuesta-comunidad-50.md»; el 20/12 a las 10:38,
+-- «ponte de momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 47) El reto de las cuatro primeras semanas, solo para cada grupo de salida (los que empiezan el mismo lunes, 134):
+--      esencial_reto_inicio() le dice a cada uno cómo van sus cuatro primeras semanas (cumplida si ha hecho al menos la mitad
+--      de sus sesiones, como la racha compartida; en pausa no cuenta) y, del grupo, solo cifras: cuántos van al día (ninguna
+--      semana sin cumplir hasta ahora). Sale de la semana 1 a la 5 (la 5, para ver cómo acabó).
+--   2. (n.º 46) La orla del grupo, al acabar las 12 semanas (de la semana 13 a la 20): cuántos empezasteis (también quien ya no
+--      está), cuántos han llegado entrenando (alguna sesión hecha en las semanas 11 o 12) y las sesiones y semanas cumplidas de
+--      todos. Los nombres, solo de quien elige salir (esencial_orla, apagado de entrada) y solo para los del grupo.
+--   Para quien lleva seguimiento no cambia nada. «Descargar mis datos» lleva si eligió salir en la orla.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 145 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 146 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 146 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 146;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 145) then  -- (2) la anterior
+    raise exception 'Falta la migración 145 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. El grupo de cada uno y sus semanas
+-- ---------------------------------------------------------------------
+-- Los de un grupo de salida (los que siguen y, con p_todos, también quien está de baja): su atleta y su perfil
+create or replace function fbe_privado.esencial_del_grupo(p_grupo date, p_todos boolean default false)
+returns table (atleta_id uuid, perfil_id uuid, nombre text, baja boolean)
+language sql stable security definer set search_path = '' as $$
+  select a.id, a.perfil_id, a.nombre, a.estado = 'baja'
+  from public.atletas a
+  where a.modalidad = 'por_su_cuenta' and a.esencial_inicio is not null
+    and a.esencial_inicio <= (now() at time zone 'Europe/Madrid')::date
+    and (p_todos or a.estado <> 'baja')
+    and fbe_privado.esencial_grupo_de(a.esencial_inicio) = p_grupo
+$$;
+
+-- Su grupo (como esencial_mi_grupo de la 134): el lunes del grupo y en qué semana va (1 = la primera), o nada
+create or replace function fbe_privado.esencial_mi_grupo_lunes(p_atleta uuid) returns date
+language sql stable security definer set search_path = '' as $$
+  select case when fbe_privado.es_esencial(a.id) and a.esencial_inicio <= (now() at time zone 'Europe/Madrid')::date
+              then fbe_privado.esencial_grupo_de(a.esencial_inicio) end
+  from public.atletas a where a.id = p_atleta
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. «Tus cuatro primeras semanas» (n.º 47)
+-- ---------------------------------------------------------------------
+-- { lunes, semana, mias: ['si'|'no'|'pausa'|null (aún no ha llegado) × 4], personas, al_dia } (solo de la semana 1 a la 5)
+create or replace function public.esencial_reto_inicio() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date := v_hoy - (extract(isodow from v_hoy)::int - 1);
+  v_grupo date;
+  v_semana integer;
+  v_mias jsonb;
+  v_personas integer;
+  v_al_dia integer;
+begin
+  v_grupo := fbe_privado.esencial_mi_grupo_lunes(v_id);
+  if v_grupo is null or v_grupo > v_hoy then return null; end if;
+  v_semana := ((v_lunes - v_grupo) / 7) + 1;
+  if v_semana < 1 or v_semana > 5 then return null; end if;
+  -- (las semanas ya pasadas, y la de ahora si ya está cumplida; la que aún no ha llegado, nada)
+  select jsonb_agg(case when v_grupo + 7 * k > v_lunes then null
+                        when v_grupo + 7 * k = v_lunes and fbe_privado.racha_semana(v_id, v_lunes) <> 'si' then null
+                        else fbe_privado.racha_semana(v_id, v_grupo + 7 * k) end order by k)
+    into v_mias from generate_series(0, 3) as g(k);
+  -- Del grupo, cuántos van al día: ninguna de sus semanas ya pasadas (de las cuatro) sin cumplir
+  select count(*), count(*) filter (where not exists (
+           select 1 from generate_series(0, 3) as g(k)
+           where v_grupo + 7 * k < v_lunes and fbe_privado.racha_semana(d.atleta_id, v_grupo + 7 * k) = 'no'))
+    into v_personas, v_al_dia
+  from fbe_privado.esencial_del_grupo(v_grupo) d;
+  return jsonb_build_object('lunes', v_grupo, 'semana', v_semana, 'mias', v_mias, 'personas', v_personas, 'al_dia', v_al_dia);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 3. La orla del grupo (n.º 46)
+-- ---------------------------------------------------------------------
+create table if not exists public.esencial_orla (
+  atleta_id  uuid primary key references public.atletas(id) on delete cascade,
+  con_nombre boolean not null default false,
+  cambiado_en timestamptz not null default now()
+);
+alter table public.esencial_orla enable row level security;
+revoke all on public.esencial_orla from public, anon, authenticated;
+
+-- { lunes, empezasteis, llegasteis, sesiones, semanas, con_nombre (lo mío), nombres: [nombre de pila de quien quiere salir] }
+-- (de la semana 13 a la 20 de su grupo; con menos de tres en el grupo, nada)
+create or replace function public.esencial_orla() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date := v_hoy - (extract(isodow from v_hoy)::int - 1);
+  v_grupo date;
+  v_semana integer;
+  r record;
+begin
+  v_grupo := fbe_privado.esencial_mi_grupo_lunes(v_id);
+  if v_grupo is null then return null; end if;
+  v_semana := ((v_lunes - v_grupo) / 7) + 1;
+  if v_semana < 13 or v_semana > 20 then return null; end if;
+  with todos as (select * from fbe_privado.esencial_del_grupo(v_grupo, true)),
+  ses as (
+    select t.atleta_id, t.baja, w.fecha_inicio as lunes, s.completada
+    from todos t join public.bloques b on b.atleta_id = t.atleta_id and not b.es_plantilla and b.estado <> 'cancelado'
+    join public.semanas w on w.bloque_id = b.id and w.fecha_inicio >= v_grupo and w.fecha_inicio < v_grupo + 84
+    join public.sesiones s on s.semana_id = w.id
+  )
+  select (select count(*) from todos) as empezasteis,
+         (select count(distinct x.atleta_id) from ses x where not x.baja and x.completada and x.lunes >= v_grupo + 70) as llegasteis,
+         (select count(*) from ses x where x.completada) as sesiones,
+         (select count(*) from todos t cross join generate_series(0, 11) as g(k) where fbe_privado.racha_semana(t.atleta_id, v_grupo + 7 * k) = 'si') as semanas
+    into r;
+  if r.empezasteis < 3 then return null; end if;
+  return jsonb_build_object('lunes', v_grupo, 'empezasteis', r.empezasteis, 'llegasteis', r.llegasteis, 'sesiones', r.sesiones, 'semanas', r.semanas,
+    'con_nombre', coalesce((select o.con_nombre from public.esencial_orla o where o.atleta_id = v_id), false),
+    'nombres', coalesce((select jsonb_agg(split_part(btrim(t.nombre), ' ', 1) order by t.nombre)
+                         from fbe_privado.esencial_del_grupo(v_grupo) t join public.esencial_orla o on o.atleta_id = t.atleta_id and o.con_nombre), '[]'::jsonb));
+end $$;
+
+-- Salir (o no) con el nombre en la orla de su grupo
+create or replace function public.esencial_orla_nombre(p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := public.mi_atleta_id();
+begin
+  if v_id is null or not fbe_privado.es_esencial(v_id) then raise exception 'Esto es para quien va por su cuenta en FBE Esencial' using errcode = '42501'; end if;
+  insert into public.esencial_orla (atleta_id, con_nombre) values (v_id, coalesce(p_si, false))
+  on conflict (atleta_id) do update set con_nombre = excluded.con_nombre, cambiado_en = now();
+end $$;
+
+-- Lo de la 146 de cada uno, para «Descargar mis datos»
+create or replace function public.esencial_mis_datos_146() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when public.mi_atleta_id() is null then null else jsonb_build_object(
+    'orla_con_nombre', coalesce((select o.con_nombre from public.esencial_orla o where o.atleta_id = public.mi_atleta_id()), false)) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 146
+create or replace function public.esencial_146() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 145)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+insert into public.fbe_migraciones (numero) values (146)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/147_comunidad_quedadas.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 147: la comunidad, tanda B2 (quinta parte): quedadas de verdad
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 34, 37 y 38 de «claude/propuesta-comunidad-50.md»; el 20/12 a las
+-- 10:38, «ponte de momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 37) Asistencia de verdad: quien organiza el evento o la quedada (el coach o el atleta que la propuso) ve un código de
+--      cuatro cifras desde media hora antes hasta seis horas después de empezar, y lo dice allí. Quien está, lo pone en la app y
+--      queda como que estuvo (comunidad_evento_presentes). Cinco intentos por persona y evento. El código no se lee de ninguna
+--      tabla: solo quien organiza lo pide (comunidad_evento_codigo).
+--   2. (n.º 34) Después de la quedada: «Fuisteis 6», con quiénes confirmaron (lo ven los del equipo).
+--   3. (n.º 38) Salidas de carrera en grupo: quien organiza pone la distancia y hasta cuatro ritmos (comunidad_eventos.carrera);
+--      quien va elige su grupo de ritmo (comunidad_evento_asistentes.ritmo) y los del equipo ven los grupos.
+--   Al salir de la comunidad borrando lo suyo, se van sus presencias. «Descargar mis datos» las lleva (comunidad_mis_datos_147).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 146 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 147 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 147 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 147;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 146) then  -- (2) la anterior
+    raise exception 'Falta la migración 146 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Salidas de carrera en grupo (n.º 38)
+-- ---------------------------------------------------------------------
+-- { km: 1 a 50 (con un decimal), ritmos: ['5:00', '5:30'] (de 1 a 4, «m:ss» por km, de 3:00 a 9:59, sin repetir) }
+create or replace function public.comunidad_carrera_valida(p jsonb) returns boolean
+language plpgsql immutable set search_path = '' as $$
+declare r text; v text[] := '{}';
+begin
+  if p is null then return true; end if;
+  if jsonb_typeof(p) <> 'object' or jsonb_typeof(p -> 'km') <> 'number' or jsonb_typeof(p -> 'ritmos') <> 'array' then return false; end if;
+  if (p ->> 'km')::numeric < 1 or (p ->> 'km')::numeric > 50 or round((p ->> 'km')::numeric, 1) <> (p ->> 'km')::numeric then return false; end if;
+  if jsonb_array_length(p -> 'ritmos') not between 1 and 4 then return false; end if;
+  for r in select jsonb_array_elements_text(p -> 'ritmos') loop
+    if r !~ '^[3-9]:[0-5][0-9]$' or r = any(v) then return false; end if;
+    v := v || r;
+  end loop;
+  return (select count(*) from jsonb_object_keys(p)) = 2;
+exception when others then
+  return false;
+end $$;
+
+alter table public.comunidad_eventos add column if not exists carrera jsonb;
+alter table public.comunidad_eventos drop constraint if exists comunidad_eventos_carrera_valida;
+alter table public.comunidad_eventos add constraint comunidad_eventos_carrera_valida check (public.comunidad_carrera_valida(carrera));
+alter table public.comunidad_evento_asistentes add column if not exists ritmo text;
+
+-- ¿Organiza este evento? El coach (todos) o el atleta que propuso la quedada
+create or replace function fbe_privado.comunidad_organiza(p_evento uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and (public.es_coach() or exists (select 1 from public.comunidad_eventos e where e.id = p_evento and e.creado_por = auth.uid()))
+$$;
+
+-- Quien organiza pone (o quita, con p_km null) la salida de carrera de un evento que aún no ha empezado
+create or replace function public.comunidad_evento_carrera(p_evento uuid, p_km numeric, p_ritmos text[]) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v jsonb;
+begin
+  if not fbe_privado.comunidad_organiza(p_evento) then raise exception 'Solo quien organiza el evento' using errcode = '42501'; end if;
+  if not exists (select 1 from public.comunidad_eventos e where e.id = p_evento and e.cancelado_en is null and e.empieza_en > now()) then
+    raise exception 'Ese evento ya no se puede cambiar' using errcode = '22023';
+  end if;
+  v := case when p_km is null then null else jsonb_build_object('km', round(p_km, 1), 'ritmos', to_jsonb(coalesce(p_ritmos, '{}'))) end;
+  if not public.comunidad_carrera_valida(v) then raise exception 'La distancia, de 1 a 50 km; y de 1 a 4 ritmos distintos, como 5:30' using errcode = '22023'; end if;
+  update public.comunidad_eventos set carrera = v, actualizado_en = now() where id = p_evento;
+  if v is null then update public.comunidad_evento_asistentes set ritmo = null where evento_id = p_evento;
+  else update public.comunidad_evento_asistentes set ritmo = null where evento_id = p_evento and not (ritmo = any(p_ritmos)); end if;
+end $$;
+
+-- Quien va elige su grupo de ritmo (o ninguno)
+create or replace function public.comunidad_evento_ritmo(p_evento uuid, p_ritmo text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_c jsonb;
+begin
+  if auth.uid() is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  select e.carrera into v_c from public.comunidad_eventos e where e.id = p_evento and e.cancelado_en is null;
+  if v_c is null then raise exception 'Ese evento no es una salida de carrera' using errcode = '22023'; end if;
+  if p_ritmo is not null and not (v_c -> 'ritmos') ? p_ritmo then raise exception 'Ese ritmo no está en la salida' using errcode = '22023'; end if;
+  update public.comunidad_evento_asistentes set ritmo = p_ritmo where evento_id = p_evento and perfil_id = auth.uid() and va;
+  if not found then raise exception 'Apúntate primero' using errcode = '22023'; end if;
+end $$;
+
+-- Los grupos de ritmo de los eventos que se ven: [{ evento_id, ritmo, perfil_id, nombre, yo }]
+create or replace function public.comunidad_eventos_ritmos()
+returns table (evento_id uuid, ritmo text, perfil_id uuid, nombre text, yo boolean)
+language sql stable security definer set search_path = '' as $$
+  select a.evento_id, a.ritmo, a.perfil_id, coalesce(d.nombre, fbe_privado.comunidad_nombre(a.perfil_id)), a.perfil_id = auth.uid()
+  from public.comunidad_evento_asistentes a
+  join public.comunidad_eventos e on e.id = a.evento_id and e.carrera is not null
+  left join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id
+  where a.va and a.ritmo is not null and auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+    and (d.perfil_id is not null or a.perfil_id = auth.uid())
+  order by a.evento_id, a.ritmo, 4
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. Asistencia de verdad (n.º 37) y después de la quedada (n.º 34)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_evento_codigos (
+  evento_id  uuid primary key references public.comunidad_eventos(id) on delete cascade,
+  codigo     text not null check (codigo ~ '^[0-9]{4}$'),
+  creado_en  timestamptz not null default now()
+);
+alter table public.comunidad_evento_codigos enable row level security;
+revoke all on public.comunidad_evento_codigos from public, anon, authenticated;
+
+create table if not exists public.comunidad_evento_presentes (
+  evento_id  uuid not null references public.comunidad_eventos(id) on delete cascade,
+  perfil_id  uuid not null references public.perfiles(id) on delete cascade,
+  en         timestamptz not null default now(),
+  primary key (evento_id, perfil_id)
+);
+create index if not exists comunidad_evento_presentes_perfil on public.comunidad_evento_presentes (perfil_id);
+alter table public.comunidad_evento_presentes enable row level security;
+revoke all on public.comunidad_evento_presentes from public, anon, authenticated;
+
+create table if not exists public.comunidad_evento_intentos (
+  evento_id  uuid not null references public.comunidad_eventos(id) on delete cascade,
+  perfil_id  uuid not null references public.perfiles(id) on delete cascade,
+  n          smallint not null default 0,
+  primary key (evento_id, perfil_id)
+);
+alter table public.comunidad_evento_intentos enable row level security;
+revoke all on public.comunidad_evento_intentos from public, anon, authenticated;
+
+-- ¿Se puede confirmar ahora? Desde media hora antes hasta seis horas después de empezar, si no está cancelado
+create or replace function fbe_privado.comunidad_evento_abierto(p_evento uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.comunidad_eventos e where e.id = p_evento and e.cancelado_en is null
+                 and now() between e.empieza_en - interval '30 minutes' and e.empieza_en + interval '6 hours')
+$$;
+
+-- Quien organiza pide el código (la primera vez se crea). Solo mientras se puede confirmar
+create or replace function public.comunidad_evento_codigo(p_evento uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v text;
+begin
+  if not fbe_privado.comunidad_organiza(p_evento) then raise exception 'Solo quien organiza el evento' using errcode = '42501'; end if;
+  if not fbe_privado.comunidad_evento_abierto(p_evento) then return null; end if;
+  insert into public.comunidad_evento_codigos (evento_id, codigo) values (p_evento, lpad((floor(random() * 10000))::integer::text, 4, '0'))
+  on conflict (evento_id) do nothing;
+  select c.codigo into v from public.comunidad_evento_codigos c where c.evento_id = p_evento;
+  return v;
+end $$;
+
+-- Quien estuvo pone el código: 'ok' | 'ya' | 'mal' (quedan intentos) | 'tope' (cinco fallos) | 'cerrado' (fuera de hora)
+create or replace function public.comunidad_evento_estuve(p_evento uuid, p_codigo text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_bien text;
+  v_n integer;
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if exists (select 1 from public.comunidad_evento_presentes p where p.evento_id = p_evento and p.perfil_id = v_uid) then return 'ya'; end if;
+  if not fbe_privado.comunidad_evento_abierto(p_evento) then return 'cerrado'; end if;
+  perform pg_advisory_xact_lock(hashtext('comunidad_evento_estuve:' || p_evento::text || v_uid::text));
+  select coalesce((select i.n from public.comunidad_evento_intentos i where i.evento_id = p_evento and i.perfil_id = v_uid), 0) into v_n;
+  if v_n >= 5 then return 'tope'; end if;
+  select c.codigo into v_bien from public.comunidad_evento_codigos c where c.evento_id = p_evento;
+  if v_bien is null or btrim(coalesce(p_codigo, '')) <> v_bien then
+    insert into public.comunidad_evento_intentos (evento_id, perfil_id, n) values (p_evento, v_uid, 1)
+    on conflict (evento_id, perfil_id) do update set n = public.comunidad_evento_intentos.n + 1;
+    return case when v_n + 1 >= 5 then 'tope' else 'mal' end;
+  end if;
+  insert into public.comunidad_evento_presentes (evento_id, perfil_id) values (p_evento, v_uid) on conflict do nothing;
+  return 'ok';
+end $$;
+
+-- Quiénes estuvieron en los eventos que se ven (los que siguen en el equipo, y uno mismo): [{ evento_id, perfil_id, nombre, yo }]
+create or replace function public.comunidad_eventos_presentes()
+returns table (evento_id uuid, perfil_id uuid, nombre text, yo boolean)
+language sql stable security definer set search_path = '' as $$
+  select p.evento_id, p.perfil_id, coalesce(d.nombre, fbe_privado.comunidad_nombre(p.perfil_id)), p.perfil_id = auth.uid()
+  from public.comunidad_evento_presentes p
+  left join fbe_privado.comunidad_dentro d on d.perfil_id = p.perfil_id
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+    and (d.perfil_id is not null or p.perfil_id = auth.uid())
+  order by p.evento_id, p.en
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    -- (147) las quedadas en las que confirmó que estuvo (y sus intentos de código)
+    delete from public.comunidad_evento_presentes where perfil_id = v_uid;
+    delete from public.comunidad_evento_intentos where perfil_id = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+
+-- Lo de la 147 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»
+create or replace function public.comunidad_mis_datos_147() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'quedadas_en_las_que_estuve', coalesce((select jsonb_agg(jsonb_build_object('evento', e.titulo, 'dia', (e.empieza_en at time zone 'Europe/Madrid')::date, 'confirmado', p.en) order by p.en)
+                                            from public.comunidad_evento_presentes p join public.comunidad_eventos e on e.id = p.evento_id where p.perfil_id = auth.uid()), '[]'::jsonb),
+    'ritmos_elegidos', coalesce((select jsonb_agg(jsonb_build_object('evento', e.titulo, 'ritmo', a.ritmo) order by e.empieza_en)
+                                 from public.comunidad_evento_asistentes a join public.comunidad_eventos e on e.id = a.evento_id where a.perfil_id = auth.uid() and a.ritmo is not null), '[]'::jsonb)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 147
+create or replace function public.comunidad_147() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 146)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+insert into public.fbe_migraciones (numero) values (147)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/148_comunidad_compartir.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 148: la comunidad, tanda B2 (sexta parte): compartir y cocinar juntos
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 9, 15, 34 y 36 de «claude/propuesta-comunidad-50.md»; el 20/12 a las
+-- 10:38, «ponte de momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 9) Compartir en el muro una guía de Aprende o un protocolo, con su tarjeta (hasta ahora, solo recetas y vídeos del
+--      canal). Los protocolos, solo los seis que ya valen para un reto (luz, el móvil fuera, caminar y movilidad): nada de
+--      alimentación, suplementos, alcohol ni estrés. La tarjeta la escribe la base (título de la guía o del protocolo), no la app.
+--   2. (n.º 15) La guía de la semana: el coach elige una guía y escribe por qué; sale arriba del muro toda la semana y se comenta
+--      en su publicación (un aviso con la tarjeta de la guía).
+--   3. (n.º 36) Cocinamos la misma: el coach elige la receta de la semana (del recetario del equipo); quien la hace sube su foto
+--      (una por semana) y el equipo ve cuántos la han hecho y sus fotos.
+--   4. (n.º 34) Después de la quedada: sus fotos, en su propio álbum. Las suben quienes iban (o estuvieron), quien la organiza y el
+--      coach, desde que empieza hasta tres días después; tres por persona.
+--   Las fotos son publicaciones del muro como las demás (se ven, se ocultan, se avisan y se borran igual), con una marca de la
+--   quedada o de la receta. Al salir de la comunidad borrando lo suyo, se van con sus publicaciones. «Descargar mis datos» lo
+--   lleva (comunidad_mis_datos_148).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 147 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 148 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 148 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 148;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 147) then  -- (2) la anterior
+    raise exception 'Falta la migración 147 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Lo que una publicación lleva pegado: una guía o un protocolo (n.º 9), una quedada (n.º 34) o la receta de la semana (n.º 36)
+-- ---------------------------------------------------------------------
+-- Los protocolos que se comparten (los mismos que valen para un reto, 145) y su nombre en el catálogo de la app
+create or replace function fbe_privado.comunidad_protocolo_nombre(p_id text) returns text
+language sql immutable set search_path = '' as $$
+  select case p_id
+    when 'luz-manana' then 'Luz natural por la mañana'
+    when 'luz-tarde' then 'Luz de día por la tarde'
+    when 'luz-baja' then 'Luz baja por la noche'
+    when 'movil-fuera' then 'El móvil, fuera del dormitorio'
+    when 'caminar' then 'Caminar cada día'
+    when 'movilidad' then 'Diez minutos de movilidad'
+  end
+$$;
+
+-- { tipo: 'guia', guia_id, clave, titulo, subtitulo? } o { tipo: 'protocolo', id, titulo }
+create or replace function public.comunidad_adjunto_valido(p jsonb) returns boolean
+language plpgsql immutable set search_path = '' as $$
+begin
+  if p is null then return true; end if;
+  if jsonb_typeof(p) <> 'object' or pg_column_size(p) > 2000 then return false; end if;
+  if p ->> 'tipo' = 'guia' then
+    return (p ->> 'guia_id') ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       and (p ->> 'clave') ~ '^[a-z0-9][a-z0-9-]{0,39}$'
+       and char_length(coalesce(p ->> 'titulo', '')) between 1 and 200
+       and (not p ? 'subtitulo' or char_length(coalesce(p ->> 'subtitulo', '')) between 1 and 300)
+       and not exists (select 1 from jsonb_object_keys(p) k where k not in ('tipo', 'guia_id', 'clave', 'titulo', 'subtitulo'));
+  elsif p ->> 'tipo' = 'protocolo' then
+    return fbe_privado.comunidad_protocolo_nombre(p ->> 'id') is not null and p ->> 'titulo' = fbe_privado.comunidad_protocolo_nombre(p ->> 'id')
+       and not exists (select 1 from jsonb_object_keys(p) k where k not in ('tipo', 'id', 'titulo'));
+  end if;
+  return false;
+exception when others then
+  return false;
+end $$;
+
+alter table public.comunidad_posts add column if not exists adjunto jsonb;
+alter table public.comunidad_posts add column if not exists evento_id uuid references public.comunidad_eventos(id) on delete set null;
+alter table public.comunidad_posts add column if not exists cocinada_id uuid references public.recetas(id) on delete set null;
+create index if not exists comunidad_posts_evento on public.comunidad_posts (evento_id) where evento_id is not null;
+create index if not exists comunidad_posts_cocinada on public.comunidad_posts (cocinada_id, creado_en) where cocinada_id is not null;
+
+-- Los tipos de publicación (la regla de la 114, igual salvo una cosa: una publicación con una guía o un protocolo pegados puede
+-- ir sin texto, como una receta compartida)
+alter table public.comunidad_posts drop constraint if exists comunidad_posts_validos;
+alter table public.comunidad_posts add constraint comunidad_posts_validos check (
+  tipo in ('aviso', 'post', 'entreno', 'logro', 'encuesta', 'momento', 'aniversario', 'receta')
+  and (texto is null or (char_length(texto) between 1 and 2000 and public.texto_visible(texto)))
+  and (tipo not in ('aviso', 'encuesta') or texto is not null)
+  and (tipo <> 'encuesta' or char_length(texto) <= 300)
+  and (tipo <> 'post' or texto is not null or foto_ruta is not null or adjunto is not null)
+  and (tipo in ('entreno', 'logro', 'aniversario', 'receta')) = (resumen is not null)
+  and (tipo = 'entreno' or sesion_id is null)
+  and (tipo = 'logro' or reto_id is null)
+  and (tipo in ('post', 'aviso', 'momento') or foto_ruta is null)
+  and (tipo = 'encuesta') = (encuesta is not null)
+  and (encuesta is null or public.comunidad_encuesta_valida(encuesta))
+  and (not fijada or tipo in ('aviso', 'encuesta'))
+  and cardinality(menciones) <= 5
+  and (foto_ruta is null or foto_ruta ~ '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|coach)/[A-Za-z0-9]{8,40}\.jpg$')
+  and (resumen is null or (jsonb_typeof(resumen) = 'object' and pg_column_size(resumen) <= 16000))
+);
+-- Lo de la 148: lo pegado va en publicaciones y avisos; la quedada y la receta, con su foto; y una cosa a la vez
+alter table public.comunidad_posts drop constraint if exists comunidad_posts_148_validos;
+alter table public.comunidad_posts add constraint comunidad_posts_148_validos check (
+  public.comunidad_adjunto_valido(adjunto)
+  and (adjunto is null or (tipo in ('post', 'aviso') and foto_ruta is null and fotos is null))
+  and (evento_id is null or (tipo in ('post', 'aviso') and foto_ruta is not null))
+  and (cocinada_id is null or (tipo = 'post' and foto_ruta is not null))
+  and num_nonnulls(adjunto, evento_id, cocinada_id) <= 1
+);
+
+-- Nada de esto se pone desde la app a mano: solo con las funciones de abajo (que escriben la tarjeta). Y no se cambia después
+create or replace function fbe_privado.comunidad_post_148() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    new.adjunto := old.adjunto; new.evento_id := old.evento_id; new.cocinada_id := old.cocinada_id;
+    return new;
+  end if;
+  if num_nonnulls(new.adjunto, new.evento_id, new.cocinada_id) > 0 and coalesce(current_setting('fbe.comunidad_148', true), '') <> 'si' then
+    raise exception 'Esto se comparte desde la app' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+drop trigger if exists comunidad_post_148 on public.comunidad_posts;
+create trigger comunidad_post_148 before insert or update on public.comunidad_posts
+  for each row execute function fbe_privado.comunidad_post_148();
+
+-- La publicación de quien llama (un atleta: «post»; el coach: «aviso», que necesita texto), con lo pegado. La usan las de abajo
+create or replace function fbe_privado.comunidad_publicar_148(p_texto text, p_adjunto jsonb, p_foto text, p_evento uuid, p_receta uuid)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_coach boolean := public.es_coach();
+  v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+  v_atleta uuid;
+  v_id uuid;
+begin
+  if v_uid is null or (not v_coach and not public.comunidad_soy_miembro()) then raise exception 'Para compartir tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if v_texto is not null and char_length(v_texto) > 2000 then raise exception 'Hasta 2.000 letras' using errcode = '22023'; end if;
+  if v_coach and v_texto is null then raise exception 'Escribe unas palabras para el equipo' using errcode = '22023'; end if;
+  if not v_coach then v_atleta := public.mi_atleta_id(); end if;
+  if p_foto is not null and p_foto !~ ('^' || case when v_coach then 'coach' else coalesce(v_atleta::text, '-') end || '/[A-Za-z0-9]{8,40}\.jpg$') then
+    raise exception 'Esa foto no vale' using errcode = '22023';
+  end if;
+  perform set_config('fbe.comunidad_148', 'si', true);
+  insert into public.comunidad_posts (tipo, autor_id, atleta_id, texto, adjunto, foto_ruta, evento_id, cocinada_id, retenida)
+  values (case when v_coach then 'aviso' else 'post' end, v_uid, v_atleta, v_texto, p_adjunto, p_foto, p_evento, p_receta,
+          not v_coach and v_texto is not null and fbe_privado.comunidad_moderar_entrada(v_uid, true, v_texto))
+  returning id into v_id;
+  perform set_config('fbe.comunidad_148', '', true);
+  return v_id;
+end $$;
+
+-- Compartir una guía publicada de Aprende, con unas palabras si quieres
+create or replace function public.comunidad_compartir_guia(p_guia uuid, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare g public.guias;
+begin
+  select * into g from public.guias k where k.id = p_guia and k.publicada;
+  if not found then raise exception 'Esa guía no está en Aprende' using errcode = '22023'; end if;
+  return fbe_privado.comunidad_publicar_148(p_texto,
+    jsonb_strip_nulls(jsonb_build_object('tipo', 'guia', 'guia_id', g.id, 'clave', g.clave, 'titulo', left(g.titulo, 200), 'subtitulo', nullif(left(coalesce(g.subtitulo, ''), 300), ''))),
+    null, null, null);
+end $$;
+
+-- Compartir uno de los seis protocolos que se comparten
+create or replace function public.comunidad_compartir_protocolo(p_protocolo text, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_nombre text := fbe_privado.comunidad_protocolo_nombre(p_protocolo);
+begin
+  if v_nombre is null then raise exception 'Ese protocolo no se comparte en el equipo' using errcode = '22023'; end if;
+  return fbe_privado.comunidad_publicar_148(p_texto, jsonb_build_object('tipo', 'protocolo', 'id', p_protocolo, 'titulo', v_nombre), null, null, null);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 2. La guía y la receta de la semana (n.º 15 y 36)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_semana_elegida (
+  lunes      date not null,
+  tipo       text not null check (tipo in ('guia', 'receta')),
+  guia_id    uuid references public.guias(id) on delete cascade,
+  receta_id  uuid references public.recetas(id) on delete cascade,
+  post_id    uuid references public.comunidad_posts(id) on delete set null,
+  texto      text check (texto is null or (char_length(texto) between 3 and 300 and public.texto_visible(texto))),
+  puesta_en  timestamptz not null default now(),
+  primary key (lunes, tipo),
+  check ((tipo = 'guia') = (guia_id is not null) and (tipo = 'receta') = (receta_id is not null))
+);
+alter table public.comunidad_semana_elegida enable row level security;   -- solo con sus funciones
+
+-- La guía de la semana: el coach la elige y dice por qué; sale como aviso con la tarjeta de la guía (para comentarla ahí)
+create or replace function public.comunidad_guia_semana_poner(p_guia uuid, p_texto text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+  v_post uuid;
+begin
+  if not public.es_coach() then raise exception 'Solo el coach' using errcode = '42501'; end if;
+  if v_texto is null or char_length(v_texto) not between 3 and 300 then raise exception 'Cuenta por qué esta guía, entre 3 y 300 letras' using errcode = '22023'; end if;
+  v_post := public.comunidad_compartir_guia(p_guia, v_texto);
+  insert into public.comunidad_semana_elegida (lunes, tipo, guia_id, post_id, texto)
+  values (fbe_privado.comunidad_lunes(), 'guia', p_guia, v_post, v_texto)
+  on conflict (lunes, tipo) do update set guia_id = excluded.guia_id, post_id = excluded.post_id, texto = excluded.texto, puesta_en = now();
+  return v_post;
+end $$;
+
+-- La receta de la semana: el coach la elige (del recetario del equipo), con unas palabras si quiere
+create or replace function public.comunidad_receta_semana_poner(p_receta uuid, p_texto text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+begin
+  if not public.es_coach() then raise exception 'Solo el coach' using errcode = '42501'; end if;
+  if not exists (select 1 from public.recetas r where r.id = p_receta and r.para_todos) then raise exception 'Esa receta no está en el recetario del equipo' using errcode = '22023'; end if;
+  if v_texto is not null and char_length(v_texto) not between 3 and 300 then raise exception 'Unas palabras, entre 3 y 300 letras' using errcode = '22023'; end if;
+  insert into public.comunidad_semana_elegida (lunes, tipo, receta_id, texto)
+  values (fbe_privado.comunidad_lunes(), 'receta', p_receta, v_texto)
+  on conflict (lunes, tipo) do update set receta_id = excluded.receta_id, texto = excluded.texto, puesta_en = now();
+end $$;
+
+-- Quitar la de esta semana (la publicación de la guía se queda en el muro: la borra el coach si quiere)
+create or replace function public.comunidad_semana_quitar(p_tipo text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_coach() then raise exception 'Solo el coach' using errcode = '42501'; end if;
+  delete from public.comunidad_semana_elegida where lunes = fbe_privado.comunidad_lunes() and tipo = p_tipo;
+end $$;
+
+-- Lo de esta semana: { lunes, guia: { guia_id, clave, titulo, subtitulo, texto, post_id, comentarios } | null,
+--   receta: { receta_id, nombre, kcal, proteina_g, carbos_g, grasa_g, minutos, raciones, texto, hechas, yo } | null }
+create or replace function public.comunidad_semana() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null or not (public.es_coach() or public.comunidad_soy_miembro()) then null else jsonb_build_object(
+    'lunes', fbe_privado.comunidad_lunes(),
+    'guia', (select jsonb_strip_nulls(jsonb_build_object('guia_id', g.id, 'clave', g.clave, 'titulo', g.titulo, 'subtitulo', g.subtitulo, 'texto', s.texto,
+                      'post_id', case when s.post_id is not null and public.comunidad_post_visible(s.post_id) then s.post_id end,
+                      'comentarios', (select count(*) from public.comunidad_comentarios c where c.post_id = s.post_id and not c.oculto and not c.retenido)))
+             from public.comunidad_semana_elegida s join public.guias g on g.id = s.guia_id and g.publicada
+             where s.lunes = fbe_privado.comunidad_lunes() and s.tipo = 'guia'),
+    'receta', (select jsonb_strip_nulls(jsonb_build_object('receta_id', r.id, 'nombre', r.nombre, 'kcal', r.kcal, 'proteina_g', r.proteina_g, 'carbos_g', r.carbos_g,
+                        'grasa_g', r.grasa_g, 'minutos', r.minutos, 'raciones', r.raciones, 'texto', s.texto,
+                        'hechas', (select count(distinct x.autor_id) from public.comunidad_posts x where x.cocinada_id = r.id and x.creado_en >= s.lunes::timestamp at time zone 'Europe/Madrid'
+                                     and public.comunidad_post_visible(x.id)),
+                        'yo', exists (select 1 from public.comunidad_posts x where x.cocinada_id = r.id and x.autor_id = auth.uid() and x.creado_en >= s.lunes::timestamp at time zone 'Europe/Madrid')))
+               from public.comunidad_semana_elegida s join public.recetas r on r.id = s.receta_id and r.para_todos
+               where s.lunes = fbe_privado.comunidad_lunes() and s.tipo = 'receta')
+  ) end
+$$;
+
+-- «La he hecho»: la foto de la receta de esta semana (una por persona y semana). La app sube la foto después, a esa ruta
+create or replace function public.comunidad_foto_receta_semana(p_ruta text, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_receta uuid;
+begin
+  if public.es_coach() then raise exception 'La foto de la receta la suben los atletas' using errcode = '22023'; end if;
+  select s.receta_id into v_receta from public.comunidad_semana_elegida s where s.lunes = fbe_privado.comunidad_lunes() and s.tipo = 'receta';
+  if v_receta is null then raise exception 'Esta semana no hay receta del equipo' using errcode = '22023'; end if;
+  if exists (select 1 from public.comunidad_posts x where x.cocinada_id = v_receta and x.autor_id = auth.uid()
+             and x.creado_en >= fbe_privado.comunidad_lunes()::timestamp at time zone 'Europe/Madrid') then
+    raise exception 'Ya has subido tu foto de esta receta' using errcode = '22023';
+  end if;
+  if p_ruta is null then raise exception 'Elige una foto' using errcode = '22023'; end if;
+  return fbe_privado.comunidad_publicar_148(p_texto, null, p_ruta, null, v_receta);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 3. Las fotos de la quedada (n.º 34)
+-- ---------------------------------------------------------------------
+-- ¿Puede subir fotos de este evento? Desde que empieza hasta tres días después, quien iba o estuvo, quien la organiza y el coach
+create or replace function fbe_privado.comunidad_fotos_quedada_abiertas(p_evento uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and exists (
+    select 1 from public.comunidad_eventos e
+    where e.id = p_evento and e.cancelado_en is null and now() >= e.empieza_en and now() <= e.empieza_en + interval '3 days'
+      and (public.es_coach() or e.creado_por = auth.uid()
+           or exists (select 1 from public.comunidad_evento_asistentes a where a.evento_id = e.id and a.perfil_id = auth.uid() and a.va)
+           or exists (select 1 from public.comunidad_evento_presentes p where p.evento_id = e.id and p.perfil_id = auth.uid())))
+$$;
+
+create or replace function public.comunidad_foto_quedada(p_evento uuid, p_ruta text, p_texto text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not fbe_privado.comunidad_fotos_quedada_abiertas(p_evento) then
+    raise exception 'Las fotos de una quedada las suben quienes iban, desde que empieza hasta tres días después' using errcode = '22023';
+  end if;
+  if (select count(*) from public.comunidad_posts x where x.evento_id = p_evento and x.autor_id = auth.uid()) >= 3 then
+    raise exception 'Como mucho tres fotos tuyas por quedada' using errcode = '22023';
+  end if;
+  if p_ruta is null then raise exception 'Elige una foto' using errcode = '22023'; end if;
+  return fbe_privado.comunidad_publicar_148(p_texto, null, p_ruta, p_evento, null);
+end $$;
+
+-- Las fotos de las quedadas (de los dos últimos meses) y de la receta de esta semana que quien llama puede ver:
+-- [{ clase: 'quedada' | 'receta', ref (el evento o la receta), post_id, foto_ruta, nombre, yo, en }]
+create or replace function public.comunidad_fotos_148()
+returns table (clase text, ref uuid, post_id uuid, foto_ruta text, nombre text, yo boolean, en timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select f.clase, f.ref, f.id, f.foto_ruta, coalesce(d.nombre, fbe_privado.comunidad_nombre(f.autor_id)), f.autor_id = auth.uid(), f.creado_en
+  from (select 'quedada'::text as clase, x.evento_id as ref, x.id, x.foto_ruta, x.autor_id, x.creado_en
+        from public.comunidad_posts x where x.evento_id is not null and x.creado_en > now() - interval '60 days'
+        union all
+        select 'receta', x.cocinada_id, x.id, x.foto_ruta, x.autor_id, x.creado_en
+        from public.comunidad_posts x join public.comunidad_semana_elegida s on s.tipo = 'receta' and s.lunes = fbe_privado.comunidad_lunes() and s.receta_id = x.cocinada_id
+        where x.creado_en >= s.lunes::timestamp at time zone 'Europe/Madrid') f
+  left join fbe_privado.comunidad_dentro d on d.perfil_id = f.autor_id
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro()) and public.comunidad_post_visible(f.id)
+  order by f.creado_en desc
+  limit 300
+$$;
+
+-- ---------------------------------------------------------------------
+-- 4. «Descargar mis datos» y la sonda (al salir de la comunidad borrando lo suyo, estas fotos se van con sus publicaciones)
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_mis_datos_148() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'guias_y_protocolos_compartidos', coalesce((select jsonb_agg(jsonb_build_object('cuando', x.creado_en, 'que', x.adjunto ->> 'tipo', 'titulo', x.adjunto ->> 'titulo', 'texto', x.texto) order by x.creado_en)
+                                                from public.comunidad_posts x where x.autor_id = auth.uid() and x.adjunto is not null), '[]'::jsonb),
+    'fotos_de_quedadas', coalesce((select jsonb_agg(jsonb_build_object('cuando', x.creado_en, 'evento', e.titulo, 'foto', x.foto_ruta, 'texto', x.texto) order by x.creado_en)
+                                   from public.comunidad_posts x left join public.comunidad_eventos e on e.id = x.evento_id where x.autor_id = auth.uid() and x.evento_id is not null), '[]'::jsonb),
+    'recetas_de_la_semana_hechas', coalesce((select jsonb_agg(jsonb_build_object('cuando', x.creado_en, 'receta', r.nombre, 'foto', x.foto_ruta, 'texto', x.texto) order by x.creado_en)
+                                             from public.comunidad_posts x left join public.recetas r on r.id = x.cocinada_id where x.autor_id = auth.uid() and x.cocinada_id is not null), '[]'::jsonb)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 148
+create or replace function public.comunidad_148() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 5. Permisos (como en la 147)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+insert into public.fbe_migraciones (numero) values (148)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/149_comunidad_personas.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 149: la comunidad, tanda B2 (séptima parte): compromisos públicos y «Sé de esto»
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 21 y 26 de «claude/propuesta-comunidad-50.md»; el 20/12 a las 10:38,
+-- «ponte de momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 21) Compromisos públicos: un objetivo con fecha que el equipo ve, anima (💪) y celebra cuando se cumple. Como mucho
+--      dos a la vez, de mañana a seis meses. Nada de peso corporal ni de calorías (lo comprueba la base, como el aviso del muro).
+--      Quien animó recibe un aviso cuando se cumple; el autor, cuando alguien le anima (uno por persona).
+--   2. (n.º 26) «Sé de esto»: cada uno marca, si quiere, hasta tres cosas en las que puede echar una mano (de una lista cerrada:
+--      nada de salud). Sale en su perfil del equipo y en «Quién sabe de qué».
+--   Al salir de la comunidad se van sus compromisos y su «Sé de esto»; borrando lo suyo, también los ánimos que dio. «Descargar
+--   mis datos» lo lleva (comunidad_mis_datos_149).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 148 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 149 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 149 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 149;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 148) then  -- (2) la anterior
+    raise exception 'Falta la migración 148 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Compromisos públicos (n.º 21)
+-- ---------------------------------------------------------------------
+-- ¿Habla de peso corporal o de calorías? (como hablaDeCuerpo de la app: los kilos de una barra no cuentan)
+create or replace function fbe_privado.comunidad_de_cuerpo(p_texto text) returns boolean
+language sql immutable set search_path = '' as $$
+  select translate(lower(coalesce(p_texto, '')), 'áéíóúü', 'aeiouu')
+    ~ '(peso corporal|bascula|adelgaz|engord|\mimc\M|grasa corporal|porcentaje de grasa|% de grasa|calorias|\mkcal\M|deficit calorico|superavit|\m(subir|subido|ganar|ganado|coger|cogido|bajar|bajado|perder|perdido) (de )?peso\M|\m(perder|perdido|perdi|bajar|bajado|baje|pesar|peso|pesaba|pesando)\s+(ya\s+|casi\s+|unos\s+|otros\s+)?[0-9]+([.,][0-9]+)?\s?(kg|kilos?)\M|\mkilos? de (mas|menos)\M)'
+$$;
+
+create table if not exists public.comunidad_compromisos (
+  id           uuid primary key default gen_random_uuid(),
+  perfil_id    uuid not null references public.perfiles(id) on delete cascade,
+  texto        text not null check (char_length(texto) between 3 and 120 and public.texto_visible(texto)),
+  fecha        date not null,
+  cumplido_en  timestamptz,
+  creado_en    timestamptz not null default now()
+);
+create index if not exists comunidad_compromisos_perfil on public.comunidad_compromisos (perfil_id);
+alter table public.comunidad_compromisos enable row level security;   -- solo con sus funciones
+
+create table if not exists public.comunidad_compromiso_animos (
+  compromiso_id  uuid not null references public.comunidad_compromisos(id) on delete cascade,
+  perfil_id      uuid not null references public.perfiles(id) on delete cascade,
+  en             timestamptz not null default now(),
+  primary key (compromiso_id, perfil_id)
+);
+create index if not exists comunidad_compromiso_animos_perfil on public.comunidad_compromiso_animos (perfil_id);
+alter table public.comunidad_compromiso_animos enable row level security;
+
+-- Comprometerse (un atleta de la comunidad): un texto de una línea y una fecha, de mañana a seis meses; dos abiertos como mucho
+create or replace function public.comunidad_compromiso_poner(p_texto text, p_fecha date) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_hoy date := fbe_privado.comunidad_hoy();
+  v_t text := btrim(regexp_replace(coalesce(p_texto, ''), '\s+', ' ', 'g'));
+  v_id uuid;
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if char_length(v_t) not between 3 and 120 then raise exception 'Tu compromiso, en una línea: entre 3 y 120 letras' using errcode = '22023'; end if;
+  if p_fecha is null or p_fecha <= v_hoy or p_fecha > v_hoy + 183 then raise exception 'Una fecha de mañana a seis meses' using errcode = '22023'; end if;
+  if fbe_privado.comunidad_de_cuerpo(v_t) then raise exception 'Nada de peso corporal ni de calorías: eso, con tu coach' using errcode = '22023'; end if;
+  if fbe_privado.comunidad_moderar_entrada(v_uid, false, v_t) then raise exception 'Hay palabras que no van en el equipo' using errcode = '22023'; end if;
+  if (select count(*) from public.comunidad_compromisos c where c.perfil_id = v_uid and c.cumplido_en is null and c.fecha >= v_hoy) >= 2 then
+    raise exception 'Como mucho dos compromisos a la vez: cumple o quita uno' using errcode = '22023';
+  end if;
+  insert into public.comunidad_compromisos (perfil_id, texto, fecha) values (v_uid, v_t, p_fecha) returning id into v_id;
+  return v_id;
+end $$;
+
+-- ¡Cumplido! (el autor): avisa a quienes le animaron
+create or replace function public.comunidad_compromiso_cumplido(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.comunidad_compromisos; a record;
+begin
+  select * into c from public.comunidad_compromisos k where k.id = p_id and k.perfil_id = auth.uid();
+  if not found then raise exception 'Ese compromiso no es tuyo' using errcode = '42501'; end if;
+  if c.cumplido_en is not null then return; end if;
+  update public.comunidad_compromisos set cumplido_en = now() where id = p_id;
+  for a in select k.perfil_id from public.comunidad_compromiso_animos k
+           join fbe_privado.comunidad_dentro d on d.perfil_id = k.perfil_id
+           where k.compromiso_id = p_id and not fbe_privado.comunidad_hay_bloqueo(k.perfil_id, c.perfil_id) loop
+    perform fbe_privado.notificar_seguro(a.perfil_id, 'comunidad', fbe_privado.comunidad_nombre(c.perfil_id) || ' ha cumplido su compromiso 🎉',
+      left(c.texto, 120), '#equipo', 'compromiso-cumplido-' || p_id || '-' || a.perfil_id);
+  end loop;
+end $$;
+
+-- Quitarlo: el autor (o el coach, si no debe estar)
+create or replace function public.comunidad_compromiso_quitar(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.comunidad_compromisos k where k.id = p_id and (k.perfil_id = auth.uid() or public.es_coach());
+  if not found then raise exception 'Ese compromiso no es tuyo' using errcode = '42501'; end if;
+end $$;
+
+-- Animar (o dejar de animar) el compromiso de otro; la primera vez, un aviso al autor
+create or replace function public.comunidad_compromiso_animar(p_id uuid, p_si boolean default true) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); c public.comunidad_compromisos;
+begin
+  if v_uid is null or not (public.es_coach() or public.comunidad_soy_miembro()) then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  select * into c from public.comunidad_compromisos k where k.id = p_id;
+  if not found or not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = c.perfil_id) or fbe_privado.comunidad_hay_bloqueo(v_uid, c.perfil_id) then
+    raise exception 'Ese compromiso ya no está' using errcode = '22023';
+  end if;
+  if c.perfil_id = v_uid then raise exception 'Tu propio compromiso no lo animas tú' using errcode = '22023'; end if;
+  if not coalesce(p_si, true) then delete from public.comunidad_compromiso_animos where compromiso_id = p_id and perfil_id = v_uid; return; end if;
+  insert into public.comunidad_compromiso_animos (compromiso_id, perfil_id) values (p_id, v_uid) on conflict do nothing;
+  if found then
+    perform fbe_privado.notificar_seguro(c.perfil_id, 'comunidad', fbe_privado.comunidad_nombre(v_uid) || ' te anima con tu compromiso 💪',
+      left(c.texto, 120), '#equipo', 'compromiso-animo-' || p_id || '-' || v_uid);
+  end if;
+end $$;
+
+-- Los compromisos que se ven: los abiertos (hasta una semana después de su fecha) y los cumplidos en las dos últimas semanas
+create or replace function public.comunidad_compromisos()
+returns table (id uuid, perfil_id uuid, nombre text, texto text, fecha date, cumplido_en timestamptz, animos integer, animado boolean, mio boolean)
+language sql stable security definer set search_path = '' as $$
+  select c.id, c.perfil_id, coalesce(d.nombre, fbe_privado.comunidad_nombre(c.perfil_id)), c.texto, c.fecha, c.cumplido_en,
+         (select count(*)::integer from public.comunidad_compromiso_animos k where k.compromiso_id = c.id),
+         exists (select 1 from public.comunidad_compromiso_animos k where k.compromiso_id = c.id and k.perfil_id = auth.uid()),
+         c.perfil_id = auth.uid()
+  from public.comunidad_compromisos c
+  left join fbe_privado.comunidad_dentro d on d.perfil_id = c.perfil_id
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+    and (d.perfil_id is not null or c.perfil_id = auth.uid())
+    and (public.es_coach() or not fbe_privado.comunidad_hay_bloqueo(auth.uid(), c.perfil_id))
+    and ((c.cumplido_en is null and c.fecha >= fbe_privado.comunidad_hoy() - 7) or c.cumplido_en > now() - interval '14 days')
+  order by (c.cumplido_en is not null), c.fecha, c.creado_en
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. «Sé de esto» (n.º 26)
+-- ---------------------------------------------------------------------
+alter table public.comunidad_miembros add column if not exists se_de text[];
+alter table public.comunidad_miembros drop constraint if exists comunidad_miembros_se_de;
+alter table public.comunidad_miembros add constraint comunidad_miembros_se_de check (
+  se_de is null or (cardinality(se_de) between 1 and 3
+    and se_de <@ array['dominadas', 'sentadilla', 'peso-muerto', 'press', 'tapers', 'turnos', 'casa', 'viaje', 'madrugar', 'volver', 'correr', 'constancia']));
+
+-- Decir (o quitar, con una lista vacía) en qué puedo echar una mano
+create or replace function public.comunidad_se_de_poner(p_temas text[]) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v text[] := (select array_agg(distinct t order by t) from unnest(coalesce(p_temas, '{}'::text[])) t where t is not null);
+begin
+  if v_uid is null or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if cardinality(v) > 3 then raise exception 'Como mucho tres' using errcode = '22023'; end if;
+  if v is not null and not v <@ array['dominadas', 'sentadilla', 'peso-muerto', 'press', 'tapers', 'turnos', 'casa', 'viaje', 'madrugar', 'volver', 'correr', 'constancia'] then
+    raise exception 'Eso no está en la lista' using errcode = '22023';
+  end if;
+  update public.comunidad_miembros set se_de = v where perfil_id = v_uid and salido_en is null;
+  return v;
+end $$;
+
+-- Quién sabe de qué (los de dentro que lo han dicho): [{ perfil_id, nombre, temas, yo }]
+create or replace function public.comunidad_se_de()
+returns table (perfil_id uuid, nombre text, temas text[], yo boolean)
+language sql stable security definer set search_path = '' as $$
+  select m.perfil_id, d.nombre, m.se_de, m.perfil_id = auth.uid()
+  from public.comunidad_miembros m
+  join fbe_privado.comunidad_dentro d on d.perfil_id = m.perfil_id
+  where m.se_de is not null and m.salido_en is null and auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+    and (public.es_coach() or not fbe_privado.comunidad_hay_bloqueo(auth.uid(), m.perfil_id))
+  order by d.nombre
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  -- (149) sus compromisos (con sus ánimos) y su «Sé de esto»
+  delete from public.comunidad_compromisos where perfil_id = v_uid;
+  update public.comunidad_miembros set se_de = null where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    -- (147) las quedadas en las que confirmó que estuvo (y sus intentos de código)
+    delete from public.comunidad_evento_presentes where perfil_id = v_uid;
+    delete from public.comunidad_evento_intentos where perfil_id = v_uid;
+    -- (149) los ánimos que dio a los compromisos de otros
+    delete from public.comunidad_compromiso_animos where perfil_id = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+
+-- Lo de la 149 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»
+create or replace function public.comunidad_mis_datos_149() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'compromisos', coalesce((select jsonb_agg(jsonb_build_object('texto', c.texto, 'fecha', c.fecha, 'cumplido', c.cumplido_en, 'creado', c.creado_en,
+                                                                 'animos', (select count(*) from public.comunidad_compromiso_animos k where k.compromiso_id = c.id)) order by c.creado_en)
+                             from public.comunidad_compromisos c where c.perfil_id = auth.uid()), '[]'::jsonb),
+    'compromisos_que_animas', coalesce((select jsonb_agg(jsonb_build_object('de', fbe_privado.comunidad_nombre(c.perfil_id), 'texto', c.texto, 'desde', k.en) order by k.en)
+                                        from public.comunidad_compromiso_animos k join public.comunidad_compromisos c on c.id = k.compromiso_id where k.perfil_id = auth.uid()), '[]'::jsonb),
+    'se_de', (select to_jsonb(m.se_de) from public.comunidad_miembros m where m.perfil_id = auth.uid() and m.salido_en is null order by m.creado_en desc limit 1)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 149
+create or replace function public.comunidad_149() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 148)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+insert into public.fbe_migraciones (numero) values (149)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/150_comunidad_pareja_capsula.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 150: la comunidad, tanda B2 (octava parte): la pareja del mes y la cápsula del tiempo
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 27 y 29 de «claude/propuesta-comunidad-50.md»; el 20/12 a las 10:38,
+-- «ponte de momento con la uno», lo que queda de la comunidad):
+--   1. (n.º 27) La pareja del mes: quien se apunta conoce cada mes a otra persona del equipo, al azar. Las parejas salen al
+--      empezar el mes (la primera vez que alguien lo mira ese mes), entre los apuntados que siguen dentro y sin juntar a quien
+--      tenga un bloqueo; si se puede, distinta de la del mes anterior. Si sois impares, uno se queda sin pareja ese mes. Cada uno
+--      ve solo la suya y puede saludarla (un aviso, una vez al mes). El coach solo ve cuántos se han apuntado.
+--   2. (n.º 29) La cápsula del tiempo: en enero y febrero, cada uno escribe un mensaje a su yo de diciembre; se abre el 1 de
+--      diciembre. Solo lo lee quien lo escribe (nadie más en la app, tampoco el coach).
+--   Al salir de la comunidad deja de estar apuntado a la pareja; borrando lo suyo, también sus parejas y su cápsula.
+--   «Descargar mis datos» lo lleva (comunidad_mis_datos_150).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 149 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 150 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 150 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 150;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 149) then  -- (2) la anterior
+    raise exception 'Falta la migración 149 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. La pareja del mes (n.º 27)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_pareja_apuntados (
+  perfil_id  uuid primary key references public.perfiles(id) on delete cascade,
+  desde      timestamptz not null default now()
+);
+alter table public.comunidad_pareja_apuntados enable row level security;   -- solo con sus funciones
+
+-- Una fila por persona y mes (las dos direcciones de cada pareja); quien se queda sin pareja ese mes, con pareja_id null
+create table if not exists public.comunidad_parejas_mes (
+  mes          date not null check (extract(day from mes) = 1),
+  perfil_id    uuid not null references public.perfiles(id) on delete cascade,
+  pareja_id    uuid references public.perfiles(id) on delete set null,
+  saludo_en    timestamptz,
+  primary key (mes, perfil_id)
+);
+create index if not exists comunidad_parejas_mes_pareja on public.comunidad_parejas_mes (pareja_id);
+alter table public.comunidad_parejas_mes enable row level security;
+
+create or replace function fbe_privado.comunidad_mes() returns date
+language sql stable set search_path = '' as $$
+  select date_trunc('month', fbe_privado.comunidad_hoy())::date
+$$;
+
+-- Las parejas del mes, si aún no están: los apuntados que siguen dentro, al azar, sin juntar a quien tenga un bloqueo y, si se
+-- puede, distintos de la pareja del mes anterior. Cada uno se empareja con el primero de los que quedan que le valga.
+create or replace function fbe_privado.comunidad_parejas_sortear() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_mes date := fbe_privado.comunidad_mes();
+  v_quedan uuid[];
+  v_a uuid;
+  v_b uuid;
+  v_i integer;
+begin
+  if exists (select 1 from public.comunidad_parejas_mes p where p.mes = v_mes) then return; end if;
+  perform pg_advisory_xact_lock(hashtext('fbe-parejas-' || v_mes::text));
+  if exists (select 1 from public.comunidad_parejas_mes p where p.mes = v_mes) then return; end if;
+  select coalesce(array_agg(a.perfil_id order by random()), '{}') into v_quedan
+  from public.comunidad_pareja_apuntados a join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id;
+  if cardinality(v_quedan) < 2 then return; end if;
+  while cardinality(v_quedan) > 0 loop
+    v_a := v_quedan[1];
+    v_quedan := v_quedan[2:];
+    v_b := null;
+    -- primero, alguien que no fue su pareja el mes pasado; si no, cualquiera sin bloqueo
+    for v_i in 1 .. cardinality(v_quedan) loop
+      if not fbe_privado.comunidad_hay_bloqueo(v_a, v_quedan[v_i])
+         and not exists (select 1 from public.comunidad_parejas_mes p where p.mes = (v_mes - interval '1 month')::date and p.perfil_id = v_a and p.pareja_id = v_quedan[v_i]) then
+        v_b := v_quedan[v_i]; exit;
+      end if;
+    end loop;
+    if v_b is null then
+      for v_i in 1 .. cardinality(v_quedan) loop
+        if not fbe_privado.comunidad_hay_bloqueo(v_a, v_quedan[v_i]) then v_b := v_quedan[v_i]; exit; end if;
+      end loop;
+    end if;
+    if v_b is null then
+      insert into public.comunidad_parejas_mes (mes, perfil_id, pareja_id) values (v_mes, v_a, null);
+    else
+      v_quedan := array_remove(v_quedan, v_b);
+      insert into public.comunidad_parejas_mes (mes, perfil_id, pareja_id) values (v_mes, v_a, v_b), (v_mes, v_b, v_a);
+      perform fbe_privado.notificar_seguro(v_a, 'comunidad', 'Ya tienes pareja del mes 👋', 'Entra en Equipo para ver quién es y saludarla.', '#equipo', 'pareja-' || v_mes || '-' || v_a);
+      perform fbe_privado.notificar_seguro(v_b, 'comunidad', 'Ya tienes pareja del mes 👋', 'Entra en Equipo para ver quién es y saludarla.', '#equipo', 'pareja-' || v_mes || '-' || v_b);
+    end if;
+  end loop;
+end $$;
+
+-- Apuntarse (o dejar de estarlo): las parejas salen al empezar cada mes
+create or replace function public.comunidad_pareja_apuntarme(p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if coalesce(p_si, false) then insert into public.comunidad_pareja_apuntados (perfil_id) values (auth.uid()) on conflict do nothing;
+  else delete from public.comunidad_pareja_apuntados where perfil_id = auth.uid(); end if;
+end $$;
+
+-- Lo mío: { apuntado, mes, tengo: (ya hay parejas este mes y estoy en ellas), pareja: { perfil_id, nombre } | null,
+-- saludada (la he saludado este mes), me_saluda (me ha saludado) }. El coach: { coach: true, apuntados, parejas }
+create or replace function public.comunidad_pareja() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_mes date := fbe_privado.comunidad_mes();
+  p public.comunidad_parejas_mes;
+  v_otra public.comunidad_parejas_mes;
+begin
+  if v_uid is null or not (public.es_coach() or public.comunidad_soy_miembro()) then return null; end if;
+  perform fbe_privado.comunidad_parejas_sortear();
+  if public.es_coach() then
+    return jsonb_build_object('coach', true, 'mes', v_mes,
+      'apuntados', (select count(*) from public.comunidad_pareja_apuntados a join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id),
+      'parejas', (select count(*) / 2 from public.comunidad_parejas_mes k where k.mes = v_mes and k.pareja_id is not null));
+  end if;
+  select * into p from public.comunidad_parejas_mes k where k.mes = v_mes and k.perfil_id = v_uid;
+  if p.pareja_id is not null then select * into v_otra from public.comunidad_parejas_mes k where k.mes = v_mes and k.perfil_id = p.pareja_id; end if;
+  return jsonb_build_object(
+    'apuntado', exists (select 1 from public.comunidad_pareja_apuntados a where a.perfil_id = v_uid),
+    'mes', v_mes,
+    'tengo', p.perfil_id is not null,
+    'pareja', case when p.pareja_id is not null and exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = p.pareja_id)
+                   then jsonb_build_object('perfil_id', p.pareja_id, 'nombre', fbe_privado.comunidad_nombre(p.pareja_id)) end,
+    'saludada', p.saludo_en is not null,
+    'me_saluda', v_otra.saludo_en is not null);
+end $$;
+
+-- Saludar a mi pareja del mes (un aviso, una vez al mes)
+create or replace function public.comunidad_pareja_saludar() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_mes date := fbe_privado.comunidad_mes();
+  p public.comunidad_parejas_mes;
+begin
+  select * into p from public.comunidad_parejas_mes k where k.mes = v_mes and k.perfil_id = v_uid;
+  if p.pareja_id is null or not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = p.pareja_id) then raise exception 'Este mes no tienes pareja' using errcode = '22023'; end if;
+  if p.saludo_en is not null then return; end if;
+  update public.comunidad_parejas_mes set saludo_en = now() where mes = v_mes and perfil_id = v_uid;
+  perform fbe_privado.notificar_seguro(p.pareja_id, 'comunidad', fbe_privado.comunidad_nombre(v_uid) || ', tu pareja del mes, te saluda 👋',
+    'Entra en Equipo y salúdale tú también.', '#equipo', 'pareja-saludo-' || v_mes || '-' || v_uid);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 2. La cápsula del tiempo (n.º 29)
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_capsulas (
+  perfil_id       uuid not null references public.perfiles(id) on delete cascade,
+  anio            smallint not null check (anio between 2026 and 2100),
+  texto           text not null check (char_length(texto) between 3 and 1000 and public.texto_visible(texto)),
+  creada_en       timestamptz not null default now(),
+  actualizada_en  timestamptz not null default now(),
+  primary key (perfil_id, anio)
+);
+alter table public.comunidad_capsulas enable row level security;   -- solo con sus funciones (cada uno, la suya)
+
+-- Escribirla (o cambiarla) en enero o febrero, para el diciembre de ese año
+create or replace function public.comunidad_capsula_poner(p_texto text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_hoy date := fbe_privado.comunidad_hoy();
+  v_t text := btrim(coalesce(p_texto, ''));
+begin
+  if auth.uid() is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if extract(month from v_hoy) > 2 then raise exception 'La cápsula se escribe en enero y febrero' using errcode = '22023'; end if;
+  if char_length(v_t) not between 3 and 1000 then raise exception 'Tu mensaje, entre 3 y 1.000 letras' using errcode = '22023'; end if;
+  insert into public.comunidad_capsulas (perfil_id, anio, texto) values (auth.uid(), extract(year from v_hoy)::smallint, v_t)
+  on conflict (perfil_id, anio) do update set texto = excluded.texto, actualizada_en = now();
+end $$;
+
+-- La mía de este año: { anio, escribir (es enero o febrero), abierta (es diciembre), hay, texto (solo si se puede leer:
+-- mientras se escribe o ya abierta), escrita_en }
+create or replace function public.comunidad_capsula() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null or public.es_coach() or not public.comunidad_soy_miembro() then null else (
+    select jsonb_build_object('anio', extract(year from h.d)::integer, 'escribir', extract(month from h.d) <= 2, 'abierta', extract(month from h.d) = 12,
+             'hay', c.perfil_id is not null,
+             'texto', case when extract(month from h.d) <= 2 or extract(month from h.d) = 12 then c.texto end,
+             'escrita_en', c.creada_en)
+    from (select fbe_privado.comunidad_hoy() as d) h
+    left join public.comunidad_capsulas c on c.perfil_id = auth.uid() and c.anio = extract(year from h.d)::smallint) end
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  -- (149) sus compromisos (con sus ánimos) y su «Sé de esto»
+  delete from public.comunidad_compromisos where perfil_id = v_uid;
+  update public.comunidad_miembros set se_de = null where perfil_id = v_uid;
+  -- (150) deja de estar apuntado a la pareja del mes
+  delete from public.comunidad_pareja_apuntados where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    -- (147) las quedadas en las que confirmó que estuvo (y sus intentos de código)
+    delete from public.comunidad_evento_presentes where perfil_id = v_uid;
+    delete from public.comunidad_evento_intentos where perfil_id = v_uid;
+    -- (149) los ánimos que dio a los compromisos de otros
+    delete from public.comunidad_compromiso_animos where perfil_id = v_uid;
+    -- (150) sus parejas del mes (a quien le tocó, se le queda sin nombre) y su cápsula del tiempo
+    delete from public.comunidad_parejas_mes where perfil_id = v_uid;
+    update public.comunidad_parejas_mes set pareja_id = null where pareja_id = v_uid;
+    delete from public.comunidad_capsulas where perfil_id = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+
+-- Lo de la 150 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»
+create or replace function public.comunidad_mis_datos_150() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'pareja_del_mes_apuntado', exists (select 1 from public.comunidad_pareja_apuntados a where a.perfil_id = auth.uid()),
+    'parejas_del_mes', coalesce((select jsonb_agg(jsonb_build_object('mes', p.mes, 'pareja', case when p.pareja_id is not null then fbe_privado.comunidad_nombre(p.pareja_id) end, 'saludaste', p.saludo_en) order by p.mes)
+                                 from public.comunidad_parejas_mes p where p.perfil_id = auth.uid()), '[]'::jsonb),
+    'capsulas_del_tiempo', coalesce((select jsonb_agg(jsonb_build_object('anio', c.anio, 'texto', c.texto, 'escrita', c.creada_en) order by c.anio)
+                                     from public.comunidad_capsulas c where c.perfil_id = auth.uid()), '[]'::jsonb)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 150
+create or replace function public.comunidad_150() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 149)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+insert into public.fbe_migraciones (numero) values (150)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/151_comunidad_a_la_vez.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 151: la comunidad, tanda B2 (novena parte): entrenamos a la vez
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», la n.º 33 de «claude/propuesta-comunidad-50.md»; el 20/12 a las 10:38,
+-- «ponte de momento con la uno», lo que queda de la comunidad):
+--   Alguien del equipo dice «entreno a las 19:00» y abre un «a la vez»; quien quiere se suma. Mientras entrenan (desde un cuarto
+--   de hora antes hasta tres horas después de la hora), cada uno ve en su sesión cuántas series llevan los demás (solo cuántas:
+--   nunca kilos, repeticiones ni ejercicios) y puede «chocar» con alguien entre series (le sale en su sesión). Uno abierto por
+--   persona a la vez; hasta ocho dentro. Al salir de la comunidad deja los «a la vez» en los que estaba; borrando lo suyo, también
+--   los choques. «Descargar mis datos» lo lleva (comunidad_mis_datos_151).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 150 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 151 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 151 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 151;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 150) then  -- (2) la anterior
+    raise exception 'Falta la migración 150 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Los «a la vez» y quién está dentro
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_juntos (
+  id          uuid primary key default gen_random_uuid(),
+  creado_por  uuid not null references public.perfiles(id) on delete cascade,
+  empieza_en  timestamptz not null,
+  creado_en   timestamptz not null default now()
+);
+create index if not exists comunidad_juntos_empieza on public.comunidad_juntos (empieza_en);
+alter table public.comunidad_juntos enable row level security;   -- solo con sus funciones
+
+create table if not exists public.comunidad_juntos_miembros (
+  sala_id    uuid not null references public.comunidad_juntos(id) on delete cascade,
+  perfil_id  uuid not null references public.perfiles(id) on delete cascade,
+  atleta_id  uuid references public.atletas(id) on delete cascade,
+  unido_en   timestamptz not null default now(),
+  primary key (sala_id, perfil_id)
+);
+create index if not exists comunidad_juntos_miembros_perfil on public.comunidad_juntos_miembros (perfil_id);
+alter table public.comunidad_juntos_miembros enable row level security;
+
+create table if not exists public.comunidad_juntos_choques (
+  id       uuid primary key default gen_random_uuid(),
+  sala_id  uuid not null references public.comunidad_juntos(id) on delete cascade,
+  de       uuid not null references public.perfiles(id) on delete cascade,
+  para     uuid not null references public.perfiles(id) on delete cascade,
+  en       timestamptz not null default now(),
+  check (de <> para)
+);
+create index if not exists comunidad_juntos_choques_para on public.comunidad_juntos_choques (para, en);
+alter table public.comunidad_juntos_choques enable row level security;
+
+-- ¿Está en marcha? (de un cuarto de hora antes a tres horas después de la hora)
+create or replace function fbe_privado.comunidad_juntos_en_marcha(p_empieza timestamptz) returns boolean
+language sql stable set search_path = '' as $$
+  select now() between p_empieza - interval '15 minutes' and p_empieza + interval '3 hours'
+$$;
+
+-- Abrir uno (un atleta de la comunidad): para hoy, desde hace media hora hasta dentro de doce; uno sin terminar por persona
+create or replace function public.comunidad_juntos_crear(p_empieza timestamptz) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); v_id uuid;
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if p_empieza is null or p_empieza < now() - interval '30 minutes' or p_empieza > now() + interval '12 hours' then
+    raise exception 'Una hora de ahora a dentro de doce horas' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.comunidad_juntos j where j.creado_por = v_uid and j.empieza_en + interval '3 hours' > now()) then
+    raise exception 'Ya tienes uno abierto: quítalo antes de abrir otro' using errcode = '22023';
+  end if;
+  -- (de paso, los de hace más de dos días se borran, con quién estaba y sus choques)
+  delete from public.comunidad_juntos where empieza_en < now() - interval '2 days';
+  insert into public.comunidad_juntos (creado_por, empieza_en) values (v_uid, p_empieza) returning id into v_id;
+  insert into public.comunidad_juntos_miembros (sala_id, perfil_id, atleta_id) values (v_id, v_uid, public.mi_atleta_id());
+  return v_id;
+end $$;
+
+-- Quitarlo: quien lo abrió (o el coach)
+create or replace function public.comunidad_juntos_quitar(p_sala uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.comunidad_juntos j where j.id = p_sala and (j.creado_por = auth.uid() or public.es_coach());
+  if not found then raise exception 'Ese no lo has abierto tú' using errcode = '42501'; end if;
+end $$;
+
+-- Sumarse (o salir): hasta ocho dentro, antes de que termine
+create or replace function public.comunidad_juntos_unirme(p_sala uuid, p_si boolean default true) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); j public.comunidad_juntos;
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  select * into j from public.comunidad_juntos k where k.id = p_sala and k.empieza_en + interval '3 hours' > now();
+  if not found or not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = j.creado_por) or fbe_privado.comunidad_hay_bloqueo(v_uid, j.creado_por) then
+    raise exception 'Ese ya no está' using errcode = '22023';
+  end if;
+  if not coalesce(p_si, true) then
+    if j.creado_por = v_uid then raise exception 'Es tuyo: si no vas, quítalo' using errcode = '22023'; end if;
+    delete from public.comunidad_juntos_miembros where sala_id = p_sala and perfil_id = v_uid;
+    return;
+  end if;
+  if (select count(*) from public.comunidad_juntos_miembros m where m.sala_id = p_sala) >= 8 then raise exception 'Ya son ocho: está completo' using errcode = '22023'; end if;
+  insert into public.comunidad_juntos_miembros (sala_id, perfil_id, atleta_id) values (p_sala, v_uid, public.mi_atleta_id()) on conflict do nothing;
+end $$;
+
+-- Los de hoy que se ven (los que no han terminado), con quién está dentro y, si está en marcha, cuántas series lleva cada uno
+-- desde que empezó (solo cuántas): [{ id, creado_por, nombre, empieza_en, en_marcha, mio, dentro, miembros: [{ perfil_id,
+-- nombre, yo, series }] }]
+create or replace function public.comunidad_juntos()
+returns table (id uuid, creado_por uuid, nombre text, empieza_en timestamptz, en_marcha boolean, mio boolean, dentro boolean, miembros jsonb)
+language sql stable security definer set search_path = '' as $$
+  select j.id, j.creado_por, fbe_privado.comunidad_nombre(j.creado_por), j.empieza_en, fbe_privado.comunidad_juntos_en_marcha(j.empieza_en),
+         j.creado_por = auth.uid(),
+         exists (select 1 from public.comunidad_juntos_miembros m where m.sala_id = j.id and m.perfil_id = auth.uid()),
+         coalesce((select jsonb_agg(jsonb_build_object('perfil_id', m.perfil_id, 'nombre', fbe_privado.comunidad_nombre(m.perfil_id), 'yo', m.perfil_id = auth.uid(),
+                                                       'series', case when fbe_privado.comunidad_juntos_en_marcha(j.empieza_en) then
+                                                         (select count(*) from public.series s where s.atleta_id = m.atleta_id
+                                                            and s.registrada_en >= greatest(j.empieza_en - interval '15 minutes', m.unido_en - interval '15 minutes')
+                                                            and s.registrada_en <= j.empieza_en + interval '3 hours') end) order by m.unido_en)
+                   from public.comunidad_juntos_miembros m
+                   where m.sala_id = j.id and exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = m.perfil_id)
+                     and (public.es_coach() or not fbe_privado.comunidad_hay_bloqueo(auth.uid(), m.perfil_id))), '[]'::jsonb)
+  from public.comunidad_juntos j
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+    and j.empieza_en + interval '3 hours' > now() and j.empieza_en < now() + interval '13 hours'
+    and exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = j.creado_por)
+    and (public.es_coach() or not fbe_privado.comunidad_hay_bloqueo(auth.uid(), j.creado_por))
+  order by j.empieza_en
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. Chocar entre series
+-- ---------------------------------------------------------------------
+-- Chocar con alguien del mismo «a la vez», mientras está en marcha (una vez por minuto a la misma persona)
+create or replace function public.comunidad_juntos_chocar(p_sala uuid, p_para uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); j public.comunidad_juntos;
+begin
+  select * into j from public.comunidad_juntos k where k.id = p_sala;
+  if not found or not fbe_privado.comunidad_juntos_en_marcha(j.empieza_en) then raise exception 'Ahora no está en marcha' using errcode = '22023'; end if;
+  if not exists (select 1 from public.comunidad_juntos_miembros m where m.sala_id = p_sala and m.perfil_id = v_uid)
+     or not exists (select 1 from public.comunidad_juntos_miembros m where m.sala_id = p_sala and m.perfil_id = p_para)
+     or p_para = v_uid or fbe_privado.comunidad_hay_bloqueo(v_uid, p_para) then
+    raise exception 'Solo con alguien que entrena contigo ahora' using errcode = '22023';
+  end if;
+  if exists (select 1 from public.comunidad_juntos_choques c where c.sala_id = p_sala and c.de = v_uid and c.para = p_para and c.en > now() - interval '1 minute') then return; end if;
+  insert into public.comunidad_juntos_choques (sala_id, de, para) values (p_sala, v_uid, p_para);
+end $$;
+
+-- Los choques que me han llegado desde un momento (para enseñarlos en la sesión): [{ id, nombre, en }]
+create or replace function public.comunidad_juntos_choques_mios(p_desde timestamptz)
+returns table (id uuid, nombre text, en timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select c.id, fbe_privado.comunidad_nombre(c.de), c.en
+  from public.comunidad_juntos_choques c
+  where c.para = auth.uid() and c.en > greatest(coalesce(p_desde, now() - interval '10 minutes'), now() - interval '3 hours')
+    and not fbe_privado.comunidad_hay_bloqueo(c.de, c.para)
+  order by c.en
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  -- (149) sus compromisos (con sus ánimos) y su «Sé de esto»
+  delete from public.comunidad_compromisos where perfil_id = v_uid;
+  update public.comunidad_miembros set se_de = null where perfil_id = v_uid;
+  -- (150) deja de estar apuntado a la pareja del mes
+  delete from public.comunidad_pareja_apuntados where perfil_id = v_uid;
+  -- (151) los «a la vez» que abrió y en los que estaba
+  delete from public.comunidad_juntos where creado_por = v_uid;
+  delete from public.comunidad_juntos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    -- (147) las quedadas en las que confirmó que estuvo (y sus intentos de código)
+    delete from public.comunidad_evento_presentes where perfil_id = v_uid;
+    delete from public.comunidad_evento_intentos where perfil_id = v_uid;
+    -- (149) los ánimos que dio a los compromisos de otros
+    delete from public.comunidad_compromiso_animos where perfil_id = v_uid;
+    -- (150) sus parejas del mes (a quien le tocó, se le queda sin nombre) y su cápsula del tiempo
+    delete from public.comunidad_parejas_mes where perfil_id = v_uid;
+    update public.comunidad_parejas_mes set pareja_id = null where pareja_id = v_uid;
+    delete from public.comunidad_capsulas where perfil_id = v_uid;
+    -- (151) los choques que dio y recibió
+    delete from public.comunidad_juntos_choques where de = v_uid or para = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+
+-- Lo de la 151 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»
+create or replace function public.comunidad_mis_datos_151() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'a_la_vez', coalesce((select jsonb_agg(jsonb_build_object('a_las', j.empieza_en, 'lo_abriste', j.creado_por = auth.uid(), 'te_sumaste', m.unido_en) order by j.empieza_en)
+                          from public.comunidad_juntos_miembros m join public.comunidad_juntos j on j.id = m.sala_id where m.perfil_id = auth.uid()), '[]'::jsonb),
+    'choques_dados', (select count(*) from public.comunidad_juntos_choques c where c.de = auth.uid()),
+    'choques_recibidos', (select count(*) from public.comunidad_juntos_choques c where c.para = auth.uid())
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 151
+create or replace function public.comunidad_151() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 150)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+insert into public.fbe_migraciones (numero) values (151)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/152_comunidad_invitados_ayudantes.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 152: la comunidad, tanda B2 (décima parte): una semana de invitado y los ayudantes
+--
+-- Por qué (Pelayo, 19/12/2026: «Ponte con todas», las n.º 32 y 40 de «claude/propuesta-comunidad-50.md»; el 20/12 a las 15:28,
+-- «visto bueno a tu criterio en ambas cosas»):
+--   * Una semana de invitado: un atleta de la comunidad pide invitar a un amigo; el coach lo aprueba (o no). Aprobada, sale un
+--     enlace que vale siete días: quien lo abre, sin cuenta, ve los textos del muro (avisos del coach y publicaciones del
+--     equipo) sin nombres ni fotos de nadie, y cuántos sois. Ni publica ni comenta. No salen las preguntas al coach, lo que va
+--     para un grupo, los entrenos, ni nada de quien ha elegido «Que los invitados no vean lo que publico». Una invitación en
+--     marcha por persona y tres al mes como mucho. Se borran a los 30 días de terminar.
+--   * Ayudantes: el coach nombra hasta dos atletas de la comunidad que pueden ocultar publicaciones y comentarios de otros
+--     atletas (no borrarlos; lo del coach, nunca) y fijar un comentario útil en una publicación de un atleta. Lo que oculta
+--     un ayudante solo lo vuelve a mostrar un ayudante o el coach; lo que oculta el coach, solo el coach. El coach ve lo que
+--     hace cada uno (90 días) y le llega un aviso cuando un ayudante oculta algo. El equipo ve quiénes son los ayudantes.
+--   Al salir de la comunidad se borran sus invitaciones y deja de ser ayudante; borrando lo suyo, también lo que hizo como
+--   ayudante. «Descargar mis datos» lo lleva (comunidad_mis_datos_152).
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 151 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 152 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 152 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 152;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 151) then  -- (2) la anterior
+    raise exception 'Falta la migración 151 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Una semana de invitado
+-- ---------------------------------------------------------------------
+alter table public.comunidad_miembros add column if not exists sin_invitados boolean not null default false;
+
+create table if not exists public.comunidad_invitados (
+  id           uuid primary key default gen_random_uuid(),
+  perfil_id    uuid not null references public.perfiles(id) on delete cascade,
+  para         text not null check (char_length(btrim(para)) between 2 and 40),
+  estado       text not null default 'pendiente' check (estado in ('pendiente', 'aprobada', 'rechazada', 'retirada')),
+  token        text unique check (token is null or token ~ '^[0-9a-f]{64}$'),
+  pedida_en    timestamptz not null default now(),
+  decidida_en  timestamptz,
+  caduca_en    timestamptz,
+  vistas       integer not null default 0,
+  vista_en     timestamptz,
+  check ((estado = 'aprobada') = (token is not null and caduca_en is not null))
+);
+create index if not exists comunidad_invitados_perfil on public.comunidad_invitados (perfil_id);
+alter table public.comunidad_invitados enable row level security;   -- solo con sus funciones
+
+-- ¿En vigor? (aprobada y sin caducar)
+create or replace function fbe_privado.comunidad_invitado_vigente(p_estado text, p_caduca timestamptz) returns boolean
+language sql stable set search_path = '' as $$ select p_estado = 'aprobada' and p_caduca > now() $$;
+
+-- El texto para el invitado: las menciones, sin nombre
+create or replace function fbe_privado.comunidad_texto_invitado(p_texto text, p_menciones uuid[]) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare v text := p_texto; m uuid; n text;
+begin
+  if v is null then return null; end if;
+  foreach m in array coalesce(p_menciones, '{}') loop
+    n := fbe_privado.comunidad_nombre(m);
+    if n is not null and n <> '' then v := replace(v, '@' || n, '@alguien'); end if;
+  end loop;
+  return v;
+end $$;
+
+-- Pedirla (un atleta de la comunidad): para quién (solo su nombre, para el coach)
+create or replace function public.comunidad_invitado_pedir(p_para text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); v_para text := btrim(coalesce(p_para, '')); v_id uuid; c record;
+begin
+  if v_uid is null or public.es_coach() or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  if char_length(v_para) not between 2 and 40 or not public.texto_visible(v_para) then raise exception 'Su nombre, entre 2 y 40 letras' using errcode = '22023'; end if;
+  if exists (select 1 from public.comunidad_invitados i where i.perfil_id = v_uid
+             and (i.estado = 'pendiente' or fbe_privado.comunidad_invitado_vigente(i.estado, i.caduca_en))) then
+    raise exception 'Ya tienes una invitación en marcha' using errcode = '22023';
+  end if;
+  if (select count(*) from public.comunidad_invitados i where i.perfil_id = v_uid and i.pedida_en > now() - interval '30 days') >= 3 then
+    raise exception 'Como mucho tres invitaciones al mes' using errcode = '22023';
+  end if;
+  -- (de paso, las que terminaron hace más de 30 días se borran)
+  delete from public.comunidad_invitados i where i.estado <> 'pendiente' and coalesce(i.caduca_en, i.decidida_en) < now() - interval '30 days';
+  insert into public.comunidad_invitados (perfil_id, para) values (v_uid, v_para) returning id into v_id;
+  for c in select p.id from public.perfiles p where p.rol = 'coach' loop
+    perform fbe_privado.notificar_seguro(c.id, 'comunidad', left(fbe_privado.comunidad_nombre(v_uid) || ' quiere invitar a alguien una semana 👋', 80),
+      'Verá el muro sin nombres ni fotos. Lo apruebas (o no) en tu Panel de Equipo.', '#equipo', 'invitado:' || v_id);
+  end loop;
+  return v_id;
+end $$;
+
+-- Decidir (el coach): aprobada, sale el enlace (siete días)
+create or replace function public.comunidad_invitado_decidir(p_id uuid, p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare i public.comunidad_invitados;
+begin
+  if not public.es_coach() then raise exception 'Esto lo decide el coach' using errcode = '42501'; end if;
+  select * into i from public.comunidad_invitados k where k.id = p_id and k.estado = 'pendiente';
+  if not found then raise exception 'Esa invitación ya no está pendiente' using errcode = '22023'; end if;
+  if coalesce(p_si, false) then
+    update public.comunidad_invitados set estado = 'aprobada', decidida_en = now(), caduca_en = now() + interval '7 days',
+      token = replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+    where id = p_id;
+    perform fbe_privado.notificar_seguro(i.perfil_id, 'comunidad', 'Tu invitación está aprobada 👋',
+      left('Ya puedes mandarle el enlace a ' || i.para || ': vale una semana.', 200), '#equipo', 'invitado_ok:' || p_id);
+  else
+    update public.comunidad_invitados set estado = 'rechazada', decidida_en = now() where id = p_id;
+    perform fbe_privado.notificar_seguro(i.perfil_id, 'comunidad', 'Esta vez, tu invitación no sale adelante',
+      'Tu coach no la ha aprobado. Si quieres, pregúntale.', '#equipo', 'invitado_no:' || p_id);
+  end if;
+end $$;
+
+-- Quitarla (quien la pidió o el coach): el enlace deja de valer al momento (queda apuntada, para contar las del mes)
+create or replace function public.comunidad_invitado_quitar(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.comunidad_invitados i set estado = 'retirada', token = null, decidida_en = coalesce(i.decidida_en, now()), caduca_en = least(coalesce(i.caduca_en, now()), now())
+  where i.id = p_id and (i.perfil_id = auth.uid() or public.es_coach()) and i.estado in ('pendiente', 'aprobada');
+  if not found then raise exception 'Esa invitación no es tuya' using errcode = '42501'; end if;
+end $$;
+
+-- Las mías (un atleta: de los últimos 30 días, con el enlace si está en vigor) o, el coach, las pendientes y las en vigor
+create or replace function public.comunidad_invitados() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case
+    when auth.uid() is null then null
+    when public.es_coach() then coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'para', i.para, 'estado', i.estado, 'de', fbe_privado.comunidad_nombre(i.perfil_id),
+        'pedida_en', i.pedida_en, 'caduca_en', i.caduca_en, 'vistas', i.vistas, 'vigente', fbe_privado.comunidad_invitado_vigente(i.estado, i.caduca_en))
+        order by i.estado <> 'pendiente', i.pedida_en desc)
+      from public.comunidad_invitados i
+      where i.estado = 'pendiente' or fbe_privado.comunidad_invitado_vigente(i.estado, i.caduca_en)), '[]'::jsonb)
+    when public.comunidad_soy_miembro() then coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'para', i.para, 'estado', i.estado, 'pedida_en', i.pedida_en,
+        'caduca_en', i.caduca_en, 'vistas', i.vistas, 'vigente', fbe_privado.comunidad_invitado_vigente(i.estado, i.caduca_en),
+        'token', case when fbe_privado.comunidad_invitado_vigente(i.estado, i.caduca_en) then i.token end) order by i.pedida_en desc)
+      from public.comunidad_invitados i where i.perfil_id = auth.uid() and i.pedida_en > now() - interval '30 days'), '[]'::jsonb)
+    else null end
+$$;
+
+-- «Que los invitados no vean lo que publico»
+create or replace function public.comunidad_sin_invitados_poner(p_si boolean) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.comunidad_soy_miembro() then raise exception 'Para esto tienes que estar en la comunidad' using errcode = '42501'; end if;
+  update public.comunidad_miembros set sin_invitados = coalesce(p_si, false) where perfil_id = auth.uid() and salido_en is null;
+  return coalesce(p_si, false);
+end $$;
+create or replace function public.comunidad_sin_invitados() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select m.sin_invitados from public.comunidad_miembros m where m.perfil_id = auth.uid() and m.salido_en is null limit 1), false)
+$$;
+
+-- Lo que ve el invitado (sin sesión, con el enlace): { caducada } o { caducada: false, caduca_en, coach, miembros, posts: [{ id,
+-- tipo, del_coach, texto, foto, adjunto, reacciones, comentarios, creado_en }] }. Sin el enlace bueno, nada.
+create or replace function public.comunidad_invitado_ver(p_token text) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare i public.comunidad_invitados;
+begin
+  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then return null; end if;
+  select * into i from public.comunidad_invitados k where k.token = p_token and k.estado = 'aprobada';
+  if not found then return null; end if;
+  if i.caduca_en <= now() or not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = i.perfil_id)
+     or not exists (select 1 from public.comunidad_ajustes a where a.activa) then
+    return jsonb_build_object('caducada', true);
+  end if;
+  update public.comunidad_invitados set vistas = vistas + 1, vista_en = now() where id = i.id;
+  return jsonb_build_object(
+    'caducada', false,
+    'caduca_en', i.caduca_en,
+    'coach', (select split_part(coalesce(p.nombre, ''), ' ', 1) from public.perfiles p where p.rol = 'coach' order by p.creado_en limit 1),
+    'miembros', (select count(*) from fbe_privado.comunidad_dentro),
+    'posts', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'tipo', t.tipo, 'del_coach', t.del_coach, 'texto', t.texto, 'foto', t.foto,
+        'adjunto', t.adjunto, 'reacciones', t.reacciones, 'comentarios', t.comentarios, 'creado_en', t.creado_en) order by t.creado_en desc)
+      from (select x.id, x.tipo, x.atleta_id is null as del_coach, fbe_privado.comunidad_texto_invitado(x.texto, x.menciones) as texto,
+                   (x.foto_ruta is not null or coalesce(cardinality(x.fotos), 0) > 0) as foto, x.adjunto ->> 'titulo' as adjunto,
+                   (select count(*) from public.comunidad_reacciones r where r.post_id = x.id) as reacciones,
+                   (select count(*) from public.comunidad_comentarios c where c.post_id = x.id and not c.oculto and not c.retenido) as comentarios,
+                   coalesce(x.publicar_en, x.creado_en) as creado_en
+            from public.comunidad_posts x
+            where x.tipo in ('aviso', 'post') and coalesce(x.tema, '') <> 'pregunta' and x.texto is not null
+              and not x.oculta and not x.retenida and (x.publicar_en is null or x.publicar_en <= now()) and x.para_grupo is null
+              and coalesce(x.publicar_en, x.creado_en) > now() - interval '60 days'
+              and (case when x.atleta_id is null then exists (select 1 from public.perfiles p where p.id = x.autor_id and p.rol = 'coach')
+                        else exists (select 1 from fbe_privado.comunidad_dentro d join public.comunidad_miembros m on m.perfil_id = d.perfil_id and m.salido_en is null
+                                     where d.perfil_id = x.autor_id and not m.sin_invitados) end)
+            order by coalesce(x.publicar_en, x.creado_en) desc limit 30) t), '[]'::jsonb)
+  );
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 2. Los ayudantes
+-- ---------------------------------------------------------------------
+create table if not exists public.comunidad_ayudantes (
+  perfil_id  uuid primary key references public.perfiles(id) on delete cascade,
+  desde      timestamptz not null default now()
+);
+alter table public.comunidad_ayudantes enable row level security;
+
+-- Lo que ha ocultado un ayudante (solo eso lo puede volver a mostrar un ayudante)
+create table if not exists public.comunidad_ayudante_ocultos (
+  id             uuid primary key default gen_random_uuid(),
+  post_id        uuid references public.comunidad_posts(id) on delete cascade,
+  comentario_id  uuid references public.comunidad_comentarios(id) on delete cascade,
+  por            uuid not null references public.perfiles(id) on delete cascade,
+  en             timestamptz not null default now(),
+  check ((post_id is null) <> (comentario_id is null))
+);
+create unique index if not exists comunidad_ayudante_ocultos_post on public.comunidad_ayudante_ocultos (post_id) where post_id is not null;
+create unique index if not exists comunidad_ayudante_ocultos_com on public.comunidad_ayudante_ocultos (comentario_id) where comentario_id is not null;
+alter table public.comunidad_ayudante_ocultos enable row level security;
+
+-- Lo que hace cada ayudante (lo ve el coach; 90 días)
+create table if not exists public.comunidad_ayudante_acciones (
+  id             uuid primary key default gen_random_uuid(),
+  perfil_id      uuid not null references public.perfiles(id) on delete cascade,
+  accion         text not null check (accion in ('ocultar', 'mostrar', 'ocultar_comentario', 'mostrar_comentario', 'fijar_comentario', 'quitar_fijado')),
+  post_id        uuid references public.comunidad_posts(id) on delete cascade,
+  comentario_id  uuid references public.comunidad_comentarios(id) on delete set null,
+  autor_id       uuid references public.perfiles(id) on delete set null,
+  en             timestamptz not null default now()
+);
+create index if not exists comunidad_ayudante_acciones_en on public.comunidad_ayudante_acciones (en);
+alter table public.comunidad_ayudante_acciones enable row level security;
+
+create or replace function fbe_privado.comunidad_soy_ayudante() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and not public.es_coach() and exists (
+    select 1 from public.comunidad_ayudantes a join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id where a.perfil_id = auth.uid())
+$$;
+create or replace function fbe_privado.comunidad_ayudante_apuntar(p_accion text, p_post uuid, p_comentario uuid, p_autor uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.comunidad_ayudante_acciones where en < now() - interval '90 days';
+  insert into public.comunidad_ayudante_acciones (perfil_id, accion, post_id, comentario_id, autor_id) values (auth.uid(), p_accion, p_post, p_comentario, p_autor);
+end $$;
+
+-- Nombrar o quitar (el coach): hasta dos, de los que están en la comunidad
+create or replace function public.comunidad_ayudante_poner(p_perfil uuid, p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c record;
+begin
+  if not public.es_coach() then raise exception 'Los ayudantes los nombra el coach' using errcode = '42501'; end if;
+  if not coalesce(p_si, false) then
+    delete from public.comunidad_ayudantes where perfil_id = p_perfil;
+    return;
+  end if;
+  if not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = p_perfil) then raise exception 'Esa persona no está en la comunidad' using errcode = '22023'; end if;
+  if exists (select 1 from public.comunidad_ayudantes a where a.perfil_id = p_perfil) then return; end if;
+  if (select count(*) from public.comunidad_ayudantes a join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id) >= 2 then
+    raise exception 'Como mucho dos ayudantes: quita uno antes' using errcode = '22023';
+  end if;
+  delete from public.comunidad_ayudantes a where not exists (select 1 from fbe_privado.comunidad_dentro d where d.perfil_id = a.perfil_id);
+  insert into public.comunidad_ayudantes (perfil_id) values (p_perfil);
+  perform fbe_privado.notificar_seguro(p_perfil, 'comunidad', 'Eres ayudante del equipo 🛡️',
+    'Tu coach te pide que eches una mano: puedes ocultar lo que no deba estar en el muro y fijar comentarios útiles.', '#equipo', 'ayudante:' || p_perfil || ':' || extract(epoch from now())::bigint);
+end $$;
+
+-- Quiénes son (lo ve el equipo)
+create or replace function public.comunidad_ayudantes() returns table (perfil_id uuid, nombre text, yo boolean)
+language sql stable security definer set search_path = '' as $$
+  select a.perfil_id, fbe_privado.comunidad_nombre(a.perfil_id), a.perfil_id = auth.uid()
+  from public.comunidad_ayudantes a join fbe_privado.comunidad_dentro d on d.perfil_id = a.perfil_id
+  where auth.uid() is not null and (public.es_coach() or public.comunidad_soy_miembro())
+  order by a.desde
+$$;
+
+-- Ocultar (o volver a mostrar) la publicación de otro atleta
+create or replace function public.comunidad_ayudante_ocultar(p_post uuid, p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare x public.comunidad_posts; c record;
+begin
+  if not fbe_privado.comunidad_soy_ayudante() then raise exception 'Esto es de los ayudantes del equipo' using errcode = '42501'; end if;
+  select * into x from public.comunidad_posts k where k.id = p_post;
+  if not found then raise exception 'Esa publicación ya no está' using errcode = '22023'; end if;
+  if coalesce(p_si, true) then
+    if not public.comunidad_post_visible(x.id) or x.oculta then raise exception 'Esa publicación ya no está' using errcode = '22023'; end if;
+    if x.atleta_id is null or x.autor_id = auth.uid() then raise exception 'Solo publicaciones de otros atletas' using errcode = '22023'; end if;
+    update public.comunidad_posts set oculta = true where id = p_post;
+    insert into public.comunidad_ayudante_ocultos (post_id, por) values (p_post, auth.uid()) on conflict do nothing;
+    perform fbe_privado.comunidad_ayudante_apuntar('ocultar', p_post, null, x.autor_id);
+    for c in select p.id from public.perfiles p where p.rol = 'coach' loop
+      perform fbe_privado.notificar_seguro(c.id, 'comunidad', left(fbe_privado.comunidad_nombre(auth.uid()) || ' ha ocultado una publicación 🛡️', 80),
+        left('De ' || fbe_privado.comunidad_nombre(x.autor_id) || '. La ves en tu Panel de Equipo y puedes volver a mostrarla.', 200), '#equipo/' || p_post, 'ayudante_oculta:' || p_post);
+    end loop;
+  else
+    if not x.oculta or not exists (select 1 from public.comunidad_ayudante_ocultos o where o.post_id = p_post) then
+      raise exception 'Esa la ha ocultado el coach: solo él la vuelve a mostrar' using errcode = '22023';
+    end if;
+    update public.comunidad_posts set oculta = false where id = p_post;
+    delete from public.comunidad_ayudante_ocultos where post_id = p_post;
+    perform fbe_privado.comunidad_ayudante_apuntar('mostrar', p_post, null, x.autor_id);
+  end if;
+end $$;
+
+-- Ocultar (o volver a mostrar) el comentario de otro atleta
+create or replace function public.comunidad_ayudante_ocultar_comentario(p_comentario uuid, p_si boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare k public.comunidad_comentarios; c record;
+begin
+  if not fbe_privado.comunidad_soy_ayudante() then raise exception 'Esto es de los ayudantes del equipo' using errcode = '42501'; end if;
+  select * into k from public.comunidad_comentarios x where x.id = p_comentario;
+  if not found then raise exception 'Ese comentario ya no está' using errcode = '22023'; end if;
+  if coalesce(p_si, true) then
+    if k.oculto or not public.comunidad_comentario_visible(k.id) then raise exception 'Ese comentario ya no está' using errcode = '22023'; end if;
+    if k.atleta_id is null or k.autor_id = auth.uid() then raise exception 'Solo comentarios de otros atletas' using errcode = '22023'; end if;
+    update public.comunidad_comentarios set oculto = true where id = p_comentario;
+    insert into public.comunidad_ayudante_ocultos (comentario_id, por) values (p_comentario, auth.uid()) on conflict do nothing;
+    perform fbe_privado.comunidad_ayudante_apuntar('ocultar_comentario', k.post_id, p_comentario, k.autor_id);
+    for c in select p.id from public.perfiles p where p.rol = 'coach' loop
+      perform fbe_privado.notificar_seguro(c.id, 'comunidad', left(fbe_privado.comunidad_nombre(auth.uid()) || ' ha ocultado un comentario 🛡️', 80),
+        left('De ' || fbe_privado.comunidad_nombre(k.autor_id) || '. Lo ves en tu Panel de Equipo y puedes volver a mostrarlo.', 200), '#equipo/' || k.post_id, 'ayudante_oculto:' || p_comentario);
+    end loop;
+  else
+    if not k.oculto or not exists (select 1 from public.comunidad_ayudante_ocultos o where o.comentario_id = p_comentario) then
+      raise exception 'Ese lo ha ocultado el coach: solo él lo vuelve a mostrar' using errcode = '22023';
+    end if;
+    update public.comunidad_comentarios set oculto = false where id = p_comentario;
+    delete from public.comunidad_ayudante_ocultos where comentario_id = p_comentario;
+    perform fbe_privado.comunidad_ayudante_apuntar('mostrar_comentario', k.post_id, p_comentario, k.autor_id);
+  end if;
+end $$;
+
+-- Fijar (o quitar) un comentario útil arriba del hilo de una publicación de un atleta
+create or replace function public.comunidad_ayudante_fijar_comentario(p_post uuid, p_comentario uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare x public.comunidad_posts;
+begin
+  if not fbe_privado.comunidad_soy_ayudante() then raise exception 'Esto es de los ayudantes del equipo' using errcode = '42501'; end if;
+  select * into x from public.comunidad_posts p where p.id = p_post and public.comunidad_post_visible(p.id);
+  if not found then raise exception 'Esa publicación ya no está' using errcode = '22023'; end if;
+  if x.atleta_id is null then raise exception 'En lo del coach, lo fija el coach' using errcode = '22023'; end if;
+  if p_comentario is not null and not exists (select 1 from public.comunidad_comentarios c
+                                              where c.id = p_comentario and c.post_id = p_post and not c.oculto and not c.retenido
+                                                and public.comunidad_comentario_visible(c.id)) then
+    raise exception 'Ese comentario ya no está' using errcode = '22023';
+  end if;
+  update public.comunidad_posts set comentario_fijado = p_comentario where id = p_post;
+  perform fbe_privado.comunidad_ayudante_apuntar(case when p_comentario is null then 'quitar_fijado' else 'fijar_comentario' end, p_post, p_comentario, x.autor_id);
+  return p_comentario;
+end $$;
+
+-- El panel: un ayudante, lo que ha ocultado él (para volver a mostrarlo); el coach, lo que han hecho los ayudantes (90 días)
+create or replace function public.comunidad_ayudante_panel() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case
+    when auth.uid() is null then null
+    when public.es_coach() then jsonb_build_object('coach', true,
+      'acciones', coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'quien', fbe_privado.comunidad_nombre(a.perfil_id), 'accion', a.accion, 'post_id', a.post_id,
+          'autor', case when a.autor_id is null then null else fbe_privado.comunidad_nombre(a.autor_id) end,
+          'texto', left(coalesce((select k.texto from public.comunidad_comentarios k where k.id = a.comentario_id), (select p.texto from public.comunidad_posts p where p.id = a.post_id), ''), 140),
+          'en', a.en) order by a.en desc)
+        from (select * from public.comunidad_ayudante_acciones z where z.en > now() - interval '90 days' order by z.en desc limit 30) a), '[]'::jsonb))
+    when fbe_privado.comunidad_soy_ayudante() then jsonb_build_object('ayudante', true,
+      'ocultos', coalesce((select jsonb_agg(jsonb_build_object('id', o.id, 'tipo', case when o.post_id is null then 'comentario' else 'post' end,
+          'post_id', coalesce(o.post_id, k.post_id), 'comentario_id', o.comentario_id,
+          'autor', fbe_privado.comunidad_nombre(coalesce(p.autor_id, k.autor_id)), 'texto', left(coalesce(p.texto, k.texto, ''), 140), 'en', o.en) order by o.en desc)
+        from public.comunidad_ayudante_ocultos o
+        left join public.comunidad_posts p on p.id = o.post_id and p.oculta
+        left join public.comunidad_comentarios k on k.id = o.comentario_id and k.oculto
+        where o.por = auth.uid() and (p.id is not null or k.id is not null)), '[]'::jsonb))
+    else jsonb_build_object('ayudante', false) end
+$$;
+
+-- ---------------------------------------------------------------------
+-- 3. Salir de la comunidad, «Descargar mis datos» y la sonda
+-- ---------------------------------------------------------------------
+create or replace function public.comunidad_salir(p_borrar boolean default false) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_fotos text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Necesitas iniciar sesión' using errcode = '42501'; end if;
+  update public.comunidad_miembros set salido_en = now() where perfil_id = v_uid and salido_en is null;
+  delete from public.comunidad_companeros where de = v_uid or para = v_uid;
+  -- (053) lo que solo tiene sentido estando dentro se va siempre
+  delete from public.comunidad_intenciones where perfil_id = v_uid;
+  delete from public.comunidad_duelos where (de = v_uid or para = v_uid) and semana + 6 >= fbe_privado.comunidad_hoy();
+  update public.comunidad_padrinos set terminado_en = coalesce(terminado_en, now()) where (nuevo = v_uid or padrino = v_uid) and hasta >= fbe_privado.comunidad_hoy();
+  -- (114) y las listas de espera, las propuestas de reto pendientes y el resumen que aún no ha salido
+  delete from public.comunidad_evento_espera where perfil_id = v_uid;
+  delete from public.comunidad_retos_propuestas where perfil_id = v_uid and estado = 'pendiente';
+  delete from fbe_privado.comunidad_resumen_dia where perfil_id = v_uid;
+  -- (141) sus retos entre amigos (los suyos se borran para todos), a quién seguía y quién le seguía, su gimnasio y su estado, y
+  -- sus competiciones por venir
+  delete from public.comunidad_retos_amigos where creado_por = v_uid;
+  delete from public.comunidad_retos_amigos_miembros where perfil_id = v_uid;
+  delete from public.comunidad_seguidos where quien = v_uid or a_quien = v_uid;
+  update public.comunidad_miembros set gimnasio = null, estado = null, estado_hasta = null where perfil_id = v_uid;
+  -- (149) sus compromisos (con sus ánimos) y su «Sé de esto»
+  delete from public.comunidad_compromisos where perfil_id = v_uid;
+  update public.comunidad_miembros set se_de = null where perfil_id = v_uid;
+  -- (150) deja de estar apuntado a la pareja del mes
+  delete from public.comunidad_pareja_apuntados where perfil_id = v_uid;
+  -- (151) los «a la vez» que abrió y en los que estaba
+  delete from public.comunidad_juntos where creado_por = v_uid;
+  delete from public.comunidad_juntos_miembros where perfil_id = v_uid;
+  -- (152) sus invitaciones de una semana (el enlace deja de valer) y, si era ayudante, deja de serlo
+  delete from public.comunidad_invitados where perfil_id = v_uid;
+  delete from public.comunidad_ayudantes where perfil_id = v_uid;
+  delete from public.comunidad_competiciones where perfil_id = v_uid and fecha >= fbe_privado.comunidad_hoy();
+  delete from public.comunidad_video_propuestas p where p.estado = 'pendiente' and p.atleta_id in (select a.id from public.atletas a where a.perfil_id = v_uid);
+  -- (142) si estaba apuntado a un amigo invisible que aún no se ha sorteado, deja de estarlo
+  delete from public.comunidad_amigo_apuntados k using public.comunidad_amigo_rondas r
+   where k.ronda_id = r.id and k.perfil_id = v_uid and r.sorteado_en is null;
+  -- (145) los clubes en los que había entrado diciendo que lo había conseguido
+  delete from public.comunidad_club_miembros where perfil_id = v_uid;
+  if coalesce(p_borrar, false) and not exists (select 1 from public.perfiles p where p.id = v_uid and p.rol = 'coach') then
+    -- (113) con las notas de voz, que van en el mismo bucket que las fotos; (114) y las fotos de los comentarios
+    select coalesce(array_agg(distinct f.ruta) filter (where f.ruta is not null), '{}') into v_fotos
+    from (select unnest(coalesce(x.fotos, array[x.foto_ruta])) as ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select x.audio_ruta from public.comunidad_posts x where x.autor_id = v_uid
+          union all select k.audio_ruta from public.comunidad_comentarios k where k.autor_id = v_uid
+          union all select k.foto_ruta from public.comunidad_comentarios k where k.autor_id = v_uid) f
+    where not exists (select 1 from public.comunidad_reportes r where (r.copia_foto = f.ruta or r.copia_fotos @> array[f.ruta]) and r.resuelto_en is null);
+    delete from public.comunidad_reacciones where autor_id = v_uid;
+    delete from public.comunidad_comentario_reacciones where autor_id = v_uid;
+    delete from public.comunidad_votos where autor_id = v_uid;
+    delete from public.comunidad_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_bienvenidas where de = v_uid or para = v_uid;
+    delete from public.comunidad_guardados where perfil_id = v_uid;
+    delete from public.comunidad_evento_asistentes where perfil_id = v_uid;
+    delete from public.comunidad_duelos where de = v_uid or para = v_uid;
+    delete from public.comunidad_padrinos where nuevo = v_uid or padrino = v_uid;
+    delete from public.comunidad_votos_semana where de = v_uid or para = v_uid;
+    -- (113) los bloqueos que hizo, lo que seguía y los avisos del coach que vio
+    delete from public.comunidad_bloqueos where quien = v_uid;
+    delete from public.comunidad_seguimientos where perfil_id = v_uid;
+    delete from public.comunidad_lecturas where perfil_id = v_uid;
+    -- (114) a quién silenció, sus «a mí también» y sus propuestas de reto
+    delete from public.comunidad_silenciados where quien = v_uid;
+    delete from public.comunidad_amitambien where perfil_id = v_uid;
+    delete from public.comunidad_retos_propuestas where perfil_id = v_uid;
+    -- (141) todas sus competiciones, la suerte que deseó y sus «me ha servido»
+    delete from public.comunidad_competiciones where perfil_id = v_uid;
+    delete from public.comunidad_competicion_suerte where perfil_id = v_uid;
+    delete from public.comunidad_servido where perfil_id = v_uid;
+    -- (142) sus ánimos del amigo invisible (los que mandó y los que recibió), sus parejas y a qué se apuntó
+    delete from public.comunidad_amigo_animos where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_parejas where de = v_uid or para = v_uid;
+    delete from public.comunidad_amigo_apuntados where perfil_id = v_uid;
+    -- (143) sus respuestas a la pregunta del día, las gracias que dio y recibió y qué meses contestó el pulso (lo que contestó
+    -- nunca se guardó con su nombre: se queda en los recuentos)
+    delete from public.comunidad_dia_respuestas where perfil_id = v_uid;
+    delete from public.comunidad_gracias where de = v_uid or para = v_uid;
+    delete from public.comunidad_pulso_hecho where perfil_id = v_uid;
+    -- (147) las quedadas en las que confirmó que estuvo (y sus intentos de código)
+    delete from public.comunidad_evento_presentes where perfil_id = v_uid;
+    delete from public.comunidad_evento_intentos where perfil_id = v_uid;
+    -- (149) los ánimos que dio a los compromisos de otros
+    delete from public.comunidad_compromiso_animos where perfil_id = v_uid;
+    -- (150) sus parejas del mes (a quien le tocó, se le queda sin nombre) y su cápsula del tiempo
+    delete from public.comunidad_parejas_mes where perfil_id = v_uid;
+    update public.comunidad_parejas_mes set pareja_id = null where pareja_id = v_uid;
+    delete from public.comunidad_capsulas where perfil_id = v_uid;
+    -- (151) los choques que dio y recibió
+    delete from public.comunidad_juntos_choques where de = v_uid or para = v_uid;
+    -- (152) lo que hizo como ayudante (lo que ocultó sigue oculto: solo el coach lo puede volver a mostrar)
+    delete from public.comunidad_ayudante_acciones where perfil_id = v_uid;
+    delete from public.comunidad_ayudante_ocultos where por = v_uid;
+    update public.comunidad_eventos set cancelado_en = coalesce(cancelado_en, now()) where creado_por = v_uid and empieza_en > now();
+    delete from public.comunidad_eventos where creado_por = v_uid;   -- el aviso de que se cancela ya ha salido
+    delete from public.comunidad_comentarios where autor_id = v_uid;
+    delete from public.comunidad_posts where autor_id = v_uid;
+  end if;
+  return v_fotos;
+end $$;
+-- Lo de la 152 de cada uno, para juntarlo con comunidad_mis_datos() en «Descargar mis datos»
+create or replace function public.comunidad_mis_datos_152() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else jsonb_build_object(
+    'invitaciones', coalesce((select jsonb_agg(jsonb_build_object('para', i.para, 'estado', i.estado, 'pedida_en', i.pedida_en, 'caduca_en', i.caduca_en, 'vistas', i.vistas) order by i.pedida_en)
+                             from public.comunidad_invitados i where i.perfil_id = auth.uid()), '[]'::jsonb),
+    'que_los_invitados_no_vean_lo_que_publicas', public.comunidad_sin_invitados(),
+    'ayudante', exists (select 1 from public.comunidad_ayudantes a where a.perfil_id = auth.uid()),
+    'como_ayudante', coalesce((select jsonb_agg(jsonb_build_object('accion', a.accion, 'en', a.en) order by a.en)
+                              from public.comunidad_ayudante_acciones a where a.perfil_id = auth.uid()), '[]'::jsonb)
+  ) end
+$$;
+
+-- La app la llama para saber que la base ya tiene la 152
+create or replace function public.comunidad_152() returns boolean language sql immutable as $$ select true $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Permisos (como en la 151, y la página del invitado, sin sesión)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+
+-- (152) la página del invitado se abre sin sesión: solo esta, que pide el enlace de una invitación aprobada y en vigor
+grant execute on function public.comunidad_invitado_ver(text) to anon;
+
+insert into public.fbe_migraciones (numero) values (152)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/153_mensajes_desde_aviso.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 153: los mensajes con la app oficial (lo del servidor)
+--
+-- Por qué (Pelayo, 20/12/2026, 18:15: «Ponte con todo. Adelante»; 18:28: «Te doy visto bueno a todo»; propuesta en el doc del
+-- proyecto «claude/propuesta-mensajes-app.md»):
+--   * Desde el aviso de un mensaje del chat, sin abrir la app: responder, reaccionar y marcar como leído (y, en el iPhone de
+--     quien lo encienda, ver el texto, la foto o la nota de voz en el propio aviso). Lo hace la función «animar-aviso» con un
+--     vale firmado que lleva el aviso (o la llave de ese móvil, para compartir o escribir con Siri) y la clave de servicio:
+--     mensaje_desde_aviso, solo para el servidor, con las mismas reglas que el chat (lo hace como esa persona).
+--   * Los avisos llevan qué mensaje es («m») para abrir el chat en ese mensaje: notificaciones_por_enviar devuelve la clave.
+--   * Leer en un dispositivo quita el aviso de los demás: al marcar como leído, una fila en avisos_quitar que la función de los
+--     avisos convierte en un aviso silencioso para los móviles de esa persona (y borra en ese momento).
+--   * Mensaje importante (preparado y apagado en la app): el coach puede marcar un mensaje como importante y su aviso pasa el
+--     modo Concentración del iPhone (urgente). Solo el coach.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 152 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 153 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 153 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 153;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 152) then  -- (2) la anterior
+    raise exception 'Falta la migración 152 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Mensaje importante (solo el coach) y el aviso urgente
+-- ---------------------------------------------------------------------
+alter table public.comentarios add column if not exists importante boolean not null default false;
+alter table public.notificaciones add column if not exists urgente boolean not null default false;
+
+create or replace function fbe_privado.comentario_importante() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- solo lo pone el coach, en un mensaje suyo del chat
+  if new.importante and (new.autor <> 'coach' or not exists (select 1 from public.perfiles p where p.id = auth.uid() and p.rol = 'coach')) then
+    new.importante := false;
+  end if;
+  return new;
+end $$;
+drop trigger if exists comentarios_importante on public.comentarios;
+create trigger comentarios_importante before insert on public.comentarios
+  for each row execute function fbe_privado.comentario_importante();
+
+-- su aviso, urgente (el aviso lo crea el disparador de siempre, al_comentar; este va después)
+create or replace function fbe_privado.comentario_importante_aviso() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.importante then
+    update public.notificaciones n set urgente = true where n.clave = 'comentario:' || new.id and n.estado = 'pendiente';
+  end if;
+  return null;
+exception when others then
+  return null;
+end $$;
+drop trigger if exists comentarios_zzz_importante on public.comentarios;
+create trigger comentarios_zzz_importante after insert on public.comentarios
+  for each row when (new.importante) execute function fbe_privado.comentario_importante_aviso();
+
+-- ---------------------------------------------------------------------
+-- 2. La cola de avisos: también la clave (qué mensaje es) y si es urgente
+-- ---------------------------------------------------------------------
+drop function if exists public.notificaciones_por_enviar(integer, boolean);
+create function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
+returns table (id uuid, usuario_id uuid, tipo text, titulo text, cuerpo text, url text, caduca_en timestamptz,
+               intentos smallint, email text, suscripciones jsonb, clave text, urgente boolean)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  perform fbe_privado.solo_servidor();
+  -- (139) la limpieza de las de hace más de 30 días, una vez por hora (el minuto 7) y no en cada pasada
+  if extract(minute from now())::integer = 7 then
+    delete from public.notificaciones n
+    where n.creado_en < now() - interval '30 days' and n.estado in ('enviada', 'caducada', 'fallida');
+  end if;
+  update public.notificaciones n set estado = 'caducada'
+  where n.caduca_en < now()
+    and (n.estado = 'pendiente' or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'));
+  return query
+  with candidatas as (
+    select n.id from public.notificaciones n
+    left join public.preferencias_notificaciones p on p.usuario_id = n.usuario_id
+    where ((n.estado = 'pendiente' and n.enviar_desde <= now())
+           or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'))
+      and n.intentos < 5
+      and (exists (select 1 from public.suscripciones_push s where s.usuario_id = n.usuario_id)
+           or (p_email and coalesce(p.email, false)
+               and not exists (select 1 from public.notificaciones x
+                               where x.usuario_id = n.usuario_id and x.canal = 'email' and x.enviada_en > now() - interval '1 hour')))
+    order by n.enviar_desde
+    limit greatest(1, least(coalesce(p_limite, 100), 500))
+    for update of n skip locked
+  ), tomadas as (
+    update public.notificaciones n set estado = 'enviando', tomada_en = now(), intentos = n.intentos + 1
+    from candidatas c where n.id = c.id
+    returning n.id, n.usuario_id, n.tipo, n.titulo, n.cuerpo, n.url, n.caduca_en, n.intentos, n.clave, n.urgente
+  )
+  select t.id, t.usuario_id, t.tipo, t.titulo, t.cuerpo, t.url, t.caduca_en, t.intentos,
+         case when p_email and coalesce(p.email, false) and u.email_confirmed_at is not null then u.email::text end,
+         coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                                                       'vapid', s.vapid, 'fallos', s.fallos, 'vivo', s.vivo_token)
+                                    order by s.creada_en)
+                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb),
+         t.clave, t.urgente
+  from tomadas t
+  left join public.preferencias_notificaciones p on p.usuario_id = t.usuario_id
+  left join auth.users u on u.id = t.usuario_id;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 3. El chat desde el aviso (solo el servidor: la función «animar-aviso», con el vale ya comprobado)
+-- ---------------------------------------------------------------------
+-- p_perfil: quien recibió el aviso. p_atleta: la conversación (null: la del atleta que lo recibió). p_comentario: el mensaje
+-- del aviso (null: el último de la otra parte). Lo hace como esa persona (los disparadores del chat ven su auth.uid()).
+create or replace function public.mensaje_desde_aviso(p_perfil uuid, p_atleta uuid, p_comentario uuid, p_accion text,
+  p_texto text default null, p_emoji text default null, p_cliente uuid default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  a public.atletas;
+  c public.comentarios;
+  ar public.archivos;
+  v_autor text;
+  v_otro text;
+  v_id uuid;
+  v_t text;
+  v_n integer;
+  v_medio text;
+begin
+  if p_accion is null or p_accion not in ('responder', 'reaccion', 'leido', 'contenido') then raise exception 'Acción no válida'; end if;
+  if p_atleta is null then
+    select * into a from public.atletas x where x.perfil_id = p_perfil order by (x.estado = 'activo') desc limit 1;
+  else
+    select * into a from public.atletas x where x.id = p_atleta;
+  end if;
+  if a.id is null then raise exception 'Esa conversación ya no está'; end if;
+  if a.perfil_id = p_perfil then
+    if a.estado <> 'activo' then raise exception 'Tu cuenta no está activa'; end if;
+    v_autor := 'atleta';
+  elsif exists (select 1 from public.perfiles p where p.id = p_perfil and p.rol = 'coach') then
+    v_autor := 'coach';
+  else
+    raise exception 'Esa conversación no es tuya';
+  end if;
+  v_otro := case when v_autor = 'coach' then 'atleta' else 'coach' end;
+  -- como esa persona
+  perform set_config('request.jwt.claims', json_build_object('sub', p_perfil, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', p_perfil::text, true);
+  if p_comentario is not null then
+    select * into c from public.comentarios x where x.id = p_comentario and x.atleta_id = a.id;
+  end if;
+  if c.id is null and p_accion in ('reaccion', 'contenido') then
+    select * into c from public.comentarios x
+    where x.atleta_id = a.id and x.autor = v_otro and x.eliminado_en is null and (x.enviar_en is null or x.enviar_en <= now())
+      and ((x.sesion_id is null and x.checkin_id is null and x.archivo_id is null) or x.adjunto)
+    order by x.creado_en desc limit 1;
+  end if;
+
+  if p_accion = 'responder' then
+    v_t := btrim(coalesce(p_texto, ''));
+    if v_t = '' or length(v_t) > 4000 then raise exception 'El mensaje: de 1 a 4000 letras'; end if;
+    if p_cliente is not null then
+      select x.id into v_id from public.comentarios x where x.atleta_id = a.id and x.autor = v_autor and x.cliente_id = p_cliente;
+      if v_id is not null then return jsonb_build_object('id', v_id, 'repetido', true); end if;
+    end if;
+    insert into public.comentarios (atleta_id, autor, texto, cliente_id) values (a.id, v_autor, v_t, p_cliente) returning id into v_id;
+  end if;
+
+  if p_accion in ('responder', 'leido') then
+    -- al contestar o al marcarlo, lo de la otra parte en el chat queda leído (como al abrir el chat)
+    update public.comentarios x set leido_en = now(), entregado_en = coalesce(x.entregado_en, now())
+    where x.atleta_id = a.id and x.autor = v_otro and x.leido_en is null and x.eliminado_en is null
+      and (x.enviar_en is null or x.enviar_en <= now())
+      and ((x.sesion_id is null and x.checkin_id is null and x.archivo_id is null) or x.adjunto);
+    get diagnostics v_n = row_count;
+    if v_autor = 'coach' then
+      update public.conversacion_estado e set no_leida = false where e.atleta_id = a.id and e.no_leida;
+    end if;
+    return case when p_accion = 'responder' then jsonb_build_object('id', v_id, 'leidos', v_n) else jsonb_build_object('leidos', v_n) end;
+  end if;
+
+  if c.id is null or c.autor <> v_otro or c.eliminado_en is not null or (c.enviar_en is not null and c.enviar_en > now()) then
+    if p_accion = 'contenido' then return jsonb_build_object('nada', true); end if;
+    raise exception 'Ese mensaje ya no está';
+  end if;
+
+  if p_accion = 'reaccion' then
+    if p_emoji is null or char_length(p_emoji) not between 1 and 16 then raise exception 'Esa reacción no es un emoji'; end if;
+    insert into public.comentario_reacciones (comentario_id, usuario_id, emoji) values (c.id, p_perfil, p_emoji)
+      on conflict (comentario_id, usuario_id) do update set emoji = excluded.emoji, creado_en = now();
+    return jsonb_build_object('id', c.id, 'emoji', p_emoji);
+  end if;
+
+  -- contenido: lo que dice (sin la marca «Foto», «Vídeo»…) y, si lleva una foto, un vídeo o una nota de voz, de dónde sale su imagen o su audio
+  if c.archivo_id is not null then select * into ar from public.archivos x where x.id = c.archivo_id; end if;
+  v_medio := case when ar.id is null then null
+    when ar.tipo = 'audio' or coalesce(ar.mime, '') like 'audio/%' then 'audio'
+    when ar.tipo = 'foto_progreso' or coalesce(ar.mime, '') like 'image/%' then 'foto'
+    when ar.tipo = 'video_tecnica' or coalesce(ar.mime, '') like 'video/%' then 'video'
+    else 'documento' end;
+  return jsonb_build_object('id', c.id, 'autor', c.autor,
+    'texto', case when ar.id is not null and c.texto in ('Foto', 'Vídeo', 'Documento', 'Nota de voz') then '' else left(c.texto, 600) end,
+    'medio', v_medio, 'duracion', ar.duracion_seg,
+    'ruta', case v_medio when 'foto' then ar.ruta when 'video' then ar.poster_ruta when 'audio' then ar.ruta end);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 4. Leer en un dispositivo quita el aviso de los demás
+-- ---------------------------------------------------------------------
+create table if not exists public.avisos_quitar (
+  id          bigserial primary key,
+  usuario_id  uuid not null references public.perfiles(id) on delete cascade,
+  url         text not null check (url ~ '^#mensajes(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$'),
+  creado_en   timestamptz not null default now()
+);
+create index if not exists avisos_quitar_usuario_idx on public.avisos_quitar (usuario_id, url);
+alter table public.avisos_quitar enable row level security;
+-- (nadie la lee ni la escribe desde la app: solo el disparador y la función de los avisos)
+
+create or replace function fbe_privado.al_leer_chat() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_yo uuid := auth.uid();
+  v_url text;
+begin
+  if v_yo is null then return null; end if;
+  -- quien lee: el atleta (lo del coach) o el coach (lo de un atleta)
+  v_url := case when new.autor = 'coach' then '#mensajes' else '#mensajes/' || new.atleta_id::text end;
+  -- una por persona y conversación cada minuto (al abrir un chat se marcan muchos a la vez)
+  if exists (select 1 from public.avisos_quitar q where q.usuario_id = v_yo and q.url = v_url and q.creado_en > now() - interval '1 minute') then return null; end if;
+  -- solo si esa persona tiene un móvil con la app (iPhone o Android): en el navegador no hace falta
+  if not exists (select 1 from public.suscripciones_push s where s.usuario_id = v_yo and (s.endpoint like 'apns:%' or s.endpoint like 'fcm:%')) then return null; end if;
+  insert into public.avisos_quitar (usuario_id, url) values (v_yo, v_url);
+  return null;
+exception when others then
+  return null;
+end $$;
+drop trigger if exists comentarios_zzz_leido on public.comentarios;
+create trigger comentarios_zzz_leido after update of leido_en on public.comentarios
+  for each row when (old.leido_en is null and new.leido_en is not null) execute function fbe_privado.al_leer_chat();
+
+-- La función de los avisos las recoge (y se borran): una por persona y conversación, con sus móviles de la app
+create or replace function public.avisos_quitar_tomar(p_limite integer default 200)
+returns table (usuario_id uuid, url text, suscripciones jsonb)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  perform fbe_privado.solo_servidor();
+  delete from public.avisos_quitar q where q.creado_en < now() - interval '1 hour';
+  return query
+  with tomadas as (
+    delete from public.avisos_quitar q
+    where q.id in (select x.id from public.avisos_quitar x order by x.id limit greatest(1, least(coalesce(p_limite, 200), 500)))
+    returning q.usuario_id, q.url
+  )
+  select d.usuario_id, d.url,
+         coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint))
+                   from public.suscripciones_push s where s.usuario_id = d.usuario_id and (s.endpoint like 'apns:%' or s.endpoint like 'fcm:%')), '[]'::jsonb)
+  from (select distinct t.usuario_id, t.url from tomadas t) d;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Permisos (los de siempre y los de la 153)
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+-- (137) las de Stripe: solo el servidor
+revoke execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) from public, anon, authenticated;
+grant execute on function public.stripe_aplicar(jsonb), public.stripe_invitacion_enviada(text) to service_role;
+-- (144) el 💪 desde el aviso: solo el servidor (la función «animar-aviso», con la clave de servicio)
+revoke execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.comunidad_reaccion_desde_aviso(uuid, uuid) to service_role;
+
+-- (152) la página del invitado se abre sin sesión: solo esta, que pide el enlace de una invitación aprobada y en vigor
+grant execute on function public.comunidad_invitado_ver(text) to anon;
+-- (153) el chat desde el aviso y los avisos que se quitan: solo el servidor (la función «animar-aviso» y la de los avisos)
+revoke execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer) from public, anon, authenticated;
+grant execute on function public.mensaje_desde_aviso(uuid, uuid, uuid, text, text, text, uuid), public.avisos_quitar_tomar(integer) to service_role;
+revoke all on table public.avisos_quitar from public, anon, authenticated;
+revoke all on sequence public.avisos_quitar_id_seq from public, anon, authenticated;
+
+insert into public.fbe_migraciones (numero) values (153)  -- (3) número de esta migración
   on conflict (numero) do update set aplicada_en = excluded.aplicada_en;

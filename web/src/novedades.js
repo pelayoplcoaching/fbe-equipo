@@ -6,6 +6,95 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.354': {
+    // (20/12/2026: mensajes con la app oficial, primera parte. Visto bueno de Pelayo a todo el 20/12/2026 a las 18:28)
+    atleta: [
+      'En el chat, mantén pulsado un mensaje y toca «Recuérdamelo»: a la hora que elijas, te lleva a él.',
+      'Las fotos seguidas salen juntas en un mosaico, y verás «escribiendo…» abajo, en su sitio.',
+    ],
+    coach: [
+      'En Mensajes, desliza una conversación para archivarla o marcarla como leída; la lista va por tramos.',
+      'Con 5 mensajes o más sin leer, tu iPhone puede resumírtelos (con Apple Intelligence; no sale del móvil).',
+    ],
+  },
+  '0.353': {
+    // (20/12/2026: los invitados de una semana y los ayudantes, con la migración 152. Aprobado por Pelayo el 20/12/2026 a las 17:46)
+    atleta: [
+      'Invita a alguien a ver el equipo una semana: verá el muro sin nombres ni fotos, si tu coach lo aprueba.',
+    ],
+    coach: [
+      'En el Panel de Equipo apruebas las invitaciones de una semana y puedes nombrar hasta dos ayudantes.',
+    ],
+  },
+  '0.352': {
+    // (20/12/2026: entrenar a la vez, con la migración 151. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'En Equipo, «Entrenamos a la vez»: di a qué hora entrenas hoy y quien quiera se suma.',
+      'Mientras entrenáis, veis cuántas series lleva cada uno y os chocáis la mano entre series 👋',
+    ],
+    coach: [
+      'En el Panel de Equipo ves quién entrena a la vez hoy y puedes quitar uno si hace falta.',
+    ],
+  },
+  '0.351': {
+    // (20/12/2026: la pareja del mes y la cápsula del tiempo, con la migración 150. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'Apúntate a «La pareja del mes»: cada mes conoces a otra persona del equipo, al azar.',
+      'En enero, escribe tu cápsula del tiempo: un mensaje a tu yo de diciembre que solo lees tú.',
+    ],
+    coach: [
+      'En el Panel de Equipo ves cuántos se apuntan a la pareja del mes (nunca quién va con quién).',
+    ],
+  },
+  '0.350': {
+    // (20/12/2026: los compromisos públicos y «Sé de esto», con la migración 149. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'En Equipo, «Compromisos»: di delante del equipo qué quieres conseguir y para cuándo; los demás te animan.',
+      'Marca de qué sabes (dominadas, táperes, entrenar con turnos…) y mira en «Quién sabe de qué» a quién preguntar.',
+    ],
+    coach: [
+      'En el Panel de Equipo ves los compromisos del equipo, y puedes quitar el que no deba estar.',
+    ],
+  },
+  '0.349': {
+    // (20/12/2026: compartir y cocinar juntos, con la migración 148. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'Comparte en el equipo una guía de Aprende o un protocolo: sale en el muro con su tarjeta.',
+      'Arriba del muro, la guía de la semana para comentarla y «Cocinamos la misma»: si la haces, sube tu foto.',
+      'Después de una quedada, sube tus fotos a su álbum (hasta tres días después).',
+    ],
+    coach: [
+      'En el Panel de Equipo, elige la guía y la receta de la semana. Y sube fotos al álbum de cada quedada.',
+    ],
+  },
+  '0.348': {
+    // (20/12/2026: las quedadas de verdad, con la migración 147. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'En una quedada, pon el código que te da quien la organiza: consta que estuviste.',
+      'En las salidas de carrera, elige tu grupo de ritmo y mira con quién vas.',
+    ],
+    coach: [
+      'Un evento puede ser una salida de carrera: distancia y hasta cuatro grupos de ritmo. Y con el código ves quién vino.',
+    ],
+  },
+  '0.347': {
+    // (20/12/2026: FBE Esencial, el grupo de salida, con la migración 146. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'En Hoy, «Tus cuatro primeras semanas»: cómo vas y cuántos de tu grupo van al día.',
+      'Al acabar las doce semanas, la orla de tu grupo: cuántos habéis llegado. Tu nombre, solo si quieres.',
+    ],
+  },
+  '0.346': {
+    // (20/12/2026: la tanda B2 de la comunidad, tercera parte, con la migración 145. Aprobado por Pelayo el 20/12/2026 a las 15:28)
+    atleta: [
+      'En Retos, los clubes del equipo: algunos se llenan solos y en otros entras cuando lo consigues.',
+      'Tu coach puede dejar mensajes dentro de un reto: se abren al llegar al 25, al 50 y al 75 %.',
+    ],
+    coach: [
+      'Retos de un protocolo o de vídeos de técnica («La semana de la técnica»), con mensajes por el camino.',
+      'Crea clubes de hitos: de sesiones, de semanas completas, de tiempo en el equipo o propios («Primera dominada»).',
+    ],
+  },
   '0.345': {
     // (20/12/2026: la tanda B2 de la comunidad, segunda parte, con la migración 143. Pelayo dio el visto bueno a todo a las 11:54)
     atleta: [

@@ -116,6 +116,24 @@ export function App({ backend, api, cola }) {
     return () => { clearTimeout(t); clearTimeout(t2); };
   }, [toast]);
 
+  // (mensajes con la app oficial, F31) en el navegador, los «Recuérdamelo» que ya han llegado, con «Ver el mensaje» (en la app
+  // los avisa el móvil). Solo se carga lo suyo si hay alguno guardado
+  useEffect(() => {
+    const mirar = () => {
+      let hay = false;
+      try { hay = (localStorage.getItem('fbe-recordar-chat') || '[]') !== '[]'; } catch { /* */ }
+      if (!hay || document.visibilityState !== 'visible') return;
+      import('./recordar-chat.js').then((m) => {
+        const v = m.recordatoriosVencidos();
+        if (v.length) aviso(v[v.length - 1].texto, 'ok', { texto: 'Ver el mensaje', fn: () => m.irAlMensaje(v[v.length - 1].url, v[v.length - 1].m) });
+      }).catch(() => {});
+    };
+    const t = setInterval(mirar, 30000);
+    const t0 = setTimeout(mirar, 4000);
+    document.addEventListener('visibilitychange', mirar);
+    return () => { clearInterval(t); clearTimeout(t0); document.removeEventListener('visibilitychange', mirar); };
+  }, []);
+
   // Decide qué pantalla toca según la sesión. Serializado: los avisos de Auth y las recargas pueden llegar a la vez.
   const cadena = useRef(Promise.resolve());
   function resolver(forzar = false) {

@@ -52,6 +52,7 @@ const BuscadorTodo = perezoso(() => import('./BuscadorTodo.jsx'), 'BuscadorTodo'
 const HojaManual = perezoso(() => import('../Manual.jsx'), 'HojaManual', { mientras: null });
 // (nativas) solo en la app: los vídeos grabados con el iPhone bloqueado
 const VideosBloqueada = perezoso(() => import('./VideosBloqueada.jsx'), 'VideosBloqueada', { mientras: null });
+const AvisoDentro = perezoso(() => import('../AvisoDentro.jsx'), 'AvisoDentro', { mientras: null });
 const Equipo = perezoso(() => import('../Comunidad.jsx'), 'Equipo');
 const Checkin = perezoso(() => import('./Checkin.jsx'), 'Checkin');
 // (v0.207, rendimiento) Al abrir la app solo se carga Hoy: la sesión y el resto de pantallas van en su propio trozo, que
@@ -398,6 +399,8 @@ export function AtletaApp() {
   return (
     <>
       <Pantallas {...{ sesionId, pendientesArchivos, propio, compartido, cerrarSesion, releer, salud, tab, dia, TABS, checkinPendiente, respuestasSueltas, mensajesSinLeer, nuevasEquipo, irAPestana, salirModoAtleta, insignia, atletaId: atleta.id }} />
+      {/* (mensajes con la app oficial, B62) lo nuevo de tu coach, en un aviso de la app si estás en otra pantalla */}
+      {!propio && <AvisoDentro n={mensajesSinLeer} listo={!!noLeidos.datos} en={sesionId ? 'sesion' : tab} ultimo={(noLeidos.datos || []).find((c) => api.esMensaje(c)) || null} alAbrir={() => irAPestana('mensajes')} />}
       {videoEnlace && <VideoEnlazado key={`${videoEnlace.id}@${videoEnlace.t}`} id={videoEnlace.id} t={videoEnlace.t} alCerrar={() => setVideoEnlace(null)} />}
       {/* (v0.56) las novedades de la política, una vez (el coach en su modo atleta, no) */}
       {!propio && <AvisoPrivacidad alTerminar={() => setPrivacidadLista(true)} />}
@@ -469,7 +472,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   return (
     <div class={`app ${sesionId ? 'en-sesion' : ''} ${conActividad ? 'con-actividad' : ''}`}>
       {conActividad && <ActividadSesion datos={enCurso} alVolver={(id) => compartido.abrirSesion(id)} />}
-      <InsigniaApp n={propio ? 0 : insignia} />
+      <InsigniaApp n={propio ? 0 : insignia} m={propio ? 0 : mensajesSinLeer} />
       <PildoraSubida />
       {!propio && <RecibirCompartido programa={compartido.programa} />}
       {/* (nativas) los vídeos grabados con el iPhone bloqueado */}
@@ -541,8 +544,9 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
 }
 
 // El número en el icono de la app (donde se puede): se pone al día con lo que hay
-function InsigniaApp({ n }) {
-  useEffect(() => { ponerInsignia(n); }, [n]);
+// (mensajes, F29) o solo los mensajes, si lo eliges en Notificaciones
+function InsigniaApp({ n, m = 0 }) {
+  useEffect(() => { ponerInsignia(leerAjustes().insigniaMensajes ? m : n); }, [n, m]);
   return null;
 }
 

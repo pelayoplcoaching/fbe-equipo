@@ -1,4 +1,5 @@
 import { useMarcaPagina } from '../marca-pagina.js';
+import { vibrar as tocar } from '../hapticos.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useApp } from '../comunes.jsx';
 import { perezoso } from '../perezoso.jsx';
@@ -24,7 +25,9 @@ import {
 // El micro se suelta en cuanto se para (no se queda encendido).
 // El reloj se puede cambiar en las pruebas (window.__fbeRelojVoz): así se prueba el límite sin esperarlo.
 const reloj = () => (typeof globalThis.__fbeRelojVoz === 'function' ? globalThis.__fbeRelojVoz() : performance.now());
-const vibrar = (ms = 25) => { try { if (leerAjustes().vibracion) navigator.vibrate?.(ms); } catch { /* */ } };   // ms: milisegundos o un patrón
+// (mensajes con la app oficial, B59) con la vibración de la casa (ui/hapticos.js): en la app de iPhone, la de verdad (antes,
+// navigator.vibrate, que el iPhone no tiene)
+const vibrar = (ms = 25) => { try { if (leerAjustes().vibracion !== false) tocar(ms, { sonido: false }); } catch { /* */ } };   // ms: milisegundos, un patrón o su nombre
 // Lo grabado y sin enviar, por conversación (se conserva al cambiar de pantalla; no al cerrar la app ni al cerrar sesión)
 const borradores = new Map();
 // (revisión) Hay navegadores que siguen diciendo «preguntar» después de dar el permiso (no lo recuerdan): si en esta página
@@ -200,7 +203,9 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
       setSeg(s); setVivos(ondaViva(x.niveles, 28));
       op.current.alGrabando?.();   // «grabando audio…» para la otra parte (el canal ya lo espacia)
       // (v0.180) a 10 s del final, un toque
-      if (!x.avisado && quedaPoco(s, op.current.limite)) { x.avisado = true; vibrar([30, 60, 30]); }
+      if (!x.avisado && quedaPoco(s, op.current.limite)) { x.avisado = true; x.tic = Math.floor(s); vibrar([30, 60, 30]); }
+      // (mensajes, B59) y en esos diez últimos segundos, un tic por segundo
+      else if (x.avisado && Math.floor(s) !== x.tic) { x.tic = Math.floor(s); vibrar('chat-tic'); }
       // Al llegar al límite, se para sola (y lo grabado se queda)
       if (alLimite(s, op.current.limite)) { x.seg = op.current.limite; x.limite = true; vibrar(60); parar(); }
     }, 100);
@@ -597,7 +602,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
         <audio ref={audio} src={url} preload="metadata" data-pausa-musica
           onPlay={(e) => { if (sonandoAhora && sonandoAhora !== e.currentTarget) { try { sonandoAhora.pause(); } catch { /* */ } } sonandoAhora = e.currentTarget; x.current.reintentado = false; x.current.intento = false; setSonando(true); alSonar(e.currentTarget); alReproducir?.(); }}
           onPause={(e) => { setSonando(false); alCallar(); sesionAudio('auto'); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
-          onEnded={() => { setSonando(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
+          onEnded={() => { tocar('chat-fin-nota', { sonido: false }); setSonando(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
           onLoadedMetadata={(e) => { if (x.current.pendiente > 0.3) { try { e.currentTarget.currentTime = x.current.pendiente; } catch { /* */ } x.current.pendiente = 0; } }}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onError={alFallar} />
       )}

@@ -156,6 +156,8 @@ export function escucharAvisos() {
       }
       if (accion === 'fbe-hecho' || accion === 'fbe-comido') { if (document.visibilityState === 'visible') import('../ui/widgets-app.js').then((m) => m.aplicarMarcasOtraVez()).catch(() => {}); return; }
       if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue ?? datos.fbe_texto, h)).catch(() => {});
+      // (mensajes con la app oficial, F32) si el aviso dice qué mensaje es («m»), el chat va a ese mensaje
+      if (/^[0-9a-f-]{36}$/.test(String(datos.m || '')) && /^#mensajes/.test(h)) { try { sessionStorage.setItem('fbe-ir-mensaje', String(datos.m)); } catch { /* */ } }
       // (#empezar: a Hoy y a la sesión que toca, ui/atleta/AtletaApp.jsx)
       if (accion === 'fbe-empezar') { location.hash = '#empezar'; return; }
       // (13/12/2026) a su sitio exacto (destinoDeAviso); si ya se estaba en esa pantalla, se le avisa igual (hashchange), y la
@@ -168,6 +170,13 @@ export function escucharAvisos() {
       } else window.dispatchEvent(new Event('fbe-notificacion'));
     });
     P.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event('fbe-notificacion')));
+    // (mensajes con la app oficial, F31) el aviso de «Recuérdamelo» (uno del propio móvil): a su chat y a su mensaje
+    try {
+      avisos()?.addListener?.('localNotificationActionPerformed', (a) => {
+        const x = a?.notification?.extra || {};
+        if (x.recordar && /^#mensajes/.test(String(x.url || ''))) import('../ui/recordar-chat.js').then((m) => m.irAlMensaje(String(x.url), x.m)).catch(() => {});
+      });
+    } catch { /* sin avisos del móvil */ }
   } catch { escuchando = false; }
 }
 

@@ -694,6 +694,10 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
   // (143) la pregunta del día (hoy, una que ha puesto el coach), con lo que han contestado Carlos y Lucía; las gracias de esta semana;
   // y el pulso encendido (aún nadie ha contestado este mes)
   sembrar143(db, { hoy, hace, ruben, carlos });
+  // (145) mensajes por el camino en el reto de constancia y tres clubes (Carlos, en «Primera dominada»)
+  sembrar145(db, { hace, carlos });
+  // (151) Rubén entrena hoy dentro de un rato y Lucía se ha sumado: Carlos lo ve en «Entrenamos a la vez»
+  sembrar151(db, { hace, ruben });
   // (v0.173, 076) el cuestionario de objetivos: en la demo todos lo han contestado ya en este bloque, menos Iván (a él
   // le sale la tarjeta en Hoy). Nadie tiene propuestas esperando
   db.objetivos_rondas = db.atletas.filter((a) => a.email !== 'ivan@fbe.demo').map((a) => ({ atleta_id: a.id, contestado_en: ahoraISO }));
@@ -1025,6 +1029,30 @@ function sembrar143(db, { hoy, hace, ruben, carlos }) {
   if (lucia) db.comunidad_gracias.push({ id: crypto.randomUUID(), de: lucia.perfil_id, para: carlos.perfil_id, texto: 'por acompañarme en mi primera semana', creado_en: hace(60 * 4) });
   db.comunidad_pulso = [];
   db.comunidad_pulso_hecho = [];
+}
+
+function sembrar151(db, { hace, ruben }) {
+  const lucia = db.atletas.find((a) => a.nombre === 'Lucía Ferrer');
+  const empieza = new Date(Math.ceil((Date.now() + 45 * 60000) / 1800000) * 1800000).toISOString();
+  const j = { id: crypto.randomUUID(), creado_por: ruben.perfil_id, empieza_en: empieza, creado_en: hace(30) };
+  db.comunidad_juntos = [j];
+  db.comunidad_juntos_miembros = [{ sala_id: j.id, perfil_id: ruben.perfil_id, atleta_id: ruben.id, unido_en: hace(30) }];
+  if (lucia) db.comunidad_juntos_miembros.push({ sala_id: j.id, perfil_id: lucia.perfil_id, atleta_id: lucia.id, unido_en: hace(10) });
+  db.comunidad_juntos_choques = [];
+}
+
+function sembrar145(db, { hace, carlos }) {
+  const coach = db.perfiles.find((p) => p.rol === 'coach');
+  const constancia = db.comunidad_retos.find((r) => r.titulo.startsWith('Reto de constancia'));
+  db.comunidad_reto_mensajes = constancia ? [
+    { reto_id: constancia.id, porcentaje: 25, texto: '¡Ya has arrancado! Lo más difícil es empezar.', creado_en: hace(60 * 24 * 6) },
+    { reto_id: constancia.id, porcentaje: 50, texto: 'A mitad de camino. Así se construye la constancia: semana a semana.', creado_en: hace(60 * 24 * 6) },
+    { reto_id: constancia.id, porcentaje: 75, texto: 'Ya se ve la meta. Cierra el reto como lo has empezado.', creado_en: hace(60 * 24 * 6) },
+  ] : [];
+  const club = (titulo, tipo, meta, dias) => { const c = { id: crypto.randomUUID(), titulo, tipo, meta, creado_por: coach?.id || null, creado_en: hace(60 * 24 * dias) }; return c; };
+  const dominada = club('Primera dominada', 'propio', null, 9);
+  db.comunidad_clubes = [dominada, club('Diez sesiones', 'sesiones', 10, 8), club('Un año en el equipo', 'meses', 12, 7)];
+  db.comunidad_club_miembros = carlos ? [{ club_id: dominada.id, perfil_id: carlos.perfil_id, desde: hace(60 * 24 * 2) }] : [];
 }
 
 // (carrera, 056) Las sesiones de calidad de partida de la biblioteca del coach (las mismas que pone la migración 056)

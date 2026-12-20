@@ -26,6 +26,12 @@ import { useComunidad1219 } from './AnioEquipo.jsx';
 import { useCon141 } from './Comunidad141.jsx';
 import { DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
 import { Panel143, useCon143 } from './Comunidad143.jsx';
+import { EventoVivo, CarreraEnEvento, carreraDelFormulario, useCon147 } from './Comunidad147.jsx';
+import { FotosQuedada, Panel148 } from './Comunidad148.jsx';
+import { CompromisosEquipo } from './Comunidad149.jsx';
+import { ParejaCoach } from './Comunidad150.jsx';
+import { EntrenamosALaVez } from './Comunidad151.jsx';
+import { InvitadosCoach, AyudantesCoach } from './Comunidad152.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -104,6 +110,10 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
         </div>
       </div>
       {e.descripcion && <p class="peq post-texto">{e.descripcion}</p>}
+      {/* (147) la salida de carrera, el código para confirmar que estuviste y «Fueron N» */}
+      {estado !== 'cancelado' && <EventoVivo e={e} coach={coach} gestiona={gestiona} alCambiar={alCambiar} />}
+      {/* (148) el álbum de la quedada (cuando ya ha empezado) */}
+      {estado !== 'cancelado' && <FotosQuedada e={e} coach={coach} gestiona={gestiona} alCambiar={alCambiar} />}
       <div class="ev-quien">
         {e.van.length > 0 && (
           <span class="ev-caras" aria-hidden="true">
@@ -329,13 +339,19 @@ export function HojaEvento({ evento = null, alCerrar, alGuardar, quedada = false
   const con143 = useCon143();
   const [repetir, setRepetir] = useState(0);
   const puedeRepetir = con143 && !evento && !quedada;
+  // (147) la salida de carrera (opcional)
+  const con147 = useCon147();
+  const [carrera, setCarrera] = useState(() => (evento?.carrera ? { si: true, km: String(evento.carrera.km), ritmos: evento.carrera.ritmos.join(', ') } : { si: false, km: '', ritmos: '' }));
   const c = (k) => (ev) => setF({ ...f, [k]: ev.currentTarget.value });
   const problema = eventoValido(f);
   const guardar = (ev) => {
     ev.preventDefault();
     una(async () => {
       try {
+        const car = con147 ? carreraDelFormulario(carrera) : null;
+        if (car?.error) throw new Error(car.error);
         const r = await api.guardarEvento(f, evento?.id || null);
+        if (con147 && (r?.id || evento?.id) && (car || evento?.carrera)) await c19.carreraEvento(r?.id || evento.id, car ? car.km : null, car ? car.ritmos : null);
         const n = puedeRepetir && repetir > 0 && r?.id ? await c19.repetirEvento(r.id, repetir) : 0;
         aviso(evento ? (quedada ? 'Quedada guardada' : 'Evento guardado') : quedada ? 'Quedada propuesta: ya la ven en el muro (y tú vas)' : n ? `Evento creado, y ${n === 1 ? '1 semana más' : `${n} semanas más`}: ya lo ven en el muro` : 'Evento creado: ya lo ven en el muro');
         alGuardar();
@@ -357,6 +373,7 @@ export function HojaEvento({ evento = null, alCerrar, alGuardar, quedada = false
           <textarea id="ev-desc" class="area" rows={3} maxLength={MAX_DESCRIPCION_EVENTO} value={f.descripcion} onInput={c('descripcion')} /></div>
         <div class="campo"><label for="ev-plazas">Plazas (opcional)</label>
           <input id="ev-plazas" type="number" inputMode="numeric" min="1" max={quedada ? 30 : MAX_PLAZAS_EVENTO} class="entrada entrada-num" value={f.plazas} onInput={c('plazas')} placeholder="Sin límite" /></div>
+        <CarreraEnEvento valor={carrera} alCambiar={setCarrera} />
         {puedeRepetir && (
           <div class="campo"><label for="ev-repetir">Se repite</label>
             <select id="ev-repetir" class="entrada" value={repetir} onChange={(ev) => setRepetir(Number(ev.currentTarget.value))}>
@@ -691,6 +708,12 @@ export function PanelComunidad() {
       <PanelParticipacion />
       {/* (143) los rituales y la pregunta del día, el pulso, las horas del equipo y las gracias */}
       <Panel143 />
+      <Panel148 />
+      <CompromisosEquipo coach />
+      <ParejaCoach />
+      <EntrenamosALaVez coach />
+      <InvitadosCoach />
+      <AyudantesCoach />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>
