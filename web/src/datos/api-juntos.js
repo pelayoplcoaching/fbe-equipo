@@ -1,7 +1,7 @@
 // (1.0.5, puntos 5, 12 y 13; migración 134) La pregunta del mes, el grupo de salida y la racha compartida: lo que se pide
 // a la base. Fuera del arranque: lo importan solo sus pantallas. b: el backend. Sin la 134: null (o [], o false), y la
 // pantalla no enseña lo que no puede hacer.
-const falta = (e) => /esencial_votos|esencial_preguntas_votacion|esencial_votar|esencial_mi_grupo|mis_rachas|racha_|rachas|en_votacion|respuesta_video/.test(`${e?.message || ''}`)
+const falta = (e) => /esencial_votos|esencial_preguntas_votacion|esencial_votar|esencial_mi_grupo|esencial_reto_inicio|esencial_orla|mis_rachas|racha_|rachas|en_votacion|respuesta_video/.test(`${e?.message || ''}`)
   && /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883|42703|42P01/i.test(`${e?.message || ''} ${e?.code || ''}`);
 const o = (vacio) => (e) => { if (falta(e)) return vacio; throw e; };
 
@@ -41,6 +41,11 @@ export function contestarPreguntaMes(b, id, { respuesta, pregunta, video = null 
 // ---------- El grupo de salida ----------
 // { lunes, semana, personas, entrenado, autores } | null
 export const miGrupo = (b) => b.rpc('esencial_mi_grupo', {}).catch(o(null));
+// (146) «Tus cuatro primeras semanas»: { lunes, semana, mias: ['si'|'no'|'pausa'|null × 4], personas, al_dia } | null (de la semana 1 a la 5)
+export const retoInicio = (b) => b.rpc('esencial_reto_inicio', {}).catch(o(null));
+// (146) La orla del grupo: { lunes, empezasteis, llegasteis, sesiones, semanas, con_nombre, nombres } | null (de la semana 13 a la 20)
+export const orla = (b) => b.rpc('esencial_orla', {}).catch(o(null));
+export const orlaNombre = (b, si) => b.rpc('esencial_orla_nombre', { p_si: !!si });
 
 // ---------- La racha compartida ----------
 // [{ id, codigo, semanas, miembros: [{ id, nombre, yo, cumplida, toque, silencio }] }] | null (sin la 134)

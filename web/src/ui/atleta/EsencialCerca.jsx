@@ -21,6 +21,7 @@ import { LOBO } from '../marca-lobo.js';
 import * as datos from '../../datos/api-esencial.js';
 import * as juntos from '../../datos/api-juntos.js';
 import { contestadasNuevas, lineaGrupo, lineaSemanaGrupo } from '../../logica/juntos.js';
+import { RetoInicio, OrlaGrupo } from './EsencialGrupo146.jsx';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
 import { Arte, ArteMini, hayArte } from './EsencialArte.jsx';
@@ -415,6 +416,9 @@ export function CercaAbajo({ p, cuestionario = null, recargar, pruebasFuera = fa
           </span>
         </section>
       )}
+      {/* (146) del grupo de salida: «Tus cuatro primeras semanas» (de la 1 a la 5) y la orla (de la 13 a la 20) */}
+      <RetoInicio dep={ss.filter((s) => s.completada).length} />
+      <OrlaGrupo />
       {verVa && (
         <section class="nota-coach cer-va" aria-label="¿Te vas?" data-aviso="pide" data-aviso-prio="20" data-aviso-nombre={`¿Te vas ${va.cuando}?`}>
           <Icono n="calendario" />

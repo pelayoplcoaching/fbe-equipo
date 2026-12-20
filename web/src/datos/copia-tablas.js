@@ -114,4 +114,6 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_reto_mensajes: 'los mensajes del coach dentro de un reto (al 25, al 50 y al 75 %): van con su reto y solo sirven mientras dura',
   comunidad_clubes: 'los clubes de hitos que crea el coach: se vuelven a crear en un momento',
   comunidad_club_miembros: 'quién ha dicho que lo ha conseguido en cada club propio: es de cada atleta (va en «Descargar mis datos»)',
+  // (146) si cada uno quiere salir con su nombre en la orla de su grupo: va por funciones
+  esencial_orla: 'si cada atleta de FBE Esencial quiere salir con su nombre en la orla de su grupo: lo elige él (va en «Descargar mis datos»)',
 });

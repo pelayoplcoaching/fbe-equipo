@@ -6,6 +6,13 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.347': {
+    // (20/12/2026: FBE Esencial, el grupo de salida, con la migración 146. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'En Hoy, «Tus cuatro primeras semanas»: cómo vas y cuántos de tu grupo van al día.',
+      'Al acabar las doce semanas, la orla de tu grupo: cuántos habéis llegado. Tu nombre, solo si quieres.',
+    ],
+  },
   '0.346': {
     // (20/12/2026: la tanda B2 de la comunidad, tercera parte, con la migración 145. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

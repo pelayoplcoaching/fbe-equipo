@@ -95,3 +95,32 @@ export const RESULTADO_TOQUE = {
   silencio: (n) => `${n} tiene los toques apagados.`,
   no: () => 'No se ha podido mandar el toque.',
 };
+
+// ---------- (146) «Tus cuatro primeras semanas» y la orla del grupo ----------
+// Cada semana: 'si' (cumplida: al menos la mitad de sus sesiones), 'no', 'pausa' o null (aún no)
+export const ESTADO_SEMANA = { si: 'cumplida', no: 'sin cumplir', pausa: 'en pausa' };
+export const cumplidas = (mias = []) => mias.filter((x) => x === 'si').length;
+// La línea de arriba: cómo va (o cómo acabó, en la semana 5)
+export function lineaRetoInicio(r) {
+  if (!r?.mias) return null;
+  const n = cumplidas(r.mias);
+  if (Number(r.semana) >= 5) return n === 4 ? '¡Tus cuatro primeras semanas, cumplidas! Arranque hecho.' : `Tus cuatro primeras semanas: ${n} de 4 cumplidas. El arranque ya está hecho.`;
+  return n ? `Llevas ${n} de 4 cumplidas.` : 'Cumple tu primera semana: con la mitad de tus sesiones vale.';
+}
+// Del grupo, solo cifras (con menos de tres, nada)
+export function lineaRetoGrupo(r) {
+  if (!r || !(Number(r.personas) >= GRUPO_MIN)) return null;
+  const a = Number(r.al_dia) || 0;
+  return `De tu grupo, ${a} de ${r.personas} ${a === 1 ? 'va' : 'van'} al día.`;
+}
+// La orla
+export function lineasOrla(o) {
+  if (!o) return [];
+  const l = [`Empezasteis ${o.empezasteis}. Habéis llegado entrenando a la semana 12: ${o.llegasteis}.`];
+  l.push(`Entre todos, ${o.sesiones} ${Number(o.sesiones) === 1 ? 'sesión' : 'sesiones'} y ${o.semanas} ${Number(o.semanas) === 1 ? 'semana cumplida' : 'semanas cumplidas'}.`);
+  return l;
+}
+export function nombresOrla(nombres = []) {
+  if (!nombres.length) return '';
+  return nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+}

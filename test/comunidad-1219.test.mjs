@@ -306,17 +306,17 @@ console.log('\nLa 141 en la app (con la demo)');
   {
     const ip = legal.PRIVACIDAD.find((x) => x[0] === 'La app de iPhone')?.[1] || '';
     check(/resumir un hilo largo de la comunidad \(con Apple Intelligence, solo con lo que ya ves en ese hilo; el resumen no se guarda\)/.test(ip)
-      && PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
+      && PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.68' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.67', '2026-12.68').length === 1,
       '(A2 #11) la política 2026-12.68: el resumen de un hilo, en tu iPhone (y su novedad, corta)');
   }
-  check(legal.VERSION_LEGAL === '2026-12.71' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.71', 'con la 141, la política vigente (2026-12.69 desde el amigo invisible)');
+  check(legal.VERSION_LEGAL === '2026-12.72' && legal.VERSION_LEGAL_SIN_141 === '2026-12.66' && await api.versionLegal() === '2026-12.72', 'con la 141, la política vigente (2026-12.69 desde el amigo invisible)');
   const sin141 = crearApi({ ...b, rpc: (f, a) => (f === 'comunidad_141' ? Promise.reject(new Error('Could not find the function public.comunidad_141 in the schema cache')) : b.rpc(f, a)) });
   check(await sin141.versionLegal() === '2026-12.66' && (await comunidad1219(sin141, b).con141()) === false, 'sin la 141, la base se queda en la 2026-12.66 y la app no enseña nada de la tanda');
   check(secc('Tus vídeos de técnica').startsWith('Tus vídeos de técnica siguen siendo privados: los veis tú y tu coach. Solo si tú decides compartir uno en el equipo')
     && secc('Tus vídeos de técnica').includes('nunca los kilos, el tempo ni lo que habéis hablado sobre el vídeo') && !secc('Tus vídeos de técnica').includes('nadie más. Si al enviar')
     && secc('La comunidad, a tu medida').includes('A quién sigues de cerca («Mis personas») solo lo ves tú.') && secc('La comunidad, a tu medida').includes('tu gimnasio y tu estado'),
     'la política dice que un vídeo solo se ve si se comparte (con la corrección, sin kilos) y lo demás que se ve solo si se elige');
-  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[5][3] === '2026-12.67' && PN.NOVEDADES_PRIVACIDAD[5][2].length <= 260 && PN.novedadesDesde('2026-12.66', '2026-12.67').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso de privacidad, corta y con un título que no repite otro');
   await como('ruben');
   const d141 = await b.rpc('comunidad_mis_datos_141', {});
@@ -361,10 +361,10 @@ console.log('\nEl amigo invisible de ánimos (la demo, como la 142)');
   const legal2 = await import('../web/src/legal.js');
   const PN2 = await import('../web/src/logica/privacidad-novedades.js');
   const med = legal2.PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
-  check(legal2.VERSION_LEGAL === '2026-12.71' && legal2.VERSION_LEGAL_SIN_142 === '2026-12.68' && await api2.versionLegal() === '2026-12.71'
+  check(legal2.VERSION_LEGAL === '2026-12.72' && legal2.VERSION_LEGAL_SIN_142 === '2026-12.68' && await api2.versionLegal() === '2026-12.72'
     && /amigo invisible de ánimos que organiza tu coach/.test(med) && /nadie más lo sabe, ni tu coach/.test(med) && med.trim().endsWith('y después lo borra.') === med.trim().endsWith('y después lo borra.')
     && med.indexOf('amigo invisible') < med.indexOf('Todo esto va en «Descargar mis datos»')
-    && PN2.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.69' && PN2.NOVEDADES_PRIVACIDAD[2][2].length <= 260, '(142) la política 2026-12.69: el amigo invisible (y su novedad, corta)');
+    && PN2.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.69' && PN2.NOVEDADES_PRIVACIDAD[3][2].length <= 260, '(142) la política 2026-12.69: el amigo invisible (y su novedad, corta)');
   const sin142 = crearApi({ ...b2, rpc: (f, a) => (f === 'comunidad_142' ? Promise.reject(new Error('Could not find the function public.comunidad_142 in the schema cache')) : b2.rpc(f, a)) });
   check(await sin142.versionLegal() === '2026-12.68', 'sin la 142, la base se queda en la 2026-12.68');
   await como2('pelayo');
@@ -400,7 +400,7 @@ console.log('\nLa pregunta del día, las gracias, el bingo, el pulso, los grupos
   const c3 = comunidad1219(api3, b3);
   const como3 = (quien) => b3.auth.entrar(`${quien}@fbe.demo`, 'demo');
   await como3('ruben');
-  check(await c3.con143() === true && await api3.versionLegal() === '2026-12.71', 'la demo tiene la 143 (y la política vigente)');
+  check(await c3.con143() === true && await api3.versionLegal() === '2026-12.72', 'la demo tiene la 143 (y la política vigente)');
   let pd = await c3.preguntaDia();
   check(pd?.pregunta === '¿Qué vais a entrenar hoy?' && pd.tipo === 'coach' && pd.respuestas.length === 2 && !pd.respuestas.some((r) => r.yo), 'Rubén ve la pregunta de hoy (la del coach) y lo que han contestado Carlos y Lucía');
   await c3.responderPregunta('  Espalda   y bíceps ');
@@ -453,8 +453,8 @@ console.log('\nLa pregunta del día, las gracias, el bingo, el pulso, los grupos
   const legal3 = await import('../web/src/legal.js');
   const PN3 = await import('../web/src/logica/privacidad-novedades.js');
   const med = legal3.PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
-  check(legal3.VERSION_LEGAL === '2026-12.71' && legal3.VERSION_LEGAL_SIN_143 === '2026-12.69' && /pregunta del día/.test(med) && /no se guarda con tu nombre/.test(med)
-    && med.indexOf('pulso') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN3.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.70' && PN3.NOVEDADES_PRIVACIDAD[1][2].length <= 260
+  check(legal3.VERSION_LEGAL === '2026-12.72' && legal3.VERSION_LEGAL_SIN_143 === '2026-12.69' && /pregunta del día/.test(med) && /no se guarda con tu nombre/.test(med)
+    && med.indexOf('pulso') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN3.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.70' && PN3.NOVEDADES_PRIVACIDAD[2][2].length <= 260
     && new Set(PN3.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN3.NOVEDADES_PRIVACIDAD.length, '(143) la política 2026-12.70 (y su novedad, corta y con título propio)');
   const sin143 = crearApi({ ...b3, rpc: (f, a) => (f === 'comunidad_143' ? Promise.reject(new Error('Could not find the function public.comunidad_143 in the schema cache')) : b3.rpc(f, a)) });
   check(await sin143.versionLegal() === '2026-12.69', 'sin la 143, la base se queda en la 2026-12.69');

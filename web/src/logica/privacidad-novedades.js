@@ -15,6 +15,7 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
   // 2026-12.70: la pregunta del día, las gracias, el bingo, el pulso, las horas y los grupos, con la 143 (aprobado por Pelayo el 20/12/2026, 11:54).
+  ['candado', 'Tu grupo: las cuatro primeras semanas y la orla', 'En FBE Esencial, cuántos de tu grupo van al día en sus cuatro primeras semanas (solo cifras) y, al acabar, la orla: tu nombre de pila solo si eliges salir.', '2026-12.72'],
   ['candado', 'Retos de protocolos y clubes', 'En un reto de un protocolo o de vídeos de técnica, el equipo ve cuántos días o cuántos vídeos llevas (nunca los vídeos). En los clubes sales con tu nombre al llegar a su cifra. Nada si no sales en el ranking.', '2026-12.71'],
   ['candado', 'La pregunta del día, las gracias y el pulso', 'Tu respuesta a la pregunta del día y tus gracias las ve el equipo con tu nombre. El pulso del equipo es anónimo: solo se guardan los recuentos. Las horas del equipo y el bingo, sin nombres.', '2026-12.70'],
   // 2026-12.69: el amigo invisible de ánimos, con la 142 (aprobado por Pelayo el 20/12/2026, 8:53).
