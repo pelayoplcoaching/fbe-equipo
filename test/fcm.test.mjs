@@ -237,18 +237,18 @@ console.log('La política 2026-12.66 (aprobada el 12/12/2026 y, la frase de los 
   const notif = legal.PRIVACIDAD.find(([t]) => t === 'Notificaciones')?.[1] || '';
   const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de Android');
   const and = legal.PRIVACIDAD[i]?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.74' && legal.VERSION_LEGAL_SIN_135 === '2026-12.65', 'la vigente, la 2026-12.66; sin la 135, la 2026-12.65');
+  check(legal.VERSION_LEGAL === '2026-12.75' && legal.VERSION_LEGAL_SIN_135 === '2026-12.65', 'la vigente, la 2026-12.66; sin la 135, la 2026-12.65');
   check(notif.includes('En las apps de iPhone y de Android, los avisos llegan a través del servicio de avisos de Apple o de Google; para eso guardamos el identificador de avisos de tu móvil. Llevan lo mismo que en el navegador, pero sin su cifrado añadido.'),
     '«Notificaciones», con la frase aprobada de las apps');
   check(legal.PRIVACIDAD[i - 1]?.[0] === 'La app de iPhone' && and.startsWith('Si conectas Health Connect, la app lee en tu móvil tus pasos, tu sueño, tu pulso en reposo y tu variabilidad (HRV)')
     && and.includes('apunta solo la modalidad y los minutos') && and.includes('se guarda también en Health Connect, una vez al día') && and.includes('puedes quitarle el permiso cuando quieras desde Health Connect.') && and.endsWith('la respiración y la meditación de tus protocolos, como atención plena (la duración).'),
     '«La app de Android», el párrafo aprobado, detrás de «La app de iPhone»');
-  check(PN.NOVEDADES_PRIVACIDAD[8][3] === '2026-12.66' && PN.NOVEDADES_PRIVACIDAD[8][2].length <= 260 && PN.novedadesDesde('2026-12.65', '2026-12.66').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[9][3] === '2026-12.66' && PN.NOVEDADES_PRIVACIDAD[9][2].length <= 260 && PN.novedadesDesde('2026-12.65', '2026-12.66').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
   const sin135 = crearApi({ ...b, rpc: (f, a) => (f === 'android_135' ? Promise.reject(new Error('Could not find the function public.android_135 in the schema cache')) : b.rpc(f, a)) });
-  check(await crearApi(b).versionLegal() === '2026-12.74' && await sin135.versionLegal() === '2026-12.65', 'con la 135, la 2026-12.66; sin ella, la base se queda en la 2026-12.65 (lo que admite)');
+  check(await crearApi(b).versionLegal() === '2026-12.75' && await sin135.versionLegal() === '2026-12.65', 'con la 135, la 2026-12.66; sin ella, la base se queda en la 2026-12.65 (lo que admite)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

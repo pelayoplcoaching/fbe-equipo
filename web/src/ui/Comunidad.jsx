@@ -83,6 +83,7 @@ import { PreguntaDia, GraciasEquipo, BingoMes, PulsoEquipo, HorasEquipo, Selecto
 import { useCon145, useMensajesRetos, ProtocoloReto, MensajesReto, ClubesEquipo } from './Comunidad145.jsx';
 import { useCon147 } from './Comunidad147.jsx';
 import { SemanaEquipo, TarjetaAdjunto, MarcaFoto148, useCon148 } from './Comunidad148.jsx';
+import { CompromisosEquipo, QuienSabe, FichaSeDe, SeDeEnPerfil, useCon149 } from './Comunidad149.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -287,6 +288,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         {ver('duelos') && <PlegableEquipo id="duelos" titulo="Duelos" icono="trofeo" cuenta=".duelo-fila"><Duelos cambios={cambios} /></PlegableEquipo>}
         {/* (141) quién compite y cuándo */}
         <PlegableEquipo id="competiciones" titulo="Competiciones" icono="trofeo" cuenta=".comp-item"><Competiciones cambios={cambios} /></PlegableEquipo>
+        {/* (149) los compromisos del equipo y quién sabe de qué */}
+        <CompromisosEquipo cambios={cambios} />
+        <QuienSabe cambios={cambios} />
         {/* (143) las gracias de esta semana y la pasada, y a qué horas entrena el equipo */}
         <GraciasEquipo cambios={cambios} />
         <HorasEquipo />
@@ -324,6 +328,7 @@ function QueSeComparte() {
   const con145 = useCon145();
   const con147 = useCon147();
   const con148 = useCon148();
+  const con149 = useCon149();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -338,6 +343,7 @@ function QueSeComparte() {
           {con145 && <li>En los retos de un protocolo o de vídeos de técnica, cuántos días o vídeos llevas (nunca los vídeos); y tu nombre en los clubes a los que llegas o en los que entras.</li>}
           {con147 && <li>Si confirmas con el código que estuviste en una quedada, tu nombre entre los que fueron; y tu grupo de ritmo en las salidas de carrera.</li>}
           {con148 && <li>Las guías y los protocolos que compartes, y tus fotos de una quedada o de la receta de la semana, con tu nombre.</li>}
+          {con149 && <li>Tus compromisos (y a quién animas) y de qué sabes, si lo dices, con tu nombre.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">
@@ -2829,6 +2835,7 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
           )}
           {/* (141) su estado, dónde entrena y a cuántas personas ha ayudado */}
           {!x.coach && <FichaEnPerfil perfilId={perfilId} yo={x.yo} />}
+          {!x.coach && <SeDeEnPerfil perfilId={perfilId} yo={x.yo} />}
           <InsigniasPerfil lista={insignias.datos?.[perfilId] || []} yo={x.yo} />
           {/* (19/12/2026) lo que tenéis en común y «Comparar constancia» (solo si los dos salís en el ranking; nunca kilos) */}
           {!x.yo && !x.coach && !soyCoach && <CompararConstancia perfilId={perfilId} nombre={x.nombre} retos={x.retos_titulos || []} />}
@@ -2970,6 +2977,7 @@ function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambia
         </form>
         {/* (141) el gimnasio y el estado, voluntarios */}
         <FichaMiembro miembro={miembro} />
+        <FichaSeDe />
         <div class="panel"><ul class="lista">
           <Interruptor id="eq-sin-ranking" texto="No salir en el ranking" ayuda="Ni en el ranking ni en su podio, ni en los retos de los demás (lo tuyo no suma en los de «Entre todos» ni en los de «Por equipos»), ni tu racha, tus retos, tus insignias ni tus compañeros de racha en tu perfil. Tú sigues viendo lo tuyo." valor={!!miembro.sin_ranking} desactivado={ocupado}
             alCambiar={(v) => hacer(() => api.ajustesComunidad({ sinRanking: v }), v ? 'Ya no sales en el ranking' : 'Vuelves a salir en el ranking')} />

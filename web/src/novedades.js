@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.350': {
+    // (20/12/2026: los compromisos públicos y «Sé de esto», con la migración 149. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'En Equipo, «Compromisos»: di delante del equipo qué quieres conseguir y para cuándo; los demás te animan.',
+      'Marca de qué sabes (dominadas, táperes, entrenar con turnos…) y mira en «Quién sabe de qué» a quién preguntar.',
+    ],
+    coach: [
+      'En el Panel de Equipo ves los compromisos del equipo, y puedes quitar el que no deba estar.',
+    ],
+  },
   '0.349': {
     // (20/12/2026: compartir y cocinar juntos, con la migración 148. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

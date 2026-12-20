@@ -72,6 +72,16 @@ export const falta148 = (e) => {
   }
   throw e;
 };
+// (149) Igual, para los compromisos públicos y «Sé de esto»
+export const AVISO_149 = 'Esto aún no está disponible: falta poner al día la base (migración 149)';
+export const falta149 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(compromiso(s|_poner|_cumplido|_quitar|_animar)|se_de(_poner)?|149)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_149} (supabase/migraciones/149_comunidad_personas.sql).`);
+  }
+  throw e;
+};
 // (un nombre de archivo al azar, como el de las fotos del muro)
 const aleatorio148 = () => (globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, '').slice(0, 10);
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
@@ -291,6 +301,17 @@ function crear(api, b) {
     // sube, la publicación se borra
     async subirFotoQuedada(eventoId, blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_quedada', { p_evento: eventoId, p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
     async subirFotoReceta(blob, texto = '') { return subir148((ruta) => b.rpc('comunidad_foto_receta_semana', { p_ruta: ruta, p_texto: String(texto ?? '').trim() || null }), blob); },
+    // ---- (149) Compromisos públicos y «Sé de esto»
+    async con149() { return api.comunidad149(); },
+    // [{ id, perfil_id, nombre, texto, fecha, cumplido_en, animos, animado, mio }]
+    async compromisos() { return (await b.rpc('comunidad_compromisos', {}).catch(() => null)) || []; },
+    async ponerCompromiso(texto, fecha) { return b.rpc('comunidad_compromiso_poner', { p_texto: String(texto ?? '').trim(), p_fecha: fecha }).catch(falta149); },
+    async cumplirCompromiso(id) { return b.rpc('comunidad_compromiso_cumplido', { p_id: id }).catch(falta149); },
+    async quitarCompromiso(id) { return b.rpc('comunidad_compromiso_quitar', { p_id: id }).catch(falta149); },
+    async animarCompromiso(id, si = true) { return b.rpc('comunidad_compromiso_animar', { p_id: id, p_si: !!si }).catch(falta149); },
+    // [{ perfil_id, nombre, temas, yo }]
+    async seDe() { return (await b.rpc('comunidad_se_de', {}).catch(() => null)) || []; },
+    async ponerSeDe(temas) { return b.rpc('comunidad_se_de_poner', { p_temas: temas || [] }).catch(falta149); },
   };
   return f;
 }

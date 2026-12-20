@@ -28,6 +28,7 @@ import { DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
 import { Panel143, useCon143 } from './Comunidad143.jsx';
 import { EventoVivo, CarreraEnEvento, carreraDelFormulario, useCon147 } from './Comunidad147.jsx';
 import { FotosQuedada, Panel148 } from './Comunidad148.jsx';
+import { CompromisosEquipo } from './Comunidad149.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -705,6 +706,7 @@ export function PanelComunidad() {
       {/* (143) los rituales y la pregunta del día, el pulso, las horas del equipo y las gracias */}
       <Panel143 />
       <Panel148 />
+      <CompromisosEquipo coach />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>

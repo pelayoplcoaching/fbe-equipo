@@ -7886,6 +7886,14 @@ if (parte('Compartir y cocinar juntos (148)')) try {
   fallos++;
   console.log('  ✗ la comunidad 148:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (149) Compromisos públicos y «Sé de esto»
+if (parte('Compromisos y «Sé de esto» (149)')) try {
+  const { probarComunidad149 } = await import('./e2e-comunidad-149.mjs');
+  await probarComunidad149({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 149:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

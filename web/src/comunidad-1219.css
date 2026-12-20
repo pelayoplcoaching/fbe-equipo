@@ -527,3 +527,27 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c48-al-equipo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { white-space: nowrap; }
 .c48-al-equipo-prot:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--morado); }
 @media (max-width: 380px) { .c48-adjunto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c48-adj-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: start; } }
+
+/* (149, 20/12/2026) Compromisos publicos y "Se de esto": la lista de compromisos, el boton de animar, las fichas de los temas
+   en los ajustes del equipo, la linea del perfil y "Quien sabe de que" */
+.c49-lista:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-8); }
+.c49-item:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--hoja-2); }
+.c49-cumplido:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--ok-suave); }
+.c49-sello:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; justify-content: center; width: 2.2em; height: 2.2em; border-radius: var(--r-10); background: var(--acento-a12); color: var(--morado); }
+.c49-cumplido .c49-sello:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--oro-suave); color: var(--oro-400); }
+.c49-texto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; }
+.c49-quien:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--tinta-3); }
+.c49-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; }
+.c49-acciones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { gap: var(--esp-4); }
+.c49-animar:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 2.75rem; }
+.c49-animar[aria-pressed="true"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-500); background: var(--acento-a12); }
+.c49-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-14); }
+.c49-nuevo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c49-temas:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.c49-tema:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-4) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta-2); font-size: var(--letra-14); cursor: pointer; }
+.c49-tema[aria-pressed="true"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-500); background: var(--acento-500); color: var(--hoja); }
+.c49-tema:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-medio) solid var(--foco); outline-offset: 2px; }
+.c49-en-perfil:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; overflow-wrap: anywhere; }
+.c49-sabe:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); }
+.c49-sabe-item:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-2); padding-bottom: var(--esp-6); border-bottom: var(--filo-fino) solid var(--linea); }
+@media (max-width: 380px) { .c49-item:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c49-acciones:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: end; } }

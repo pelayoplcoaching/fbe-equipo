@@ -121,4 +121,6 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_evento_presentes: 'quién confirmó con el código que estuvo en cada quedada: es de cada atleta (va en «Descargar mis datos»)',
   comunidad_evento_intentos: 'cuántas veces ha fallado alguien el código de una quedada: solo sirve para no adivinarlo',
   comunidad_semana_elegida: 'la guía y la receta de la semana del equipo: las elige el coach y se cambian cada semana',
+  comunidad_compromisos: 'los compromisos que cada uno hace en el equipo: van en «Descargar mis datos» de cada uno y se borran al salir',
+  comunidad_compromiso_animos: 'quién anima el compromiso de quién: van en «Descargar mis datos» de cada uno',
 });
