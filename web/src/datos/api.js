@@ -48,7 +48,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -546,6 +546,8 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_145', 'comunidad_mis_datos_145', 'comunidad_reto_mensajes', 'comunidad_clubes',
   // (146) FBE Esencial: las cuatro primeras semanas y la orla, que solo se leen
   'esencial_146', 'esencial_mis_datos_146', 'esencial_reto_inicio', 'esencial_orla',
+  // (147) las quedadas de verdad, lo que solo se lee
+  'comunidad_147', 'comunidad_mis_datos_147', 'comunidad_eventos_ritmos', 'comunidad_eventos_presentes',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
@@ -1390,6 +1392,7 @@ export function crearApi(backend, opciones = {}) {
     // (143) la pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso, publicar para un grupo y las horas
     async comunidad143() { return sondaComunidad(143); },
     async comunidad145() { return sondaComunidad(145); },
+    async comunidad147() { return sondaComunidad(147); },
     // (146) la de FBE Esencial (su función se llama esencial_146)
     async esencial146() {
       if (!api._v146) {
@@ -1984,6 +1987,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.comunidad145()), VERSION_LEGAL_SIN_145],
         // (146) FBE Esencial: «Tus cuatro primeras semanas» y la orla del grupo: sin la 146, la 2026-12.71
         [si(() => api.esencial146()), VERSION_LEGAL_SIN_146],
+        // (147) las quedadas de verdad (el código y los grupos de ritmo): sin la 147, la 2026-12.72
+        [si(() => api.comunidad147()), VERSION_LEGAL_SIN_147],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -6526,6 +6531,9 @@ export function crearApi(backend, opciones = {}) {
         // (145) y los clubes en los que has entrado diciendo que lo has conseguido
         const extra145 = out.comunidad ? await b.rpc('comunidad_mis_datos_145', {}).catch(() => null) : null;
         if (extra145) out.comunidad = { ...out.comunidad, ...extra145 };
+        // (147) y las quedadas en las que confirmaste que estuviste, y tus grupos de ritmo
+        const extra147 = out.comunidad ? await b.rpc('comunidad_mis_datos_147', {}).catch(() => null) : null;
+        if (extra147) out.comunidad = { ...out.comunidad, ...extra147 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']

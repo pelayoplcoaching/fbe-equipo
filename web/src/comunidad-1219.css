@@ -474,3 +474,19 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c45-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-10); }
 .c45-tipos:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; }
 .c45-miembros:not(#e#e#e#e#e#e#e#e#e#e#e#e) li { padding: var(--esp-8) 0; border-bottom: var(--filo-fino) solid var(--linea); }
+
+/* (147, 20/12/2026) Quedadas de verdad: la salida de carrera con sus grupos de ritmo, el código y «Fueron N» */
+.c47-vivo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-8); }
+.c47-carrera:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+.c47-car-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; }
+.c47-grupos:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
+.c47-grupo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--esp-8); }
+.c47-ritmo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 5.2em; padding: var(--esp-2) var(--esp-6); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--acento-500); font-size: var(--letra-12); font-weight: 700; text-align: center; }
+.c47-grupo.c47-mio .c47-ritmo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--acento-500); color: var(--hoja); }
+.c47-codigo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-4); justify-items: start; }
+.c47-num:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-4) var(--esp-14); border: var(--filo-medio) dashed var(--oro-400); border-radius: var(--r-10); background: var(--oro-suave); font-size: var(--letra-24); font-weight: 800; letter-spacing: 0.2em; }
+.c47-estuve:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); }
+.c47-input:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: 6.5em; letter-spacing: 0.2em; text-align: center; }
+.c47-fueron:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; color: var(--ok); overflow-wrap: anywhere; }
+.c47-casilla:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-8); cursor: pointer; }
+.c47-casilla:not(#e#e#e#e#e#e#e#e#e#e#e#e) input { accent-color: var(--acento-500); }

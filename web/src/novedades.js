@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.348': {
+    // (20/12/2026: las quedadas de verdad, con la migración 147. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'En una quedada, pon el código que te da quien la organiza: consta que estuviste.',
+      'En las salidas de carrera, elige tu grupo de ritmo y mira con quién vas.',
+    ],
+    coach: [
+      'Un evento puede ser una salida de carrera: distancia y hasta cuatro grupos de ritmo. Y con el código ves quién vino.',
+    ],
+  },
   '0.347': {
     // (20/12/2026: FBE Esencial, el grupo de salida, con la migración 146. BORRADOR: falta el visto bueno de Pelayo)
     atleta: [

@@ -197,7 +197,7 @@ const CASCADA = {
   comunidad_comentarios: [['comunidad_comentario_reacciones', 'comentario_id'], ['comunidad_servido', 'comentario_id']],   // (141) y sus «me ha servido»
   // Como la 042: el reparto de un reto por equipos se va con el reto
   comunidad_retos: [['comunidad_reto_equipos', 'reto_id'], ['comunidad_reto_mensajes', 'reto_id']],
-  comunidad_eventos: [['comunidad_evento_asistentes', 'evento_id'], ['comunidad_evento_espera', 'evento_id']],
+  comunidad_eventos: [['comunidad_evento_asistentes', 'evento_id'], ['comunidad_evento_espera', 'evento_id'], ['comunidad_evento_codigos', 'evento_id'], ['comunidad_evento_presentes', 'evento_id'], ['comunidad_evento_intentos', 'evento_id']],
   recetas: [['recetas_atleta', 'receta_id'], ['recetas_favoritas', 'receta_id']],
   habitos: [['registros_habito', 'habito_id']],
   menu_comidas: [['menu_fotos', 'entrada_id']],   // (079) la foto se va con su comida
@@ -222,7 +222,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -356,6 +356,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_club_miembros: () => false,
     // (146) si sale con su nombre en la orla, por sus funciones
     esencial_orla: () => false,
+    // (147) el código, quién estuvo y los intentos, por sus funciones
+    comunidad_evento_codigos: () => false,
+    comunidad_evento_presentes: () => false,
+    comunidad_evento_intentos: () => false,
     comunidad_retos_amigos_miembros: (x) => x.perfil_id === sesion?.user.id,
     comunidad_seguidos: (x) => x.quien === sesion?.user.id,
     comunidad_competiciones: (x) => x.perfil_id === sesion?.user.id,
@@ -2015,7 +2019,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       'comunidad_retos_amigos', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competiciones', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'comunidad_amigo_rondas', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'comunidad_amigo_animos',
       'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_gracias', 'comunidad_pulso', 'comunidad_pulso_hecho',
       // (145)
-      'comunidad_reto_mensajes', 'comunidad_clubes', 'comunidad_club_miembros', 'esencial_orla'].includes(t)) throw sinPermiso();
+      'comunidad_reto_mensajes', 'comunidad_clubes', 'comunidad_club_miembros', 'esencial_orla', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -3518,6 +3522,81 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   }
   // (143) La pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso (solo recuentos), los
   // grupos y las horas del equipo, como la migración
+  // (147) Como la 147: las quedadas de verdad (salidas de carrera por ritmos y el código para confirmar que se estuvo)
+  function rpc147(nombre, args, uid, coach, yo) {
+    if (!/^comunidad_(147|mis_datos_147|evento_carrera|evento_ritmo|evento_codigo|evento_estuve|eventos_ritmos|eventos_presentes)$/.test(nombre)) return undefined;
+    const miembro = () => { if (!uid || coach || !soyMiembro()) throw new Error('Para esto tienes que estar en la comunidad'); };
+    const organiza = (e) => !!uid && (coach || e?.creado_por === uid);
+    const abierto = (e) => !!e && !e.cancelado_en && Date.now() >= Date.parse(e.empieza_en) - 30 * 60e3 && Date.now() <= Date.parse(e.empieza_en) + 6 * 3600e3;
+    const ve = () => !!uid && (coach || soyMiembro());
+    const nombreDe = (pid) => dentroTodos().find((m) => m.perfil_id === pid)?.nombre || null;
+    switch (nombre) {
+      case 'comunidad_147': return true;
+      case 'comunidad_evento_carrera': {
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (!organiza(e)) throw new Error('Solo quien organiza el evento');
+        if (e.cancelado_en || Date.parse(e.empieza_en) <= Date.now()) throw new Error('Ese evento ya no se puede cambiar');
+        if (args.p_km == null) { e.carrera = null; for (const a of tabla('comunidad_evento_asistentes')) if (a.evento_id === e.id) a.ritmo = null; return null; }
+        const km = Math.round(Number(args.p_km) * 10) / 10, rs = args.p_ritmos || [];
+        if (!(km >= 1 && km <= 50) || !(rs.length >= 1 && rs.length <= 4) || new Set(rs).size !== rs.length || rs.some((r) => !/^[3-9]:[0-5][0-9]$/.test(r))) throw new Error('La distancia, de 1 a 50 km; y de 1 a 4 ritmos distintos, como 5:30');
+        e.carrera = { km, ritmos: rs };
+        for (const a of tabla('comunidad_evento_asistentes')) if (a.evento_id === e.id && a.ritmo && !rs.includes(a.ritmo)) a.ritmo = null;
+        return null;
+      }
+      case 'comunidad_evento_ritmo': {
+        miembro();
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (!e || e.cancelado_en || !e.carrera) throw new Error('Ese evento no es una salida de carrera');
+        if (args.p_ritmo != null && !e.carrera.ritmos.includes(args.p_ritmo)) throw new Error('Ese ritmo no está en la salida');
+        const a = tabla('comunidad_evento_asistentes').find((x) => x.evento_id === e.id && x.perfil_id === uid && x.va);
+        if (!a) throw new Error('Apúntate primero');
+        a.ritmo = args.p_ritmo ?? null;
+        return null;
+      }
+      case 'comunidad_eventos_ritmos': {
+        if (!ve()) return [];
+        return tabla('comunidad_evento_asistentes').filter((a) => a.va && a.ritmo && buscar('comunidad_eventos', a.evento_id)?.carrera && (nombreDe(a.perfil_id) || a.perfil_id === uid))
+          .map((a) => ({ evento_id: a.evento_id, ritmo: a.ritmo, perfil_id: a.perfil_id, nombre: nombreDe(a.perfil_id) || 'Tú', yo: a.perfil_id === uid }));
+      }
+      case 'comunidad_evento_codigo': {
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (!organiza(e)) throw new Error('Solo quien organiza el evento');
+        if (!abierto(e)) return null;
+        let c = tabla('comunidad_evento_codigos').find((x) => x.evento_id === e.id);
+        if (!c) { c = { evento_id: e.id, codigo: String(Math.floor(Math.random() * 10000)).padStart(4, '0'), creado_en: ahora() }; tabla('comunidad_evento_codigos').push(c); }
+        return c.codigo;
+      }
+      case 'comunidad_evento_estuve': {
+        miembro();
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (tabla('comunidad_evento_presentes').some((p) => p.evento_id === args.p_evento && p.perfil_id === uid)) return 'ya';
+        if (!abierto(e)) return 'cerrado';
+        let i = tabla('comunidad_evento_intentos').find((x) => x.evento_id === e.id && x.perfil_id === uid);
+        if (i && i.n >= 5) return 'tope';
+        const bien = tabla('comunidad_evento_codigos').find((x) => x.evento_id === e.id)?.codigo;
+        if (!bien || String(args.p_codigo ?? '').trim() !== bien) {
+          if (!i) { i = { evento_id: e.id, perfil_id: uid, n: 0 }; tabla('comunidad_evento_intentos').push(i); }
+          i.n += 1;
+          return i.n >= 5 ? 'tope' : 'mal';
+        }
+        tabla('comunidad_evento_presentes').push({ evento_id: e.id, perfil_id: uid, en: ahora() });
+        return 'ok';
+      }
+      case 'comunidad_eventos_presentes': {
+        if (!ve()) return [];
+        return tabla('comunidad_evento_presentes').filter((p) => nombreDe(p.perfil_id) || p.perfil_id === uid)
+          .sort((a, b2) => String(a.en).localeCompare(String(b2.en))).map((p) => ({ evento_id: p.evento_id, perfil_id: p.perfil_id, nombre: nombreDe(p.perfil_id) || 'Tú', yo: p.perfil_id === uid }));
+      }
+      case 'comunidad_mis_datos_147': {
+        if (!uid) return null;
+        const t = (id) => buscar('comunidad_eventos', id)?.titulo || '';
+        return { quedadas_en_las_que_estuve: tabla('comunidad_evento_presentes').filter((p) => p.perfil_id === uid).map((p) => ({ evento: t(p.evento_id), confirmado: p.en })),
+          ritmos_elegidos: tabla('comunidad_evento_asistentes').filter((a) => a.perfil_id === uid && a.ritmo).map((a) => ({ evento: t(a.evento_id), ritmo: a.ritmo })) };
+      }
+      default: return undefined;
+    }
+  }
+
   // (145) Como la 145: los mensajes por el camino de un reto y los clubes de hitos
   function rpc145(nombre, args, uid, coach, yo) {
     if (!/^comunidad_(145|mis_datos_145|reto_mensaje|club)/.test(nombre)) return undefined;
@@ -3869,6 +3948,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (r143 !== undefined) return r143;
     const r145 = rpc145(nombre, args || {}, uid, coach, yo);
     if (r145 !== undefined) return r145;
+    const r147 = rpc147(nombre, args || {}, uid, coach, yo);
+    if (r147 !== undefined) return r147;
     const r114 = rpc114(nombre, args || {}, uid, coach, yo);
     if (r114 !== undefined) return r114;
     const r113 = rpc113(nombre, args || {}, uid, coach, yo);
@@ -3936,6 +4017,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           db.comunidad_amigo_animos = tabla('comunidad_amigo_animos').filter((a) => a.de !== uid && a.para !== uid);
           db.comunidad_amigo_parejas = tabla('comunidad_amigo_parejas').filter((k) => k.de !== uid && k.para !== uid);
           db.comunidad_amigo_apuntados = tabla('comunidad_amigo_apuntados').filter((k) => k.perfil_id !== uid);
+          // (147) las quedadas en las que confirmó que estuvo y sus intentos
+          db.comunidad_evento_presentes = tabla('comunidad_evento_presentes').filter((p) => p.perfil_id !== uid);
+          db.comunidad_evento_intentos = tabla('comunidad_evento_intentos').filter((p) => p.perfil_id !== uid);
           // (143) sus respuestas a la pregunta del día, sus gracias (dadas y recibidas) y qué meses contestó el pulso
           db.comunidad_dia_respuestas = tabla('comunidad_dia_respuestas').filter((r) => r.perfil_id !== uid);
           db.comunidad_gracias = tabla('comunidad_gracias').filter((g) => g.de !== uid && g.para !== uid);

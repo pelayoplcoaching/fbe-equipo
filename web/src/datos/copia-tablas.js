@@ -116,4 +116,8 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_club_miembros: 'quién ha dicho que lo ha conseguido en cada club propio: es de cada atleta (va en «Descargar mis datos»)',
   // (146) si cada uno quiere salir con su nombre en la orla de su grupo: va por funciones
   esencial_orla: 'si cada atleta de FBE Esencial quiere salir con su nombre en la orla de su grupo: lo elige él (va en «Descargar mis datos»)',
+  // (147) las quedadas de verdad: van por funciones
+  comunidad_evento_codigos: 'el código de cada quedada para confirmar que se estuvo: solo sirve unas horas',
+  comunidad_evento_presentes: 'quién confirmó con el código que estuvo en cada quedada: es de cada atleta (va en «Descargar mis datos»)',
+  comunidad_evento_intentos: 'cuántas veces ha fallado alguien el código de una quedada: solo sirve para no adivinarlo',
 });

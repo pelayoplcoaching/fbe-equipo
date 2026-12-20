@@ -52,6 +52,16 @@ export const falta145 = (e) => {
   }
   throw e;
 };
+// (147) Igual, para las quedadas de verdad
+export const AVISO_147 = 'Esto aún no está disponible: falta poner al día la base (migración 147)';
+export const falta147 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(evento_(carrera|ritmo|codigo|estuve)|eventos_(ritmos|presentes)|147)/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883|42P01/i.test(m)) {
+    throw new Error(`${AVISO_147} (supabase/migraciones/147_comunidad_quedadas.sql).`);
+  }
+  throw e;
+};
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
@@ -230,6 +240,19 @@ function crear(api, b) {
     async borrarClub(id) { return b.rpc('comunidad_club_borrar', { p_club: id }).catch(falta145); },
     async entrarClub(id) { return b.rpc('comunidad_club_entrar', { p_club: id }).catch(falta145); },
     async salirClub(id, perfilId = null) { return b.rpc('comunidad_club_salir', { p_club: id, p_perfil: perfilId }).catch(falta145); },
+    // ---- (147) Quedadas de verdad: las salidas de carrera (ritmos) y quién estuvo (con el código)
+    async con147() { return api.comunidad147(); },
+    async carreraEvento(id, km, ritmos) { return b.rpc('comunidad_evento_carrera', { p_evento: id, p_km: km == null ? null : Number(km), p_ritmos: ritmos || null }).catch(falta147); },
+    async ritmoEvento(id, ritmo) { return b.rpc('comunidad_evento_ritmo', { p_evento: id, p_ritmo: ritmo || null }).catch(falta147); },
+    // { ritmos: [{ evento_id, ritmo, perfil_id, nombre }], presentes: [{ evento_id, perfil_id, nombre, yo }] }
+    async eventos147() {
+      const [ritmos, presentes] = await Promise.all([b.rpc('comunidad_eventos_ritmos', {}).catch(() => null), b.rpc('comunidad_eventos_presentes', {}).catch(() => null)]);
+      return { ritmos: ritmos || [], presentes: presentes || [] };
+    },
+    // El código (solo quien organiza, y solo desde media hora antes hasta seis horas después) o null
+    async codigoEvento(id) { return b.rpc('comunidad_evento_codigo', { p_evento: id }).catch(falta147); },
+    // → 'ok' | 'ya' | 'mal' | 'tope' | 'cerrado'
+    async estuveEvento(id, codigo) { return b.rpc('comunidad_evento_estuve', { p_evento: id, p_codigo: String(codigo ?? '') }).catch(falta147); },
   };
   return f;
 }

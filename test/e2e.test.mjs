@@ -7870,6 +7870,15 @@ if (parte('Retos de protocolos y de técnica, mensajes por el camino y clubes (1
   console.log('  ✗ la comunidad 145:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (147) Quedadas de verdad: la salida de carrera con sus grupos de ritmo y el código para confirmar que se estuvo
+if (parte('Quedadas de verdad: el código y los grupos de ritmo (147)')) try {
+  const { probarComunidad147 } = await import('./e2e-comunidad-147.mjs');
+  await probarComunidad147({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 147:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

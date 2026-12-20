@@ -81,6 +81,7 @@ import { etiquetaEnCurso, sugerenciasEtiqueta, insertarEtiqueta, etiquetaDe } fr
 import { AmigoInvisible } from './AmigoInvisible.jsx';
 import { PreguntaDia, GraciasEquipo, BingoMes, PulsoEquipo, HorasEquipo, SelectorGrupo, ChipGrupo, AYUDA_GRUPO, useCon143 } from './Comunidad143.jsx';
 import { useCon145, useMensajesRetos, ProtocoloReto, MensajesReto, ClubesEquipo } from './Comunidad145.jsx';
+import { useCon147 } from './Comunidad147.jsx';
 import { MEDIDAS_145, PLANTILLAS_RETO_145, plantillaReto145, esPlantilla145, cuentaReto } from '../logica/comunidad-145.js';
 // (A2 #11) el resumen de un hilo largo, hecho en el iPhone
 import { ResumenHilo } from './ResumenHilo.jsx';
@@ -320,6 +321,7 @@ function QueSeComparte() {
   // (143) la pregunta del día y las gracias, con tu nombre; el pulso, anónimo
   const con143 = useCon143();
   const con145 = useCon145();
+  const con147 = useCon147();
   return (
     <>
       <div class="pila-s qsc qsc-ven">
@@ -332,6 +334,7 @@ function QueSeComparte() {
           {con141 && <li>Solo si tú lo eliges: tu gimnasio y tu estado, tus competiciones, lo que llevas en los retos entre amigos en los que entres y el vídeo de técnica que compartas, con su corrección.</li>}
           {con143 && <li>Tus respuestas a la pregunta del día y las gracias que das, con tu nombre. El pulso del equipo es anónimo: solo se guardan los recuentos.</li>}
           {con145 && <li>En los retos de un protocolo o de vídeos de técnica, cuántos días o vídeos llevas (nunca los vídeos); y tu nombre en los clubes a los que llegas o en los que entras.</li>}
+          {con147 && <li>Si confirmas con el código que estuviste en una quedada, tu nombre entre los que fueron; y tu grupo de ritmo en las salidas de carrera.</li>}
         </ul>
       </div>
       <div class="pila-s qsc qsc-nunca">

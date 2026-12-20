@@ -135,7 +135,7 @@ const legalTxt = leer('web/src/legal.js');
 check(/VERSION_LEGAL = '2026-12\.(5[89]|[6-9]\d)'/.test(leer('web/src/legal-version.js')) && /contestar el check-in hablando \(lo que dices no se guarda: solo rellena las respuestas, que repasas antes de enviarlas\)/.test(legalTxt) && /las que encajan con lo que le escribes; no sale de su móvil\./.test(legalTxt),
   'la política cuenta lo nuevo: el check-in hablando, la nota, las guías, las recetas con una foto y las respuestas del coach');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
-check(PN.NOVEDADES_PRIVACIDAD[14][3] === '2026-12.58' && PN.NOVEDADES_PRIVACIDAD[14][2].length <= 260 && PN.novedadesDesde('2026-12.57', '2026-12.58').length === 1, 'con su novedad en el aviso, corta');
+check(PN.NOVEDADES_PRIVACIDAD[15][3] === '2026-12.58' && PN.NOVEDADES_PRIVACIDAD[15][2].length <= 260 && PN.novedadesDesde('2026-12.57', '2026-12.58').length === 1, 'con su novedad en el aviso, corta');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
