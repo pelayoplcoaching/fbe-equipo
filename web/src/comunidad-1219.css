@@ -524,6 +524,8 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c48-panel-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-16); }
 .c48-panel-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
 .c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-content: space-between; gap: var(--esp-8); overflow-wrap: anywhere; }
+.c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) > span { flex: 1; min-width: 0; }
+.c48-actual:not(#e#e#e#e#e#e#e#e#e#e#e#e) > button { flex: none; }
 .c48-al-equipo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { white-space: nowrap; }
 .c48-al-equipo-prot:not(#e#e#e#e#e#e#e#e#e#e#e#e) { color: var(--morado); }
 @media (max-width: 380px) { .c48-adjunto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-template-columns: auto minmax(0, 1fr); } .c48-adj-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; justify-self: start; } }
