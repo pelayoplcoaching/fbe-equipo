@@ -29,7 +29,7 @@ console.log('La extensión de compartir');
     'las fotos, en JPEG de hasta 4096 px, derechas (sin la ubicación ni los demás datos de la foto)');
   check(/loadDataRepresentation\(forTypeIdentifier: UTType\.image\.identifier\)/.test(v), 'y las que otra app da sin archivo, también');
   check(/final class Guardador: @unchecked Sendable/.test(v) && /paso\(lista, desde: i \+ 1\)/.test(v), 'uno detrás de otro (la extensión tiene poca memoria)');
-  check(/Listo para enviar/.test(v) && /Abre FBE Equipo y lo tendrás preparado para enviarlo\./.test(v) && /No se ha podido guardar/.test(v) && /Solo se pueden compartir fotos, vídeos de hasta 200 MB, PDF de hasta 25 MB, enlaces y textos\./.test(v),
+  check(/Listo para enviar/.test(v) && /Abre FBE Equipo y lo tendrás preparado para enviarlo\./.test(v) && /No se ha podido guardar/.test(v) && /Solo se pueden compartir fotos, vídeos de hasta 200 MB, PDF de hasta 20 MB, enlaces y textos\./.test(v),
     'dice qué ha guardado y que se envía desde la app; si no ha podido, por qué');
   check(/completeRequest\(returningItems: nil/.test(v) && !/openURL|open\(_:|sharedApplication|UIApplication\.shared/.test(v), 'no envía nada ni intenta abrir la app (una extensión de compartir no puede)');
   const d = leer('nativa/ios/App/Compartido/CompartirDatos.swift');

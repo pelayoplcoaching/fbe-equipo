@@ -86,11 +86,15 @@ console.log('\nCompartir desde otras apps: PDF, enlaces y textos');
 const share = leer('nativa/ios/App/FBECompartir/ShareViewController.swift'), shareInfo = leer('nativa/ios/App/FBECompartir/Info.plist');
 const compDatos = leer('nativa/ios/App/Compartido/CompartirDatos.swift'), compSwift = leer('nativa/ios/App/App/Compartir.swift');
 const compJsx = leer('web/src/ui/Compartido.jsx'), compNat = leer('web/src/ui/compartido-nativo.js'), chatJsx = leer('web/src/ui/Chat.jsx');
-check(/UTType\.pdf\.identifier/.test(share) && /maxPdfBytes: Int64 = 25 \* 1024 \* 1024/.test(compDatos) && /"application\/pdf"/.test(share), 'un PDF, tal cual (hasta 25 MB, como en el chat)');
+check(/UTType\.pdf\.identifier/.test(share) && /maxPdfBytes: Int64 = 20 \* 1024 \* 1024/.test(compDatos) && /"application\/pdf"/.test(share), 'un PDF, tal cual (hasta 20 MB, como en el chat)');
 check(/UTType\.url\.identifier/.test(share) && /esquema == "https" \|\| esquema == "http"/.test(share) && /UTType\.plainText\.identifier/.test(share), 'un enlace (solo web) o un texto');
 check(/NSExtensionActivationSupportsWebURLWithMaxCount/.test(shareInfo) && /NSExtensionActivationSupportsText/.test(shareInfo) && /NSExtensionActivationSupportsFileWithMaxCount/.test(shareInfo), 'FBE Equipo sale en la hoja de compartir con ellos');
 check(/var texto: String\? = nil/.test(compDatos) && /if p\.archivo\.isEmpty \{/.test(compSwift) && /"texto": String\(t\.prefix\(CompartirDatos\.maxTexto\)\)/.test(compSwift), 'el texto viaja sin archivo (lo de antes sigue leyéndose)');
 check(/out\.textos\.push/.test(compNat) && /textoFuera = nativos\.textos\.join/.test(compJsx) && /x\?\.texto\) setTexto/.test(chatJsx), 'y la app lo deja escrito en el chat, sin enviarlo');
+
+console.log('\nEscanear un documento');
+check(/final class EscanerDocumento: NSObject, VNDocumentCameraViewControllerDelegate/.test(plugin) && /UIGraphicsPDFRenderer\(bounds: a4\)/.test(plugin) && /min\(scan\.pageCount, 30\)/.test(plugin), 'la cámara de documentos del iPhone, en un PDF A4 (hasta 30 páginas)');
+check(/F\?|pluginNativo\('FbeApp'\)\?\.escanearDocumento/.test(chatJsx) && /type: 'application\/pdf'/.test(chatJsx) && /PDF_MAX_MB \* 1024 \* 1024\) \{ aviso\(`El documento pasa de/.test(chatJsx), 'en «Adjuntar», solo con esta app; se añade como cualquier PDF (sin enviarlo)');
 
 console.log('\nEncaja con el servidor (apns.js) y la web');
 check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');

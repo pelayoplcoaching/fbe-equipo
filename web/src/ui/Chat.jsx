@@ -597,6 +597,18 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   }
   // v0.56: de la galería, la cámara, el PDF, al pegar (Ctrl/Cmd+V) o al soltarlos encima: fotos, vídeos y PDF, con las
   // mismas comprobaciones de siempre (tipo, tamaño, que un PDF lo sea de verdad), hasta 10 a la vez
+  // (mensajes con la app oficial, 153) la cámara de documentos del iPhone (1.0.9): las páginas, en un PDF que se añade como otro
+  async function escanearDocumento() {
+    try {
+      const r = await pluginNativo('FbeApp').escanearDocumento();
+      if (!r?.ok || !r.ruta) { if (r?.motivo === 'error') aviso('No se ha podido escanear', 'error'); return; }
+      const u = globalThis.Capacitor?.convertFileSrc?.(r.ruta);
+      const b = u ? await (await fetch(u)).blob() : null;
+      if (!b?.size) { aviso('No se ha podido escanear', 'error'); return; }
+      if (b.size > PDF_MAX_MB * 1024 * 1024) { aviso(`El documento pasa de ${PDF_MAX_MB} MB: escanea menos páginas`, 'error'); return; }
+      anadirArchivos([new File([b], String(r.nombre || 'Documento.pdf'), { type: 'application/pdf' })]);
+    } catch { aviso('No se ha podido escanear', 'error'); }
+  }
   async function anadirArchivos(archivos, { deFuera = false } = {}) {
     const nuevas = [];
     for (const f of archivos) {
@@ -1339,6 +1351,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); inputCamara.current?.click(); }}><span class="ico"><Icono n="camara" /></span><span class="pila-xs"><strong>Cámara</strong><span class="peq secundario">Hacer una foto o un vídeo</span></span><span /></button></li>
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); input.current?.click(); }}><span class="ico"><Icono n="imagen" /></span><span class="pila-xs"><strong>Galería</strong><span class="peq secundario">Fotos y vídeos (hasta {MAX_FOTOS} a la vez)</span></span><span /></button></li>
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); inputDoc.current?.click(); }}><span class="ico"><Icono n="documento" /></span><span class="pila-xs"><strong>Documento</strong><span class="peq secundario">Un PDF de hasta {PDF_MAX_MB} MB</span></span><span /></button></li>
+            {typeof pluginNativo('FbeApp')?.escanearDocumento === 'function' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); escanearDocumento(); }}><span class="ico"><Icono n="camara" /></span><span class="pila-xs"><strong>Escanear un documento</strong><span class="peq secundario">Con la cámara, en PDF: bordes rectos y sin sombras</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => setHoja('encuesta')}><span class="ico"><Icono n="encuesta" /></span><span class="pila-xs"><strong>Encuesta</strong><span class="peq secundario">Una pregunta con opciones (de 2 a 12)</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setGuardadas(true); }}><span class="ico"><Icono n="rayo" /></span><span class="pila-xs"><strong>Respuestas guardadas</strong></span><span /></button></li>}
           </ul>

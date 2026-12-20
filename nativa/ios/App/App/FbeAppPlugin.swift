@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import CoreSpotlight
 import Photos
+import VisionKit
 import StoreKit
 import UIKit
 import UniformTypeIdentifiers
@@ -103,7 +104,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ponerLlave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "quitarLlave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fotoLimpia", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "guardarEnFotos", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "guardarEnFotos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -195,6 +197,11 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
                 })
             }
         }.resume()
+    }
+
+    /// (153) «Escanear un documento» en el chat (EscanerDocumento, al final de este archivo)
+    @objc func escanearDocumento(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in EscanerDocumento.abrir(call, desde: self?.bridge?.viewController) }
     }
 
     @objc func quitarLlave(_ call: CAPPluginCall) {
@@ -624,5 +631,82 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
             FbeAppPlugin.pendientes = []
             for u in p { _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: u, options: [:]) }
         }
+    }
+}
+
+/// (mensajes con la app oficial, 153) «Escanear un documento» en el chat (una analítica, un informe): la cámara de documentos del
+/// iPhone (bordes rectos, sin sombras) y sus páginas, en un PDF A4 que la web añade como cualquier PDF. No se envía hasta que lo
+/// envías tú. Hasta 30 páginas; cada una, reducida a 1654 px de lado (A4 a 200 ppp) y en JPEG, para que el PDF no pese de más.
+final class EscanerDocumento: NSObject, VNDocumentCameraViewControllerDelegate {
+    private static var activo: EscanerDocumento?
+    private let call: CAPPluginCall
+
+    init(_ call: CAPPluginCall) {
+        self.call = call
+    }
+
+    static func abrir(_ call: CAPPluginCall, desde vc: UIViewController?) {
+        guard VNDocumentCameraViewController.isSupported, let vc = vc else { call.resolve(["ok": false, "motivo": "no"]); return }
+        let e = EscanerDocumento(call)
+        activo = e
+        let camara = VNDocumentCameraViewController()
+        camara.delegate = e
+        vc.present(camara, animated: true)
+    }
+
+    func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
+        let paginas = (0..<min(scan.pageCount, 30)).map { scan.imageOfPage(at: $0) }
+        controller.dismiss(animated: true)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let f = DateFormatter()
+            f.dateFormat = "yyyyMMdd-HHmm"
+            let nombre = "Documento-\(f.string(from: Date())).pdf"
+            let destino = FbeAppPlugin.carpetaCompartidos.appendingPathComponent("\(UUID().uuidString).pdf")
+            let a4 = CGRect(x: 0, y: 0, width: 595, height: 842)
+            do {
+                try UIGraphicsPDFRenderer(bounds: a4).writePDF(to: destino) { ctx in
+                    for original in paginas {
+                        let img = EscanerDocumento.reducida(original)
+                        ctx.beginPage()
+                        let s = min(a4.width / img.size.width, a4.height / img.size.height)
+                        let w = img.size.width * s, h = img.size.height * s
+                        img.draw(in: CGRect(x: (a4.width - w) / 2, y: (a4.height - h) / 2, width: w, height: h))
+                    }
+                }
+            } catch {
+                self.acabar(["ok": false, "motivo": "error"])
+                return
+            }
+            let bytes = (try? destino.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            self.acabar(["ok": true, "ruta": destino.path, "nombre": nombre, "bytes": bytes, "paginas": paginas.count])
+        }
+    }
+
+    func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+        controller.dismiss(animated: true)
+        acabar(["ok": false, "motivo": "cancelado"])
+    }
+
+    func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
+        controller.dismiss(animated: true)
+        acabar(["ok": false, "motivo": "error"])
+    }
+
+    private func acabar(_ r: [String: Any]) {
+        call.resolve(r)
+        DispatchQueue.main.async { EscanerDocumento.activo = nil }
+    }
+
+    /// La página, a 1654 px de lado como mucho y en JPEG (lo que se mete en el PDF)
+    static func reducida(_ img: UIImage) -> UIImage {
+        let lado: CGFloat = 1654
+        let escala = min(1, lado / max(img.size.width, img.size.height, 1))
+        let tam = CGSize(width: (img.size.width * escala).rounded(), height: (img.size.height * escala).rounded())
+        let formato = UIGraphicsImageRendererFormat.default()
+        formato.scale = 1
+        formato.opaque = true
+        let nueva = UIGraphicsImageRenderer(size: tam, format: formato).image { _ in img.draw(in: CGRect(origin: .zero, size: tam)) }
+        if let d = nueva.jpegData(compressionQuality: 0.72), let j = UIImage(data: d) { return j }
+        return nueva
     }
 }

@@ -78,7 +78,7 @@ final class ShareViewController: UIViewController {
         if r.nuevos.isEmpty {
             icono.image = UIImage(systemName: "exclamationmark.triangle.fill")
             titulo.text = "No se ha podido guardar"
-            texto.text = "Solo se pueden compartir fotos, vídeos de hasta 200 MB, PDF de hasta 25 MB, enlaces y textos."
+            texto.text = "Solo se pueden compartir fotos, vídeos de hasta 200 MB, PDF de hasta 20 MB, enlaces y textos."
         } else {
             icono.image = UIImage(systemName: "checkmark.circle.fill")
             titulo.text = "Listo para enviar"
@@ -172,7 +172,7 @@ final class Guardador: @unchecked Sendable {
         }
     }
 
-    /// (153) Un PDF, hasta 25 MB
+    /// (153) Un PDF, hasta 20 MB (como en el chat: PDF_MAX_MB)
     private func guardarPdf(_ url: URL, nombre: String?) {
         let bytes = Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
         guard bytes > 0 else { return }

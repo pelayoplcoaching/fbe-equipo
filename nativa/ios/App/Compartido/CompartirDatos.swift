@@ -15,7 +15,7 @@ enum CompartirDatos {
 
     /// (mensajes con la app oficial, 153) también PDF (application/pdf) y un enlace o un texto (text/plain, sin archivo: va
     /// en «texto» y la app lo deja escrito en el chat)
-    static let maxPdfBytes: Int64 = 25 * 1024 * 1024
+    static let maxPdfBytes: Int64 = 20 * 1024 * 1024
     static let maxTexto = 4000
 
     struct Pendiente: Codable {
