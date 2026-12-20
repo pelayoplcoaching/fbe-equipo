@@ -53,6 +53,16 @@ check(!/\[class\*="cifra"\] \.v/.test(css('visual.css')) && /:is\(\.num, \.marca
 check(/<div class="chat-flotantes">[\s\S]*class=\{`chat-volver[\s\S]*class=\{`chat-abajo[\s\S]*<\/div>/.test(chat) && /\.chat-flotantes \{ display: contents; \}/.test(src('estilos.css')), '«⌄» y «Volver» van y vienen dentro de su caja');
 check(/if \(!cambia && primeraVez === false\) return;/.test(chat), '--teclado solo se toca cuando cambia');
 
+console.log('\nLas demás cajas de texto crecen con lo escrito');
+{
+  const { altoQueCabe } = await import('../web/src/ui/pulido.js');
+  check(altoQueCabe({ scrollHeight: 200, clientHeight: 88, offsetHeight: 90 }, 320) === 202, 'si el texto no cabe, la caja crece hasta lo que ocupa (con su borde)');
+  check(altoQueCabe({ scrollHeight: 900, clientHeight: 88, offsetHeight: 90 }, 320) === 320, 'hasta el 40 % de la pantalla; después, se desplaza dentro');
+  check(altoQueCabe({ scrollHeight: 88, clientHeight: 88, offsetHeight: 90 }, 320) === null && altoQueCabe({ scrollHeight: 400, clientHeight: 318, offsetHeight: 320 }, 320) === null, 'si cabe, o si ya está en el tope, no se toca');
+  const pul = src('ui/pulido.js');
+  check(/instalarCajasQueCrecen\(d\);/.test(pul) && /classList\.contains\('chat-area'\)/.test(pul) && /fieldSizing === 'content'/.test(pul) && /data-alto-fijo/.test(pul), 'en toda la app, menos la del chat (tiene lo suyo), las que crecen solas (field-sizing) y las marcadas');
+}
+
 console.log('\nEl teclado del sistema (app de iPhone 1.0.9)');
 const nativo = await import('../web/src/ui/teclado-nativo.js');
 const crearDoc = () => {

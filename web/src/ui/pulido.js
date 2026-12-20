@@ -179,6 +179,27 @@ export function instalarGuardando(d = typeof document !== 'undefined' ? document
   return () => { d.removeEventListener('click', alPulsar, true); window.removeEventListener('fbe-guardando', alGuardar); mo?.disconnect(); clearTimeout(quitar); fuera(boton); };
 }
 
+// (fluidez, 20/12/2026) Las cajas de texto de varias líneas crecen con lo que se escribe (hasta el 40 % de la pantalla; después,
+// se desplaza dentro), en vez de quedarse en su alto mínimo con el texto escondido. Solo crecen al escribir y no encogen al
+// borrar (así la caja no salta). La del chat tiene lo suyo (Chat.jsx) y las que ya crecen solas con field-sizing (Chrome y
+// Android con .compositor) se dejan; una caja que no debe crecer lleva data-alto-fijo.
+export const altoQueCabe = (el, max) => {
+  if (!el || !(el.scrollHeight > el.clientHeight + 1) || !(el.offsetHeight < max)) return null;
+  return Math.min(max, el.scrollHeight + (el.offsetHeight - el.clientHeight));
+};
+export function instalarCajasQueCrecen(d = typeof document !== 'undefined' ? document : null) {
+  if (!d || typeof window === 'undefined') return;
+  d.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el || el.tagName !== 'TEXTAREA' || el.classList.contains('chat-area') || el.hasAttribute('data-alto-fijo') || el.readOnly) return;
+    let cs = null;
+    try { cs = getComputedStyle(el); } catch { return; }
+    if (cs.fieldSizing === 'content' || cs.display === 'none') return;
+    const alto = altoQueCabe(el, Math.round(window.innerHeight * 0.4));
+    if (alto) el.style.height = `${alto}px`;
+  }, true);
+}
+
 export function instalarPulido(d = typeof document !== 'undefined' ? document : null) {
   if (!d || instalado) return;
   instalado = true;
@@ -193,6 +214,8 @@ export function instalarPulido(d = typeof document !== 'undefined' ? document : 
   instalarGuardando(d);
   // Teclado y formularios: sin ampliación en iPhone, Intro al campo siguiente, las hojas encima del teclado
   instalarTecladoYFormularios(d);
+  // (fluidez, 20/12/2026) Las cajas de texto crecen con lo que se escribe
+  instalarCajasQueCrecen(d);
   // (pulido 8) Al entrar en un campo de números que ya tiene algo, se selecciona: lo que se teclea lo sustituye (como
   // en la sesión y en los «+» y «−», que ya lo hacían). Un segundo toque coloca el cursor donde se quiera.
   d.addEventListener('focusin', (e) => {
