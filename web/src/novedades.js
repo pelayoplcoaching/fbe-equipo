@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.344': {
+    // (20/12/2026: el amigo invisible de ánimos, con la migración 142, y el resumen de un hilo largo en el iPhone.
+    // Pelayo dio el visto bueno a todo a las 8:53: «te doy el visto bueno a todo»)
+    atleta: [
+      'En Equipo, el amigo invisible de ánimos: si tu coach lo organiza, te apuntas y animas en secreto a quien te toque.',
+      'En la app de iPhone, un hilo largo del muro se puede resumir con tu iPhone, sin que salga de él.',
+    ],
+    coach: [
+      'Organiza en Equipo un amigo invisible de ánimos: solo ves cuántos se apuntan y cuántos ánimos hay.',
+    ],
+  },
   '0.343': {
     // (19/12/2026, noche: la comunidad, tanda A2: «#ejercicio» enlaza a su ficha de técnica y el calendario del mes del coach.
     // Pelayo dio el visto bueno a todo a las 22:09: «sigue ejecutando según lo previsto, te doy visto bueno a todo»)

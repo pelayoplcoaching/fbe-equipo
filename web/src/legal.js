@@ -196,10 +196,11 @@
 // la foto) y la receta abierta, que la app dice al iPhone para Siri (nada personal). Sin migración. Aprobado por Pelayo el
 // 14/12/2026 a las 7:12 («Doy visto bueno a todo»; doc del proyecto «claude/ia-iphone-estado.md»).
 // (142, 19/12/2026) 2026-12.69: «La comunidad, a tu medida»: el amigo invisible de ánimos (el sorteo, los ánimos sin nombre, qué ve
-// el coach). Solo con la 142 (api.comunidad142()); sin ella, la 2026-12.68 (VERSION_LEGAL_SIN_142). PENDIENTE del visto bueno de Pelayo.
+// el coach). Solo con la 142 (api.comunidad142()); sin ella, la 2026-12.68 (VERSION_LEGAL_SIN_142).
+// Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (A2 #11, 19/12/2026) 2026-12.68: «La app de iPhone»: resumir un hilo largo de la comunidad en el propio iPhone (Apple
-// Intelligence; solo con lo que ya ve quien lo pide; no se guarda). Sin migración. PENDIENTE del visto bueno de Pelayo al párrafo
-// (doc del proyecto «claude/comunidad-1219-estado.md»).
+// Intelligence; solo con lo que ya ve quien lo pide; no se guarda). Sin migración.
+// Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (IA del iPhone, tercera tanda) 2026-12.58: el check-in hablando (lo dicho no se guarda), la nota en limpio, «Pregunta a
 // las guías», las recetas parecidas a una foto (Vision, sin la foto) y las respuestas guardadas que elige el iPhone del coach.
 // Sin migración. Aprobado por Pelayo el 14/12/2026 a las 8:27 («te puedes poner con todo si»; doc «claude/ia-iphone-estado.md»).
