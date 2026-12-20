@@ -100,6 +100,7 @@ export async function probarComunidad152({ navegador, check, base = 'http://loca
     await p.locator('[role=dialog]').last().getByRole('button', { name: 'Ocultarla (ayudante)' }).click();
     await p.getByText('Oculta: tu coach lo ve y puede volver a mostrarla').first().waitFor({ timeout: 10000 });
     check(true, 'oculta una publicación de Carlos');
+    await p.waitForTimeout(800);   // (la demo guarda a los 150 ms: que dé tiempo antes de recargar)
     await p.reload();
     await p.locator('nav.tabs').first().waitFor({ timeout: 30000 });
     await p.waitForTimeout(1200); await cerrar();

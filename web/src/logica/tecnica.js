@@ -300,4 +300,5 @@ export function avisoAlmacenamiento(bytes = 0, planGb = 1) {
   return { pct, nivel, texto: nivel === 'lleno' ? `El almacenamiento está casi lleno (${String(pct).replace('.', ',')} %): borra vídeos antiguos o cambia de plan.`
     : nivel === 'cerca' ? `Vas por el ${String(pct).replace('.', ',')} % del almacenamiento de tu plan: es buen momento para limpiar vídeos antiguos.` : null };
 }
-export const MESES_LIMPIEZA = [3, 6, 12, 24];
+// (20/12/2026, a petición de Pelayo) también los de más de 1 mes; la base ya aceptaba de 1 a 60
+export const MESES_LIMPIEZA = [1, 3, 6, 12, 24];

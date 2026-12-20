@@ -67,7 +67,7 @@ export function LimpiarVideos({ alCerrar, alTerminar }) {
           <div class="campo">
             <label for="limpiar-meses">Vídeos de técnica de hace más de</label>
             <select id="limpiar-meses" class="selector" value={meses} onChange={(e) => { setMeses(Number(e.currentTarget.value)); setVista(null); }}>
-              {MESES_LIMPIEZA.map((m) => <option key={m} value={m}>{m} meses</option>)}
+              {MESES_LIMPIEZA.map((m) => <option key={m} value={m}>{m === 1 ? '1 mes' : `${m} meses`}</option>)}
             </select>
           </div>
           <div class="campo">

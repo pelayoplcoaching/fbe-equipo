@@ -5984,6 +5984,7 @@ if (parte(PRINCIPAL)) try {
   await p.getByRole('heading', { name: 'Espacio de vídeos y fotos' }).waitFor();
   await p.getByRole('button', { name: 'Limpiar vídeos antiguos' }).last().click();
   const hojaL = p.getByRole('dialog', { name: 'Limpiar vídeos antiguos' });
+  check((await hojaL.getByLabel('Vídeos de técnica de hace más de').locator('option').allTextContents()).join('|') === '1 mes|3 meses|6 meses|12 meses|24 meses', 'se pueden limpiar los de más de 1 mes (y 3, 6, 12 o 24)');
   await hojaL.getByLabel('Vídeos de técnica de hace más de').selectOption('3');
   await hojaL.getByRole('button', { name: 'Ver qué se borraría' }).click();
   await hojaL.locator('.limpiar-lista').waitFor();
