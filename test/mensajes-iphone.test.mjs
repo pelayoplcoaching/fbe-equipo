@@ -100,5 +100,15 @@ console.log('\nEncaja con el servidor (apns.js) y la web');
 check(/mensaje: \{ u: mensaje\.u, v: mensaje\.v \}/.test(apns) && /m: mensaje\.m/.test(apns) && /aps\['mutable-content'\] = 1/.test(apns), 'el aviso del chat trae «mensaje» { u, v } y «m», y pasa por la extensión (mutable-content)');
 check(/x\.borrador && \/\^#mensajes/.test(avisosApp) && /m\.ponerRespuesta\(String\(x\.borrador\), String\(x\.url\)\)/.test(avisosApp), 'al tocar el aviso de «no se ha podido», el chat lo manda al abrirse');
 
+console.log('\nEl teclado del sistema (fluidez, 20/12/2026)');
+{
+  const pkgN = JSON.parse(leer('nativa/package.json')), cfgN = JSON.parse(leer('nativa/capacitor.config.json')), spmN = leer('nativa/ios/App/CapApp-SPM/Package.swift');
+  const lockN = JSON.parse(leer('nativa/package-lock.json'));
+  check(pkgN.dependencies['@capacitor/keyboard'] === '8.0.6' && lockN.packages['node_modules/@capacitor/keyboard']?.version === '8.0.6', 'el plugin Keyboard oficial (8.0.6), en package.json y en el package-lock');
+  check(/\.package\(name: "CapacitorKeyboard", path: "\.\.\/\.\.\/\.\.\/node_modules\/@capacitor\/keyboard"\)/.test(spmN) && /\.product\(name: "CapacitorKeyboard", package: "CapacitorKeyboard"\)/.test(spmN), 'y en el Package.swift (como lo deja cap sync)');
+  check(cfgN.plugins?.Keyboard?.resize === 'none', 'la vista no se encoge hasta que lo pide la web (teclado-nativo.js): una web anterior dentro de esta app sigue como estaba');
+  check(!cfgN.android.includePlugins.includes('@capacitor/keyboard'), 'Android, sin el plugin (sigue en espera)');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

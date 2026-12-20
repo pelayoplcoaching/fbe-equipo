@@ -39,6 +39,9 @@
       "autoDeletePrevious": true,
       "resetWhenUpdate": true
     },
+    "Keyboard": {
+      "resize": "none"
+    },
     "LocalNotifications": {
       "smallIcon": "ic_stat_fbe",
       "iconColor": "#7052F2"
