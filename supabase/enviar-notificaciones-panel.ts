@@ -672,6 +672,20 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
     } catch {
     }
   }
+  const delChat = apns ? lote.filter((n) => (n.tipo === "respuesta" || n.tipo === "mensaje") && n.clave === void 0).map((n) => n.id) : [];
+  if (delChat.length) {
+    try {
+      const mas = new Map((await db.rpc("avisos_mas", { p_ids: delChat }) || []).map((x) => [x.id, x]));
+      for (const n of lote) {
+        const x = mas.get(n.id);
+        if (x) {
+          n.clave = x.clave || null;
+          n.urgente = !!x.urgente;
+        }
+      }
+    } catch {
+    }
+  }
   const total = nuevoResultado();
   const porUsuario = /* @__PURE__ */ new Map();
   for (const n of lote) {

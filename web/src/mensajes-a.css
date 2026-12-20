@@ -7,7 +7,7 @@
 /* B25 cristal: la cabecera del chat y la caja, mas translucidas y con un filo de luz arriba; los mensajes pasan por detras */
 .msjc .cabecera-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--tiza) 74%, transparent); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px); }
 .msjc .chat-barra:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--tiza) 76%, transparent); -webkit-backdrop-filter: saturate(1.7) blur(20px); backdrop-filter: saturate(1.7) blur(20px);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--blanco) 55%, transparent), 0 -1px 0 color-mix(in srgb, var(--tinta) 6%, transparent); }
+  box-shadow: var(--brillo); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .msjc .cabecera-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-barra:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--tiza); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -16,7 +16,7 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .msjc .burbuja.mia:not(.con-medio):not(.solo-emojis):not(.eliminada):not(.seleccionada):not(.resaltada):not(.actual):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) {
-      background-image: linear-gradient(180deg, color-mix(in srgb, var(--morado) 20%, var(--morado-suave)) 0%, var(--morado-suave) 55%, color-mix(in srgb, var(--morado) 6%, var(--morado-suave)) 100%);
+      background-image: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 20%, var(--morado-suave)) 0%, var(--morado-suave) 55%, color-mix(in srgb, var(--morado) 6%, var(--morado-suave)) 100%);
       background-size: 100% 260%; animation: msj-tono linear both; animation-timeline: view(); }
     @keyframes msj-tono { from { background-position: 0 100%; } to { background-position: 0 0; } }
   }
@@ -56,11 +56,11 @@
 .msjc .burbuja .enlace-yt:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .burbuja .tarjeta-youtube:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-radius: var(--r-14); overflow: hidden; }
 
 /* B37 lo que viene de una sesion, un check-in o un video: ficha fina con su icono */
-.msjc .burbuja-ctx:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--morado) 18%, transparent); }
+.msjc .burbuja-ctx:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: var(--anillo-acento-fino); }
 
 /* B38 Mensajes nuevos: una linea de la casa que se apaga cuando ya los has visto */
 .msjc .chat-sin-leer:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: relative; background: transparent; }
-.msjc .chat-sin-leer:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--morado) 18%, var(--morado) 82%, transparent); opacity: .55; }
+.msjc .chat-sin-leer:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 1px; background: linear-gradient(var(--oklab,) 90deg, transparent, var(--morado) 18%, var(--morado) 82%, transparent); opacity: .55; }
 .msjc .chat-sin-leer span:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: relative; color: var(--morado); }
 @media (prefers-reduced-motion: no-preference) {
   .msjc .chat-sin-leer:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { animation: msj-linea 1.2s ease-out 6s both; }
@@ -90,7 +90,7 @@
 }
 
 /* B42 el mensaje fijado, con su chincheta y un pliegue de papel */
-.msjc .chat-fijado:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: sticky; background-image: linear-gradient(225deg, color-mix(in srgb, var(--morado) 14%, var(--hoja)) 0 12px, transparent 12px); }
+.msjc .chat-fijado:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: sticky; background-image: linear-gradient(var(--oklab,) 225deg, color-mix(in srgb, var(--morado) 14%, var(--hoja)) 0 12px, transparent 12px); }
 .msjc .chat-fijado-ir svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--morado); transform: rotate(-20deg); }
 
 /* B43 destacar: la estrella dorada se dibuja (una vez, al aparecer) */
@@ -108,7 +108,7 @@
   .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .24s cubic-bezier(.3, 1.4, .5, 1) both; }
 }
 /* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima */
-.msjc .chat-area:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(180deg, transparent 0, var(--negro) 10px); }
+.msjc .chat-area:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
 /* B17 las respuestas rapidas, en un panel de cristal encima del teclado */
 .msjc .chat-rapidas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--hoja) 82%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .msjc .chat-rapidas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--hoja); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -119,18 +119,18 @@
   .chat-adjuntar .ico:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: transform var(--mov-breve) ease-out; }
 }
 /* B21 mientras grabas, lo demas se oscurece un punto */
-html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: saturate(.7) brightness(.94); transition: filter .25s ease-out; }
+html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: saturate(.7) brightness(.94); transition: filter .3s ease-out; }
 /* B22 al soltar, la nota cae en la caja */
 @media (prefers-reduced-motion: no-preference) {
   .msjc .panel-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .voz-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .3s cubic-bezier(.3, 1.4, .5, 1) both; }
 }
 /* B23 la cita junto a la caja, con el color de quien la escribio */
-.msjc .chat-cita-compositor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-left: 3px solid var(--morado); }
+.msjc .chat-cita-compositor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-left: var(--filo-marca) solid var(--morado); }
 .msjc .chat-cita-compositor.de-otro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-left-color: var(--ok-solido); }
 .msjc .chat-cita-compositor.editando:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-left-color: var(--aviso-solido); }
 /* B24 el borrador, con un brillo suave al volver */
 .msjc .chat-area:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: box-shadow 1.1s ease-out; }
-.msjc .chat-area.con-borrador:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: 0 0 0 4px var(--acento-a55), var(--sombra); transition-duration: .2s; }
+.msjc .chat-area.con-borrador:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: var(--anillo-acento), var(--sombra); transition-duration: var(--mov-breve); }
 @media (prefers-reduced-motion: reduce) { .msjc .chat-area:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
 
 /* ---------- D. Moverse por el chat ---------- */
@@ -190,14 +190,14 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 @media (prefers-reduced-motion: reduce) { .conv-fila .conversacion:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
 /* B70 los fijados, arriba y destacados */
 .conv-fila .conversacion.fijada:not(.actual):not(:hover):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--morado) 5%, var(--hoja)); }
-.conv-fila .conversacion.fijada .avatar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px color-mix(in srgb, var(--morado) 45%, transparent); }
+.conv-fila .conversacion.fijada .avatar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px var(--acento-a45); }
 /* B71 los numeros sin leer saltan al cambiar */
 @media (prefers-reduced-motion: no-preference) {
   .conversacion .conv-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) both; }
 }
 /* B72 Borrador: con un lapiz y en rojo suave */
 .conv-borrador:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: 3px; color: var(--alerta); }
-.conv-borrador svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 13px; height: 13px; stroke-width: 2.2; }
+.conv-borrador svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.2; }
 /* B73 lo ultimo con su icono */
 .conv-ultimo .conv-medio:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; color: var(--tinta-3); stroke-width: 2; }
 /* B74 los tramos de la lista */
@@ -230,6 +230,6 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 
 /* B45 el gesto de volver: el chat sigue al dedo desde el borde y la lista asoma debajo (una sombra a su izquierda) */
 .borde-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: transform var(--mov-breve) ease-out; }
-.borde-volver.volviendo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; box-shadow: -12px 0 24px -12px color-mix(in srgb, var(--tinta) 35%, transparent); }
+.borde-volver.volviendo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; box-shadow: var(--sombra-alta); }
 @media (prefers-reduced-motion: reduce) { .borde-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .msjd.fuera:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
