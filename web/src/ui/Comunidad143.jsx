@@ -312,8 +312,9 @@ export function HorasEquipo({ que = 'entreno', coach = false }) {
     <div class="pila-s">
       <GraficaHoras horas={h.horas} />
       <p class="peq c43-hr-texto">{textoHorasPunta(h.horas)} {textoDiaPunta(h.dias)}</p>
-      <table class="sr"><caption>{que === 'muro' ? 'Personas en el muro a cada hora' : 'Personas entrenando a cada hora'} (últimas 4 semanas)</caption>
-        <tbody>{h.horas.map((n, i) => n > 0 && <tr key={i}><th scope="row">{i}:00</th><td>{n}</td></tr>)}</tbody></table>
+      {/* (la tabla dentro de un div.sr: una tabla no encoge a 1 px y desbordaba la página a 360-390 px) */}
+      <div class="sr"><table><caption>{que === 'muro' ? 'Personas en el muro a cada hora' : 'Personas entrenando a cada hora'} (últimas 4 semanas)</caption>
+        <tbody>{h.horas.map((n, i) => n > 0 && <tr key={i}><th scope="row">{i}:00</th><td>{n}</td></tr>)}</tbody></table></div>
     </div>
   );
   const nota = que === 'muro'
