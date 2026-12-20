@@ -32,6 +32,7 @@ import { revisarVariante, varianteSinMaterial } from '../logica/variantes.js';
 import { limpiarReceta, recetarioPorToma, tomasDe, ordenarTomas, entradaMenu, copiarMenu, cambiarRaciones } from '../logica/comidas.js';
 import { fotoValida, MAX_FOTO, MAX_MINI, TEXTO_FOTO, TEXTO_FUERA } from '../logica/platos.js';
 import { VERSION_NORMAS } from './normas-comunidad.js';
+import { PROTOCOLOS_RETO as PROTOCOLOS_RETO_145 } from '../logica/comunidad-145.js';
 import { limpiarTarea, limpiarRespuesta } from '../logica/tareas.js';
 import { compararCheckins } from '../logica/comparar.js';
 import { vistaBloque } from '../logica/bloque.js';
@@ -47,7 +48,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -541,6 +542,8 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   // (143) lo de la segunda parte de la tanda B2 que solo se lee
   'comunidad_143', 'comunidad_mis_datos_143', 'comunidad_pregunta_dia', 'comunidad_rituales', 'comunidad_gracias_lista', 'comunidad_bingo', 'comunidad_pulso_estado',
   'comunidad_grupos', 'comunidad_horas',
+  // (145) los mensajes por el camino y los clubes, que solo se leen
+  'comunidad_145', 'comunidad_mis_datos_145', 'comunidad_reto_mensajes', 'comunidad_clubes',
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
@@ -1384,6 +1387,7 @@ export function crearApi(backend, opciones = {}) {
     async comunidad142() { return sondaComunidad(142); },
     // (143) la pregunta del día y los rituales, las gracias, el bingo, las quedadas que se repiten, el pulso, publicar para un grupo y las horas
     async comunidad143() { return sondaComunidad(143); },
+    async comunidad145() { return sondaComunidad(145); },
     // Mis ajustes sociales: { cumple, ausencia } → { cumple_equipo, ver_ausencia }
     async ajustesSociales({ cumple = null, ausencia = null } = {}) {
       return b.rpc('comunidad_social_ajustes', { p_cumple: cumple, p_ausencia: ausencia }).catch(falta053);
@@ -1965,6 +1969,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.comunidad142()), VERSION_LEGAL_SIN_142],
         // (143) la pregunta del día, las gracias, el bingo, el pulso, publicar para un grupo y las horas del equipo: sin la 143, la 2026-12.69
         [si(() => api.comunidad143()), VERSION_LEGAL_SIN_143],
+        // (145) los retos de un protocolo o de vídeos de técnica y los clubes: sin la 145, la 2026-12.70
+        [si(() => api.comunidad145()), VERSION_LEGAL_SIN_145],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -5932,16 +5938,21 @@ export function crearApi(backend, opciones = {}) {
     },
     // v0.70 (042): medida (sesiones, cardio o semanas), el modo «equipos» con los nombres de los dos equipos (equipos) y su
     // reparto ({ a: [perfil_id], b: [perfil_id] }). Sin la 042, como antes (solo sesiones, cada uno o entre todos).
-    async guardarReto({ titulo, descripcion = null, desde, hasta, objetivo, modo = 'individual', medida = 'sesiones', equipos = null, reparto = null }, id = null) {
+    // (145) medida también 'protocolo' (con su protocolo) o 'tecnica'; sin la 145, esas dos no se pueden guardar
+    async guardarReto({ titulo, descripcion = null, desde, hasta, objetivo, modo = 'individual', medida = 'sesiones', protocolo = null, equipos = null, reparto = null }, id = null) {
       const con042 = await api.comunidad042();
+      const con145 = (await api.comunidad145()) === true;
       const fila = { titulo: String(titulo || '').trim(), descripcion: String(descripcion || '').trim() || null, desde, hasta, objetivo: Number(objetivo), modo };
       if (!con042 && (medida !== 'sesiones' || modo === 'equipos')) throw new Error(`${AVISO_042} en Supabase (supabase/migraciones/042_comunidad_constancia.sql).`);
       if (con042) Object.assign(fila, { medida, equipos: modo === 'equipos' ? (equipos || []).map((t) => limpiarNombre(t)) : null });
+      if (['protocolo', 'tecnica'].includes(medida) && !con145) throw new Error('Los retos de un protocolo o de vídeos de técnica: falta poner al día la base (migración 145) en Supabase (supabase/migraciones/145_comunidad_clubes.sql).');
+      if (medida === 'protocolo' && !PROTOCOLOS_RETO_145.includes(protocolo)) throw new Error('Elige el protocolo del reto.');
+      if (con145) fila.protocolo = medida === 'protocolo' ? protocolo : null;
       const max = con042 ? retoMaximo(modo, medida) : RETO_MAX[modo];
       if (!max) throw new Error('El reto: cada uno, entre todos o por equipos.');
       if (!fila.titulo) throw new Error('Ponle un título al reto.');
       if (!desde || !hasta || hasta < desde) throw new Error('El final del reto, el mismo día que el principio o después.');
-      const unidad = { sesiones: 'sesiones', cardio: 'minutos de cardio', semanas: 'semanas completas' }[medida] || 'sesiones';
+      const unidad = { sesiones: 'sesiones', cardio: 'minutos de cardio', semanas: 'semanas completas', protocolo: 'días', tecnica: 'vídeos' }[medida] || 'sesiones';
       if (!Number.isInteger(fila.objetivo) || fila.objetivo < 1 || fila.objetivo > max) throw new Error(`El objetivo, de 1 a ${max} ${unidad}${modo === 'equipo' ? ' entre todo el equipo' : modo === 'equipos' ? ' por equipo' : ''}.`);
       if (modo === 'equipos') {
         const [x, y] = fila.equipos;
@@ -6497,6 +6508,9 @@ export function crearApi(backend, opciones = {}) {
         // (143) y tus respuestas a la pregunta del día, tus gracias y qué meses contestaste el pulso (lo que contestaste no se guarda con tu nombre)
         const extra143 = out.comunidad ? await b.rpc('comunidad_mis_datos_143', {}).catch(() => null) : null;
         if (extra143) out.comunidad = { ...out.comunidad, ...extra143 };
+        // (145) y los clubes en los que has entrado diciendo que lo has conseguido
+        const extra145 = out.comunidad ? await b.rpc('comunidad_mis_datos_145', {}).catch(() => null) : null;
+        if (extra145) out.comunidad = { ...out.comunidad, ...extra145 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']

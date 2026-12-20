@@ -110,4 +110,8 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_gracias: 'las gracias públicas entre los del equipo: se ven dos semanas y son de quien las da (van en «Descargar mis datos»)',
   comunidad_pulso: 'los recuentos del pulso del equipo (cuántos contestaron 1, 2, 3, 4 y 5 cada mes): anónimos, sin nada de nadie',
   comunidad_pulso_hecho: 'quién ha contestado ya el pulso de cada mes (no qué contestó): solo sirve para no contestar dos veces',
+  // (145) los mensajes por el camino y los clubes van por funciones (cada atleta ve solo lo que ha abierto), así que una copia normal los traería vacíos
+  comunidad_reto_mensajes: 'los mensajes del coach dentro de un reto (al 25, al 50 y al 75 %): van con su reto y solo sirven mientras dura',
+  comunidad_clubes: 'los clubes de hitos que crea el coach: se vuelven a crear en un momento',
+  comunidad_club_miembros: 'quién ha dicho que lo ha conseguido en cada club propio: es de cada atleta (va en «Descargar mis datos»)',
 });

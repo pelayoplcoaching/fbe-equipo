@@ -449,3 +449,28 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
   .c43-rt-fecha:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; }
   .c43-rt-form:not(#e#e#e#e#e#e#e#e#e#e#e#e) { grid-column: 1 / -1; }
 }
+
+/* (145, 20/12/2026) La comunidad, tanda B2 (tercera parte): los mensajes por el camino de un reto y los clubes de hitos */
+.c45-msj:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-8); }
+.c45-msj-lista:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.c45-msj-m:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: flex-start; gap: var(--esp-10); min-width: 0; padding: var(--esp-8) var(--esp-12); border-radius: var(--r-14) var(--r-14) var(--r-14) var(--r-4); background: var(--acento-a8); }
+.c45-msj-m.c45-cerrado:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border: var(--filo-fino) dashed var(--linea); background: transparent; }
+.c45-msj-punto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; min-width: 3.2em; padding: var(--esp-2) var(--esp-6); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--acento-500); font-size: var(--letra-12); font-weight: 700; text-align: center; }
+.c45-cerrado .c45-msj-punto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--hoja-2); color: var(--tinta-3); }
+.c45-msj-texto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; color: var(--tinta); }
+.c45-msj-btn:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
+.c45-clubes:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-10); padding: var(--esp-14) var(--esp-16); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-tarjeta); }
+.c45-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-17); }
+.c45-lista:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+.c45-club:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; gap: var(--esp-6); min-width: 0; padding: var(--esp-10) var(--esp-12); border-left: var(--filo-fuerte) solid var(--oro-300); border-radius: var(--r-10); background: var(--hoja-2); }
+.c45-club.c45-mio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-left-color: var(--acento-500); background: var(--acento-a8); }
+.c45-club-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) { align-items: flex-start; gap: var(--esp-8); }
+.c45-club-cab > :first-child:not(#e#e#e#e#e#e#e#e#e#e#e#e) { min-width: 0; }
+.c45-club-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { overflow-wrap: anywhere; }
+.c45-n:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; }
+.c45-nombres:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; max-width: 100%; padding: 0; border: 0; background: none; color: var(--acento-500); text-align: left; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; cursor: pointer; }
+.c45-dentro:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-4); color: var(--ok); font-weight: 600; }
+.c45-acciones:not(#e#e#e#e#e#e#e#e#e#e#e#e):empty { display: none; }
+.c45-vacio:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-10); }
+.c45-tipos:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; }
+.c45-miembros:not(#e#e#e#e#e#e#e#e#e#e#e#e) li { padding: var(--esp-8) 0; border-bottom: var(--filo-fino) solid var(--linea); }

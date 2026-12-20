@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.346': {
+    // (20/12/2026: la tanda B2 de la comunidad, tercera parte, con la migración 145. BORRADOR: falta el visto bueno de Pelayo)
+    atleta: [
+      'En Retos, los clubes del equipo: algunos se llenan solos y en otros entras cuando lo consigues.',
+      'Tu coach puede dejar mensajes dentro de un reto: se abren al llegar al 25, al 50 y al 75 %.',
+    ],
+    coach: [
+      'Retos de un protocolo («14 días de luz por la mañana») o de vídeos de técnica («La semana de la técnica»), y mensajes por el camino en cada reto.',
+      'Crea clubes de hitos: de sesiones, de semanas completas, de tiempo en el equipo o propios («Primera dominada»).',
+    ],
+  },
   '0.345': {
     // (20/12/2026: la tanda B2 de la comunidad, segunda parte, con la migración 143. Pelayo dio el visto bueno a todo a las 11:54)
     atleta: [

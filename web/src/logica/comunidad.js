@@ -249,13 +249,16 @@ export const MODOS_RETO = [['individual', 'Cada uno'], ['equipo', 'Entre todos']
 export function retoMaximo(modo = 'individual', medida = 'sesiones') {
   if (!['individual', 'equipo', 'equipos'].includes(modo)) return 0;
   const uno = modo === 'individual';
-  return { sesiones: uno ? 100 : 5000, cardio: uno ? 3000 : 30000, semanas: uno ? 52 : 1000 }[medida] || 0;
+  // (145) los días de un protocolo y los vídeos de técnica
+  return { sesiones: uno ? 100 : 5000, cardio: uno ? 3000 : 30000, semanas: uno ? 52 : 1000, protocolo: uno ? 366 : 10000, tecnica: uno ? 50 : 1000 }[medida] || 0;
 }
 // «12 sesiones», «1 minuto de cardio», «4 semanas completas»
 export function unidadReto(medida = 'sesiones', n = 2, { corta = false } = {}) {
   const uno = Number(n) === 1;
   if (medida === 'cardio') return corta ? (uno ? 'minuto' : 'minutos') : uno ? 'minuto de cardio' : 'minutos de cardio';
   if (medida === 'semanas') return corta ? (uno ? 'semana' : 'semanas') : uno ? 'semana completa' : 'semanas completas';
+  if (medida === 'protocolo') return uno ? 'día' : 'días';
+  if (medida === 'tecnica') return uno ? 'vídeo' : 'vídeos';
   return uno ? 'sesión' : 'sesiones';
 }
 // Los nombres de los equipos de entrada

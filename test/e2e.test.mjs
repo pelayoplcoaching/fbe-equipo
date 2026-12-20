@@ -7861,6 +7861,15 @@ if (parte('La pregunta del día, las gracias, el bingo y el pulso (143)')) try {
   console.log('  ✗ la comunidad 143:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (145) Retos de un protocolo y de vídeos de técnica, mensajes por el camino y clubes de hitos
+if (parte('Retos de protocolos y de técnica, mensajes por el camino y clubes (145)')) try {
+  const { probarComunidad145 } = await import('./e2e-comunidad-145.mjs');
+  await probarComunidad145({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad 145:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

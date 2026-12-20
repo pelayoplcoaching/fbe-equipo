@@ -42,6 +42,16 @@ export const falta143 = (e) => {
   }
   throw e;
 };
+// (145) Igual, para los mensajes por el camino y los clubes
+export const AVISO_145 = 'Esto aún no está disponible: falta poner al día la base (migración 145)';
+export const falta145 = (e) => {
+  const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
+  if (/comunidad_(reto_mensaje[a-z_]*|club[a-z_]*|145)|protocolo/.test(m)
+    && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|column|columna|PGRST20[245]|42883|42P01|42703/i.test(m)) {
+    throw new Error(`${AVISO_145} (supabase/migraciones/145_comunidad_clubes.sql).`);
+  }
+  throw e;
+};
 export const ESTADOS_MIEMBRO = [['viaje', '✈️', 'De viaje'], ['guardias', '🏥', 'De guardias'], ['examenes', '📚', 'De exámenes'], ['trabajo', '💼', 'Mucho trabajo'],
   ['familia', '🏠', 'Con la familia'], ['vacaciones', '🏖️', 'De vacaciones'], ['a_tope', '⚡', 'A tope']];
 export const DEPORTES_COMPETICION = [['powerlifting', 'Powerlifting'], ['halterofilia', 'Halterofilia'], ['carrera', 'Carrera'], ['trail', 'Trail'], ['triatlon', 'Triatlón'],
@@ -210,6 +220,16 @@ function crear(api, b) {
     async grupos() { return (await b.rpc('comunidad_grupos', {}).catch(() => null)) || null; },
     // ---- (143) Las horas del equipo: { personas, horas: [24], dias: [7] } o { personas, pocos: true }. que: 'entreno' | 'muro' (el coach)
     async horas(que = 'entreno') { return (await b.rpc('comunidad_horas', { p_que: que }).catch(() => null)) || null; },
+    // ---- (145) Los mensajes por el camino: [{ reto_id, porcentaje, texto (null si aún no lo has abierto), abierto }]
+    async con145() { return api.comunidad145(); },
+    async mensajesRetos() { return (await b.rpc('comunidad_reto_mensajes', {}).catch(() => null)) || []; },
+    async ponerMensajeReto(retoId, porcentaje, texto) { return b.rpc('comunidad_reto_mensaje_poner', { p_reto: retoId, p_porcentaje: Number(porcentaje), p_texto: String(texto ?? '') }).catch(falta145); },
+    // ---- (145) Los clubes de hitos: [{ id, titulo, tipo, meta, n, personas: [{ perfil_id, nombre, desde }], mio, mi_valor }]
+    async clubes() { return (await b.rpc('comunidad_clubes', {}).catch(() => null)) || []; },
+    async crearClub({ titulo, tipo, meta = null }) { return b.rpc('comunidad_club_crear', { p_titulo: String(titulo ?? '').trim(), p_tipo: tipo, p_meta: tipo === 'propio' ? null : Number(meta) }).catch(falta145); },
+    async borrarClub(id) { return b.rpc('comunidad_club_borrar', { p_club: id }).catch(falta145); },
+    async entrarClub(id) { return b.rpc('comunidad_club_entrar', { p_club: id }).catch(falta145); },
+    async salirClub(id, perfilId = null) { return b.rpc('comunidad_club_salir', { p_club: id, p_perfil: perfilId }).catch(falta145); },
   };
   return f;
 }
