@@ -1,6 +1,7 @@
 import { leerTarjetaInforme, textoMes } from '../logica/informeTecnica.js';
 import { HojaInforme } from './tecnica/InformeMes.jsx';
 import { Component, Fragment } from 'preact';
+import { tecladoNativo, barraTeclado } from './teclado-nativo.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Cargando, Hoja, cuando, Vacio, copiar, Pestanas, useSondeo } from './comunes.jsx';
 import { Hilo, HojaRespuestas } from './Hilo.jsx';
@@ -396,8 +397,21 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     let raf = 0;
     let antes = 0;
     let primeraVez = true;
+    // (fluidez, app de iPhone 1.0.9) con el teclado del sistema (teclado-nativo.js) la vista se encoge sola y data-teclado lo
+    // pone él: aquí solo se sigue abajo del todo si se estaba al empezar a abrirse o a cerrarse
+    let altoVista = window.innerHeight;
+    let pegar = 0;
+    const alTeclado = () => { if (abajoRef.current) pegar = Date.now(); };
+    window.addEventListener('fbe-teclado', alTeclado);
+    // (y en el chat, sin la barra de flechas y «OK» encima del teclado)
+    barraTeclado(false);
     const poner = () => {
       raf = 0;
+      if (tecladoNativo().activo) {
+        const alto = window.innerHeight;
+        if (alto !== altoVista) { altoVista = alto; if (pegar && Date.now() - pegar < 1500) requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight)); }
+        return;
+      }
       // (lo que tapa menos de 80 px es la barra del navegador o un pellizco, no el teclado)
       const medida = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       const tapa = medida > 80 && vv.scale <= 1.01 ? medida : 0;
@@ -417,7 +431,11 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const al = () => { if (!raf) raf = requestAnimationFrame(poner); };
     vv.addEventListener('resize', al);
     vv.addEventListener('scroll', al);
-    return () => { vv.removeEventListener('resize', al); vv.removeEventListener('scroll', al); cancelAnimationFrame(raf); raizDoc.style.removeProperty('--teclado'); delete raizDoc.dataset.teclado; };
+    return () => {
+      vv.removeEventListener('resize', al); vv.removeEventListener('scroll', al); window.removeEventListener('fbe-teclado', alTeclado); cancelAnimationFrame(raf);
+      barraTeclado(true);
+      if (!tecladoNativo().activo) { raizDoc.style.removeProperty('--teclado'); delete raizDoc.dataset.teclado; }
+    };
   }, []);
 
   // v0.54: ir a un mensaje (una cita, un destacado, la búsqueda): se desplaza a él y lo resalta un momento. Si es más
