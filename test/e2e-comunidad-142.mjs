@@ -39,6 +39,11 @@ export async function probarComunidad142({ navegador, check, base = 'http://loca
   };
   const tarjeta = () => p.locator('section.c42-amigo').first();
   try {
+    // 0. (20/12/2026) Oculto hasta el año que viene: sin la marca de prueba, no sale
+    await entrar(/Pelayo/);
+    await p.waitForTimeout(800);
+    check((await p.locator('section.c42-amigo').count()) === 0, 'oculto hasta el año que viene: el coach no ve la tarjeta');
+    await p.evaluate(() => { localStorage.setItem('fbe-prueba-amigo-invisible', '1'); });
     // 1. Pelayo lo organiza (el lunes que viene, de entrada)
     await entrar(/Pelayo/);
     await tarjeta().waitFor({ timeout: 20000 });

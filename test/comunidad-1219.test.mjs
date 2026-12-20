@@ -330,7 +330,8 @@ console.log('\nLa 141 en la app (con la demo)');
 // ---------------------------------------------------------------- (142) El amigo invisible, con la demo (como la migración)
 console.log('\nEl amigo invisible de ánimos (la demo, como la 142)');
 {
-  const { FRASES_AMIGO, proximoLunes, empiezaValido, quedanHoy } = await import('../web/src/logica/amigo-invisible.js');
+  const { FRASES_AMIGO, proximoLunes, empiezaValido, quedanHoy, AMIGO_INVISIBLE_VISIBLE, amigoInvisibleVisible } = await import('../web/src/logica/amigo-invisible.js');
+  check(AMIGO_INVISIBLE_VISIBLE === false && amigoInvisibleVisible() === false, '(20/12) oculto hasta el año que viene');
   const { falta142, AVISO_142 } = await import('../web/src/datos/api-comunidad1219.js');
   check(FRASES_AMIGO.length === 8 && proximoLunes('2026-12-19') === '2026-12-21' && proximoLunes('2026-12-21') === '2026-12-28' && empiezaValido('2026-12-19', '2026-12-20') && !empiezaValido('2026-12-19', '2026-12-19')
     && !empiezaValido('2026-12-19', '2027-01-30') && quedanHoy({ mandados_hoy: 2 }) === 1, 'lo puro: las ocho frases, el lunes que viene y qué días valen para empezar');

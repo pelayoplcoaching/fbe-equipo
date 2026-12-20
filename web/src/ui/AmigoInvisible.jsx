@@ -5,7 +5,7 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono } from './comunes.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { fmtConDia, hoyISO, sumarDias } from '../logica/fechas.js';
-import { FRASES_AMIGO, MIN_PERSONAS_AMIGO, proximoLunes, empiezaValido, quedanHoy, textoSemanaAmigo } from '../logica/amigo-invisible.js';
+import { amigoInvisibleVisible, FRASES_AMIGO, MIN_PERSONAS_AMIGO, proximoLunes, empiezaValido, quedanHoy, textoSemanaAmigo } from '../logica/amigo-invisible.js';
 
 export function useCon142() {
   const c19 = useComunidad1219();
@@ -16,7 +16,12 @@ export function useCon142() {
 const personas = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
 const animos = (n) => `${n} ${n === 1 ? 'ánimo' : 'ánimos'}`;
 
-export function AmigoInvisible({ coach = false }) {
+// (20/12/2026) Oculto hasta el año que viene (AMIGO_INVISIBLE_VISIBLE en logica/amigo-invisible.js): sin pedir nada a la base
+export function AmigoInvisible(props) {
+  return amigoInvisibleVisible() ? <AmigoInvisibleDentro {...props} /> : null;
+}
+
+function AmigoInvisibleDentro({ coach = false }) {
   const { aviso } = useApp();
   const c19 = useComunidad1219();
   const con142 = useCon142();

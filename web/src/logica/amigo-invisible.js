@@ -12,6 +12,15 @@ export const FRASES_AMIGO = [
   '¡Vamos, que tú puedes!',
   'Qué bien verte por aquí.',
 ];
+// (20/12/2026) Oculto hasta el año que viene. Pelayo: «Este año ya vamos tarde, pero era una buena idea que no quiero perder
+// para el año que viene. Así que puedes dejarla por ahí oculta.» Todo sigue en la app y en la base (migración 142); solo no se
+// enseña la tarjeta, ni al coach ni a los atletas. Para encenderlo, true (y una frase en las novedades de esa versión).
+export const AMIGO_INVISIBLE_VISIBLE = false;
+// En la demo, para las pruebas: con «fbe-prueba-amigo-invisible» = '1' en el navegador, se enseña igual
+export function amigoInvisibleVisible() {
+  if (AMIGO_INVISIBLE_VISIBLE) return true;
+  try { return /[?&]demo\b/.test(globalThis.location?.search || '') && globalThis.localStorage?.getItem('fbe-prueba-amigo-invisible') === '1'; } catch { return false; }
+}
 export const MAX_ANIMOS_DIA = 3;
 export const MIN_PERSONAS_AMIGO = 3;
 
