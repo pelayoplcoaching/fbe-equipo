@@ -92,7 +92,7 @@ console.log('\n4 · Enlaces de la web que abren la app, y las contraseñas del L
 console.log('\n5 · Siri, Atajos y el botón de acción');
 {
   const at = leer('nativa/ios/App/App/Atajos.swift');
-  check(at.includes('AppShortcutsProvider') && at.includes('AbrirSesionHoy') && at.includes('QueMeTocaHoy') && at.includes('ApuntarCosaHoy') && at.includes('EmpezarDescanso'), 'empezar la sesión, qué toca hoy, apuntar un suplemento o protocolo y empezar un descanso');
+  check(at.includes('AppShortcutsProvider') && at.includes('AbrirSesionHoy') && at.includes('QueMeTocaHoy') && at.includes('ApuntarCosaHoy') && at.includes('AppShortcut(intent: EscribirACoach()') && /ControlWidgetButton\(action: EmpezarDescanso\(\)\)/.test(leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift')), 'empezar la sesión, qué toca hoy, apuntar un suplemento o protocolo y escribir a tu coach (el descanso, en el Centro de control)');
   check((at.match(/\\\(\.applicationName\)/g) || []).length >= 6, 'cada frase lleva el nombre de la app (lo pide Apple)');
   // (IA del iPhone, 13/12/2026) «Apunta mi peso» (aprobado por Pelayo): se le dice a Siri, pero Siri nunca lo dice en voz alta
   check(!at.split('\n').some((l) => /\.result\(dialog|IntentDialog\(stringLiteral/.test(l) && /\bkg\b|\\\((kg|redondo)/.test(l)), 'Siri no dice el peso');

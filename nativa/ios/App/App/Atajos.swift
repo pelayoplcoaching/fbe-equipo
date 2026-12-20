@@ -243,7 +243,7 @@ struct PreguntarAFBE: AppIntent {
 
 /// (mensajes con la app oficial, 153) «Escribir a mi coach»: dictas o escribes, te lo lee y, si dices que sí, se manda al chat
 /// sin abrir la app (con la llave del móvil, que la app renueva al abrirse: AjustesChat, WidgetsDatos.swift). Para el atleta.
-/// Sale en la app Atajos y en el botón de Acción (las frases de Siri de la app ya son diez, el máximo de Apple).
+/// «Oye Siri, escribe a mi coach en FBE Equipo»; también en la app Atajos y en el botón de Acción.
 @available(iOS 17.0, *)
 struct EscribirACoach: AppIntent {
     static var title: LocalizedStringResource = "Escribir a mi coach"
@@ -282,9 +282,11 @@ struct AtajosFBE: AppShortcutsProvider {
         AppShortcut(intent: ApuntarCosaHoy(),
                     phrases: ["Apunta \(\.$cosa) en \(.applicationName)", "Marca \(\.$cosa) en \(.applicationName)"],
                     shortTitle: "Apuntar lo de hoy", systemImageName: "checklist")
-        AppShortcut(intent: EmpezarDescanso(),
-                    phrases: ["Empieza un descanso en \(.applicationName)"],
-                    shortTitle: "Descanso de 2 min", systemImageName: "timer")
+        // (mensajes, 153; Pelayo, 20/12/2026: «confío en tu criterio») «Escribe a mi coach» ocupa el sitio de «Empieza un
+        // descanso» (Apple deja diez): el descanso sigue en el Centro de control, el botón de Acción y la app Atajos
+        AppShortcut(intent: EscribirACoach(),
+                    phrases: ["Escribe a mi coach en \(.applicationName)", "Manda un mensaje a mi coach en \(.applicationName)"],
+                    shortTitle: "Escribir a mi coach", systemImageName: "bubble.left.and.bubble.right.fill")
         // (IA del iPhone, 13/12/2026)
         AppShortcut(intent: CuantaProteina(),
                     phrases: ["Cuánta proteína llevo hoy en \(.applicationName)", "Cuánta proteína me queda en \(.applicationName)"],

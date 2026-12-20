@@ -71,7 +71,7 @@ console.log('\nSiri, Atajos y el Centro de control');
 const atajos = leer('nativa/ios/App/App/Atajos.swift');
 const fbeW = leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift');
 check(/struct EscribirACoach: AppIntent/.test(atajos) && /AjustesChat\.actual\(\)\.llaveViva/.test(atajos) && /requestConfirmation\(/.test(atajos) && /confirmationActionName: \.send/.test(atajos), '«Escribir a mi coach»: con la llave del móvil y pidiendo confirmación antes de enviar');
-check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, 'las frases de Siri de la app no pasan de diez (el máximo de Apple)');
+check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10 && /AppShortcut\(intent: EscribirACoach\(\)/.test(atajos) && /"Escribe a mi coach en /.test(atajos), '«Oye Siri, escribe a mi coach» (sin pasar de las diez frases de Apple)');
 check(/ControlEscribirCoach\(\)/.test(fbeW) && /OpenURLIntent\(Enlace\.url\("ir\/mensajes"\)\)/.test(fbeW), 'el control del Centro de control abre el chat');
 check(/mensajes: '#mensajes'|RUTA_SEGURA/.test(leer('web/src/ui/widgets-app.js')), 'y la web sabe abrir fbeequipo://ir/mensajes');
 
