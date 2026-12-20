@@ -19,6 +19,25 @@ async function comprobarAnimar(secreto, vale, ahora = Date.now()) {
   for (let i = 0; i < Math.max(esperada.length, m[4].length); i++) d |= (esperada.charCodeAt(i) || 0) ^ (m[4].charCodeAt(i) || 0);
   return d === 0 ? { perfil: m[1], post: m[2] } : null;
 }
+var VALE_MENSAJE_DIAS = 7;
+var LLAVE_DIAS = 30;
+var UUID_O = (x) => x === "-" || UUID.test(String(x));
+async function firmarMensaje(secreto, perfil, atleta = null, comentario = null, ahora = Date.now(), dias = VALE_MENSAJE_DIAS) {
+  const a = atleta ? String(atleta).toLowerCase() : "-", m = comentario ? String(comentario).toLowerCase() : "-";
+  if (String(secreto || "").length < 16 || !UUID.test(String(perfil)) || !UUID_O(a) || !UUID_O(m)) return null;
+  const e = Math.floor(ahora / 1e3) + dias * 86400;
+  const base = `m.${String(perfil).toLowerCase()}.${a}.${m}.${e}`;
+  return `${base}.${await hmac(secreto, base)}`;
+}
+async function comprobarMensaje(secreto, vale, ahora = Date.now()) {
+  if (String(secreto || "").length < 16) return null;
+  const m = /^m\.([0-9a-f-]{36})\.([0-9a-f-]{36}|-)\.([0-9a-f-]{36}|-)\.(\d{9,11})\.([A-Za-z0-9_-]{43})$/.exec(String(vale || ""));
+  if (!m || !UUID.test(m[1]) || !UUID_O(m[2]) || !UUID_O(m[3]) || Number(m[4]) * 1e3 < ahora) return null;
+  const esperada = await hmac(secreto, `m.${m[1]}.${m[2]}.${m[3]}.${m[4]}`);
+  let d = esperada.length ^ m[5].length;
+  for (let i = 0; i < Math.max(esperada.length, m[5].length); i++) d |= (esperada.charCodeAt(i) || 0) ^ (m[5].charCodeAt(i) || 0);
+  return d === 0 ? { perfil: m[1], atleta: m[2] === "-" ? null : m[2], comentario: m[3] === "-" ? null : m[3] } : null;
+}
 
 // supabase/functions/animar-aviso/animar.js
 var json = (datos, estado) => new Response(JSON.stringify(datos), { status: estado, headers: { "Content-Type": "application/json" } });
@@ -41,6 +60,7 @@ async function atender(req, { env = {}, fetch: f = globalThis.fetch, ahora = Dat
   } catch {
     return json({ error: "Cuerpo no válido" }, 400);
   }
+  if (cuerpo?.vale_m || cuerpo?.accion === "llave") return mensaje(req, cuerpo, { env, f, secreto, ahora });
   const ok = await comprobarAnimar(secreto, cuerpo?.vale, ahora());
   if (!ok) return json({ error: "Vale no válido o caducado" }, 403);
   const clave = claveServicio(env);
@@ -55,6 +75,51 @@ async function atender(req, { env = {}, fetch: f = globalThis.fetch, ahora = Dat
   });
   if (!r.ok) return json({ error: `La base no ha podido (${r.status})` }, 502);
   return json({ resultado: await r.json().catch(() => null) }, 200);
+}
+var ACCIONES = /* @__PURE__ */ new Set(["responder", "reaccion", "leido", "contenido"]);
+var UUIDV = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function mensaje(req, cuerpo, { env, f, secreto, ahora }) {
+  const clave = claveServicio(env);
+  if (!clave || !env.SUPABASE_URL) return json({ error: "Falta la configuración de Supabase" }, 500);
+  const base = String(env.SUPABASE_URL).replace(/\/+$/, "");
+  const cab = { apikey: clave, "Content-Type": "application/json" };
+  if (clave.split(".").length === 3) cab.Authorization = `Bearer ${clave}`;
+  if (cuerpo.accion === "llave") {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (token.split(".").length !== 3) return json({ error: "No autorizado" }, 401);
+    const u = await f(`${base}/auth/v1/user`, { headers: { apikey: clave, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(1e4) }).catch(() => null);
+    const usuario = u?.ok ? await u.json().catch(() => null) : null;
+    if (!UUIDV.test(String(usuario?.id || ""))) return json({ error: "No autorizado" }, 401);
+    const atleta = UUIDV.test(String(cuerpo.atleta || "")) ? String(cuerpo.atleta) : null;
+    const vale = await firmarMensaje(secreto, usuario.id, atleta, null, ahora(), LLAVE_DIAS);
+    return vale ? json({ llave: vale, dias: LLAVE_DIAS }, 200) : json({ error: "No se ha podido" }, 500);
+  }
+  const ok = await comprobarMensaje(secreto, cuerpo.vale_m, ahora());
+  if (!ok) return json({ error: "Vale no válido o caducado" }, 403);
+  const accion = String(cuerpo.accion || "");
+  if (!ACCIONES.has(accion)) return json({ error: "Acción no válida" }, 400);
+  const args = {
+    p_perfil: ok.perfil,
+    p_atleta: ok.atleta,
+    p_comentario: ok.comentario,
+    p_accion: accion,
+    p_texto: accion === "responder" ? String(cuerpo.texto ?? "").slice(0, 4e3) : null,
+    p_emoji: accion === "reaccion" ? String(cuerpo.emoji ?? "").slice(0, 16) : null,
+    p_cliente: UUIDV.test(String(cuerpo.cliente || "")) ? String(cuerpo.cliente) : null
+  };
+  const r = await f(`${base}/rest/v1/rpc/mensaje_desde_aviso`, { method: "POST", headers: cab, body: JSON.stringify(args), signal: AbortSignal.timeout(15e3) });
+  if (!r.ok) {
+    const t = await r.json().catch(() => null);
+    return json({ error: String(t?.message || `La base no ha podido (${r.status})`).slice(0, 200) }, r.status === 400 ? 400 : 502);
+  }
+  const res = await r.json().catch(() => null);
+  if (accion !== "contenido" || !res?.ruta) return json({ resultado: res }, 200);
+  const bucket = res.medio === "audio" ? "voz" : "archivos";
+  const ruta = String(res.miniatura || res.ruta).split("/").map(encodeURIComponent).join("/");
+  const s = await f(`${base}/storage/v1/object/sign/${bucket}/${ruta}`, { method: "POST", headers: cab, body: JSON.stringify({ expiresIn: 300 }), signal: AbortSignal.timeout(1e4) }).catch(() => null);
+  const firmada = s?.ok ? (await s.json().catch(() => null))?.signedURL : null;
+  const { ruta: _r, miniatura: _m, ...resto } = res;
+  return json({ resultado: { ...resto, url: firmada ? `${base}/storage/v1${firmada}` : null } }, 200);
 }
 
 // supabase/functions/animar-aviso/index.ts

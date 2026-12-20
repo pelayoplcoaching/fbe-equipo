@@ -6808,6 +6808,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
       // (131) la app de Android: la demo la tiene
       if (nombre === 'android_135') return true;
+      // (153) los mensajes desde el aviso del iPhone: en la demo, la base ya los tiene (la política que toca es la de la 153)
+      if (nombre === 'mensajes_153') return true;
       // (136) la carrera de FBE Esencial y la petición de un plan en FBE Equipo, como esa migración
       if (nombre === 'carrera_136') return true;
       if (/^carrera_(pedir_plan|peticion_anular|peticion_resolver|esencial_empezar|esencial_dejar|esencial_apuntar)$/.test(nombre)) {

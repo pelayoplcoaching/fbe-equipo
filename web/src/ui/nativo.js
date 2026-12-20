@@ -81,4 +81,6 @@ export function useWidgetsDe({ uid, api = null, backend = null, marcas = false }
 }
 export function olvidarWidgetsApp() {
   if (esApp()) import('./widgets-app.js').then((m) => m.olvidarWidgets()).catch(() => {});
+  // (153) al salir, fuera también la llave del móvil (la de escribir desde Siri o «Compartir») y su fecha
+  if (esApp()) { try { localStorage.removeItem('fbe-llave-movil'); } catch { /* */ } Promise.resolve(pluginNativo('FbeApp')?.quitarLlave?.()).catch(() => {}); }
 }

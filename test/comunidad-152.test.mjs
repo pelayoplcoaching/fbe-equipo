@@ -204,7 +204,7 @@ const b0 = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false 
 const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con152() === true && await api0.versionLegal() === '2026-12.78', 'la demo tiene la 152 (y la política vigente)');
+check(await c0.con152() === true && await api0.versionLegal() === '2026-12.79', 'la demo tiene la 152 (y la política vigente)');
 const id0 = await c0.pedirInvitado('Marta');
 await b0.auth.salir?.();
 await b0.auth.entrar('pelayo@fbe.demo', 'demo');
@@ -227,8 +227,8 @@ check(exp0.comunidad?.invitaciones?.length === 1, '«Descargar mis datos» lo ll
 
 console.log('\nLa política, las novedades y los estilos');
 const med = PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
-check(legal.VERSION_LEGAL === '2026-12.78' && legal.VERSION_LEGAL_SIN_152 === '2026-12.77' && /invita a alguien a ver el equipo una semana/.test(med) && /hasta dos ayudantes/.test(med), 'la política: la 2026-12.78 (sin la 152, la 2026-12.77), con la frase nueva');
-check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.78' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.77', '2026-12.78').length === 1, 'y su aviso corto');
+check(legal.VERSION_LEGAL_SIN_153 === '2026-12.78' && legal.VERSION_LEGAL_SIN_152 === '2026-12.77' && /invita a alguien a ver el equipo una semana/.test(med) && /hasta dos ayudantes/.test(med), 'la política: la 2026-12.78 (sin la 152, la 2026-12.77), con la frase nueva');
+check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.78' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.77', '2026-12.78').length === 1, 'y su aviso corto');
 check(NOVEDADES['0.353'].atleta.length <= 3 && [...NOVEDADES['0.353'].atleta, ...NOVEDADES['0.353'].coach].every((f) => f.length <= 140), 'las novedades de la 0.353, cortas');
 const css = readFileSync(new URL('../web/src/comunidad-1219.css', import.meta.url), 'utf8').split('/* (152, 20/12/2026)')[1] || '';
 const ui = readFileSync(new URL('../web/src/ui/Comunidad152.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/VistaInvitado.jsx', import.meta.url), 'utf8');

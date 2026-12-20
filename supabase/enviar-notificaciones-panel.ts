@@ -126,6 +126,15 @@ async function firmarAnimar(secreto, perfil, post, ahora = Date.now()) {
   const base = `${String(perfil).toLowerCase()}.${String(post).toLowerCase()}.${e}`;
   return `${base}.${await hmac2(secreto, base)}`;
 }
+var VALE_MENSAJE_DIAS = 7;
+var UUID_O = (x) => x === "-" || UUID.test(String(x));
+async function firmarMensaje(secreto, perfil, atleta = null, comentario = null, ahora = Date.now(), dias = VALE_MENSAJE_DIAS) {
+  const a = atleta ? String(atleta).toLowerCase() : "-", m = comentario ? String(comentario).toLowerCase() : "-";
+  if (String(secreto || "").length < 16 || !UUID.test(String(perfil)) || !UUID_O(a) || !UUID_O(m)) return null;
+  const e = Math.floor(ahora / 1e3) + dias * 86400;
+  const base = `m.${String(perfil).toLowerCase()}.${a}.${m}.${e}`;
+  return `${base}.${await hmac2(secreto, base)}`;
+}
 
 // supabase/functions/enviar-notificaciones/apns.js
 var TOKEN_APNS = /^apns:([0-9a-f]{64,200})$/;
@@ -212,14 +221,38 @@ async function animarDe(n, cfg, ahora = Date.now()) {
   const vale = await firmarAnimar(cfg.firma, n.usuario_id, post, ahora);
   return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale } : null;
 }
-function cuerpoApns(n, animar = null) {
+var MENSAJE_CLAVE = /^comentario:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+function datosMensaje(n) {
+  const url = String(n?.url || "");
+  if (n?.tipo !== "respuesta" && n?.tipo !== "mensaje" || !/^#mensajes(\/[0-9a-f-]{36})?$/.test(url)) return null;
+  const atleta = /^#mensajes\/([0-9a-f-]{36})$/.exec(url)?.[1] || null;
+  const m = MENSAJE_CLAVE.exec(String(n?.clave || ""))?.[1] || null;
+  return { atleta, m };
+}
+async function mensajeDe(n, cfg, ahora = Date.now()) {
+  const d = datosMensaje(n);
+  if (!d || !cfg?.firma || !/^https:\/\//.test(String(cfg.base || "")) || !n?.usuario_id) return null;
+  const vale = await firmarMensaje(cfg.firma, n.usuario_id, d.atleta, d.m, ahora);
+  return vale ? { u: `${cfg.base}/functions/v1/animar-aviso`, v: vale, ...d.m ? { m: d.m } : {} } : null;
+}
+function cuerpoApns(n, animar = null, mensaje = null) {
   const aps = { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" };
+  if (n.urgente) aps["interruption-level"] = "time-sensitive";
   const cat = categoriaApns(n) || (animar ? "fbe-animar" : null);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
   const wh = hoyWidget(n);
   if (cat === "fbe-mensaje" || cat === "fbe-repaso" || w || wh) aps["mutable-content"] = 1;
-  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {}, ...wh ? { wh } : {}, ...cat === "fbe-animar" ? { animar } : {} };
+  return {
+    aps,
+    url: n.url || "#hoy",
+    id: n.id,
+    tipo: n.tipo || null,
+    ...w ? { w } : {},
+    ...wh ? { wh } : {},
+    ...cat === "fbe-animar" ? { animar } : {},
+    ...cat === "fbe-mensaje" && mensaje ? { mensaje: { u: mensaje.u, v: mensaje.v }, ...mensaje.m ? { m: mensaje.m } : {} } : {}
+  };
 }
 function hoyWidget(n) {
   const h = n?.hoy;
@@ -265,7 +298,8 @@ async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = 
   if (colapso) cabeceras["apns-collapse-id"] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
   const animar = vivo ? null : await animarDe(n, cfg, ahora).catch(() => null);
-  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar)), redirect: "error", signal: AbortSignal.timeout(espera) });
+  const mensaje = vivo ? null : await mensajeDe(n, cfg, ahora).catch(() => null);
+  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n, animar, mensaje)), redirect: "error", signal: AbortSignal.timeout(espera) });
   let razon = "";
   if (r.status !== 200) {
     try {
@@ -284,6 +318,27 @@ async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = 
     caducada: r.status === 410 || r.status === 400 && CADUCADA_400.has(razon),
     config: r.status === 403 || r.status === 400 && NUESTRAS_400.has(razon)
   };
+}
+async function quitarApns(sub, url, cfg, { fetch: f = globalThis.fetch, espera = 1e4, ahora = Date.now() } = {}) {
+  const m = TOKEN_APNS.exec(String(sub?.endpoint || ""));
+  if (!m || !/^#mensajes(\/[0-9a-f-]{36})?$/.test(String(url || ""))) return { ok: false, caducada: !m };
+  const host = cfg.desarrollo ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  const r = await f(`${host}/3/device/${m[1]}`, {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(espera),
+    headers: {
+      authorization: `bearer ${await jwtApns(cfg, ahora)}`,
+      "apns-topic": cfg.tema,
+      "apns-push-type": "background",
+      "apns-priority": "5",
+      "apns-expiration": String(Math.floor(ahora / 1e3) + 3600),
+      "apns-collapse-id": `quitar-${String(url).slice(10, 46) || "coach"}`,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({ aps: { "content-available": 1 }, quitar: url })
+  });
+  return { ok: r.status === 200, caducada: r.status === 410 };
 }
 
 // supabase/functions/enviar-notificaciones/fcm.js
@@ -633,7 +688,24 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
       for (const k of Object.keys(total)) total[k].push(...res[k]);
     }
   }
+  let quitados = 0;
+  if (apns && !sinTiempo()) {
+    try {
+      const filas = await db.rpc("avisos_quitar_tomar", { p_limite: 200 }) || [];
+      for (const q of filas) {
+        for (const sub of q.suscripciones || []) {
+          if (sinTiempo() || !esApns(sub.endpoint)) continue;
+          try {
+            if ((await quitarApns(sub, q.url, apns, { fetch: f, espera })).ok) quitados++;
+          } catch {
+          }
+        }
+      }
+    } catch {
+    }
+  }
   return {
+    quitados,
     recordatorios: creados,
     tomadas: lote.length,
     enviadas: total.enviadas.length,

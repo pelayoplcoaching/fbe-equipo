@@ -34,6 +34,8 @@ import { useMarcaPagina } from '../marca-pagina.js';
 import { pedirFiltroRevisar } from './revisar-filtro.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
 import { anadirImagenes } from '../../logica/imagenes.js';
+import { perezoso } from '../perezoso.jsx';
+import { leerAjustes } from '../ajustes.js';
 
 // (belleza 151-200, bloque 7) los vacíos ilustrados del panel (Revisar, la ficha, nutrición y hábitos): su lista viaja con el
 // panel (datos/imagenes-trozos.json), no con el arranque
@@ -50,6 +52,8 @@ const TIRAR = ['atletas', 'revisar', 'mensajes', 'equipo'];
 const CORTAS = { revision: 'Semanal', radar: 'Escribir' };
 
 // v0.55: «#mensajes/<atleta>» (al tocar la notificación de un mensaje): Mensajes, con esa conversación abierta
+// (mensajes con la app oficial, B62) un mensaje nuevo con la app abierta en otra pantalla, en un aviso de la app
+const AvisoDentro = perezoso(() => import('../AvisoDentro.jsx'), 'AvisoDentro', { mientras: null });
 const RUTA_CHAT = /^mensajes\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const chatDeRuta = (h) => (RUTA_CHAT.exec(h) || [])[1] || null;
 
@@ -100,7 +104,7 @@ export function CoachApp() {
   // (belleza 438) con «Bienvenida del día» en «A veces»: solo si hay algo por revisar o mensajes sin leer
   useEffect(() => { if (masDia.espera && bandeja.datos) masDia.resolver((bandeja.datos.total || 0) > 0 || sinLeer.datos > 0); }, [masDia.espera, !!bandeja.datos]);
   // v0.48: el número del icono de la app (lo que espera tu respuesta y los mensajes sin leer)
-  useEffect(() => { if (bandeja.datos) ponerInsignia((bandeja.datos.total || 0) + (sinLeer.datos || 0)); }, [bandeja.datos, sinLeer.datos]);
+  useEffect(() => { if (bandeja.datos) ponerInsignia(leerAjustes().insigniaMensajes ? (sinLeer.datos || 0) : (bandeja.datos.total || 0) + (sinLeer.datos || 0)); }, [bandeja.datos, sinLeer.datos]);
   // (v0.56) «Compartir → FBE Equipo» desde la cuenta del coach: fotos, vídeos y PDF a la conversación que elija
   // (RecibirCompartidoCoach, abajo)
   useEffect(() => { ponerRuta(`#${tab}`); }, [tab, ficha?.atletaId]);
@@ -249,6 +253,8 @@ export function CoachApp() {
           {reparto.mas.length > 0 && <BotonMas activa={reparto.mas.some(([t]) => t === tab)} abierta={verMas} alAbrir={() => setVerMas(true)} />}
         </div>
       </nav>
+      <AvisoDentro n={sinLeer.datos || 0} listo={typeof sinLeer.datos === 'number'} en={tab} titulo="Mensaje nuevo" nombre="FBE"
+        texto={sinLeer.datos === 1 ? 'Tienes 1 mensaje sin leer' : `Tienes ${sinLeer.datos || 0} mensajes sin leer`} alAbrir={() => elegirPestana('mensajes')} />
       {verMas && reparto.mas.length > 0 && (
         <HojaMas pestanas={reparto.mas} actual={tab} alCerrar={() => setVerMas(false)} alElegir={(id) => { setVerMas(false); elegirPestana(id); }}
           detalles={{ revision: 'Tus atletas, uno a uno, cada semana', radar: 'El contacto con cada atleta y a quién toca hoy', equipo: 'El muro de la comunidad', plantillas: 'Bloques para reutilizar', biblioteca: 'Ejercicios, recetas y recursos',

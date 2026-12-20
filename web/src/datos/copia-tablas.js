@@ -133,4 +133,5 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_ayudantes: 'quiénes son los ayudantes del equipo (lo pone el coach): va en «Descargar mis datos» de cada uno',
   comunidad_ayudante_ocultos: 'lo que ha ocultado cada ayudante (para que solo un ayudante o el coach lo vuelvan a mostrar)',
   comunidad_ayudante_acciones: 'lo que hace cada ayudante, para el coach (90 días): va en «Descargar mis datos» de cada ayudante',
+  avisos_quitar: '(153) los avisos de un chat ya leído que hay que quitar de los iPhone: una cola técnica que se vacía sola',
 });

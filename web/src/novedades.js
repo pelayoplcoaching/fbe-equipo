@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.354': {
+    // (20/12/2026: mensajes con la app oficial, primera parte. Visto bueno de Pelayo a todo el 20/12/2026 a las 18:28)
+    atleta: [
+      'En el chat, mantén pulsado un mensaje y toca «Recuérdamelo»: a la hora que elijas, te lleva a él.',
+      'Las fotos seguidas salen juntas en un mosaico, y verás «escribiendo…» abajo, en su sitio.',
+    ],
+    coach: [
+      'En Mensajes, desliza una conversación para archivarla o marcarla como leída; la lista va por tramos.',
+      'Con 5 mensajes o más sin leer, tu iPhone puede resumírtelos (con Apple Intelligence; no sale del móvil).',
+    ],
+  },
   '0.353': {
     // (20/12/2026: los invitados de una semana y los ayudantes, con la migración 152. Aprobado por Pelayo el 20/12/2026 a las 17:46)
     atleta: [

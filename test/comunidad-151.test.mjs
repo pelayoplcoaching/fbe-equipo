@@ -173,7 +173,7 @@ const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con151() === true && await api0.versionLegal() === '2026-12.78', 'la demo tiene la 151 (y la política vigente)');
+check(await c0.con151() === true && await api0.versionLegal() === '2026-12.79', 'la demo tiene la 151 (y la política vigente)');
 let l0 = await c0.juntos();
 check(l0.length === 1 && l0[0].nombre === 'Rubén M.' && l0[0].miembros.length === 2 && !l0[0].dentro, 'en la demo, Rubén entrena dentro de un rato y Lucía se ha sumado');
 await c0.unirmeJuntos(l0[0].id, true);
@@ -187,7 +187,7 @@ check(exp0.comunidad?.a_la_vez?.length === 2, '«Descargar mis datos» lo lleva'
 console.log('\nLa política, las novedades y los estilos');
 const med = PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
 check(legal.VERSION_LEGAL >= '2026-12.77' && legal.VERSION_LEGAL_SIN_151 === '2026-12.76' && /Entrenamos a la vez/.test(med) && /nunca los kilos ni los ejercicios/.test(med), 'la política: la 2026-12.77 (sin la 151, la 2026-12.76), con la frase nueva');
-check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.77' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.76', '2026-12.77').length === 1, 'y su aviso corto');
+check(PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.77' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.76', '2026-12.77').length === 1, 'y su aviso corto');
 check(NOVEDADES['0.352'].atleta.length <= 3 && [...NOVEDADES['0.352'].atleta, ...NOVEDADES['0.352'].coach].every((f) => f.length <= 140), 'las novedades de la 0.352, cortas');
 const css = readFileSync(new URL('../web/src/comunidad-1219.css', import.meta.url), 'utf8').split('/* (151, 20/12/2026)')[1] || '';
 const ui = readFileSync(new URL('../web/src/ui/Comunidad151.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/JuntosSesion151.jsx', import.meta.url), 'utf8');

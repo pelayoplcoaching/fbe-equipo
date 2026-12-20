@@ -7919,6 +7919,14 @@ if (parte('Invitados de una semana y ayudantes (152)')) try {
   fallos++;
   console.log('  ✗ la comunidad 152:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (20/12/2026) Mensajes con la app oficial: lo de la web
+if (parte('Mensajes con la app oficial (web)')) try {
+  const { probarMensajesApp } = await import('./e2e-mensajes-app.mjs');
+  await probarMensajesApp({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ mensajes con la app oficial:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

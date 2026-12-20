@@ -14,7 +14,7 @@
 // (131, rama app-android) Y los Android con la app (FCM, fcm.js): FCM_CUENTA, el JSON de la cuenta de servicio de Firebase
 // (sin él, a los Android no se manda nada y sus tokens se quedan).
 import { enviarPush, comprobarVapid, ENDPOINT_VALIDO } from './webpush.js';
-import { enviarApns, esApns, configApns, conVivo } from './apns.js';
+import { enviarApns, esApns, configApns, conVivo, quitarApns } from './apns.js';
 import { enviarFcm, esFcm, configFcm } from './fcm.js';
 
 const RECORDATORIOS = new Set(['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos']);
@@ -230,6 +230,15 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
       for (const n of lote) if (TIPOS_HOY.has(n.tipo) && hoy[n.usuario_id]) n.hoy = hoy[n.usuario_id];
     } catch { /* sin la 131 */ }
   }
+  // (153) en los avisos del chat a un iPhone, qué mensaje es y si es importante (avisos_mas): con ellos, el aviso lleva
+  // el mensaje («m») y pasa el modo Concentración si el coach lo marcó. Sin la 153, los avisos van como siempre
+  const delChat = apns ? lote.filter((n) => (n.tipo === 'respuesta' || n.tipo === 'mensaje') && n.clave === undefined).map((n) => n.id) : [];
+  if (delChat.length) {
+    try {
+      const mas = new Map(((await db.rpc('avisos_mas', { p_ids: delChat })) || []).map((x) => [x.id, x]));
+      for (const n of lote) { const x = mas.get(n.id); if (x) { n.clave = x.clave || null; n.urgente = !!x.urgente; } }
+    } catch { /* sin la 153 */ }
+  }
   const total = nuevoResultado();
   const porUsuario = new Map();
   for (const n of lote) {
@@ -246,7 +255,21 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
       for (const k of Object.keys(total)) total[k].push(...res[k]);
     }
   }
+  // (153) los avisos de un chat ya leído en otro dispositivo, fuera de los iPhone de esa persona (sin la 153, nada)
+  let quitados = 0;
+  if (apns && !sinTiempo()) {
+    try {
+      const filas = (await db.rpc('avisos_quitar_tomar', { p_limite: 200 })) || [];
+      for (const q of filas) {
+        for (const sub of q.suscripciones || []) {
+          if (sinTiempo() || !esApns(sub.endpoint)) continue;
+          try { if ((await quitarApns(sub, q.url, apns, { fetch: f, espera })).ok) quitados++; } catch { /* uno que falla no para a los demás */ }
+        }
+      }
+    } catch { /* sin la 153 */ }
+  }
   return {
+    quitados,
     recordatorios: creados, tomadas: lote.length, enviadas: total.enviadas.length, reintentar: total.reintentar.length,
     fallidas: total.fallidas.length, moviles_borrados: new Set(total.suscripciones_caducadas).size,
   };

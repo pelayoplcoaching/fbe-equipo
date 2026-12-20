@@ -100,6 +100,8 @@ import './color-capa.css';
 import './analisis-auto.css';
 // (19/12/2026) la comunidad, tanda del 19/12: detras de todo y con :not(#n) en cada regla, para que vaya con el trozo de Equipo
 import './comunidad-1219.css';
+// (20/12/2026) los mensajes con la app oficial: la belleza del chat y del aviso dentro de la app (detras de todo: sin empates)
+import './mensajes-a.css';
 import { App } from './ui/App.jsx';
 import { configurarRecuerdosGuardados, precargarRecuerdos } from './ui/comunes.jsx';
 import { aplicarTema } from './ui/ajustes.js';
