@@ -1,20 +1,20 @@
 Failed to save device ID to Keychain: -34018
 ⚡️  Loading app at capacitor://localhost...
 ⚡️  WebView loaded
-⚡️  To Native ->  LocalNotifications checkPermissions 111232496
+⚡️  To Native ->  LocalNotifications checkPermissions 106720004
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 106720005
+⚡️  TO JS undefined
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 106720006
+⚡️  TO JS undefined
 ⚡️  TO JS {"display":"prompt"}
-⚡️  To Native ->  CapacitorUpdater reportWebViewError 111232497
-⚡️  TO JS undefined
-⚡️  To Native ->  CapacitorUpdater reportWebViewError 111232498
-⚡️  TO JS undefined
-⚡️  To Native ->  StatusBar setStyle 111232499
+⚡️  To Native ->  StatusBar setStyle 106720007
+⚡️  To Native ->  CapacitorUpdater notifyAppReady 106720008
+⚡️  To Native ->  Keyboard addListener 106720009
+⚡️  To Native ->  Keyboard addListener 106720010
+⚡️  To Native ->  Keyboard setResizeMode 106720011
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 106720012
 ⚡️  TO JS {}
-⚡️  To Native ->  CapacitorUpdater notifyAppReady 111232500
-⚡️  To Native ->  Keyboard addListener 111232501
-⚡️  To Native ->  Keyboard addListener 111232502
-⚡️  To Native ->  Keyboard setResizeMode 111232503
-⚡️  To Native ->  Keyboard setAccessoryBarVisible 111232504
-⚡️  TO JS {"bundle":{"checksum":"","version":"1.0","downloaded":"1970-01-01T00:00:00.000Z","status":"success","id":"builtin"}}
+⚡️  TO JS {"bundle":{"status":"success","id":"builtin","checksum":"","version":"1.0","downloaded":"1970-01-01T00:00:00.000Z"}}
 ⚡️  TO JS undefined
 ⚡️  TO JS undefined
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Setting status for bundle [builtin] to SUCCESS
@@ -22,32 +22,135 @@ Failed to save device ID to Keychain: -34018
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Fallback bundle is: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Version successfully loaded: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Current bundle loaded successfully. [notifyAppReady was called] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
-⚡️  To Native ->  LocalNotifications cancel 111232505
+⚡️  To Native ->  LocalNotifications cancel 106720013
 ⚡️  TO JS undefined
-⚡️  To Native ->  FbeApp alarmaCancelar 111232506
+⚡️  To Native ->  FbeApp alarmaCancelar 106720014
+⚡️  To Native ->  FbeApp comprasEntorno 106720015
 ⚡️  TO JS undefined
-⚡️  To Native ->  FbeApp compartidosTomar 111232507
-⚡️  To Native ->  PushNotifications unregister 111232508
+⚡️  TO JS {}
+⚡️  To Native ->  PushNotifications unregister 106720016
+⚡️  TO JS undefined
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 2 events
+⚡️  To Native ->  FbeApp compartidosTomar 106720017
 ⚡️  TO JS {"archivos":[]}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 1 events
+⚡️  WebView loaded
+⚡️  To Native ->  LocalNotifications checkPermissions 2880914
+⚡️  TO JS {"display":"prompt"}
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 2880915
 ⚡️  TO JS undefined
-⚡️  To Native ->  FbeApp comprasEntorno 111232509
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 2880916
+⚡️  TO JS undefined
+⚡️  To Native ->  StatusBar setStyle 2880917
+⚡️  To Native ->  CapacitorUpdater notifyAppReady 2880918
+⚡️  To Native ->  Keyboard addListener 2880919
+⚡️  To Native ->  Keyboard addListener 2880920
+⚡️  To Native ->  Keyboard setResizeMode 2880921
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 2880922
+⚡️  TO JS {}
+⚡️  TO JS {"bundle":{"checksum":"","status":"success","id":"builtin","downloaded":"1970-01-01T00:00:00.000Z","version":"1.0"}}
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Setting status for bundle [builtin] to SUCCESS
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Not saving info for bundle [builtin] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Fallback bundle is: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Version successfully loaded: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Current bundle loaded successfully. [notifyAppReady was called] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  To Native ->  FbeApp compartidosTomar 2880923
+⚡️  TO JS {"archivos":[]}
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Built-in bundle is active. We skip the check for notifyAppReady.
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
-⚡️  TO JS {"keyboardHeight":335}
-⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 3 events
-⚡️  WebView loaded
-⚡️  To Native ->  LocalNotifications checkPermissions 73775403
-⚡️  TO JS {"display":"prompt"}
-⚡️  To Native ->  CapacitorUpdater reportWebViewError 73775404
-⚡️  TO JS undefined
-⚡️  To Native ->  StatusBar setStyle 73775405
-⚡️  To Native ->  CapacitorUpdater notifyAppReady 73775406
-⚡️  To Native ->  Keyboard addListener 73775407
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 2 events
+⚡️  To Native ->  StatusBar setStyle 2880924
 ⚡️  TO JS {}
-⚡️  To Native ->  Keyboard addListener 73775408
-⚡️  To Native ->  Keyboard setResizeMode 73775409
-⚡️  To Native ->  Keyboard setAccessoryBarVisible 73775410
-⚡️  TO JS {"bundle":{"status":"success","version":"1.0","id":"builtin","checksum":"","downloaded":"1970-01-01T00:00:00.000Z"}}
+⚡️  To Native ->  FbeWidgets addListener 2880925
+⚡️  To Native ->  App addListener 2880926
+⚡️  To Native ->  FbeWidgets recoger 2880927
+⚡️  TO JS {"marcas":[]}
+⚡️  To Native ->  PushNotifications addListener 2880928
+⚡️  To Native ->  PushNotifications addListener 2880929
+⚡️  To Native ->  LocalNotifications addListener 2880930
+⚡️  To Native ->  FbeApp compartidosHay 2880931
+⚡️  TO JS {"n":0}
+⚡️  To Native ->  FbeApp accesosRapidos 2880932
+⚡️  TO JS {"puestos":4}
+⚡️  To Native ->  FbeApp indexar 2880933
+⚡️  To Native ->  FbeApp indexar 2880934
+⚡️  To Native ->  FbeWidgets guardarRemitente 2880935
+⚡️  To Native ->  FbeApp camaraBloqueada 2880936
+⚡️  TO JS {"ok":false}
+⚡️  TO JS {"lista":[]}
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 2880937
+⚡️  TO JS undefined
+
+⚡️  ------ STARTUP JS ERROR ------
+
+⚡️  ResizeObserver loop completed with undelivered notifications.
+⚡️  URL: capacitor://localhost/?demo#hoy
+⚡️  ?demo#hoy:0:0
+
+⚡️  See above for help with debugging blank-screen issues
+⚡️  To Native ->  FbeWidgets guardarFotoMenu 2880938
+⚡️  TO JS {"ok":false}
+⚡️  To Native ->  FbeWidgets guardar 2880939
+ERROR MESSAGE:  ⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
+{"message":"No se han podido guardar los datos de los widgets","errorMessage":"No se han podido guardar los datos de los widgets"}
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 1 events
+⚡️  [error] - {"message":"No se han podido guardar los datos de los widgets","errorMessage":"No se han podido guardar los datos de los widgets"}
+⚡️  To Native ->  FbeApp ejerciciosSiri 2880940
+⚡️  TO JS {"ok":false}
+⚡️  To Native ->  FbeApp indexar 2880941
+⚡️  To Native ->  Haptics notification 2880942
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 2880943
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics notification 2880944
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 2880945
+⚡️  TO JS undefined
+⚡️  To Native ->  FbeApp pegatinasPuede 2880946
+⚡️  TO JS {"whatsapp":false,"traducir":true,"recortar":true}
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 2880947
+⚡️  TO JS undefined
+⚡️  To Native ->  FbeWidgets guardar 2880948
+ERROR MESSAGE:  {"message":"No se han podido guardar los datos de los widgets","errorMessage":"No se han podido guardar los datos de los widgets"}
+⚡️  [error] - {"message":"No se han podido guardar los datos de los widgets","errorMessage":"No se han podido guardar los datos de los widgets"}
+⚡️  To Native ->  Haptics impact 2880949
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 2880950
+⚡️  TO JS undefined
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 2880951
+⚡️  TO JS undefined
+⚡️  To Native ->  FbeWidgets guardar 2880952
+ERROR MESSAGE:  {"errorMessage":"No se han podido guardar los datos de los widgets","message":"No se han podido guardar los datos de los widgets"}
+⚡️  [error] - {"errorMessage":"No se han podido guardar los datos de los widgets","message":"No se han podido guardar los datos de los widgets"}
+⚡️  To Native ->  StatusBar setStyle 2880953
+⚡️  TO JS {}
+⚡️  To Native ->  Haptics impact 2880954
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 2880955
+⚡️  TO JS undefined
+⚡️  To Native ->  FbeApp pegatinasPuede 2880956
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 2880957
+⚡️  TO JS undefined
+⚡️  TO JS {"recortar":true,"whatsapp":false,"traducir":true}
+⚡️  WebView loaded
+⚡️  To Native ->  LocalNotifications checkPermissions 49697584
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 49697585
+⚡️  TO JS undefined
+⚡️  To Native ->  StatusBar setStyle 49697586
+⚡️  To Native ->  CapacitorUpdater notifyAppReady 49697587
+⚡️  To Native ->  Keyboard addListener 49697588
+⚡️  To Native ->  Keyboard addListener 49697589
+⚡️  To Native ->  Keyboard setResizeMode 49697590
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 49697591
+⚡️  TO JS {"display":"prompt"}
+⚡️  TO JS {}
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 49697592
+⚡️  TO JS {"bundle":{"downloaded":"1970-01-01T00:00:00.000Z","status":"success","checksum":"","version":"1.0","id":"builtin"}}
+⚡️  TO JS undefined
 ⚡️  TO JS undefined
 ⚡️  TO JS undefined
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Setting status for bundle [builtin] to SUCCESS
@@ -55,4 +158,95 @@ Failed to save device ID to Keychain: -34018
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Fallback bundle is: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Version successfully loaded: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
 ⚡️  [info] - 🟢 ✨  CapgoUpdater : Current bundle loaded successfully. [notifyAppReady was called] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
-⚡️  To 
+⚡️  To Native ->  FbeWidgets addListener 49697593
+⚡️  To Native ->  App addListener 49697594
+⚡️  To Native ->  FbeWidgets recoger 49697595
+⚡️  To Native ->  PushNotifications addListener 49697596
+⚡️  To Native ->  PushNotifications addListener 49697597
+⚡️  To Native ->  LocalNotifications addListener 49697598
+⚡️  To Native ->  PushNotifications getDeliveredNotifications 49697599
+⚡️  TO JS {"marcas":[]}
+ERROR MESSAGE:  {"message":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https:\/\/capacitorjs.com\/docs\/apis\/push-notifications for more information","errorMessage":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https:\/\/capacitorjs.com\/docs\/apis\/push-notifications for more information"}
+⚡️  To Native ->  FbeApp compartidosHay 49697600
+⚡️  To Native ->  FbeApp accesosRapidos 49697601
+⚡️  TO JS {"n":0}
+⚡️  [error] - {"message":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https://capacitorjs.com/docs/apis/push-notifications for more information","errorMessage":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https://capacitorjs.com/docs/apis/push-notifications for more information"}
+⚡️  TO JS {"puestos":4}
+⚡️  To Native ->  FbeApp indexar 49697602
+⚡️  To Native ->  FbeApp indexar 49697603
+⚡️  To Native ->  FbeWidgets guardarRemitente 49697604
+⚡️  TO JS {"ok":false}
+⚡️  To Native ->  FbeApp camaraBloqueada 49697605
+⚡️  To Native ->  FbeApp pegatinasPuede 49697606
+⚡️  TO JS {"lista":[]}
+⚡️  TO JS {"recortar":true,"whatsapp":false,"traducir":true}
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 49697607
+⚡️  TO JS undefined
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 2 events
+⚡️  To Native ->  FbeWidgets guardar 49697608
+ERROR MESSAGE:  {"errorMessage":"No se han podido guardar los datos de los widgets","message":"No se han podido guardar los datos de los widgets"}
+⚡️  [error] - {"errorMessage":"No se han podido guardar los datos de los widgets","message":"No se han podido guardar los datos de los widgets"}
+⚡️  To Native ->  FbeApp indexar 49697609
+⚡️  To Native ->  StatusBar setStyle 49697610
+⚡️  TO JS {}
+⚡️  WebView loaded
+⚡️  To Native ->  LocalNotifications checkPermissions 116826223
+⚡️  TO JS {"display":"prompt"}
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 116826224
+⚡️  TO JS undefined
+⚡️  To Native ->  StatusBar setStyle 116826225
+⚡️  To Native ->  CapacitorUpdater notifyAppReady 116826226
+⚡️  To Native ->  Keyboard addListener 116826227
+⚡️  To Native ->  Keyboard addListener 116826228
+⚡️  To Native ->  Keyboard setResizeMode 116826229
+⚡️  TO JS {}
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 116826230
+⚡️  TO JS {"bundle":{"checksum":"","version":"1.0","status":"success","downloaded":"1970-01-01T00:00:00.000Z","id":"builtin"}}
+⚡️  TO JS undefined
+⚡️  TO JS undefined
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Setting status for bundle [builtin] to SUCCESS
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Not saving info for bundle [builtin] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Fallback bundle is: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Version successfully loaded: { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Current bundle loaded successfully. [notifyAppReady was called] { "id": "builtin", "version": "1.0", "downloaded": "1970-01-01T00:00:00.000Z", "checksum": "", "status": "success"}
+⚡️  To Native ->  CapacitorUpdater reportWebViewError 116826231
+⚡️  To Native ->  FbeApp barraCristal 116826232
+⚡️  TO JS undefined
+⚡️  TO JS {"ok":true}
+⚡️  To Native ->  FbeApp addListener 116826233
+⚡️  To Native ->  FbeApp barraCristal 116826234
+⚡️  TO JS {"ok":true}
+⚡️  To Native ->  FbeWidgets addListener 116826235
+⚡️  To Native ->  App addListener 116826236
+⚡️  To Native ->  FbeWidgets recoger 116826237
+⚡️  To Native ->  PushNotifications addListener 116826238
+⚡️  To Native ->  PushNotifications addListener 116826239
+⚡️  To Native ->  LocalNotifications addListener 116826240
+⚡️  To Native ->  PushNotifications getDeliveredNotifications 116826241
+⚡️  TO JS {"marcas":[]}
+ERROR MESSAGE:  {"message":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https:\/\/capacitorjs.com\/docs\/apis\/push-notifications for more information","errorMessage":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https:\/\/capacitorjs.com\/docs\/apis\/push-notifications for more information"}
+⚡️  [error] - {"message":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https://capacitorjs.com/docs/apis/push-notifications for more information","errorMessage":"event capacitorDidRegisterForRemoteNotifications not called.  Visit https://capacitorjs.com/docs/apis/push-notifications for more information"}
+⚡️  To Native ->  FbeApp indexar 116826242
+⚡️  To Native ->  FbeApp indexar 116826243
+⚡️  To Native ->  FbeWidgets guardarRemitente 116826244
+⚡️  To Native ->  FbeApp compartidosHay 116826245
+⚡️  TO JS {"ok":false}
+⚡️  To Native ->  FbeApp accesosRapidos 116826246
+⚡️  TO JS {"n":0}
+⚡️  [info] - 🟢 ✨  CapgoUpdater : Stats batch sent successfully
+⚡️  [debug] - 🔎 ✨  CapgoUpdater : Sent 2 events
+⚡️  TO JS {"puestos":4}
+⚡️  To Native ->  FbeApp barraCristal 116826247
+⚡️  TO JS {"ok":true}
+⚡️  To Native ->  FbeApp camaraBloqueada 116826248
+⚡️  To Native ->  FbeApp pegatinasPuede 116826249
+⚡️  To Native ->  Keyboard setAccessoryBarVisible 116826250
+⚡️  TO JS {"lista":[]}
+⚡️  TO JS undefined
+⚡️  TO JS {"whatsapp":false,"traducir":true,"recortar":true}
+⚡️  To Native ->  StatusBar setStyle 116826251
+⚡️  TO JS {}
+⚡️  To Native ->  FbeWidgets guardar 116826252
+ERROR MESSAGE:  {"errorMessage":"No se han podido guardar los datos de los widgets","message":"No se han podido guardar los datos de los widgets"}
+⚡️  [error] - {"errorMessage":"No se han podido guardar los da
