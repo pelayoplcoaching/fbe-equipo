@@ -1,0 +1,4 @@
+2026-12-21 22:26:32.945 App[13970:46615] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/364BE462-64FB-4DF8-8207-68405537E436/data/Containers/Data/Application/7B6314D0-3286-4C87-BAAB-E66CD3924F8C/Library/Cookies/com.fuerzabasadaenevidencia.equipo.binarycookies
+2026-12-21 22:26:33.600 App[13970:46615] KeyboardPlugin: no resize
+2026-12-21 22:26:43.362 App[13970:46669] Accessory bar visible change 1
+2026-12-21 22:29:38.746 App[13970:46746] Accessory bar visible change 1
