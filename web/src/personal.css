@@ -299,7 +299,6 @@
 .convertir-opcion { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--esp-12); width: 100%; text-align: left; padding: var(--esp-12) var(--esp-14); border-radius: var(--r-s); border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: inherit; font: inherit; cursor: pointer; }
 .convertir-opcion:disabled { opacity: var(--op-deshabilitado); cursor: default; }
 .convertir-opcion > svg:first-child { color: var(--morado); }
-.fila-boton { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: var(--esp-10) var(--esp-12); border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 /* Panel: pedírselo en un toque */
 .pedir-lista ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-6); }
 .pedir-fila { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-10); }

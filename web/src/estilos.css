@@ -4959,7 +4959,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .varios-fila { display: flex; align-items: center; gap: var(--esp-8); min-height: 40px; }
 .varios-fila input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--morado); }
 .historial-editor li { display: grid; gap: var(--esp-2); padding-bottom: var(--esp-8); border-bottom: var(--filo-fino) solid var(--linea); }
-.historial-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
+.edh-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
 .marca-buscador { margin-left: var(--esp-8); padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--morado); font-weight: 600; }
 /* (v0.186) en bloque: en linea se montaba sobre la variante cuando el ejercicio no lleva ayuda de la guia entre medias */
 .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; }
