@@ -134,6 +134,10 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         }
         sesion.addInput(entrada)
         if !sesion.outputs.contains(salida), sesion.canAddOutput(salida) { sesion.addOutput(salida) }
+        // (1.0.12, 21/12/2026) La imagen, quieta: el «encuadre centrado» de Apple (que recorta y sigue a la persona) se apaga aquí.
+        // Con él, el recorrido de la barra y los ángulos no se pueden medir, y pedir más fotogramas de los que admite cierra la app
+        AVCaptureDevice.centerStageControlMode = .app
+        if AVCaptureDevice.isCenterStageEnabled { AVCaptureDevice.isCenterStageEnabled = false }
         if let (formato, fps, dim) = Self.mejorFormato(d, quiero: opciones.fps), (try? d.lockForConfiguration()) != nil {
             d.activeFormat = formato
             let t = CMTime(value: 1, timescale: CMTimeScale(fps))

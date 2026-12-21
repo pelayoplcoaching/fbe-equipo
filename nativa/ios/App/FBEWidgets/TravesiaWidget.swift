@@ -204,7 +204,7 @@ struct EjercicioVista: View {
                 default: mediano(x, c)
                 }
             } else {
-                SinDatos(titulo: "Tu ejercicio", icono: "dumbbell.fill", texto: "Abre «Buscar en la app» una vez y tus ejercicios saldrán aquí.")
+                SinDatos(titulo: "Tu ejercicio", icono: "dumbbell.fill", texto: "Abre la app una vez y saldrán aquí.")
             }
         }
         .widgetURL(Enlace.url(e.ejercicio.map { "ir/ejercicio/\($0.s)" } ?? "ir/buscar"))
@@ -259,7 +259,8 @@ struct EjercicioVista: View {
 
     private func mediano(_ x: EjercicioGuardado, _ c: (String, String)) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Cabecera(texto: x.n, icono: "dumbbell.fill", derecha: Self.hace(x.u, e.date))
+            // (con «La última vez» ya lo dice debajo de la cifra)
+            Cabecera(texto: x.n, icono: "dumbbell.fill", derecha: e.dato == .ultima ? nil : Self.hace(x.u, e.date))
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
                     grande(c.0, tam: 34)
@@ -269,6 +270,7 @@ struct EjercicioVista: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let p = x.p, p.count >= 3 { LineaEjercicio(puntos: p).frame(maxWidth: .infinity, maxHeight: .infinity) }
             }
+            .frame(maxHeight: .infinity)
         }
     }
 
@@ -287,7 +289,8 @@ struct LineaEjercicio: View {
     let puntos: [Double]
     var body: some View {
         GeometryReader { g in
-            let lo = puntos.min() ?? 0, hi = puntos.max() ?? 1, r = max(hi - lo, 0.001)
+            // La altura entera es, como poco, un 8 % de la cifra: medio kilo arriba o abajo no parece un barranco
+            let mn = puntos.min() ?? 0, mx = puntos.max() ?? 1, r = max(mx - mn, mx * 0.08, 0.001), lo = (mn + mx) / 2 - r / 2
             let pts = puntos.enumerated().map { i, v in
                 CGPoint(x: 3 + (g.size.width - 6) * CGFloat(i) / CGFloat(max(1, puntos.count - 1)), y: 3 + (g.size.height - 6) * (1 - CGFloat((v - lo) / r)))
             }
