@@ -40,7 +40,7 @@ const SUENO_BIEN = /\bno (he dormido|duermo|estoy durmiendo|dormi) (tan |nada )?
 const VIAJE = /\b(viajes?|viajo|viajamos|viajando|viajar|vuelo|aeropuerto|vacaciones|hotel|fuera de casa|congreso|escapada|de puente)\b|\b(estare|estoy|estaba|estuve|estaremos|me voy|me pilla) fuera\b(?! de (forma|combate|lugar|mi))/;
 const VIAJE_NO = /\b(no|sin) (tengo|hay|cojo|pillo|tendre)? ?(vacaciones|viajes?)\b|\bno (viajo|viajamos|me voy de viaje)\b/g;
 // (con el texto tal cual, por la mayúscula: «me voy a Asturias», «vuelvo de Roma», «no estaré en Madrid»)
-const VIAJE_A = /\b(?:[Mm]e voy|[Nn]os vamos|[Mm]e marcho|[Ii]r[eé]|[Vv]uelvo|[Vv]olvemos|[Vv]olver[eé]|[Ee]stoy|[Ee]star[eé]|[Ee]staremos) (?:unos d[ií]as |el finde |esta semana )?(?:a|de|en|por|desde) (?:el |la |los |las )?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+|\bcasa de (?:mis|sus|los) (?:padres|suegros|abuelos)\b|\bsin gimnasio\b|\b(?:a|en) (?:la (?:nieve|playa|monta[ñn]a)|el pueblo)\b/;
+const VIAJE_A = /\b(?:[Mm]e voy|[Nn]os vamos|[Mm]e marcho|[Ii]r[e\u00e9]|[Vv]uelvo|[Vv]olvemos|[Vv]olver[e\u00e9]|[Ee]stoy|[Ee]star[e\u00e9]|[Ee]staremos) (?:unos d[i\u00ed]as |el finde |esta semana )?(?:a|de|en|por|desde) (?:el |la |los |las )?[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1][a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1]+|\bcasa de (?:mis|sus|los) (?:padres|suegros|abuelos)\b|\bsin gimnasio\b|\b(?:a|en) (?:la (?:nieve|playa|monta[\u00f1n]a)|el pueblo)\b/;
 const DIA = '(lunes|martes|miercoles|jueves|viernes|sabados?|domingos?|fines de semana|finde)';
 const HORARIO = new RegExp([
   String.raw`\b(cambio|cambios|cambiado|cambia|cambian|cambiar|cambiaron) (de |el |mi |los |del )?(horarios?|turnos?)\b|\bturno de noche\b|\bturnos\b|\bguardias?\b|\bnuevo horario\b|\bhorario nuevo\b|\bque horario\b`,
