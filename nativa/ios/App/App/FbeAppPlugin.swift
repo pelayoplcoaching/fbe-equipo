@@ -114,13 +114,13 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "donarConversacion", returnType: CAPPluginReturnPromise),
         // (1.0.10, F26) las notas de voz, al oído
         CAPPluginMethod(name: "alOido", returnType: CAPPluginReturnPromise),
-        // (1.0.10, F24, en pruebas) las notas de voz con la grabadora del iPhone (siguen con el móvil bloqueado)
-        CAPPluginMethod(name: "vozEmpezar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozNivel", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozPausar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozSeguir", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozCancelar", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F24, en pruebas) las notas de voz con la grabadora del iPhone (siguen con el móvil bloqueado; los voz* son del dictado)
+        CAPPluginMethod(name: "notaEmpezar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notaNivel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notaPausar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notaSeguir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notaParar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notaCancelar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
@@ -350,24 +350,24 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// (1.0.10, F24, en pruebas) Las notas de voz con la grabadora del iPhone (si se enciende en Ajustes): siguen grabando con el
-    /// móvil bloqueado o en otra app (la app tiene el modo de audio en segundo plano). vozEmpezar({ max }) → { ok } o
-    /// { ok: false, motivo: 'pedido' | 'denegado' | 'fallo', permitido? }; vozParar() → { ruta, bytes, seg }. Una llamada u otra
-    /// app que coja el micro avisan con el evento «vozCortada».
-    @objc func vozEmpezar(_ call: CAPPluginCall) {
+    /// móvil bloqueado o en otra app (la app tiene el modo de audio en segundo plano). notaEmpezar({ max }) → { ok } o
+    /// { ok: false, motivo: 'pedido' | 'denegado' | 'fallo', permitido? }; notaParar() → { ruta, bytes, seg }. Una llamada u otra
+    /// app que coja el micro avisan con el evento «notaCortada». (Los voz* son del dictado, VozFBE.)
+    @objc func notaEmpezar(_ call: CAPPluginCall) {
         let max = call.getDouble("max") ?? 0
-        VozNativa.shared.alCortar = { [weak self] in self?.notifyListeners("vozCortada", data: [:]) }
+        VozNativa.shared.alCortar = { [weak self] in self?.notifyListeners("notaCortada", data: [:]) }
         VozNativa.shared.empezar(max: max) { r in call.resolve(r) }
     }
-    @objc func vozNivel(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["n": VozNativa.shared.nivel()]) } }
-    @objc func vozPausar(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.pausar()]) } }
-    @objc func vozSeguir(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.seguir()]) } }
-    @objc func vozParar(_ call: CAPPluginCall) {
+    @objc func notaNivel(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["n": VozNativa.shared.nivel()]) } }
+    @objc func notaPausar(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.pausar()]) } }
+    @objc func notaSeguir(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.seguir()]) } }
+    @objc func notaParar(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard let r = VozNativa.shared.parar() else { call.reject("Sin grabación"); return }
             call.resolve(r)
         }
     }
-    @objc func vozCancelar(_ call: CAPPluginCall) { DispatchQueue.main.async { VozNativa.shared.cancelar(); call.resolve() } }
+    @objc func notaCancelar(_ call: CAPPluginCall) { DispatchQueue.main.async { VozNativa.shared.cancelar(); call.resolve() } }
 
     /// (1.0.10, F14) borrarMensajes(): al apagarlo, todos los mensajes fuera del buscador del iPhone
     @objc func borrarMensajes(_ call: CAPPluginCall) {
