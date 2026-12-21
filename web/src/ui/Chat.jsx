@@ -1214,6 +1214,13 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const t = setTimeout(() => import('./buscador-mensajes.js').then((b) => b.indexarChat({ uid: miId, atletaId, yo, nombreOtro: yo === 'coach' ? nombreAtleta : nombreCoach, mensajes: lista })).catch(() => {}), 2500);
     return () => clearTimeout(t);
   }, [conv.datos]);
+  // (iPhone 1.0.10, F27) el atleta, si lo ha encendido: lo último del chat al Apple Watch (también lo que acaba de escribir)
+  useEffect(() => {
+    const lista = conv.datos;
+    if (yo !== 'atleta' || typeof pluginNativo('FbeWidgets')?.relojMensajes !== 'function' || !Array.isArray(lista) || !lista.length) return undefined;
+    const t = setTimeout(() => import('./reloj-mensajes.js').then((r) => r.mandarAlReloj({ uid: miId, lista, coach: nombreCoach })).catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  }, [conv.datos]);
   useEffect(() => {
     if (!conv.datos) return undefined;
     const ir = () => { const m = mensajePendiente(); if (m) setTimeout(() => irA(m), 120); };

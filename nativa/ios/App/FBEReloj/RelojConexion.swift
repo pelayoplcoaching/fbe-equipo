@@ -13,6 +13,10 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     @Published var vivo: SesionVivaReloj?
     /// Si el iPhone está a mano para recibir «+30 s» y «Saltar»
     @Published var alcanzable = false
+    /// (1.0.10, F27) los últimos mensajes del chat con tu coach (si lo has encendido en el iPhone) y su nombre
+    @Published var mensajes: [MensajeReloj] = []
+    @Published var coach: String?
+    private static let claveMensajes = "fbe-reloj-mensajes"
 
     private var avisoDescanso: Task<Void, Never>?
     /// (capturas para el App Store) con datos de ejemplo, sin iPhone: solo en las compilaciones de prueba
@@ -27,6 +31,10 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     override init() {
         super.init()
         datos = AlmacenWidgets.datos()
+        if let d = UserDefaults.standard.data(forKey: Self.claveMensajes), let g = try? JSONDecoder().decode(MensajesGuardados.self, from: d) {
+            mensajes = g.m
+            coach = g.c
+        }
         #if DEBUG
         if let i = CommandLine.arguments.firstIndex(of: "-capturas") {
             cargarDemo(i + 1 < CommandLine.arguments.count ? CommandLine.arguments[i + 1] : "hoy")
@@ -118,6 +126,26 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         }, errorHandler: { _ in Task { @MainActor in self.hechaSinIphone(m) } })
     }
 
+    /// (1.0.10, F27) Contestar a tu coach desde el reloj: lo manda el iPhone (con la llave del móvil, sin abrir la app). true si
+    /// ha salido; sin el iPhone cerca, false (no se guarda para luego: se dice y se puede contestar desde el iPhone)
+    func responder(_ texto: String) async -> Bool {
+        let t = texto.trimmingCharacters(in: .whitespacesAndNewlines)
+        let s = WCSession.default
+        guard !t.isEmpty, s.activationState == .activated, s.isReachable else { return false }
+        let id = UUID().uuidString.lowercased()
+        let ok: Bool = await withCheckedContinuation { c in
+            s.sendMessage(["responder": String(t.prefix(1000)), "cliente": id], replyHandler: { r in c.resume(returning: (r["ok"] as? Bool) == true) },
+                          errorHandler: { _ in c.resume(returning: false) })
+        }
+        if ok {
+            mensajes = Array((mensajes + [MensajeReloj(id: id, de: "a", t: String(t.prefix(1000)), f: Date().timeIntervalSince1970)]).suffix(10))
+            WKInterfaceDevice.current().play(.success)
+        } else {
+            WKInterfaceDevice.current().play(.failure)
+        }
+        return ok
+    }
+
     /// (nativas 3) El entreno se ha guardado en Salud desde el reloj: el iPhone no lo apunta otra vez
     nonisolated static func avisarGuardado(inicio: Date, fin: Date) {
         let s = WCSession.default
@@ -185,6 +213,19 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     private func aplicar(_ c: [String: Any]) {
+        // (1.0.10, F27) los mensajes: una lista vacía los borra del reloj (al apagarlo o al cerrar sesión en el iPhone)
+        if let m = c["mensajes"] as? [String: Any], let lista = m["m"] as? [[String: Any]] {
+            let nuevos = lista.compactMap { MensajeReloj($0) }
+            if nuevos.isEmpty {
+                mensajes = []
+                coach = nil
+                UserDefaults.standard.removeObject(forKey: Self.claveMensajes)
+            } else {
+                mensajes = nuevos
+                coach = m["c"] as? String
+                if let d = try? JSONEncoder().encode(MensajesGuardados(m: nuevos, c: coach)) { UserDefaults.standard.set(d, forKey: Self.claveMensajes) }
+            }
+        }
         if let json = c["datos"] as? String, let d = json.data(using: .utf8) {
             _ = AlmacenWidgets.guardarDatos(d)
             datos = AlmacenWidgets.datos()
@@ -360,4 +401,25 @@ struct PasoReloj: Equatable {
         if t.hasSuffix("0") { t.removeLast() }
         return t.replacingOccurrences(of: ".", with: ",")
     }
+}
+
+/// (1.0.10, F27) Un mensaje del chat en el reloj: de quién («c», tu coach; «a», tú), el texto y cuándo (segundos desde 1970)
+struct MensajeReloj: Codable, Identifiable, Equatable {
+    let id: String
+    let de: String
+    let t: String
+    let f: Double?
+
+    init(id: String, de: String, t: String, f: Double?) { self.id = id; self.de = de; self.t = t; self.f = f }
+    init?(_ o: [String: Any]) {
+        guard let id = o["id"] as? String, let de = o["de"] as? String, de == "c" || de == "a", let t = o["t"] as? String, !t.isEmpty else { return nil }
+        self.init(id: id, de: de, t: t, f: o["f"] as? Double)
+    }
+    var mio: Bool { de == "a" }
+    var fecha: Date? { f.map { Date(timeIntervalSince1970: $0) } }
+}
+
+struct MensajesGuardados: Codable {
+    let m: [MensajeReloj]
+    let c: String?
 }

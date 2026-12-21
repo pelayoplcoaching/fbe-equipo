@@ -457,7 +457,11 @@ function AvisosMensajes({ coach = false }) {
   const conBuscador = esApp() && !esAppAndroid() && typeof F?.indexarMensajes === 'function';
   const [buscador, setBuscador] = useState(null);
   useEffect(() => { if (conBuscador) import('./buscador-mensajes.js').then((b) => setBuscador(b.buscadorMensajesActivo(uid))).catch(() => {}); }, [conBuscador, uid]);
-  if (!conNumero && !conContenido && !conImportante && !conBuscador) return null;
+  // (iPhone 1.0.10, F27) los mensajes en el Apple Watch (el atleta; apagado de serie; ui/reloj-mensajes.js)
+  const conReloj = !coach && esApp() && !esAppAndroid() && typeof pluginNativo('FbeWidgets')?.relojMensajes === 'function';
+  const [reloj, setReloj] = useState(null);
+  useEffect(() => { if (conReloj) import('./reloj-mensajes.js').then((r) => setReloj(r.relojMensajesActivo(uid))).catch(() => {}); }, [conReloj, uid]);
+  if (!conNumero && !conContenido && !conImportante && !conBuscador && !conReloj) return null;
   const cambiar = (k, v) => { const n = { ...leerAjustes(), [k]: v }; guardarAjustes(n); setA(n); try { window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ } };
   return (
     <section class="pila-s">
@@ -471,6 +475,10 @@ function AvisosMensajes({ coach = false }) {
         {conBuscador && buscador != null && (
           <Interruptor id="nt-buscador-mensajes" texto="Mensajes en el buscador del iPhone" ayuda="Encuentra lo que os habéis escrito desde el buscador del iPhone. Se guarda solo en este iPhone, de los chats que abras; al quitarlo, se borra."
             valor={buscador} alCambiar={(v) => { setBuscador(v); import('./buscador-mensajes.js').then((b) => b.ponerBuscadorMensajes(uid, v)).then((ok) => { if (!ok) setBuscador(!v); }).catch(() => setBuscador(!v)); }} />
+        )}
+        {conReloj && reloj != null && (
+          <Interruptor id="nt-reloj-mensajes" texto="Mensajes en el Apple Watch" ayuda="Lee los últimos mensajes de tu chat y contesta desde el reloj. Se guardan solo en tu reloj; al quitarlo, se borran."
+            valor={reloj} alCambiar={(v) => { setReloj(v); import('./reloj-mensajes.js').then((r) => r.ponerRelojMensajes(uid, v)).then((ok) => { if (!ok) setReloj(!v); }).catch(() => setReloj(!v)); }} />
         )}
       </ul></div>
       {conImportante && <p class="mini secundario">Si tu coach marca un mensaje como importante, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, quítalo en Ajustes del iPhone → Notificaciones → FBE Equipo.</p>}

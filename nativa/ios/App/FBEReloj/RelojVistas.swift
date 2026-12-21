@@ -114,6 +114,8 @@ struct HoyReloj: View {
                 }
                 // (iPhone 1.0.9) los ánimos de la semana y quién del equipo entrena hoy (lo de hoy, o nada)
                 if d?.fecha == FechaMadrid.dia(), let q = d?.equipo { EquipoReloj(q: q) }
+                // (1.0.10, F27) los mensajes del chat, si se han encendido en el iPhone
+                if !conexion.mensajes.isEmpty { EntradaMensajes() }
                 VStack(alignment: .leading, spacing: 8) {
                     BotonEntreno()
                     // (7) la nota de abajo, discreta y con su icono
@@ -1174,6 +1176,85 @@ struct BotonEntreno: View {
                 Label("Para medir el pulso, permite a FBE Equipo usar Salud en los ajustes del reloj.", systemImage: "exclamationmark.circle")
                     .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineSpacing(1.5)
             }
+        }
+    }
+}
+
+// MARK: - (1.0.10, F27) Los mensajes del chat
+
+/// En Hoy: con quién hablas y lo último, para abrir el chat
+struct EntradaMensajes: View {
+    @EnvironmentObject var conexion: ConexionReloj
+    var body: some View {
+        NavigationLink { MensajesReloj() } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                TituloSeccion(texto: conexion.coach ?? "Tu coach", icono: "bubble.left.and.bubble.right.fill")
+                if let u = conexion.mensajes.last {
+                    Text(u.mio ? "Tú: \(u.t)" : u.t).font(.system(size: 14)).foregroundStyle(.white).lineLimit(2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Abre los mensajes")
+    }
+}
+
+/// Los últimos mensajes (los tuyos a la derecha, en morado) y, abajo, contestar: dictando o escribiendo, o con una respuesta
+/// rápida. Lo manda el iPhone, aunque la app esté cerrada
+struct MensajesReloj: View {
+    @EnvironmentObject var conexion: ConexionReloj
+    @State private var enviando = false
+    @State private var aviso: String?
+    static let rapidas = ["👍", "💪", "¡Gracias!", "Hecho ✅", "Ahora te escribo"]
+
+    var body: some View {
+        ScrollViewReader { lector in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(conexion.mensajes) { m in burbuja(m).id(m.id) }
+                    if let aviso {
+                        Text(aviso).font(.caption2).foregroundStyle(ColorReloj.lavanda).frame(maxWidth: .infinity).multilineTextAlignment(.center)
+                    }
+                    TextFieldLink(prompt: Text("Contestar")) {
+                        Label("Contestar", systemImage: "mic.fill").frame(maxWidth: .infinity)
+                    } onSubmit: { t in mandar(t) }
+                    .disabled(enviando)
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                        ForEach(Self.rapidas, id: \.self) { r in
+                            Button(r) { mandar(r) }.disabled(enviando).font(.system(size: 13, weight: .semibold))
+                        }
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+            .onAppear { if let id = conexion.mensajes.last?.id { lector.scrollTo(id, anchor: .bottom) } }
+            .onChange(of: conexion.mensajes) { _, l in if let id = l.last?.id { withAnimation { lector.scrollTo(id, anchor: .bottom) } } }
+        }
+        .navigationTitle(conexion.coach ?? "Tu coach")
+        .containerBackground(for: .navigation) { FondoReloj(tinte: ColorReloj.lila) }
+    }
+
+    private func burbuja(_ m: MensajeReloj) -> some View {
+        VStack(alignment: m.mio ? .trailing : .leading, spacing: 2) {
+            Text(m.t).font(.system(size: 14)).foregroundStyle(.white)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(m.mio ? ColorReloj.morado : ColorReloj.tarjeta))
+            if let f = m.fecha { Text(f, style: .time).font(.system(size: 10)).foregroundStyle(ColorReloj.lavanda.opacity(0.8)) }
+        }
+        .frame(maxWidth: .infinity, alignment: m.mio ? .trailing : .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(m.mio ? "Tú: \(m.t)" : "\(conexion.coach ?? "Tu coach"): \(m.t)")
+    }
+
+    private func mandar(_ t: String) {
+        guard !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !enviando else { return }
+        enviando = true
+        aviso = "Enviando…"
+        Task {
+            let ok = await conexion.responder(t)
+            aviso = ok ? nil : "No se ha podido enviar. Contesta desde el iPhone."
+            enviando = false
         }
     }
 }

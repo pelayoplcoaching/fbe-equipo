@@ -324,3 +324,21 @@ export function itemsBuscadorMensajes(mensajes = [], { yo = 'atleta', nombreOtro
   }
   return items;
 }
+
+// (iPhone 1.0.10, F27) Lo que va al Apple Watch, si se ha encendido: los 10 últimos mensajes del chat (ni las respuestas a una
+// sesión o a un check-in, ni lo eliminado, ni lo programado que aún no ha salido, ni las marcas de una foto o una nota sin pie),
+// del más viejo al más nuevo: { id, de: 'c' (el coach) | 'a' (el atleta), t (el texto), f (segundos desde 1970) }
+const esDelChat = (c) => !!c && (!!c.adjunto || (!c.sesion_id && !c.checkin_id && !c.archivo_id));
+export function mensajesReloj(lista = [], { max = 10, ahora = Date.now() } = {}) {
+  const out = [];
+  for (const c of [...(lista || [])].sort((a, b) => String(b.creado_en || '').localeCompare(String(a.creado_en || '')))) {
+    if (out.length >= max) break;
+    if (!c || !UUID.test(String(c.id || '')) || c.eliminado_en || c.pendiente || esMarcador(c) || !esDelChat(c)) continue;
+    if (c.enviar_en && Date.parse(c.enviar_en) > ahora) continue;
+    const t = textoPlano(c.texto || '').replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    const f = Date.parse(c.creado_en || '');
+    out.push({ id: String(c.id), de: c.autor === 'coach' ? 'c' : 'a', t: t.slice(0, 1000), ...(Number.isNaN(f) ? {} : { f: Math.round(f / 1000) }) });
+  }
+  return out.reverse();
+}

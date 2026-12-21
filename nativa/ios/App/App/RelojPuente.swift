@@ -19,6 +19,8 @@ final class RelojPuente: NSObject, WCSessionDelegate {
 
     private var datos: String?
     private var vivo: [String: Any]?
+    /// (1.0.10, F27) los últimos mensajes del chat ({ m: [...], c: coach }); nil: nada que decir en esta sesión de la app
+    private var mensajes: [String: Any]?
     /// (nativas 3) cuándo llegó pulso del reloj por primera y por última vez en esta sesión
     private var pulsoDesde: Date?
     private var pulsoHasta: Date?
@@ -99,6 +101,23 @@ final class RelojPuente: NSObject, WCSessionDelegate {
             carga = "\(t.replacingOccurrences(of: ".", with: ",")) \(unidad == "lb" ? "lb" : "kg") × \(reps)"
         }
         return s.isEmpty ? carga : "\(s) · \(carga)"
+    }
+
+    /// (1.0.10, F27) Los últimos mensajes del chat con tu coach (lista vacía: que el reloj los borre)
+    func mandarMensajes(_ lista: [[String: Any]], coach: String?) {
+        var m: [String: Any] = ["m": lista]
+        if let coach, !coach.isEmpty { m["c"] = coach }
+        mensajes = m
+        enviar(["mensajes": m])
+    }
+
+    /// (1.0.10, F27) Lo que se contesta desde el reloj: se manda a tu coach con la llave del móvil (como «Escribir a mi coach»
+    /// de Siri), aunque la app esté cerrada. Al reloj, si ha salido
+    private func responderCoach(_ texto: String, cliente: String?, _ listo: @escaping ([String: Any]) -> Void) {
+        let t = texto.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let llave = AjustesChat.actual().llaveViva else { listo(["ok": false]); return }
+        let id = cliente.flatMap { $0.range(of: "^[0-9a-f-]{36}$", options: .regularExpression) != nil ? $0 : nil } ?? UUID().uuidString.lowercased()
+        ChatAviso.pedir(llave, ["accion": "responder", "texto": String(t.prefix(4000)), "cliente": id], espera: 15) { r in listo(["ok": r != nil]) }
     }
 
     /// Lo de hoy (el JSON de los widgets, tal cual)
@@ -187,6 +206,7 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         var c: [String: Any] = ["t": Date().timeIntervalSince1970, "ajustes": ["anillos": Self.anillos]]
         if let d = datos { c["datos"] = d }
         c["vivo"] = vivo ?? [:]
+        if let m = mensajes { c["mensajes"] = m }
         return c
     }
 
@@ -213,6 +233,11 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if (message["accion"] as? String) == "hecha" {
             let r: [String: Any] = Thread.isMainThread ? respuestaHecha(message) : DispatchQueue.main.sync { self.respuestaHecha(message) }
             replyHandler(r)
+            return
+        }
+        // (1.0.10, F27) una respuesta a tu coach desde el reloj
+        if let t = message["responder"] as? String {
+            responderCoach(t, cliente: message["cliente"] as? String, replyHandler)
             return
         }
         recibir(message)

@@ -205,8 +205,8 @@ console.log('La política (2026-12.80, aprobada por Pelayo el 21/12 a las 14:54)
   const LG = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = (t) => (LG.PRIVACIDAD.find((x) => x[0] === t) || [])[1] || '';
-  check(LV.VERSION_LEGAL === '2026-12.80' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente, la 2026-12.80 (sin migración; sin la 153, la de siempre)');
-  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.80' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.79', '2026-12.80').length === 1, 'y su aviso corto');
+  check(LV.VERSION_LEGAL === '2026-12.81' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente, la 2026-12.80 (sin migración; sin la 153, la de siempre)');
+  check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.80' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.79', '2026-12.80').length === 1, 'y su aviso corto');
   const m = sec('Los mensajes desde el aviso'), a = sec('La app de iPhone');
   check(m.includes('Tu coach puede marcar un mensaje como importante: en el iPhone, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, lo quitas en Ajustes del iPhone → Notificaciones → FBE Equipo.'), 'F9, tal cual');
   check(m.includes('Si enciendes «Mensajes en el buscador del iPhone» (en Avisos, apartado Mensajes), los últimos mensajes con texto de los chats que abres se guardan en el buscador de ese iPhone, no en nuestro servidor. Al apagarlo o al cerrar sesión, se borran.'), 'F14, tal cual');
@@ -225,6 +225,41 @@ console.log('F16, un texto o un enlace, directo a tu coach desde «Compartir»')
   check(/ChatAviso\.pedir\(llave, \["accion": "responder", "texto": String\(t\.prefix\(4000\)\), "cliente": UUID\(\)\.uuidString\.lowercased\(\)\]\)/.test(ext), 'se manda como «Escribir a mi coach» de Siri');
   check(/"Enviar a tu coach"/.test(ext) && /"Dejarlo para la app"/.test(ext) && /CompartirDatos\.sumar\(\[p\]\)/.test(ext), 'se puede cambiar antes; si no sale, se queda en la app con lo escrito');
   check(/keychain-access-groups/.test(ent) && /FBEGrupoLlavero/.test(pl) && /FBE5A1D10000000000000F16 \/\* WidgetsDatos\.swift in Sources \*\/,/.test(pbx), 'la extensión lee la llave del llavero compartido (permiso y WidgetsDatos.swift)');
+}
+
+console.log('F27, los mensajes en el Apple Watch (apagado de serie; Pelayo, 21/12 a las 15:19)');
+{
+  const { mensajesReloj } = await import('../web/src/logica/mensajes.js');
+  const u = (n) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
+  const lista = [
+    { id: u(1), autor: 'coach', texto: 'Hola', creado_en: '2026-12-21T09:00:00Z' },
+    { id: u(2), autor: 'atleta', texto: 'Buenas', creado_en: '2026-12-21T09:05:00Z' },
+    { id: u(3), autor: 'coach', texto: 'Buen press', creado_en: '2026-12-21T09:10:00Z', sesion_id: 'x' },
+    { id: u(4), autor: 'coach', texto: 'Foto', archivo_id: 'y', adjunto: true, creado_en: '2026-12-21T09:11:00Z' },
+    { id: u(5), autor: 'coach', texto: 'borrado', eliminado_en: 'z', creado_en: '2026-12-21T09:12:00Z' },
+    { id: u(6), autor: 'coach', texto: 'mañana', enviar_en: '2999-01-01T00:00:00Z', creado_en: '2026-12-21T09:13:00Z' },
+  ];
+  const r = mensajesReloj(lista, { ahora: Date.parse('2026-12-21T10:00:00Z') });
+  check(r.length === 2 && r[0].id === u(1) && r[1].id === u(2) && r[0].de === 'c' && r[1].de === 'a' && r[0].f === Date.parse('2026-12-21T09:00:00Z') / 1000, 'solo los del chat con texto (ni respuestas a una sesión, ni marcas de foto, ni lo borrado o programado), del más viejo al nuevo');
+  const muchos = Array.from({ length: 25 }, (_, i) => ({ id: u(i + 10), autor: 'coach', texto: `m${i}`, creado_en: new Date(Date.UTC(2026, 11, 21, 8, i)).toISOString() }));
+  check(mensajesReloj(muchos).length === 10 && mensajesReloj(muchos)[9].t === 'm24', 'como mucho los 10 últimos');
+  check(Object.keys(r[0]).sort().join() === 'de,f,id,t', 'solo quién, el texto y cuándo');
+  const rm = leer('web/src/ui/reloj-mensajes.js');
+  const wp = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift');
+  const rp = leer('nativa/ios/App/App/RelojPuente.swift');
+  const rc = leer('nativa/ios/App/FBEReloj/RelojConexion.swift');
+  const rv = leer('nativa/ios/App/FBEReloj/RelojVistas.swift');
+  check(/`fbe-reloj-mensajes:\$\{uid\}`/.test(rm) && /localStorage\.getItem\(clave\(uid\)\) === '1'/.test(rm) && /relojMensajes\?\.\(\{ mensajes: \[\] \}\)/.test(rm), 'apagado de serie, por persona; al apagarlo, se borran del reloj');
+  check(/texto="Mensajes en el Apple Watch"/.test(hoja) && /const conReloj = !coach &&/.test(hoja), 'el interruptor, en Notificaciones → Mensajes (el atleta)');
+  check(/CAPPluginMethod\(name: "relojMensajes"/.test(wp) && /\.suffix\(10\)/.test(wp.slice(wp.indexOf('func relojMensajes'))) && /RelojPuente\.shared\.mandarMensajes\(\[\], coach: nil\)/.test(wp.slice(wp.indexOf('func borrar('))), 'el iPhone los pasa al reloj (10 como mucho) y los borra al cerrar sesión');
+  check(/if let m = mensajes \{ c\["mensajes"\] = m \}/.test(rp) && /if let t = message\["responder"\] as\? String/.test(rp) && /ChatAviso\.pedir\(llave, \["accion": "responder"/.test(rp), 'van en el contexto del reloj; lo que se contesta lo manda el iPhone con la llave del móvil');
+  check(/UserDefaults\.standard\.removeObject\(forKey: Self\.claveMensajes\)/.test(rc) && /func responder\(_ texto: String\) async -> Bool/.test(rc), 'el reloj los guarda (y los borra con la lista vacía) y contesta por el iPhone');
+  check(/struct MensajesReloj: View/.test(rv) && /TextFieldLink/.test(rv) && /static let rapidas = \["👍", "💪", "¡Gracias!", "Hecho ✅", "Ahora te escribo"\]/.test(rv) && /if !conexion\.mensajes\.isEmpty \{ EntradaMensajes\(\) \}/.test(rv), 'en el reloj: en Hoy, la entrada; dentro, las burbujas y contestar dictando o con una respuesta rápida');
+  const LG = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const m = (LG.PRIVACIDAD.find((x) => x[0] === 'Los mensajes desde el aviso') || [])[1] || '';
+  check(m.endsWith('Si enciendes «Mensajes en el Apple Watch», la app le pasa a tu reloj los últimos mensajes de tu chat (como mucho 10, solo el texto) para que los leas y contestes desde él. Se quedan en el reloj y se borran al apagarlo o al cerrar sesión.'), 'la frase aprobada, tal cual');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.81' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260, 'su aviso corto (2026-12.81)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);

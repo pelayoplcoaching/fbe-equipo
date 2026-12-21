@@ -3610,6 +3610,10 @@ export function crearApi(backend, opciones = {}) {
       if (filas.some((c) => !c.entregado_en)) api.marcarEntregados().catch(() => {});
       return filas;
     },
+    // (iPhone 1.0.10, F27) Los últimos del chat con tu coach, para el Apple Watch (logica/mensajes.js, mensajesReloj)
+    async ultimosDelChatReloj(atletaId) {
+      return b.select('comentarios', { eq: { atleta_id: atletaId }, order: [['creado_en', 'desc']], limit: 30, cols: 'id,autor,texto,creado_en,eliminado_en,enviar_en,archivo_id,sesion_id,checkin_id,adjunto' });
+    },
     // (iPhone 1.0.10, F28) Cuándo te escribió tu coach por última vez (para el widget «Tu coach»), sin el texto
     async ultimaVezDeTuCoach(atletaId) {
       const filas = await b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'coach' }, order: [['creado_en', 'desc']], limit: 5, cols: 'creado_en,eliminado_en' });

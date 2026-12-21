@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.81: los mensajes en el Apple Watch, sin migración (Pelayo, 21/12/2026 a las 15:19: «Si»)
+  ['mensaje', 'Tus mensajes, en el Apple Watch', 'Si lo enciendes, los últimos mensajes de tu chat (solo el texto) pasan a tu Apple Watch para leerlos y contestar desde él; se borran al apagarlo o al cerrar sesión.', '2026-12.81'],
   // 2026-12.80: lo de los mensajes de la app de iPhone 1.0.10, sin migración (Pelayo, 21/12/2026 a las 14:54: «Visto bueno a todo
   // para seguir»)
   ['mensaje', 'Los mensajes, en tu iPhone', 'Tu coach puede marcar un mensaje como importante: te llega aunque tengas un modo Concentración. Si lo enciendes, tus mensajes salen en el buscador del iPhone (solo en él). Al compartir, el iPhone te sugiere tu chat.', '2026-12.80'],

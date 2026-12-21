@@ -32,7 +32,9 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
         CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise),
         // (nativas 7) el token para que el servidor ponga la sesión de hoy en la pantalla bloqueada
-        CAPPluginMethod(name: "vivoToken", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "vivoToken", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F27) los últimos mensajes del chat, al Apple Watch (si se ha encendido)
+        CAPPluginMethod(name: "relojMensajes", returnType: CAPPluginReturnPromise)
     ]
 
     private var observador: NSObjectProtocol?
@@ -118,8 +120,25 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["token": UserDefaults.standard.string(forKey: Self.claveVivo) ?? NSNull()])
     }
 
+    /// (1.0.10, F27) relojMensajes({ mensajes: [{ id, de: 'c'|'a', t, f }], coach }): los últimos (10 como mucho, solo el texto)
+    /// al Apple Watch, para leerlos y contestar desde él; una lista vacía los borra del reloj
+    @objc func relojMensajes(_ call: CAPPluginCall) {
+        let uuid = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        let lista: [[String: Any]] = (call.getArray("mensajes", JSObject.self) ?? []).suffix(10).compactMap { o in
+            guard let id = o["id"] as? String, id.range(of: uuid, options: .regularExpression) != nil,
+                  let de = o["de"] as? String, de == "c" || de == "a", let t = o["t"] as? String, !t.isEmpty else { return nil }
+            var m: [String: Any] = ["id": id, "de": de, "t": String(t.prefix(1000))]
+            if let f = o["f"] as? Double { m["f"] = f } else if let f = o["f"] as? Int { m["f"] = Double(f) }
+            return m
+        }
+        RelojPuente.shared.mandarMensajes(lista, coach: call.getString("coach").map { String($0.prefix(40)) })
+        call.resolve(["mandados": lista.count])
+    }
+
     @objc func borrar(_ call: CAPPluginCall) {
         AlmacenWidgets.borrarTodo()
+        // (1.0.10, F27) y los mensajes del reloj
+        RelojPuente.shared.mandarMensajes([], coach: nil)
         recargar()
         call.resolve()
     }
