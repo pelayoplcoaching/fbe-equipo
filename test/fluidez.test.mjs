@@ -26,9 +26,9 @@ check(/const crece = /.test(aj) && /if \(crece\) \{\s*if \(el\.scrollHeight > el
 check(/classList\.toggle\('desborda'/.test(aj) && /\.chat-area\.desborda:focus/.test(src('mensajes-a.css')), 'el degradado de arriba, solo cuando hay más texto del que se ve');
 
 const msjA = src('mensajes-a.css');
-check(/\.msjc \.chat-campo \.chat-area:is\(:focus, :focus-visible\):not\(\.con-borrador\)[^{]*\{ box-shadow: none; outline: none; \}/.test(msjA), 'dentro de la pastilla, la caja no lleva su propio aro (asomaba como dos rayas a los lados)');
-check(/\.msjc \.chat-escribir \.btn-icono\.btn-primario[^{]*\{ color: var\(--sobre-morado\); \}/.test(msjA), 'la flecha de enviar y el micro, claros sobre el morado');
-check(/estrecho\(\) \? 'Escribe…'/.test(chat) && /enOrdenador\(\) \? `Escribe a \$\{primerNombre\}… \(«\/» para tus respuestas\)` : `Escribe a \$\{primerNombre\}…`/.test(chat) && /::placeholder \{ white-space: nowrap;/.test(msjA),
+check(/\.chat-campo \.chat-area:focus \{ outline: none; box-shadow: none; \}/.test(src('estilos.css')), 'dentro de la pastilla, la caja no lleva su propio aro (asomaba como dos rayas a los lados)');
+check(/\.chat-escribir \.btn-icono \{ width: 42px; height: 42px; \}\n\.chat-escribir \.btn-icono:not\(\.btn-primario\) \{ color: var\(--tinta-2\); \}/.test(src('estilos.css')), 'la flecha de enviar y el micro, claros sobre el morado');
+check(/estrecho\(\) \? 'Escribe…'/.test(chat) && /enOrdenador\(\) \? `Escribe a \$\{primerNombre\}… \(«\/» para tus respuestas\)` : `Escribe a \$\{primerNombre\}…`/.test(chat),
   'el texto de ayuda cabe en una línea (el «/» de las respuestas, solo con teclado de ordenador; en pantallas estrechas, «Escribe…»)');
 
 console.log('\nAnimaciones que no dejan capas vivas');
@@ -39,18 +39,18 @@ check(!conBoth(/\.visto\b/) && !conBoth(/\.burbuja-reacciones/) && !conBoth(/\.b
 check(!reglas.some((r) => { const [s, d] = r.split('{'); return d && /\.visto\.leido/.test(s) && /animation:/.test(d); }), 'el ✓✓ leído no salta (solo cambia de color)');
 check(reglas.some((r) => /\.burbuja-reacciones\.salta/.test(r) && /animation:/.test(r)) && !reglas.some((r) => { const [s, d] = r.split('{'); return d && /\.burbuja-reacciones(?!\.salta)(?![\w-])/.test(s) && !/\.salta/.test(s) && /animation:\s*(?!none)/.test(d); }), 'la reacción solo salta con la clase «salta»');
 check(/function useCambio\(valor\)/.test(chat) && /saltaReaccion = useCambio\(/.test(chat) && /burbuja-reacciones \$\{saltaReaccion \? 'salta' : ''\}/.test(chat) && /burbuja-estrella \$\{saltaEstrella \? 'salta' : ''\}/.test(chat), 'y «salta» solo si cambia con el chat abierto (no al abrirlo, en todas)');
-check(/\.conversacion \.conv-n[^{]*\{ animation: msjf-salta [^;]*backwards; \}/.test(msjA), 'el número de sin leer de la lista del coach, igual (y acaba en su tamaño)');
-check(/@keyframes msjf-salta \{[^}]*100% \{ transform: none; \}/.test(src('mensajes-a.css')), 'su animación acaba en el tamaño normal');
+check(/\.conversacion \.conv-n[^{]*\{ animation: reaccion-salta [^;]*backwards; \}/.test(msjA), 'el número de sin leer de la lista del coach, igual (y acaba en su tamaño)');
+check(/@keyframes reaccion-salta \{ 0% \{ transform: scale\(\.4\); \} 70% \{ transform: scale\(1\.15\); \} 100% \{ transform: scale\(1\); \} \}/.test(src('estilos.css')) && !/@keyframes reaccion-salta/.test(src('diseno.css')) && /@keyframes reaccion-crece/.test(src('diseno.css')), 'su animación acaba en el tamaño normal (la de la comunidad, que acaba más grande, ya no se llama igual y no la pisa)');
 check(/\.medio-chat-hueco \{[^}]*animation: sil-brillo 1\.4s ease-in-out 3;/.test(src('estilos.css')), 'el brillo de la foto que aún no ha llegado: tres pasadas y quieto');
 
 console.log('\nAl desplazar y al enviar, nada recalcula el chat entero');
 check(/html\.hay-chat-lista \.temporada-capa i \{ animation-play-state: paused; \}/.test(src('belleza.css')), 'la nieve de la temporada, quieta en el chat');
-check(/html\.hay-chat-lista :is\(\.tabs-flota\.tabs-flota, \.tabs-flota \.tabs-pildora\)::after \{ content: none; \}/.test(src('vista-c.css')), 'el reflejo ligado al desplazamiento, fuera en el chat');
-check(/@property --chat-barra-alto \{ syntax: '<length>'; inherits: false;/.test(src('estilos.css')), 'el alto de la caja (--chat-barra-alto) no se hereda');
+check(/html\.hay-chat-lista \.tabs-flota::after, html\.hay-chat-lista \.tabs-pildora::after \{ content: none; \}/.test(src('vista-c.css')), 'el reflejo ligado al desplazamiento, fuera en el chat');
+check(/@property --chat-barra-alto\{syntax:'\*';inherits:false\}/.test(src('estilos.css')), 'el alto de la caja (--chat-barra-alto) no se hereda');
 const todasCss = ['estilos.css', 'mensajes-a.css', 'diseno.css', 'visual.css', 'belleza.css', 'vista-c.css', 'pulido.css'].map(css).join('\n');
 check(!/\.chat(?![\w-])[^{},]*:has\(/.test(todasCss) && /\.chat\.con-fijado \.chat-dia-flotante/.test(todasCss) && /\$\{vigente \? 'con-fijado' : ''\}/.test(chat), 'sin :has() en el chat (lo fijado, con la clase «con-fijado»)');
 check(!/\[class\*="cifra"\] \.v/.test(css('visual.css')) && /:is\(\.num, \.marcador, \.v\) \{ font-variant-numeric: tabular-nums; \}/.test(css('visual.css')), 'sin «[class*="cifra"] .v» (cualquier cambio de clase recalculaba todo lo de dentro)');
-check(/<div class="chat-flotantes">[\s\S]*class=\{`chat-volver[\s\S]*class=\{`chat-abajo[\s\S]*<\/div>/.test(chat) && /\.chat-flotantes \{ display: contents; \}/.test(src('estilos.css')), '«⌄» y «Volver» van y vienen dentro de su caja');
+check(/<div class="chat-flotantes" style="display:contents">[\s\S]*class=\{`chat-volver[\s\S]*class=\{`chat-abajo[\s\S]*<\/div>/.test(chat) && /class="chat-flotantes" style="display:contents"/.test(chat), '«⌄» y «Volver» van y vienen dentro de su caja');
 check(/if \(!cambia && primeraVez === false\) return;/.test(chat), '--teclado solo se toca cuando cambia');
 
 console.log('\nLas demás cajas de texto crecen con lo escrito');
@@ -60,7 +60,7 @@ console.log('\nLas demás cajas de texto crecen con lo escrito');
   check(altoQueCabe({ scrollHeight: 900, clientHeight: 88, offsetHeight: 90 }, 320) === 320, 'hasta el 40 % de la pantalla; después, se desplaza dentro');
   check(altoQueCabe({ scrollHeight: 88, clientHeight: 88, offsetHeight: 90 }, 320) === null && altoQueCabe({ scrollHeight: 400, clientHeight: 318, offsetHeight: 320 }, 320) === null, 'si cabe, o si ya está en el tope, no se toca');
   const pul = src('ui/pulido.js');
-  check(/instalarCajasQueCrecen\(d\);/.test(pul) && /classList\.contains\('chat-area'\)/.test(pul) && /fieldSizing === 'content'/.test(pul) && /data-alto-fijo/.test(pul), 'en toda la app, menos la del chat (tiene lo suyo), las que crecen solas (field-sizing) y las marcadas');
+  check(/instalarCajasQueCrecen\(d\);/.test(pul) && /fieldSizing === 'content'/.test(pul) && /data-alto-fijo/.test(pul) && /rows=\{1\} data-alto-fijo/.test(chat) && !/chat-area/.test(pul.replace(/\/\/.*$/gm, '')), 'en toda la app, menos la del chat (data-alto-fijo: tiene lo suyo), las que crecen solas (field-sizing) y las marcadas');
 }
 
 console.log('\nEl teclado del sistema (app de iPhone 1.0.9)');
@@ -104,7 +104,7 @@ const conCapacitor = (plataforma, plugins) => { globalThis.Capacitor = { isNativ
 }
 delete globalThis.Capacitor;
 check(/instalarTecladoNativo\(\)/.test(src('ui/app-arranque.js')), 'se instala al arrancar la app');
-check(/:root\[data-teclado-sistema\] \.app \.tabs \{ display: none; \}/.test(src('estilos.css')) && /:root\[data-teclado-sistema\] \.chat-barra \{ bottom: 0; \}/.test(src('estilos.css')) && /:root\[data-teclado-sistema\] \.chat-volver/.test(src('mensajes-a.css')), 'con el teclado del sistema, el menú de abajo se esconde en toda la app y la caja del chat va pegada abajo');
+check(/:root\[data-teclado-sistema\] \.app \.tabs \{ display: none; \}/.test(src('estilos.css')) && /if \(e\?\.detail\?\.abierto\) \{ raizDoc\.style\.setProperty\('--teclado', '0px'\); raizDoc\.dataset\.teclado = ''; \}/.test(chat), 'con el teclado del sistema, el menú de abajo se esconde en toda la app y, en el chat, la caja va pegada abajo (data-teclado con --teclado a 0)');
 check(/hasAttribute\('data-teclado-sistema'\)/.test(chat), 'y arrastrar el chat hacia abajo también lo cierra');
 check(/window\.addEventListener\('fbe-teclado', alTeclado\)/.test(chat) && /barraTeclado\(false\)/.test(chat) && /barraTeclado\(true\)/.test(chat) && /if \(tecladoNativo\(\)\.activo\) \{/.test(chat), 'el chat: sin la barra, sigue abajo al abrirse y no pisa data-teclado');
 

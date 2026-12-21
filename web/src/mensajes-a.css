@@ -17,9 +17,8 @@
 /* (B28, el salto del emoji solo, quitado: la animacion de la reaccion acaba mas grande y la burbuja se salia de la pantalla) */
 
 /* B30 y B31 la reaccion vuela a su esquina y su numero entra rodando (solo la que llega con el chat abierto) */
-@keyframes msjf-salta { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-reacciones.salta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  /* (la pastilla salta con estilos.css, .burbuja-reacciones.salta) */
   .msjc .burbuja-reacciones.salta .num:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-block; animation: abajo-entra .3s ease-out backwards; }
 }
 
@@ -57,7 +56,7 @@
 
 /* B40 leido: el doble check se pinta del color de tu acento al llegar a leido */
 .msjc .burbuja-pie .visto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: color .45s ease-out; }
-/* (fluidez) sin el salto: corria en cada ✓✓ al abrir el chat y dejaba una capa por cada uno (200 en un chat largo) */
+/* (fluidez) sin el salto: corria en cada doble check al abrir el chat y dejaba una capa por cada uno (200 en un chat largo) */
 
 /* B41 escribiendo... como una burbuja fantasma en su sitio (los puntos respiran solo mientras escribe) */
 .chat-escribe-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { justify-self: start; display: inline-flex; gap: 4px; align-items: center; padding: var(--esp-10) var(--esp-14); margin-top: var(--esp-4); border-radius: var(--r); border-bottom-left-radius: var(--r-6); background: var(--hoja); box-shadow: var(--sombra); }
@@ -77,7 +76,7 @@
 
 /* B43 destacar: la estrella dorada se dibuja (una vez, al aparecer) */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-pie .burbuja-estrella.salta svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .msjc .burbuja-pie .burbuja-estrella.salta svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 }
 
 /* B44 el mensaje borrado, como un hueco con trazo discontinuo */
@@ -87,18 +86,11 @@
 /* ---------- B. Escribir ---------- */
 /* B14 enviar se transforma en microfono (y al reves) cambiando de forma */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .24s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .24s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 }
 /* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima. (fluidez) Solo cuando de verdad hay mas
-   (clase «desborda», la pone ui/Chat.jsx): con la mascara siempre puesta, cada letra repintaba la caja entera */
+   (clase desborda, la pone ui/Chat.jsx): con la mascara siempre puesta, cada letra repintaba la caja entera */
 .msjc .chat-area.desborda:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0, var(--negro) 10px); }
-/* (fluidez, 20/12/2026) Dentro de la pastilla, la caja no lleva su propio aro al escribir (el aro ya lo lleva la pastilla): el de
-   todas las cajas (.area:focus) asomaba como dos rayas a los lados del texto. Y el texto de ayuda, en una sola linea */
-.msjc .chat-campo .chat-area:is(:focus, :focus-visible):not(.con-borrador):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: none; outline: none; }
-.msjc .chat-area:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* (fluidez) enviar y el microfono, con su flecha y su micro claros sobre el morado: la regla de los botones de la caja
-   (.chat-escribir .btn-icono, color de texto secundario) les ponia el dibujo gris oscuro sobre morado */
-.msjc .chat-escribir .btn-icono.btn-primario:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--sobre-morado); }
 /* B18 el menu de adjuntar sale de su boton */
 @media (prefers-reduced-motion: no-preference) {
   .chat-adjuntar li:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .26s cubic-bezier(.25, 1.4, .5, 1) both; }
@@ -130,7 +122,6 @@ html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: sa
   width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-alta); display: grid; place-items: center; cursor: pointer; }
 .chat-volver svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-20); height: var(--ico-20); stroke-width: 2.2; }
 :root[data-teclado] .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: calc(126px + var(--teclado, 0px)); }
-:root[data-teclado-sistema] .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 126px; }
 @media (min-width: 900px) { .app.coach .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 150px; } }
 html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: abajo-entra .2s ease-out; } }
@@ -180,7 +171,7 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 .conv-fila .conversacion.fijada .avatar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px var(--acento-a45); }
 /* B71 los numeros sin leer saltan al cambiar (fluidez: acaban en su tamano y sin quedarse con una capa cada uno) */
 @media (prefers-reduced-motion: no-preference) {
-  .conversacion .conv-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: msjf-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .conversacion .conv-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 }
 /* B72 Borrador: con un lapiz y en rojo suave */
 .conv-borrador:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: 3px; color: var(--alerta); }

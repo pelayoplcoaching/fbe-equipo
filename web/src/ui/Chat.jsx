@@ -403,7 +403,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     // pone él: aquí solo se sigue abajo del todo si se estaba al empezar a abrirse o a cerrarse
     let altoVista = window.innerHeight;
     let pegar = 0;
-    const alTeclado = () => { if (abajoRef.current) pegar = Date.now(); };
+    const alTeclado = (e) => {
+      if (abajoRef.current) pegar = Date.now();
+      // (en el chat, la caja y sus flechas, pegadas abajo y sin el menú: data-teclado con --teclado a 0, que ya no tapa nada)
+      if (!tecladoNativo().activo) return;
+      if (e?.detail?.abierto) { raizDoc.style.setProperty('--teclado', '0px'); raizDoc.dataset.teclado = ''; } else delete raizDoc.dataset.teclado;
+    };
     window.addEventListener('fbe-teclado', alTeclado);
     // (y en el chat, sin la barra de flechas y «OK» encima del teclado)
     barraTeclado(false);
@@ -436,7 +441,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     return () => {
       vv.removeEventListener('resize', al); vv.removeEventListener('scroll', al); window.removeEventListener('fbe-teclado', alTeclado); cancelAnimationFrame(raf);
       barraTeclado(true);
-      if (!tecladoNativo().activo) { raizDoc.style.removeProperty('--teclado'); delete raizDoc.dataset.teclado; }
+      raizDoc.style.removeProperty('--teclado'); delete raizDoc.dataset.teclado;
     };
   }, []);
 
@@ -1237,7 +1242,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       <PildoraDia />
       {/* (fluidez, 20/12/2026) los botones que van y vienen, dentro de su caja: al salir «⌄» o «Volver» directamente en el
           chat, el navegador recalculaba el estilo del chat entero (reglas con «* + *»); dentro, solo el de la caja */}
-      <div class="chat-flotantes">
+      <div class="chat-flotantes" style="display:contents">
         {volverA && (
           <button type="button" class={`chat-volver ${volverA.abajo ? 'abajo' : 'arriba'}`} aria-label="Volver a donde estabas"
             onClick={() => { const y = volverA.y; setVolverA(null); window.scrollTo({ top: y, behavior: sinMovimiento() ? 'auto' : 'smooth' }); }}>
@@ -1317,7 +1322,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             {grabandoVoz ? <PanelGrabando g={grab} /> : (
             <div class="chat-campo">
               <BotonEmojis abierto={emojis} alCambiar={alternarEmojis} />
-              <textarea ref={area} class={`area chat-area ${luzBorrador ? 'con-borrador' : ''}`} rows={1} aria-label={editando ? 'Editar el mensaje' : yo === 'coach' ? `Escribir a ${primerNombre}` : 'Escribir a tu coach'}
+              <textarea ref={area} class={`area chat-area ${luzBorrador ? 'con-borrador' : ''}`} rows={1} data-alto-fijo aria-label={editando ? 'Editar el mensaje' : yo === 'coach' ? `Escribir a ${primerNombre}` : 'Escribir a tu coach'}
                 aria-autocomplete={yo === 'coach' ? 'list' : undefined} aria-controls={verRapidas ? 'chat-rapidas' : undefined}
                 aria-activedescendant={verRapidas && filtradas[iRapida] ? `rapida-${filtradas[iRapida].id}` : undefined}
                 placeholder={adjuntos.length ? 'Pie (opcional)…' : estrecho() ? 'Escribe…' : yo === 'coach' ? (enOrdenador() ? `Escribe a ${primerNombre}… («/» para tus respuestas)` : `Escribe a ${primerNombre}…`) : 'Escribe a tu coach…'} value={texto}

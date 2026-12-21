@@ -181,8 +181,9 @@ export function instalarGuardando(d = typeof document !== 'undefined' ? document
 
 // (fluidez, 20/12/2026) Las cajas de texto de varias líneas crecen con lo que se escribe (hasta el 40 % de la pantalla; después,
 // se desplaza dentro), en vez de quedarse en su alto mínimo con el texto escondido. Solo crecen al escribir y no encogen al
-// borrar (así la caja no salta). La del chat tiene lo suyo (Chat.jsx) y las que ya crecen solas con field-sizing (Chrome y
-// Android con .compositor) se dejan; una caja que no debe crecer lleva data-alto-fijo.
+// borrar (así la caja no salta). Las que ya crecen solas con field-sizing (Chrome y Android con el compositor) se dejan; una
+// caja que no debe crecer, o que crece a su manera (la del chat, Chat.jsx), lleva data-alto-fijo. (Sin nombres de clase aquí:
+// este archivo va al abrir la app y un nombre de clase en él se llevaría sus estilos a lo que se descarga al abrir.)
 export const altoQueCabe = (el, max) => {
   if (!el || !(el.scrollHeight > el.clientHeight + 1) || !(el.offsetHeight < max)) return null;
   return Math.min(max, el.scrollHeight + (el.offsetHeight - el.clientHeight));
@@ -191,7 +192,7 @@ export function instalarCajasQueCrecen(d = typeof document !== 'undefined' ? doc
   if (!d || typeof window === 'undefined') return;
   d.addEventListener('input', (e) => {
     const el = e.target;
-    if (!el || el.tagName !== 'TEXTAREA' || el.classList.contains('chat-area') || el.hasAttribute('data-alto-fijo') || el.readOnly) return;
+    if (!el || el.tagName !== 'TEXTAREA' || el.hasAttribute('data-alto-fijo') || el.readOnly) return;
     let cs = null;
     try { cs = getComputedStyle(el); } catch { return; }
     if (cs.fieldSizing === 'content' || cs.display === 'none') return;

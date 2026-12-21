@@ -249,7 +249,7 @@ html.barra-flota .volver-arriba:not(#n) { bottom: calc(var(--tabs-hueco) + var(-
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reaccion[aria-pressed="true"]:not(#n) > .ir-ico { animation: reaccion-salta var(--mov-lento) var(--curva-rebote) both; }
+  .reaccion[aria-pressed="true"]:not(#n) > .ir-ico { animation: reaccion-crece var(--mov-lento) var(--curva-rebote) both; }
   .comentar-caja:not(#n) .comentar-botones .btn-primario { transition: box-shadow var(--mov-medio) var(--curva-casa), background-color var(--mov-medio) var(--curva-casa); }
   .buscar-muro:not(#n) { transform-origin: 0 50%; animation: eq-buscar-abre var(--mov-medio) var(--curva-casa) both; }
   .volver-arriba:not(#n) { animation: eq-arriba-entra var(--mov-medio) var(--curva-rebote) both; }
@@ -565,7 +565,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
   .encuesta-opcion.mia:not(#n) .eo-texto > span.avatar { animation: cv-golpe .45s var(--curva-rebote) .25s both; }
   .post-guardar.cae:not(#n) svg { animation: cv-cae .55s var(--curva-rebote) both; }
   .cuenta-sube:not(#n) { animation: cv-cifra-sube var(--mov-medio) var(--curva-casa) both; }
-  .abanico-op:not(#n) { animation: reaccion-salta .3s var(--curva-rebote) both; animation-delay: calc(var(--i) * 30ms); }
+  .abanico-op:not(#n) { animation: reaccion-crece .3s var(--curva-rebote) both; animation-delay: calc(var(--i) * 30ms); }
   .tm-latido:not(#n) .tm-circulo { animation: chip-late .9s var(--curva-casa) 3; }
   .hay-nuevas:not(#n) { animation: eq-arriba-entra var(--mov-lento) var(--curva-rebote) both; }
   .sf-barra:not(#n)::before { transition: transform var(--mov-lento) var(--curva-casa); }

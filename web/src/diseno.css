@@ -1428,9 +1428,10 @@ body { font-kerning: normal; font-optical-sizing: auto; }
 .reaccion > span:first-child { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .reaccion:active { transform: scale(.94); }
-  .reaccion[aria-pressed="true"] > span:first-child { animation: reaccion-salta var(--mov-lento) var(--curva-rebote) both; }
+  .reaccion[aria-pressed="true"] > span:first-child { animation: reaccion-crece var(--mov-lento) var(--curva-rebote) both; }
 }
-@keyframes reaccion-salta { 0% { transform: scale(.6); } 60% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1.12); } }
+/* (fluidez, 20/12/2026) antes se llamaba reaccion-salta, como la del chat (estilos.css), y la pisaba: el chat acababa un 12 % mas grande */
+@keyframes reaccion-crece { 0% { transform: scale(.6); } 60% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1.12); } }
 .compositor .area, .area-menciones .area { field-sizing: content; min-height: 88px; max-height: 40dvh; resize: none; }
 
 /* ── 70 · El reproductor de la casa (tanda 21) ────────────────────────────────────────────────────────────────────────

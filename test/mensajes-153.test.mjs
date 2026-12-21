@@ -178,6 +178,9 @@ const m5 = (await q(`insert into public.comentarios (atleta_id, autor, texto, im
 check(m5.importante === false, 'un atleta no puede');
 
 console.log('La cola de avisos, con su clave');
+// (de noche, los avisos esperan a la mañana por las horas de silencio y la cola salía vacía: aquí se quieren ya)
+await su();
+await q("update public.notificaciones set enviar_desde = now() - interval '1 minute' where estado = 'pendiente'");
 await servidor();
 const cola = await q('select * from public.notificaciones_por_enviar(50, false)');
 const deAna = cola.filter((y) => y.usuario_id === ana);
