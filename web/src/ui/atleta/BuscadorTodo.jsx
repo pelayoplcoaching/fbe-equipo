@@ -47,7 +47,9 @@ function GraficaResp({ g, titulo }) {
 export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerRecetas, pregunta = null, manual = null }) {
   const { api, atleta, backend } = useApp();
   // (IA del iPhone, tercera tanda) pregunta: lo que se le dijo a Siri; se pregunta en cuanto se sabe si hay modelo
-  const [q, setQ] = useState(pregunta || '');
+  // (21/12/2026) «ejercicio:press-banca» (del buscador del iPhone o de Siri): su ficha, abierta
+  const deFuera = /^ejercicio:(.+)$/.exec(pregunta || '')?.[1] || null;
+  const [q, setQ] = useState(deFuera ? '' : pregunta || '');
   const [ejercicio, setEjercicio] = useState(null);
   // Pregunta a tu historial: lo que entendió el modelo (para ese texto), el ejercicio elegido a mano y si hay modelo
   const [deIA, setDeIA] = useState(null);
@@ -67,7 +69,16 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     hay('recetas') && leerRecetas ? leerRecetas().then((r) => r?.recetas || []).catch(() => []) : Promise.resolve([]),
     hay('aprende') ? listaGuias({ backend }).then((gs) => gs.filter((g) => g.publicada)).catch(() => []) : Promise.resolve([]),
   ]).then(([sesiones, series, recetas, guias]) => ({ sesiones, series, ejercicios: ejerciciosDeHistorial(series), recetas, guias })), [atleta.id]);
-  useEffect(() => { entrada.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (!deFuera) entrada.current?.focus({ preventScroll: true }); }, []);
+  // Los ejercicios que ha hecho, al buscador del iPhone (solo en la app; solo el nombre)
+  useEffect(() => {
+    const l = d.datos?.ejercicios;
+    if (!l?.length || (!deFuera && !pluginNativo('FbeApp'))) return;
+    import('../app-extra.js').then((m) => {
+      if (deFuera) { const e = l.find((x) => m.slugReceta(x.nombre) === deFuera); if (e) { setQ(e.nombre); setEjercicio(e); } }
+      return m.indexarEjercicios(l);
+    }).catch(() => {});
+  }, [!!d.datos]);
   useEffect(() => {
     if (!pluginNativo('FbeApp')?.iaResponder) return undefined;
     let vivo = true;
@@ -124,7 +135,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   const grupos = useMemo(() => buscarTodo(q, { secciones, manual: fichasManual, ...(d.datos || {}) }, { fecha: fmtConDia }), [q, d.datos, secciones, fichasManual]);
   // Lo dicho por voz, como si lo hubiera escrito y pulsado buscar
   useEffect(() => { if (!dicho) return; if (conGuias) buscarEnGuias(); else if (puedePreguntar) preguntar(); }, [dicho]);
-  useEffect(() => { if (pregunta && modelo === 'si' && d.datos) setDicho((n) => n + 1); }, [modelo === 'si' && !!d.datos]);
+  useEffect(() => { if (pregunta && !deFuera && modelo === 'si' && d.datos) setDicho((n) => n + 1); }, [modelo === 'si' && !!d.datos]);
   const guiaAqui = deGuias && deGuias.q === texto ? deGuias : null;
   const abrir = (it) => {
     if (it.tipo === 'ejercicio') { setEjercicio(it.dato); return; }

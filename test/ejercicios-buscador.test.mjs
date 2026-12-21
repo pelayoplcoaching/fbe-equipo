@@ -1,0 +1,25 @@
+// (21/12/2026) Los ejercicios que ha hecho, en el buscador del iPhone (ui/app-extra.js) y su enlace (ui/widgets-app.js)
+import { readFileSync } from 'node:fs';
+const datos = new Map();
+globalThis.localStorage = { getItem: (k) => (datos.has(k) ? datos.get(k) : null), setItem: (k, v) => datos.set(k, String(v)), removeItem: (k) => datos.delete(k) };
+const pedidos = [];
+globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FbeApp: { indexar: async (x) => { pedidos.push(['indexar', x.items.length]); return { indexados: x.items.length }; }, ejerciciosSiri: async (x) => { pedidos.push(['siri', x.ejercicios.length, x.ejercicios[0]]); }, borrarIndice: async () => {} } } };
+const { itemsEjercicios, indexarEjercicios, borrarBuscador } = await import('../web/src/ui/app-extra.js');
+let ok = 0, fallos = 0;
+const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
+const E = [{ id: 1, nombre: 'Press banca', veces: 30 }, { id: 2, nombre: 'Sentadilla trasera', veces: 20 }, { id: 3, nombre: 'Press Banca' }, {}];
+const l = itemsEjercicios(E);
+check(l.length === 2 && l[0].ruta === '#ejercicio/press-banca' && !/\d/.test(JSON.stringify(l)), 'cada ejercicio una vez, sin cifras ni series');
+check(itemsEjercicios(Array.from({ length: 400 }, (_, i) => ({ nombre: `Ejercicio ${i} x` }))).length === 150, 'con tope');
+await indexarEjercicios(E, Date.parse('2026-12-21T10:00:00Z'));
+await indexarEjercicios(E, Date.parse('2026-12-21T12:00:00Z'));
+check(pedidos.filter(([k]) => k === 'indexar').length === 1 && pedidos.filter(([k]) => k === 'siri').length === 1, 'si no cambia nada, no se repite');
+check(JSON.stringify(pedidos.find(([k]) => k === 'siri')[2]) === '{"s":"press-banca","n":"Press banca"}', 'a Siri, solo su nombre y su dirección');
+await borrarBuscador();
+check(![...datos.keys()].some((k) => /^fbe-indice/.test(k)), 'al cerrar sesión, fuera');
+const w = readFileSync(new URL('../web/src/ui/widgets-app.js', import.meta.url), 'utf8');
+const re = /const ej = (\/\^fbeequipo.*?\/i)\.exec/.exec(w)?.[1];
+const R = re ? new RegExp(re.slice(1, -2), 'i') : null;
+check(R && R.exec('fbeequipo://ir/ejercicio/press-banca')?.[1] === 'press-banca' && !R.test('fbeequipo://ir/ejercicio/<script>') && !R.test('fbeequipo://ir/ejercicio/') && !R.test('fbeequipo://ir/ejercicio/a/b'), 'el enlace solo admite nombres de ejercicio');
+console.log(`\n${ok} correctas, ${fallos} fallidas`);
+process.exit(fallos ? 1 : 0);

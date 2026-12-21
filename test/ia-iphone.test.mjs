@@ -99,7 +99,7 @@ const { itemsRecetas, slugReceta } = await import('../web/src/ui/app-extra.js');
 check(slugReceta('Pollo al curry con arroz basmati') === 'pollo-al-curry-con-arroz-basmati' && slugReceta('Crema de calabacín (sin lácteos)') === 'crema-de-calabacin-sin-lacteos', 'cada receta, con una dirección sin tildes ni símbolos');
 const ir = itemsRecetas([{ titulo: 'Tortilla de patatas' }, { titulo: 'Tortilla de patatas' }, { titulo: '' }, { titulo: 'Lentejas estofadas', descripcion: 'Con verduras' }]);
 check(ir.length === 2 && ir[0].ruta === '#recetas/tortilla-de-patatas' && ir[1].texto === 'Con verduras' && ir[1].claves[0] === 'Recetas', 'las recetas van al buscador (sin repetir ni vacías)');
-check(/\[\.\.\.leerLista\(K_BASE\), \.\.\.leerLista\(K_RECETAS\)(, \.\.\.leerLista\(K_APRENDE\))?\]/.test(extra), 'el índice junta las pantallas y protocolos con las recetas (rehacerlo no borra lo otro)');
+check(/\[\.\.\.leerLista\(K_BASE\), \.\.\.leerLista\(K_RECETAS\)(, \.\.\.leerLista\(K_[A-Z]+\))*\]/.test(extra), 'el índice junta las pantallas y protocolos con las recetas (rehacerlo no borra lo otro)');
 // (segunda tanda, 14/12/2026) también dentro de Comidas (quien lleva la nutrición): sus enlaces ya abren Comidas → Recetario
 check(/!esCoach && \(enComidas \|\| !alAnadir\) && recetas\.length/.test(leer('web/src/ui/RecetarioEquipo.jsx')), 'se indexan al abrir el recetario (en su pestaña o dentro de Comidas; nunca para el coach ni al elegir una para el menú)');
 check(/pedirBusqueda\('recetas', receta\[1\]\.replace\(\/-\/g, ' '\)\)/.test(leer('web/src/ui/widgets-app.js')), 'al tocar una en el buscador del iPhone, se abre Recetas con ella buscada');
