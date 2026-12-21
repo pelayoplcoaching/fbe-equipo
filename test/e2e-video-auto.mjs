@@ -126,7 +126,10 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     }, idVid);
     await p.keyboard.press('Escape').catch(() => {});
     await p.locator('.tab', { hasText: 'Atletas' }).first().click();
-    await p.locator('.tarjeta-atleta', { hasText: 'Ana' }).first().click();
+    // (21/12/2026) la tarjeta de Ana por su id: «hasText: 'Ana'» también encontraba la de otro atleta que la nombra (la de Carlos,
+    // los lunes, con lo de su compañera de entreno)
+    const anaId = await p.evaluate(async () => (await globalThis.__fbeDemo.select('atletas', {})).find((a) => /^Ana\b/.test(a.nombre || ''))?.id);
+    await p.locator(`.tarjeta-atleta[data-atleta="${anaId}"]`).first().click();
     await p.getByRole('tab', { name: 'Vídeos y fotos' }).click();
     const mt = p.locator('.mi-tecnica');
     await mt.waitFor({ timeout: 15000 });
