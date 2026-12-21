@@ -49,6 +49,8 @@ export function itemsBuscador({ pestanas = [], protocolos = [] } = {}) {
 const K_BASE = 'fbe-indice-base', K_RECETAS = 'fbe-indice-recetas';
 // (App Store, 15/12/2026) y lo de «Aprende»: guías, palabras del glosario y fichas (logica/aprende-ruta.js, itemsAprende)
 const K_APRENDE = 'fbe-indice-aprende';
+// (21/12/2026) y tus ejercicios, con su nombre (sin cifras): cada uno abre su ficha
+const K_EJERCICIOS = 'fbe-indice-ejercicios';
 const leerLista = (k) => { try { const l = JSON.parse(leer(k) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 export const slugReceta = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 export function itemsRecetas(recetas = []) {
@@ -66,7 +68,7 @@ export function itemsRecetas(recetas = []) {
 async function indexarTodo(ahora) {
   const P = pluginNativo('FbeApp');
   if (!P) return 0;
-  const items = [...leerLista(K_BASE), ...leerLista(K_RECETAS), ...leerLista(K_APRENDE)];
+  const items = [...leerLista(K_BASE), ...leerLista(K_RECETAS), ...leerLista(K_APRENDE), ...leerLista(K_EJERCICIOS)];
   const firma = `${new Date(ahora).toISOString().slice(0, 10)}|${items.map((i) => i.id).join(',')}`;
   if (leer(K_INDICE) === firma) return 0;
   try { const r = await P.indexar({ items }); poner(K_INDICE, firma); return r?.indexados || items.length; } catch { return 0; }
@@ -80,6 +82,29 @@ export async function indexarBuscador(datos, ahora = Date.now()) {
 export async function indexarAprende(items, ahora = Date.now()) {
   if (!pluginNativo('FbeApp')) return 0;
   poner(K_APRENDE, JSON.stringify((items || []).slice(0, 300)));
+  return indexarTodo(ahora);
+}
+// (21/12/2026, punto 11 de «claude/propuesta-alto-nivel-fable.md») Los ejercicios que ha hecho, en el buscador del iPhone y (1.0.12) en Siri y
+// Atajos: solo el nombre. ejercicios: [{ id, nombre }] (del más hecho al menos). Se rehace si cambia la lista
+export function itemsEjercicios(ejercicios = []) {
+  const vistos = new Set(), items = [];
+  for (const e of ejercicios) {
+    const slug = slugReceta(e?.nombre);
+    if (!slug || vistos.has(slug)) continue;
+    vistos.add(slug);
+    items.push({ id: `ejercicio-${slug}`, titulo: String(e.nombre).slice(0, 80), texto: 'Tu historial, tus récords y la técnica', ruta: `#ejercicio/${slug}`, claves: ['Ejercicios'] });
+    if (items.length >= 150) break;
+  }
+  return items;
+}
+export async function indexarEjercicios(ejercicios, ahora = Date.now()) {
+  const P = pluginNativo('FbeApp');
+  if (!P) return 0;
+  const items = itemsEjercicios(ejercicios), t = JSON.stringify(items);
+  if (leer(K_EJERCICIOS) !== t) {
+    poner(K_EJERCICIOS, t);
+    try { await P.ejerciciosSiri?.({ ejercicios: items.map((i) => ({ s: i.ruta.slice(11), n: i.titulo })) }); } catch { /* (solo desde la 1.0.12) */ }
+  }
   return indexarTodo(ahora);
 }
 // (IA del iPhone, segunda tanda, 14/12/2026) Las recetas, también para la inteligencia visual y Siri (Recetas.swift): su
@@ -117,7 +142,7 @@ export async function indexarRecetas(recetas, { enComidas = false, ahora = Date.
 // ¿Dónde abre una receta del buscador, la inteligencia visual o Siri? (lo guarda indexarRecetas)
 export const recetasEn = () => (leer(K_RECETAS_EN) === 'comidas' ? 'comidas' : 'recetas');
 export async function borrarBuscador() {
-  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_APRENDE); quitar(K_VISUAL); quitar(K_RECETAS_EN);
+  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_APRENDE); quitar(K_EJERCICIOS); quitar(K_VISUAL); quitar(K_RECETAS_EN);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
   accesosPuestos = '';
   try { await pluginNativo('FbeApp')?.accesosRapidos?.({ items: [] }); } catch { /* */ }

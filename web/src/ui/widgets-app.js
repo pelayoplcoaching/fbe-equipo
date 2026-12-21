@@ -425,6 +425,9 @@ export function oirEnlaces() {
       import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q != null) b.pedirBusquedaApp(q); }).catch(() => {});
       return;
     }
+    // (21/12/2026) un ejercicio, desde el buscador del iPhone o Siri: «Buscar en la app» con su ficha abierta
+    const ej = /^fbeequipo:\/\/ir\/ejercicio\/([a-z0-9-]{2,60})\/?$/i.exec(String(d?.url || ''));
+    if (ej) { import('./buscar-pedido.js').then((b) => b.pedirBusquedaApp(`ejercicio:${ej[1].toLowerCase()}`)).catch(() => {}); return; }
     // (1.0.10, F14) un mensaje desde el buscador del iPhone: a su conversación y a ese mensaje (FbeAppPlugin.enlaceDeBusqueda)
     const msj = /^fbeequipo:\/\/ir\/mensaje\/(?:([0-9a-f-]{36})\/)?([0-9a-f-]{36})\/?$/i.exec(String(d?.url || ''));
     if (msj) {
