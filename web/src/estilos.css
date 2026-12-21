@@ -4928,13 +4928,15 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
   .tabla-pauta .fbe-series td::before { content: none; display: none; }
   .tabla-pauta td[data-col="Kilos"] { min-width: 0; }
-  .tabla-pauta tbody tr[data-fila]:has(> td) > td[data-col="Kilos"]:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 26; }
+  .tabla-pauta .con-pasos > .paso { height: 40px; min-height: 0; }
   .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
   .tabla-pauta .fbe-series-caja.en-editor .fbe-series { width: 100%; table-layout: fixed; }
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
   .tabla-pauta .fbe-series thead th { white-space: normal; }
   .editor-sesion-barra { flex-wrap: wrap; }
 }
+/* en un movil muy estrecho, sin - y +: la cifra manda (se escribe) */
+@media (max-width: 359px) { .tabla-pauta .con-pasos { grid-template-columns: minmax(0, 1fr); } .tabla-pauta .con-pasos > .paso { display: none; } }
 
 /* ---------- v0.185: el editor manual, segunda tanda (revisar antes de publicar, que cambia, varios a la vez, historial) ---------- */
 .duracion-sesion { flex: none; display: inline-flex; align-items: center; gap: var(--esp-4); color: var(--tinta-3); white-space: nowrap; }

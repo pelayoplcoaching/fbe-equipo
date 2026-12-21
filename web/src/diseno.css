@@ -637,6 +637,12 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta tr[data-fila]:has(> td:nth-child(10):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 12; }
   .tabla-pauta tr[data-fila]:has(> td:nth-child(9):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 15; }
   .tabla-pauta tr[data-fila]:has(> td:nth-child(8):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 20; }
+  /* (21/12/2026) con los kilos, que llevan - y + a los lados: un tercio de la fila para ellos y el resto a partes iguales
+     (repartidas todas igual, la casilla de los kilos se quedaba en nada) */
+  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 8; }
+  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(10):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 10; }
+  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(9):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 13; }
+  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(n+9):last-child) > td[data-col="Kilos"]:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 20; }
   .tabla-pauta td:nth-child(4)::before { content: "Series"; }
   .tabla-pauta td:nth-child(5)::before { content: "Reps de"; }
   .tabla-pauta td:nth-child(6)::before { content: "a"; }
