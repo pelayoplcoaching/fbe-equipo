@@ -50,7 +50,7 @@ const K_BASE = 'fbe-indice-base', K_RECETAS = 'fbe-indice-recetas';
 // (App Store, 15/12/2026) y lo de «Aprende»: guías, palabras del glosario y fichas (logica/aprende-ruta.js, itemsAprende)
 const K_APRENDE = 'fbe-indice-aprende';
 // (21/12/2026) y tus ejercicios, con su nombre (sin cifras): cada uno abre su ficha
-const K_EJERCICIOS = 'fbe-indice-ejercicios';
+const K_EJERCICIOS = 'fbe-indice-ejercicios', K_WIDGET_EJ = 'fbe-indice-widget-ej';
 const leerLista = (k) => { try { const l = JSON.parse(leer(k) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 export const slugReceta = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 export function itemsRecetas(recetas = []) {
@@ -97,13 +97,16 @@ export function itemsEjercicios(ejercicios = []) {
   }
   return items;
 }
-export async function indexarEjercicios(ejercicios, ahora = Date.now()) {
+// series (las de api.historial): con ellas, el widget «Tu ejercicio» (desde la 1.0.12) lleva su mejor serie y su 1RM estimado
+export async function indexarEjercicios(ejercicios, { series = null, ahora = Date.now() } = {}) {
   const P = pluginNativo('FbeApp');
   if (!P) return 0;
   const items = itemsEjercicios(ejercicios), t = JSON.stringify(items);
-  if (leer(K_EJERCICIOS) !== t) {
-    poner(K_EJERCICIOS, t);
-    try { await P.ejerciciosSiri?.({ ejercicios: items.map((i) => ({ s: i.ruta.slice(11), n: i.titulo })) }); } catch { /* (solo desde la 1.0.12) */ }
+  poner(K_EJERCICIOS, t);
+  if (P.ejerciciosSiri) {
+    const { ejerciciosParaElIphone } = await import('../logica/ejercicios-iphone.js');
+    const l = ejerciciosParaElIphone(ejercicios, series || [], { slug: slugReceta, hoy: new Date(ahora).toISOString().slice(0, 10) }), h = huellaTexto(JSON.stringify(l));
+    if (leer(K_WIDGET_EJ) !== h) { try { await P.ejerciciosSiri({ ejercicios: l }); poner(K_WIDGET_EJ, h); } catch { /* */ } }
   }
   return indexarTodo(ahora);
 }
@@ -142,7 +145,7 @@ export async function indexarRecetas(recetas, { enComidas = false, ahora = Date.
 // ¿Dónde abre una receta del buscador, la inteligencia visual o Siri? (lo guarda indexarRecetas)
 export const recetasEn = () => (leer(K_RECETAS_EN) === 'comidas' ? 'comidas' : 'recetas');
 export async function borrarBuscador() {
-  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_APRENDE); quitar(K_EJERCICIOS); quitar(K_VISUAL); quitar(K_RECETAS_EN);
+  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_APRENDE); quitar(K_EJERCICIOS); quitar(K_WIDGET_EJ); quitar(K_VISUAL); quitar(K_RECETAS_EN);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
   accesosPuestos = '';
   try { await pluginNativo('FbeApp')?.accesosRapidos?.({ items: [] }); } catch { /* */ }
@@ -176,6 +179,20 @@ export function ponerAccesos(rol, opciones = {}) {
   Promise.resolve(P.accesosRapidos({ items })).catch(() => { accesosPuestos = ''; });
 }
 
+// (1.0.12) El widget «Tu ejercicio», al día: un rato después de abrir la app (sin estorbar al arranque) y al acabar una sesión
+let delAtleta = null;   // (al acabar una sesión se llama sin nada: el de esta visita)
+export function ejerciciosAlDia({ api = delAtleta?.api, id = delAtleta?.id, espera = 9000 } = {}) {
+  delAtleta = api && id ? { api, id } : null;
+  if (!api?.historial || !id || !pluginNativo('FbeApp')?.ejerciciosSiri) return;
+  setTimeout(async () => {
+    try {
+      const [{ ejerciciosDeHistorial }, series] = await Promise.all([import('../logica/buscar-todo.js'), api.historial(id)]);
+      const l = ejerciciosDeHistorial(series);
+      if (l.length) await indexarEjercicios(l, { series });
+    } catch { /* (la próxima vez) */ }
+  }, espera);
+}
+
 // Al entrar el atleta en la app de iPhone (lo pide AtletaApp; aquí, para no pesar en el arranque): sus pantallas y los
 // protocolos, en el buscador del iPhone, y la foto y el nombre de su coach para los avisos de sus mensajes (la extensión de
 // avisos, ui/widgets-app.js). Lo del coach, una vez por atleta.
@@ -185,6 +202,7 @@ export async function alEntrar({ api = null, id = null, pestanas = [], protocolo
   const P = protocolos ? await import('../logica/protocolos.js').catch(() => null) : null;
   indexarBuscador({ pestanas, protocolos: P?.PROTOCOLOS || [] });
   if (!api || !id || remitenteDe === id) return;
+  ejerciciosAlDia({ api, id });
   remitenteDe = id;
   const [foto, nombre] = await Promise.all([api.fotoCoach?.().catch(() => null), api.nombreCoach?.().catch(() => null)]);
   (await import('./widgets-app.js')).guardarRemitente({ foto, nombre });

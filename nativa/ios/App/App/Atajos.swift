@@ -283,6 +283,23 @@ struct NotaVozACoach: AppIntent {
     }
 }
 
+/// (1.0.12, 21/12/2026) «Abrir un ejercicio»: su ficha, con su historial, sus récords y la técnica. En la app Atajos, en Spotlight y
+/// para la Siri nueva (sin frase propia: las diez que deja Apple ya están puestas)
+@available(iOS 17.0, *)
+struct AbrirEjercicio: OpenIntent {
+    static var title: LocalizedStringResource = "Abrir un ejercicio"
+    static var description = IntentDescription("Abre un ejercicio de los tuyos: tu historial, tus récords y la técnica.")
+    @Parameter(title: "Ejercicio", requestValueDialog: IntentDialog("¿Qué ejercicio?"))
+    var target: EjercicioApp
+    init() {}
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let slug = target.id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? target.id
+        if let url = URL(string: "fbeequipo://ir/ejercicio/\(slug)") { FbeAppPlugin.abrir(url) }
+        return .result()
+    }
+}
+
 @available(iOS 17.0, *)
 struct AtajosFBE: AppShortcutsProvider {
     /// (Belleza Excelsior 579) en la app Atajos y en Spotlight, las fichas de FBE Equipo en el morado de la app (antes, el color por defecto)

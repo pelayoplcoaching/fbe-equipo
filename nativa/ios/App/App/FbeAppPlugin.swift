@@ -8,6 +8,7 @@ import VisionKit
 import StoreKit
 import UIKit
 import UniformTypeIdentifiers
+import WidgetKit
 
 /// (Mejoras nativas, 11/12/2026) Lo del propio iPhone que no tiene que ver con Salud ni con los widgets:
 ///   · pedirValoracion(): la ventanita de Apple para valorar la app (Apple decide si sale: como mucho tres veces al año)
@@ -45,6 +46,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "vozEscuchar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
+        // (1.0.12, 21/12/2026) sus ejercicios, para el widget «Tu ejercicio», Siri y Atajos
+        CAPPluginMethod(name: "ejerciciosSiri", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) los subtítulos de un vídeo, en el propio iPhone
         CAPPluginMethod(name: "vozSubtitular", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
@@ -688,6 +691,16 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         VozFBE.transcribir(datos: d, ext: call.getString("ext") ?? "m4a", idioma: call.getString("idioma") ?? "es-ES") { t, trozos, m in
             call.resolve(["texto": t.map { $0 as Any } ?? NSNull(), "motivo": m.map { $0 as Any } ?? NSNull(), "trozos": trozos.map { ["t": $0.t, "s": $0.s, "d": $0.d] }])
         }
+    }
+    /// (1.0.12) ejerciciosSiri({ ejercicios: [{ s, n, m?, f?, e?, c?, u?, us?, p? }] }): sus ejercicios (EjercicioGuardado), del más
+    /// hecho al menos. Se quedan en este iPhone; al cerrar sesión se borran (AlmacenWidgets.borrarTodo)
+    @objc func ejerciciosSiri(_ call: CAPPluginCall) {
+        guard let l = call.getArray("ejercicios"), JSONSerialization.isValidJSONObject(l), let j = try? JSONSerialization.data(withJSONObject: l), AlmacenEjercicios.guardar(j) else {
+            call.resolve(["ok": false]); return
+        }
+        WidgetCenter.shared.reloadTimelines(ofKind: "fbe.ejercicio")
+        if #available(iOS 17.0, *) { AtajosFBE.updateAppShortcutParameters() }
+        call.resolve(["ok": true])
     }
     /// (1.0.12) Los subtítulos de un vídeo, hechos en el iPhone: { url, idioma? } → { trozos: [{ t, s, d }], motivo }
     @objc func vozSubtitular(_ call: CAPPluginCall) {

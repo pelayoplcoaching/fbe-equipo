@@ -76,7 +76,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     if (!l?.length || (!deFuera && !pluginNativo('FbeApp'))) return;
     import('../app-extra.js').then((m) => {
       if (deFuera) { const e = l.find((x) => m.slugReceta(x.nombre) === deFuera); if (e) { setQ(e.nombre); setEjercicio(e); } }
-      return m.indexarEjercicios(l);
+      return m.indexarEjercicios(l, { series: d.datos.series });
     }).catch(() => {});
   }, [!!d.datos]);
   useEffect(() => {

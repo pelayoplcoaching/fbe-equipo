@@ -427,3 +427,34 @@ struct EmpezarDescanso: LiveActivityIntent {
     }
 }
 #endif
+
+// MARK: (1.0.12) Un ejercicio de los tuyos, para elegirlo en el widget «Tu ejercicio», en Atajos y en Siri (aquí, y no con
+// sus datos, porque WidgetsDatos.swift lo compilan también el reloj y los avisos)
+
+/// Un ejercicio de los que ha hecho
+@available(iOS 17.0, *)
+struct EjercicioApp: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Ejercicio"
+    static var defaultQuery = EjerciciosQuery()
+    var id: String
+    var nombre: String
+    init(_ e: EjercicioGuardado) { id = e.s; nombre = e.n }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(nombre)", image: .init(systemName: "dumbbell.fill")) }
+}
+
+@available(iOS 17.0, *)
+struct EjerciciosQuery: EntityStringQuery {
+    init() {}
+    func entities(for identifiers: [String]) async throws -> [EjercicioApp] {
+        AlmacenEjercicios.todos().filter { identifiers.contains($0.s) }.map(EjercicioApp.init)
+    }
+    func entities(matching string: String) async throws -> [EjercicioApp] {
+        let q = AlmacenEjercicios.llano(string).split(separator: " ").map(String.init).filter { $0.count >= 3 }
+        guard !q.isEmpty else { return [] }
+        return AlmacenEjercicios.todos().filter { e in let n = AlmacenEjercicios.llano(e.n); return q.allSatisfy { n.contains($0) } }.prefix(12).map(EjercicioApp.init)
+    }
+    /// Del más hecho al menos (en ese orden los manda la web)
+    func suggestedEntities() async throws -> [EjercicioApp] { AlmacenEjercicios.todos().prefix(30).map(EjercicioApp.init) }
+    /// Sin elegir, el que más hace
+    func defaultResult() async -> EjercicioApp? { AlmacenEjercicios.todos().first.map(EjercicioApp.init) }
+}

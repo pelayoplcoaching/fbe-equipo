@@ -54,6 +54,7 @@ export function EscenaFinal({ nombre = '', records = 0, semana = null, primero =
     fin.current.alSalir?.();
     // (mejoras nativas, 11/12/2026) en la app de iPhone, un buen momento para pedir la valoración (como mucho cada 120 días)
     if ((records || semana) && esApp()) setTimeout(() => import('../app-extra.js').then((m) => m.pedirValoracionSiToca()).catch(() => {}), 900);
+    if (esApp()) import('../app-extra.js').then((m) => m.ejerciciosAlDia()).catch(() => {});   // (1.0.12) el widget «Tu ejercicio»
     setTimeout(() => fin.current.alAcabar?.(), 520);
   };
   useEffect(() => {

@@ -341,6 +341,7 @@ enum AlmacenWidgets {
     }
 
     static func borrarTodo() {
+        AlmacenEjercicios.borrar()
         borrar(cuentaDatos)
         borrar(cuentaCola)
         borrar(cuentaRemitente)
@@ -535,5 +536,45 @@ enum ChatAviso {
                   let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { listo(nil); return }
             listo((j["resultado"] as? [String: Any]) ?? [:])
         }.resume()
+    }
+}
+
+// MARK: (1.0.12, 21/12/2026) Tus ejercicios: para el widget «Tu ejercicio» (se elige cuál), Siri y Atajos
+
+/// Lo que se guarda de cada ejercicio que ha hecho (lo manda la web: ui/app-extra.js, indexarEjercicios). Las cifras, ya
+/// escritas en su unidad (kg o lb); los puntos, para la línea del widget
+struct EjercicioGuardado: Codable, Hashable {
+    /// Su dirección («press-banca») y su nombre
+    var s: String
+    var n: String
+    /// Su mejor serie («82,5 kg × 5») y cuándo («5 nov»)
+    var m: String?
+    var f: String?
+    /// Su 1RM estimado de ahora («96,3 kg») y lo que ha cambiado en las últimas semanas («+4,2 kg»)
+    var e: String?
+    var c: String?
+    /// La última vez que lo hizo (AAAA-MM-DD) y su serie más pesada de ese día
+    var u: String?
+    var us: String?
+    /// El 1RM estimado de cada semana, de la más vieja a la última
+    var p: [Double]?
+}
+
+enum AlmacenEjercicios {
+    private static let cuenta = "ejercicios"
+    static func todos() -> [EjercicioGuardado] {
+        guard let d = AlmacenWidgets.leer(cuenta) else { return [] }
+        return (try? JSONDecoder().decode([EjercicioGuardado].self, from: d)) ?? []
+    }
+    @discardableResult
+    static func guardar(_ json: Data) -> Bool {
+        guard let l = try? JSONDecoder().decode([EjercicioGuardado].self, from: json) else { return false }
+        if l.isEmpty { AlmacenWidgets.borrar(cuenta); return true }
+        guard let j = try? JSONEncoder().encode(Array(l.prefix(60))) else { return false }
+        return AlmacenWidgets.escribir(cuenta, j)
+    }
+    static func borrar() { AlmacenWidgets.borrar(cuenta) }
+    static func llano(_ t: String) -> String {
+        t.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "es_ES")).lowercased()
     }
 }
