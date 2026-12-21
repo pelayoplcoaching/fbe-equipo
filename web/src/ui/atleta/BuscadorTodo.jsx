@@ -3,14 +3,17 @@
 // una receta o una guía llevan a su pantalla con el texto ya buscado; un ajuste, a Ajustes, con su fila a la vista.
 // Va aparte: se pide al tocar «Buscar en la app».
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Hoja, Icono } from '../comunes.jsx';
+import { useApp, useCarga, Hoja, Icono, Grafica } from '../comunes.jsx';
 import { FichaEjercicio } from '../FichaEjercicio.jsx';
 import { listaGuias, guiasConTexto, todasLasFichas } from '../../datos/guias.js';
 import { fmtConDia } from '../../logica/fechas.js';
 import { buscarTodo, ejerciciosDeHistorial } from '../../logica/buscar-todo.js';
 import { pedirBusqueda } from '../busqueda-pedida.js';
 // (IA del iPhone, segunda tanda, 14/12/2026) «Pregunta a tu historial»: «¿cuánto hice en peso muerto en octubre?»
-import { leerPregunta, pareceDePregunta, responderHistorial, instruccionesHistorial, leerRespuestaHistorial } from '../../logica/ia-historial.js';
+import { leerPregunta, pareceDePregunta, responderHistorial, leerRespuestaHistorial } from '../../logica/ia-historial.js';
+// (21/12/2026) y mucho más: si has mejorado, un periodo contra otro, tu mejor semana, un músculo… con su gráfica
+import { QUE_MAS, leerPreguntaMas, responderHistorialMas, instruccionesMas, leerRespuestaMas } from '../../logica/ia-historial-mas.js';
+import { vista } from '../../logica/unidades.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { pluginNativo } from '../nativo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
@@ -25,6 +28,18 @@ const LectorGuia = perezoso(() => import('../Guias.jsx'), 'LectorGuia', { mientr
 const HojaFichaGuia = perezoso(() => import('../Guias.jsx'), 'HojaFichaGuia', { mientras: null });
 // (su ilustración viaja con este trozo, como las de la IA del iPhone)
 anadirImagenes(LISTA_TROZOS);
+
+// La gráfica de la respuesta: una línea (con la de siempre) o barras con su nombre y su cifra
+function GraficaResp({ g, titulo }) {
+  if (!g) return null;
+  if (g.tipo === 'linea') return <Grafica puntos={g.puntos} unidad={g.unidad} alto={130} dec={1} etiqueta={titulo} />;
+  const max = Math.max(...g.filas.map((f) => f.n), 0) || 1;
+  return (
+    <ul class="bus-barras" aria-label="Gráfica">
+      {g.filas.map((f, i) => <li key={i} data-si={f.si ? '' : undefined}><span class="mini bus-barra-t">{f.t}</span><span class="bus-barra" aria-hidden="true"><i style={{ width: `${Math.max(f.n > 0 ? 3 : 0, (f.n / max) * 100)}%` }} /></span><span class="mini num bus-barra-n">{f.txt}</span></li>)}
+    </ul>
+  );
+}
 
 // secciones: [[id, texto, icono]] (todas sus pestañas); irA(id); abrirSesion(id); alCerrar(); leerRecetas(): las del
 // recetario (la pide AtletaApp, que ya tiene ese módulo: importarlo aquí lo sacaría a un archivo más del arranque)
@@ -60,13 +75,14 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   }, []);
   const hoy = hoyISO();
   const texto = q.trim();
-  const local = useMemo(() => (d.datos ? leerPregunta(texto, { ejercicios: d.datos.ejercicios, hoy }) : null), [texto, d.datos, hoy]);
+  const local = useMemo(() => (d.datos ? leerPreguntaMas(texto, { ejercicios: d.datos.ejercicios, hoy }) || leerPregunta(texto, { ejercicios: d.datos.ejercicios, hoy }) : null), [texto, d.datos, hoy]);
   // (tanda de diciembre) una pregunta de cómo se hace algo («¿cómo respiro en la sentadilla?») va a las guías aunque nombre
   // un ejercicio tuyo; lo de tu historial («¿cuánto levanté…?») sigue yendo a tu historial
   const aGuias = modelo === 'si' && hay('aprende') && pareceDeGuias(texto);
   let consulta = aGuias ? null : local || (deIA && deIA.q === texto ? deIA.consulta : null);
   if (consulta && otro && otro.q === texto) consulta = { ...consulta, ejercicio: otro.ejercicio, otros: [consulta.ejercicio, ...consulta.otros].filter((e) => e && e.id !== otro.ejercicio.id).slice(0, 3) };
-  const respuesta = useMemo(() => (consulta && d.datos ? responderHistorial(consulta, { series: d.datos.series, sesiones: d.datos.sesiones, hoy }) : null), [consulta?.ejercicio?.id, consulta?.periodo?.desde, consulta?.periodo?.hasta, consulta?.que, !!consulta, d.datos]);
+  const respuesta = useMemo(() => (!consulta || !d.datos ? null : QUE_MAS.includes(consulta.que) ? responderHistorialMas(consulta, { series: d.datos.series, sesiones: d.datos.sesiones, hoy, enKg: vista })
+    : responderHistorial(consulta, { series: d.datos.series, sesiones: d.datos.sesiones, hoy })), [consulta?.ejercicio?.id, consulta?.periodo?.desde, consulta?.periodo?.hasta, consulta?.contra?.desde, consulta?.metrica, consulta?.grupo, consulta?.reps, consulta?.que, !!consulta, d.datos]);
   const conGuias = !consulta && aGuias;
   const puedePreguntar = !consulta && modelo === 'si' && !!d.datos && pareceDePregunta(texto) && !conGuias;
   // El párrafo de las guías que responde: el lector saca los que comparten palabras; el iPhone elige uno (o ninguno)
@@ -95,8 +111,8 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     setPensando(true);
     try {
       const m = await import('../../datos/ia-iphone.js');
-      const r = await m.responder(instruccionesHistorial(d.datos.ejercicios, hoy), pedido, { tope: 80 });
-      const c = r ? leerRespuestaHistorial(r, { ejercicios: d.datos.ejercicios, hoy }) : null;
+      const r = await m.responder(instruccionesMas(d.datos.ejercicios, hoy), pedido, { tope: 90 });
+      const c = r ? leerRespuestaMas(r, { ejercicios: d.datos.ejercicios, hoy }) || leerRespuestaHistorial(r, { ejercicios: d.datos.ejercicios, hoy }) : null;
       setDeIA({ q: pedido, consulta: c, fallo: !c });
     } catch { setDeIA({ q: pedido, consulta: null, fallo: true }); }
     setPensando(false);
@@ -132,6 +148,9 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     }
   };
   const escrito = q.trim().length >= 2;
+  // Preguntas de ejemplo, con el ejercicio que más hace
+  const elQueMas = d.datos?.ejercicios?.[0]?.nombre?.toLowerCase();
+  const ejemplos = [elQueMas ? `¿He mejorado en ${elQueMas}?` : '¿En qué he mejorado más?', '¿Qué semana entrené más?', '¿Cuántas series de espalda hice este mes?', '¿Entrené más este mes que el pasado?'].filter((e) => e.length <= 80);
   return (
     <Hoja titulo="Buscar en la app" alCerrar={alCerrar} clase="hoja-completa bus-hoja">
       <div class="pila bus-raiz">
@@ -142,7 +161,8 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
         </div>
         <p class="sr" role="status">{respuesta ? respuesta.titulo : escrito ? (grupos.length ? `${grupos.reduce((t, g) => t + g.total, 0)} resultados` : 'Sin resultados') : ''}</p>
         {!escrito && <p class="peq secundario">Escribe al menos dos letras. Busca en tus sesiones, tus ejercicios{hay('recetas') ? ', las recetas' : ''}{hay('aprende') ? ', las guías' : ''}, las secciones y los ajustes.</p>}
-        {!escrito && <p class="peq secundario">También puedes preguntar por tu historial: «¿cuánto hice en sentadilla en octubre?» o «¿cuántas veces entrené este mes?».</p>}
+        {!escrito && <p class="peq secundario">También puedes preguntar por tu historial: toca una o escribe la tuya.</p>}
+        {!escrito && <ul class="bus-ejemplos" aria-label="Preguntas de ejemplo">{ejemplos.map((e) => <li key={e}><button type="button" class="bus-ejemplo" onClick={() => setQ(e)}>{e}</button></li>)}</ul>}
         {!escrito && modelo === 'si' && hay('aprende') && <p class="peq secundario">Y a las guías: «¿cómo respiro en la sentadilla?».</p>}
         {respuesta && (
           <section class="pila-s bus-historial" aria-label="Tu historial">
@@ -150,6 +170,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
             <div class="panel pila-xs bus-resp" data-vacio={respuesta.vacio ? '' : undefined}>
               <div class="bus-resp-cab">{hayImagen('ia-historial') && <Imagen id="ia-historial" clase="ico-ilu" tamanos="44px" />}<p class="bus-resp-tit">{respuesta.titulo}</p></div>
               <ul class="pila-xs">{respuesta.lineas.map((l, i) => <li key={i} class="peq">{l}</li>)}</ul>
+              <GraficaResp g={respuesta.grafica} titulo={respuesta.titulo} />
               {respuesta.ejercicio && <button type="button" class="btn btn-peq bus-ficha" onClick={() => setEjercicio(respuesta.ejercicio)}><Icono n="progreso" /> Ver la ficha</button>}
               {consulta.otros?.length > 0 && (
                 <div class="bus-otros"><span class="mini terciario">¿Era otro?</span>
