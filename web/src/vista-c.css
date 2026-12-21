@@ -36,9 +36,10 @@
   }
 }
 @keyframes vtc-reflejo { from { background-position-x: -10%; } to { background-position-x: 110%; } }
+html[data-ligero] :is(.tabs-flota.tabs-flota, .tabs-flota .tabs-pildora)::after { content: none; }
 /* (fluidez, 20/12/2026) y en el chat: va ligado a todo el desplazamiento de la pagina y en un chat largo obligaba a recalcular y
    repintar la barra en cada fotograma al subir y bajar */
-:is(html[data-ligero], html.hay-chat-lista) :is(.tabs-flota.tabs-flota, .tabs-flota .tabs-pildora)::after { content: none; }
+html.hay-chat-lista .tabs-flota::after, html.hay-chat-lista .tabs-pildora::after { content: none; }
 
 /* --- 287. Recetas en oscuro: las fotos claras de los platos bajan un punto de luz y llevan su filo --- */
 @media (prefers-color-scheme: dark) {

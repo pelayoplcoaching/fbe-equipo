@@ -18,7 +18,7 @@
 
 /* B30 y B31 la reaccion vuela a su esquina y su numero entra rodando (solo la que llega con el chat abierto) */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .burbuja-reacciones.salta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  /* (la pastilla salta con estilos.css, .burbuja-reacciones.salta) */
   .msjc .burbuja-reacciones.salta .num:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-block; animation: abajo-entra .3s ease-out backwards; }
 }
 
@@ -121,7 +121,7 @@ html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: sa
 .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(190px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); z-index: calc(var(--capa-pegado) + 1);
   width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-alta); display: grid; place-items: center; cursor: pointer; }
 .chat-volver svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-20); height: var(--ico-20); stroke-width: 2.2; }
-:root:is([data-teclado], [data-teclado-sistema]) .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: calc(126px + var(--teclado, 0px)); }
+:root[data-teclado] .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: calc(126px + var(--teclado, 0px)); }
 @media (min-width: 900px) { .app.coach .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 150px; } }
 html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: abajo-entra .2s ease-out; } }

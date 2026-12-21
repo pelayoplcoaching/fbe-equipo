@@ -1810,8 +1810,8 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
   background: color-mix(in srgb, var(--tiza) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .chat-barra-in { max-width: var(--ancho-atleta); margin: 0 auto; display: grid; gap: var(--esp-6); }
 .chat-escribir { display: flex; }
-.chat-escribir .btn-icono { width: 42px; height: 42px; color: var(--tinta-2); }
-.chat-escribir .btn-primario { color: var(--sobre-morado); }
+.chat-escribir .btn-icono { width: 42px; height: 42px; }
+.chat-escribir .btn-icono:not(.btn-primario) { color: var(--tinta-2); }
 .chat-area { flex: 1; min-height: 44px; padding: var(--esp-10) var(--esp-14); border-radius: 22px; resize: none; line-height: 1.35; background: var(--hoja); box-shadow: var(--sombra); border: 0; }
 .chat-area:focus { outline: 2px solid var(--foco); outline-offset: -1px; }
 .chat-enviar { border-radius: 50%; flex: none; }
@@ -3657,10 +3657,10 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 /* El cuadro de escribir: un campo redondo con 😊, el texto, 📎 y la cámara (o ⏰ del coach); fuera, enviar (solo con algo
    escrito o adjunto). Encima del teclado del móvil (--teclado, de visualViewport) y, con él abierto, sin la barra de abajo */
 .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
-:root:is([data-teclado], [data-teclado-sistema]) .chat-barra { bottom: var(--teclado, 0px); }
+:root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
-/* (fluidez, app de iPhone 1.0.9: teclado-nativo.js) con el teclado del sistema la vista se encoge hasta el: el menu de abajo, fuera
-   en toda la app (la caja del chat y sus flechas van como con data-teclado, con --teclado a 0) */
+/* (fluidez, app de iPhone 1.0.9: teclado-nativo.js) y con el teclado del sistema, que encoge la vista hasta el, en toda la app (en
+   el chat, Chat.jsx pone ademas data-teclado con --teclado a 0: la caja y sus flechas, pegadas abajo) */
 :root[data-teclado-sistema] .app .tabs { display: none; }
 /* (v0.331.1) El hueco del final del chat: donde esta la caja de escribir (64 px, la zona segura y el teclado) mas lo que mide
    de verdad (--chat-barra-alto, de Chat.jsx: crece con varias lineas, una respuesta, fotos o los emojis). Mas fuerte que el
@@ -3668,7 +3668,7 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
    de la caja y no se podia bajar mas. */
  /* (fluidez, 20/12/2026) registrada sin herencia: solo la usa la propia pagina del chat, y al cambiar (al enviar, con varias
    lineas, al citar) ya no obliga a recalcular el estilo de las 2.000 piezas del chat, que la heredaban sin usarla */
-@property --chat-barra-alto { syntax: '<length>'; inherits: false; initial-value: 70px; }
+@property --chat-barra-alto{syntax:'*';inherits:false}
 :root .chat-pagina.chat-pagina { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px) + var(--chat-barra-alto, 70px) + var(--esp-16)); }
 /* (arreglo 12/12/2026) Si en el iPhone lo visible se queda por debajo de lo fijo (ui/pulido.js pone --vv-ajuste), el menu de
    abajo, la caja del chat y su flecha bajan eso: ya no se quedan a media pantalla */
@@ -3786,7 +3786,6 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .chat-dia-flotante:empty { display: none; }
 .chat-dia-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
 /* (fluidez) con clase y no con :has(): con :has() en el chat, cada mensaje nuevo recalculaba el estilo del chat entero */
-.chat-flotantes { display: contents; }
 .chat.con-fijado .chat-dia-flotante { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 56px); }
 @media (min-width: 900px) { .app.coach .chat-dia-flotante { left: calc(50% + 110px); } }
 
@@ -3796,7 +3795,7 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 @keyframes abajo-entra { from { opacity: 0; transform: translateY(10px) scale(.8); } }
 .chat-abajo svg { width: var(--ico-22); height: var(--ico-22); }
 .chat-abajo-n { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; padding: 0 var(--esp-6); border-radius: var(--r-s); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-12); font-weight: 800; display: grid; place-items: center; }
-:root:is([data-teclado], [data-teclado-sistema]) .chat-abajo { bottom: calc(72px + var(--teclado, 0px)); }
+:root[data-teclado] .chat-abajo { bottom: calc(72px + var(--teclado, 0px)); }
 @media (min-width: 900px) { .app.coach .chat-abajo { bottom: 96px; } }
 
 /* Documentos PDF en la burbuja */
@@ -3888,9 +3887,9 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 /* Animaciones (como WhatsApp): la burbuja nueva sube, la reacción salta, ↩ crece al deslizar y llega con un toque */
 /* (fluidez, 20/12/2026) sin both: una animacion que se queda rellenando tiene su propia capa para siempre, y en un chat largo
    eran cientos (cada doble check, cada reaccion). La reaccion solo salta si llega con el chat abierto (clase salta, ui/Chat.jsx) */
-.burbuja.nueva { animation: burbuja-sube .26s cubic-bezier(.2, .9, .3, 1.1) backwards; }
+.burbuja.nueva { animation: burbuja-sube .26s cubic-bezier(.2, .9, .3, 1.1); }
 @keyframes burbuja-sube { from { transform: translateY(14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
-.burbuja-reacciones.salta { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.burbuja-reacciones.salta { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes reaccion-salta { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .burbuja-deslizar { transition: transform var(--mov-rapido) ease-out; }
 .burbuja.umbral .burbuja-deslizar { background: var(--morado); color: var(--sobre-morado); }
