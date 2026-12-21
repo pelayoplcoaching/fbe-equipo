@@ -33,6 +33,7 @@ import { archivoDeMia } from './chat/mis-pegatinas.js';
 import { esPegatina, apuntarRecientePeg, alternarFavoritaPeg, leerFavoritasPeg } from '../logica/pegatinas.js';
 // (155) los eventos del chat y el aviso de ausencia del coach
 import { EventoChat, HojaEvento } from './chat/Evento.jsx';
+import { UnaVezChat, VisorUnaVez } from './chat/UnaVez.jsx';
 import { textoAusencia, diaLargo } from '../logica/chat-tanda2.js';
 import { Visor } from './chat/Visor.jsx';
 import { HojaReenviar } from './chat/Reenviar.jsx';
@@ -127,10 +128,15 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const cambiarVista = (v) => { setVistaPanel(v); try { window.localStorage.setItem('fbe-panel-vista', v); } catch { /* */ } };
   // (155) los eventos del chat y el aviso de ausencia del coach (si la base los tiene)
   const [con155, setCon155] = useState(false);
+  // (156, W14) ver una vez: si la base lo tiene, la marca «1» al mandar una foto o un vídeo, y el que se está viendo
+  const [con156, setCon156] = useState(false);
+  const [unaVez, setUnaVez] = useState(false);
+  const [viendoUnaVez, setViendoUnaVez] = useState(null);
   // (1.0.11, W16) lo que puede este iPhone (traducir en el propio móvil)
   const [nativoPuede, setNativoPuede] = useState({});
   useEffect(() => { const pl = pluginNativo('FbeApp'); if (typeof pl?.pegatinasPuede === 'function') pl.pegatinasPuede().then((x) => setNativoPuede(x || {})).catch(() => {}); }, []);
   const [ausencia, setAusencia] = useState(null);
+  useEffect(() => { let vivo = true; Promise.resolve(api.chat156?.()).then((x) => { if (vivo && x === true) setCon156(true); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
   useEffect(() => { let vivo = true; Promise.resolve(api.chat155?.()).then((x) => { if (!vivo || x !== true) return; setCon155(true); api.ausenciaCoach().then((a) => { if (vivo) setAusencia(a); }).catch(() => {}); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
   const [editando, setEditando] = useState(null);
   const [menu, setMenu] = useState(null);            // el mensaje con su menú abierto
@@ -749,7 +755,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // Un mensaje de una sesión, un check-in o un vídeo del diario se contesta en ese mismo hilo (lo pide la base)
   const enElChat = (c) => !c || (!c.sesion_id && !c.checkin_id && (!c.archivo_id || c.adjunto));
   const limpiarCompositor = () => {
-    setTexto(''); setCitando(null); setEditando(null); setRapidasFuera(false); setImportante(false);
+    setTexto(''); setCitando(null); setEditando(null); setRapidasFuera(false); setImportante(false); setUnaVez(false);
     borrarBorrador(almacen(), miId, atletaId);
     if (area.current) { area.current.style.height = 'auto'; area.current.classList.remove('desborda'); area.current._fbeLargo = -1; }
   };
@@ -822,7 +828,11 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           return { ...a, archivo: r.archivo, preparada: true, sucia: !r.limpia };
         }));
       } finally { setEnviando(false); }
-      const items = preparadas.map((a, i) => ({ ...a, texto: i === 0 ? t : '', respondeA: i === 0 ? citaId : null, enDiario: a.esVideo && yo === 'atleta' && enDiario, hd, importante: i === 0 && yo === 'coach' && importante }));
+      // (156) ver una vez: una sola foto o un solo vídeo, sin pie (lo escrito sale antes, como un mensaje)
+      const v1 = con156 && unaVez && preparadas.length === 1 && !preparadas[0].esPdf && !preparadas[0].esAudio;
+      if (v1 && t && salida) { try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: citaId, importante: yo === 'coach' && importante }); } catch (err) { aviso(err.message, 'error'); return; } }
+      const items = preparadas.map((a, i) => (v1 ? { ...a, texto: '', respondeA: t ? null : citaId, enDiario: false, hd, importante: false, unaVez: true }
+        : { ...a, texto: i === 0 ? t : '', respondeA: i === 0 ? citaId : null, enDiario: a.esVideo && yo === 'atleta' && enDiario, hd, importante: i === 0 && yo === 'coach' && importante }));
       if (items.some((a) => a.sucia)) { setSinLimpiar(items); return; }
       salirConAdjuntos(items);
       return;
@@ -881,7 +891,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const ahora = Date.now();
     const nuevas = items.map((a, i) => ({ id: `${ahora}-${i}-${Math.random().toString(36).slice(2, 8)}`, archivo: a.archivo, url: a.url || null, esVideo: !!a.esVideo, esPdf: !!a.esPdf,
       esAudio: !!a.esAudio, nombre: a.nombre || null, paginas: a.paginas || null, seg: a.seg || null, onda: a.onda || null, editada: !!a.editada, preparada: !!a.preparada, hd: !!a.hd, enDiario: !!a.enDiario,
-      texto: a.texto || '', respondeA: a.respondeA || null, importante: !!a.importante, notaVideo: !!a.notaVideo, progreso: 0, estado: 'espera', error: null, creado_en: new Date(ahora + i).toISOString() }));
+      texto: a.texto || '', respondeA: a.respondeA || null, importante: !!a.importante, notaVideo: !!a.notaVideo, unaVez: !!a.unaVez, progreso: 0, estado: 'espera', error: null, creado_en: new Date(ahora + i).toISOString() }));
     subidasRef.current = [...subidasRef.current, ...nuevas];
     setSubidas(subidasRef.current);
     requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -903,7 +913,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           if (!x.esVideo && !x.esPdf && !x.esAudio && !x.editada && !x.preparada && comprimible(archivo.type)) archivo = (await prepararFoto(archivo, { hd: x.hd })).archivo;
           if (x.esVideo) { const cap = await capturarPoster(archivo).catch(() => null); poster = cap?.poster || null; duracion_seg = cap?.duracion ?? null; }
           if (!subidasRef.current.some((y) => y.id === x.id)) continue; // cancelada mientras se preparaba
-          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA, importante: !!x.importante, notaVideo: !!x.notaVideo,
+          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA, importante: !!x.importante, notaVideo: !!x.notaVideo, unaVez: !!x.unaVez,
             alProgreso: (p) => cambiarSubida(x.id, { progreso: Math.max(0.02, Math.min(1, p)) }), senal });
           quitarSubida(x.id);
           subidasRef.current = subidasRef.current.filter((y) => y.id !== x.id);
@@ -1165,7 +1175,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         alMenu={() => (c.fallo ? setFallido(c) : c.pendiente ? null : setMenu(c))} alResponder={() => enBurbuja.current.responder(c)} alIrA={(...a) => enBurbuja.current.irA(...a)} alAbrir={() => enBurbuja.current.abrirMedio(c)}
         alContexto={() => (c.contexto.tipo === 'archivo' ? setAbierto(c) : enBurbuja.current.irContexto?.(c.contexto))} alReacciones={() => setQuien(c)} alFallo={() => setFallido(c)}
         alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()}
-        alDobleToque={puedeReaccionar(c) && !c.pendiente && !c.fallo ? () => enBurbuja.current.dobleToque?.(c) : null} />
+        alDobleToque={puedeReaccionar(c) && !c.pendiente && !c.fallo ? () => enBurbuja.current.dobleToque?.(c) : null} alUnaVez={() => enBurbuja.current.abrirUnaVez(c)} />
   );
   // (fluidez, 20/12/2026) La lista, memorizada: al escribir (cada tecla cambia «texto») el chat se vuelve a pintar, pero lo de
   // dentro de la lista es el mismo y Preact se lo salta entero (antes repasaba las 400 burbujas en cada tecla). Aquí va todo
@@ -1298,7 +1308,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     if ((c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji === e) { vibrar('chat-reaccion', { sonido: false }); return; }
     reaccionar(c, e);
   };
-  enBurbuja.current = { dobleToque, alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
+  enBurbuja.current = { abrirUnaVez: (c) => setViendoUnaVez(c), dobleToque, alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
   return (
     <div class={`chat msjc ${fondo && cabecera ? 'con-fondo' : ''} ${vigente ? 'con-fijado' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
       {soltando && <div class="chat-soltar" aria-hidden="true"><Icono n="clip" /><strong>Suelta aquí para adjuntarlo</strong><span class="peq">Fotos, vídeos o PDF</span></div>}
@@ -1441,6 +1451,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
                   <button type="button" class={`btn btn-peq chat-hd ${hd ? 'activo' : ''}`} aria-pressed={hd ? 'true' : 'false'} onClick={() => setHd((v) => !v)}
                     title={hd ? 'Las fotos salen en HD (más grandes)' : 'Las fotos salen reducidas (pesan menos)'}><Icono n="hd" /> HD</button>
                 )}
+                {/* (156, W14) ver una vez: con una sola foto o un solo vídeo */}
+                {con156 && adjuntos.length === 1 && !adjuntos[0].esPdf && !adjuntos[0].esAudio && (
+                  <button type="button" class={`btn btn-peq uv-boton ${unaVez ? 'activo' : ''}`} aria-pressed={unaVez ? 'true' : 'false'} onClick={() => setUnaVez((v) => !v)}
+                    title={unaVez ? 'Se podrá ver una sola vez' : 'Mandar para ver una vez'}><span class="uv-ico" aria-hidden="true">1</span> Ver una vez</button>
+                )}
+                {unaVez && adjuntos.length === 1 && <span class="mini secundario uv-nota" role="note">Se abre una sola vez, no se puede guardar ni reenviar desde la app y se borra al verla (o a los 14 días).</span>}
               </div>
             </div>
           )}
@@ -1492,6 +1508,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           {abierto.archivo?.tipo !== 'adjunto' && <Hilo atletaId={atletaId} archivoId={abierto.archivoId} nombreAtleta={nombreAtleta} alCambiar={() => { conv.recargar(true); alCambiar?.(); }} vacio="Sin comentarios en este vídeo." />}
         </Hoja>
       )}
+      {viendoUnaVez && <VisorUnaVez c={viendoUnaVez} quien={nombreDe(viendoUnaVez.autor)} alCerrar={() => { setViendoUnaVez(null); conv.recargar(true); }} />}
       {visor && medios.length > 0 && (
         <Visor medios={medios} inicio={visor.inicio} nombreDe={nombreDe} alCerrar={() => setVisor(null)} alResponder={(c) => responder(c)}
           alReenviar={yo === 'coach' ? (c) => setReenviar([c]) : null} puedeReenviar={(c) => reenviable(c, yo)} />
@@ -1761,7 +1778,7 @@ class BurbujaFija extends Component {
 
 // (W4) la animación de un emoji solo que llega con el chat abierto (mensajes-a.css)
 const CLASE_ANIM = { late: 'emo-late', agita: 'emo-agita', sube: 'emo-sube', salta: 'emo-salta' };
-function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo, alDobleToque = null,
+function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo, alDobleToque = null, alUnaVez = null,
   alCancelarSubida, alReintentarSubida, alRecargar }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
@@ -1787,6 +1804,8 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const conEncuesta = !!c.encuesta && !eliminado;
   // (155, W9) un evento: su tarjeta (sin el texto, que es para las versiones que no lo conocen)
   const conEvento = !!c.evento && !eliminado;
+  // (156, W14) una foto o un vídeo de ver una vez: su píldora (nunca la imagen en el chat)
+  const conUnaVez = !!c.una_vez && !eliminado;
   // (v0.61) el informe de técnica del mes que manda el coach: su tarjeta, con «Ver el informe»
   const mesInforme = !eliminado && !c.programado ? leerTarjetaInforme(c) : null;
   const sub = c.subida || null;
@@ -1853,7 +1872,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', conEvento ? 'cht2-con-evento' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', peg ? 'chp-burbuja' : '', peg && nueva ? 'chp-llega' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', conEvento ? 'cht2-con-evento' : '', conUnaVez ? 'uv-burbuja' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', peg ? 'chp-burbuja' : '', peg && nueva ? 'chp-llega' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1901,6 +1920,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : notaVideo ? <NotaVideoChat archivo={c.archivo} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
       {conEncuesta && <EncuestaChat key={`${c.encuesta.id}:${(c.encuesta.voto || []).join(',')}`} c={c} yo={yo} alVotado={alRecargar} />}
       {conEvento && <EventoChat key={`${c.evento.id}:${c.evento.respuesta || ''}`} c={c} yo={yo} conQuien={nombreDe(yo === 'coach' ? 'atleta' : 'coach')} alCambio={alRecargar} />}
+      {conUnaVez && <UnaVezChat c={c} mio={mio} alAbrir={alUnaVez} />}
       {eliminado ? <p class="burbuja-texto burbuja-eliminada"><span aria-hidden="true">🚫 </span><em>Se eliminó este mensaje</em>{hueco}</p>
         : conEncuesta || conEvento || (sub && !c.texto) ? null
         : peg ? <DibujoPegatina k={c.pegatina} texto={c.texto} clase="chp-en-chat" />

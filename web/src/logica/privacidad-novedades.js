@@ -14,6 +14,10 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.83: las fotos y los vídeos de ver una vez, con la 156 (Pelayo, 21/12/2026 a las 17:43: «te doy el visto bueno a los textos»)
+  ['mensaje', 'Fotos y vídeos de ver una vez', 'Puedes mandar una foto o un vídeo para ver una vez: se abre una sola vez, no se puede guardar ni reenviar desde la app y se borra de nuestro servidor al verlo o, a los 14 días, si nadie lo abre. La app no impide una captura de pantalla.', '2026-12.83'],
+  // 2026-12.82: la pegatina de una foto, en la app de iPhone, sin migración (Pelayo, 21/12/2026 a las 17:43)
+  ['mensaje', 'Pegatinas de tus fotos', 'En la app de iPhone puedes hacer una pegatina con una foto del chat: el iPhone recorta lo que sale delante y la guarda solo en ese móvil (hasta 30) hasta que la borras o cierras sesión. Si la mandas, va al chat como una foto más.', '2026-12.82'],
   // 2026-12.81: los mensajes en el Apple Watch, sin migración (Pelayo, 21/12/2026 a las 15:19: «Si»)
   ['mensaje', 'Tus mensajes, en el Apple Watch', 'Si lo enciendes, los últimos mensajes de tu chat (solo el texto) pasan a tu Apple Watch para leerlos y contestar desde él; se borran al apagarlo o al cerrar sesión.', '2026-12.81'],
   // 2026-12.80: lo de los mensajes de la app de iPhone 1.0.10, sin migración (Pelayo, 21/12/2026 a las 14:54: «Visto bueno a todo

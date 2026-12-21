@@ -86,7 +86,7 @@ const DEFECTOS = {
   radar_ajustes: () => ({ datos: {}, actualizado_en: ahora() }),
   videos_modelo: () => ({ poster_ruta: null, duracion_seg: null, mime: null, bytes: null, angulo: null, orden: 0, creado_en: ahora() }),
   video_autoevaluacion: () => ({ rpe: null, nota: null, molestia: null, zona: null, creado_en: ahora(), actualizado_en: ahora() }),
-  comentarios: () => ({ sesion_id: null, checkin_id: null, archivo_id: null, leido_en: null, creado_en: ahora(), dibujo: null, adjunto: false, enviar_en: null, responde_a: null, editado_en: null, eliminado_en: null, cliente_id: null, reenviado: false, entregado_en: null, escuchado_en: null, video_respuesta_id: null, resumen_sesion: false }),
+  comentarios: () => ({ sesion_id: null, checkin_id: null, archivo_id: null, leido_en: null, creado_en: ahora(), dibujo: null, adjunto: false, enviar_en: null, responde_a: null, editado_en: null, eliminado_en: null, cliente_id: null, reenviado: false, entregado_en: null, escuchado_en: null, video_respuesta_id: null, resumen_sesion: false, una_vez: false, una_vez_abierta_en: null }),
   // v0.55 (033): fijar, silenciar y las listas de difusión
   conversacion_fijado: () => ({ hasta: null, fijado_en: ahora() }),
   chat_silencios: () => ({ hasta: null, creado_en: ahora() }),
@@ -338,6 +338,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   // (044) el atleta de la semana: el de ahora, si sigue dentro y sale en el ranking (el coach, todos)
   const destacadoVisible = (d) => { const m = tabla('comunidad_miembros').find((x) => x.perfil_id === d.perfil_id); return soyMiembro() && esMiembro(d.perfil_id) && !m?.sin_ranking && Date.parse(d.desde) <= Date.now() && Date.parse(d.hasta) > Date.now(); };
   const VISIBLE = {
+    // Como la 156: un archivo de ver una vez no lo lee nadie (ni el coach): solo chat_una_vez_abrir, una vez
+    archivos: (x) => x.tipo !== 'una_vez',
     comunidad_miembros: (x) => esCoach() || x.perfil_id === sesion?.user.id,
     // (113) a quién he bloqueado y lo que sigo, solo lo mío; quién ha visto qué, nadie (por sus funciones)
     comunidad_bloqueos: (x) => x.quien === sesion?.user.id,
@@ -609,7 +611,13 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const videoDelMuroVisible = (ruta) => tabla('archivos').some((a) => a.ruta === ruta && a.tipo === 'video_tecnica' && tabla('comunidad_posts').some((x) => x.video_archivo_id === a.id && postVisible(x.id)));
   // Como la 037 (fbe_modelos_ver): un vídeo modelo (o su miniatura), a los atletas vinculados que no están de baja; nada más de modelos/
   const modeloVisible = (ruta) => String(ruta || '').split('/')[0] === 'modelos' && !!miAtletaId() && !deBaja() && tabla('videos_modelo').some((m) => m.ruta === ruta || m.poster_ruta === ruta);
-  const archivoBorrable = (ruta) => { if (esCoach()) return true; const a = archivoDeRuta(ruta); return !!a && archivoVisible(ruta) && !DEL_CHAT.includes(a.tipo); };
+  const archivoBorrable = (ruta) => {
+    if (esCoach()) return true;
+    const a = archivoDeRuta(ruta);
+    // (156) la foto o el vídeo de ver una vez que le ha mandado su coach, una vez abierto
+    if (a?.tipo === 'una_vez') return a.atleta_id === miAtletaId() && tabla('comentarios').some((c) => c.archivo_id === a.id && c.una_vez && c.autor === 'coach' && c.una_vez_abierta_en);
+    return !!a && archivoVisible(ruta) && !DEL_CHAT.includes(a.tipo);
+  };
   // Como la 033: las fotos, los vídeos y los documentos del chat; (034) y las notas de voz
   const DEL_CHAT = ['adjunto', 'documento', 'audio'];
   const deBajaYo = () => !esCoach() && deBaja();
@@ -931,6 +939,19 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           if (![...tx].length || [...tx].length > 40 || tx.split('\n').length > 3) throw new Error('Una pegatina de texto lleva entre 1 y 40 letras, en 3 líneas como mucho');
         }
       } else f.pegatina = null;
+      // Como la 156: ver una vez, solo una foto o un vídeo del chat recién subido (que pasa a ser de ver una vez); un archivo
+      // de ver una vez no se vuelve a mandar
+      if (f.archivo_id && buscar('archivos', f.archivo_id)?.tipo === 'una_vez') throw new Error('Una foto o un vídeo de ver una vez no se vuelve a mandar');
+      f.una_vez_abierta_en = null;
+      if (f.una_vez) {
+        const a = buscar('archivos', f.archivo_id);
+        if (!f.archivo_id || !f.adjunto || f.sesion_id || f.checkin_id || f.enviar_en || f.dibujo || f.pegatina
+            || !a || a.tipo !== 'adjunto' || a.atleta_id !== f.atleta_id || a.derivado_de || !/^(image|video)\//.test(a.mime || '')
+            || tabla('comentarios').some((k) => k.archivo_id === a.id)) throw new Error('Solo una foto o un vídeo del chat se manda para ver una vez');
+        f.texto = /^video\//.test(a.mime || '') ? 'Vídeo' : 'Foto';
+        a.tipo = 'una_vez';
+        f.una_vez = true;
+      } else f.una_vez = false;
     }
     if (t === 'avisos') prepararAviso(f, null);
     if (t === 'tareas') f.creada_en = ahora();
@@ -1096,6 +1117,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 154: una pegatina no se cambia por otra ni se edita (al eliminarla para todos se va con el resto)
     if ((m.pegatina ?? null) !== (antes.pegatina ?? null)) throw new Error('Una pegatina no se cambia por otra');
     if (antes.pegatina && m.texto !== antes.texto) throw new Error('Una pegatina no se edita');
+    // Como la 156: la marca de ver una vez no cambia, «abierta» solo la pone chat_una_vez_abrir y no se edita
+    if ((m.una_vez ?? false) !== (antes.una_vez ?? false)) throw new Error('Un mensaje no pasa a ser (ni deja de ser) de ver una vez');
+    if ((m.una_vez_abierta_en ?? null) !== (antes.una_vez_abierta_en ?? null)) throw new Error('Una foto de ver una vez se abre desde el chat');
+    if (antes.una_vez && m.texto !== antes.texto) throw new Error('Una foto o un vídeo de ver una vez no se edita');
     // Como la 039: la marca del resumen de una sesión no se pone ni se quita después
     if ((m.resumen_sesion ?? false) !== (antes.resumen_sesion ?? false)) throw new Error('Un mensaje no pasa a ser (ni deja de ser) el resumen de una sesión');
     const igual = (k) => (m[k] ?? null) === (antes[k] ?? null);
@@ -7920,12 +7945,13 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         if (Date.parse(c.creado_en) < Date.now() - 48 * 3600000) throw new Error('Un mensaje se elimina para todos en las 48 horas siguientes a enviarlo');
         gastarCupoChat('eliminar');
         const adj = c.adjunto && c.archivo_id ? buscar('archivos', c.archivo_id) : null;
-        const rutas = adj && DEL_CHAT.includes(adj.tipo) ? [adj.ruta, adj.poster_ruta].filter(Boolean) : [];
+        const delMensaje = [...DEL_CHAT, 'una_vez']; // (156) también lo de ver una vez
+        const rutas = adj && delMensaje.includes(adj.tipo) ? [adj.ruta, adj.poster_ruta].filter(Boolean) : [];
         // (como la 038: al coach, también las del vídeo de una respuesta en vídeo)
         const resp = esCoach() && c.video_respuesta_id ? buscar('archivos', c.video_respuesta_id) : null;
         if (resp) rutas.push(...[resp.ruta, resp.poster_ruta].filter(Boolean));
         vaciarComentario(c);
-        if (adj && DEL_CHAT.includes(adj.tipo)) { for (const k of tabla('comentarios')) if (k.archivo_id === adj.id && k.id !== c.id) k.archivo_id = null; borrarCascada('archivos', [adj.id]); }
+        if (adj && delMensaje.includes(adj.tipo)) { for (const k of tabla('comentarios')) if (k.archivo_id === adj.id && k.id !== c.id) k.archivo_id = null; borrarCascada('archivos', [adj.id]); }
         persistirYa();
         return { estado: 'eliminado', rutas };
       }
@@ -8096,6 +8122,37 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // (155) los eventos del chat: los manda el coach (con su mensaje) y los contesta el atleta de esa conversación
       if (nombre === 'chat_155') return true;
+      // Como la 156: ver una vez (abrir y cerrar, quien lo recibe; caducar, el coach)
+      if (nombre === 'chat_156') return true;
+      if (nombre === 'chat_una_vez_abrir' || nombre === 'chat_una_vez_cerrar') {
+        if (!sesion?.user?.id) throw new Error('Necesitas iniciar sesión');
+        const c = buscar('comentarios', args.p_comentario);
+        const para = !!c && c.una_vez && (esCoach() ? c.autor === 'atleta' : (!!miAtletaId() && c.atleta_id === miAtletaId() && c.autor === 'coach'));
+        if (!para || (nombre === 'chat_una_vez_abrir' && c.eliminado_en)) throw new Error('Esa foto no es para ti');
+        if (nombre === 'chat_una_vez_abrir') {
+          if (c.una_vez_abierta_en) throw new Error('Ya la has abierto: era para ver una vez');
+          const a = c.archivo_id ? buscar('archivos', c.archivo_id) : null;
+          if (!a || a.tipo !== 'una_vez') throw new Error('Ya no está: se borra a los 14 días si nadie la abre');
+          c.una_vez_abierta_en = ahora();
+          persistirYa();
+          return { ruta: a.ruta, poster: a.poster_ruta || null, mime: a.mime || null };
+        }
+        if (!c.una_vez_abierta_en || !c.archivo_id) return false;
+        const id = c.archivo_id;
+        c.archivo_id = null;
+        if (buscar('archivos', id)?.tipo === 'una_vez') borrarCascada('archivos', [id]);
+        persistirYa();
+        return true;
+      }
+      if (nombre === 'chat_una_vez_caducar') {
+        if (!esCoach()) throw new Error('Solo el coach');
+        const ya = Date.now();
+        const fuera = tabla('comentarios').filter((k) => k.una_vez && k.archivo_id && (k.eliminado_en
+          || (k.una_vez_abierta_en && Date.parse(k.una_vez_abierta_en) < ya - 3600000) || (!k.una_vez_abierta_en && Date.parse(k.creado_en) < ya - 14 * 864e5))).slice(0, 500);
+        for (const k of fuera) { const id = k.archivo_id; k.archivo_id = null; if (buscar('archivos', id)?.tipo === 'una_vez') borrarCascada('archivos', [id]); }
+        if (fuera.length) persistirYa();
+        return fuera.length;
+      }
       if (nombre === 'chat_evento') {
         if (!uid || !esCoach()) throw new Error('Solo el coach manda eventos');
         const at = buscar('atletas', args.p_atleta);

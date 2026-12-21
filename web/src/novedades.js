@@ -6,6 +6,15 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.359': {
+    // (21/12/2026: fotos y vídeos de ver una vez, con la 156. Pelayo, 21/12 a las 16:30 y 17:43, con la frase de la política)
+    atleta: [
+      'Fotos y vídeos de «ver una vez»: al adjuntar una, toca «Ver una vez». Se abre una sola vez y se borra al verla.',
+    ],
+    coach: [
+      'Fotos y vídeos de «ver una vez»: al adjuntar una, toca «Ver una vez». Se abre una sola vez y se borra al verla.',
+    ],
+  },
   '0.358': {
     // (21/12/2026: el chat más como WhatsApp, tandas 1 y 2. Pelayo, 21/12 a las 16:30: «Adelante con todo». Las pegatinas
     // salen con la 154; los eventos, el aviso de ausencia y las etiquetas, con la 155; lo demás, ya)

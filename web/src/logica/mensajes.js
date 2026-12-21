@@ -17,7 +17,8 @@ const esProgramado = (c, ahora = Date.now()) => !!c?.enviar_en && Date.parse(c.e
 // (v0.55) también «Documento», la de un PDF sin pie
 // (v0.56) y «Nota de voz»
 // (1.0.10) y «Nota de vídeo»
-export const esMarcador = (c) => !!(c?.archivo_id || c?.archivoId || c?.archivo) && (c.texto === 'Foto' || c.texto === 'Vídeo' || c.texto === 'Documento' || c.texto === 'Nota de voz' || c.texto === 'Nota de vídeo');
+// (156) la de una foto o un vídeo de ver una vez lo es siempre (también cuando su archivo ya se ha borrado)
+export const esMarcador = (c) => !!(c?.una_vez || c?.archivo_id || c?.archivoId || c?.archivo) && (c.texto === 'Foto' || c.texto === 'Vídeo' || c.texto === 'Documento' || c.texto === 'Nota de voz' || c.texto === 'Nota de vídeo');
 // Qué lleva: 'foto' | 'video' | 'documento' (v0.55, un PDF) | 'archivo' | null (de su archivo, si se sabe; si no, de su marca)
 export function medioDe(c) {
   if (!c) return null;
@@ -36,6 +37,14 @@ const ICONO_MEDIO = { foto: '📷 Foto', video: '🎥 Vídeo', documento: '📄 
 
 // Lo que sale en una cita (y en la vista previa de la lista): el texto en una línea, sin marcas de formato, o
 // «📷 Foto» / «🎥 Vídeo» / «📄 Archivo» (con su pie, si lo tiene); «🚫 Se eliminó este mensaje» si se eliminó
+// (156) «Foto de ver una vez» / «Vídeo de ver una vez»
+export const textoUnaVez = (c) => `${c?.texto === 'Vídeo' ? '📹 Vídeo' : '📷 Foto'} de ver una vez`;
+// (156) En qué está una foto o un vídeo de ver una vez: 'cerrada' (sin abrir), 'abierta' o 'fuera' (ya no está: caducó a los 14 días)
+export function estadoUnaVez(c) {
+  if (!c?.una_vez) return null;
+  if (c.una_vez_abierta_en) return 'abierta';
+  return c.archivo_id || c.subida ? 'cerrada' : 'fuera';
+}
 export function extractoCita(c, max = 160) {
   if (!c) return 'Mensaje no disponible';
   if (c.eliminado_en) return `🚫 ${TEXTO_ELIMINADO}`;
@@ -45,6 +54,8 @@ export function extractoCita(c, max = 160) {
     const t = lo ? `Pegatina: ${lo}` : 'Pegatina';
     return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
   }
+  // (156) una foto o un vídeo de ver una vez: solo eso (como WhatsApp)
+  if (c.una_vez) return textoUnaVez(c);
   const medio = medioDe(c);
   const pie = esMarcador(c) ? '' : textoPlano(c.texto || '').replace(/\s+/g, ' ').trim();
   const t = medio ? (pie ? `${ICONO_MEDIO[medio].split(' ')[0]} ${pie}` : ICONO_MEDIO[medio]) : pie;
@@ -118,7 +129,7 @@ export const siguienteReaccion = (actual, tocada) => (actual === tocada ? null :
 // ¿Se puede editar? Lo propio, de texto (sin foto ni vídeo), sin eliminar y en sus 15 minutos (un programado del coach,
 // mientras no sale, va por «Cambiar»)
 export function puedeEditar(c, yo, ahora = Date.now()) {
-  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || c.pegatina || c.evento || esProgramado(c, ahora)) return false;
+  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || c.pegatina || c.evento || c.una_vez || esProgramado(c, ahora)) return false;
   return ahora - Date.parse(c.creado_en) <= MINUTOS_EDITAR * 60000;
 }
 // ¿Se puede eliminar para todos? Lo propio en sus 48 horas (el programado del coach que no ha salido se cancela)

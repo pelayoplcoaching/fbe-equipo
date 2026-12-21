@@ -48,7 +48,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_153, VERSION_LEGAL_SIN_152, VERSION_LEGAL_SIN_151, VERSION_LEGAL_SIN_150, VERSION_LEGAL_SIN_149, VERSION_LEGAL_SIN_148, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_156, VERSION_LEGAL_SIN_153, VERSION_LEGAL_SIN_152, VERSION_LEGAL_SIN_151, VERSION_LEGAL_SIN_150, VERSION_LEGAL_SIN_149, VERSION_LEGAL_SIN_148, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -563,7 +563,8 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_152', 'comunidad_mis_datos_152', 'comunidad_invitados', 'comunidad_sin_invitados', 'comunidad_ayudantes', 'comunidad_ayudante_panel',
   // (153) la pregunta de si está la 153 solo comprueba
   'mensajes_153',
-  'pegatinas_154', 'chat_155', /* (154, 155) solo dicen si está su migración */
+  'pegatinas_154', 'chat_155', 'chat_156', /* (154, 155, 156) solo dicen si está su migración */
+  'chat_una_vez_caducar', /* (156) la limpieza de lo de ver una vez: no cambia nada de lo que se ve al abrir */
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);
@@ -1442,6 +1443,35 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v155;
     },
+    // (156, W14) ¿Tiene la base lo de ver una vez?
+    async chat156() {
+      if (!api._v156) {
+        const pr = (async () => { try { return (await b.rpc('chat_156', {})) === true; } catch (e) { return /chat_156|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(`${e?.message || ''} ${e?.code || ''}`) ? false : null; } })();
+        api._v156 = pr;
+        pr.then((x) => { if (x == null && api._v156 === pr) api._v156 = null; });
+      }
+      return api._v156;
+    },
+    // (156, W14) Abrir una foto o un vídeo de ver una vez: la base lo da una vez; se descarga a la memoria (sin caché) y se
+    // borra al momento (de Storage, si se puede desde aquí, y su fila). Devuelve { url (blob:, para revocar), video }
+    async abrirUnaVez(comentarioId) {
+      const x = await b.rpc('chat_una_vez_abrir', { p_comentario: comentarioId });
+      if (!x?.ruta) throw new Error('Ya no está');
+      let blob = null;
+      try {
+        const u = await b.storage.url(x.ruta, 120, 'archivos');
+        const r = await fetch(u, { cache: 'no-store' });
+        if (!r.ok) throw new Error('No se ha podido abrir');
+        blob = await r.blob();
+      } finally {
+        // pase lo que pase, fuera: de Storage (el coach, o el atleta una vez abierta) y su fila (su ruta queda en la cola)
+        const rutas = [x.ruta, x.poster].filter(Boolean);
+        const hechas = await b.storage.borrar(rutas, 'archivos').then(() => true, () => false);
+        await b.rpc('chat_una_vez_cerrar', { p_comentario: comentarioId }).catch(() => {});
+        if (hechas && await api.esCoachAhora().catch(() => false)) await b.rpc('storage_borrado', { p_rutas: rutas }).catch(() => {});
+      }
+      return { url: URL.createObjectURL(blob), video: /^video\//.test(x.mime || blob.type || '') };
+    },
     // (155, W9) El coach manda un evento al chat de un atleta (con un enlace, si quiere). Devuelve el id del mensaje.
     // (Va aquí y no con lo del coach: lo pide el chat, que también abre un atleta; la base solo deja al coach)
     async crearEventoChat(atletaId, { titulo, empiezaISO, minutos = 30, enlace = null, clienteId = null }) {
@@ -2065,6 +2095,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.comunidad152()), VERSION_LEGAL_SIN_152],
         // (153) los mensajes desde el aviso del iPhone (responder, verlo en el aviso, la llave del móvil): sin la 153, la 2026-12.78
         [si(() => api.mensajes153()), VERSION_LEGAL_SIN_153],
+        // (156) las fotos y los vídeos de ver una vez: sin la 156, la 2026-12.82
+        [si(() => api.chat156()), VERSION_LEGAL_SIN_156],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -3610,8 +3642,10 @@ export function crearApi(backend, opciones = {}) {
     async felicitar(atletaId, sesionId, nombreSesion = '') {
       return api.comentar({ atletaId, sesionId, autor: 'coach', texto: `💪 ¡Bien hecho${nombreSesion ? ` en ${nombreSesion}` : ''}! He visto tu entreno.` });
     },
-    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false, pegatina = null }) {
+    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false, pegatina = null, unaVez = false }) {
       const fila = { atleta_id: atletaId, sesion_id: sesionId, checkin_id: checkinId, archivo_id: archivoId, texto: texto.trim(), autor };
+      // (156) ver una vez: la base lo comprueba y lo deja como «Foto» o «Vídeo»
+      if (unaVez && archivoId && !sesionId && !checkinId) fila.una_vez = true;
       // (pegatinas del chat, 154) una pegatina: su clave (el texto lleva lo que pone). Sin la 154, sale como texto
       if (pegatina && !sesionId && !checkinId && !archivoId) {
         if (!RE_PEGATINA.test(String(pegatina))) throw new Error('Esa pegatina no existe');
@@ -3639,6 +3673,7 @@ export function crearApi(backend, opciones = {}) {
         if (clienteId && sinCliente033(e)) { const { cliente_id, ...sin } = fila; return (await insertar(sin))[0]; }
         if (fila.importante && /importante/.test(String(e?.message || ''))) { const { importante: _, ...sin } = fila; return (await insertar(sin))[0]; }
         if (fila.pegatina && /pegatina/.test(String(e?.message || '')) && !/Una pegatina/.test(String(e?.message || ''))) { const { pegatina: _, ...sin } = fila; return (await insertar(sin))[0]; }
+        if (fila.una_vez && /una_vez/.test(String(e?.message || ''))) throw new Error('Para mandar fotos de ver una vez falta la migración 156');
         throw e;
       }
     },
@@ -3768,6 +3803,8 @@ export function crearApi(backend, opciones = {}) {
     // La cola de Storage (lo que ya no tiene su fila en archivos): la vacía el coach. Devuelve cuántas rutas ha quitado.
     async limpiarAlmacenamiento() {
       if (!(await api.esCoachAhora())) return 0;
+      // (156) antes, lo de ver una vez que ya toca borrar (abierto hace más de una hora o sin abrir en 14 días): a la cola
+      if (await api.chat156().catch(() => false)) await b.rpc('chat_una_vez_caducar', {}).catch(() => {});
       let rutas;
       // (v0.56) con su bucket (la 034); sin ella, todo es de «archivos»
       try { rutas = (await b.rpc('storage_pendiente_cubos', { p_limite: 200 }) || []).filter((x) => x?.ruta).map((x) => ({ ruta: x.ruta, bucket: ['voz', 'comunidad', 'apuntes', 'coach-voz', 'portadas'].includes(x.bucket) ? x.bucket : 'archivos' })); }
@@ -4120,7 +4157,10 @@ export function crearApi(backend, opciones = {}) {
     // respondeA (v0.54): el mensaje que cita (con foto o vídeo, el primero de varios lo lleva)
     // clienteId (v0.55): el id del móvil (sin repetir al reintentar). Un PDF (v0.55, migración 033) va como documento del
     // chat, con su nombre (saneado) y sus páginas (si se saben); la ruta la genera la app.
-    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false, pegatina = null }) {
+    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false, pegatina = null, unaVez = false }) {
+      // (156) una foto o un vídeo de ver una vez: del chat (no al diario), sin pie ni nota de vídeo
+      const v1 = !!unaVez && !!archivo && /^(image|video)\//.test(archivo.type || '');
+      if (v1) { enDiario = false; notaVideo = false; derivado_de = null; texto = ''; }
       const t = String(texto || '').trim();
       if (enviarEn) {
         if (archivo) throw new Error('Los mensajes con foto o vídeo no se pueden programar');
@@ -4153,7 +4193,7 @@ export function crearApi(backend, opciones = {}) {
       // (v0.56) «Cancelar» justo cuando acababa de subirse: no sale (y su archivo se retira)
       if (senal?.cancelada) { if (delChat) await api.borrarArchivo(fila).catch(() => {}); const e = new Error('Cancelado'); e.cancelado = true; throw e; }
       try {
-        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? (notaVideo && tipo === 'adjunto' ? NOTA_VIDEO : 'Vídeo') : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId, importante: delChat && importante });
+        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? (notaVideo && tipo === 'adjunto' ? NOTA_VIDEO : 'Vídeo') : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId, importante: delChat && importante , unaVez: v1 && tipo === 'adjunto' });
       } catch (e) {
         // Sin su mensaje, un adjunto no es nada: se retira (un vídeo del diario se queda, ya está en el diario)
         if (delChat) await api.borrarArchivo(fila).catch(() => {});
