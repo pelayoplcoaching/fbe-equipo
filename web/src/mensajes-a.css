@@ -214,25 +214,25 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 /* (1.0.10, F9) Mensaje importante: la ficha encima de la caja del coach y la marca en la burbuja */
 .chat-importante-compositor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; padding: var(--esp-6) var(--esp-4) var(--esp-6) var(--esp-12); border-radius: var(--r-14); background: var(--aviso-suave); border-left: var(--filo-marca) solid var(--aviso); }
 .chat-importante-compositor > svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-18); height: var(--ico-18); color: var(--aviso); }
-.burbuja-importante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); font-weight: 700; color: var(--aviso); }
-.burbuja-importante svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.2; }
-.burbuja.mia .burbuja-importante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: inherit; opacity: .9; }
+.chat-imp-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); font-weight: 700; color: var(--aviso); }
+.chat-imp-burbuja svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.2; }
+.burbuja.mia .chat-imp-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: inherit; opacity: .9; }
 /* (1.0.10, F22) La nota de video: en su circulo, sin el marco de la burbuja; al grabar, la camara en un circulo grande */
-.burbuja.con-nota-video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: none; box-shadow: none; border: 0; padding: 0; }
-.burbuja.con-nota-video.cola:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { display: none; }
-.burbuja.con-nota-video .subida-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 200px; aspect-ratio: 1; border-radius: 50%; }
-.burbuja.con-nota-video .subida-chat video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.nota-video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: min(220px, 62vw); aspect-ratio: 1; }
-.nota-video-boton:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--hoja-2); cursor: pointer; box-shadow: var(--sombra); }
-.nota-video-boton > video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nota-video-boton > img:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.nota-video-hueco:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; background: var(--hoja-2); }
-.nota-video-anillo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-.nota-video-anillo circle:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo circle:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { fill: none; stroke-width: 3; }
-.nota-video-anillo .nv-anillo-fondo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { stroke: transparent; }
-.nota-video-anillo .nv-anillo-p:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo .nv-anillo-p:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { stroke: var(--morado); stroke-linecap: round; }
-.nota-video-pie:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; left: 14%; bottom: 12%; display: inline-flex; align-items: center; gap: var(--esp-4); padding: 2px var(--esp-8) 2px var(--esp-6); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--negro) 55%, transparent); color: var(--blanco); font-size: var(--letra-12); }
-.nota-video-pie svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); }
-.nota-video-boton:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 3px solid var(--morado); outline-offset: 3px; }
+.burbuja.nvc-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: none; box-shadow: none; border: 0; padding: 0; }
+.burbuja.nvc-burbuja.cola:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { display: none; }
+.burbuja.nvc-burbuja .subida-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 200px; aspect-ratio: 1; border-radius: 50%; }
+.burbuja.nvc-burbuja .subida-chat video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nvc-nota:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: min(220px, 62vw); aspect-ratio: 1; }
+.nvc-boton:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--hoja-2); cursor: pointer; box-shadow: var(--sombra); }
+.nvc-boton > video:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nvc-boton > img:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nvc-vacio:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; background: var(--hoja-2); }
+.nvc-aro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.nvc-aro circle:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo circle:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { fill: none; stroke-width: 3; }
+.nvc-aro .nv-anillo-fondo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { stroke: transparent; }
+.nvc-aro .nv-anillo-p:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .nv-anillo .nv-anillo-p:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { stroke: var(--morado); stroke-linecap: round; }
+.nvc-pie:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; left: 14%; bottom: 12%; display: inline-flex; align-items: center; gap: var(--esp-4); padding: 2px var(--esp-8) 2px var(--esp-6); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--negro) 55%, transparent); color: var(--blanco); font-size: var(--letra-12); }
+.nvc-pie svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); }
+.nvc-boton:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 3px solid var(--morado); outline-offset: 3px; }
 .nv-capa:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto auto auto; justify-items: center; gap: var(--esp-12); padding: calc(env(safe-area-inset-top, 0px) + var(--esp-12)) var(--esp-16) calc(env(safe-area-inset-bottom, 0px) + var(--esp-16)); background: var(--negro); color: var(--blanco); }
 .nv-cab:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--esp-10); width: 100%; max-width: 520px; }
 .nv-cab .btn:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--blanco); }

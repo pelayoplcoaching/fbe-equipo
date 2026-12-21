@@ -307,3 +307,20 @@ export function filtrarConversaciones(filas = [], filtro = 'todos', { archivadas
   return filas.filter((x) => (archivadas ? !!x.estado?.archivada_en : !x.estado?.archivada_en)
     && (filtro === 'no-leidos' ? x.sinLeer > 0 || !!x.estado?.no_leida : filtro === 'fijados' ? !!x.estado?.fijada_en : true));
 }
+
+// (iPhone 1.0.10, F14) Lo que va al buscador del iPhone de una conversación, si la persona lo ha encendido: los últimos
+// mensajes con texto (máx. 200; ni lo eliminado, ni lo que aún no ha salido, ni las marcas de una foto o una nota de voz sin
+// pie). Título: con quién hablas; texto: el mensaje («Tú: …» si es tuyo). Nada más: ni fotos, ni adjuntos, ni reacciones.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export function itemsBuscadorMensajes(mensajes = [], { yo = 'atleta', nombreOtro = '', max = 200 } = {}) {
+  const titulo = String(nombreOtro || '').replace(/\s+/g, ' ').trim().slice(0, 60) || (yo === 'coach' ? 'Atleta' : 'Tu coach');
+  const items = [];
+  for (let i = (mensajes || []).length - 1; i >= 0 && items.length < max; i--) {
+    const c = mensajes[i];
+    if (!c || !UUID.test(String(c.id || '')) || c.eliminado_en || c.pendiente || c.fallo || esMarcador(c)) continue;
+    const t = textoPlano(c.texto || '').replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    items.push({ id: String(c.id), titulo, texto: (c.autor === yo ? `Tú: ${t}` : t).slice(0, 2000), ...(c.creado_en ? { fecha: String(c.creado_en) } : {}) });
+  }
+  return items;
+}

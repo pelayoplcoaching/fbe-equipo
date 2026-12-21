@@ -451,7 +451,13 @@ function AvisosMensajes({ coach = false }) {
   const [contenido, setContenido] = useState(null);
   useEffect(() => { if (conContenido) Promise.resolve(F.avisoContenido()).then((r) => setContenido(!!r?.si)).catch(() => {}); }, [conContenido]);
   const conImportante = !coach && esApp() && !esAppAndroid();
-  if (!conNumero && !conContenido && !conImportante) return null;
+  // (iPhone 1.0.10, F14) los mensajes en el buscador del iPhone (apagado de serie; ui/buscador-mensajes.js)
+  const { api } = useApp();
+  const uid = api?.uid?.() || null;
+  const conBuscador = esApp() && !esAppAndroid() && typeof F?.indexarMensajes === 'function';
+  const [buscador, setBuscador] = useState(null);
+  useEffect(() => { if (conBuscador) import('./buscador-mensajes.js').then((b) => setBuscador(b.buscadorMensajesActivo(uid))).catch(() => {}); }, [conBuscador, uid]);
+  if (!conNumero && !conContenido && !conImportante && !conBuscador) return null;
   const cambiar = (k, v) => { const n = { ...leerAjustes(), [k]: v }; guardarAjustes(n); setA(n); try { window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ } };
   return (
     <section class="pila-s">
@@ -461,6 +467,10 @@ function AvisosMensajes({ coach = false }) {
         {conContenido && contenido != null && (
           <Interruptor id="nt-ver-mensaje" texto="Ver el mensaje en el aviso" ayuda="Tu iPhone descarga el texto, la foto o la nota de voz al llegar el aviso (no pasa por Apple). Con la pantalla bloqueada, como digas en Ajustes del iPhone."
             valor={contenido} alCambiar={(v) => { setContenido(v); Promise.resolve(F.ponerAvisoContenido?.({ si: v })).catch(() => setContenido(!v)); }} />
+        )}
+        {conBuscador && buscador != null && (
+          <Interruptor id="nt-buscador-mensajes" texto="Mensajes en el buscador del iPhone" ayuda="Encuentra lo que os habéis escrito desde el buscador del iPhone. Se guarda solo en este iPhone, de los chats que abras; al quitarlo, se borra."
+            valor={buscador} alCambiar={(v) => { setBuscador(v); import('./buscador-mensajes.js').then((b) => b.ponerBuscadorMensajes(uid, v)).then((ok) => { if (!ok) setBuscador(!v); }).catch(() => setBuscador(!v)); }} />
         )}
       </ul></div>
       {conImportante && <p class="mini secundario">Si tu coach marca un mensaje como importante, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, quítalo en Ajustes del iPhone → Notificaciones → FBE Equipo.</p>}

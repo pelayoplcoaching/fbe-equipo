@@ -106,10 +106,15 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "fotoLimpia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarEnFotos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarEnArchivos", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F14) los mensajes en el buscador del iPhone
+        CAPPluginMethod(name: "indexarMensajes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
+    /// (1.0.10, F14) los mensajes del chat, aparte (al apagarlo se borran sin tocar lo demás); uno por conversación debajo
+    static let dominioMensajes = "com.fuerzabasadaenevidencia.equipo.mensajes"
 
     // MARK: (mensajes con la app oficial, 153) el chat desde el aviso
 
@@ -264,10 +269,48 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func borrarIndice(_ call: CAPPluginCall) {
-        // (también las recetas para la inteligencia visual y Siri, y la que estuviera en pantalla)
+        // (también las recetas para la inteligencia visual y Siri, y la que estuviera en pantalla; 1.0.10: y los mensajes)
         AlmacenRecetas.borrar()
         DispatchQueue.main.async { [weak self] in PantallaActual.receta(nil, nombre: nil, en: self?.bridge?.viewController) }
-        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio]) { _ in call.resolve() }
+        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio, Self.dominioMensajes]) { _ in call.resolve() }
+    }
+
+    /// (1.0.10, F14) indexarMensajes({ conversacion, ruta, items: [{ id, titulo, texto, fecha }] }): los últimos mensajes con
+    /// texto de una conversación, en el buscador del iPhone (solo si la persona lo ha encendido; lo decide la web). Se queda en
+    /// el iPhone. Cada vez, los de esa conversación se sustituyen enteros (lo eliminado desaparece). Caducan a los 90 días.
+    @objc func indexarMensajes(_ call: CAPPluginCall) {
+        guard let conv = call.getString("conversacion"), conv.range(of: "^[0-9a-f-]{36}$", options: .regularExpression) != nil,
+              let ruta = call.getString("ruta"), ruta == "#mensajes" || ruta == "#mensajes/" + conv else { call.reject("datos"); return }
+        let dominio = Self.dominioMensajes + "." + conv
+        let iso = ISO8601DateFormatter()
+        let isoF = ISO8601DateFormatter()
+        isoF.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let caduca = Date().addingTimeInterval(90 * 86400)
+        let items: [CSSearchableItem] = (call.getArray("items", JSObject.self) ?? []).prefix(200).compactMap { o in
+            guard let id = o["id"] as? String, id.range(of: "^[0-9a-f-]{36}$", options: .regularExpression) != nil,
+                  let texto = o["texto"] as? String, !texto.isEmpty else { return nil }
+            let a = CSSearchableItemAttributeSet(contentType: UTType.message)
+            a.title = String(((o["titulo"] as? String) ?? "FBE Equipo").prefix(60))
+            a.contentDescription = String(texto.prefix(300))
+            a.textContent = String(texto.prefix(2000))
+            if let f = o["fecha"] as? String, let d = isoF.date(from: f) ?? iso.date(from: f) { a.contentCreationDate = d; a.contentModificationDate = d }
+            let item = CSSearchableItem(uniqueIdentifier: ruta + "|" + id, domainIdentifier: dominio, attributeSet: a)
+            item.expirationDate = caduca
+            return item
+        }
+        let indice = CSSearchableIndex.default()
+        indice.deleteSearchableItems(withDomainIdentifiers: [dominio]) { _ in
+            guard !items.isEmpty else { call.resolve(["indexados": 0]); return }
+            indice.indexSearchableItems(items) { error in
+                if let error = error { call.reject(error.localizedDescription); return }
+                call.resolve(["indexados": items.count])
+            }
+        }
+    }
+
+    /// (1.0.10, F14) borrarMensajes(): al apagarlo, todos los mensajes fuera del buscador del iPhone
+    @objc func borrarMensajes(_ call: CAPPluginCall) {
+        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominioMensajes]) { _ in call.resolve() }
     }
 
     // MARK: las recetas (Recetas.swift)
@@ -612,8 +655,16 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// De un resultado del buscador a la dirección que entiende la web (ui/widgets-app.js, pantallaDeEnlace)
     static func enlaceDeBusqueda(_ identificador: String) -> URL? {
-        let ruta = identificador.split(separator: "|", maxSplits: 1).first.map(String.init) ?? ""
+        let partes = identificador.split(separator: "|", maxSplits: 1).map(String.init)
+        let ruta = partes.first ?? ""
         guard ruta.hasPrefix("#") else { return nil }
+        // (1.0.10, F14) un mensaje del chat: a su conversación y a ese mensaje (lo recoge la web: widgets-app.js, ir/mensaje)
+        let uuid = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        if ruta.hasPrefix("#mensajes"), partes.count == 2, partes[1].range(of: uuid, options: .regularExpression) != nil {
+            let atleta = ruta.hasPrefix("#mensajes/") ? String(ruta.dropFirst("#mensajes/".count)) : ""
+            if atleta.isEmpty { return URL(string: "fbeequipo://ir/mensaje/" + partes[1]) }
+            if atleta.range(of: uuid, options: .regularExpression) != nil { return URL(string: "fbeequipo://ir/mensaje/" + atleta + "/" + partes[1]) }
+        }
         let limpia = ruta.dropFirst().addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
         return URL(string: "fbeequipo://ir/\(limpia)")
     }

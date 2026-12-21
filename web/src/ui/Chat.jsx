@@ -1205,6 +1205,13 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   }, [ultimoClave, !!conv.datos]);
 
   // (mensajes, F31 y F32) al llegar desde un aviso o un recordatorio con un mensaje concreto, a ese mensaje
+  // (iPhone 1.0.10, F14) si lo ha encendido, lo último de esta conversación al buscador del iPhone (un rato después de cargar)
+  useEffect(() => {
+    const lista = conv.datos;
+    if (typeof pluginNativo('FbeApp')?.indexarMensajes !== 'function' || !Array.isArray(lista) || !lista.length) return undefined;
+    const t = setTimeout(() => import('./buscador-mensajes.js').then((b) => b.indexarChat({ uid: miId, atletaId, yo, nombreOtro: yo === 'coach' ? nombreAtleta : nombreCoach, mensajes: lista })).catch(() => {}), 2500);
+    return () => clearTimeout(t);
+  }, [conv.datos]);
   useEffect(() => {
     if (!conv.datos) return undefined;
     const ir = () => { const m = mensajePendiente(); if (m) setTimeout(() => irA(m), 120); };
@@ -1743,7 +1750,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'con-nota-video' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1774,7 +1781,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       )}
       {c.fallo && <button type="button" class="burbuja-fallo" aria-label="No se ha enviado: reintentar o eliminar" onClick={alFallo}>!</button>}
       {c.reenviado && !eliminado && <span class="burbuja-reenviado"><Icono n="reenviar" />Reenviado</span>}
-      {c.importante && !eliminado && <span class="burbuja-importante"><Icono n="alerta" />Importante</span>}
+      {c.importante && !eliminado && <span class="chat-imp-burbuja"><Icono n="alerta" />Importante</span>}
       {c.responde_a && !eliminado && (
         <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => alIrA(c.responde_a)}>
           <strong>{citado ? nombreDe(citado.autor) : 'Mensaje anterior'}</strong>{' '}

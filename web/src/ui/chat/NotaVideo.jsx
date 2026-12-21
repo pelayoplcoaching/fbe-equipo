@@ -218,15 +218,15 @@ export function NotaVideoChat({ archivo }) {
   };
   const dur = archivo.duracion_seg || 0;
   return (
-    <div ref={caja} class={`nota-video ${sonando ? 'sonando' : ''} ${fallo ? 'fallo' : ''}`}>
-      <button type="button" class="nota-video-boton" onClick={cargarYTocar}
+    <div ref={caja} class={`nvc-nota ${sonando ? 'sonando' : ''} ${fallo ? 'fallo' : ''}`}>
+      <button type="button" class="nvc-boton" onClick={cargarYTocar}
         aria-label={sonando ? 'Parar la nota de vídeo' : `Reproducir la nota de vídeo${dur ? ` de ${mmss(dur)}` : ''} con sonido`}>
         {url
           ? <video ref={v} src={url} poster={poster || undefined} muted playsInline loop preload="metadata"
             onTimeUpdate={(e) => { if (sonando) setP(e.currentTarget.duration ? e.currentTarget.currentTime / e.currentTarget.duration : 0); }} onEnded={acabar} onError={() => setFallo(true)} />
-          : poster ? <img src={poster} alt="" /> : <span class="nota-video-hueco" aria-hidden="true" />}
-        <Anillo p={sonando ? p : 0} clase="nota-video-anillo" />
-        {!sonando && <span class="nota-video-pie num" aria-hidden="true"><Icono n={fallo ? 'video' : 'altavoz'} />{dur ? mmss(dur) : null}</span>}
+          : poster ? <img src={poster} alt="" /> : <span class="nvc-vacio" aria-hidden="true" />}
+        <Anillo p={sonando ? p : 0} clase="nvc-aro" />
+        {!sonando && <span class="nvc-pie num" aria-hidden="true"><Icono n={fallo ? 'video' : 'altavoz'} />{dur ? mmss(dur) : null}</span>}
       </button>
     </div>
   );

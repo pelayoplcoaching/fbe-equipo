@@ -423,6 +423,12 @@ export function oirEnlaces() {
       import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q != null) b.pedirBusquedaApp(q); }).catch(() => {});
       return;
     }
+    // (1.0.10, F14) un mensaje desde el buscador del iPhone: a su conversación y a ese mensaje (FbeAppPlugin.enlaceDeBusqueda)
+    const msj = /^fbeequipo:\/\/ir\/mensaje\/(?:([0-9a-f-]{36})\/)?([0-9a-f-]{36})\/?$/i.exec(String(d?.url || ''));
+    if (msj) {
+      import('./recordar-chat.js').then((r) => r.irAlMensaje(msj[1] ? `#mensajes/${msj[1].toLowerCase()}` : '#mensajes', msj[2].toLowerCase())).catch(() => {});
+      return;
+    }
     // (1.0.10, F13) «Nota de voz a mi coach»: al chat, ya grabando
     if (/^fbeequipo:\/\/ir\/grabar\/?$/i.test(String(d?.url || ''))) {
       globalThis.__fbeGrabarAlAbrir = Date.now();

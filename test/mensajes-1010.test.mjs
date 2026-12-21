@@ -37,7 +37,7 @@ check(/importante: delChat && importante/.test(api) && /importante: i === 0 && y
 check(/setImportante\(true\)/.test(chat) && /<strong>Mensaje importante<\/strong>/.test(chat) && /yo === 'coach' && !editando && <li>/.test(chat), 'el coach lo elige en «Adjuntar» → «Mensaje importante»');
 check(/class="chat-importante-compositor"/.test(chat) && /aria-label="Que no sea importante"/.test(chat), 'una ficha encima de la caja lo recuerda, con la cruz para quitarlo');
 check(/setImportante\(false\);/.test(chat.slice(chat.indexOf('const limpiarCompositor'), chat.indexOf('const limpiarCompositor') + 400)), 'tras enviar (o vaciar la caja), lo siguiente ya no es importante');
-check(/c\.importante && !eliminado && <span class="burbuja-importante">/.test(chat), 'en el chat, los dos ven «Importante» en esa burbuja');
+check(/c\.importante && !eliminado && <span class="chat-imp-burbuja">/.test(chat), 'en el chat, los dos ven «Importante» en esa burbuja');
 check(/const conImportante = !coach && esApp\(\) && !esAppAndroid\(\);/.test(hoja) && /<AvisosMensajes coach=\{coach \|\| suyo\} \/>/.test(hoja), 'al atleta (en la app de iPhone; no a FBE Esencial), en Avisos → Mensajes: qué es y cómo quitarlo');
 check(/usernotifications\.time-sensitive<\/key>\s*<true\/>/.test(permisos), 'la app lleva el permiso «Time Sensitive Notifications» (activado por Pelayo el 21/12/2026)');
 check(/if \(n\.urgente\) aps\['interruption-level'\] = 'time-sensitive';/.test(apns) && /update public\.notificaciones n set urgente = true/.test(m153), 'el servidor ya lo manda urgente (153 y apns.js)');
@@ -59,8 +59,8 @@ check(/soltar\(\);\n\s*setGrabado/.test(nv) && /return \(\) => \{ vivo = false; 
 check(/> Repetir</.test(nv) && /> Enviar</.test(nv) && /Así se verá en el chat\./.test(nv), 'al parar: cómo se verá, «Repetir» y «Enviar»');
 check(/new IntersectionObserver/.test(nv) && /threshold: 0\.6/.test(nv) && /sinMovimiento\(\) \|\| ahorroDatos\(\)/.test(nv), 'en el chat se mueve sin sonido solo a la vista (nada con «reducir movimiento» o ahorro de datos)');
 check(/el\.muted = false; el\.currentTime = 0;/.test(nv), 'un toque: desde el principio, con sonido');
-check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} \/>/.test(chat) && /notaVideo \? 'con-nota-video'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
-check(/\.nota-video:not\(#m/.test(css) && /border-radius: 50%/.test(css) && /prefers-reduced-motion: reduce\) \{ \.nv-grabar/.test(css), 'sus estilos, con «reducir movimiento»');
+check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} \/>/.test(chat) && /notaVideo \? 'nvc-burbuja'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
+check(/\.nvc-nota:not\(#m/.test(css) && /border-radius: 50%/.test(css) && /prefers-reduced-motion: reduce\) \{ \.nv-grabar/.test(css), 'sus estilos, con «reducir movimiento»');
 
 console.log('F21, «Guardar en Archivos» desde el visor');
 const plugin = leer('nativa/ios/App/App/FbeAppPlugin.swift');
@@ -113,6 +113,38 @@ check(!/\.texto|\.body|mensaje\.t\b/.test(equipoW.slice(equipoW.indexOf('struct 
 check(/case \.chat:/.test(prov) && /d\.chat = \.init\(n: 2/.test(prov), 'relevancia propia (arriba si hay algo sin leer) y datos de ejemplo para la galería');
 check(/var chat: Chat\? = nil/.test(widgetsDatos) && /static func sumarMensajeCoach/.test(widgetsDatos) && /d\.rol == "atleta"/.test(widgetsDatos.slice(widgetsDatos.indexOf('static func sumarMensajeCoach'))), 'en el llavero: d.chat, y sumar uno solo si eres atleta');
 check(/if tipo == "respuesta", AlmacenWidgets\.sumarMensajeCoach\(\) \{ WidgetCenter\.shared\.reloadAllTimelines\(\) \}/.test(nse), 'al llegar un mensaje del coach con la app cerrada, el widget suma uno al momento');
+
+console.log('F14, los mensajes en el buscador del iPhone (apagado de serie)');
+const { itemsBuscadorMensajes } = await import('../web/src/logica/mensajes.js');
+{
+  const u = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+  const lista = [
+    { id: u(1), autor: 'coach', texto: 'Mañana, pierna', creado_en: '2026-12-21T10:00:00Z' },
+    { id: u(2), autor: 'atleta', texto: 'Perfecto' },
+    { id: u(3), autor: 'coach', texto: 'Foto', archivo_id: 'x' },
+    { id: u(4), autor: 'coach', texto: 'lo borré', eliminado_en: '2026-12-21T11:00:00Z' },
+    { id: 'tmp-1', autor: 'atleta', texto: 'saliendo', pendiente: true },
+    { id: u(5), autor: 'coach', texto: '   ' },
+  ];
+  const it = itemsBuscadorMensajes(lista, { yo: 'atleta', nombreOtro: 'Pelayo' });
+  check(it.length === 2 && it[0].id === u(2) && it[1].id === u(1), 'solo mensajes con texto (ni marcas de foto, ni eliminados, ni los que aún no han salido), del más nuevo al más viejo');
+  check(it[0].texto === 'Tú: Perfecto' && it[1].texto === 'Mañana, pierna' && it.every((x) => x.titulo === 'Pelayo'), 'título: con quién hablas; lo tuyo, con «Tú:»');
+  check(Object.keys(it[1]).sort().join() === 'fecha,id,texto,titulo', 'nada más que eso (ni adjuntos ni reacciones)');
+  const muchos = Array.from({ length: 300 }, (_, i) => ({ id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, autor: 'coach', texto: `m${i}` }));
+  check(itemsBuscadorMensajes(muchos, { yo: 'coach' }).length === 200 && itemsBuscadorMensajes(muchos, { yo: 'coach' })[0].texto === 'Tú: m299', 'como mucho los 200 últimos');
+}
+const plugin2 = leer('nativa/ios/App/App/FbeAppPlugin.swift');
+const bm = leer('web/src/ui/buscador-mensajes.js');
+check(/CAPPluginMethod\(name: "indexarMensajes"/.test(plugin2) && /CAPPluginMethod\(name: "borrarMensajes"/.test(plugin2), 'el plugin tiene indexarMensajes y borrarMensajes');
+check(/dominioMensajes = "com\.fuerzabasadaenevidencia\.equipo\.mensajes"/.test(plugin2) && !/equipo\.buscador\.mensajes/.test(plugin2), 'en su propio dominio (reindexar el buscador no los toca, y al apagarlo se borran solos)');
+check(/withDomainIdentifiers: \[Self\.dominio, Self\.dominioMensajes\]/.test(plugin2), 'al cerrar sesión, también se borran');
+check(/ruta == "#mensajes" \|\| ruta == "#mensajes\/" \+ conv/.test(plugin2) && /\.prefix\(200\)/.test(plugin2.slice(plugin2.indexOf('func indexarMensajes'))) && /90 \* 86400/.test(plugin2), 'solo lleva a la propia conversación; 200 como mucho; caducan a los 90 días');
+check(/fbeequipo:\/\/ir\/mensaje\//.test(plugin2) && /ir\\\/mensaje\\\//.test(wappF13()) && /irAlMensaje\(/.test(wappF13()), 'tocar un resultado abre la app en ese mensaje');
+check(/localStorage\.getItem\(clave\(uid\)\) === '1'/.test(bm) && /`fbe-buscador-mensajes:\$\{uid\}`/.test(bm), 'apagado de serie, y por persona (quien entre después en ese iPhone no lo hereda)');
+check(/if \(!si\) await Promise\.resolve\(F\(\)\?\.borrarMensajes\?\.\(\)\)/.test(bm), 'al apagarlo, se borran todos');
+check(/!esAppAndroid\(\)/.test(bm) && /typeof F\(\)\?\.indexarMensajes === 'function'/.test(bm), 'solo en el iPhone con la 1.0.10');
+check(/texto="Mensajes en el buscador del iPhone"/.test(hoja) && /Se guarda solo en este iPhone/.test(hoja), 'el interruptor, en Notificaciones → Mensajes');
+check(/b\.indexarChat\(\{ uid: miId, atletaId, yo,/.test(chat) && /2500\)/.test(chat), 'el chat lo manda un rato después de cargar (solo si está encendido)');
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);
