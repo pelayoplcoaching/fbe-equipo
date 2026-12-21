@@ -418,5 +418,5 @@ button.uv-toca:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px soli
 .le-fila .peq:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { overflow-wrap: anywhere; }
 
 /* (iPhone 1.0.12) el texto que sigue a la voz */
-.vt-frase:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline; margin: 0; padding: 1px var(--esp-2); border: 0; border-radius: var(--r-4); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vt-frase:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { padding: 1px 0; border-radius: var(--r-4); cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .vt-frase.suena:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--morado) 22%, transparent); }

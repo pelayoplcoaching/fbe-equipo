@@ -35,7 +35,9 @@ function TextoQueSigue({ frases, segundo, irA }) {
   useEffect(() => { const t = setInterval(() => { const s = segundo(); setK(s == null ? -1 : fraseEn(frases, s)); }, 250); return () => clearInterval(t); }, [frases]);
   return (
     <p class="peq voz-texto vt-frases" lang="es"><span class="sr">Nota de voz pasada a texto; toca una frase para oírla: </span>
-      {frases.map((f, i) => <span key={i}><button type="button" class={`vt-frase ${i === k ? 'suena' : ''}`} aria-current={i === k ? 'true' : undefined} onClick={() => irA(f.s)}>{f.t}</button>{' '}</span>)}
+      {/* (span y no button: un botón no se parte entre líneas y el texto dejaría de leerse como un párrafo) */}
+      {frases.map((f, i) => <span key={i}><span role="button" tabIndex={0} class={`vt-frase ${i === k ? 'suena' : ''}`} aria-current={i === k ? 'true' : undefined} onClick={() => irA(f.s)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); irA(f.s); } }}>{f.t}</span>{' '}</span>)}
     </p>
   );
 }
