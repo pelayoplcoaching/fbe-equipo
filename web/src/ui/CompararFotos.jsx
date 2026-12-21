@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useApp, Hoja, Segmentos, Cargando } from './comunes.jsx';
+import { useApp, Hoja, Segmentos, Cargando, Icono, descargar } from './comunes.jsx';
+import { repartir } from '../logica/alinear-fotos.js';
+import { alinearFotos, sePuedeAlinear, sePuedeVideo } from './fotos-alineadas.js';
 import { fmtCorta, diasEntre } from '../logica/fechas.js';
 import { num } from '../logica/calculos.js';
 import { cambiosEntreFotos } from '../logica/progreso-visual-2.js';
@@ -61,6 +63,54 @@ export function CompararFotos({ fotos, alCerrar, cuerpo = null }) {
   const fa = orden.find((f) => f.id === antes), fd = orden.find((f) => f.id === despues);
   const dias = fa && fd ? Math.abs(diasEntre(fa.fecha, fd.fecha)) : 0;
   const listas = fa && fd && urls[fa.id] && urls[fd.id];
+  // (21/12/2026) alineadas: el móvil busca los hombros y las caderas y las encuadra igual (fotos-alineadas.js). En memoria
+  const { modo: modoApp, aviso, perfil } = useApp();
+  const demo = modoApp === 'demo';
+  const puede = sePuedeAlinear(demo);
+  const [alineadas, setAlineadas] = useState(null); // { clave, urls: { id: url }, soltar }
+  const [estado, setEstado] = useState(null);       // lo que está haciendo, o null
+  const [video, setVideo] = useState(null);         // { url, blob, tipo }
+  const abierta = useRef(true);
+  const claveAl = fa && fd ? `${fa.id}|${fd.id}` : '';
+  const al = alineadas?.clave === claveAl ? alineadas.urls : null;
+  useEffect(() => { abierta.current = true; return () => { abierta.current = false; }; }, []);
+  useEffect(() => () => { alineadas?.soltar?.(); }, [alineadas]);
+  useEffect(() => () => { if (video) URL.revokeObjectURL(video.url); }, [video]);
+  const TEXTO_ESTADO = { descargando: 'Descargando el modelo (la primera vez)…', preparando: 'Preparando el modelo…' };
+  const pedir = (lista) => alinearFotos(lista.map((f) => ({ id: f.id, fecha: f.fecha, url: urls[f.id] })), { demo, alEstado: (e) => { if (abierta.current) setEstado(TEXTO_ESTADO[e] || `Mirando la foto ${e}…`); } });
+  const noEncuentro = (fallan) => aviso(`No encuentro bien el cuerpo en la foto del ${fmtCorta(fotos.find((f) => f.id === fallan[0])?.fecha)}: que se te vea de los hombros a las caderas`, 'error');
+  const alinear = async () => {
+    if (al) { setAlineadas(null); return; }
+    setEstado('Preparando…');
+    try {
+      const r = await pedir([fa, fd]);
+      if (!abierta.current) { r.soltar?.(); return; }
+      if (r.fallan) noEncuentro(r.fallan); else setAlineadas({ clave: claveAl, urls: Object.fromEntries(r.fotos.map((f) => [f.id, f.url])), soltar: r.soltar });
+    } catch (e) { if (abierta.current) aviso(e.message || 'No se han podido alinear', 'error'); }
+    if (abierta.current) setEstado(null);
+  };
+  // El vídeo, con las fotos de esa pose entre las dos elegidas (solo el atleta, de las suyas)
+  const [f0, f1] = fa && fd && fa.fecha <= fd.fecha ? [fa, fd] : [fd, fa];
+  const delVideo = f0 && f1 && pose !== 'todas' ? repartir(orden.filter((f) => f.fecha >= f0.fecha && f.fecha <= f1.fecha)) : [];
+  const conVideo = puede && perfil?.rol !== 'coach' && delVideo.length >= 2 && delVideo.every((f) => urls[f.id]) && sePuedeVideo();
+  const hacerVideo = async () => {
+    setEstado('Preparando…'); setVideo(null);
+    try {
+      const r = await pedir(delVideo);
+      if (r.fallan) { if (abierta.current) noEncuentro(r.fallan); } else {
+        if (abierta.current) setEstado('Grabando el vídeo…');
+        try { const v = await r.video(); if (abierta.current) setVideo(v); else URL.revokeObjectURL(v.url); } finally { r.soltar(); }
+      }
+    } catch (e) { if (abierta.current) aviso(e.message || 'No se ha podido hacer el vídeo', 'error'); }
+    if (abierta.current) setEstado(null);
+  };
+  const guardarVideo = async () => {
+    const nombre = `mis-fotos.${video.tipo.includes('mp4') ? 'mp4' : 'webm'}`;
+    const f = (() => { try { return new File([video.blob], nombre, { type: video.tipo }); } catch { return null; } })();
+    if (f && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e?.name !== 'AbortError') aviso('No se ha podido guardar', 'error'); } return; }
+    aviso((await descargar(nombre, video.blob, video.tipo)) ? 'Vídeo guardado' : 'No se ha podido guardar en este navegador');
+  };
+  const urlDe = (f) => al?.[f.id] || urls[f.id];
   return (
     <Hoja titulo="Antes y después" alCerrar={alCerrar} ancho={720}>
       <div class="pila">
@@ -70,20 +120,34 @@ export function CompararFotos({ fotos, alCerrar, cuerpo = null }) {
         )}
         {!listas ? <div class="comparar-cargando"><Cargando texto="Cargando las fotos" /></div> : modo === 'lado' ? (
           <div class="comparar-lado">
-            <figure><img src={urls[fa.id]} alt={`Antes: foto del ${fmtCorta(fa.fecha)}`} /><figcaption class="mini num">Antes, {fmtCorta(fa.fecha)}</figcaption></figure>
-            <figure><img src={urls[fd.id]} alt={`Después: foto del ${fmtCorta(fd.fecha)}`} /><figcaption class="mini num">Después, {fmtCorta(fd.fecha)}</figcaption></figure>
+            <figure><img src={urlDe(fa)} alt={`Antes: foto del ${fmtCorta(fa.fecha)}`} /><figcaption class="mini num">Antes, {fmtCorta(fa.fecha)}</figcaption></figure>
+            <figure><img src={urlDe(fd)} alt={`Después: foto del ${fmtCorta(fd.fecha)}`} /><figcaption class="mini num">Después, {fmtCorta(fd.fecha)}</figcaption></figure>
           </div>
         ) : (
           <div class="comparar-deslizador">
             <div class="comparar-marco">
-              <img src={urls[fd.id]} alt={`Después: foto del ${fmtCorta(fd.fecha)}`} />
-              <img src={urls[fa.id]} alt={`Antes: foto del ${fmtCorta(fa.fecha)}`} class="comparar-antes" style={{ clipPath: `inset(0 ${100 - corte}% 0 0)` }} />
+              <img src={urlDe(fd)} alt={`Después: foto del ${fmtCorta(fd.fecha)}`} />
+              <img src={urlDe(fa)} alt={`Antes: foto del ${fmtCorta(fa.fecha)}`} class="comparar-antes" style={{ clipPath: `inset(0 ${100 - corte}% 0 0)` }} />
               <span class="comparar-linea" style={{ left: `${corte}%` }} aria-hidden="true"><i /></span>
               <span class="comparar-etq izq mini">Antes</span><span class="comparar-etq der mini">Después</span>
             </div>
             <input type="range" min="0" max="100" step="1" value={corte} class="rep-tiempo" aria-label="Cuánto se ve de la foto de antes" aria-valuetext={`${corte} % de la foto de antes`}
               onPointerDown={() => { dedo.current = true; }} onPointerUp={() => { dedo.current = false; }} onPointerCancel={() => { dedo.current = false; }}
               onInput={(e) => { const crudo = Number(e.currentTarget.value), v = dedo.current ? imanCorte(crudo) : crudo; if (v !== corte && dedo.current && IMANES.includes(v)) vibrar('elegir'); setCorte(v); }} />
+          </div>
+        )}
+        {puede && listas && fa.id !== fd.id && (
+          <div class="fila-envolver">
+            <button type="button" class="btn btn-peq" aria-pressed={al ? 'true' : 'false'} disabled={!!estado} onClick={alinear}><Icono n="diana" /> {al ? 'Verlas como estaban' : 'Alinear las dos'}</button>
+            {conVideo && <button type="button" class="btn btn-peq" disabled={!!estado} onClick={hacerVideo}><Icono n="video" /> Tus {delVideo.length} fotos, en vídeo</button>}
+            {estado && <span class="mini terciario" role="status">{estado}</span>}
+          </div>
+        )}
+        {video && (
+          <div class="pila-s">
+            <video class="fotos-video" src={video.url} controls playsInline muted autoPlay loop aria-label="Tus fotos de progreso, en vídeo" />
+            <button type="button" class="btn btn-peq btn-primario" onClick={guardarVideo}><Icono n="descargar" /> Guardar el vídeo</button>
+            <p class="mini terciario">Se ha hecho en tu móvil y no se guarda en la app: si cierras esta pantalla, se pierde.</p>
           </div>
         )}
         {fa && fd && <p class="peq secundario num">{fa.id === fd.id ? 'Es la misma foto: elige otra abajo.' : `${dias} días entre una y otra (${Math.round(dias / 7)} semanas).`}</p>}
