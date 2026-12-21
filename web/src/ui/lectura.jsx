@@ -37,7 +37,7 @@ export function BarraLectura({ raiz, clave = null, recordar = false }) {
         return;
       }
       const cab = document.querySelector('main .cabecera, .contenido > .cabecera');
-      const fin = cab && getComputedStyle(cab).position === 'sticky' ? cab.getBoundingClientRect().height : 0;
+      const fin = cab && getComputedStyle(cab).position === 'sticky' ? cab.getBoundingClientRect().height + (parseFloat(getComputedStyle(cab).top) || 0) : 0;   // (con la zona de la hora del iPhone)
       if (fin > 0 && b.style.top !== `${Math.round(fin)}px`) b.style.top = `${Math.round(fin)}px`;
     };
     let raf = 0, ultimo = null, guardado = 0, pendiente = null;

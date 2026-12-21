@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.362': {
+    // (21/12/2026: «de alto nivel», tanda 2, con el mismo permiso de Pelayo de las 21:42)
+    atleta: [
+      '«Tu sesión, en vídeo»: al compartir una sesión, un vídeo corto y vertical con tus cifras, listo para tus historias.',
+    ],
+    coach: [
+      'En el editor de sesiones, los kilos se ven enteros en el móvil. Y la búsqueda rápida vuelve a verse bien.',
+      'Al analizar un vídeo, «Buscar el disco» lo busca por ti en el primer fotograma. Es experimental: compruébalo.',
+    ],
+  },
   '0.361': {
     // (21/12/2026: «de alto nivel», tanda 1. Pelayo, 21/12 a las 21:42: «Ponte con todo en el orden que quieras»)
     atleta: [

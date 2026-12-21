@@ -106,8 +106,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* (arreglo 17/12/2026, lo vio Victoria) En el iPhone en vertical, la cabecera pegada (top: la zona de la hora) bajaba de su
    sitio (12 px) a debajo de la hora y tapaba lo primero de cada pantalla (el titular de Hoy, la entradilla de Semana, las
    pestanas del perfil, la primera burbuja del chat). Con la zona de la hora encima en su sitio, ya no baja: tapa nada.
-   En horizontal, en el ordenador y sin muesca, la zona mide 0 y no cambia nada. */
-.contenido > .cabecera:first-child { margin-top: env(safe-area-inset-top, 0px); }
+   En horizontal, en el ordenador y sin muesca, la zona mide 0 y no cambia nada.
+   (21/12/2026, visto en el simulador) menos los 12 px de arriba de .contenido: entre la hora y la cabecera quedaba una
+   franja con el fondo de la pagina. Asi se tocan, y la cabecera empieza justo donde se pega */
+.contenido > .cabecera:first-child { margin-top: max(0px, env(safe-area-inset-top, 0px) - var(--esp-12)); }
 .cabecera .titulo { flex: 1; min-width: 0; }
 .cabecera h1 { font-size: var(--tipo-titulo-s); font-stretch: var(--ancho-titulo); font-weight: 800; line-height: var(--tipo-titulo-s-lh); letter-spacing: var(--tipo-titulo-s-tr); }
 .cabecera .sub { font-size: var(--letra-13-5); color: var(--tinta-2); margin-top: 1px; }

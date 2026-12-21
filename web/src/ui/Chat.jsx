@@ -360,8 +360,10 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       // (y lo anterior queda encima). Antes volvía al final (o a los sin leer) y se perdía por dónde iba.
       if (a?.copia && a.fin > 240 && volverAlAncla(a)) { /* donde estaba */ } else if (sep) {
         const cab = document.querySelector('.cabecera');
-        // (48 y no 12: la píldora del día, que sale al colocarse, no tapa el separador)
-        window.scrollTo(0, Math.max(0, sep.getBoundingClientRect().top + window.scrollY - (cab?.getBoundingClientRect().height || 0) - 48));
+        // (48 y no 12: la píldora del día, que sale al colocarse, no tapa el separador. Y con lo que baja la cabecera en el
+        // iPhone por la hora, su «top»: sin contarlo, el separador y el primer sin leer se quedaban debajo de ella)
+        const tapa = cab ? cab.getBoundingClientRect().height + (parseFloat(getComputedStyle(cab).top) || 0) : 0;
+        window.scrollTo(0, Math.max(0, sep.getBoundingClientRect().top + window.scrollY - tapa - 48));
       } else window.scrollTo(0, doc.scrollHeight);
     } else if (ultimoClave !== ultimoPrevio.current) {
       const cerca = doc.scrollHeight - doc.scrollTop - window.innerHeight < 240;
