@@ -185,7 +185,7 @@ btn-ejercicio: coach-programar.css diseno.css estilos.css
 btn-grande: diseno.css estilos.css pulido.css
 btn-hecha: estilos.css pulido.css
 btn-hero: diseno.css estilos.css
-btn-icono: atletas-lista.css capitulos.css coach-programar.css coach-revisar.css diseno.css estilos.css personal.css productos.css pulido.css revision.css youtube.css
+btn-icono: atletas-lista.css capitulos.css coach-programar.css coach-revisar.css diseno.css estilos.css mensajes-a.css personal.css productos.css pulido.css revision.css youtube.css
 btn-icono-mini: atletas-lista.css coach-revisar.css
 btn-luego: belleza-c.css estilos.css
 btn-peligro: coach-programar.css diseno.css equipo-belleza.css estilos.css
@@ -310,6 +310,7 @@ cobros-cifras: diseno.css estilos.css
 coc-foto: tacto-b.css vista-c.css
 col-acciones: atletas-lista.css estilos.css
 col-ejercicio: capitulos.css diseno.css estilos.css
+cola: estilos.css mensajes-a.css
 comentar-botones: comunidad-medida.css estilos.css
 comentario-equipo: comunidad-medida.css diseno.css estilos.css
 como-fue: coach-programar.css estilos.css
@@ -1283,6 +1284,7 @@ suave: estilos.css progreso-visual-2.css registro-actividad.css
 sub: ambas-a.css diseno.css estilos.css explica.css
 sub-seccion: estilos.css visual.css
 sube: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-actividad.css revision.css visual.css
+subida-chat: estilos.css mensajes-a.css
 subir: diseno.css estilos.css
 sugerencia: ambas-b.css diseno.css estilos.css
 superserie: diseno.css estilos.css serie.css

@@ -139,7 +139,7 @@ console.log('\nLa política 2026-12.61 (1.0.4)');
     '«Qué datos»: las zonas de los cardios y la perimenopausia o la menopausia');
   check(sec.includes('lee también el pulso de ese entreno y guarda solo el tiempo en cada zona, el pulso medio y el máximo') && !sec.includes('No lee el pulso ni las calorías')
     && ['salida de carrera al Apple Watch', '«Perimenopausia y menopausia»', 'Apple Music', 'compartes fotos o vídeos con FBE Equipo'].every((x) => sec.includes(x))
-    && sec.endsWith('Sin el iPhone cerca, el Apple Watch guarda las series que marcas y se las pasa al iPhone al volver a tenerlo cerca.'), '«La app de iPhone» cuenta cada una de las cinco');
+    && sec.includes('Sin el iPhone cerca, el Apple Watch guarda las series que marcas y se las pasa al iPhone al volver a tenerlo cerca.') && sec.endsWith('para enseñarla en los avisos de tus mensajes. Se borra al cerrar sesión.'), '«La app de iPhone» cuenta cada una de las cinco');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

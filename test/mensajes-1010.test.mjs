@@ -103,7 +103,7 @@ const piezaChatUi = leer('web/src/ui/atleta/PiezaChat.jsx');
 const atletaApp = leer('web/src/ui/atleta/AtletaApp.jsx');
 check(/usePiezaWidget\('chat'/.test(piezaChatUi) && /sinLeer: noLeidos\.length/.test(piezaChatUi), 'la app deja cuántos tienes sin leer (lo mismo que la insignia del chat)');
 check(/!propio && !esPorSuCuenta\(atleta\) && esApp\(\) && noLeidos\.datos && <PiezaChat/.test(atletaApp), 'solo con coach y en la app (ni FBE Esencial ni el modo atleta del coach)');
-check(/async ultimoDelCoach\(atletaId\)/.test(api) && /cols: 'creado_en,eliminado_en'/.test(api), 'la hora del último mensaje del coach se pide sin el texto');
+check(/async ultimaVezDeTuCoach\(atletaId\)/.test(api) && /cols: 'creado_en,eliminado_en'/.test(api), 'la hora del último mensaje del coach se pide sin el texto');
 const equipoW = leer('nativa/ios/App/FBEWidgets/EquipoWidget.swift');
 const prov = leer('nativa/ios/App/FBEWidgets/Proveedor.swift');
 check(/struct CoachWidget: Widget/.test(equipoW) && /"fbe\.tucoach"/.test(equipoW) && /ProveedorFBE\(tipo: \.chat\)/.test(equipoW) && /CoachWidget\(\)/.test(fbew), 'el widget, registrado, con su proveedor');

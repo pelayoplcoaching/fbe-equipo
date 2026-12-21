@@ -127,12 +127,12 @@ function Grabadora({ alCerrar, alEnviar }) {
       <div class="nv-cab">
         <button type="button" class="btn btn-icono plano" aria-label="Cancelar la nota de vídeo" onClick={cerrar}><Icono n="cerrar" /></button>
         <strong>Nota de vídeo</strong>
-        <span class={`num nv-tiempo ${grabando ? 'grabando' : ''}`}>{mmss(Math.floor(estado === 'revisar' ? grabado?.seg || 0 : seg))} / {mmss(NOTA_VIDEO_MAX_SEG)}</span>
+        <span class={`num nv-tiempo ${grabando ? 'nv-grabando' : ''}`}>{mmss(Math.floor(estado === 'revisar' ? grabado?.seg || 0 : seg))} / {mmss(NOTA_VIDEO_MAX_SEG)}</span>
       </div>
-      <div class={`nv-circulo ${grabando ? 'grabando' : ''}`}>
+      <div class={`nv-circulo ${grabando ? 'nv-grabando' : ''}`}>
         {estado === 'revisar' && grabado
           ? <video key={grabado.url} class="nv-video" src={grabado.url} playsInline autoPlay loop muted={!conSonido} />
-          : <video ref={camara} class={`nv-video ${frontal ? 'espejo' : ''}`} muted playsInline autoPlay />}
+          : <video ref={camara} class={`nv-video ${frontal ? 'nv-espejo' : ''}`} muted playsInline autoPlay />}
         <Anillo p={p} clase="nv-anillo" />
         {estado === 'abriendo' && <span class="nv-nota peq">Abriendo la cámara…</span>}
       </div>
@@ -148,7 +148,7 @@ function Grabadora({ alCerrar, alEnviar }) {
         ) : (
           <>
             <button type="button" class="btn btn-icono plano" aria-label="Cambiar de cámara" disabled={estado !== 'lista'} onClick={() => setFrontal((x) => !x)}><Icono n="girar" /></button>
-            <button type="button" class={`nv-grabar ${grabando ? 'grabando' : ''}`} aria-label={grabando ? 'Parar' : 'Grabar'} disabled={estado !== 'lista' && !grabando} onClick={grabando ? parar : empezar}><span aria-hidden="true" /></button>
+            <button type="button" class={`nv-grabar ${grabando ? 'nv-grabando' : ''}`} aria-label={grabando ? 'Parar' : 'Grabar'} disabled={estado !== 'lista' && !grabando} onClick={grabando ? parar : empezar}><span aria-hidden="true" /></button>
             <span class="nv-hueco" aria-hidden="true" />
           </>
         )}

@@ -3611,7 +3611,7 @@ export function crearApi(backend, opciones = {}) {
       return filas;
     },
     // (iPhone 1.0.10, F28) Cuándo te escribió tu coach por última vez (para el widget «Tu coach»), sin el texto
-    async ultimoDelCoach(atletaId) {
+    async ultimaVezDeTuCoach(atletaId) {
       const filas = await b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'coach' }, order: [['creado_en', 'desc']], limit: 5, cols: 'creado_en,eliminado_en' });
       return filas.find((c) => !c.eliminado_en)?.creado_en || null;
     },
