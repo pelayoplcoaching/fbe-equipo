@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   pantallas:
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
