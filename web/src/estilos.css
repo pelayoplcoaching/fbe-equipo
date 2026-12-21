@@ -4934,6 +4934,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
   .tabla-pauta .fbe-series thead th { white-space: normal; }
   .editor-sesion-barra { flex-wrap: wrap; }
+  .editor-sesion-barra > .menu-sesion { max-width: 150px; }
 }
 /* en un movil muy estrecho, sin - y +: la cifra manda (se escribe) */
 @media (max-width: 359px) { .tabla-pauta .con-pasos { grid-template-columns: minmax(0, 1fr); } .tabla-pauta .con-pasos > .paso { display: none; } }
