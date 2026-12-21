@@ -64,6 +64,7 @@
 		FBE5D0433BC5F7CFA0FB20CC /* CamaraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */; };
 		FBE5F7FA592672A6C2608F01 /* FBECamara.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53AA6AC804C54A2185525 /* Camara.swift */; };
+		FBE5A1D10000000000001011 /* Pegatinas.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000001012 /* Pegatinas.swift */; };
 		FBE5D63E881A96987376365B /* Bloqueo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */; };
 		FBE5F3D9EFFA179DE0A3DC45 /* EntrenoIphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5551F663B674373F12F50 /* EntrenoIphone.swift */; };
 		FBE540F16F8D87FBDCB2AF35 /* RelojWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */; };
@@ -246,6 +247,7 @@
 		FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CamaraIntent.swift; sourceTree = "<group>"; };
 		FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = FBECamara.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBE53AA6AC804C54A2185525 /* Camara.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camara.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000001012 /* Pegatinas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pegatinas.swift; sourceTree = "<group>"; };
 		FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bloqueo.swift; sourceTree = "<group>"; };
 		FBE5551F663B674373F12F50 /* EntrenoIphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrenoIphone.swift; sourceTree = "<group>"; };
 		FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelojWidgets.swift; sourceTree = "<group>"; };
@@ -375,6 +377,7 @@
 				FBE5551F663B674373F12F50 /* EntrenoIphone.swift */,
 				FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */,
 				FBE53AA6AC804C54A2185525 /* Camara.swift */,
+				FBE5A1D10000000000001012 /* Pegatinas.swift */,
 				FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */,
 				FBE5E59BC03D3A4A21706902 /* Pulso.swift */,
 				FBE55EFA2C732D90E1B122A5 /* Comida.swift */,
@@ -796,6 +799,7 @@
 				FBE5F3D9EFFA179DE0A3DC45 /* EntrenoIphone.swift in Sources */,
 				FBE5D63E881A96987376365B /* Bloqueo.swift in Sources */,
 				FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */,
+				FBE5A1D10000000000001011 /* Pegatinas.swift in Sources */,
 				FBE5AE7B0AA0DCF1C764A77F /* GrabadoraVideo.swift in Sources */,
 				FBE5F19D700BC257277A57AD /* CamaraIntent.swift in Sources */,
 				FBE5AC4429088C3A91922647 /* RelojPuente.swift in Sources */,

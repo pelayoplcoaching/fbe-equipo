@@ -563,6 +563,7 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_152', 'comunidad_mis_datos_152', 'comunidad_invitados', 'comunidad_sin_invitados', 'comunidad_ayudantes', 'comunidad_ayudante_panel',
   // (153) la pregunta de si está la 153 solo comprueba
   'mensajes_153',
+  'pegatinas_154', 'chat_155', /* (154, 155) solo dicen si está su migración */
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
   'cuestionario_otras_validas']);

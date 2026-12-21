@@ -29,6 +29,7 @@ import { salidaDe } from '../datos/salida.js';
 import { PanelEmojis, BotonEmojis } from './chat/Emojis.jsx';
 // (pegatinas del chat, 154) el panel, el dibujo de cada una y las sugerencias al escribir un emoji
 import { PanelPegatinas, DibujoPegatina, SugerenciasPegatina } from './chat/Pegatinas.jsx';
+import { archivoDeMia } from './chat/mis-pegatinas.js';
 import { esPegatina, apuntarRecientePeg, alternarFavoritaPeg, leerFavoritasPeg } from '../logica/pegatinas.js';
 // (155) los eventos del chat y el aviso de ausencia del coach
 import { EventoChat, HojaEvento } from './chat/Evento.jsx';
@@ -126,6 +127,9 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const cambiarVista = (v) => { setVistaPanel(v); try { window.localStorage.setItem('fbe-panel-vista', v); } catch { /* */ } };
   // (155) los eventos del chat y el aviso de ausencia del coach (si la base los tiene)
   const [con155, setCon155] = useState(false);
+  // (1.0.11, W16) lo que puede este iPhone (traducir en el propio móvil)
+  const [nativoPuede, setNativoPuede] = useState({});
+  useEffect(() => { const pl = pluginNativo('FbeApp'); if (typeof pl?.pegatinasPuede === 'function') pl.pegatinasPuede().then((x) => setNativoPuede(x || {})).catch(() => {}); }, []);
   const [ausencia, setAusencia] = useState(null);
   useEffect(() => { let vivo = true; Promise.resolve(api.chat155?.()).then((x) => { if (!vivo || x !== true) return; setCon155(true); api.ausenciaCoach().then((a) => { if (vivo) setAusencia(a); }).catch(() => {}); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
   const [editando, setEditando] = useState(null);
@@ -760,6 +764,19 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     if (limpiar) limpiarCompositor(); else setCitando(null);
     separador.current = null;
     requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  }
+
+  // (1.0.11, W13) una pegatina tuya (hecha de una foto) sale como foto: PNG con su fondo transparente, sin recomprimir
+  function enviarMia(m) {
+    if (editando) return;
+    try {
+      const archivo = archivoDeMia(m);
+      const cita = enElChat(citando) ? citando : null;
+      vibrar('chat-enviar', { sonido: false });
+      encolarSubidas([{ archivo, url: URL.createObjectURL(archivo), preparada: true, respondeA: cita?.id || null }]);
+      setCitando(null);
+      separador.current = null;
+    } catch (err) { aviso(err?.message || 'No se ha podido mandar', 'error'); }
   }
 
   async function enviar(e) {
@@ -1465,7 +1482,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               <button type="button" role="tab" aria-selected={vistaPanel === 'pegatinas' ? 'true' : 'false'} onMouseDown={(e) => e.preventDefault()} onClick={() => cambiarVista('pegatinas')}><span aria-hidden="true">🐺</span> Pegatinas</button>
             </div>
           )}
-          {emojis && (con154 && !editando && vistaPanel === 'pegatinas' ? <PanelPegatinas uid={miId} alEnviar={(k, t) => enviarPegatina(k, t)} alAviso={(t) => aviso(t)} /> : <PanelEmojis alElegir={ponerEmoji} />)}
+          {emojis && (con154 && !editando && vistaPanel === 'pegatinas' ? <PanelPegatinas uid={miId} alEnviar={(k, t) => enviarPegatina(k, t)} alAviso={(t) => aviso(t)} conWhatsApp={!!nativoPuede.whatsapp} alEnviarMia={enviarMia} conMias={!!nativoPuede.recortar} /> : <PanelEmojis alElegir={ponerEmoji} />)}
         </div>
       </form>
 
@@ -1512,6 +1529,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           alInfo={() => { setMenu(null); setInfo(menu); }} alCambiar={() => { setMenu(null); setProgramar(menu); }} alSeleccionar={() => seleccionar(menu)}
           alFijar={() => { setMenu(null); setFijar(menu); }} alDesfijar={desfijar} alReenviar={() => { setMenu(null); setReenviar([menu]); }}
           alRecordar={() => { const m = menu; setMenu(null); if (recordatorioDe(m.id)) { quitarRecordatorio(m.id); aviso('Recordatorio quitado'); } else setRecordarDe(m); }}
+          alTraducir={nativoPuede.traducir ? () => { const m = menu; setMenu(null); pluginNativo('FbeApp')?.traducirTexto?.({ texto: textoPlano(m.texto || '') }).catch(() => {}); } : null}
           favoritaPeg={esPegatina(menu) && leerFavoritasPeg(almacen(), miId).includes(menu.pegatina)}
           alFavoritaPeg={() => { const m = menu; setMenu(null); const n = alternarFavoritaPeg(almacen(), miId, m.pegatina); aviso(n.includes(m.pegatina) ? 'Añadida a tus pegatinas favoritas' : 'Quitada de tus pegatinas favoritas'); }}
           alRincon={yo === 'atleta' && api.fijarAnimo ? () => { const m = menu; setMenu(null); api.fijarAnimo('chat', m.id, true).then(() => aviso('Guardado en tu rincón de ánimo, en tu perfil')).catch((e) => aviso(e.message, 'error')); } : null} />
@@ -1907,7 +1925,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
 }
 
 // El menú de un mensaje (una hoja: en el móvil, abajo): las reacciones arriba y, debajo, lo que se puede hacer
-function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null, alFavoritaPeg = null, favoritaPeg = false }) {
+function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null, alFavoritaPeg = null, favoritaPeg = false, alTraducir = null }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
   const mia = (c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji || null;
@@ -1926,6 +1944,8 @@ function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirR
     alRecordar && !eliminado && !c.programado && !c.pendiente && ['recordar', 'reloj', recordatorioDe(c.id) ? 'Quitar el recordatorio' : 'Recuérdamelo', alRecordar],
     // (pegatinas del chat, 154) una pegatina (no las de texto), a tus favoritas del panel
     alFavoritaPeg && esPegatina(c) && c.pegatina[0] !== 't' && ['favorita-peg', 'estrella', favoritaPeg ? 'Quitar de tus pegatinas favoritas' : 'Añadir a tus pegatinas favoritas', alFavoritaPeg],
+    // (1.0.11, W16) traducir, en el propio iPhone (lo que te escriben)
+    alTraducir && !mio && !eliminado && !esMarcador(c) && !esPegatina(c) && !c.evento && String(c.texto || '').trim() && ['traducir', 'texto', 'Traducir', alTraducir],
     ['seleccionar', 'seleccionar', 'Seleccionar', alSeleccionar],
     mio && !c.programado && ['info', 'pregunta', 'Info', alInfo],
     puedeEliminar(c, yo) && ['eliminar', 'basura', c.programado ? 'Cancelar el envío' : 'Eliminar para todos', alEliminar],

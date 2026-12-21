@@ -122,7 +122,12 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "notaParar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notaCancelar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise),
+        // (1.0.11) el chat más como WhatsApp: traducir (W16), la pegatina de una foto (W13) y las pegatinas a WhatsApp (W15)
+        CAPPluginMethod(name: "pegatinasPuede", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "traducirTexto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "recortarSujeto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pegatinasWhatsApp", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -241,6 +246,38 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     /// (153) «Escanear un documento» en el chat (EscanerDocumento, al final de este archivo)
     @objc func escanearDocumento(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in EscanerDocumento.abrir(call, desde: self?.bridge?.viewController) }
+    }
+
+    // MARK: (1.0.11) el chat más como WhatsApp (Pegatinas.swift)
+
+    /// Qué puede este iPhone: traducir (iOS 17.4), recortar el sujeto de una foto (iOS 17) y si tiene WhatsApp
+    @objc func pegatinasPuede(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["traducir": TraducirMensaje.puede, "recortar": RecortarSujeto.puede, "whatsapp": PegatinasWhatsApp.hayWhatsApp]) }
+    }
+
+    /// traducirTexto({ texto }): la hoja de traducción del sistema (en el propio iPhone)
+    @objc func traducirTexto(_ call: CAPPluginCall) {
+        let t = String((call.getString("texto") ?? "").prefix(4000))
+        guard !t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { call.resolve(["ok": false]); return }
+        DispatchQueue.main.async { [weak self] in TraducirMensaje.presentar(t, desde: self?.bridge?.viewController) { ok in call.resolve(["ok": ok]) } }
+    }
+
+    /// recortarSujeto({ base64 }): { png } (lo de delante, con el fondo transparente) o { error }
+    @objc func recortarSujeto(_ call: CAPPluginCall) {
+        let b = call.getString("base64") ?? ""
+        RecortarSujeto.recortar(b) { png, error in
+            if let png { call.resolve(["png": png]) } else { call.resolve(["error": error ?? "No se ha podido recortar"]) }
+        }
+    }
+
+    /// pegatinasWhatsApp({ paquete }): lo lleva a WhatsApp (que pregunta si quieres añadirlo)
+    @objc func pegatinasWhatsApp(_ call: CAPPluginCall) {
+        guard let paquete = call.getObject("paquete") as? [String: Any] else { call.resolve(["ok": false, "error": "Falta el paquete"]); return }
+        PegatinasWhatsApp.anadir(paquete) { ok, error in
+            var r: [String: Any] = ["ok": ok]
+            if let error { r["error"] = error }
+            call.resolve(r)
+        }
     }
 
     @objc func quitarLlave(_ call: CAPPluginCall) {

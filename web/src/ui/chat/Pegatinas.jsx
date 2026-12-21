@@ -4,8 +4,10 @@
 //   · el dibujo de una pegatina (en el chat, sin burbuja; en el panel; en las sugerencias)
 //   · las sugerencias: si escribes un emoji solo, hasta tres pegatinas que lo llevan, encima del cuadro de escribir.
 // Las del lobo entran cuando llega su imagen (datos/imagenes-pegatinas.json); mientras, el panel no las enseña.
-import { useMemo, useRef, useState } from 'preact/hooks';
-import { Icono } from '../comunes.jsx';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Icono, Hoja } from '../comunes.jsx';
+import { paquetesWhatsApp, llevarAWhatsApp } from './pegatinas-whatsapp.js';
+import { leerMias, borrarMia } from './mis-pegatinas.js';
 import { Pegatina } from '../pegatina-svg.jsx';
 import LISTA_PEG from '../../datos/imagenes-pegatinas.json';
 import { fuenteImagen } from '../../logica/imagenes.js';
@@ -77,14 +79,40 @@ function BotonPegatina({ p, favorita, alEnviar, alFavorita }) {
   );
 }
 
+// (1.0.11, W13) Una pegatina tuya (hecha de una foto): tocarla la manda; mantenerla pulsada, para borrarla
+function BotonMia({ m, alEnviar, alBorrar }) {
+  const pl = usePulsacionLarga(() => alBorrar(m));
+  const { fueLarga, ...gestos } = pl;
+  return (
+    <button type="button" class="chp-boton" {...gestos} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (!fueLarga()) alEnviar(m); }} aria-label="Mandar tu pegatina">
+      <span class="chp-dibujo"><img class="chp-img" src={`data:image/png;base64,${m.png}`} alt="Tu pegatina" draggable={false} /></span>
+    </button>
+  );
+}
+
 // El panel. uid: de quién son las recientes y las favoritas (en este móvil). alEnviar(k, texto)
-export function PanelPegatinas({ uid, alEnviar, alAviso = () => {} }) {
+// (1.0.11) alEnviarMia(m): manda una de las tuyas como foto; conMias: el iPhone sabe hacerlas (se ve la pestaña aunque no haya)
+export function PanelPegatinas({ uid, alEnviar, alAviso = () => {}, conWhatsApp = false, alEnviarMia = null, conMias = false }) {
+  const [hojaWa, setHojaWa] = useState(false);
+  const [mias, setMias] = useState([]);
+  const [aBorrar, setABorrar] = useState(null);
+  useEffect(() => {
+    if (!alEnviarMia) return undefined;
+    let vivo = true;
+    leerMias(uid).then((l) => { if (vivo) setMias(l); });
+    return () => { vivo = false; };
+  }, [uid, !!alEnviarMia]);
+  const borrar = async (m) => {
+    setABorrar(null);
+    try { await borrarMia(m.id); setMias((xs) => xs.filter((x) => x.id !== m.id)); alAviso('Pegatina borrada'); } catch { alAviso('No se ha podido borrar'); }
+  };
   const [recientes] = useState(() => leerRecientesPeg(almacen(), uid));
   const [favoritas, setFavoritas] = useState(() => leerFavoritasPeg(almacen(), uid));
   const grupos = useMemo(() => GRUPOS_PEGATINA.filter((g) => CON_IMAGEN.some((p) => p.g === g.k)), []);
   const pestanas = [
     ...(recientes.length ? [['recientes', 'Recientes', '🕘']] : []),
     ...(favoritas.length ? [['favoritas', 'Favoritas', '⭐']] : []),
+    ...(alEnviarMia && (mias.length || conMias) ? [['mias', 'Mías', '🖼️']] : []),
     ['texto', 'De texto', 'Aa'],
     ['clasicas', 'Clásicas', '✨'],
     ...grupos.map((g) => [g.k, g.t, g.ico]),
@@ -146,6 +174,15 @@ export function PanelPegatinas({ uid, alEnviar, alAviso = () => {} }) {
               ))}
             </div>
           </div>
+        ) : !q.trim() && actual[0] === 'mias' ? (
+          mias.length ? (
+            <>
+              <div class="chp-rejilla">
+                {mias.map((m) => <BotonMia key={m.id} m={m} alEnviar={alEnviarMia} alBorrar={setABorrar} />)}
+              </div>
+              <p class="mini terciario chp-pista">Mantén pulsada una para borrarla. Se guardan solo en este móvil.</p>
+            </>
+          ) : <p class="peq secundario chp-vacio">Abre una foto del chat y toca «Pegatina»: el iPhone recorta lo que sale delante y la guarda aquí.</p>
         ) : lista.length ? (
           <div class="chp-rejilla">
             {lista.map((p) => <BotonPegatina key={p.k} p={p} favorita={favoritas.includes(p.k)} alEnviar={alEnviar} alFavorita={favorita} />)}
@@ -153,8 +190,51 @@ export function PanelPegatinas({ uid, alEnviar, alAviso = () => {} }) {
         ) : (
           <p class="peq secundario chp-vacio">{q.trim() ? 'Ninguna pegatina con eso. Prueba con otra palabra o con un emoji.' : 'Mantén pulsada una pegatina para tenerla aquí.'}</p>
         )}
-        {!q.trim() && actual[0] !== 'texto' && lista.length > 0 && <p class="mini terciario chp-pista">Mantén pulsada una para añadirla a tus favoritas.</p>}
+        {!q.trim() && actual[0] !== 'texto' && actual[0] !== 'mias' && lista.length > 0 && <p class="mini terciario chp-pista">Mantén pulsada una para añadirla a tus favoritas.</p>}
+        {/* (1.0.11, W15) llevárselas a WhatsApp, en paquetes de 20 */}
+        {conWhatsApp && !q.trim() && paquetesWhatsApp().length > 0 && (
+          <button type="button" class="btn btn-peq plano chp-wa" onMouseDown={(e) => e.preventDefault()} onClick={() => setHojaWa(true)}><Icono n="mas" /> Añadir las pegatinas de FBE a WhatsApp</button>
+        )}
       </div>
+      {hojaWa && <HojaWhatsApp alCerrar={() => setHojaWa(false)} alAviso={alAviso} />}
+      {aBorrar && (
+        <Hoja titulo="¿Borrar esta pegatina?" alCerrar={() => setABorrar(null)}>
+          <div class="chp-borrar">
+            <span class="chp-dibujo"><img class="chp-img" src={`data:image/png;base64,${aBorrar.png}`} alt="Tu pegatina" /></span>
+            <p class="peq secundario">Se quita de tus pegatinas de este móvil. Las que ya mandaste siguen en el chat.</p>
+            <button type="button" class="btn btn-peligro" onClick={() => borrar(aBorrar)}>Borrar</button>
+            <button type="button" class="btn plano" onClick={() => setABorrar(null)}>Cancelar</button>
+          </div>
+        </Hoja>
+      )}
     </div>
+  );
+}
+
+// (1.0.11, W15) Los paquetes de pegatinas de FBE que se pueden llevar a WhatsApp
+function HojaWhatsApp({ alCerrar, alAviso }) {
+  const paquetes = paquetesWhatsApp();
+  const [ocupado, setOcupado] = useState(null);
+  const llevar = async (p) => {
+    setOcupado(p.n);
+    try {
+      const r = await llevarAWhatsApp(p);
+      if (!r?.ok) alAviso(r?.error || 'No se ha podido abrir WhatsApp');
+    } catch (e) { alAviso(e?.message || 'No se ha podido preparar el paquete'); } finally { setOcupado(null); }
+  };
+  return (
+    <Hoja titulo="Pegatinas de FBE en WhatsApp" alCerrar={alCerrar}>
+      <p class="peq secundario">Cada paquete se abre en WhatsApp, que te pregunta si lo quieres añadir. Desde ahí las mandas a quien quieras.</p>
+      <ul class="lista hoja-acciones">
+        {paquetes.map((p) => (
+          <li key={p.id}>
+            <button type="button" class="accion-fila" disabled={ocupado !== null} onClick={() => llevar(p)}>
+              <span class="ico chp-wa-ico"><DibujoPegatina k={p.pegatinas[0].k} texto={p.pegatinas[0].t} /></span>
+              <span class="pila-xs"><strong>{p.nombre}</strong><span class="peq secundario">{ocupado === p.n ? 'Preparando…' : `${p.pegatinas.length} pegatinas`}</span></span><span />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Hoja>
   );
 }

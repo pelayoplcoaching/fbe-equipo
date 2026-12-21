@@ -370,3 +370,11 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 .cht2-mini-voz-t:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--letra-13); font-weight: 600; }
 .cht2-mini-voz-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { font-size: var(--letra-12); font-variant-numeric: tabular-nums; opacity: .8; }
 .cht2-mini-voz button:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--blanco); outline-offset: 2px; }
+/* W15 llevarse las pegatinas a WhatsApp (1.0.11) */
+.chp-wa:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; margin: var(--esp-8) auto var(--esp-4); }
+.chp-wa-ico:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 44px; height: 44px; }
+
+/* (1.0.11, W13) borrar una pegatina tuya */
+.chp-borrar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); text-align: center; }
+.chp-borrar .chp-dibujo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 8em; height: 8em; }
+.chp-borrar > button:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 100%; }

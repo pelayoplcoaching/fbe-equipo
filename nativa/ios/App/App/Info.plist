@@ -114,5 +114,10 @@
 	<array>
 		<string>INSendMessageIntent</string>
 	</array>
+	<!-- (1.0.11, W15) para saber si está WhatsApp y llevarle las pegatinas de FBE -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+	</array>
 </dict>
 </plist>

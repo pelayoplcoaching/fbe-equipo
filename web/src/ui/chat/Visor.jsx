@@ -6,6 +6,7 @@ import { soloBotones } from '../ajustes.js';
 import { cuandoInfo, esMarcador } from '../../logica/mensajes.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { pluginNativo } from '../nativo.js';
+import { guardarMia } from './mis-pegatinas.js';
 
 // El visor de fotos y vídeos del chat a pantalla completa (v0.55), como WhatsApp: se pasa de uno a otro deslizando a
 // los lados (todos los del chat, en orden), las fotos se amplían pellizcando o con dos toques (y se mueven ampliadas),
@@ -246,6 +247,23 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
       else if (!r?.cancelado) aviso('No se ha podido guardar', 'error');
     } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
   }
+  // (1.0.11, W13) «Pegatina»: el iPhone recorta lo que sale delante y se guarda en tus pegatinas (en este móvil)
+  const [conRecorte, setConRecorte] = useState(false);
+  const [recortando, setRecortando] = useState(false);
+  useEffect(() => { const pl = pluginNativo('FbeApp'); if (typeof pl?.pegatinasPuede === 'function') pl.pegatinasPuede().then((x) => setConRecorte(!!x?.recortar)).catch(() => {}); }, []);
+  async function hacerPegatina() {
+    setRecortando(true);
+    try {
+      const u = urls[m.archivo.ruta] && urls[m.archivo.ruta] !== 'fallo' ? urls[m.archivo.ruta] : await api.urlArchivo(m.archivo.ruta);
+      const b = new Uint8Array(await (await fetch(u)).arrayBuffer());
+      let s64 = '';
+      for (let i = 0; i < b.length; i += 0x8000) s64 += String.fromCharCode(...b.subarray(i, i + 0x8000));
+      const r = await pluginNativo('FbeApp').recortarSujeto({ base64: btoa(s64) });
+      if (!r?.png) { aviso(r?.error || 'No se ha podido recortar', 'error'); return; }
+      await guardarMia(api.uid(), r.png);
+      aviso('Guardada en tus pegatinas (Pegatinas → Mías)', 'ok');
+    } catch (e) { aviso(e?.message || 'No se ha podido hacer la pegatina', 'error'); } finally { setRecortando(false); }
+  }
   const puedeCompartir = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && typeof navigator.share === 'function';
   async function compartir() {
     try {
@@ -295,6 +313,7 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
           <button type="button" class="visor-accion" onClick={guardar}><Icono n="descargar" /><span>Guardar</span></button>
           {conArchivos && <button type="button" class="visor-accion" aria-label="Guardar en Archivos" onClick={guardarEnArchivos}><Icono n="documento" /><span>Archivos</span></button>}
           {puedeCompartir && <button type="button" class="visor-accion" onClick={compartir}><Icono n="compartir" /><span>Compartir</span></button>}
+          {conRecorte && esFoto(m.archivo) && <button type="button" class="visor-accion" disabled={recortando} onClick={hacerPegatina}><Icono n="estrella" /><span>{recortando ? 'Recortando…' : 'Pegatina'}</span></button>}
         </div>
       </footer>
     </div>
