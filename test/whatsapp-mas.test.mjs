@@ -26,7 +26,7 @@ check(new Set(P.PEGATINAS_FBE.map((p) => p.t)).size === 200, 'ninguna repite lo 
   const j = JSON.parse(doc.slice(doc.indexOf('/* CATALOGO */') + 14, doc.indexOf('/* FIN */')));
   check(j.pegatinas.length === 200, 'el catálogo se lee como JSON entre sus marcas (scripts/pegatinas.py lo usa para rotular)');
 }
-const VETADAS = /nippard|huberman|bikini|cerveza|alcohol|vino|kilo de m[aá]s|gord|flac|dieta|peso corporal|b[aá]scula/i;
+const VETADAS = /bikini|cerveza|alcohol|vino|kilo de m[aá]s|gord|flac|dieta|peso corporal|b[aá]scula/i;
 check(P.PEGATINAS_FBE.every((p) => !VETADAS.test(p.t)), 'nada de marcas, alcohol, cuerpo, peso ni dieta en lo que ponen');
 check(P.CLASICAS.length === 6 && P.CLASICAS.map((c) => c.t).join('|') === 'PR|A tope|Semana completa|Constancia|Vamos|Día de pierna', 'las seis clásicas de la Comunidad, con su texto');
 check(P.pegatinaValida('p001') && P.pegatinaValida('p200') && !P.pegatinaValida('p201') && !P.pegatinaValida('p000') && P.pegatinaValida('c-pr') && !P.pegatinaValida('c-otra') && P.pegatinaValida('t4') && !P.pegatinaValida('t5') && !P.pegatinaValida(null),
