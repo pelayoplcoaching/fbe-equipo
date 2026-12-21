@@ -57,8 +57,9 @@ check((await q('select public.archivo_borrable($1) r', [`${atA}/foto-1.jpg`]))[0
 const ab = (await q('select public.chat_una_vez_abrir($1) r', [c1.id]))[0].r;
 check(ab.ruta === `${atA}/foto-1.jpg` && ab.mime === 'image/jpeg', 'Ana la abre: le dice de dónde sale');
 check((await q('select public.archivo_registrado($1) r', [`${atA}/foto-1.jpg`]))[0].r === true && (await q('select public.archivo_borrable($1) r', [`${atA}/foto-1.jpg`]))[0].r === true, 'la puede descargar una vez y borrarla de Storage');
-check(/Ya la has abierto/.test(await motivo('select public.chat_una_vez_abrir($1)', [c1.id])), 'una segunda vez, no');
+check((await q('select public.chat_una_vez_abrir($1) r', [c1.id]))[0].r.ruta === ab.ruta, 'si no llegó a descargarse, se reintenta (en los 10 minutos siguientes, hasta cerrarla)');
 check((await q('select public.chat_una_vez_cerrar($1) r', [c1.id]))[0].r === true, 'al cerrarla se borra');
+check(/Ya la has abierto/.test(await motivo('select public.chat_una_vez_abrir($1)', [c1.id])), 'y ya no se abre otra vez');
 await su();
 check((await q('select count(*)::int n from public.archivos where id = $1', [a1]))[0].n === 0 && (await q('select archivo_id, una_vez_abierta_en from public.comentarios where id = $1', [c1.id]))[0].archivo_id === null
   && (await q('select count(*)::int n from fbe_privado.storage_por_borrar where ruta = $1', [`${atA}/foto-1.jpg`]))[0].n === 1, 'su fila fuera, el mensaje queda como «Abierta» y la ruta en la cola de Storage');
@@ -165,7 +166,7 @@ check(/con156 && adjuntos\.length === 1 && !adjuntos\[0\]\.esPdf && !adjuntos\[0
 check(/const v1 = con156 && unaVez && preparadas\.length === 1/.test(chat) && /if \(v1 && t && salida\)/.test(chat), 'lo escrito sale antes, como un mensaje (la foto va sin pie)');
 check(chat.includes('{conUnaVez && <UnaVezChat c={c} mio={mio} alAbrir={alUnaVez} />}') && chat.includes('<VisorUnaVez c={viendoUnaVez}'), 'en el chat, su píldora; al tocarla, el visor de ver una vez');
 check(uvjs.includes("cache: 'no-store'") === false && api.includes("fetch(u, { cache: 'no-store' })") && api.includes('URL.createObjectURL(blob)') && uvjs.includes('URL.revokeObjectURL'), 'se descarga a la memoria, sin caché, y se suelta al cerrar');
-check(/finally \{[\s\S]{0,400}b\.storage\.borrar\(rutas, 'archivos'\)[\s\S]{0,200}chat_una_vez_cerrar/.test(api), 'y se borra al momento (de Storage y su fila), pase lo que pase');
+check(/No se ha podido descargar[\s\S]{0,300}b\.storage\.borrar\(rutas, 'archivos'\)[\s\S]{0,200}chat_una_vez_cerrar/.test(api), 'ya descargada, se borra al momento (de Storage y su fila); si la descarga falla, se puede reintentar');
 check(uvjs.includes('onContextMenu={sinMenu}') && uvjs.includes('controlsList="nodownload') && uvjs.includes('disablePictureInPicture') && !/Guardar|Compartir|Reenviar/.test(uvjs), 'el visor no tiene guardar, compartir ni reenviar (ni el menú de mantener pulsado)');
 check(/chat156\(\)\.catch\(\(\) => false\)\) await b\.rpc\('chat_una_vez_caducar'/.test(api), 'la app del coach caduca lo pendiente antes de vaciar la cola de Storage');
 

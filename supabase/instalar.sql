@@ -52100,7 +52100,8 @@ create trigger comentarios_una_vez before insert or update on public.comentarios
 -- ---------------------------------------------------------------------
 -- 3. Abrir, cerrar y caducar
 -- ---------------------------------------------------------------------
--- Quien lo recibe (el atleta, de su coach; el coach, de un atleta) lo abre una vez: de dónde sale la imagen o el vídeo
+-- Quien lo recibe (el atleta, de su coach; el coach, de un atleta) lo abre una vez: de dónde sale la imagen o el vídeo.
+-- Si la descarga falla, la app no la cierra y se puede reintentar en 10 minutos; al cerrarla, ya no
 create or replace function public.chat_una_vez_abrir(p_comentario uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -52117,7 +52118,8 @@ begin
      or not ((v_coach and c.autor = 'atleta') or (not v_coach and v_atleta is not null and c.atleta_id = v_atleta and c.autor = 'coach')) then
     raise exception 'Esa foto no es para ti' using errcode = '42501';
   end if;
-  if c.una_vez_abierta_en is not null then
+  -- (si se abrió pero no llegó a descargarse, se puede volver a intentar en los 10 minutos siguientes, hasta cerrarla)
+  if c.una_vez_abierta_en is not null and (c.archivo_id is null or c.una_vez_abierta_en < now() - interval '10 minutes') then
     raise exception 'Ya la has abierto: era para ver una vez' using errcode = '42501';
   end if;
   if c.archivo_id is null then
@@ -52128,7 +52130,7 @@ begin
     raise exception 'Ya no está' using errcode = '42501';
   end if;
   perform set_config('fbe.una_vez', 'si', true);
-  update public.comentarios k set una_vez_abierta_en = now() where k.id = c.id;
+  update public.comentarios k set una_vez_abierta_en = coalesce(k.una_vez_abierta_en, now()) where k.id = c.id;
   perform set_config('fbe.una_vez', '', true);
   return jsonb_build_object('ruta', ar.ruta, 'poster', ar.poster_ruta, 'mime', ar.mime);
 end $$;

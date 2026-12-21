@@ -388,6 +388,7 @@ button.uv-toca:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px soli
 .uv-pildora .uv-cerrada:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-style: solid; background: color-mix(in srgb, currentColor 12%, transparent); }
 .uv-pildora .uv-abierta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .uv-pildora .uv-fuera:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: .6; }
 .uv-estado:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: .85; }
+.uv-boton:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { justify-self: start; }
 .uv-boton .uv-ico:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 1.4em; height: 1.4em; border-width: var(--filo-fino); }
 .uv-nota:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { flex-basis: 100%; }
 .uv-visor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

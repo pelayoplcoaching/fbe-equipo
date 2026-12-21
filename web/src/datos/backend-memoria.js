@@ -8130,10 +8130,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const para = !!c && c.una_vez && (esCoach() ? c.autor === 'atleta' : (!!miAtletaId() && c.atleta_id === miAtletaId() && c.autor === 'coach'));
         if (!para || (nombre === 'chat_una_vez_abrir' && c.eliminado_en)) throw new Error('Esa foto no es para ti');
         if (nombre === 'chat_una_vez_abrir') {
-          if (c.una_vez_abierta_en) throw new Error('Ya la has abierto: era para ver una vez');
+          // (si no llegó a descargarse, otra vez en los 10 minutos siguientes, hasta cerrarla)
+          if (c.una_vez_abierta_en && (!c.archivo_id || Date.parse(c.una_vez_abierta_en) < Date.now() - 600000)) throw new Error('Ya la has abierto: era para ver una vez');
           const a = c.archivo_id ? buscar('archivos', c.archivo_id) : null;
           if (!a || a.tipo !== 'una_vez') throw new Error('Ya no está: se borra a los 14 días si nadie la abre');
-          c.una_vez_abierta_en = ahora();
+          c.una_vez_abierta_en = c.una_vez_abierta_en || ahora();
           persistirYa();
           return { ruta: a.ruta, poster: a.poster_ruta || null, mime: a.mime || null };
         }

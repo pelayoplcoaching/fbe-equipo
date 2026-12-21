@@ -1452,8 +1452,9 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v156;
     },
-    // (156, W14) Abrir una foto o un vídeo de ver una vez: la base lo da una vez; se descarga a la memoria (sin caché) y se
-    // borra al momento (de Storage, si se puede desde aquí, y su fila). Devuelve { url (blob:, para revocar), video }
+    // (156, W14) Abrir una foto o un vídeo de ver una vez: la base lo da una vez; se descarga a la memoria (sin caché) y, ya
+    // descargado, se borra al momento (de Storage, si se puede desde aquí, y su fila). Si la descarga falla, no se cierra: se
+    // puede reintentar en los 10 minutos siguientes. Devuelve { url (blob:, para revocar), video }
     async abrirUnaVez(comentarioId) {
       const x = await b.rpc('chat_una_vez_abrir', { p_comentario: comentarioId });
       if (!x?.ruta) throw new Error('Ya no está');
@@ -1461,15 +1462,16 @@ export function crearApi(backend, opciones = {}) {
       try {
         const u = await b.storage.url(x.ruta, 120, 'archivos');
         const r = await fetch(u, { cache: 'no-store' });
-        if (!r.ok) throw new Error('No se ha podido abrir');
+        if (!r.ok) throw new Error(String(r.status));
         blob = await r.blob();
-      } finally {
-        // pase lo que pase, fuera: de Storage (el coach, o el atleta una vez abierta) y su fila (su ruta queda en la cola)
-        const rutas = [x.ruta, x.poster].filter(Boolean);
-        const hechas = await b.storage.borrar(rutas, 'archivos').then(() => true, () => false);
-        await b.rpc('chat_una_vez_cerrar', { p_comentario: comentarioId }).catch(() => {});
-        if (hechas && await api.esCoachAhora().catch(() => false)) await b.rpc('storage_borrado', { p_rutas: rutas }).catch(() => {});
+      } catch {
+        throw new Error('No se ha podido descargar: vuelve a intentarlo en unos minutos (después ya no se podrá ver)');
       }
+      // descargada: fuera de Storage (el coach, o el atleta una vez abierta) y su fila (su ruta queda en la cola)
+      const rutas = [x.ruta, x.poster].filter(Boolean);
+      const hechas = await b.storage.borrar(rutas, 'archivos').then(() => true, () => false);
+      await b.rpc('chat_una_vez_cerrar', { p_comentario: comentarioId }).catch(() => {});
+      if (hechas && await api.esCoachAhora().catch(() => false)) await b.rpc('storage_borrado', { p_rutas: rutas }).catch(() => {});
       return { url: URL.createObjectURL(blob), video: /^video\//.test(x.mime || blob.type || '') };
     },
     // (155, W9) El coach manda un evento al chat de un atleta (con un enlace, si quiere). Devuelve el id del mensaje.
