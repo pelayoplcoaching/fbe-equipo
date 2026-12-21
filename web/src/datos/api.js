@@ -3574,8 +3574,10 @@ export function crearApi(backend, opciones = {}) {
     async felicitar(atletaId, sesionId, nombreSesion = '') {
       return api.comentar({ atletaId, sesionId, autor: 'coach', texto: `💪 ¡Bien hecho${nombreSesion ? ` en ${nombreSesion}` : ''}! He visto tu entreno.` });
     },
-    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false }) {
+    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false }) {
       const fila = { atleta_id: atletaId, sesion_id: sesionId, checkin_id: checkinId, archivo_id: archivoId, texto: texto.trim(), autor };
+      // (1.0.10, F9) un mensaje importante del coach (153): su aviso pasa el modo Concentración. Sin la 153, sale normal
+      if (importante && autor === 'coach') fila.importante = true;
       if (videoRespuestaId) fila.video_respuesta_id = videoRespuestaId;
       if (resumenSesion) fila.resumen_sesion = true;
       if (archivoId && dibujo) {
@@ -3593,6 +3595,7 @@ export function crearApi(backend, opciones = {}) {
           if (ya) return ya;
         }
         if (clienteId && sinCliente033(e)) { const { cliente_id, ...sin } = fila; return (await insertar(sin))[0]; }
+        if (fila.importante && /importante/.test(String(e?.message || ''))) { const { importante: _, ...sin } = fila; return (await insertar(sin))[0]; }
         throw e;
       }
     },
@@ -4061,7 +4064,7 @@ export function crearApi(backend, opciones = {}) {
     // respondeA (v0.54): el mensaje que cita (con foto o vídeo, el primero de varios lo lleva)
     // clienteId (v0.55): el id del móvil (sin repetir al reintentar). Un PDF (v0.55, migración 033) va como documento del
     // chat, con su nombre (saneado) y sus páginas (si se saben); la ruta la genera la app.
-    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null }) {
+    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false }) {
       const t = String(texto || '').trim();
       if (enviarEn) {
         if (archivo) throw new Error('Los mensajes con foto o vídeo no se pueden programar');
@@ -4071,7 +4074,7 @@ export function crearApi(backend, opciones = {}) {
         if (cuando > Date.now() + 90 * 864e5) throw new Error('Un mensaje se programa como mucho a 90 días vista');
         return (await b.insert('comentarios', [{ atleta_id: atletaId, sesion_id: null, checkin_id: null, archivo_id: null, texto: t, autor, enviar_en: new Date(cuando).toISOString(), ...(respondeA ? { responde_a: respondeA } : {}) }]).catch(falta030).catch(falta032))[0];
       }
-      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId });
+      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante });
       const esPdf = archivo.type === 'application/pdf';
       const esVideo = /^video\//.test(archivo.type || '');
       // (v0.56) una nota de voz: hasta dos minutos (081; sin ella, uno) y 3 MB, sin pie
@@ -4092,7 +4095,7 @@ export function crearApi(backend, opciones = {}) {
       // (v0.56) «Cancelar» justo cuando acababa de subirse: no sale (y su archivo se retira)
       if (senal?.cancelada) { if (delChat) await api.borrarArchivo(fila).catch(() => {}); const e = new Error('Cancelado'); e.cancelado = true; throw e; }
       try {
-        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? 'Vídeo' : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId });
+        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? 'Vídeo' : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId, importante: delChat && importante });
       } catch (e) {
         // Sin su mensaje, un adjunto no es nada: se retira (un vídeo del diario se queda, ya está en el diario)
         if (delChat) await api.borrarArchivo(fila).catch(() => {});

@@ -109,6 +109,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const [visor, setVisor] = useState(null);          // v0.55: { inicio } el visor de fotos y vídeos del chat
   const [programar, setProgramar] = useState(null);  // v0.48: null | { nuevo: true } | mensaje programado a cambiar
   const [citando, setCitando] = useState(null);      // v0.54: el mensaje al que se responde
+  // (1.0.10, F9) el coach marca lo siguiente que envía como importante: su aviso pasa el modo Concentración del iPhone
+  const [importante, setImportante] = useState(false);
   const [editando, setEditando] = useState(null);
   const [menu, setMenu] = useState(null);            // el mensaje con su menú abierto
   const [recordarDe, setRecordarDe] = useState(null);   // (mensajes, F31) «Recuérdamelo»
@@ -726,7 +728,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // Un mensaje de una sesión, un check-in o un vídeo del diario se contesta en ese mismo hilo (lo pide la base)
   const enElChat = (c) => !c || (!c.sesion_id && !c.checkin_id && (!c.archivo_id || c.adjunto));
   const limpiarCompositor = () => {
-    setTexto(''); setCitando(null); setEditando(null); setRapidasFuera(false);
+    setTexto(''); setCitando(null); setEditando(null); setRapidasFuera(false); setImportante(false);
     borrarBorrador(almacen(), miId, atletaId);
     if (area.current) { area.current.style.height = 'auto'; area.current.classList.remove('desborda'); area.current._fbeLargo = -1; }
   };
@@ -751,7 +753,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const cita = citando;
     // v0.55: el texto suelto, a la bandeja de salida: sale en el chat al momento (⏱) y se envía (o espera la cobertura)
     if (!adjuntos.length && enElChat(cita) && salida) {
-      try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null }); } catch (err) { aviso(err.message, 'error'); return; }
+      try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null, importante: yo === 'coach' && importante }); } catch (err) { aviso(err.message, 'error'); return; }
       limpiarCompositor();
       separador.current = null;
       requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -772,7 +774,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           return { ...a, archivo: r.archivo, preparada: true, sucia: !r.limpia };
         }));
       } finally { setEnviando(false); }
-      const items = preparadas.map((a, i) => ({ ...a, texto: i === 0 ? t : '', respondeA: i === 0 ? citaId : null, enDiario: a.esVideo && yo === 'atleta' && enDiario, hd }));
+      const items = preparadas.map((a, i) => ({ ...a, texto: i === 0 ? t : '', respondeA: i === 0 ? citaId : null, enDiario: a.esVideo && yo === 'atleta' && enDiario, hd, importante: i === 0 && yo === 'coach' && importante }));
       if (items.some((a) => a.sucia)) { setSinLimpiar(items); return; }
       salirConAdjuntos(items);
       return;
@@ -782,7 +784,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       if (cita && !enElChat(cita)) {
         await api.comentar({ atletaId, sesionId: cita.sesion_id, checkinId: cita.checkin_id, archivoId: cita.archivo_id, texto: t, autor: yo, respondeA: cita.id });
       } else {
-        await api.enviarMensaje(atletaId, { texto: t, autor: yo, respondeA: cita?.id || null });
+        await api.enviarMensaje(atletaId, { texto: t, autor: yo, respondeA: cita?.id || null, importante: yo === 'coach' && importante });
       }
       limpiarCompositor();
       separador.current = null;
@@ -853,7 +855,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           if (!x.esVideo && !x.esPdf && !x.esAudio && !x.editada && !x.preparada && comprimible(archivo.type)) archivo = (await prepararFoto(archivo, { hd: x.hd })).archivo;
           if (x.esVideo) { const cap = await capturarPoster(archivo).catch(() => null); poster = cap?.poster || null; duracion_seg = cap?.duracion ?? null; }
           if (!subidasRef.current.some((y) => y.id === x.id)) continue; // cancelada mientras se preparaba
-          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA,
+          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA, importante: !!x.importante,
             alProgreso: (p) => cambiarSubida(x.id, { progreso: Math.max(0.02, Math.min(1, p)) }), senal });
           quitarSubida(x.id);
           subidasRef.current = subidasRef.current.filter((y) => y.id !== x.id);
@@ -1309,6 +1311,16 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               ))}
             </ul>
           )}
+          {importante && yo === 'coach' && !editando && (
+            <div class="chat-importante-compositor" role="status">
+              <Icono n="alerta" />
+              <div class="pila-xs">
+                <strong class="peq">Mensaje importante</strong>
+                <span class="mini secundario">Su aviso le llega aunque tenga puesto un modo Concentración. Solo para lo urgente.</span>
+              </div>
+              <button type="button" class="btn btn-icono plano" aria-label="Que no sea importante" onClick={() => setImportante(false)}><Icono n="cerrar" /></button>
+            </div>
+          )}
           {(citando || editando) && (
             <div class={`chat-cita-compositor ${editando ? 'editando' : ''} ${!editando && citando?.autor === yo ? 'de-mi' : 'de-otro'}`}>
               <Icono n={editando ? 'editar' : 'mensaje'} />
@@ -1406,6 +1418,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); input.current?.click(); }}><span class="ico"><Icono n="imagen" /></span><span class="pila-xs"><strong>Galería</strong><span class="peq secundario">Fotos y vídeos (hasta {MAX_FOTOS} a la vez)</span></span><span /></button></li>
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); inputDoc.current?.click(); }}><span class="ico"><Icono n="documento" /></span><span class="pila-xs"><strong>Documento</strong><span class="peq secundario">Un PDF de hasta {PDF_MAX_MB} MB</span></span><span /></button></li>
             {typeof pluginNativo('FbeApp')?.escanearDocumento === 'function' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); escanearDocumento(); }}><span class="ico"><Icono n="camara" /></span><span class="pila-xs"><strong>Escanear un documento</strong><span class="peq secundario">Con la cámara, en PDF: bordes rectos y sin sombras</span></span><span /></button></li>}
+            {yo === 'coach' && !editando && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setImportante(true); setTimeout(() => area.current?.focus(), 0); }}><span class="ico"><Icono n="alerta" /></span><span class="pila-xs"><strong>Mensaje importante</strong><span class="peq secundario">Para lo urgente: le avisa aunque tenga puesto un modo Concentración</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => setHoja('encuesta')}><span class="ico"><Icono n="encuesta" /></span><span class="pila-xs"><strong>Encuesta</strong><span class="peq secundario">Una pregunta con opciones (de 2 a 12)</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setGuardadas(true); }}><span class="ico"><Icono n="rayo" /></span><span class="pila-xs"><strong>Respuestas guardadas</strong></span><span /></button></li>}
           </ul>
@@ -1733,6 +1746,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       )}
       {c.fallo && <button type="button" class="burbuja-fallo" aria-label="No se ha enviado: reintentar o eliminar" onClick={alFallo}>!</button>}
       {c.reenviado && !eliminado && <span class="burbuja-reenviado"><Icono n="reenviar" />Reenviado</span>}
+      {c.importante && !eliminado && <span class="burbuja-importante"><Icono n="alerta" />Importante</span>}
       {c.responde_a && !eliminado && (
         <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => alIrA(c.responde_a)}>
           <strong>{citado ? nombreDe(citado.autor) : 'Mensaje anterior'}</strong>{' '}

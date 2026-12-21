@@ -34,8 +34,8 @@ export function crearSalida(api, { clave = CLAVE_SALIDA, almacen = almacenDe(), 
     pendientes: (atletaId) => lista.filter((x) => x.perfil === yo() && (!atletaId || x.atletaId === atletaId)),
     oir(f) { oyentes.add(f); return () => oyentes.delete(f); },
     // Un mensaje nuevo: a la bandeja (y a enviar). Devuelve el pendiente (con su cliente_id).
-    encolar({ atletaId, autor, texto, respondeA = null }) {
-      const p = nuevoPendiente({ perfil: yo(), atletaId, autor, texto, respondeA });
+    encolar({ atletaId, autor, texto, respondeA = null, importante = false }) {
+      const p = nuevoPendiente({ perfil: yo(), atletaId, autor, texto, respondeA, importante });
       if (!p.perfil || !p.texto) throw new Error('Escribe el mensaje');
       lista = ordenarSalida([...lista, p]);
       avisar();
@@ -66,7 +66,7 @@ export function crearSalida(api, { clave = CLAVE_SALIDA, almacen = almacenDe(), 
           lista = lista.map((x) => (x.cliente_id === p.cliente_id ? { ...x, estado: 'enviando', intentos: (x.intentos || 0) + 1 } : x));
           avisar();
           try {
-            await api.enviarMensaje(p.atletaId, { texto: p.texto, autor: p.autor, respondeA: p.respondeA, clienteId: p.cliente_id });
+            await api.enviarMensaje(p.atletaId, { texto: p.texto, autor: p.autor, respondeA: p.respondeA, clienteId: p.cliente_id, importante: !!p.importante });
             lista = lista.filter((x) => x.cliente_id !== p.cliente_id);
             avisar();
             try { window.dispatchEvent(new CustomEvent('fbe-salida-enviado', { detail: { atletaId: p.atletaId, cliente_id: p.cliente_id } })); } catch { /* */ }

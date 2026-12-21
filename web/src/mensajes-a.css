@@ -211,3 +211,9 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 .borde-volver.volviendo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; box-shadow: var(--sombra-alta); }
 @media (prefers-reduced-motion: reduce) { .borde-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .msjd.fuera:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
+/* (1.0.10, F9) Mensaje importante: la ficha encima de la caja del coach y la marca en la burbuja */
+.chat-importante-compositor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; padding: var(--esp-6) var(--esp-4) var(--esp-6) var(--esp-12); border-radius: var(--r-14); background: var(--aviso-suave); border-left: var(--filo-marca) solid var(--aviso); }
+.chat-importante-compositor > svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-18); height: var(--ico-18); color: var(--aviso); }
+.burbuja-importante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); font-weight: 700; color: var(--aviso); }
+.burbuja-importante svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.2; }
+.burbuja.mia .burbuja-importante:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: inherit; opacity: .9; }

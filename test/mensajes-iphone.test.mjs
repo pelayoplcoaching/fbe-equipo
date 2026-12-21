@@ -27,7 +27,7 @@ const infoAvisos = leer('nativa/ios/App/FBEAvisos/Info.plist');
 check(/<key>com\.apple\.developer\.usernotifications\.communication<\/key>\s*<true\/>/.test(permisos), 'la app lleva el permiso «Communication Notifications» (App.entitlements)');
 check(/<key>NSUserActivityTypes<\/key>\s*<array>\s*<string>INSendMessageIntent<\/string>/.test(info), 'la app declara INSendMessageIntent (NSUserActivityTypes), como pide Apple para los avisos de comunicación');
 check(/<key>FBEComunicacion<\/key>\s*<true\/>/.test(infoAvisos) && /updating\(from: intento\)/.test(nse), 'la extensión de los avisos los pinta como mensaje (FBEComunicacion encendido)');
-check(!/time-sensitive/.test(permisos), '«Time Sensitive Notifications» sigue apagado (el mensaje importante no está decidido)');
+check(/<key>com\.apple\.developer\.usernotifications\.time-sensitive<\/key>\s*<true\/>/.test(permisos), '(1.0.10, F9) «Time Sensitive Notifications» (activado por Pelayo el 21/12/2026 a las 11:43): el aviso de un mensaje importante pasa el modo Concentración');
 check(JSON.parse(leer('nativa/package.json')).version === '1.0.9', 'la versión nativa es la 1.0.9');
 
 console.log('Lo compartido (WidgetsDatos.swift, en la app y en la extensión de los avisos)');

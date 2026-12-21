@@ -371,7 +371,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
             {!coach && atleta && conNut && quiere('nutricion') && <AvisosComida atleta={atleta} />}
 
             {/* (mensajes con la app oficial, F29 y F5) el número del icono y lo que enseña el aviso de un mensaje */}
-            <AvisosMensajes />
+            <AvisosMensajes coach={coach || suyo} />
 
             <section class="pila-s">
               <h3 class="sub-seccion">No molestar</h3>
@@ -442,14 +442,16 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
 // (mensajes con la app oficial) «Mensajes»: el número del icono solo con lo que te han escrito (donde la app puede poner un número
 // en su icono) y, en la app de iPhone desde la 1.0.9, «Ver el mensaje en el aviso» (apagado de serie: lo descarga el propio
 // iPhone al llegar el aviso; no pasa por Apple). Los dos son de este móvil.
-function AvisosMensajes() {
+// (1.0.10, F9) Al atleta, en la app de iPhone: lo de los mensajes importantes de su coach y cómo quitarlo (es de iOS)
+function AvisosMensajes({ coach = false }) {
   const [a, setA] = useState(leerAjustes);
   const F = esApp() ? pluginNativo('FbeApp') : null;
   const conNumero = esApp() || (typeof navigator !== 'undefined' && 'setAppBadge' in navigator);
   const conContenido = !!F?.avisoContenido;
   const [contenido, setContenido] = useState(null);
   useEffect(() => { if (conContenido) Promise.resolve(F.avisoContenido()).then((r) => setContenido(!!r?.si)).catch(() => {}); }, [conContenido]);
-  if (!conNumero && !conContenido) return null;
+  const conImportante = !coach && esApp() && !esAppAndroid();
+  if (!conNumero && !conContenido && !conImportante) return null;
   const cambiar = (k, v) => { const n = { ...leerAjustes(), [k]: v }; guardarAjustes(n); setA(n); try { window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ } };
   return (
     <section class="pila-s">
@@ -461,6 +463,7 @@ function AvisosMensajes() {
             valor={contenido} alCambiar={(v) => { setContenido(v); Promise.resolve(F.ponerAvisoContenido?.({ si: v })).catch(() => setContenido(!v)); }} />
         )}
       </ul></div>
+      {conImportante && <p class="mini secundario">Si tu coach marca un mensaje como importante, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, quítalo en Ajustes del iPhone → Notificaciones → FBE Equipo.</p>}
     </section>
   );
 }

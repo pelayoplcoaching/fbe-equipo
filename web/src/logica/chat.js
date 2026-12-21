@@ -68,8 +68,10 @@ export const TEXTO_ESTADO = { pendiente: 'enviando', fallo: 'no enviado', enviad
 // cada cuenta van en orden.
 const uuid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));
-export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, ahora = Date.now(), id = uuid() }) {
+// (1.0.10, F9) importante: solo el coach (lo impone también la base); su aviso pasa el modo Concentración del iPhone
+export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, importante = false, ahora = Date.now(), id = uuid() }) {
   return { cliente_id: id, perfil, atletaId, autor, texto: String(texto ?? '').trim().slice(0, 4000), respondeA: respondeA || null,
+    ...(importante && autor === 'coach' ? { importante: true } : {}),
     creado_en: new Date(ahora).toISOString(), estado: 'pendiente', error: null, intentos: 0 };
 }
 // En orden de creación (y, a la misma hora, en el de llegada); sin repetir un id
@@ -100,6 +102,7 @@ export function conPendientes(mensajes = [], lista = [], { perfil, atletaId, aho
     creado_en: x.creado_en, leido_en: null, entregado_en: null, sesion_id: null, checkin_id: null, archivo_id: null, archivo: null,
     // (uno que acaba de salir, 'enviado', espera aquí con su ✓ a que llegue la conversación de la base)
     reacciones: [], pendiente: x.estado === 'pendiente' || x.estado === 'enviando', fallo: x.estado === 'fallo', error: x.error || null,
+    ...(x.importante ? { importante: true } : {}),
   })), ...futuros];
 }
 
