@@ -65,6 +65,20 @@ export async function probarConceptos({ navegador, check, base = 'http://localho
   try {
     await p.goto(`${base}/?demo`);
     await entrarComo('Ana');
+    // (21/12/2026) La demo empieza el bloque de Ana 3 semanas antes del lunes de esta semana: desde el 21/12 ya no empieza antes
+    // del 30/11 (NUEVOS_DESDE) y dejaba de ser «de antes». Un bloque suyo anterior, ya acabado, como si llevara más tiempo
+    // (solo si hace falta, y antes de mirar Hoy)
+    await p.waitForTimeout(600);
+    const masAntigua = await p.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('fbe-demo-v2') || 'null');
+      const ana = d?.atletas?.find((a) => /^Ana\b/.test(a.nombre || ''));
+      const suyos = (d?.bloques || []).filter((b) => b.atleta_id === ana?.id && !b.es_plantilla && b.fecha_inicio);
+      if (!suyos.length || suyos.some((b) => b.fecha_inicio < '2026-11-30')) return false;
+      d.bloques.push({ ...suyos[0], id: crypto.randomUUID(), numero: 0, nombre: 'Bloque de antes', fecha_inicio: '2026-11-02', fecha_fin: '2026-11-29', estado: 'finalizado' });
+      localStorage.setItem('fbe-demo-v2', JSON.stringify(d));
+      return true;
+    });
+    if (masAntigua) { await p.reload(); await p.locator('nav.tabs').waitFor(); await p.waitForTimeout(800); await cerrarDialogos(); }
 
     // ---------------------------------------------------------------- Hoy: el aviso de una vez
     const aviso = p.locator('section[aria-label="Nuevo en Aprende"]');
