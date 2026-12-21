@@ -41,7 +41,7 @@ const LIMITE_ELEGIR_MB = 2048; // un vídeo largo se puede elegir si luego se va
 // el móvil esperando la wifi (la cola de pendientes lo sube al conectarse, o con «Subir ahora»); mientras sube, la píldora
 // de arriba enseña cuánto lleva en cualquier pantalla y la hoja se puede cerrar («Seguir en segundo plano»).
 export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicioId = null, ejercicioId = null, titulo, etiqueta, clase = 'btn-texto', alSubir, inicial = null, alCancelar = null, alGuardarEnMovil = null,
-  ejercicio = null, series = null, serieInicial = null, repiteDe = null, puntos = [], abrirCamara = false, directoACamara = false, anguloDe = null, fpsInicial = null }) {
+  ejercicio = null, series = null, serieInicial = null, repiteDe = null, puntos = [], abrirCamara = false, directoACamara = false, anguloDe = null, fpsInicial = null, alContar = null }) {
   const { api, aviso, modo } = useApp();
   const [elegir, setElegir] = useState(false);
   const [camara, setCamara] = useState(false);
@@ -83,7 +83,9 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
   const enc = esVideo ? encuadreDe(ejercicio?.nombre || '', ejercicio?.grupos_musculares || [], ejercicio?.tipo || []) : null;
   useEffect(() => { if (abrirCamara && guiada) setCamara(true); }, []);
   const abrir = () => { if (guiada && directoACamara) setCamara(true); else if (guiada) setElegir(true); else input.current?.click(); };
-  const grabado = (f, meta = null) => { setCamara(false); setArchivo(f); setFps(meta?.fps || null); setCorte(null); setFallo(null); setSinVista(false); try { setVista(URL.createObjectURL(f)); } catch { setVista(null); } };
+  // (21/12/2026) meta.contadas y meta.recorte: las repeticiones contadas al grabar y dónde empieza y acaba la serie
+  const [serieVista, setSerieVista] = useState(null);
+  const grabado = (f, meta = null) => { setCamara(false); setArchivo(f); setFps(meta?.fps || null); setSerieVista(meta?.recorte ? { ...meta.recorte, n: meta.contadas } : null); if (meta?.contadas) alContar?.(meta.contadas); setCorte(null); setFallo(null); setSinVista(false); try { setVista(URL.createObjectURL(f)); } catch { setVista(null); } };
 
   useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
   useEffect(() => () => cancelar.current?.(), []); // si se va de la pantalla a medias, se para el recorte
@@ -101,7 +103,7 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
     if (!f) return;
     const tope = recortable ? LIMITE_ELEGIR_MB : LIMITE_ARCHIVO_MB;
     if (f.size > tope * MB) { aviso(`Pesa más de ${tope} MB. Graba solo la serie (unos 30 segundos).`, 'error'); return; }
-    setArchivo(f); setFps(null); setCorte(null); setFallo(null); setSinVista(false);
+    setArchivo(f); setFps(null); setCorte(null); setFallo(null); setSinVista(false); setSerieVista(null);
     try { setVista(URL.createObjectURL(f)); } catch { setVista(null); }
   }
   archivoRef.current = archivo;
@@ -302,7 +304,7 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
           ) : (
             <>
               {vista && (esVideo
-                ? <div hidden={!!(difuminar && difuminado)}><VistaRecorte src={vista} recortable={recortable && !(difuminar && difuminado)} corte={corte} setCorte={setCorte} alFallar={() => setSinVista(true)} /></div>
+                ? <div hidden={!!(difuminar && difuminado)}><VistaRecorte propuesto={serieVista} src={vista} recortable={recortable && !(difuminar && difuminado)} corte={corte} setCorte={setCorte} alFallar={() => setSinVista(true)} /></div>
                 : <img class="medio" src={vista} alt="Vista previa de la foto" />)}
               {esVideo && puedeDifuminar(modo === 'demo') && (
                 <DifuminarCara archivo={archivo} corte={corte} activo={difuminar} setActivo={setDifuminar} alListo={setDifuminado} />
@@ -377,7 +379,7 @@ const reloj = (s) => { const t = Math.max(0, s); const m = Math.floor(t / 60); c
 
 // Vista previa con el recorte: dos deslizadores (dónde empieza y dónde acaba la serie); al moverlos, el vídeo va a
 // ese momento. «Aquí» usa el momento en que está el vídeo. Mientras se ve, solo se reproduce el trozo elegido.
-function VistaRecorte({ src, recortable, corte, setCorte, alFallar }) {
+function VistaRecorte({ src, recortable, corte, setCorte, alFallar, propuesto = null }) {
   const v = useRef(null);
   // (v0.59) El recorte automático: dónde empieza y acaba el movimiento (con un segundo de margen), propuesto sin tocar nada;
   // si se mueve un deslizador o se elige «Sin recortar», manda lo de la persona
@@ -390,6 +392,12 @@ function VistaRecorte({ src, recortable, corte, setCorte, alFallar }) {
     const senal = { aborted: false };
     senalAuto.current = senal;
     tocado.current = false;
+    // (21/12/2026) si se han contado las repeticiones al grabar, ya se sabe dónde empieza y acaba la serie
+    if (propuesto && propuesto.hasta - propuesto.desde >= 2 && propuesto.hasta <= dur + 1) {
+      const det = { desde: propuesto.desde, hasta: Math.min(dur, propuesto.hasta), n: propuesto.n };
+      setCorte((c) => (c ? { ...c, inicio: det.desde, fin: det.hasta } : c)); setAuto(det);
+      return undefined;
+    }
     setAuto('buscando');
     buscarMovimiento(src, { dur, senal }).then((det) => {
       if (senal.aborted) return;
@@ -425,7 +433,7 @@ function VistaRecorte({ src, recortable, corte, setCorte, alFallar }) {
           {auto === 'buscando' && <p class="mini terciario recorte-auto" role="status">Buscando dónde empieza y acaba la serie…</p>}
           {autoVigente && (
             <div class="recorte-auto fila-envolver" role="status">
-              <span class="mini"><Icono n="recortar" /> Recortado solo: de <b class="num">{reloj(auto.desde)}</b> a <b class="num">{reloj(auto.hasta)}</b>, donde te mueves (con un segundo de margen). Ajústalo si quieres.</span>
+              <span class="mini"><Icono n="recortar" /> Recortado solo: de <b class="num">{reloj(auto.desde)}</b> a <b class="num">{reloj(auto.hasta)}</b>, {auto.n ? `donde van tus ${auto.n} repeticiones` : 'donde te mueves (con un segundo de margen)'}. Ajústalo si quieres.</span>
               <button type="button" class="btn btn-peq" onClick={sinRecortar}>Sin recortar</button>
             </div>
           )}
