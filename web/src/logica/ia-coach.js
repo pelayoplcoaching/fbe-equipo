@@ -12,16 +12,41 @@ const ZONAS_TXT = [
   [/\brodillas?\b/, 'rodilla'], [/\bhombros?\b/, 'hombro'], [/\bespalda\b|\bdorsal(es)?\b/, 'espalda'], [/\blumbar(es)?\b|\brinones\b/, 'lumbar'],
   [/\bcuello\b|\bcervical(es)?\b/, 'cuello'], [/\bcodos?\b/, 'codo'], [/\bmunecas?\b/, 'muñeca'], [/\bmanos?\b|\bdedos?\b/, 'mano'],
   [/\bcaderas?\b|\bingle\b/, 'cadera'], [/\btobillos?\b/, 'tobillo'], [/\bpies?\b|\bplantar\b|\btalon\b/, 'pie'], [/\bgemelos?\b|\bpantorrilla\b/, 'gemelo'],
-  [/\bisquio(tibiales|s)?\b|\bfemoral(es)?\b/, 'isquios'], [/\bcuadriceps\b/, 'cuádriceps'], [/\bgluteos?\b/, 'glúteo'], [/\baductor(es)?\b/, 'aductor'],
+  [/\bisquio(tibiales|s)?\b|\bfemoral(es)?\b/, 'isquios'], [/\bcuadriceps\b/, 'cuádriceps'], [/\bgluteos?\b|\bpiramidal(es)?\b/, 'glúteo'], [/\baductor(es)?\b/, 'aductor'],
   [/\bpecho\b|\bpectoral(es)?\b/, 'pecho'], [/\bbiceps\b/, 'bíceps'], [/\btriceps\b/, 'tríceps'], [/\bantebrazos?\b/, 'antebrazo'], [/\btendon de aquiles\b|\baquiles\b/, 'tendón de Aquiles'],
   [/\bcabeza\b/, 'cabeza'],
 ];
 
-const DOLOR = /\b(me duele|me duelen|duele|duelen|dolido|dolia|dolio|doliendo|dolor|dolores|dolorido|molestia|molestias|molesta|pinchazo|tiron|contractura|lesion|lesionado|sobrecarga|esguince|tendinitis)\b/;
-const SIN_DOLOR = /\b(ya no me duele|ya no duele|sin dolor|ningun dolor|nada de dolor|sin molestias|ya no tengo molestias|no me duele)\b/;
-const SUENO = /\b(dormido|dormi|duermo|durmiendo|he dormido)\s+(muy\s+)?(mal|poco|fatal|regular|fatal)\b|\binsomnio\b|\bno (he )?(podido )?dormi(r|do)?\b|\bme despierto\b|\bdescansado mal\b|\bpocas horas\b/;
-const VIAJE = /\b(viaje|viajes|viajo|viajando|viajar|de viaje|vuelo|aeropuerto|vacaciones|hotel|fuera de casa)\b/;
-const HORARIO = /\b(cambio|cambiado|cambia|cambiar) (de )?(horario|turno|turnos)\b|\bturno de noche\b|\bturnos\b|\bguardias?\b|\bnuevo horario\b|\bhorario nuevo\b/;
+// (21/12/2026, banco de frases: test/banco-ia.test.mjs) Se lee frase a frase: «me duele la rodilla, pero el hombro ya no» es
+// solo la rodilla, y «no tengo dolor», «cero molestias» o «ya se me ha pasado» no son dolor.
+// Lo que es dolor por sí solo, y lo que solo lo es junto a una zona («tengo la espalda cargada», «me tira el isquio»)
+const DOLOR = /\b(duelen?|duelan?|dolid[oa]s?|dolian?|dolio|dolieron|doliendo|doler|dolor(es)?|dolorid[oa]s?|molestias?|molestan?|molestaban?|molestaron|molesto|molestado|molestando|molesten?|pinchazos?|pellizcos?|pinchan?|contracturas?|contracturad[oa]s?|lesion(es)?|lesionad[oa]s?|lesione|torcid[oa]|torci|torcedura|luxad[oa]|luxacion|fisura|esguinces?|tendinitis|tendinopatia|fascitis|bursitis|rotura|sobrecargas?|sobrecargad[oa]s?|resentid[oa]s?|resenti|hecho dano|hice dano|inflamad[oa]s?|hinchad[oa]s?)\b|\btiron(es)?\b(?! de (motivacion|orejas))/;
+const DOLOR_CON_ZONA = /\b(cargad[oa]s?|sobrecargo|sobrecarg(an?|ue)|tens[oa]s?|tensionad[oa]s?|tocad[oa]s?|tira|tirante|crujio|cruje|crujid[oa]|rigid[oa]s?|rigidez|fisio|guerra|matando|pillad[oa]s?|algo raro|raro|rara|(tengo|esta|estaba|siento|noto|va) (muy |bastante |un poco )?(fatal|mal|regular|floj[oa])|fastidiad[oa]s?|jodid[oa]s?)\b/;
+// («he cargado más peso», «ha tocado pecho»: no es dolor)
+const NO_ES = /\b(cargad[oa]s? (mas|con|de|a|hasta|la barra|el disco)|(ha|han|me ha) tocado|tocaba|tocado (hacer|entrenar)|barra cargada|dolor(es)? muscular(es)?(?=.*\bagujetas\b))\b|\bme (duele|dolio|molesta|molesto) (?!al\b)[a-z]+(ar|er|ir)\b/g;
+// Quitarse el dolor: la frase no cuenta
+const SIN_DOLOR = /\b(sin|cero|ningun|ninguna|nada de|ni)\b[^,;.]{0,24}\b(dolor(es)?|molestias?|lesion(es)?|contracturas?)\b|\b(ya )?no\b[^,;.]{0,30}\b(duelen?|dolid[oa]|dolio|dolia|dolor(es)?|molestias?|molestan?|molestado|resentid[oa]|lesionad[oa]|cargad[oa]|tens[oa]|sobrecargad[oa])\b|\b(dolor|molestia|molestias|contractura|lesion)\b[^,;.]{0,24}\b(ya no|desaparecid[oa]|desaparecio|se (me )?(ha|han) (ido|pasado|quitado)|se me (fue|paso|quito)|superad[oa]|curad[oa]|recuperad[oa])\b/;
+// «no puedo hacer press sin molestias», «no hay día que no me duela»: sí lo es
+const DOLOR_AL_REVES = /\bno (puedo|consigo|logro|soy capaz|hay)\b[^,;.]*\b(sin|no me)\b[^,;.]*\b(dolor|molestias?|duela|moleste)\b/;
+const HORAS = '(?:[1-5]|un[ao]?|dos|tres|cuatro|cinco)';
+const SUENO = new RegExp([
+  String.raw`\b(dormido|dormi|duermo|durmiendo|duerme|dormir)\s+(muy\s+|bastante\s+|super\s+)?(mal|poco|fatal|regular|peor|a ratos)\b`, String.raw`\binsomnio\b|\bdesvel(ad[oa]|o|aba)\b|\bno hay quien duerma\b|\bno (he )?pegado? ojo\b|\bno pego ojo\b`,
+  String.raw`\bno (he )?(podido )?dormi(r|do)?( nada| bien)?\b|\bno (estoy durmiendo|duermo|dormi)( nada| bien| mucho)\b`, String.raw`\bsin (poder )?dormir\b|\bcuesta (mucho )?(dormir|dormirme|conciliar|coger el sueno)\b|\bno (me|nos) dejan? dormir\b`,
+  String.raw`\bme (estoy despertando|despierto|he despertado)\b[^,;.]*\b(noche|noches|veces|madrugada)\b|\bme despierto\b`, String.raw`\bdescansado (muy )?(mal|poco|fatal)\b|\bdescanso (mal|poco|fatal)\b|\bpocas horas\b|\bfalta de sueno\b`,
+  String.raw`\b(sin|no (estoy|he|consigo|puedo|logro)) (descansar|descansado|descansando)( nada| bien)?\b|\bacuesto (muy )?tard`, String.raw`\b(casi no|apenas) (he dormido|dormi|duermo)\b`,
+  String.raw`\b(duermo|dormido|dormi|durmiendo)\s+(solo\s+|unas\s+|apenas\s+|como\s+)*${HORAS}(?:[.,]5)?\s+horas?\b`,
+].join('|'));
+const SUENO_BIEN = /\bno (he dormido|duermo|estoy durmiendo|dormi) (tan |nada )?mal\b/;
+const VIAJE = /\b(viajes?|viajo|viajamos|viajando|viajar|vuelo|aeropuerto|vacaciones|hotel|fuera de casa|congreso|escapada|de puente)\b|\b(estare|estoy|estaba|estuve|estaremos|me voy|me pilla) fuera\b(?! de (forma|combate|lugar|mi))/;
+const VIAJE_NO = /\b(no|sin) (tengo|hay|cojo|pillo|tendre)? ?(vacaciones|viajes?)\b|\bno (viajo|viajamos|me voy de viaje)\b/g;
+// (con el texto tal cual, por la mayúscula: «me voy a Asturias», «vuelvo de Roma», «no estaré en Madrid»)
+const VIAJE_A = /\b(?:[Mm]e voy|[Nn]os vamos|[Mm]e marcho|[Ii]r[eé]|[Vv]uelvo|[Vv]olvemos|[Vv]olver[eé]|[Ee]stoy|[Ee]star[eé]|[Ee]staremos) (?:unos d[ií]as |el finde |esta semana )?(?:a|de|en|por|desde) (?:el |la |los |las )?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+|\bcasa de (?:mis|sus|los) (?:padres|suegros|abuelos)\b|\bsin gimnasio\b|\b(?:a|en) (?:la (?:nieve|playa|monta[ñn]a)|el pueblo)\b/;
+const DIA = '(lunes|martes|miercoles|jueves|viernes|sabados?|domingos?|fines de semana|finde)';
+const HORARIO = new RegExp([
+  String.raw`\b(cambio|cambios|cambiado|cambia|cambian|cambiar|cambiaron) (de |el |mi |los |del )?(horarios?|turnos?)\b|\bturno de noche\b|\bturnos\b|\bguardias?\b|\bnuevo horario\b|\bhorario nuevo\b|\bque horario\b`,
+  String.raw`\btrabaj(o|ando|are|ar) (de|por las) (noches?|tardes?|mananas)\b|\b(hago|haciendo|tengo) noches\b|\b(puesto|pasado|pasan|ponen) (de|a) (noches?|tardes?|mananas)\b|\bentro a (las|trabajar)\b|\bsalgo (a las|tarde|mas tarde)\b[^,;.]*\b(curro|trabajo|trabajar)\b|\bsolo (un|dos|tres|\d) dias?\b`,
+  String.raw`\bsolo (voy a poder|podre|puedo|tengo)\b[^,;.]*\b(por la (manana|tarde|noche)|dias?|${DIA})\b|\b(entrenar|entreno|ir) solo (los |las |el )?(${DIA}|por la (manana|tarde|noche)|\d dias)\b`,
+].join('|'));
 
 // (21/12/2026, «Busca en lo que te escriben») La primera zona de un texto ({ zona, re }), y si un texto la nombra
 export function zonaEnTexto(texto) {
@@ -34,16 +59,24 @@ export const TEXTO_MARCA = { dolor: 'Dolor', sueno: 'Duerme mal', viaje: 'Viaje'
 export const etiquetaMarca = (m) => (m.tipo === 'dolor' && m.zona ? `Dolor: ${m.zona}` : TEXTO_MARCA[m.tipo] || '');
 
 // El lector propio: [{ tipo, zona? }] (en este orden: dolor, sueño, viaje, horario)
+const frasesDe = (t) => t.split(/[.;!?\n]+|,(?!\d)|\b(?:pero|aunque|sin embargo|eso si|en cambio)\b/).map((f) => ` ${f.replace(/\s+/g, ' ').trim()} `).filter((f) => f.trim());
 export function marcasDeTexto(texto) {
   const t = ` ${sinTildes(texto)} `;
   const out = [];
-  if (DOLOR.test(t) && !SIN_DOLOR.test(t)) {
-    const zonas = ZONAS_TXT.filter(([re]) => re.test(t)).map(([, z]) => z);
-    if (zonas.length) for (const z of [...new Set(zonas)].slice(0, 3)) out.push({ tipo: 'dolor', zona: z });
-    else out.push({ tipo: 'dolor' });
+  const zonas = [];
+  let dolor = false;
+  // (NO_ES mira también lo que sigue a la coma: «dolor muscular del bueno, agujetas»)
+  for (const f of frasesDe(t.replace(NO_ES, ' '))) {
+    if (!DOLOR_AL_REVES.test(f) && SIN_DOLOR.test(f)) continue;
+    const deEsta = ZONAS_TXT.filter(([re]) => re.test(f)).map(([, z]) => z);
+    if (!DOLOR.test(f) && !DOLOR_AL_REVES.test(f) && !(deEsta.length && DOLOR_CON_ZONA.test(f))) continue;
+    dolor = true;
+    zonas.push(...deEsta);
   }
-  if (SUENO.test(t)) out.push({ tipo: 'sueno' });
-  if (VIAJE.test(t)) out.push({ tipo: 'viaje' });
+  if (zonas.length) for (const z of [...new Set(zonas)].slice(0, 3)) out.push({ tipo: 'dolor', zona: z });
+  else if (dolor) out.push({ tipo: 'dolor' });
+  if (SUENO.test(t.replace(SUENO_BIEN, ' '))) out.push({ tipo: 'sueno' });
+  if (VIAJE.test(t.replace(VIAJE_NO, ' ')) || VIAJE_A.test(String(texto || ''))) out.push({ tipo: 'viaje' });
   if (HORARIO.test(t)) out.push({ tipo: 'horario' });
   return out;
 }

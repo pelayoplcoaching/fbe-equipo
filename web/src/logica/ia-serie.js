@@ -79,7 +79,8 @@ export function validar({ reps = null, kg = null, rpe = null } = {}, { porTiempo
 
 // El lector propio. { reps?, kg?, rpe? } (vacío si no entiende nada)
 export function leerSerie(texto, { porTiempo = false, libras = false } = {}) {
-  let s = ` ${numerosEnCifras(texto)} `;
+  // (21/12/2026, banco de frases) «un single» es una repetición; «22 con 5», 22,5; «con mancuernas de 30», con 30
+  let s = ` ${numerosEnCifras(texto)} `.replace(/\b(?:1 )?single\b/g, '1').replace(/\b(con \d+) con (5|25|75)\b/g, '$1.$2').replace(/\bcon (?:mancuernas|mancuerna|discos|disco|barra) de (\d)/g, 'con $1');
   let reps = null, kg = null, rpe = null;
   const quita = (m) => { s = s.replace(m, ' '); };
   // 1 · el esfuerzo (y se quita, para que su cifra no se tome por kilos o repeticiones)
@@ -89,8 +90,12 @@ export function leerSerie(texto, { porTiempo = false, libras = false } = {}) {
   if (rpe == null && (m = s.match(/\b(?:me\s+)?(?:sobraba|sobraban|sobraron|sobro|sobra|sobran|quedaba|quedaban|quedaron|quedo)n?\s+(?:como\s+)?(\d)\b(?:\s+(?:mas|repeticiones?|reps))?/))) { rpe = 10 - Number(m[1]); quita(m[0]); }
   if (rpe == null && (m = s.match(/\b(\d)\s+en\s+(?:la\s+)?recamara\b/))) { rpe = 10 - Number(m[1]); quita(m[0]); }
   if (rpe == null && FALLO.test(s)) { rpe = 10; s = s.replace(FALLO, ' '); }
+  // (un rango, «ocho a diez repeticiones», no es lo que ha hecho)
+  s = s.replace(new RegExp(`\\b(?:de |entre )?\\d+ (?:a|y) \\d+ ${REPS}\\b`), ' ');
   // 2 · lo que lleva su unidad
   if ((m = s.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${KILOS}\\b`)))) { kg = Number(m[1]); quita(m[0]); }
+  // «sin peso», «con el peso corporal»: 0 kilos
+  if (kg == null && (m = s.match(/\bsin (?:peso|lastre|carga|kilos)\b|\b(?:con (?:el |mi )?)?peso corporal\b/))) { kg = 0; quita(m[0]); }
   if (porTiempo) {
     if ((m = s.match(/(\d+)\s*(?:minutos|minuto|min)\b(?:\s+y\s+(\d+)\s*(?:segundos|seg|s)\b)?/))) { reps = Number(m[1]) * 60 + (m[2] ? Number(m[2]) : 0); quita(m[0]); }
     if (reps == null && (m = s.match(/(\d+)\s*(?:segundos|segundo|seg|s)\b/))) { reps = Number(m[1]); quita(m[0]); }
@@ -98,6 +103,8 @@ export function leerSerie(texto, { porTiempo = false, libras = false } = {}) {
   if (reps == null && (m = s.match(new RegExp(`(\\d+)\\s*${REPS}\\b`)))) { reps = Number(m[1]); quita(m[0]); }
   // 3 · «ocho con cien» (repeticiones con kilos) y «cien por ocho» (kilos por repeticiones)
   if (reps == null && kg == null && (m = s.match(/(\d+)\s+con\s+(\d+(?:\.\d+)?)\b/))) { reps = Number(m[1]); kg = Number(m[2]); quita(m[0]); }
+  // («ocho a cien»; «de 8 a 10» es un rango, no una serie)
+  if (reps == null && kg == null && !/\b(?:de|entre)\s+\d+\s+a\s/.test(s) && (m = s.match(/(\d+)\s+a\s+(\d+(?:\.\d+)?)\b/)) && Number(m[2]) >= 15 && Number(m[2]) > Number(m[1])) { reps = Number(m[1]); kg = Number(m[2]); quita(m[0]); }
   if (reps == null && kg == null && (m = s.match(/(\d+(?:\.\d+)?)\s*(?:por|x|\u00d7)\s*(\d+)\b/))) { kg = Number(m[1]); reps = Number(m[2]); quita(m[0]); }
   // 4 · una sola cifra suelta que falte: con los kilos ya dichos, las repeticiones (o los segundos), y al revés
   const sueltas = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
