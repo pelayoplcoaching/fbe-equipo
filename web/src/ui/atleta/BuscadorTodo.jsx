@@ -163,8 +163,8 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   };
   const escrito = q.trim().length >= 2;
   // (21/12/2026) Por lo que quiere decir: cuando lo de siempre casi no encuentra nada, el texto entero del manual, las guías,
-  // las fichas y los protocolos (logica/por-significado.js); se pide la primera vez que hace falta. Y las recetas, con lo que pide
-  const pocos = escrito && !respuesta && !guiaAqui?.p && grupos.reduce((t, g) => t + g.total, 0) < 3 && leerIntencion(texto).length > 0;
+  // las fichas y los protocolos (logica/por-significado.js); se pide la primera vez que hace falta (si ya sale un ajuste, es lo que se buscaba). Y las recetas, con lo que pide
+  const pocos = escrito && !respuesta && !guiaAqui?.p && grupos.reduce((t, g) => t + g.total, 0) < 3 && !grupos.some((g) => g.grupo === 'Ajustes') && leerIntencion(texto).length > 0;
   const [indice, setIndice] = useState(null);
   const pedido = useRef(false);
   useEffect(() => {
