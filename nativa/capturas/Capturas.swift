@@ -193,6 +193,19 @@ private struct IslaSesionPrueba: View {
 }
 
 @MainActor
+/// (1.0.12) «Tu ejercicio», con cada dato
+private func ej(_ d: DatoEjercicio, _ e: EjercicioGuardado? = ProveedorEjercicio.muestra) -> EjercicioVista { EjercicioVista(e: EntradaEjercicio(date: Date(), ejercicio: e, dato: d)) }
+private let ejLargo = EjercicioGuardado(s: "x", n: "Elevaciones laterales en polea a una mano", m: "12,5 kg × 15", f: "3 nov", e: "18,8 kg", c: "−0,6 kg", u: FechaMadrid.dia(Date().addingTimeInterval(-5 * 86400)), us: "10 kg × 15", p: [19.4, 19, 18.6, 18.8])
+private let ejSinPeso = EjercicioGuardado(s: "y", n: "Dominadas", m: "12 reps", f: "14 dic", e: nil, c: nil, u: FechaMadrid.dia(), us: "11 reps", p: nil)
+@MainActor private func celdasEjercicio() -> [Celda] {
+    [c("1RM", .systemSmall, ej(.fuerza)), c("mejor serie", .systemSmall, ej(.mejor)), c("última vez", .systemSmall, ej(.ultima, ejLargo)), c("sin peso", .systemSmall, ej(.fuerza, ejSinPeso)),
+     c("mediano", .systemMedium, ej(.fuerza)), c("mediano · largo", .systemMedium, ej(.fuerza, ejLargo)), c("mediano · sin peso", .systemMedium, ej(.ultima, ejSinPeso)), c("sin datos", .systemSmall, ej(.fuerza, nil))]
+}
+@MainActor private func celdasEjercicioBloqueada() -> [Celda] {
+    [c("rectangular", .accessoryRectangular, ej(.fuerza)), c("rectangular · largo", .accessoryRectangular, ej(.mejor, ejLargo)), c("en línea", .accessoryInline, ej(.fuerza))]
+}
+
+@MainActor
 private func hojas() -> [(String, AnyView)] {
     let hecha = atleta { $0.hoy?.estado = "hecha" }
     let descanso = atleta { $0.hoy = .init(dia: "viernes 11", estado: "descanso", titulo: "Descanso", detalle: "Mañana: Torso B", sub: nil, ejercicios: nil) }
@@ -231,6 +244,8 @@ private func hojas() -> [(String, AnyView)] {
     descansoRPE.rpe = 8
 
     return [
+        ("0-tu-ejercicio", AnyView(Hoja(titulo: "Tu ejercicio", celdas: celdasEjercicio()))),
+        ("0-tu-ejercicio-bloqueada", AnyView(Hoja(titulo: "Tu ejercicio · pantalla bloqueada", celdas: celdasEjercicioBloqueada(), conClaro: false))),
         ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
             c("pequeño", .systemSmall, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
             c("pequeño · hecha", .systemSmall, HoyVista(e: hecha), tinte: HoyVista.tinte(hecha)),
