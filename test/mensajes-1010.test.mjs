@@ -215,5 +215,17 @@ console.log('La política (2026-12.80, aprobada por Pelayo el 21/12 a las 14:54)
   check(a.includes('En el iPhone de tu coach, tu foto de perfil se guarda en el propio móvil para enseñarla en los avisos de tus mensajes. Se borra al cerrar sesión.'), 'F4, tal cual');
 }
 
+console.log('F16, un texto o un enlace, directo a tu coach desde «Compartir»');
+{
+  const ext = leer('nativa/ios/App/FBECompartir/ShareViewController.swift');
+  const ent = leer('nativa/ios/App/FBECompartir/FBECompartir.entitlements');
+  const pl = leer('nativa/ios/App/FBECompartir/Info.plist');
+  const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  check(/r\.nuevos\.allSatisfy\(\{ \$0\.archivo\.isEmpty \}\), destino == nil \|\| destino\?\.id == "coach",\s*AjustesChat\.actual\(\)\.llaveViva != nil/.test(ext), 'solo textos o enlaces, en el iPhone de un atleta (con la llave del móvil)');
+  check(/ChatAviso\.pedir\(llave, \["accion": "responder", "texto": String\(t\.prefix\(4000\)\), "cliente": UUID\(\)\.uuidString\.lowercased\(\)\]\)/.test(ext), 'se manda como «Escribir a mi coach» de Siri');
+  check(/"Enviar a tu coach"/.test(ext) && /"Dejarlo para la app"/.test(ext) && /CompartirDatos\.sumar\(\[p\]\)/.test(ext), 'se puede cambiar antes; si no sale, se queda en la app con lo escrito');
+  check(/keychain-access-groups/.test(ent) && /FBEGrupoLlavero/.test(pl) && /FBE5A1D10000000000000F16 \/\* WidgetsDatos\.swift in Sources \*\/,/.test(pbx), 'la extensión lee la llave del llavero compartido (permiso y WidgetsDatos.swift)');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

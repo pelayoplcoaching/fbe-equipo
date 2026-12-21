@@ -20,6 +20,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FBEGrupoLlavero</key>
+	<string>$(AppIdentifierPrefix)com.fuerzabasadaenevidencia.equipo.compartido</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

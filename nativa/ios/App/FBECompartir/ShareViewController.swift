@@ -17,6 +17,11 @@ final class ShareViewController: UIViewController {
     private let texto = UILabel()
     private let rueda = UIActivityIndicatorView(style: .large)
     private let boton = UIButton(type: .system)
+    /// (1.0.10, F16) un texto o un enlace, directo a tu coach (con la llave del móvil, como «Escribir a mi coach» de Siri)
+    private let caja = UITextView()
+    private let enviar = UIButton(type: .system)
+    private let paraLaApp = UIButton(type: .system)
+    private var pendientes: [CompartirDatos.Pendiente] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -56,7 +61,31 @@ final class ShareViewController: UIViewController {
         boton.configuration = c
         boton.isHidden = true
         boton.addTarget(self, action: #selector(cerrar), for: .touchUpInside)
-        let pila = UIStackView(arrangedSubviews: [rueda, icono, titulo, texto, boton])
+        // (1.0.10, F16) la caja con el texto y los dos botones (ocultos hasta que toque)
+        caja.font = .preferredFont(forTextStyle: .body)
+        caja.adjustsFontForContentSizeCategory = true
+        caja.layer.cornerRadius = 12
+        caja.backgroundColor = .secondarySystemBackground
+        caja.textContainerInset = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
+        caja.isHidden = true
+        caja.accessibilityLabel = "Mensaje para tu coach"
+        caja.heightAnchor.constraint(greaterThanOrEqualToConstant: 110).isActive = true
+        var e = UIButton.Configuration.filled()
+        e.title = "Enviar a tu coach"
+        e.image = UIImage(systemName: "paperplane.fill")
+        e.imagePadding = 8
+        e.baseBackgroundColor = morado
+        e.cornerStyle = .large
+        e.buttonSize = .large
+        enviar.configuration = e
+        enviar.isHidden = true
+        enviar.addTarget(self, action: #selector(enviarAlCoach), for: .touchUpInside)
+        var a = UIButton.Configuration.plain()
+        a.title = "Dejarlo para la app"
+        paraLaApp.configuration = a
+        paraLaApp.isHidden = true
+        paraLaApp.addTarget(self, action: #selector(dejarParaLaApp), for: .touchUpInside)
+        let pila = UIStackView(arrangedSubviews: [rueda, icono, titulo, texto, caja, enviar, paraLaApp, boton])
         pila.axis = .vertical
         pila.alignment = .fill
         pila.spacing = 16
@@ -81,6 +110,14 @@ final class ShareViewController: UIViewController {
 
     private func terminar(_ r: Guardador.Resultado) {
         let destino = para
+        // (1.0.10, F16) solo textos o enlaces, en el iPhone de un atleta (con la llave del móvil) y sin elegir a un atleta: se
+        // pueden mandar a tu coach desde aquí, sin abrir la app
+        if !r.nuevos.isEmpty, r.nuevos.allSatisfy({ $0.archivo.isEmpty }), destino == nil || destino?.id == "coach",
+           AjustesChat.actual().llaveViva != nil {
+            pendientes = r.nuevos.map { var x = $0; x.para = destino?.id; return x }
+            componer(r.nuevos.compactMap { $0.texto }.joined(separator: "\n"))
+            return
+        }
         CompartirDatos.sumar(destino == nil ? r.nuevos : r.nuevos.map { var x = $0; x.para = destino?.id; return x })
         rueda.stopAnimating()
         rueda.isHidden = true
@@ -110,6 +147,72 @@ final class ShareViewController: UIViewController {
         if r.textos > 0 { partes.append(r.textos == 1 ? "1 texto" : "\(r.textos) textos") }
         guard let ultima = partes.popLast() else { return "" }
         return partes.isEmpty ? ultima : partes.joined(separator: ", ") + " y " + ultima
+    }
+
+    // MARK: - (1.0.10, F16) Enviar a tu coach sin abrir la app
+
+    private func componer(_ t: String) {
+        rueda.stopAnimating()
+        rueda.isHidden = true
+        icono.isHidden = false
+        icono.image = UIImage(systemName: "bubble.left.and.text.bubble.right.fill")
+        titulo.text = "Para tu coach"
+        texto.text = "Puedes cambiarlo antes de enviarlo."
+        caja.text = String(t.prefix(CompartirDatos.maxTexto))
+        caja.isHidden = false
+        enviar.isHidden = false
+        paraLaApp.isHidden = false
+        UIAccessibility.post(notification: .screenChanged, argument: titulo)
+    }
+
+    @objc private func enviarAlCoach() {
+        let t = caja.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let llave = AjustesChat.actual().llaveViva else { dejarParaLaApp(); return }
+        enviar.isEnabled = false
+        paraLaApp.isEnabled = false
+        caja.isEditable = false
+        var c = enviar.configuration
+        c?.showsActivityIndicator = true
+        enviar.configuration = c
+        ChatAviso.pedir(llave, ["accion": "responder", "texto": String(t.prefix(4000)), "cliente": UUID().uuidString.lowercased()]) { res in
+            Task { @MainActor in self.enviado(res != nil, texto: t) }
+        }
+    }
+
+    private func enviado(_ ok: Bool, texto t: String) {
+        caja.isHidden = true
+        enviar.isHidden = true
+        paraLaApp.isHidden = true
+        boton.isHidden = false
+        if ok {
+            icono.image = UIImage(systemName: "checkmark.circle.fill")
+            titulo.text = "Enviado a tu coach"
+            texto.text = "Lo verás en el chat al abrir FBE Equipo."
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } else {
+            // (si no sale, se queda en la app con lo escrito, para enviarlo desde allí)
+            if var p = pendientes.first {
+                p.texto = String(t.prefix(CompartirDatos.maxTexto))
+                CompartirDatos.sumar([p])
+            }
+            icono.image = UIImage(systemName: "exclamationmark.triangle.fill")
+            titulo.text = "No se ha podido enviar"
+            texto.text = "Abre FBE Equipo y lo tendrás escrito en el chat para enviarlo."
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        }
+        UIAccessibility.post(notification: .screenChanged, argument: titulo)
+    }
+
+    @objc private func dejarParaLaApp() {
+        CompartirDatos.sumar(pendientes)
+        caja.isHidden = true
+        enviar.isHidden = true
+        paraLaApp.isHidden = true
+        boton.isHidden = false
+        icono.image = UIImage(systemName: "checkmark.circle.fill")
+        titulo.text = "Listo para enviar"
+        texto.text = "Abre FBE Equipo: lo tendrás escrito en el chat."
+        UIAccessibility.post(notification: .screenChanged, argument: titulo)
     }
 
     @objc private func cerrar() {

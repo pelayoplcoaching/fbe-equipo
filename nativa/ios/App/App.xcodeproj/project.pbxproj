@@ -20,6 +20,7 @@
 		FBE5A1D0000000000000000C /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D0000000000000000D /* ViewController.swift */; };
 		FBE5A1D0000000000000000F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FBE5A1D00000000000000010 /* PrivacyInfo.xcprivacy */; };
 		FBE5A1D10000000000000002 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
+		FBE5A1D10000000000000F16 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
 		FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
 		FBE5A1D10000000000000005 /* Descanso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000004 /* Descanso.swift */; };
 		FBE5A1D10000000000000006 /* Descanso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000004 /* Descanso.swift */; };
@@ -886,6 +887,7 @@
 			files = (
 				FBE5919E8EE0413A4E2F8884 /* CompartirDatos.swift in Sources */,
 				FBE57863654A6104FB5AF8FF /* ShareViewController.swift in Sources */,
+				FBE5A1D10000000000000F16 /* WidgetsDatos.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
