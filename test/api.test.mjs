@@ -1956,10 +1956,10 @@ console.log('\nv0.56: notas de voz, encuestas, «escuchado» y reacciones a eleg
     let veces = 0;
     const sinRed = crearApi({ ...b, auth: b.auth, storage: b.storage, select: b.select.bind(b), update: b.update.bind(b), delete: b.delete.bind(b), upsert: b.upsert.bind(b), insert: b.insert.bind(b),
       rpc: async (n, a) => { if (n === 'voz_limite_seg') { veces++; if (veces === 1) throw new Error('Failed to fetch'); } return b.rpc(n, a); } });
-    check(await sinRed.vozLimite() === 60 && await sinRed.vozLimite() === 120, 'si la pregunta falla por la red, el minuto ahora y se vuelve a preguntar después');
+    check(await sinRed.vozLimite() === 60 && await sinRed.vozLimite() === 180, 'si la pregunta falla por la red, el minuto ahora y se vuelve a preguntar después');
   }
-  check(await lanza(() => api.enviarMensaje(aAna.id, { archivo: new File([new Uint8Array(3 * 1048576 + 1)], 'n.webm', { type: 'audio/webm' }), autor: 'atleta', duracion_seg: 10 }))
-    && await lanza(() => api.enviarMensaje(aAna.id, { archivo: new File([new Uint8Array(10)], 'n.wav', { type: 'audio/wav' }), autor: 'atleta', duracion_seg: 10 })), 'más de 3 MB o un formato que no es de los de grabar, no');
+  check(await lanza(() => api.enviarMensaje(aAna.id, { archivo: new File([new Uint8Array(4718593)], 'n.webm', { type: 'audio/webm' }), autor: 'atleta', duracion_seg: 10 }))
+    && await lanza(() => api.enviarMensaje(aAna.id, { archivo: new File([new Uint8Array(10)], 'n.wav', { type: 'audio/wav' }), autor: 'atleta', duracion_seg: 10 })), 'más de 4,5 MB (157) o un formato que no es de los de grabar, no');
   const convA = await api.conversacion(aAna.id);
   check(convA.find((c) => c.id === mV.id)?.medio === 'audio' && convA.find((c) => c.id === mV.id).archivo?.onda?.length === 40, 'en el chat, una nota de voz (con su onda para dibujarla)');
   // «Escuchado»
@@ -2093,8 +2093,8 @@ console.log('\nv0.57: los vídeos de técnica (migración 035)');
   check(rv.voz_archivo_id && rv.voz?.ruta && Number(rv.voz_inicio) === 1.23 && rv.voz.duracion_seg === 10 && cuboDe(rv.voz.ruta) === 'voz', 'el coach graba su voz sobre el vídeo (una nota de voz en el bucket «voz», desde el 0:01,2)');
   const rv2 = await api.guardarVozVideo(v, new File([new Uint8Array(1500)], 'v.webm', { type: 'audio/webm' }), { inicio: 0, seg: 4 });
   check(rv2.voz_archivo_id !== rv.voz_archivo_id && !(await b.sql(`select 1 from archivos where id = $1`, [rv.voz_archivo_id])).length, 'grabarla otra vez cambia la de antes (que se borra)');
-  check(await lanza(() => api.guardarVozVideo(v, new File([new Uint8Array(4 * 1048576)], 'g.webm', { type: 'audio/webm' }), { seg: 5 })) && await lanza(() => api.guardarVozVideo(v, new File(['x'], 'a.txt', { type: 'text/plain' }), { seg: 5 })),
-    'una voz de más de 3 MB, o que no es audio, no');
+  check(await lanza(() => api.guardarVozVideo(v, new File([new Uint8Array(5 * 1048576)], 'g.webm', { type: 'audio/webm' }), { seg: 5 })) && await lanza(() => api.guardarVozVideo(v, new File(['x'], 'a.txt', { type: 'text/plain' }), { seg: 5 })),
+    'una voz de más de 4,5 MB (157), o que no es audio, no');
   // El fotograma al chat de Ana (una foto del coach)
   const msg = await api.enviarFotograma(v, new Blob([new Uint8Array(300)], { type: 'image/jpeg' }), { texto: 'En el 0:01,5 de tu vídeo' });
   const [adj] = await b.sql(`select tipo, subido_por, mime, derivado_de from archivos where id = $1`, [msg.archivo_id]);

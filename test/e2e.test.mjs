@@ -5419,24 +5419,24 @@ if (parte(PRINCIPAL)) try {
   await grabando.waitFor();
   await p.getByRole('button', { name: 'Parar y escucharla' }).waitFor();
   const contador = await grabando.locator('.chat-grabando-tiempo', { hasText: /^0:0\d$/ }).waitFor({ timeout: 5000 }).then(() => true, () => false);
-  check(contador && (await grabando.textContent()).includes('Hasta 2 minutos') && await grabando.locator('.chat-grabando-onda span').count() === 28, 'graba con el tiempo, la onda en vivo y el límite a la vista: «0:01» y «Hasta 2 minutos» (v0.179)');
+  check(contador && (await grabando.textContent()).includes('Hasta 3 minutos') && await grabando.locator('.chat-grabando-onda span').count() === 28, 'graba con el tiempo, la onda en vivo y el límite a la vista: «0:01» y «Hasta 3 minutos» (v0.179; tres con la 157)');
   await revisar('voz-grabando');
   await p.waitForTimeout(1500);
-  // Los últimos 10 segundos (el reloj de la prueba se adelanta: no hace falta esperar dos minutos)
-  await p.evaluate(() => { const t0 = performance.now(); window.__fbeRelojVoz = () => performance.now() + 110000 + 0 * t0; });
+  // Los últimos 10 segundos (el reloj de la prueba se adelanta: no hace falta esperar tres minutos)
+  await p.evaluate(() => { const t0 = performance.now(); window.__fbeRelojVoz = () => performance.now() + 170000 + 0 * t0; });
   await p.locator('.chat-grabando.acaba').waitFor();
-  check((await grabando.textContent()).includes('Quedan') && /^1:5\d$/.test((await grabando.locator('.chat-grabando-tiempo').textContent()).trim()), 'en los últimos 10 segundos avisa («Quedan 9 s»)');
-  // A los dos minutos se para sola, y lo grabado se queda para escucharlo y enviarlo
-  await p.evaluate(() => { window.__fbeRelojVoz = () => performance.now() + 121000; });
+  check((await grabando.textContent()).includes('Quedan') && /^2:5\d$/.test((await grabando.locator('.chat-grabando-tiempo').textContent()).trim()), 'en los últimos 10 segundos avisa («Quedan 9 s»)');
+  // A los tres minutos se para sola, y lo grabado se queda para escucharlo y enviarlo
+  await p.evaluate(() => { window.__fbeRelojVoz = () => performance.now() + 181000; });
   const revisarVoz = p.getByRole('group', { name: 'Nota de voz grabada' });
   await revisarVoz.waitFor();
   await p.evaluate(() => { delete window.__fbeRelojVoz; });
-  check((await revisarVoz.textContent()).includes('Has llegado a los 2 minutos: se ha parado sola') && await revisarVoz.getByRole('button', { name: 'Enviar la nota de voz' }).count() === 1
-    && await revisarVoz.getByRole('button', { name: 'Eliminar la nota de voz' }).count() === 1, 'a los dos minutos se para sola: «Has llegado a los 2 minutos», y se queda para escucharla, enviarla o borrarla');
+  check((await revisarVoz.textContent()).includes('Has llegado a los 3 minutos: se ha parado sola') && await revisarVoz.getByRole('button', { name: 'Enviar la nota de voz' }).count() === 1
+    && await revisarVoz.getByRole('button', { name: 'Eliminar la nota de voz' }).count() === 1, 'a los tres minutos se para sola: «Has llegado a los 3 minutos», y se queda para escucharla, enviarla o borrarla');
   check(await hay(p.locator('.chat-grabando'), 0) && await p.evaluate(() => window.__pistas.length > 0 && window.__pistas.every((t) => t.readyState === 'ended')), 'y el micro se suelta en cuanto para (sin el indicador encendido)');
   await revisarVoz.locator('audio[src^="blob:"]').first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
-  await revisarVoz.getByRole('button', { name: /^Escuchar la nota de voz \(2:00\)/ }).first().waitFor({ timeout: 15000 }).catch(() => {});
-  check(await revisarVoz.getByRole('button', { name: /^Escuchar la nota de voz \(2:00\)/ }).count() === 1 && await revisarVoz.locator('audio[src^="blob:"]').count() === 1, 'se puede escuchar antes (2:00)');
+  await revisarVoz.getByRole('button', { name: /^Escuchar la nota de voz \(3:00\)/ }).first().waitFor({ timeout: 15000 }).catch(() => {});
+  check(await revisarVoz.getByRole('button', { name: /^Escuchar la nota de voz \(3:00\)/ }).count() === 1 && await revisarVoz.locator('audio[src^="blob:"]').count() === 1, 'se puede escuchar antes (3:00)');
   const vel = revisarVoz.getByRole('button', { name: /^Velocidad/ });
   await vel.click();
   check((await vel.getAttribute('aria-label')).includes('1,5×'), 'a 1×, 1,5× o 2×');
@@ -5445,11 +5445,11 @@ if (parte(PRINCIPAL)) try {
   const burbujaVoz = p.locator('.burbuja.mia.con-voz').last();
   await burbujaVoz.waitFor();
   await burbujaVoz.locator('.voz-play').waitFor({ timeout: 10000 });
-  check(/2:00/.test(await burbujaVoz.locator('.voz-play').getAttribute('aria-label')) && await burbujaVoz.locator('.voz-onda span').count() >= 8, 'enviada: sale en su burbuja, con ▶, su onda y su duración (2:00)');
+  check(/3:00/.test(await burbujaVoz.locator('.voz-play').getAttribute('aria-label')) && await burbujaVoz.locator('.voz-onda span').count() >= 8, 'enviada: sale en su burbuja, con ▶, su onda y su duración (3:00)');
   check(await p.evaluate(() => window.__sonidos.includes('enviado')), 'y suena el tono de «enviado» (con el chat abierto)');
   await p.waitForFunction(() => (JSON.parse(localStorage.getItem('fbe-demo-v2')).archivos || []).some((a) => a.tipo === 'audio'), null, { timeout: 5000 }).catch(() => {});
   const filaV = (await demo()).archivos.filter((a) => a.tipo === 'audio').at(-1);
-  check(filaV && filaV.duracion_seg === 120 && filaV.mime === 'audio/webm' && filaV.onda?.length === 40 && /\/audio-.*\.webm$/.test(filaV.ruta), 'se guarda como nota de voz: 120 s (081), audio/webm, su onda y su ruta audio-…');
+  check(filaV && filaV.duracion_seg === 180 && filaV.mime === 'audio/webm' && filaV.onda?.length === 40 && /\/audio-.*\.webm$/.test(filaV.ruta), 'se guarda como nota de voz: 180 s (157), audio/webm, su onda y su ruta audio-…');
   // Mantener pulsado y deslizar a la izquierda: se cancela (no se envía nada)
   const caja = await micro.boundingBox();
   const cx = caja.x + caja.width / 2, cy = caja.y + caja.height / 2;
