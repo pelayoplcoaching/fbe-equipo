@@ -7814,6 +7814,15 @@ if (parte('Vídeos: el análisis automático')) try {
   console.log('  ✗ el análisis automático de los vídeos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (21/12/2026) con la zona de la hora de un iPhone imitada: la puerta, la cabecera y el chat, como en el simulador
+if (parte('La zona de la hora del iPhone')) try {
+  const { probarHora } = await import('./e2e-hora.mjs');
+  await probarHora({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la zona de la hora del iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (19/12/2026) «Tu año como coach»: en diciembre (reloj fijo), la tarjeta del panel, la historia, compartir sin nombres y Cuenta
 if (parte('Tu año como coach')) try {
   const { probarAnioCoach } = await import('./e2e-anio-coach.mjs');

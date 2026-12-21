@@ -106,8 +106,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* (arreglo 17/12/2026, lo vio Victoria) En el iPhone en vertical, la cabecera pegada (top: la zona de la hora) bajaba de su
    sitio (12 px) a debajo de la hora y tapaba lo primero de cada pantalla (el titular de Hoy, la entradilla de Semana, las
    pestanas del perfil, la primera burbuja del chat). Con la zona de la hora encima en su sitio, ya no baja: tapa nada.
-   En horizontal, en el ordenador y sin muesca, la zona mide 0 y no cambia nada. */
-.contenido > .cabecera:first-child { margin-top: env(safe-area-inset-top, 0px); }
+   En horizontal, en el ordenador y sin muesca, la zona mide 0 y no cambia nada.
+   (21/12/2026, visto en el simulador) menos los 12 px de arriba de .contenido: entre la hora y la cabecera quedaba una
+   franja con el fondo de la pagina. Asi se tocan, y la cabecera empieza justo donde se pega */
+.contenido > .cabecera:first-child { margin-top: max(0px, env(safe-area-inset-top, 0px) - var(--esp-12)); }
 .cabecera .titulo { flex: 1; min-width: 0; }
 .cabecera h1 { font-size: var(--tipo-titulo-s); font-stretch: var(--ancho-titulo); font-weight: 800; line-height: var(--tipo-titulo-s-lh); letter-spacing: var(--tipo-titulo-s-tr); }
 .cabecera .sub { font-size: var(--letra-13-5); color: var(--tinta-2); margin-top: 1px; }
@@ -4928,13 +4930,16 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
   .tabla-pauta .fbe-series td::before { content: none; display: none; }
   .tabla-pauta td[data-col="Kilos"] { min-width: 0; }
-  .tabla-pauta tbody tr[data-fila]:has(> td) > td[data-col="Kilos"]:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 26; }
+  .tabla-pauta .con-pasos > .paso { height: 40px; min-height: 0; }
   .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
   .tabla-pauta .fbe-series-caja.en-editor .fbe-series { width: 100%; table-layout: fixed; }
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
   .tabla-pauta .fbe-series thead th { white-space: normal; }
   .editor-sesion-barra { flex-wrap: wrap; }
+  .editor-sesion-barra > .menu-sesion { max-width: 150px; }
 }
+/* en un movil muy estrecho, sin - y +: la cifra manda (se escribe) */
+@media (max-width: 359px) { .tabla-pauta .con-pasos { grid-template-columns: minmax(0, 1fr); } .tabla-pauta .con-pasos > .paso { display: none; } }
 
 /* ---------- v0.185: el editor manual, segunda tanda (revisar antes de publicar, que cambia, varios a la vez, historial) ---------- */
 .duracion-sesion { flex: none; display: inline-flex; align-items: center; gap: var(--esp-4); color: var(--tinta-3); white-space: nowrap; }
@@ -4957,7 +4962,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .varios-fila { display: flex; align-items: center; gap: var(--esp-8); min-height: 40px; }
 .varios-fila input[type="checkbox"] { width: 20px; height: 20px; flex: none; accent-color: var(--morado); }
 .historial-editor li { display: grid; gap: var(--esp-2); padding-bottom: var(--esp-8); border-bottom: var(--filo-fino) solid var(--linea); }
-.historial-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
+.edh-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
 .marca-buscador { margin-left: var(--esp-8); padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--morado); font-weight: 600; }
 /* (v0.186) en bloque: en linea se montaba sobre la variante cuando el ejercicio no lleva ayuda de la guia entre medias */
 .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; }

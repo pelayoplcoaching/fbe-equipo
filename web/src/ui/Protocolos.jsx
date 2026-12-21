@@ -558,7 +558,7 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
     if (o2 && panel.current) o2.observe(panel.current);
     // (84) el índice, pegado justo debajo de la cabecera de la app
     const cab = document.querySelector('.cabecera');
-    if (cab && raiz.current) raiz.current.style.setProperty('--prot-arriba', `${cab.getBoundingClientRect().height}px`);
+    if (cab && raiz.current) raiz.current.style.setProperty('--prot-arriba', `${cab.getBoundingClientRect().height + (parseFloat(getComputedStyle(cab).top) || 0)}px`);
     return () => { window.removeEventListener('scroll', alBajar); if (raf) cancelAnimationFrame(raf); o2?.disconnect(); };
   }, [p.id, conDatos, st.activo]);
   // (F3, F15, 32, 34, 27, 94) marcar hoy u otro día de la semana: su toque, sin conexión se queda en el móvil, se anuncia,

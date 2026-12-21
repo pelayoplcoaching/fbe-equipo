@@ -108,8 +108,10 @@ console.log('\nFunción por función');
   const SUYAS = new Set(['travesia_semanas', 'travesia_envios']);
   const escritas = async () => new Map((await q(`select relname t, n_tup_ins + n_tup_upd + n_tup_del n from pg_stat_xact_user_tables where n_tup_ins + n_tup_upd + n_tup_del > 0`)).map((x) => [x.t, Number(x.n)]));
   const probar = async (uid) => {
-    const fugas = [], cambios = [];
-    let llamadas = 0, antes = new Map();
+    const fugas = [], cambios = []; let mal = false;
+    // (lo que ya llevaban contado las pruebas de antes no es de nadie: se parte de ahí. Sin esto, según lo que tardara Postgres en
+    // recoger sus cuentas, la primera función cargaba con los cambios de «Tabla por tabla»: falló así una vez, el 21/12/2026)
+    let llamadas = 0, antes = await escritas();
     for (const f of conId) for (const [t, id] of candidatos) {
       await db.exec('begin');
       await entrar(uid);
@@ -123,9 +125,10 @@ console.log('\nFunción por función');
         const ahora = await escritas();
         for (const [k, n] of ahora) if (n > (antes.get(k) || 0) && !SUYAS.has(k)) cambios.push(`${f.nombre} con un id de ${t} \u2192 ${k}`);
         antes = ahora;
-      } catch { /* la base dice que no */ }
+      } catch { mal = true; /* la base dice que no */ }
       await db.exec('rollback');
       await db.exec('reset role');
+      if (mal) { antes = await escritas(); mal = false; }   // (y lo que dejó a medias una que falla no es de la siguiente)
     }
     return { llamadas, fugas: [...new Set(fugas)], cambios: [...new Set(cambios)] };
   };

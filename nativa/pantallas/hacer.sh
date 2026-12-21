@@ -42,5 +42,5 @@ done
 # más pequeñas (la mitad), para mirarlas sin que pesen
 for f in "$out"/*.png; do sips -Z 1300 "$f" >/dev/null 2>&1 || true; done
 echo "$nombre" > "$out/simulador.txt"
-xcrun simctl spawn "$udid" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|fault" | tail -n 60 > "$out/registro.txt" || true
+xcrun simctl spawn "$udid" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|fault" | grep -v "makeImagePlus" | tail -n 60 > "$out/registro.txt" || true
 ls -la "$out"

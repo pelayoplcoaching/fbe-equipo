@@ -57,8 +57,14 @@
 .rev-comentarios { display: grid; gap: var(--esp-6); }
 .rev-comentarios li { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
 
-.rev-uno-barra { display: flex; align-items: center; gap: var(--esp-10); flex-wrap: wrap; position: sticky; top: var(--esp-8); z-index: 2; }
+.rev-uno-barra { display: flex; align-items: center; gap: var(--esp-10); flex-wrap: wrap; position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 2; }
 .rev-uno-salir { margin-left: auto; }
+/* (21/12/2026) debajo de la cabecera encogida (40 px), que la tapaba a medias; en el movil, en una sola linea */
+@media (max-width: 699px) {
+  .rev-uno-barra.rev-uno-barra { flex-wrap: nowrap; gap: var(--esp-6); padding: var(--esp-8) var(--esp-10); }
+  .rev-uno-barra > .btn { padding-inline: var(--esp-10); }
+  .rev-uno-barra > * { flex: none; white-space: nowrap; }
+}
 
 .rev-pausados summary { cursor: pointer; min-height: 32px; }
 .rev-pausados ul { display: grid; gap: var(--esp-10); margin-top: var(--esp-10); }
@@ -126,7 +132,7 @@
 /* v0.193: tercera tanda (el chat, los videos y el editor dentro de la revision) */
 .rev-pestanas { flex-wrap: wrap; }
 .rev-dos { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--esp-12); align-items: start; }
-.rev-lado-chat { position: sticky; top: var(--esp-8); min-width: 0; }
+.rev-lado-chat { position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); min-width: 0; }
 .rev-ultimos, .rev-audios { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-6); }
 .rev-ultimos li { display: grid; gap: var(--esp-2); padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); overflow-wrap: anywhere; }
 .rev-ultimos li.mio { border-left: var(--filo-marca) solid var(--morado); }
@@ -139,6 +145,8 @@
 .rev-editor-env { display: grid; gap: var(--esp-12); min-width: 0; }
 .rev-editor-env.con-lado { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; }
 .rev-editor-lado { display: grid; gap: var(--esp-10); min-width: 0; max-height: 82vh; overflow-y: auto; position: sticky; top: var(--esp-8); }
+/* (21/12/2026) en la revision uno a uno, debajo de la cabecera y de su barra */
+.rev-uno .rev-lado-chat, .rev-uno .rev-editor-lado { top: calc(128px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 144px); overflow-y: auto; }
 .rev-editor-caja, .rev-editor { min-width: 0; }
 .rev-opcion { align-items: flex-start; font-size: var(--letra-13); color: var(--tinta-2); }
 .rev-cierre h2 { margin: 0; font-size: var(--letra-20); }
@@ -304,7 +312,7 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 
 /* Dos columnas (en ancho): la lista a la izquierda y la tarjeta a la derecha */
 .revisar-columnas { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: var(--esp-16); align-items: start; }
-.revisar-col-lista { position: sticky; top: var(--esp-12); max-height: calc(100vh - 7rem); overflow-y: auto; border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); background: var(--hoja); }
+.revisar-col-lista { position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 7rem); overflow-y: auto; border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); background: var(--hoja); }
 .revisar-col-lista ul { list-style: none; margin: 0; padding: var(--esp-4); display: grid; gap: var(--esp-2); }
 .revisar-fila { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); padding: var(--esp-8) var(--esp-10); border: 0; border-radius: var(--r-10); background: transparent; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
 .revisar-fila:hover { background: var(--hoja-2); }

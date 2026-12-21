@@ -879,7 +879,7 @@ function HistorialEjercicio({ atletaId, pauta, nombre, pautadas, alCerrar }) {
             const v = x.pauta ? pautaAtleta(x.pauta) : null;
             return (
               <li key={k}>
-                <span class="historial-fecha"><strong>{x.fecha ? fmtConDia(x.fecha) : 'Sin fecha'}</strong>{x.record && <span class="mini marca-buscador">mejor marca</span>}</span>
+                <span class="edh-fecha"><strong>{x.fecha ? fmtConDia(x.fecha) : 'Sin fecha'}</strong>{x.record && <span class="mini marca-buscador">mejor marca</span>}</span>
                 {v && <span class="mini secundario num">Pautado: {[v.series, v.esfuerzo, v.carga].filter(Boolean).join(' · ')}</span>}
                 <span class="peq num">{x.series.map((s, i) => <Fragment key={i}>{i ? '  ·  ' : ''}<span class="fb6-hs" data-esf={esfDe(s)} style={estiloEsf(esfDe(s))}>{textoSerieHecha(s)}</span></Fragment>)}</span>
                 {x.mejor != null && <span class="mini secundario num">1RM estimado: {num(x.mejor, 1)} kg</span>}

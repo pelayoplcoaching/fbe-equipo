@@ -13,6 +13,8 @@
 .app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n), .pta-telon > .pta-baja:not(#n):not(#n):not(#n) { width: 100%; max-width: 30rem; margin: 0 auto; padding: var(--esp-24) var(--esp-22) calc(env(safe-area-inset-bottom, 0px) + var(--esp-22));
   border-radius: var(--r-24) var(--r-24) 0 0; background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: var(--sombra-hoja); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n), .pta-telon > .pta-baja:not(#n):not(#n):not(#n) { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* (21/12/2026, visto en el simulador) en el iPhone, el cielo llega hasta arriba: sin la franja clara detras de la hora */
+html.hay-puerta body::before { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 /* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva tambien la bienvenida del dia) */
 .pta-marca:not(#n):not(#n):not(#n) { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + var(--esp-18)); left: max(var(--esp-22), env(safe-area-inset-left, 0px)); color: var(--blanco); font-size: var(--letra-18); text-shadow: 0 0 var(--esp-12) var(--tinta-noche), 0 0 var(--esp-4) var(--tinta-noche); }
 .pta-marca .marca:not(#n):not(#n):not(#n) { gap: var(--esp-10); color: inherit; }
