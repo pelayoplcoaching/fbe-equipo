@@ -199,5 +199,21 @@ console.log('Belleza G 83, «A quién escribir» con la foto de cada atleta');
   check(/if pleno, let datos = AlmacenWidgets\.fotoAtleta\(p\.id\), let foto = UIImage\(data: datos\)/.test(cw) && /\} else if pleno \{/.test(cw), 'con su foto (la de los avisos); sin ella o en modo tintado, sus iniciales');
 }
 
+console.log('La política (2026-12.80, aprobada por Pelayo el 21/12 a las 14:54)');
+{
+  const LV = await import('../web/src/legal-version.js');
+  const LG = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const sec = (t) => (LG.PRIVACIDAD.find((x) => x[0] === t) || [])[1] || '';
+  check(LV.VERSION_LEGAL === '2026-12.80' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente, la 2026-12.80 (sin migración; sin la 153, la de siempre)');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.80' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.79', '2026-12.80').length === 1, 'y su aviso corto');
+  const m = sec('Los mensajes desde el aviso'), a = sec('La app de iPhone');
+  check(m.includes('Tu coach puede marcar un mensaje como importante: en el iPhone, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, lo quitas en Ajustes del iPhone → Notificaciones → FBE Equipo.'), 'F9, tal cual');
+  check(m.includes('Si enciendes «Mensajes en el buscador del iPhone» (en Avisos, apartado Mensajes), los últimos mensajes con texto de los chats que abres se guardan en el buscador de ese iPhone, no en nuestro servidor. Al apagarlo o al cerrar sesión, se borran.'), 'F14, tal cual');
+  check(m.includes('Cuando envías un mensaje, la app le dice a tu iPhone con quién hablas (el nombre, nunca el texto) para que te sugiera esa conversación al compartir algo desde otra app. Se borra al cerrar sesión.'), 'F15, tal cual');
+  check(a.includes('El widget «Tu coach» enseña cuántos mensajes suyos tienes sin leer y cuándo te escribió, nunca lo que dice.'), 'F28, tal cual');
+  check(a.includes('En el iPhone de tu coach, tu foto de perfil se guarda en el propio móvil para enseñarla en los avisos de tus mensajes. Se borra al cerrar sesión.'), 'F4, tal cual');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);
