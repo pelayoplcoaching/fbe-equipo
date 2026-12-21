@@ -48,7 +48,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_156, VERSION_LEGAL_SIN_153, VERSION_LEGAL_SIN_152, VERSION_LEGAL_SIN_151, VERSION_LEGAL_SIN_150, VERSION_LEGAL_SIN_149, VERSION_LEGAL_SIN_148, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_157, VERSION_LEGAL_SIN_156, VERSION_LEGAL_SIN_153, VERSION_LEGAL_SIN_152, VERSION_LEGAL_SIN_151, VERSION_LEGAL_SIN_150, VERSION_LEGAL_SIN_149, VERSION_LEGAL_SIN_148, VERSION_LEGAL_SIN_147, VERSION_LEGAL_SIN_146, VERSION_LEGAL_SIN_145, VERSION_LEGAL_SIN_143, VERSION_LEGAL_SIN_142, VERSION_LEGAL_SIN_141, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -563,7 +563,7 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_152', 'comunidad_mis_datos_152', 'comunidad_invitados', 'comunidad_sin_invitados', 'comunidad_ayudantes', 'comunidad_ayudante_panel',
   // (153) la pregunta de si está la 153 solo comprueba
   'mensajes_153',
-  'pegatinas_154', 'chat_155', 'chat_156', /* (154, 155, 156) solo dicen si está su migración */
+  'pegatinas_154', 'chat_155', 'chat_156', 'voz_157', /* (154, 155, 156, 157) solo dicen si está su migración */
   'chat_una_vez_caducar', /* (156) la limpieza de lo de ver una vez: no cambia nada de lo que se ve al abrir */
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
@@ -1452,6 +1452,15 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v156;
     },
+    // (157, audios) ¿Tiene la base las notas de voz de tres minutos (y responder a un momento de una nota)?
+    async voz157() {
+      if (!api._v157) {
+        const pr = (async () => { try { return (await b.rpc('voz_157', {})) === true; } catch (e) { return /voz_157|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(`${e?.message || ''} ${e?.code || ''}`) ? false : null; } })();
+        api._v157 = pr;
+        pr.then((x) => { if (x == null && api._v157 === pr) api._v157 = null; });
+      }
+      return api._v157;
+    },
     // (156, W14) Abrir una foto o un vídeo de ver una vez: la base lo da una vez; se descarga a la memoria (sin caché) y, ya
     // descargado, se borra al momento (de Storage, si se puede desde aquí, y su fila). Si la descarga falla, no se cierra: se
     // puede reintentar en los 10 minutos siguientes. Devuelve { url (blob:, para revocar), video }
@@ -2099,6 +2108,8 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.mensajes153()), VERSION_LEGAL_SIN_153],
         // (156) las fotos y los vídeos de ver una vez: sin la 156, la 2026-12.82
         [si(() => api.chat156()), VERSION_LEGAL_SIN_156],
+        // (157) las notas de voz de tres minutos: sin la 157, la 2026-12.83
+        [si(() => api.voz157()), VERSION_LEGAL_SIN_157],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
       recordarLegal(backend, VERSION_LEGAL);
@@ -3891,7 +3902,7 @@ export function crearApi(backend, opciones = {}) {
       return api._c034;
     },
     async exigir034() { if (!(await api.chat034())) throw new Error(AVISO_034); },
-    // (v0.179, 081) cuánto puede durar una nota de voz en esta base: dos minutos con la 081; sin ella, el minuto de siempre.
+    // (v0.179, 081) cuánto puede durar una nota de voz en esta base: dos minutos con la 081 (tres con la 157); sin ella, el minuto de siempre.
     // Si la pregunta falla por otra cosa (sin red), el minuto ahora y se vuelve a preguntar la próxima vez.
     async vozLimite() {
       if (typeof backend.rpc !== 'function') return LIMITE_VOZ_SIN_081;
@@ -4179,7 +4190,7 @@ export function crearApi(backend, opciones = {}) {
       if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante, pegatina, respondeSeg });
       const esPdf = archivo.type === 'application/pdf';
       const esVideo = /^video\//.test(archivo.type || '');
-      // (v0.56) una nota de voz: hasta dos minutos (081; sin ella, uno) y 3 MB, sin pie
+      // (v0.56) una nota de voz: hasta tres minutos y 4,5 MB con la 157 (dos y 3 MB con la 081; sin ella, uno), sin pie
       const esAudio = /^audio\//.test(archivo.type || '');
       if (esPdf && archivo.size > PDF_MAX_MB * 1024 * 1024) throw new Error(`El PDF pesa más de ${PDF_MAX_MB} MB`);
       if (esPdf) await api.exigir033();

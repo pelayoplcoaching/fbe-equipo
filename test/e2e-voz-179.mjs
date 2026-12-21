@@ -51,8 +51,8 @@ export async function probarVoz179({ navegador, check, base = 'http://localhost:
     await cerrarAvisos();
     await p.locator('.tab', { hasText: 'Mensajes' }).first().click();
     await micro.waitFor({ timeout: 15000 });
-    await p.waitForFunction(() => /hasta 2 minutos/.test(document.querySelector('.chat-micro')?.getAttribute('aria-label') || ''), null, { timeout: 8000 }).catch(() => {});
-    check(/hasta 2 minutos/.test(await micro.getAttribute('aria-label')), 'el micro dice el límite nuevo: hasta 2 minutos (con la 081)');
+    await p.waitForFunction(() => /hasta 3 minutos/.test(document.querySelector('.chat-micro')?.getAttribute('aria-label') || ''), null, { timeout: 8000 }).catch(() => {});
+    check(/hasta 3 minutos/.test(await micro.getAttribute('aria-label')), 'el micro dice el límite nuevo: hasta 3 minutos (con la 157)');
 
     // ---- El permiso
     // La primera vez (el sistema pregunta): no graba a ciegas; (v0.180) sale la hoja «Activar el micro», con su prueba

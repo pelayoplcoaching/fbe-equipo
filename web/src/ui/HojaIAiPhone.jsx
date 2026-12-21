@@ -52,7 +52,7 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
           {fila(voz, 'Dictar la serie', 'En la sesión, dices «8 con 100, me sobraba una» y se rellena la serie que toca.', 'Este iPhone no reconoce la voz sin internet.', 'ia-dictar-serie')}
           {fila(modelo === 'si', 'Con tus palabras', 'Al apuntar la comida, escribes lo que has comido y lo entiende.', sinIA, 'ia-con-tus-palabras')}
           {fila(!!e?.fotos, 'Foto del plato', 'Al apuntar la comida, le haces una foto al plato y te dice qué ve, con gramos a ojo para revisar.', modelo === 'si' ? 'Necesita iOS 27.' : sinIA, 'ia-foto-plato')}
-          {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
+          {fila(voz, 'Pasar a texto y resumir las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas (y resumidas, con Apple Intelligence).', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
           {!coach && fila(true, 'Pregunta a tu historial', 'En «Buscar en la app», preguntas «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.', null, 'ia-historial')}
           {!coach && fila(true, '¿Qué ceno?', 'En las recetas, tres de las tuyas que encajan con lo que te queda hoy y con lo que te apetece.', null, 'ia-que-ceno')}
           {!coach && conTercera && fila(true, 'Recetas con una foto', `En el recetario, «Buscar con una foto» te enseña las recetas parecidas a un plato.${conRecetas ? ' Y con la inteligencia visual del iPhone, desde una foto o una captura.' : ''}`, null, 'ia-recetas-foto')}

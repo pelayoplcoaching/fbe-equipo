@@ -6,6 +6,19 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.360': {
+    // (21/12/2026: la tanda de los audios, con la 157. Pelayo, 21/12 a las 21:15: «Adelante con todos sisi»)
+    atleta: [
+      'Notas de voz de hasta 3 minutos. Mientras la escuchas, «−10» y «+10» para saltar.',
+      'En el iPhone, «Pasar a texto y resumir»: lees de qué va una nota larga sin escucharla. Y lo dicho sale al buscar.',
+      'Mantén pulsada una nota que escuchabas y «Responder en 1:23»: tu respuesta lleva a ese momento.',
+    ],
+    coach: [
+      'Notas de voz de hasta 3 minutos. Mientras la escuchas, «−10» y «+10» para saltar.',
+      'En el iPhone, «Pasar a texto y resumir»: lees de qué va una nota larga sin escucharla. Y lo dicho sale al buscar.',
+      'Mantén pulsada una nota que escuchabas y «Responder en 1:23»: tu respuesta lleva a ese momento.',
+    ],
+  },
   '0.359': {
     // (21/12/2026: fotos y vídeos de ver una vez, con la 156. Pelayo, 21/12 a las 16:30 y 17:43, con la frase de la política)
     atleta: [

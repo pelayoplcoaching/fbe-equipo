@@ -175,7 +175,7 @@ const api8 = crearApi(b8);
 const c8 = comunidad1219(api8, b8);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b8.auth.entrar('pelayo@fbe.demo', 'demo');
-check(await c8.con148() === true && await api8.versionLegal() === '2026-12.83', 'la demo tiene la 148 (y la política vigente)');
+check(await c8.con148() === true && await api8.versionLegal() === '2026-12.84', 'la demo tiene la 148 (y la política vigente)');
 const guiaDemo = (await b8.select('guias', { eq: { clave: 'pectoral' } }))[0];
 const recetaDemo = (await b8.select('recetas', { eq: { para_todos: true } }))[0];
 check(/entre 3 y 300/.test(await error(() => c8.ponerGuiaSemana(guiaDemo.id, ''))), 'el coach tiene que decir por qué esa guía');
@@ -204,7 +204,7 @@ check(!!exp && (exp.comunidad?.recetas_de_la_semana_hechas?.length === 1 && exp.
 console.log('\nLa política, las novedades y los estilos');
 const med = PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
 check(legal.VERSION_LEGAL >= '2026-12.74' && legal.VERSION_LEGAL_SIN_148 === '2026-12.73' && /el equipo ve su título con tu nombre/.test(med) && /en el muro y en su álbum/.test(med), 'la política: la 2026-12.74 (sin la 148, la 2026-12.73), con la frase nueva');
-check(PN.NOVEDADES_PRIVACIDAD[9][3] === '2026-12.74' && PN.NOVEDADES_PRIVACIDAD[9][2].length <= 260 && PN.novedadesDesde('2026-12.73', '2026-12.74').length === 1, 'y su aviso corto');
+check(PN.NOVEDADES_PRIVACIDAD[10][3] === '2026-12.74' && PN.NOVEDADES_PRIVACIDAD[10][2].length <= 260 && PN.novedadesDesde('2026-12.73', '2026-12.74').length === 1, 'y su aviso corto');
 check(NOVEDADES['0.349'].atleta.length <= 3 && [...NOVEDADES['0.349'].atleta, ...NOVEDADES['0.349'].coach].every((f) => f.length <= 140), 'las novedades de la 0.349: tres frases cortas');
 const css = readFileSync(new URL('../web/src/comunidad-1219.css', import.meta.url), 'utf8').split('/* (148, 20/12/2026)')[1] || '';
 const ui = readFileSync(new URL('../web/src/ui/Comunidad148.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/AlEquipo148.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/Protocolos.jsx', import.meta.url), 'utf8');

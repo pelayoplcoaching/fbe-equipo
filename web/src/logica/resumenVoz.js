@@ -19,7 +19,7 @@ export const MAX_RESUMEN = 400;
 export function limpiarResumen(r) {
   let t = String(r || '').replace(/\s+/g, ' ').trim();
   t = t.replace(/^(resumen|en resumen|la nota dice)\s*[:.-]\s*/i, '');
-  t = t.replace(/^["«“'](.*)["»”']$/, '$1').trim();
+  t = t.replace(/^["\u00ab\u201c'](.*)["\u00bb\u201d']$/, '$1').trim();   // (comillas « » y “ ”, escritas con \u: el empaquetado va en ASCII)
   if (t.length > MAX_RESUMEN) t = `${t.slice(0, MAX_RESUMEN - 1).replace(/\s+\S*$/, '')}…`;
   return t;
 }

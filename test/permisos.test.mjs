@@ -3686,12 +3686,12 @@ console.log('\nNotas de voz, encuestas, «escuchado» y reacciones a elegir (mig
                       'archivo_adjunto_borrar_mensaje', 'comentario_eliminar', 'chat_buscar', 'chat_copia_valida', 'chat_difundir', 'chat_gastar_cupo', 'chat_cupo_coach')
     and coalesce(array_to_string(p.proconfig, ','), '') <> 'search_path=""'`);
   check(!malos.length, `las funciones nuevas y las que cambia la 034, con search_path vacío${malos.length ? ` (no: ${malos.map((x) => x.f).join(', ')})` : ''}`);
-  // (revisión) Las notas de voz van a su propio bucket privado («voz»: 3 MB y solo audio); en «archivos», ya no hay audio
+  // (revisión) Las notas de voz van a su propio bucket privado («voz»: 3 MB y solo audio, 4,5 MB con la 157); en «archivos», ya no hay audio
   const tiposB = (await q(`select allowed_mime_types t from storage.buckets where id = 'archivos'`))[0]?.t || [];
   const [bVoz] = await q(`select public, file_size_limit, allowed_mime_types t from storage.buckets where id = 'voz'`);
   const AUDIO = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac'];
-  check(bVoz && bVoz.public === false && Number(bVoz.file_size_limit) === 3145728 && bVoz.t.slice().sort().join() === AUDIO.slice().sort().join(),
-    '(revisión) las notas de voz, en su bucket privado «voz»: 3 MB por archivo y solo esos audios');
+  check(bVoz && bVoz.public === false && Number(bVoz.file_size_limit) === 4718592 && bVoz.t.slice().sort().join() === AUDIO.slice().sort().join(),
+    '(revisión) las notas de voz, en su bucket privado «voz»: 4,5 MB por archivo (157) y solo esos audios');
   check(!AUDIO.some((t) => tiposB.includes(t)) && ['application/pdf', 'image/jpeg', 'video/mp4'].every((t) => tiposB.includes(t)) && new Set(tiposB).size === tiposB.length,
     '(revisión) y en «archivos» ya no se admite audio (lo de antes sigue, sin repetir)');
   check((await q(`select grantee, privilege_type from information_schema.role_table_grants where table_name in ('encuestas_chat', 'encuesta_votos') and grantee in ('authenticated', 'anon') and privilege_type <> 'SELECT'`)).length === 0
@@ -3705,11 +3705,11 @@ console.log('\nNotas de voz, encuestas, «escuchado» y reacciones a elegir (mig
   const hoy = new Date().toISOString().slice(0, 10);
   const onda = Array.from({ length: 32 }, (_, i) => (i * 7) % 101);
   const voz = (extra = {}) => ({ atleta_id: aAna.id, tipo: 'audio', ruta: `${aAna.id}/audio-${hoy}-${uuid().slice(0, 8)}.webm`, mime: 'audio/webm', bytes: 30000, duracion_seg: 12, onda: `{${onda.join(',')}}`, ...extra });
-  const [vA] = await insArch(voz({ duracion_seg: 121 }));
-  check(vA.tipo === 'audio' && vA.subido_por === 'atleta' && vA.onda.length === 32 && vA.duracion_seg === 121, 'Ana registra una nota de voz (a su nombre, con su onda), de hasta dos minutos (081)');
-  check(await fallaArch(voz({ duracion_seg: 0 })) && await fallaArch(voz({ duracion_seg: 122 })) && await fallaArch(voz({ duracion_seg: null })) && await fallaArch(voz({ bytes: 3145729 })) && await fallaArch(voz({ bytes: null })),
-    '(081) de 1 a 121 segundos (los dos minutos y un margen) y hasta 3 MB');
-  check((await q(`select public.voz_limite_seg() n`))[0].n === 120, '(081) la app puede preguntar el límite: voz_limite_seg() = 120');
+  const [vA] = await insArch(voz({ duracion_seg: 181, bytes: 4718592 }));
+  check(vA.tipo === 'audio' && vA.subido_por === 'atleta' && vA.onda.length === 32 && vA.duracion_seg === 181, 'Ana registra una nota de voz (a su nombre, con su onda), de hasta tres minutos (157; dos con la 081)');
+  check(await fallaArch(voz({ duracion_seg: 0 })) && await fallaArch(voz({ duracion_seg: 182 })) && await fallaArch(voz({ duracion_seg: null })) && await fallaArch(voz({ bytes: 4718593 })) && await fallaArch(voz({ bytes: null })),
+    '(157) de 1 a 181 segundos (los tres minutos y un margen) y hasta 4,5 MB');
+  check((await q(`select public.voz_limite_seg() n`))[0].n === 180, '(081, 157) la app puede preguntar el límite: voz_limite_seg() = 180');
   await anon();
   check(await falla(`select public.voz_limite_seg()`), 'sin sesión, no');
   await como(ana);
