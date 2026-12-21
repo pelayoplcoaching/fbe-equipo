@@ -61,5 +61,22 @@ check(/el\.muted = false; el\.currentTime = 0;/.test(nv), 'un toque: desde el pr
 check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} \/>/.test(chat) && /notaVideo \? 'con-nota-video'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
 check(/\.nota-video:not\(#m/.test(css) && /border-radius: 50%/.test(css) && /prefers-reduced-motion: reduce\) \{ \.nv-grabar/.test(css), 'sus estilos, con «reducir movimiento»');
 
+console.log('F21, «Guardar en Archivos» desde el visor');
+const plugin = leer('nativa/ios/App/App/FbeAppPlugin.swift');
+const visor = leer('web/src/ui/chat/Visor.jsx');
+check(/CAPPluginMethod\(name: "guardarEnArchivos"/.test(plugin) && /UIDocumentPickerViewController\(forExporting: \[archivo\], asCopy: true\)/.test(plugin), 'el iPhone saca su hoja de Archivos para elegir dónde (una copia)');
+check(/url\.scheme == "https"/.test(plugin.slice(plugin.indexOf('func guardarEnArchivos'))) && /removeItem\(at: archivo\.deletingLastPathComponent\(\)\)/.test(plugin), 'solo https; la copia temporal se borra siempre');
+check(/conArchivos && <button type="button" class="visor-accion" aria-label="Guardar en Archivos"/.test(visor) && /aviso\('Guardado en Archivos', 'ok'\)/.test(visor), 'en el visor, «Archivos» junto a «Guardar» (solo con la 1.0.10)');
+
+console.log('F4, al coach, la foto del atleta en el aviso');
+const widgetsDatos = leer('nativa/ios/App/Compartido/WidgetsDatos.swift');
+const nse = leer('nativa/ios/App/FBEAvisos/NotificationService.swift');
+const wapp = leer('web/src/ui/widgets-app.js');
+const coachApp = leer('web/src/ui/coach/CoachApp.jsx');
+check(/foto: AlmacenWidgets\.fotoAtleta\(atleta\)/.test(nse), 'la extensión de avisos busca la foto del atleta por su id (sin ella, sus iniciales)');
+check(/static func guardarFotosAtletas/.test(widgetsDatos) && /value\.count <= 40_000/.test(widgetsDatos) && /\.prefix\(200\)/.test(widgetsDatos) && /for id in antes where !ids\.contains\(id\) \{ borrar/.test(widgetsDatos), 'en el llavero compartido, cada una de 40 KB como mucho; las de quien ya no está se borran');
+check(/_ = guardarFotosAtletas\(\[:\]\)/.test(widgetsDatos.slice(widgetsDatos.indexOf('static func borrarTodo()'))), 'al cerrar sesión, fuera');
+check(/20 \* 3600 \* 1000/.test(wapp) && /if \(!P\?\.guardarFotosAtletas\) return false;/.test(wapp) && /guardarFotosAtletas\(as, \{ uid: api\.uid\(\) \}\)/.test(coachApp), 'la app del coach las deja una vez al día (con la 1.0.9 o antes, nada)');
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

@@ -68,6 +68,10 @@ export function CoachApp() {
       .then((f) => (f ? import('../widgets-app.js').then((w) => w.ponerPieza('escribir', f)) : null)).catch(() => {});
     // (tanda de diciembre) los accesos rápidos del icono, los del coach
     import('../app-extra.js').then((m) => m.ponerAccesos('coach')).catch(() => {});
+    // (1.0.10, F4) las fotos de sus atletas, para que sus mensajes le lleguen con su foto (una vez al día)
+    setTimeout(() => {
+      Promise.all([api.atletas(), import('../widgets-app.js')]).then(([as, w]) => w.guardarFotosAtletas(as, { uid: api.uid() })).catch(() => {});
+    }, 4000);
   }, []);
   // v0.112: la app del coach, siempre en kilos (las libras son un ajuste del atleta en su móvil)
   useState(() => fijarUnidadPeso('kg'));

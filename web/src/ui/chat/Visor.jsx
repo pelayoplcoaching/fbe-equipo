@@ -236,6 +236,16 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { aviso(e.message || 'No se ha podido guardar', 'error'); }
   }
+  // (1.0.10, F21) en la app de iPhone, también «Guardar en Archivos» (elige la carpeta en la hoja del iPhone)
+  const conArchivos = typeof pluginNativo('FbeApp')?.guardarEnArchivos === 'function';
+  async function guardarEnArchivos() {
+    try {
+      const u = await api.urlArchivo(m.archivo.ruta);
+      const r = await pluginNativo('FbeApp').guardarEnArchivos({ url: u, nombre: nombreArchivo(m.archivo) });
+      if (r?.ok) aviso('Guardado en Archivos', 'ok');
+      else if (!r?.cancelado) aviso('No se ha podido guardar', 'error');
+    } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+  }
   const puedeCompartir = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && typeof navigator.share === 'function';
   async function compartir() {
     try {
@@ -283,6 +293,7 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
           {alResponder && <button type="button" class="visor-accion" onClick={() => { cerrarRef.current?.(); setTimeout(() => alResponder(c), 0); }}><Icono n="mensaje" /><span>Responder</span></button>}
           {alReenviar && puedeReenviar(c) && <button type="button" class="visor-accion" onClick={() => { cerrarRef.current?.(); setTimeout(() => alReenviar(c), 0); }}><Icono n="reenviar" /><span>Reenviar</span></button>}
           <button type="button" class="visor-accion" onClick={guardar}><Icono n="descargar" /><span>Guardar</span></button>
+          {conArchivos && <button type="button" class="visor-accion" aria-label="Guardar en Archivos" onClick={guardarEnArchivos}><Icono n="documento" /><span>Archivos</span></button>}
           {puedeCompartir && <button type="button" class="visor-accion" onClick={compartir}><Icono n="compartir" /><span>Compartir</span></button>}
         </div>
       </footer>

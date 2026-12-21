@@ -26,6 +26,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEtapa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarFotosAtletas", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarFotoMenu", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
@@ -75,6 +76,15 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         let foto = call.getString("foto").flatMap { Data(base64Encoded: $0, options: .ignoreUnknownCharacters) }
         let ok = AlmacenWidgets.guardarRemitente(.init(nombre: call.getString("nombre").map { String($0.prefix(40)) }, foto: foto))
         call.resolve(["ok": ok])
+    }
+
+    /// (1.0.10, F4) Las fotos de los atletas del coach (pequeñas), para sus avisos: { fotos: [{ id, foto (base64) }] }
+    @objc func guardarFotosAtletas(_ call: CAPPluginCall) {
+        var fotos: [String: Data] = [:]
+        for x in (call.getArray("fotos") as? [[String: Any]]) ?? [] {
+            if let id = x["id"] as? String, let b = x["foto"] as? String, let d = Data(base64Encoded: b, options: .ignoreUnknownCharacters) { fotos[id] = d }
+        }
+        call.resolve(["ok": true, "n": AlmacenWidgets.guardarFotosAtletas(fotos)])
     }
 
     /// (1.0.7) La foto del plato que toca, para «Menú de hoy»: { clave, foto } (foto: base64, WebP o JPEG de como mucho

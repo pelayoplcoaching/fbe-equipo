@@ -105,6 +105,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "quitarLlave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fotoLimpia", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarEnFotos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarEnArchivos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
 
@@ -196,6 +197,26 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.resolve(["ok": ok, "permiso": true])
                 })
             }
+        }.resume()
+    }
+
+    /// (1.0.10, F21) «Guardar en Archivos» en el visor del chat y en un PDF: se descarga con su nombre y sale la hoja de Archivos
+    /// del iPhone para elegir dónde (GuardarEnArchivos, al final de este archivo). Solo https y nombres sin carpetas.
+    @objc func guardarEnArchivos(_ call: CAPPluginCall) {
+        guard let s = call.getString("url"), let url = URL(string: s), url.scheme == "https" else { call.reject("Sin archivo"); return }
+        let limpio = (call.getString("nombre") ?? "archivo").components(separatedBy: CharacterSet(charactersIn: "/\\:\0")).joined(separator: "-")
+        let nombre = String(limpio.prefix(120)).isEmpty ? "archivo" : String(limpio.prefix(120))
+        URLSession.shared.downloadTask(with: url) { archivo, respuesta, error in
+            guard error == nil, let archivo = archivo, (respuesta as? HTTPURLResponse)?.statusCode == 200 else {
+                call.reject("No se ha podido descargar"); return
+            }
+            let carpeta = FileManager.default.temporaryDirectory.appendingPathComponent("fbe-archivos-\(UUID().uuidString)", isDirectory: true)
+            let destino = carpeta.appendingPathComponent(nombre)
+            do {
+                try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
+                try FileManager.default.moveItem(at: archivo, to: destino)
+            } catch { call.reject("No se ha podido guardar"); return }
+            DispatchQueue.main.async { [weak self] in GuardarEnArchivos.abrir(call, archivo: destino, desde: self?.bridge?.viewController) }
         }.resume()
     }
 
@@ -709,4 +730,36 @@ final class EscanerDocumento: NSObject, VNDocumentCameraViewControllerDelegate {
         if let d = nueva.jpegData(compressionQuality: 0.72), let j = UIImage(data: d) { return j }
         return nueva
     }
+}
+
+
+/// (1.0.10, F21) La hoja «Guardar en Archivos» del iPhone (UIDocumentPickerViewController para exportar una copia). Resuelve
+/// { ok: true } al guardar y { ok: false, cancelado: true } si se cierra; la copia temporal se borra siempre.
+final class GuardarEnArchivos: NSObject, UIDocumentPickerDelegate {
+    private static var activo: GuardarEnArchivos?
+    private let call: CAPPluginCall
+    private let archivo: URL
+
+    init(_ call: CAPPluginCall, archivo: URL) {
+        self.call = call
+        self.archivo = archivo
+    }
+
+    static func abrir(_ call: CAPPluginCall, archivo: URL, desde vc: UIViewController?) {
+        guard let vc = vc else { try? FileManager.default.removeItem(at: archivo.deletingLastPathComponent()); call.resolve(["ok": false]); return }
+        let g = GuardarEnArchivos(call, archivo: archivo)
+        activo = g
+        let hoja = UIDocumentPickerViewController(forExporting: [archivo], asCopy: true)
+        hoja.delegate = g
+        vc.present(hoja, animated: true)
+    }
+
+    private func acabar(_ r: [String: Any]) {
+        try? FileManager.default.removeItem(at: archivo.deletingLastPathComponent())
+        call.resolve(r)
+        GuardarEnArchivos.activo = nil
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { acabar(["ok": true]) }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { acabar(["ok": false, "cancelado": true]) }
 }

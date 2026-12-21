@@ -323,6 +323,31 @@ enum AlmacenWidgets {
         borrar(cuentaFotoMenu)
         // (153) y lo del chat: «Ver el mensaje en el aviso» y la llave del móvil
         borrar(AjustesChat.cuenta)
+        // (1.0.10, F4) y las fotos de los atletas del coach
+        _ = guardarFotosAtletas([:])
+    }
+
+    // MARK: (1.0.10, F4) las fotos de los atletas del coach, para que sus mensajes lleguen con su foto
+
+    private static let cuentaFotosAtletas = "fotos-atletas"
+    private static func cuentaFotoAtleta(_ id: String) -> String { "foto-atleta-\(id)" }
+    /// La foto pequeña de un atleta (por su id de atleta, el de «#mensajes/…»), si la dejó la app del coach
+    static func fotoAtleta(_ id: String) -> Data? {
+        guard !id.isEmpty, id.count <= 64 else { return nil }
+        return leer(cuentaFotoAtleta(id))
+    }
+    /// Las de ahora (id → foto): las que ya no están se borran. Cada una, como mucho 40 KB y 200 atletas. Devuelve cuántas guarda
+    static func guardarFotosAtletas(_ fotos: [String: Data]) -> Int {
+        let antes = leer(cuentaFotosAtletas).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+        let validas = fotos.filter { !$0.key.isEmpty && $0.key.count <= 64 && !$0.value.isEmpty && $0.value.count <= 40_000 }.prefix(200)
+        let ids = Set(validas.map { $0.key })
+        for id in antes where !ids.contains(id) { borrar(cuentaFotoAtleta(id)) }
+        var n = 0
+        for (id, d) in validas {
+            if leer(cuentaFotoAtleta(id)) == d || escribir(cuentaFotoAtleta(id), d) { n += 1 }
+        }
+        if ids.isEmpty { borrar(cuentaFotosAtletas) } else if let d = try? JSONEncoder().encode(Array(ids)) { _ = escribir(cuentaFotosAtletas, d) }
+        return n
     }
 
     // MARK: (1.0.7) la foto del plato de «Menú de hoy»

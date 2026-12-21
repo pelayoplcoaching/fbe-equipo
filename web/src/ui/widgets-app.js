@@ -232,6 +232,28 @@ export function guardarRemitente({ nombre = null, foto = null } = {}) {
   Promise.resolve(P.guardarRemitente({ nombre: nombre ? String(nombre).slice(0, 40) : undefined, foto: base64 })).catch(() => {});
 }
 
+// (1.0.10, F4) Las fotos de los atletas del coach (las pequeñas de la base), para que sus mensajes le lleguen con su foto.
+// Una vez al día en este móvil (o si cambia quién es); las de quien ya no está se borran. Sin el método (1.0.9 o antes), nada.
+const CLAVE_FOTOS_AVISOS = 'fbe-fotos-avisos';
+export async function guardarFotosAtletas(atletas = [], { uid = '', ahora = Date.now() } = {}) {
+  const P = V();
+  if (!P?.guardarFotosAtletas) return false;
+  try {
+    const h = JSON.parse(localStorage.getItem(CLAVE_FOTOS_AVISOS) || 'null');
+    if (h && h.uid === uid && ahora - h.t < 20 * 3600 * 1000) return false;
+  } catch { /* */ }
+  const fotos = [];
+  for (const a of atletas) {
+    const m = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(a?.foto || ''));
+    if (a?.id && m && m[2].length < 53000) fotos.push({ id: String(a.id), foto: m[2] });
+  }
+  try {
+    await P.guardarFotosAtletas({ fotos });
+    try { localStorage.setItem(CLAVE_FOTOS_AVISOS, JSON.stringify({ uid, t: ahora })); } catch { /* */ }
+    return true;
+  } catch { return false; }
+}
+
 // ---------------------------------------------------------------- la sesión entera en vivo
 // (mejoras nativas, 11/12/2026) Desde la primera serie hasta terminar, la sesión sigue en la pantalla bloqueada y en la
 // isla dinámica: su nombre, el reloj de la sesión, lo que toca y las series hechas; en los descansos, la cuenta atrás de

@@ -6,7 +6,8 @@ import WidgetKit
 /// (Mejoras nativas, 11/12/2026) Los avisos de mensajes con la foto de quien escribe. Corre en el iPhone al llegar un aviso
 /// con «mutable-content» (el servidor lo pone solo en los mensajes del chat: supabase/functions/enviar-notificaciones/apns.js).
 ///   · Al atleta, cuando le escribe su coach: la foto y el nombre del coach (los deja la app en el llavero compartido al
-///     abrirse: FbeWidgets.guardarRemitente). Al coach, cuando le escribe un atleta: su nombre (con sus iniciales).
+///     abrirse: FbeWidgets.guardarRemitente). Al coach, cuando le escribe un atleta: su nombre y su foto (1.0.10: las deja la
+///     app del coach, FbeWidgets.guardarFotosAtletas; sin foto, sus iniciales).
 ///   · Con el permiso de «Avisos de comunicación» activado en la cuenta de Apple (FBEComunicacion en el Info.plist), sale
 ///     como en las apps de mensajes: la foto redonda a la izquierda. Sin él, la foto va pequeña a la derecha del aviso.
 /// (mensajes con la app oficial, 153) Y con el vale del servidor («mensaje»: { u, v }), los botones para responder, reaccionar o
@@ -157,6 +158,7 @@ struct QuienEscribe {
         let corte = [" te ha ", " ha ", ":", " · "].compactMap { titulo.range(of: $0)?.lowerBound }.min() ?? titulo.endIndex
         let nombre = String(titulo[..<corte]).trimmingCharacters(in: .whitespaces)
         let atleta = url.hasPrefix("#mensajes/") ? String(url.dropFirst("#mensajes/".count)) : "atleta"
-        return QuienEscribe(id: atleta, nombre: nombre.isEmpty ? "Atleta" : nombre, foto: nil, conversacion: atleta)
+        // (1.0.10, F4) con su foto, si la dejó la app del coach (si no, sus iniciales)
+        return QuienEscribe(id: atleta, nombre: nombre.isEmpty ? "Atleta" : nombre, foto: AlmacenWidgets.fotoAtleta(atleta), conversacion: atleta)
     }
 }
