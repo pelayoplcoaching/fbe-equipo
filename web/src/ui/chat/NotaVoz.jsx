@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useApp } from '../comunes.jsx';
 import { perezoso } from '../perezoso.jsx';
 import { pluginNativo } from '../nativo.js';
+import { usarVozNativa, empezarNativa } from './voz-nativa.js';
 import { sonarFBE, audioParaMicro } from '../sonido.js';
 import { leerAjustes } from '../ajustes.js';
 import {
@@ -105,51 +106,68 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
     if (!puedeGrabar()) { op.current.alError(errorMicro({ name: 'NoSoportado' })); return; }
     setEstado('pidiendo'); setBloqueada(manos); setSeg(0); setGrabado(null); setVivos([]);
     const x = r.current = { cancelada: false, trozos: [], niveles: [], dedo: !manos, manos, acum: 0, desde: null, clave: op.current.clave };
-    const t0 = performance.now();
-    const dicho = await permisoMicro();
-    // Ya se activó aquí y el navegador sigue diciendo «preguntar» (no lo recuerda bien): no se sabe, se decide por lo que tarde
-    const permiso = dicho === 'denied' ? 'denied' : microConcedido ? 'granted' : dicho === 'prompt' && microRecordado() ? null : dicho;
-    if (x.cancelada) { setEstado('nada'); return; }
-    // (v0.180) La primera vez en este aparato: en vez del aviso del sistema con el dedo puesto, la hoja «Activar el micro»
-    if (permiso === 'prompt' && op.current.alActivar) { setEstado('nada'); setBloqueada(false); op.current.alActivar(); return; }
-    // Bloqueado de antes: no se pide (no saldría nada): se enseña cómo activarlo
-    if (permiso === 'denied') { setEstado('nada'); setBloqueada(false); if (op.current.alAyuda) op.current.alAyuda(); else op.current.alError(errorMicro({ name: 'NotAllowedError' })); return; }
     let stream;
-    audioParaMicro(true);   // (v0.180.2) en el iPhone, el audio en «ambient» no deja abrir el micro
-    try {
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
-      // (v0.180.1) si el navegador no acepta esos ajustes (o falla por otra cosa que no sea el permiso), se pide el micro a secas
-      catch (e) { if (esPermisoDenegado(e)) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    } catch (e) {
-      audioParaMicro(false);
-      setEstado('nada'); setBloqueada(false);
-      if (x.cancelada) return;
-      if (esPermisoDenegado(e) && op.current.alAyuda) op.current.alAyuda(); else op.current.alError(errorMicro(e));
-      return;
-    }
-    if (!microConcedido || !microRecordado()) recordarMicro(true);
-    if (x.cancelada) { stream.getTracks().forEach((t) => t.stop()); audioParaMicro(false); setEstado('nada'); return; }
-    // Acaba de dar el permiso (o lo soltó antes de que llegara el micro): no se graba a ciegas
-    const que = trasPermiso({ permiso, tardoMs: performance.now() - t0, dedoPuesto: x.dedo, manos: x.manos });
-    if (que !== 'grabar') {
-      stream.getTracks().forEach((t) => t.stop()); audioParaMicro(false);
-      setEstado('nada'); setBloqueada(false);
-      op.current.alAviso?.(que === 'listo' ? 'Micro activado. Ya puedes grabar: mantén pulsado el micro (o tócalo).' : 'Mantén pulsado el micro mientras hablas (o tócalo y habla).');
-      return;
+    // (iPhone 1.0.10, F24, en pruebas) con la grabadora del iPhone, si se ha encendido en Ajustes: sigue con el móvil bloqueado
+    if (usarVozNativa()) {
+      const n = await empezarNativa({ max: op.current.limite + 2 });
+      if (x.cancelada) { n.rec?.cancelar(); setEstado('nada'); return; }
+      if (!n.rec) {
+        setEstado('nada'); setBloqueada(false);
+        if (n.motivo === 'denegado') { if (op.current.alAyuda) op.current.alAyuda(); else op.current.alError(errorMicro({ name: 'NotAllowedError' })); }
+        else if (n.motivo === 'pedido') op.current.alAviso?.(n.permitido ? 'Micro activado. Ya puedes grabar: mantén pulsado el micro (o tócalo).' : 'Sin permiso para el micro: actívalo en Ajustes del iPhone → FBE Equipo.');
+        else op.current.alError(errorMicro({ name: 'NotReadableError' }));
+        return;
+      }
+      x.nativa = n.rec; stream = n.stream;
+    } else {
+      const t0 = performance.now();
+      const dicho = await permisoMicro();
+      // Ya se activó aquí y el navegador sigue diciendo «preguntar» (no lo recuerda bien): no se sabe, se decide por lo que tarde
+      const permiso = dicho === 'denied' ? 'denied' : microConcedido ? 'granted' : dicho === 'prompt' && microRecordado() ? null : dicho;
+      if (x.cancelada) { setEstado('nada'); return; }
+      // (v0.180) La primera vez en este aparato: en vez del aviso del sistema con el dedo puesto, la hoja «Activar el micro»
+      if (permiso === 'prompt' && op.current.alActivar) { setEstado('nada'); setBloqueada(false); op.current.alActivar(); return; }
+      // Bloqueado de antes: no se pide (no saldría nada): se enseña cómo activarlo
+      if (permiso === 'denied') { setEstado('nada'); setBloqueada(false); if (op.current.alAyuda) op.current.alAyuda(); else op.current.alError(errorMicro({ name: 'NotAllowedError' })); return; }
+      audioParaMicro(true);   // (v0.180.2) en el iPhone, el audio en «ambient» no deja abrir el micro
+      try {
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+        // (v0.180.1) si el navegador no acepta esos ajustes (o falla por otra cosa que no sea el permiso), se pide el micro a secas
+        catch (e) { if (esPermisoDenegado(e)) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      } catch (e) {
+        audioParaMicro(false);
+        setEstado('nada'); setBloqueada(false);
+        if (x.cancelada) return;
+        if (esPermisoDenegado(e) && op.current.alAyuda) op.current.alAyuda(); else op.current.alError(errorMicro(e));
+        return;
+      }
+      if (!microConcedido || !microRecordado()) recordarMicro(true);
+      if (x.cancelada) { stream.getTracks().forEach((t) => t.stop()); audioParaMicro(false); setEstado('nada'); return; }
+      // Acaba de dar el permiso (o lo soltó antes de que llegara el micro): no se graba a ciegas
+      const que = trasPermiso({ permiso, tardoMs: performance.now() - t0, dedoPuesto: x.dedo, manos: x.manos });
+      if (que !== 'grabar') {
+        stream.getTracks().forEach((t) => t.stop()); audioParaMicro(false);
+        setEstado('nada'); setBloqueada(false);
+        op.current.alAviso?.(que === 'listo' ? 'Micro activado. Ya puedes grabar: mantén pulsado el micro (o tócalo).' : 'Mantén pulsado el micro mientras hablas (o tócalo y habla).');
+        return;
+      }
     }
     x.stream = stream;
-    const f = formatoGrabacion((t) => globalThis.MediaRecorder.isTypeSupported(t));
-    let rec;
-    // (v0.180.1) si no acepta el formato o los 32 kbps, se prueba sin ellos antes de rendirse
-    let fallo = null;
-    for (const o of opcionesGrabadora(f.grabar)) { try { rec = new globalThis.MediaRecorder(stream, o); break; } catch (e) { fallo = e; } }
-    if (!rec) { soltarMicro(x); setEstado('nada'); op.current.alError(errorMicro(fallo)); return; }
-    // El formato de verdad es el que diga la grabadora (si lo eligió ella)
-    const real = tipoAudio(rec.mimeType);
-    if (real) { f.tipo = real.tipo; f.ext = real.ext; }
+    let rec, f;
+    if (x.nativa) { rec = x.nativa; f = { tipo: 'audio/mp4', ext: 'm4a' }; x.conNivel = true; }
+    else {
+      f = formatoGrabacion((t) => globalThis.MediaRecorder.isTypeSupported(t));
+      // (v0.180.1) si no acepta el formato o los 32 kbps, se prueba sin ellos antes de rendirse
+      let fallo = null;
+      for (const o of opcionesGrabadora(f.grabar)) { try { rec = new globalThis.MediaRecorder(stream, o); break; } catch (e) { fallo = e; } }
+      if (!rec) { soltarMicro(x); setEstado('nada'); op.current.alError(errorMicro(fallo)); return; }
+      // El formato de verdad es el que diga la grabadora (si lo eligió ella)
+      const real = tipoAudio(rec.mimeType);
+      if (real) { f.tipo = real.tipo; f.ext = real.ext; }
+    }
     x.rec = rec; x.formato = f;
-    // Los niveles, para la forma de onda (si no hay WebAudio, plana)
-    try {
+    // Los niveles, para la forma de onda (si no hay WebAudio, plana; con la grabadora del iPhone, los suyos)
+    if (!x.nativa) try {
       const C = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (C) { x.ctx = new C(); x.ctx.resume?.().catch?.(() => {}); const fuente = x.ctx.createMediaStreamSource(stream); x.analizador = x.ctx.createAnalyser(); x.analizador.fftSize = 512; fuente.connect(x.analizador); x.buf = new Uint8Array(x.analizador.fftSize); x.conNivel = true; }
     } catch { x.analizador = null; }
@@ -187,7 +205,8 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
     vibrar();
     // La pantalla, encendida mientras se graba; y si se sale de la app, se para y lo grabado se queda
     try { navigator.wakeLock?.request('screen').then((b) => { if (x.stream) x.bloqueo = b; else b.release().catch(() => {}); }).catch(() => {}); } catch { /* */ }
-    x.alOcultar = () => { if (r.current === x && document.visibilityState === 'hidden' && x.rec?.state !== 'inactive') { x.cortada = 'salida'; parar(); } };
+    // ((1.0.10, F24) con la grabadora del iPhone, sigue: es para eso)
+    x.alOcultar = () => { if (r.current === x && !x.nativa && document.visibilityState === 'hidden' && x.rec?.state !== 'inactive') { x.cortada = 'salida'; parar(); } };
     document.addEventListener('visibilitychange', x.alOcultar);
     x.tic = setInterval(() => {
       if (r.current !== x) { clearInterval(x.tic); return; }
@@ -199,7 +218,7 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
         let suma = 0;
         for (const v of x.buf) { const d = (v - 128) / 128; suma += d * d; }
         x.niveles.push(Math.min(1, Math.sqrt(suma / x.buf.length) * 3));
-      } else x.niveles.push(0);
+      } else x.niveles.push(x.nativa ? x.nativa.nivel || 0 : 0);
       setSeg(s); setVivos(ondaViva(x.niveles, 28));
       op.current.alGrabando?.();   // «grabando audio…» para la otra parte (el canal ya lo espacia)
       // (v0.180) a 10 s del final, un toque
@@ -250,7 +269,7 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
     const x = r.current;
     x.cancelada = true;
     clearInterval(x.tic);
-    try { if (x.rec && x.rec.state !== 'inactive') x.rec.stop(); } catch { /* */ }
+    try { if (x.rec && x.rec.state !== 'inactive') { if (x.rec.cancelar) x.rec.cancelar(); else x.rec.stop(); } } catch { /* */ }
     soltarMicro();
     if (estado === 'grabando' || estado === 'pausada') vibrar(40);
     setPrevia(null);

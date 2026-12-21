@@ -272,5 +272,24 @@ console.log('F18, el coach: lo compartido, también a una lista de difusión');
   check(!/listasDifusion|coach\/Difusion/.test(comp) && /cargarListas=\{\(\) => api\.listasDifusion\(\)\} HojaLista=\{HojaEscribirDifusion\}/.test(coachApp), 'lo del coach lo pone CoachApp (el atleta no lo descarga)');
 }
 
+console.log('F24 (en pruebas), seguir grabando la nota de voz con el móvil bloqueado');
+{
+  const voz = leer('web/src/ui/chat/NotaVoz.jsx');
+  const vn = leer('web/src/ui/chat/voz-nativa.js');
+  const aj = leer('web/src/ui/Ajustes.jsx');
+  const ajs = leer('web/src/ui/ajustes.js');
+  const pl = leer('nativa/ios/App/App/FbeAppPlugin.swift');
+  const vz = pl.slice(pl.indexOf('final class VozNativa'));
+  check(/vozFondo: false/.test(ajs) && /leerAjustes\(\)\.vozFondo === true/.test(vn), 'apagado de serie (Ajustes)');
+  check(/\{puedeVozNativa\(\) && \(/.test(aj) && /texto="Seguir grabando con el móvil bloqueado \(en pruebas\)"/.test(aj), 'el interruptor sale solo en el iPhone con la 1.0.10');
+  check(/if \(usarVozNativa\(\)\) \{/.test(voz) && /x\.nativa = n\.rec; stream = n\.stream;/.test(voz) && /if \(x\.nativa\) \{ rec = x\.nativa; f = \{ tipo: 'audio\/mp4', ext: 'm4a' \}; x\.conNivel = true; \}/.test(voz), 'con él, la grabadora del iPhone hace de grabadora de la web (lo demás, igual)');
+  check(/!x\.nativa && document\.visibilityState === 'hidden'/.test(voz), 'al bloquear el móvil o cambiar de app, no se para');
+  check(/x\.niveles\.push\(x\.nativa \? x\.nativa\.nivel \|\| 0 : 0\)/.test(voz) && /P\.vozNivel\(\)/.test(vn), 'la onda, con el nivel del micro del iPhone');
+  check(/if \(x\.rec\.cancelar\) x\.rec\.cancelar\(\); else x\.rec\.stop\(\);/.test(voz) && /P\.vozCancelar\(\)/.test(vn), 'al cancelar, el iPhone borra el archivo');
+  check(/new Blob\(\[b\], \{ type: 'audio\/mp4' \}\)/.test(vn) && /'vozCortada'/.test(vn), 'al parar, el archivo del iPhone (m4a); una llamada lo corta y lo grabado se queda');
+  check(/CAPPluginMethod\(name: "vozEmpezar"/.test(pl) && /g\.record\(forDuration: max\)/.test(vz) && /AVEncoderBitRateKey: 32_000/.test(vz) && /antes = \(s\.category, s\.mode, s\.categoryOptions\)/.test(vz), 'en el iPhone: AAC a 32 kb/s, con el límite de la nota, y la sesión de audio como estaba al acabar');
+  check(/case \.undetermined:/.test(vz) && /"motivo": "pedido"/.test(vz) && /"motivo": "denegado"/.test(vz), 'el permiso del micro: la primera vez se pide y se graba al volver a tocar');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

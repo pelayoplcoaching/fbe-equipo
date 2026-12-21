@@ -114,6 +114,13 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "donarConversacion", returnType: CAPPluginReturnPromise),
         // (1.0.10, F26) las notas de voz, al oído
         CAPPluginMethod(name: "alOido", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F24, en pruebas) las notas de voz con la grabadora del iPhone (siguen con el móvil bloqueado)
+        CAPPluginMethod(name: "vozEmpezar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozNivel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozPausar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozSeguir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozCancelar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
@@ -341,6 +348,26 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         let si = call.getBool("si") ?? false
         DispatchQueue.main.async { call.resolve(["ok": AlOido.shared.poner(si)]) }
     }
+
+    /// (1.0.10, F24, en pruebas) Las notas de voz con la grabadora del iPhone (si se enciende en Ajustes): siguen grabando con el
+    /// móvil bloqueado o en otra app (la app tiene el modo de audio en segundo plano). vozEmpezar({ max }) → { ok } o
+    /// { ok: false, motivo: 'pedido' | 'denegado' | 'fallo', permitido? }; vozParar() → { ruta, bytes, seg }. Una llamada u otra
+    /// app que coja el micro avisan con el evento «vozCortada».
+    @objc func vozEmpezar(_ call: CAPPluginCall) {
+        let max = call.getDouble("max") ?? 0
+        VozNativa.shared.alCortar = { [weak self] in self?.notifyListeners("vozCortada", data: [:]) }
+        VozNativa.shared.empezar(max: max) { r in call.resolve(r) }
+    }
+    @objc func vozNivel(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["n": VozNativa.shared.nivel()]) } }
+    @objc func vozPausar(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.pausar()]) } }
+    @objc func vozSeguir(_ call: CAPPluginCall) { DispatchQueue.main.async { call.resolve(["ok": VozNativa.shared.seguir()]) } }
+    @objc func vozParar(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let r = VozNativa.shared.parar() else { call.reject("Sin grabación"); return }
+            call.resolve(r)
+        }
+    }
+    @objc func vozCancelar(_ call: CAPPluginCall) { DispatchQueue.main.async { VozNativa.shared.cancelar(); call.resolve() } }
 
     /// (1.0.10, F14) borrarMensajes(): al apagarlo, todos los mensajes fuera del buscador del iPhone
     @objc func borrarMensajes(_ call: CAPPluginCall) {
@@ -896,5 +923,107 @@ final class AlOido: NSObject {
         antes = nil
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(a.0, mode: a.1, options: a.2)
+    }
+}
+
+/// (1.0.10, F24, en pruebas) La grabadora de notas de voz del iPhone (AVAudioRecorder: AAC en .m4a, 32 kb/s, mono). Sigue
+/// grabando con el móvil bloqueado. Deja la sesión de audio como estaba al acabar. Solo en el hilo principal.
+final class VozNativa: NSObject, AVAudioRecorderDelegate {
+    static let shared = VozNativa()
+    var alCortar: (() -> Void)?
+    private var grabadora: AVAudioRecorder?
+    private var antes: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+    private var url: URL?
+
+    func empezar(max: Double, listo: @escaping ([String: Any]) -> Void) {
+        let s = AVAudioSession.sharedInstance()
+        switch s.recordPermission {
+        case .undetermined:
+            // (la primera vez, el aviso del sistema: se graba al volver a tocar el micro, como en la web)
+            s.requestRecordPermission { si in DispatchQueue.main.async { listo(["ok": false, "motivo": "pedido", "permitido": si]) } }
+            return
+        case .denied:
+            DispatchQueue.main.async { listo(["ok": false, "motivo": "denegado"]) }
+            return
+        default: break
+        }
+        DispatchQueue.main.async { listo(self.arrancar(max: max)) }
+    }
+
+    private func arrancar(max: Double) -> [String: Any] {
+        cancelar()
+        let s = AVAudioSession.sharedInstance()
+        antes = (s.category, s.mode, s.categoryOptions)
+        let destino = FileManager.default.temporaryDirectory.appendingPathComponent("nota-\(UUID().uuidString).m4a")
+        let ajustes: [String: Any] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 1,
+                                      AVEncoderBitRateKey: 32_000, AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue]
+        do {
+            try s.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            try s.setActive(true)
+            let g = try AVAudioRecorder(url: destino, settings: ajustes)
+            g.delegate = self
+            g.isMeteringEnabled = true
+            let ok = max > 0 ? g.record(forDuration: max) : g.record()
+            guard ok else { throw NSError(domain: "voz", code: 1) }
+            grabadora = g
+            url = destino
+            NotificationCenter.default.addObserver(self, selector: #selector(interrumpida(_:)), name: AVAudioSession.interruptionNotification, object: s)
+            return ["ok": true]
+        } catch {
+            restaurar()
+            try? FileManager.default.removeItem(at: destino)
+            return ["ok": false, "motivo": "fallo"]
+        }
+    }
+
+    /// De 0 a 1 (como la onda de la web: la amplitud, por tres)
+    func nivel() -> Double {
+        guard let g = grabadora, g.isRecording else { return 0 }
+        g.updateMeters()
+        let db = Double(g.averagePower(forChannel: 0))
+        return Swift.min(1, pow(10, db / 20) * 3)
+    }
+
+    func pausar() -> Bool { guard let g = grabadora, g.isRecording else { return false }; g.pause(); return true }
+    func seguir() -> Bool { guard let g = grabadora, !g.isRecording else { return false }; return g.record() }
+
+    func parar() -> [String: Any]? {
+        guard let g = grabadora, let u = url else { return nil }
+        let seg = g.currentTime
+        g.stop()
+        grabadora = nil
+        url = nil
+        NotificationCenter.default.removeObserver(self, name: AVAudioSession.interruptionNotification, object: nil)
+        restaurar()
+        let bytes = (try? FileManager.default.attributesOfItem(atPath: u.path)[.size] as? Int) ?? 0
+        return ["ruta": u.path, "bytes": bytes, "seg": seg]
+    }
+
+    func cancelar() {
+        guard let g = grabadora else { return }
+        g.stop()
+        g.deleteRecording()
+        grabadora = nil
+        url = nil
+        NotificationCenter.default.removeObserver(self, name: AVAudioSession.interruptionNotification, object: nil)
+        restaurar()
+    }
+
+    private func restaurar() {
+        guard let a = antes else { return }
+        antes = nil
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(a.0, mode: a.1, options: a.2)
+    }
+
+    /// Una llamada (u otra app que coge el micro): lo grabado se queda y la web para
+    @objc private func interrumpida(_ n: Notification) {
+        guard let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, AVAudioSession.InterruptionType(rawValue: v) == .began else { return }
+        DispatchQueue.main.async { self.alCortar?() }
+    }
+
+    /// Al llegar al máximo (record(forDuration:)), para sola: la web lo ve al pedir el nivel o al volver y para
+    func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        DispatchQueue.main.async { if self.grabadora === recorder, !flag { self.alCortar?() } }
     }
 }

@@ -1,5 +1,6 @@
 /* global __APP_VERSION__ */
 import { useEstadoMicro, ActivarMicro, AyudaMicro } from './chat/NotaVoz.jsx';
+import { puedeVozNativa } from './chat/voz-nativa.js';
 import { textoMicro } from '../logica/notasVoz.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Segmentos, Icono, useApp, Hoja, GrupoIos, FilaIos, IcoIos } from './comunes.jsx';
@@ -453,6 +454,11 @@ export function AjustesMensajes({ coach = false }) {
         bloque={<button type="button" class="btn btn-peq" onClick={() => setHojaMicro(tm.clave === 'bloqueado' ? 'ayuda' : tm.clave === 'activado' ? 'probar' : 'activar')}>{tm.boton}</button>} />
       <Interruptor id="aj-voz-revisar" icono="play" texto="Escuchar las notas de voz antes de enviarlas" valor={a.vozRevisar === true}
         ayuda="Apagado, la nota sale al soltar el micro (como en WhatsApp). Encendido, siempre la escuchas primero y la envías tú." alCambiar={(v) => cambiar('vozRevisar', v)} />
+      {/* (iPhone 1.0.10, F24, en pruebas) la grabadora del iPhone: la nota sigue con el móvil bloqueado */}
+      {puedeVozNativa() && (
+        <Interruptor id="aj-voz-fondo" icono="micro" texto="Seguir grabando con el móvil bloqueado (en pruebas)" valor={a.vozFondo === true}
+          ayuda="Las notas de voz se graban con el micro del iPhone y siguen aunque bloquees el móvil o cambies de app. Mientras está en pruebas, viene apagado: si algo falla, quítalo." alCambiar={(v) => cambiar('vozFondo', v)} />
+      )}
       {hojaMicro === 'ayuda' && <AyudaMicro alCerrar={() => setHojaMicro(null)} />}
       {(hojaMicro === 'activar' || hojaMicro === 'probar') && <ActivarMicro soloProbar={hojaMicro === 'probar'} alCerrar={() => setHojaMicro(null)} />}
       <Interruptor id="aj-sonidos-chat" icono="altavoz" texto="Sonidos del chat" valor={a.sonidosChat !== false}
