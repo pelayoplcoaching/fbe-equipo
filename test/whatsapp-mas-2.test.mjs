@@ -52,7 +52,7 @@ console.log('En la pantalla');
 }
 
 console.log('En la base (PGlite, 155)');
-check(MIGRACION_ULTIMA === 155, 'la app pide la 155');
+check(MIGRACION_ULTIMA >= 155, 'la app pide la 155 (o una posterior)');
 const db = new PGlite();
 await aplicarEsquema(db);
 const claims = (uid) => `select set_config('request.jwt.claim.sub', '${uid}', false); select set_config('request.jwt.claims', '${uid ? JSON.stringify({ sub: uid }) : ''}', false);`;
@@ -154,11 +154,19 @@ console.log('La API y la demo');
     const apiA = crearApi(b);
     const conv2 = await apiA.conversacion(atl.id);
     const ev2 = conv2.find((c) => c.id === id)?.evento;
-    check(await apiA.responderEvento(ev2.id, 'voy') === 'voy', 'el atleta contesta «voy»');
+    check(await apiA.responderEventoChat(ev2.id, 'voy') === 'voy', 'el atleta contesta «voy»');
     check((await apiA.ausenciaCoach())?.texto === 'Vuelvo el lunes', 'y ve el aviso de ausencia');
     e = ''; try { await apiA.ponerAusencia({ hasta: '2030-01-01' }); } catch (z) { e = z.message; }
     check(e !== '', 'pero no lo cambia');
   } else check(true, '(la demo no deja entrar como ese atleta)');
+}
+
+// (21/12) responder a un evento del chat tiene su propio nombre: «responderEvento» es el de los eventos de la Comunidad (con
+// el mismo nombre, el de la Comunidad pisaba al del chat y «Voy» no llegaba)
+{
+  const fuente = leer('web/src/datos/api.js');
+  check(/async responderEventoChat\(eventoId, respuesta\)[\s\S]{0,120}chat_evento_responder/.test(fuente) && (fuente.match(/async responderEvento\(/g) || []).length === 1
+    && leer('web/src/ui/chat/Evento.jsx').includes('api.responderEventoChat(') && !leer('web/src/ui/chat/Evento.jsx').includes('api.responderEvento('), 'responder a un evento del chat no se cruza con los de la Comunidad');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);

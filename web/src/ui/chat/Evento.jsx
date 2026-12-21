@@ -17,7 +17,7 @@ export function EventoChat({ c, yo, conQuien = '', alCambio }) {
   const responder = async (r) => {
     const nueva = resp === r ? null : r;
     setOcupado(true);
-    try { const x = await api.responderEvento(e.id, nueva); setResp(x || null); alCambio?.(); }
+    try { const x = await api.responderEventoChat(e.id, nueva); setResp(x || null); alCambio?.(); }
     catch (err) { aviso(err.message, 'error'); } finally { setOcupado(false); }
   };
   const alCalendario = async () => {

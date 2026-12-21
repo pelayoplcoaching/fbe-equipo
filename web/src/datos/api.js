@@ -1449,7 +1449,7 @@ export function crearApi(backend, opciones = {}) {
         p_enlace: String(enlace || '').trim() || null, p_cliente: clienteId || nuevoUuid() });
     },
     // (155, W9) El atleta contesta «voy» o «no» (null: lo quita)
-    async responderEvento(eventoId, respuesta) {
+    async responderEventoChat(eventoId, respuesta) {
       return b.rpc('chat_evento_responder', { p_evento: eventoId, p_respuesta: respuesta === 'voy' || respuesta === 'no' ? respuesta : null });
     },
     // (155, W8) El aviso de ausencia del coach: { hasta, texto } si está puesto (y hasta hoy incluido); si no, null

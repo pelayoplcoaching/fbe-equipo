@@ -189,7 +189,7 @@ const mas = await q('select * from public.avisos_mas($1::uuid[])', [deAna.map((y
 check(mas.length === deAna.length && mas.every((y) => typeof y.clave === 'string') && mas.some((y) => y.urgente === true), 'avisos_mas() da la clave (qué mensaje es) y si es urgente');
 await como(ana);
 check((await motivo('select * from public.avisos_mas($1::uuid[])', [deAna.map((y) => y.id)])) !== '', 'avisos_mas() solo la usa el servidor');
-check(MIGRACION_ULTIMA === 153, 'la app pide la 153');
+check(MIGRACION_ULTIMA >= 153, 'la app pide la 153 (o una posterior)');
 
 console.log('La política (2026-12.79)');
 {

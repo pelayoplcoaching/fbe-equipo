@@ -219,7 +219,10 @@ const PRESUPUESTO = {
   // (21/12/2026, el chat más como WhatsApp: +0,7 KB) las listas y las citas de los mensajes (las pinta el texto de cualquier
   // hilo, así que van en el común) y los movimientos de un emoji solo al llegar (sus @keyframes se quedan en el común).
   // Medido: 976058 y 173131 bytes
-  css: { crudo: 953, gz: 170 },
+  // (21/12/2026, tandas 2 y 3 del chat como WhatsApp: +0,8 KB) los eventos del chat, la franja del aviso de ausencia, las
+  // etiquetas de las conversaciones, la barra de la nota de voz que sigue sonando (sale en cualquier pantalla) y la hoja de
+  // borrar una pegatina tuya. Medido: 976817 y 173248 bytes
+  css: { crudo: 955, gz: 170 },
 };
 
 let ok = 0, fallos = 0;
