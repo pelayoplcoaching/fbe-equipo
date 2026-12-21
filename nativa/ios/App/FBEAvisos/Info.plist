@@ -23,7 +23,7 @@
 	<key>FBEGrupoLlavero</key>
 	<string>$(AppIdentifierPrefix)com.fuerzabasadaenevidencia.equipo.compartido</string>
 	<key>FBEComunicacion</key>
-	<false/>
+	<true/>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

@@ -21,6 +21,15 @@ const nativo = leer('web/src/ui/nativo.js');
 const hoja = leer('web/src/ui/NotificacionesHoja.jsx');
 const dentro = leer('web/src/ui/AvisoDentro.jsx');
 
+console.log('Avisos de comunicación (1.0.9, activados por Pelayo en developer.apple.com el 21/12/2026)');
+const permisos = leer('nativa/ios/App/App/App.entitlements');
+const infoAvisos = leer('nativa/ios/App/FBEAvisos/Info.plist');
+check(/<key>com\.apple\.developer\.usernotifications\.communication<\/key>\s*<true\/>/.test(permisos), 'la app lleva el permiso «Communication Notifications» (App.entitlements)');
+check(/<key>NSUserActivityTypes<\/key>\s*<array>\s*<string>INSendMessageIntent<\/string>/.test(info), 'la app declara INSendMessageIntent (NSUserActivityTypes), como pide Apple para los avisos de comunicación');
+check(/<key>FBEComunicacion<\/key>\s*<true\/>/.test(infoAvisos) && /updating\(from: intento\)/.test(nse), 'la extensión de los avisos los pinta como mensaje (FBEComunicacion encendido)');
+check(!/time-sensitive/.test(permisos), '«Time Sensitive Notifications» sigue apagado (el mensaje importante no está decidido)');
+check(JSON.parse(leer('nativa/package.json')).version === '1.0.9', 'la versión nativa es la 1.0.9');
+
 console.log('Lo compartido (WidgetsDatos.swift, en la app y en la extensión de los avisos)');
 check(/struct AjustesChat: Codable/.test(widgets) && /static let cuenta = "chat"/.test(widgets) && /var contenido: Bool\?/.test(widgets), 'los ajustes del chat, en el llavero compartido (todo opcional: un JSON viejo no rompe nada)');
 check(/borrar\(AjustesChat\.cuenta\)/.test(widgets.slice(widgets.indexOf('static func borrarTodo()'), widgets.indexOf('static func borrarTodo()') + 400)), 'al cerrar sesión (borrarTodo) se borran también «Ver el mensaje en el aviso» y la llave');
