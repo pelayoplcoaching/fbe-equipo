@@ -1811,6 +1811,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-barra-in { max-width: var(--ancho-atleta); margin: 0 auto; display: grid; gap: var(--esp-6); }
 .chat-escribir { display: flex; }
 .chat-escribir .btn-icono { width: 42px; height: 42px; color: var(--tinta-2); }
+.chat-escribir .btn-primario { color: var(--sobre-morado); }
 .chat-area { flex: 1; min-height: 44px; padding: var(--esp-10) var(--esp-14); border-radius: 22px; resize: none; line-height: 1.35; background: var(--hoja); box-shadow: var(--sombra); border: 0; }
 .chat-area:focus { outline: 2px solid var(--foco); outline-offset: -1px; }
 .chat-enviar { border-radius: 50%; flex: none; }
@@ -3656,13 +3657,11 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 /* El cuadro de escribir: un campo redondo con 😊, el texto, 📎 y la cámara (o ⏰ del coach); fuera, enviar (solo con algo
    escrito o adjunto). Encima del teclado del móvil (--teclado, de visualViewport) y, con él abierto, sin la barra de abajo */
 .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
-:root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
+:root:is([data-teclado], [data-teclado-sistema]) .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
 /* (fluidez, app de iPhone 1.0.9: teclado-nativo.js) con el teclado del sistema la vista se encoge hasta el: el menu de abajo, fuera
-   en toda la app, y la caja del chat y sus flechas, pegadas abajo (el teclado ya no tapa nada) */
+   en toda la app (la caja del chat y sus flechas van como con data-teclado, con --teclado a 0) */
 :root[data-teclado-sistema] .app .tabs { display: none; }
-:root[data-teclado-sistema] .chat-barra { bottom: 0; }
-:root[data-teclado-sistema] .chat-abajo { bottom: 72px; }
 /* (v0.331.1) El hueco del final del chat: donde esta la caja de escribir (64 px, la zona segura y el teclado) mas lo que mide
    de verdad (--chat-barra-alto, de Chat.jsx: crece con varias lineas, una respuesta, fotos o los emojis). Mas fuerte que el
    hueco de la barra flotante (html.barra-flota .contenido, ambas-a.css), que lo pisaba: el ultimo mensaje se quedaba debajo
@@ -3680,7 +3679,7 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .chat-campo { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 0; border-radius: var(--r-24); background: var(--hoja); box-shadow: var(--sombra); padding: 0 var(--esp-2); }
 .chat-campo:focus-within { box-shadow: 0 0 0 2px var(--foco), var(--sombra); }
 .chat-campo .chat-area { box-shadow: none; background: transparent; padding: var(--esp-12) var(--esp-4); min-width: 0; border-radius: 0; }
-.chat-campo .chat-area:focus { outline: none; }
+.chat-campo .chat-area:focus { outline: none; box-shadow: none; }
 .chat-campo .btn-icono { width: 44px; height: 44px; flex: none; color: var(--tinta-2); }
 .chat-area { max-height: none; overflow-y: auto; }
 .chat-enviar { width: 48px; height: 48px; animation: enviar-entra .16s ease-out; }
@@ -3797,7 +3796,7 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 @keyframes abajo-entra { from { opacity: 0; transform: translateY(10px) scale(.8); } }
 .chat-abajo svg { width: var(--ico-22); height: var(--ico-22); }
 .chat-abajo-n { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; padding: 0 var(--esp-6); border-radius: var(--r-s); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-12); font-weight: 800; display: grid; place-items: center; }
-:root[data-teclado] .chat-abajo { bottom: calc(72px + var(--teclado, 0px)); }
+:root:is([data-teclado], [data-teclado-sistema]) .chat-abajo { bottom: calc(72px + var(--teclado, 0px)); }
 @media (min-width: 900px) { .app.coach .chat-abajo { bottom: 96px; } }
 
 /* Documentos PDF en la burbuja */
@@ -3887,8 +3886,8 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 .conv-ultimo .visto.leido { color: var(--leido); }
 
 /* Animaciones (como WhatsApp): la burbuja nueva sube, la reacción salta, ↩ crece al deslizar y llega con un toque */
-/* (fluidez, 20/12/2026) sin «both»: una animacion que se queda rellenando tiene su propia capa para siempre, y en un chat largo
-   eran cientos (cada ✓✓, cada reaccion). La reaccion solo salta si llega con el chat abierto (clase «salta», ui/Chat.jsx) */
+/* (fluidez, 20/12/2026) sin both: una animacion que se queda rellenando tiene su propia capa para siempre, y en un chat largo
+   eran cientos (cada doble check, cada reaccion). La reaccion solo salta si llega con el chat abierto (clase salta, ui/Chat.jsx) */
 .burbuja.nueva { animation: burbuja-sube .26s cubic-bezier(.2, .9, .3, 1.1) backwards; }
 @keyframes burbuja-sube { from { transform: translateY(14px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
 .burbuja-reacciones.salta { animation: reaccion-salta .32s cubic-bezier(.3, 1.6, .5, 1) backwards; }

@@ -215,7 +215,6 @@ cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
 cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css capitulos.css diseno.css estilos.css explica.css momentos.css pulido.css serie.css vista-c.css
-cabecera-chat: estilos.css mensajes-a.css
 cabecera-grande: belleza-b.css belleza.css capitulos.css coach-revisar.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
@@ -259,20 +258,18 @@ certificado-pie: apuntes.css imagenes.css
 chat-abajo: diseno.css estilos.css mensajes-a.css
 chat-adjunto: diseno.css estilos.css
 chat-area: estilos.css mensajes-a.css
-chat-barra: diseno.css estilos.css mensajes-a.css
+chat-barra: diseno.css estilos.css
 chat-busqueda-tipos: diseno.css estilos.css
 chat-cita-compositor: estilos.css mensajes-a.css
-chat-dia-flotante: diseno.css estilos.css mensajes-a.css
+chat-dia-flotante: diseno.css estilos.css
 chat-enviar: diseno.css estilos.css mensajes-a.css
 chat-escribir: estilos.css mensajes-a.css
 chat-fijado: estilos.css mensajes-a.css
 chat-fijado-ir: estilos.css mensajes-a.css
 chat-fondo: diseno.css estilos.css
 chat-lista: estilos.css mensajes-a.css
-chat-marca: estilos.css mensajes-a.css
 chat-micro: estilos.css pulido.css
 chat-nuevos: diseno.css estilos.css
-chat-rapidas: estilos.css mensajes-a.css
 chat-sin-leer: estilos.css mensajes-a.css
 chat-soltar: diseno.css estilos.css
 checkin-salud: diseno.css personal.css
@@ -651,6 +648,7 @@ habito-coach-cifras: estilos.css progreso-visual.css
 habitos-hoy: estilos.css estrecho.css
 hace-un-ano: imagenes.css personal.css
 hay-a-mano: ambas-a.css capitulos.css
+hay-chat-lista: belleza.css estilos.css vista-c.css
 hay-descanso: ambas-b.css estilos.css
 hay-grabando: estilos.css mensajes-a.css
 hay-visor: estilos.css mensajes-a.css
@@ -753,7 +751,6 @@ le-ico: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 le-k: diseno.css equipo-belleza.css estilos.css personal.css
 lec-leida: capitulos.css vista-b.css
 lector-guia: capitulos.css guias.css
-leido: estilos.css mensajes-a.css
 levantada: diseno.css estilos.css
 leyenda-mapa: belleza-a.css estilos.css
 liga-filas: apuntes.css personal.css
@@ -865,7 +862,7 @@ nota-nueva-form: coach-revisar.css diseno.css
 nota-pauta: coach-programar.css diseno.css estilos.css
 nota-solo-coach: coach-programar.css estilos.css
 novedad-fila: apuntes.css vista-c.css
-nueva: comunidad-viva.css estilos.css mensajes-a.css
+nueva: comunidad-viva.css estilos.css
 nuevo: estilos.css registro-actividad.css
 num: apuntes.css atletas-lista.css capitulos.css carrera.css coach-programar.css coach-revisar.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css hoy-bello.css mensajes-a.css personal.css recetario-equipo.css revision.css sesion-bella-c.css tacto-a.css visual.css youtube.css
 num-c: diseno.css estilos.css
@@ -1213,6 +1210,7 @@ rut-tarjeta-img: capitulos.css rutinas.css
 rut-temporada: capitulos.css rutinas.css
 rut-tuya: capitulos.css rutinas.css
 saliendo: diseno.css pulido.css
+salta: estilos.css mensajes-a.css
 saltar: estilos.css sesion-bella-b.css sesion-bella-c.css
 salud-cifra: diseno.css personal.css visual.css
 salud-cifras: diseno.css personal.css
@@ -1240,7 +1238,7 @@ seguida-pie: capitulos.css diseno.css estilos.css
 seguida-tarjeta: estilos.css revision.css
 sel: coach-revisar.css estilos.css perfil.css
 sel-prioridad: diseno.css estilos.css
-seleccionada: atletas-lista.css estilos.css mensajes-a.css
+seleccionada: atletas-lista.css estilos.css
 seleccionando: estilos.css mensajes-a.css
 selector: capitulos.css carrera.css coach-programar.css coach-revisar.css color-capa.css diseno.css estilos.css personal.css revision.css tacto-b.css visual.css
 selector-chips: ambas-c.css capitulos.css coach-revisar.css diseno.css estilos.css pulido.css radar.css registro-actividad.css
@@ -1276,7 +1274,6 @@ sj-pasado: serie.css sesion-bella-c.css
 sj-toca: serie.css sesion-bella-a.css
 sld-tarjeta: coach-revisar.css salud.css
 solo-ancho: capitulos.css estilos.css
-solo-emojis: estilos.css mensajes-a.css
 soltando: estilos.css pulido.css
 sr: capitulos.css estilos.css revision.css
 ss-activa: coach-programar.css estilos.css
