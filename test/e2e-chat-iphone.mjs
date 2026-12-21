@@ -57,6 +57,15 @@ export async function probarChatIphone({ navegador, check, base = 'http://localh
     const e = await estado();
     return e.primero && e.y <= 2 && !e.mas;
   };
+  // (chat rápido) Subir a pasos, sin inercia (como con el dedo ya parado): lo que se pinta por arriba no mueve lo que se lee
+  const subirSinInercia = async (hasta, max = 80) => {
+    for (let i = 0; i < max; i++) {
+      const e = await estado();
+      if (e.n >= hasta || (e.y <= 2 && !e.mas)) break;
+      await p.evaluate(() => window.scrollBy(0, -500));
+      await p.waitForTimeout(220);
+    }
+  };
   const anclasBien = (xs, tol = 40) => xs.length > 0 && xs.every((a) => a.despues != null && Math.abs(a.despues - a.antes) <= tol);
 
   await p.goto(`${base}/?demo`);
@@ -86,7 +95,14 @@ export async function probarChatIphone({ navegador, check, base = 'http://localh
   await p.waitForTimeout(600);
   const e0 = await estado();
   // (abajo, o en «N mensajes sin leer»: Ana tiene alguno de su coach en la demo)
-  check(e0.n === 400 && e0.abajo < 1500 && e0.mas, `(v0.58.1) iPhone, sin la copia del móvil: abre con la primera página (${e0.n} mensajes), al final (a ${e0.abajo} px)`);
+  // (chat rápido, 21/12/2026) de los 400 de la primera página, solo se pintan los últimos (VENTANA_CHAT, o desde los sin leer)
+  check(e0.n >= 40 && e0.n <= 120 && e0.abajo < 1500 && e0.mas, `(v0.58.1) iPhone, sin la copia del móvil: abre con la primera página y pinta solo lo último (${e0.n} mensajes), al final (a ${e0.abajo} px)`);
+  // (chat rápido) al subir se pinta lo ya cargado, de 100 en 100, sin mover lo que se lee
+  await p.evaluate(() => { window.__anclas = []; });
+  await subirSinInercia(400);
+  const ventana = await p.evaluate(() => window.__anclas);
+  check(ventana.length >= 3 && ventana.every((a) => a.n1 - a.n0 <= 100) && anclasBien(ventana, 4) && (await estado()).n === 400,
+    `(chat rápido) al subir se pinta lo ya cargado, de 100 en 100, y el mensaje que se lee no se mueve (${ventana.map((a) => `${a.n0}→${a.n1}: ${a.antes}→${a.despues}`).join(', ')})`);
   // (la base algo lenta: cada página llega cuando el dedo ya ha parado)
   await p.evaluate(() => { localStorage.setItem('fbe-demo-retraso', '350'); window.__anclas = []; });
   const alPrincipio = await subirHastaElPrincipio();
@@ -108,9 +124,14 @@ export async function probarChatIphone({ navegador, check, base = 'http://localh
   await p.locator('.chat-lista .burbuja').first().waitFor({ timeout: 4000 });
   await p.waitForTimeout(300);
   const e1 = await estado();
-  check(e1.n === 200 && e1.abajo < 300, `(v0.58.1) con la copia del móvil y la base lenta: al momento, lo guardado (${e1.n}), abajo del todo`);
+  check(e1.n >= 40 && e1.n <= 120 && e1.abajo < 300, `(v0.58.1) con la copia del móvil y la base lenta: al momento, lo último de lo guardado (${e1.n} de 200), abajo del todo`);
   await p.evaluate(() => { window.__anclas = []; });
   // Sube con el dedo por lo guardado hasta arriba (antes de que conteste la base)
+  // (chat rápido) lo guardado se va pintando al subir (sin esperar a la base), con el mensaje que se lee en su sitio
+  await subirSinInercia(200, 40);
+  const guardado = await p.evaluate(() => window.__anclas);
+  check(guardado.length >= 1 && anclasBien(guardado, 4) && (await estado()).n === 200, `(chat rápido) con la copia del móvil, lo guardado se pinta al subir y el mensaje que se lee no se mueve (${guardado.map((a) => `${a.n0}→${a.n1}: ${a.antes}→${a.despues}`).join(', ')})`);
+  await p.evaluate(() => { window.__anclas = []; });
   for (let i = 0; i < 40 && (await estado()).y > 2 && (await estado()).n === 200; i++) await deslizar();
   const e2 = await estado();
   check(e2.n === 200 && e2.y <= 2 && await p.locator('.chat-anteriores', { hasText: 'Cargando los anteriores' }).count() === 1,

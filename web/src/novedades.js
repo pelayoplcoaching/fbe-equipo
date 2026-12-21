@@ -6,6 +6,15 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.356': {
+    // (21/12/2026: abrir el chat más rápido. Pelayo, 21/12 hacia las 12:10: «Abrir el chat más rápido», lo primero)
+    atleta: [
+      'El chat se abre antes aunque la conversación sea larga: primero lo último y, al subir, lo de antes.',
+    ],
+    coach: [
+      'Los chats largos se abren antes: primero lo último y, al subir, lo de antes. Escribir y enviar, también más ágil.',
+    ],
+  },
   '0.355': {
     // (21/12/2026: fluidez de los mensajes, del teclado y de las cajas de texto. Visto bueno de Pelayo a todo el 20/12/2026 a las 23:13)
     atleta: [

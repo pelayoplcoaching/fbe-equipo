@@ -274,3 +274,25 @@ export function llegadosNuevos(antes = [], ahora = [], yo) {
 }
 // El número del icono de la app: lo sin leer (como mucho 99; 0 lo quita)
 export const numeroInsignia = (n) => Math.max(0, Math.min(99, Math.floor(Number(n) || 0)));
+
+// (chat rápido, 21/12/2026) Al abrir un chat largo se pintan solo los últimos VENTANA_CHAT mensajes; lo de antes, de
+// PASO_CHAT en PASO_CHAT al subir (Chat.jsx). La clave de un mensaje es la de siempre (cliente_id o id): no cambia al
+// llegar de la base ni al pasar de la copia del móvil a la base.
+export const VENTANA_CHAT = 60;
+export const PASO_CHAT = 100;
+export const claveMsg = (c) => c.cliente_id || c.id;
+export const indiceClave = (v, k) => v.findIndex((c) => claveMsg(c) === k);
+// El primer mensaje que se pinta al abrir (su clave): los últimos VENTANA_CHAT o, si los sin leer (sep, su índice) empiezan
+// antes, unos pocos antes de su separador. null: todo (si lo que quedaría sin pintar son 20 mensajes o menos, no compensa).
+export function inicioVentana(v, sep = -1) {
+  let i = v.length - VENTANA_CHAT;
+  if (sep >= 0 && sep < i + 3) i = sep - 8;
+  return i <= 20 ? null : claveMsg(v[i]);
+}
+// Pintar más por arriba: PASO_CHAT mensajes más (o todos). Devuelve la clave nueva del primero (null: todo) y si cambia algo
+export function ampliarVentana(v, desde, todo = false) {
+  const i = desde ? indiceClave(v, desde) : -1;
+  if (i <= 0) return { desde: null, cambia: false };
+  const j = todo ? 0 : i - PASO_CHAT;
+  return { desde: j <= 20 ? null : claveMsg(v[j]), cambia: true };
+}

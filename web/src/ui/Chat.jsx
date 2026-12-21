@@ -41,7 +41,7 @@ import { cacheChat } from '../datos/cacheChat.js';
 import { tomarParaChat } from './Compartido.jsx';
 import { sonar } from './sonidos.js';
 import { prepararFoto } from './fotos.js';
-import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores } from '../logica/chat.js';
+import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores, inicioVentana, ampliarVentana, claveMsg, indiceClave } from '../logica/chat.js';
 import { leerReacciones, emojiValido } from '../logica/emojis.js';
 import { comprimible } from '../logica/imagen.js';
 import { useMarcaPagina } from './marca-pagina.js';
@@ -261,6 +261,34 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const primeraCarga = useRef(true);
   const ultimoPrevio = useRef(null);
   const cuantosPrevio = useRef(0);
+  // (chat rápido, 21/12/2026) Pintar y colocar las 400 burbujas de la primera página era casi todo lo que tardaba el chat en
+  // abrirse. Ahora se pintan los últimos (inicioVentana) y lo de antes al subir (el aviso de arriba, con el mismo anclaje
+  // que la página anterior de la base) o al ir a un mensaje que aún no está pintado (una cita, la búsqueda, una fecha). Al
+  // abrir para ir a un mensaje (saltarA), todo. Escribir y enviar también van más ligeros: hay menos burbujas en pantalla.
+  const desde = useRef(undefined); // undefined: sin decidir; null: todo; si no, la clave del primer mensaje que se pinta
+  const sepVentana = useRef(false);
+  const ampliando = useRef(false);
+  const [, setVentana] = useState(0);
+  const vistaRef = useRef(vista);
+  vistaRef.current = vista;
+  if (desde.current === undefined && vista.length) desde.current = saltarA ? null : inicioVentana(vista);
+  // Con la copia del móvil aún no se sabe dónde empiezan los sin leer: al llegar la base, si empiezan antes, desde ahí
+  if (!sepVentana.current && conv.datos) {
+    sepVentana.current = true;
+    const s = separador.current?.id ? vista.findIndex((c) => c.id === separador.current.id) : -1;
+    if (desde.current && s >= 0) { const i = indiceClave(vista, desde.current); if (i < 0 || s < i + 3) desde.current = inicioVentana(vista, s); }
+  }
+  const iDesde = desde.current ? indiceClave(vista, desde.current) : -1;
+  const vistaPintada = useMemo(() => (iDesde > 0 ? vista.slice(iDesde) : vista), [vista, iDesde]);
+  // Pinta PASO_CHAT mensajes más por arriba (o todos); false si ya estaban todos
+  const ampliar = (todo = false) => {
+    const r = ampliarVentana(vistaRef.current, desde.current, todo);
+    desde.current = r.desde;
+    if (!r.cambia) return false;
+    ampliando.current = true;
+    setVentana((n) => n + 1);
+    return true;
+  };
   // (v0.58.1) El anclaje del desplazamiento, hecho aquí: Safari (iPhone) no lo tiene y, al entrar mensajes por arriba
   // (la página anterior, la conversación de la base en lugar de la copia del móvil, el más antiguo que sale al llegar uno
   // nuevo), la pantalla se movía. Justo antes de pintar la lista cambiada se mide el mensaje que se está leyendo (el
@@ -269,16 +297,18 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const anclaje = useRef(null);
   const primeroPrevio = useRef(null);
   const copiaPrevia = useRef(false);
-  const primeroVista = vista.length ? vista[0].cliente_id || vista[0].id : null;
+  const primeroVista = vistaPintada.length ? claveMsg(vistaPintada[0]) : null;
   if ((primeroVista !== primeroPrevio.current && primeroPrevio.current) || (conv.datos && copiaPrevia.current)) {
     const a = medirAncla(raiz.current);
-    anclaje.current = a ? { ...a, copia: copiaPrevia.current } : null;
+    // (chat rápido) al pintar más por arriba también con la copia del móvil (antes de que conteste la base)
+    anclaje.current = a ? { ...a, copia: copiaPrevia.current, ventana: ampliando.current } : null;
   }
+  ampliando.current = false;
   primeroPrevio.current = primeroVista;
   copiaPrevia.current = desdeCache;
   useLayoutEffect(() => {
     const a = anclaje.current;
-    if (!a || primeraCarga.current) return;
+    if (!a || (primeraCarga.current && !a.ventana)) return;
     anclaje.current = null;
     volverAlAncla(a);
   });
@@ -327,6 +357,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const pidiendo = useRef(false);
   const tope = useRef(null);
   const cargarAnteriores = () => {
+    if (ampliar()) return;
     if (!hayMas || desdeCache || conv.cargando || pidiendo.current) return;
     pidiendo.current = true;
     setLimite((l) => l + 200);
@@ -335,10 +366,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   useEffect(() => {
     const el = tope.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !primeraCarga.current) cargarAnteriores(); }, { rootMargin: '300px 0px 0px 0px' });
+    // (chat rápido) lo que ya está cargado se pinta al llegar arriba, también con la copia del móvil; a la base, solo tras abrir
+    // (y con más margen: se pinta antes de llegar, para no esperar arriba)
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; if (desde.current) { ampliar(); return; } if (!primeraCarga.current) cargarAnteriores(); }, { rootMargin: `${iDesde > 0 ? 1000 : 300}px 0px 0px 0px` });
     io.observe(el);
     return () => io.disconnect();
-  }, [hayMas, conv.cargando, !!datos]);
+  }, [hayMas, conv.cargando, !!datos, iDesde]);
   // El final de la lista a la vista (sin escuchar el scroll)
   useEffect(() => {
     const el = fin.current;
@@ -469,6 +502,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       if (resaltar) { setResaltada(id); clearTimeout(tResalte.current); tResalte.current = setTimeout(() => setResaltada(null), 1800); }
       return true;
     }
+    // (chat rápido) ya está cargado, pero aún sin pintar: se pinta todo y se va a él
+    if (desde.current && vistaRef.current.some((c) => c.id === id)) { ampliar(true); setTimeout(() => irA(id, { resaltar, volver }), 40); return false; }
     if (hayMas && (!salto.current || salto.current.intentos < 6)) {
       salto.current = { id, resaltar, intentos: (salto.current?.id === id ? salto.current.intentos : 0) + 1 };
       setLimite((l) => l + 400);
@@ -1005,13 +1040,13 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // Separadores por día (v0.55: «Hoy», «Ayer», «martes», «12 de octubre»). (v0.211) Memorizados: al escribir no cambian
   const grupos = useMemo(() => {
     const gs = [];
-    for (const c of vista) {
+    for (const c of vistaPintada) {
       const clave = aISO(new Date(c.creado_en));
       const g = gs[gs.length - 1];
       if (g && g.clave === clave) g.items.push(c); else gs.push({ clave, dia: etiquetaDia(c.creado_en), items: [c] });
     }
     return gs;
-  }, [vista]);
+  }, [vistaPintada]);
   const etiqueta = (c) => {
     if (!c.contexto) return null;
     if (c.contexto.tipo === 'sesion') return `En ${c.contexto.nombre}`;
@@ -1221,8 +1256,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       )}
       <div class="chat-lista" ref={lista}>
         <span ref={tope} class="chat-tope" aria-hidden="true" />
-        {hayMas && datos && (
-          <button type="button" class="btn btn-peq chat-anteriores" disabled={conv.cargando} onClick={desdeCache ? () => conv.recargar() : cargarAnteriores}><Icono n="arriba" /> {conv.cargando ? 'Cargando los anteriores…' : 'Ver mensajes anteriores'}</button>
+        {(hayMas || iDesde > 0) && datos && (
+          <button type="button" class="btn btn-peq chat-anteriores" disabled={conv.cargando && iDesde <= 0} onClick={desdeCache && iDesde <= 0 ? () => conv.recargar() : cargarAnteriores}><Icono n="arriba" /> {conv.cargando && iDesde <= 0 ? 'Cargando los anteriores…' : 'Ver mensajes anteriores'}</button>
         )}
         {!datos && (conv.cargando || !conv.error) ? <Cargando texto="Cargando los mensajes" /> : !vista.length ? (
           <div class="chat-vacio">
