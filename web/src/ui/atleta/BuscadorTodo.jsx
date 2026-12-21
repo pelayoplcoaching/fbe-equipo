@@ -14,6 +14,7 @@ import { leerPregunta, pareceDePregunta, responderHistorial, leerRespuestaHistor
 // (21/12/2026) y mucho más: si has mejorado, un periodo contra otro, tu mejor semana, un músculo… con su gráfica
 import { QUE_MAS, leerPreguntaMas, responderHistorialMas, instruccionesMas, leerRespuestaMas } from '../../logica/ia-historial-mas.js';
 import { vista } from '../../logica/unidades.js';
+import { indexar, parecidos, documentos, recetasDe, leerIntencion } from '../../logica/por-significado.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { pluginNativo } from '../nativo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
@@ -127,10 +128,12 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   const guiaAqui = deGuias && deGuias.q === texto ? deGuias : null;
   const abrir = (it) => {
     if (it.tipo === 'ejercicio') { setEjercicio(it.dato); return; }
+    if (it.tipo === 'parrafo') { setLeyendo(it.dato); return; }
     alCerrar();
     if (it.tipo === 'sesion') abrirSesion(it.id);
     else if (it.tipo === 'seccion') irA(it.id);
     else if (it.tipo === 'manual') location.hash = `#manual/${it.id}`;
+    else if (it.tipo === 'protocolo') location.hash = `#protocolo/${it.id}`;
     else if (it.tipo === 'receta') { pedirBusqueda('recetas', it.titulo); irA('recetas'); }
     else if (it.tipo === 'guia') { pedirBusqueda('aprende', it.titulo); irA('aprende'); }
     else if (it.tipo === 'ajuste') {
@@ -148,6 +151,27 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     }
   };
   const escrito = q.trim().length >= 2;
+  // (21/12/2026) Por lo que quiere decir: cuando lo de siempre casi no encuentra nada, el texto entero del manual, las guías,
+  // las fichas y los protocolos (logica/por-significado.js); se pide la primera vez que hace falta. Y las recetas, con lo que pide
+  const pocos = escrito && !respuesta && !guiaAqui?.p && grupos.reduce((t, g) => t + g.total, 0) < 3 && leerIntencion(texto).length > 0;
+  const [indice, setIndice] = useState(null);
+  const pedido = useRef(false);
+  useEffect(() => {
+    if (!pocos || pedido.current) return;
+    pedido.current = true;
+    (async () => {
+      const suyo = atleta?.modalidad === 'por_su_cuenta';
+      const [gs, fs, protocolos] = await Promise.all([
+        hay('aprende') ? guiasConTexto({ backend }).catch(() => []) : [], hay('aprende') ? todasLasFichas({ backend }, { conFicha: true }).catch(() => []) : [],
+        hay('protocolos') ? import('../../logica/protocolos.js').then((m) => m.PROTOCOLOS).catch(() => []) : [],
+      ]);
+      const publicadas = gs.filter((g) => g.publicada && !(suyo && GUIAS_CON_COACH.includes(g.clave))), ids = new Set(publicadas.map((g) => g.id));
+      const m = manual ? await import('../../logica/manual.js').then((x) => x.fichasParaBuscar(manual)).catch(() => []) : [];
+      setIndice(indexar(documentos({ manual: m, parrafos: parrafosDeGuias(publicadas, fs.filter((f) => ids.has(f.guia_id))), protocolos })));
+    })().catch(() => {});
+  }, [pocos]);
+  const yaSalen = new Set(grupos.flatMap((g) => g.items.map((i) => `${i.tipo}:${i.id}`)));
+  const servirte = useMemo(() => (pocos ? [...recetasDe(texto, d.datos?.recetas || []).map((r) => ({ tipo: 'receta', id: r.id, titulo: r.nombre, detalle: 'Receta', icono: 'receta' })), ...(indice ? parecidos(indice, texto).map((x) => x.d) : [])].filter((x) => !yaSalen.has(`${x.tipo}:${x.id}`)).slice(0, 5) : []), [pocos, texto, indice, d.datos]);
   // Preguntas de ejemplo, con el ejercicio que más hace
   const elQueMas = d.datos?.ejercicios?.[0]?.nombre?.toLowerCase();
   const ejemplos = [elQueMas ? `¿He mejorado en ${elQueMas}?` : '¿En qué he mejorado más?', '¿Qué semana entrené más?', '¿Cuántas series de espalda hice este mes?', '¿Entrené más este mes que el pasado?'].filter((e) => e.length <= 80);
@@ -207,7 +231,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
         {!consulta && escrito && !grupos.length && pareceDePregunta(texto) && (modelo !== 'si' || (deIA && deIA.q === texto && deIA.fallo)) && (
           <p class="peq secundario">Para preguntar por tu historial, nombra el ejercicio como sale en tus sesiones: «¿cuál es mi récord en press banca?».</p>
         )}
-        {escrito && !grupos.length && !respuesta && <p class="peq secundario">{d.cargando && !d.datos ? 'Buscando…' : `Nada con «${q.trim()}».`}</p>}
+        {escrito && !grupos.length && !respuesta && !servirte.length && <p class="peq secundario">{d.cargando && !d.datos ? 'Buscando…' : `Nada con «${q.trim()}».`}</p>}
         {grupos.map((g) => (
           <section key={g.grupo} class="pila-s" aria-label={g.grupo}>
             <h3 class="mes-etq bus-grupo">{g.grupo}{g.total > g.items.length && <span class="mini terciario num"> · {g.items.length} de {g.total}</span>}</h3>
@@ -224,6 +248,22 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
             </ul></div>
           </section>
         ))}
+        {servirte.length > 0 && (
+          <section class="pila-s" aria-label="También puede servirte">
+            <h3 class="mes-etq bus-grupo">También puede servirte</h3>
+            <div class="panel"><ul class="lista">
+              {servirte.map((it) => (
+                <li key={`${it.tipo}-${it.id}`}>
+                  <button type="button" class="bus-fila" data-tipo={it.tipo} onClick={() => abrir(it)}>
+                    <span class="bus-ico" aria-hidden="true"><Icono n={it.icono} /></span>
+                    <span class="pila-xs bus-texto"><span class="bus-titulo">{it.titulo}</span>{it.detalle && <span class="mini terciario">{it.detalle}</span>}</span>
+                    <Icono n="derecha" />
+                  </button>
+                </li>
+              ))}
+            </ul></div>
+          </section>
+        )}
       </div>
       {ejercicio && <FichaEjercicio atletaId={atleta.id} ejercicio={ejercicio} alCerrar={() => setEjercicio(null)} />}
       {leyendo?.tipo === 'ficha' && <HojaFichaGuia ficha={leyendo.ficha} alCerrar={() => setLeyendo(null)} />}
