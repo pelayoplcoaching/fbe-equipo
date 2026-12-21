@@ -28,6 +28,7 @@ extension FbeAppPlugin {
 
     /// Las compras que empiezan en el App Store (PurchaseIntent): desde que arranca la app, para no perder la primera
     func escucharTienda() {
+        if enGuionDePantallas { return }
         guard FbeAppPlugin.escuchandoTienda == nil else { return }
         if #available(iOS 16.4, *) {
             FbeAppPlugin.escuchandoTienda = Task.detached { [weak self] in
@@ -40,6 +41,7 @@ extension FbeAppPlugin {
 
     /// Las renovaciones y lo que llega con la app abierta: al plugin (la web lo manda al servidor) y se da por terminado
     func escucharCompras() {
+        if enGuionDePantallas { return }
         guard FbeAppPlugin.escuchandoCompras == nil else { return }
         FbeAppPlugin.escuchandoCompras = Task.detached { [weak self] in
             for await r in Transaction.updates {
@@ -50,6 +52,7 @@ extension FbeAppPlugin {
     }
 
     @objc func comprasEntorno(_ call: CAPPluginCall) {
+        if enGuionDePantallas { call.resolve([:]); return }   // (el simulador pediría una cuenta de Apple)
         Task {
             if #available(iOS 16.0, *), let a = try? await AppTransaction.shared, case .verified(let t) = a {
                 switch t.environment {

@@ -84,6 +84,15 @@ final class BarraCristal: NSObject, UITabBarDelegate {
     }
 }
 
+/// (1.0.12) Haciendo las capturas del simulador (GuionPantallas): sin hablar con la App Store. Siempre falso en la app de Apple
+var enGuionDePantallas: Bool {
+    #if DEBUG && targetEnvironment(simulator)
+    return ProcessInfo.processInfo.environment["FBE_GUION"] != nil
+    #else
+    return false
+    #endif
+}
+
 #if DEBUG && targetEnvironment(simulator)
 /// (1.0.12, 21/12/2026) Solo en el simulador y en Debug: sigue el guion de nativa/pantallas (variable FBE_GUION) sobre la demo,
 /// para hacer capturas de la app de verdad en el iPhone. Con cada paso listo deja un archivo «listo-N» y espera a «hecho-N»
@@ -111,7 +120,12 @@ final class GuionPantallas {
     private func deja(_ nombre: String, _ texto: String = "") { try? texto.write(to: carpeta.appendingPathComponent(nombre), atomically: true, encoding: .utf8) }
 
     private func correr() async {
-        await duerme(4)
+        // (hasta que la web está pintada: en el Mac de GitHub puede tardar)
+        for _ in 0..<120 {
+            await duerme(0.5)
+            if ((try? await web.evaluateJavaScript("location.protocol==='capacitor:'&&document.readyState==='complete'&&!!document.querySelector('.acceso, button, form')")) as? Bool) == true { break }
+        }
+        await duerme(1.5)
         for (i, p) in pasos.enumerated() {
             var nota = ""
             if let js = p.js {

@@ -21,6 +21,10 @@ xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 xcrun simctl ui "$udid" appearance light
+# (el teclado, sin su lección de la primera vez; en español)
+xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array es-ES || true
+xcrun simctl spawn "$udid" defaults write -g AppleLocale -string es_ES || true
 xcrun simctl install "$udid" "$app"
 SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/guion.json")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"
 datos="$(xcrun simctl get_app_container "$udid" "$id" data)/Documents"
