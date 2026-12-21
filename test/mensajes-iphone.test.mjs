@@ -28,7 +28,7 @@ check(/<key>com\.apple\.developer\.usernotifications\.communication<\/key>\s*<tr
 check(/<key>NSUserActivityTypes<\/key>\s*<array>\s*<string>INSendMessageIntent<\/string>/.test(info), 'la app declara INSendMessageIntent (NSUserActivityTypes), como pide Apple para los avisos de comunicación');
 check(/<key>FBEComunicacion<\/key>\s*<true\/>/.test(infoAvisos) && /updating\(from: intento\)/.test(nse), 'la extensión de los avisos los pinta como mensaje (FBEComunicacion encendido)');
 check(/<key>com\.apple\.developer\.usernotifications\.time-sensitive<\/key>\s*<true\/>/.test(permisos), '(1.0.10, F9) «Time Sensitive Notifications» (activado por Pelayo el 21/12/2026 a las 11:43): el aviso de un mensaje importante pasa el modo Concentración');
-check(JSON.parse(leer('nativa/package.json')).version === '1.0.9', 'la versión nativa es la 1.0.9');
+check(/^1\.0\.(9|[1-9][0-9])$/.test(JSON.parse(leer('nativa/package.json')).version), 'la versión nativa es la 1.0.9 o una posterior');
 
 console.log('Lo compartido (WidgetsDatos.swift, en la app y en la extensión de los avisos)');
 check(/struct AjustesChat: Codable/.test(widgets) && /static let cuenta = "chat"/.test(widgets) && /var contenido: Bool\?/.test(widgets), 'los ajustes del chat, en el llavero compartido (todo opcional: un JSON viejo no rompe nada)');

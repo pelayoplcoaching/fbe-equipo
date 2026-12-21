@@ -281,9 +281,6 @@ enum AlmacenWidgets {
         return escribir(cuentaDatos, json)
     }
 
-    /// (nativas 8) Un aviso del servidor cambia el widget del coach al momento (FBEAvisos), sin abrir la app: una sesión,
-    /// un check-in o un vídeo más por revisar. true si ha cambiado algo
-    @discardableResult
     /// (1.0.10, F28) «Tu coach», al momento (FBEAvisos): llega un mensaje del coach, uno más sin leer y su hora. Solo atleta
     @discardableResult
     static func sumarMensajeCoach(_ ahora: Date = Date()) -> Bool {
@@ -296,6 +293,9 @@ enum AlmacenWidgets {
         return escribir(cuentaDatos, j)
     }
 
+    /// (nativas 8) Un aviso del servidor cambia el widget del coach al momento (FBEAvisos), sin abrir la app: una sesión,
+    /// un check-in o un vídeo más por revisar. true si ha cambiado algo
+    @discardableResult
     static func sumarPorRevisar(_ que: String) -> Bool {
         guard let raw = leer(cuentaDatos), var d = try? JSONDecoder().decode(DatosWidgets.self, from: raw),
               d.rol == "coach", var r = d.coach?.revisar else { return false }
