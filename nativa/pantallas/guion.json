@@ -1,0 +1,16 @@
+[
+  {"nombre": "00-entrar", "js": "localStorage.setItem('fbe-primeros-pasos-oculto','true');localStorage.setItem('fbe-escena-200','1');location.replace('/?demo')", "hasta": "button.persona", "pausa": 2},
+  {"nombre": "01-hoy", "js": "toca('button.persona','Ana')", "hasta": "nav.tabs", "pausa": 4},
+  {"nombre": "02-hoy-sin-hojas", "js": "esc();setTimeout(esc,400);setTimeout(esc,800);setTimeout(esc,1200)", "hasta": "nav.tabs", "pausa": 2.5},
+  {"nombre": "03-progreso", "js": "toca('.tab','Progreso')", "pausa": 3},
+  {"nombre": "04-mensajes", "js": "toca('.tab','Mensajes')", "pausa": 3},
+  {"nombre": "05-recetas", "js": "toca('.tab','Recetas')", "pausa": 4},
+  {"nombre": "06-mas", "js": "toca('.tab','Más')", "pausa": 2.5},
+  {"nombre": "07-buscar", "js": "location.hash='#buscar'", "pausa": 2.5},
+  {"nombre": "08-hoy-oscuro", "tema": "dark", "js": "esc();setTimeout(()=>toca('.tab','Hoy'),500)", "pausa": 3},
+  {"nombre": "09-progreso-oscuro", "tema": "dark", "js": "toca('.tab','Progreso')", "pausa": 3},
+  {"nombre": "10-mensajes-oscuro", "tema": "dark", "js": "toca('.tab','Mensajes')", "pausa": 3},
+  {"nombre": "11-coach-entrar", "tema": "light", "js": "location.replace('/?demo')", "hasta": "button.persona", "pausa": 2},
+  {"nombre": "12-coach", "js": "toca('button.persona','Pelayo')", "hasta": ".app.coach", "pausa": 5},
+  {"nombre": "13-coach-sin-hojas", "js": "esc();setTimeout(esc,400);setTimeout(esc,800)", "pausa": 2.5}
+]

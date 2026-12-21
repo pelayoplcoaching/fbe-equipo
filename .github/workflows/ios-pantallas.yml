@@ -1,0 +1,81 @@
+# FBE Equipo, app de iPhone: capturas de la app de verdad en el simulador (nativa/pantallas), con la demo y sin cuenta de Apple.
+# Sirve para ver cómo queda en un iPhone lo que aquí solo se puede ver en Chromium: Safari, los márgenes de la pantalla, las piezas
+# nativas. Las deja en la rama capturas-pantallas (carpeta de la rama de origen). Corre al tocar el guion en una rama app-ios-*.
+name: App de iPhone (capturas de la app)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['app-ios-*']
+    paths: ['nativa/pantallas/**', '.github/workflows/ios-pantallas.yml']
+
+concurrency:
+  group: pantallas-${{ github.ref }}
+  cancel-in-progress: true
+
+# (escribir: guarda las capturas en la rama capturas-pantallas, que no publica ni dispara nada)
+permissions:
+  contents: write
+
+jobs:
+  pantallas:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: El Xcode más nuevo del Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$ultimo"
+          xcodebuild -version
+          if xcodebuild -showsdks | grep -q watchsimulator; then echo "watchOS: ya está"; else xcodebuild -downloadPlatform watchOS; fi
+          xcrun simctl list runtimes | cat
+      - name: La web (dist)
+        run: npm ci && npm run build
+      - name: Capacitor (plugins y copia de la web)
+        working-directory: nativa
+        run: npm ci && npx cap sync ios
+      - name: Compilar para el simulador
+        working-directory: nativa/ios/App
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! xcodebuild -project App.xcodeproj -scheme App -configuration Debug -derivedDataPath "$RUNNER_TEMP/dd" \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/compilar.log" 2>&1; then
+            grep -E "error[: ]" "$RUNNER_TEMP/compilar.log" | sort -u | head -n 60 || true
+            tail -n 40 "$RUNNER_TEMP/compilar.log"
+            exit 1
+          fi
+      - name: Las capturas
+        shell: bash
+        run: bash nativa/pantallas/hacer.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/pantallas"
+      - name: Guardarlas en la rama capturas-pantallas (sin forzar)
+        if: always()
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls "$RUNNER_TEMP"/pantallas/* >/dev/null 2>&1 || { echo "No hay capturas"; exit 0; }
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          dir="$RUNNER_TEMP/rama"
+          if git clone -q --depth 1 --branch capturas-pantallas "$url" "$dir" 2>/dev/null; then :; else
+            git init -q -b capturas-pantallas "$dir"; git -C "$dir" remote add origin "$url"
+          fi
+          rama="${GITHUB_REF_NAME//\//-}"
+          mkdir -p "$dir/$rama"
+          cp "$RUNNER_TEMP"/pantallas/* "$dir/$rama/"
+          cd "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas de la app: ${rama} ${GITHUB_SHA::7}" || { echo "Sin cambios"; exit 0; }
+          git push -q origin capturas-pantallas

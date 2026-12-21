@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# (21/12/2026) Capturas de la app de verdad en el simulador de iPhone, con la demo y siguiendo guion.json (cada paso: el JavaScript
+# que toca algo, lo que tiene que aparecer y cuánto esperar). Solo en un Mac con Xcode y con la app ya compilada en Debug:
+#   bash nativa/pantallas/hacer.sh <App.app> [carpeta de salida]. Lo usa .github/workflows/ios-pantallas.yml.
+set -euo pipefail
+app="$1"; out="${2:-/tmp/pantallas}"; aqui="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$out"
+id="com.fuerzabasadaenevidencia.equipo"
+read -r udid nombre <<<"$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+d = json.load(sys.stdin)["devices"]
+ios = sorted([k for k in d if "iOS" in k], key=lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")])
+for quiero in (lambda n: n.startswith("iPhone") and "Pro" in n and "Max" not in n, lambda n: n.startswith("iPhone")):
+    for k in reversed(ios):
+        for x in d[k]:
+            if quiero(x["name"]):
+                print(x["udid"], x["name"].replace(" ", "_") + "_" + k.rsplit("iOS-", 1)[1]); sys.exit()
+')"
+echo "Simulador: $nombre ($udid)"
+xcrun simctl boot "$udid" 2>/dev/null || true
+xcrun simctl bootstatus "$udid" -b >/dev/null
+xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+xcrun simctl ui "$udid" appearance light
+xcrun simctl install "$udid" "$app"
+SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/guion.json")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"
+datos="$(xcrun simctl get_app_container "$udid" "$id" data)/Documents"
+n="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$aqui/guion.json")"
+tema=light
+for ((i = 0; i < n; i++)); do
+  read -r nom quiere <<<"$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))[int(sys.argv[2])]; print(p["nombre"], p.get("tema") or "")' "$aqui/guion.json" "$i")"
+  for _ in $(seq 1 280); do [ -f "$datos/listo-$i" ] && break; sleep 0.25; done
+  if [ ! -f "$datos/listo-$i" ]; then echo "PARO en $nom"; xcrun simctl io "$udid" screenshot "$out/paro-$nom.png" || true; break; fi
+  if [ -n "${quiere:-}" ] && [ "$quiere" != "$tema" ]; then xcrun simctl ui "$udid" appearance "$quiere"; tema="$quiere"; sleep 2; fi
+  xcrun simctl io "$udid" screenshot "$out/$nom.png" >/dev/null 2>&1
+  echo "$nom $(tr '\n' ' ' < "$datos/listo-$i")"
+  touch "$datos/hecho-$i"
+done
+# más pequeñas (la mitad), para mirarlas sin que pesen
+for f in "$out"/*.png; do sips -Z 1300 "$f" >/dev/null 2>&1 || true; done
+echo "$nombre" > "$out/simulador.txt"
+xcrun simctl spawn "$udid" log show --last 5m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|fault" | tail -n 60 > "$out/registro.txt" || true
+ls -la "$out"
