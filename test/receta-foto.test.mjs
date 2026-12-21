@@ -1,0 +1,31 @@
+// (21/12/2026) Una receta de una foto y sus macros contados de los ingredientes (logica/receta-foto.js)
+import { unirLineas, alimentoDe, gramosDe, macrosDeIngredientes } from '../web/src/logica/receta-foto.js';
+import { recetaDeTexto } from '../web/src/logica/receta-de-texto.js';
+import { leerIngredientes } from '../web/src/logica/comidas.js';
+import { ALIMENTOS_BASICOS as F } from '../web/src/datos/alimentos-basicos.js';
+let ok = 0, fallos = 0;
+const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
+console.log('Los renglones de una foto');
+const PAG = ['Lentejas con verduras', '48', 'Para 4 personas', 'Ingredientes', '300 g de lentejas', '2 zanahorias', '1 cebolla', '2 cucharadas de aceite de oliva', 'Sal', 'Preparación', 'Pica la cebolla y la zanaho-', 'ria en trozos pequeños y', 'póchalas con el aceite.', 'Añade las lentejas, cubre con agua', 'y cuece 40 minutos.'];
+const l = unirLineas(PAG);
+check(!l.includes('48') && l.includes('Pica la cebolla y la zanahoria en trozos pequeños y póchalas con el aceite.') && l.at(-1) === 'Añade las lentejas, cubre con agua y cuece 40 minutos.', 'junta los pasos partidos, las palabras cortadas con guion y quita el número de la página');
+const r = recetaDeTexto(l.join('\n'));
+check(r.nombre === 'Lentejas con verduras' && r.raciones === 4 && r.hallado.ingredientes === 5 && r.hallado.pasos === 2 && r.minutos === null, `y sale la receta entera (${JSON.stringify(r.hallado)}, ${r.raciones} raciones)`);
+console.log('El alimento de cada ingrediente');
+const DE = [['Pechuga de pollo', 'Pechuga de pollo en crudo'], ['Arroz basmati', 'Arroz blanco en crudo'], ['Arroz cocido', 'Arroz blanco cocido'], ['Huevos', 'Huevo entero'], ['Claras de huevo', 'Clara de huevo'], ['Aceite de oliva virgen extra', 'Aceite de oliva'], ['Cebolla', 'Cebolla'], ['Zanahorias', 'Zanahoria'], ['Tomates cherry', 'Tomate'], ['Pan integral', 'Pan de molde integral'], ['Copos de avena', 'Copos de avena'], ['Yogur griego 0 %', 'Yogur griego desnatado'], ['Atún al natural', 'Atún al natural (lata, escurrido)'], ['Lomo de salmón', 'Salmón en crudo'], ['Garbanzos cocidos', 'Garbanzos cocidos'], ['Patatas', 'Patata en crudo'], ['Plátano', 'Plátano'], ['Pimiento verde', 'Pimiento rojo'], ['Leche de coco light', null], ['Proteína en polvo', null], ['Curry en polvo', null], ['Salsa de soja', null], ['Pan rallado', null], ['Harina de avena', null], ['Levadura', null]];
+let bien = 0;
+for (const [i, a] of DE) { const p = alimentoDe(i, F)?.nombre || null; if (p === a) bien++; else console.log('    ', i, '→', p, '(esperaba', `${a})`); }
+check(bien === DE.length, `${bien} de ${DE.length}`);
+console.log('Los gramos');
+const G = (t) => { const i = leerIngredientes(t)[0]; return gramosDe(i, alimentoDe(i.nombre, F)); };
+check(G('2 huevos') === 100 && G('1 kg de patatas') === 1000 && G('2 cucharadas de aceite de oliva') === 27 && G('1 cucharadita de aceite de oliva') === 4.5 && G('1 cebolla') === 110 && G('2 rebanadas de pan integral') === 64, 'huevos, kilos, cucharadas, cucharaditas, piezas y rebanadas');
+check(G('1 lata de atún al natural') === null && G('2 arroz blanco') === null && G('Aceite de oliva') === null, 'lo que no se sabe cuánto pesa, no se inventa');
+console.log('La receta');
+const m = macrosDeIngredientes(leerIngredientes('200 g de pechuga de pollo\n80 g de arroz\n1 cucharada de aceite de oliva\n100 ml de leche de coco\nSal y pimienta'), 2, F);
+check(m.contados.length === 3 && m.sin.join() === 'Leche de coco' && m.poco.length === 1, `cuenta tres, dice cuál no ha podido y la sal no importa (${JSON.stringify(m.total)})`);
+const a = (n) => F.find((f) => f[2] === n);
+check(m.total.kcal > 250 && m.total.kcal < 420 && m.total.proteina_g > 20 && m.total.proteina_g < 30, 'por ración, en su sitio');
+check(macrosDeIngredientes([], 1, F) === null && macrosDeIngredientes([{ nombre: 'Curry' }], 1, F) === null && a('Aceite de oliva'), 'sin nada que contar, nada');
+check(macrosDeIngredientes(leerIngredientes('Aceite de oliva\n100 g de tomate'), 1, F).sin.join() === 'Aceite de oliva', 'el aceite sin cantidad se avisa (no se da por cero)');
+console.log(`\n${ok} correctas, ${fallos} fallidas`);
+if (fallos) process.exit(1);

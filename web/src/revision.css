@@ -414,4 +414,7 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 .plan-fase.plan-ahora.plan-prueba:not(#n) { border-left-color: var(--oro); }
 .plan-previa:not(#n) .plan-fase { padding: var(--esp-6) var(--esp-10); }
 .plan-fases-atleta:not(#n) { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.brs-cab:not(#n) { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); }
+.brs-cab:not(#n) h3 { margin: 0; }
+.brs-lista:not(#n) { display: grid; gap: var(--esp-6); margin: 0; padding-inline-start: var(--esp-18); }
 .informe-cierre:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-6); background: var(--superficie-2); }

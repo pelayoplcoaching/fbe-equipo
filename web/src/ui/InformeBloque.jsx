@@ -13,6 +13,7 @@ import { perezoso } from './perezoso.jsx';
 
 const FrenteBloques = perezoso(() => import('./InformeFrente.jsx'), 'FrenteBloques', { mientras: null });
 // (capítulo de periodización, punto 16) lo que añade el cierre de un bloque, para el coach (en su trozo: no viaja al abrir)
+const BloqueResumido = perezoso(() => import('./coach/BloqueResumido.jsx'), 'BloqueResumido', { mientras: null });
 const CierreBloque = perezoso(() => import('./coach/CierreBloque.jsx'), 'CierreBloque', { mientras: null });
 
 // Informe de un bloque: lo que se hizo de lo pautado, cómo subió la fuerza estimada de los ejercicios
@@ -131,6 +132,9 @@ export function InformeBloque({ informe: r, salud = false, coach = false, atleta
         {r.bloque.objetivo && <p class="peq">{r.bloque.objetivo}{r.bloque.objetivo_logrado != null && <> <span class={`chip ${r.bloque.objetivo_logrado ? 'ok' : ''}`}>{r.bloque.objetivo_logrado ? 'Logrado' : 'No logrado'}</span></>}</p>}
         {/* (v0.104) bloque terminado: lo que tu coach dejó escrito (solo el atleta) */}
         {r.terminado && !coach && <MensajeCoach momento="bloque" />}
+
+        {/* (21/12/2026) para el coach, el bloque en cinco líneas */}
+        {coach && !r.vacio && <BloqueResumido r={r} atletaId={atletaId} titulo={tituloVisto(r.bloque, coach)} />}
 
         <div class="informe-cifras">
           <div class="informe-cifra"><Anillo hechas={r.sesiones.hechas} total={r.sesiones.total || 1} tam={56} /><span class="pila-xs"><b class="num">{r.sesiones.hechas} de {r.sesiones.total}</b><span class="mini secundario">sesiones</span>{ant && <FrenteAnterior v={r.sesiones.hechas} antes={ant.sesiones} b={ant.numero} />}</span></div>

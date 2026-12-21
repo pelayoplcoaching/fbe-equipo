@@ -12,6 +12,7 @@ import { conNutricion } from '../../logica/nivel.js';
 import { num } from '../../logica/calculos.js';
 import { HojaComprobarRecetario, HojaRecetariosEquipo } from './ComprobarRecetario.jsx';
 import { RecetarioEquipo } from '../RecetarioEquipo.jsx';
+import { pluginNativo } from '../nativo.js';
 import { recetaDeTexto, camposDeReceta, textoHallado } from '../../logica/receta-de-texto.js';
 import { idsRecetasEquipo, ponerParaTodos } from '../../datos/recetario-equipo.js';
 
@@ -303,6 +304,25 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
   const [pegado, setPegado] = useState('');
   const [leido, setLeido] = useState('');
   const rellenar = () => { const r = recetaDeTexto(pegado); cambiar(camposDeReceta(r)); setLeido(textoHallado(r)); };
+  // (21/12/2026) de una foto (la página de un libro, una captura): la lee el propio iPhone (Lectura.swift) y va por el mismo camino
+  const P = pluginNativo('FbeApp');
+  const conFoto = !!(P?.leerEtiqueta || P?.leerTextoFoto);
+  const [leyendo, setLeyendo] = useState(false);
+  const captura = useRef(null);
+  const deLineas = async (ls) => {
+    const { unirLineas } = await import('../../logica/receta-foto.js');
+    const t = unirLineas(ls || []).join('\n');
+    if (!t.trim()) { aviso('No he leído texto en esa imagen', 'error'); return; }
+    setPegado(t); const r = recetaDeTexto(t); cambiar(camposDeReceta(r)); setLeido(textoHallado(r));
+  };
+  const leerFoto = async (pedir) => { setLeyendo(true); try { const r = await pedir(); if (r && !r.cancelado) await deLineas(r.lineas); } catch { aviso('No se ha podido leer la imagen', 'error'); } setLeyendo(false); };
+  // (21/12/2026) las cifras, contadas de los ingredientes con la base de alimentos: se enseñan con qué ha contado cada uno
+  const [cuentas, setCuentas] = useState(null);
+  const contar = async () => {
+    const [{ macrosDeIngredientes }, { ALIMENTOS_BASICOS }] = await Promise.all([import('../../logica/receta-foto.js'), import('../../datos/alimentos-basicos.js')]);
+    const c = macrosDeIngredientes(leerIngredientes(f.ingredientes), f.raciones, ALIMENTOS_BASICOS);
+    if (c) setCuentas(c); else { setCuentas(null); aviso('No he podido contar ninguno: pon las cantidades («60 g de avena»)', 'error'); }
+  };
   const ingredientes = leerIngredientes(f.ingredientes);
   const aviso4 = avisoMacros(f);
   const elegirFoto = async (e) => {
@@ -326,11 +346,15 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
           {/* (9/12/2026, nutrición) crear una receta pegando su texto: rellena los campos, y se repasa antes de guardar */}
           {nueva && (
             <details class="pegar-receta" data-pegar-receta="">
-              <summary><span><Icono n="copiar" /> ¿La tienes escrita? Pégala y relleno los campos</span></summary>
+              <summary><span><Icono n="copiar" /> {conFoto ? '¿La tienes escrita o en un libro? Pégala o hazle una foto' : '¿La tienes escrita? Pégala y relleno los campos'}</span></summary>
               <div class="pila-s">
                 <label class="sr" for="rec-pegar">El texto de la receta</label>
                 <textarea id="rec-pegar" class="area" rows={6} maxLength={8000} placeholder={'Pega aquí la receta entera: el nombre, los ingredientes, los pasos y, si los tiene, las raciones, el tiempo y los macros.'} value={pegado} onInput={(ev) => setPegado(ev.currentTarget.value)} />
-                <span class="fila-envolver"><button type="button" class="btn" disabled={!pegado.trim()} onClick={rellenar}>Rellenar con este texto</button></span>
+                <span class="fila-envolver"><button type="button" class="btn" disabled={!pegado.trim()} onClick={rellenar}>Rellenar con este texto</button>
+                  {P?.leerEtiqueta && <button type="button" class="btn" disabled={leyendo} onClick={() => leerFoto(() => P.leerEtiqueta())}><Icono n="camara" /> Escanear la página</button>}
+                  {P?.leerTextoFoto && <button type="button" class="btn" disabled={leyendo} onClick={() => captura.current?.click()}><Icono n="imagen" /> Leer una foto</button>}</span>
+                <input ref={captura} type="file" accept="image/*" hidden onChange={(ev) => { const a = ev.currentTarget.files?.[0]; ev.currentTarget.value = ''; if (a) leerFoto(async () => { const { fotoParaModelo } = await import('../../logica/ia-comida.js'); return P.leerTextoFoto({ base64: await fotoParaModelo(a, { lado: 2200, calidad: 0.9 }) }); }); }} />
+                {leyendo && <p class="mini terciario" role="status">Leyendo la imagen en tu iPhone…</p>}
                 {leido && <p class="mini secundario" data-pegar-leido="" role="status">{leido}</p>}
               </div>
             </details>
@@ -365,6 +389,15 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
           <div class="campo"><label for="rec-ing">Ingredientes <span class="terciario">(uno por línea)</span></label>
             <textarea id="rec-ing" class="area" rows={6} value={f.ingredientes} onInput={(e) => cambiar({ ingredientes: e.currentTarget.value })} placeholder={'60 g de copos de avena\n200 ml de leche\n1 plátano\nCanela al gusto'} />
             {ingredientes.length > 0 && <span class="ayuda">{ingredientes.length === 1 ? 'Un ingrediente' : `${ingredientes.length} ingredientes`}: {ingredientes.map((i) => textoIngrediente(i)).join(' · ')}</span>}</div>
+          {ingredientes.some((i) => i.cantidad) && <button type="button" class="btn btn-peq" style="justify-self:start" onClick={contar}><Icono n="calculadora" /> Contar los macros con los ingredientes</button>}
+          {cuentas && (
+            <div class="nota-coach" data-cuentas-receta=""><Icono n="calculadora" /><div class="pila-xs">
+              <strong class="num">Por ración: {cuentas.total.kcal} kcal, {num(cuentas.total.proteina_g, 1)} g de proteína, {num(cuentas.total.carbos_g, 1)} g de hidratos y {num(cuentas.total.grasa_g, 1)} g de grasa</strong>
+              {cuentas.sin.length > 0 && <span class="peq">Sin contar: {cuentas.sin.join(', ')}. Súmalo tú si pesa en la receta.</span>}
+              <details class="mini"><summary>Con qué lo he contado</summary><ul>{cuentas.contados.map((c, i) => <li key={i}>{c.nombre}: {c.con}, {c.gramos} g</li>)}</ul></details>
+              <span class="fila-envolver"><button type="button" class="btn btn-peq" onClick={() => { cambiar(cuentas.total); setCuentas(null); aviso('Puestas: repásalas antes de guardar'); }}>Poner estas cifras</button><button type="button" class="btn btn-peq plano" onClick={() => setCuentas(null)}>Cerrar</button></span>
+            </div></div>
+          )}
           <div class="campo"><label for="rec-prep">Preparación</label>
             <textarea id="rec-prep" class="area" rows={6} maxLength={4000} value={f.preparacion} onInput={(e) => cambiar({ preparacion: e.currentTarget.value })} placeholder="Un paso por línea" /></div>
           <div class="pila-xs"><span class="peq">Etiquetas</span>

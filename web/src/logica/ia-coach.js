@@ -65,16 +65,18 @@ export function marcasDeTexto(texto) {
   const out = [];
   const zonas = [];
   let dolor = false;
+  const nombradas = new Set();   // (las que nombra sin decir ahí que le duelan: «otra vez la rodilla, dolor al final»)
   // (NO_ES mira también lo que sigue a la coma: «dolor muscular del bueno, agujetas»)
   for (const f of frasesDe(t.replace(NO_ES, ' '))) {
     if (!DOLOR_AL_REVES.test(f) && SIN_DOLOR.test(f)) continue;
     const deEsta = ZONAS_TXT.filter(([re]) => re.test(f)).map(([, z]) => z);
+    for (const z of deEsta) nombradas.add(z);
     if (!DOLOR.test(f) && !DOLOR_AL_REVES.test(f) && !(deEsta.length && DOLOR_CON_ZONA.test(f))) continue;
     dolor = true;
     zonas.push(...deEsta);
   }
   if (zonas.length) for (const z of [...new Set(zonas)].slice(0, 3)) out.push({ tipo: 'dolor', zona: z });
-  else if (dolor) out.push({ tipo: 'dolor' });
+  else if (dolor) out.push(nombradas.size === 1 ? { tipo: 'dolor', zona: [...nombradas][0] } : { tipo: 'dolor' });
   if (SUENO.test(t.replace(SUENO_BIEN, ' '))) out.push({ tipo: 'sueno' });
   if (VIAJE.test(t.replace(VIAJE_NO, ' ')) || VIAJE_A.test(String(texto || ''))) out.push({ tipo: 'viaje' });
   if (HORARIO.test(t)) out.push({ tipo: 'horario' });

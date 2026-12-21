@@ -24,10 +24,47 @@ const igual = (a, b) => a === b || a === `${b}s` || b === `${a}s` || a === `${b}
 const ultimoDiaDe = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m: 1-12
 const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
+// La última que haya empezado: { desde, hasta, etiqueta } (del 21 al 20, para que se sepa qué cuenta, va en la etiqueta)
+const ESTACIONES = { primavera: ['03-21', '06-20', 'primavera'], verano: ['06-21', '09-22', 'verano'], otono: ['09-23', '12-20', 'oto\u00f1o'], invierno: ['12-21', '03-20', 'invierno'] };
+function estacion(e, hoy) {
+  const [a, z, nombre] = ESTACIONES[e];
+  let y = Number(hoy.slice(0, 4));
+  if (`${y}-${a}` > hoy) y -= 1;
+  const desde = `${y}-${a}`, hasta = `${e === 'invierno' ? y + 1 : y}-${z}`;
+  return { desde, hasta: hasta > hoy ? hoy : hasta, etiqueta: `en ${nombre}${y !== Number(hoy.slice(0, 4)) ? ` de ${y}` : ''} (desde el ${fmtCorta(desde)})` };
+}
+// «desde septiembre», «desde enero de 2026», «desde 2025», «desde el verano», «desde hace tres meses»
+function desdeCuando(t, hoy) {
+  const [Y, M] = hoy.split('-').map(Number);
+  const h = t.match(/\bdesde hace (\d{1,3}|[a-z]+) (dias?|semanas?|mes(?:es)?|anos?)\b/);
+  if (h) {
+    const n = Number(h[1]) || NUMEROS[h[1]] || 0;
+    if (!n || n > 400) return null;
+    const dias = /^dia/.test(h[2]) ? n : /^semana/.test(h[2]) ? n * 7 : /^mes/.test(h[2]) ? n * 30 : n * 365;
+    return { desde: sumarDias(hoy, -dias), hasta: hoy, etiqueta: `desde hace ${n} ${h[2].replace('ano', 'a\u00f1o').replace('dia', 'd\u00eda')}` };
+  }
+  const e = t.match(/\bdesde (?:el |la |este |esta )?(?:pasad[oa] |ultim[oa] )?(verano|otono|invierno|primavera)\b/);
+  if (e) { const x = estacion(e[1], hoy); return { desde: x.desde, hasta: hoy, etiqueta: `desde ${e[1] === 'primavera' ? 'la' : 'el'} ${ESTACIONES[e[1]][2]} (${fmtCorta(x.desde)})` }; }
+  const m = t.match(new RegExp(`\\bdesde (?:el mes de |principios de |finales de )?(${MESES.join('|')}|setiembre)\\b(?:\\s+(?:de|del)?\\s*(\\d{4}))?`));
+  if (m) {
+    const mes = m[1] === 'setiembre' ? 9 : MESES.indexOf(m[1]) + 1, y = m[2] ? Number(m[2]) : (mes > M ? Y - 1 : Y);
+    if (y < 2000 || iso(y, mes, 1) > hoy) return null;
+    return { desde: iso(y, mes, 1), hasta: hoy, etiqueta: `desde ${MESES[mes - 1]}${y !== Y ? ` de ${y}` : ''}` };
+  }
+  const a = t.match(/\bdesde (20\d\d)\b/);
+  if (a && Number(a[1]) <= Y) return { desde: iso(Number(a[1]), 1, 1), hasta: hoy, etiqueta: `desde ${a[1]}` };
+  return null;
+}
+
 // { desde, hasta, etiqueta } o null (de siempre). hoy: AAAA-MM-DD
 export function periodoDe(texto, hoy) {
   const t = ` ${llano(texto)} `;
   const [Y, M] = hoy.split('-').map(Number);
+  // (21/12/2026) «desde…» (hasta hoy) y las estaciones
+  const desde = desdeCuando(t, hoy);
+  if (desde) return desde;
+  const est = t.match(/\b(?:en|este|el|esta|la)(?: ultim[oa]| pasad[oa])? (verano|otono|invierno|primavera)\b/);
+  if (est) return estacion(est[1], hoy);
   if (/\bhoy\b/.test(t)) return { desde: hoy, hasta: hoy, etiqueta: 'hoy' };
   if (/\bayer\b/.test(t)) { const a = sumarDias(hoy, -1); return { desde: a, hasta: a, etiqueta: 'ayer' }; }
   if (/\b(la )?semana pasada\b|\bsemana anterior\b/.test(t)) { const l = sumarDias(lunesDe(hoy), -7); return { desde: l, hasta: sumarDias(l, 6), etiqueta: 'la semana pasada' }; }

@@ -40,4 +40,10 @@
 /* (IA del iPhone, tercera tanda) lo que pides, hablando */
 .qc-fila-q:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-8); min-width: 0; }
 .qc-fila-q:not(#n):not(#n) > .buscador { flex: 1; min-width: 0; }
+.qc-tengo:not(#n):not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.qc-tengo-b:not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 36px; padding: var(--esp-4) var(--esp-12); border: 0; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font: inherit; font-size: var(--letra-13-5); font-weight: 600; cursor: pointer; }
+.qc-tengo-b:not(#n):not(#n) svg { width: var(--ico-14); height: var(--ico-14); }
+.qc-foto:not(#n):not(#n) { justify-self: start; cursor: pointer; }
+.qc-falta:not(#n):not(#n) { color: var(--tinta-2); }
+.qc-todo:not(#n):not(#n) { color: var(--ok); font-weight: 700; }
 .qc-dictar:not(#n):not(#n) { flex: none; }
