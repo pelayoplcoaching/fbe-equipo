@@ -900,6 +900,19 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // (v0.180) el estado del micro (bloqueado: el botón lo avisa), la hoja «Activar el micro» la primera vez, y «grabando audio…» para la otra parte
   const micro = useEstadoMicro();
   const grab = useGrabadora({ alError: (m) => aviso(m, 'error'), alAviso: (m) => aviso(m), alAyuda: () => setHoja('micro'), alActivar: () => setHoja('activar-micro'), alGrabando: () => canal.current?.escribiendo(yo, 'voz'), alEnviar: (x) => enviarVozRef.current?.(x), limite: limiteVoz, clave: atletaId ? `chat-${miId || ''}-${atletaId}` : null });
+  // (1.0.10, F13) «Nota de voz a mi coach» (atajo o botón de Acción): al abrir el chat, ya grabando (sin el dedo). El aviso
+  // (widgets-app.js, fbeequipo://ir/grabar) vale 8 segundos: si no se abre un chat en ese rato, nada
+  const grabRef = useRef(grab);
+  grabRef.current = grab;
+  const editandoRef = useRef(editando);
+  editandoRef.current = editando;
+  useEffect(() => {
+    const ir = () => { if (!editandoRef.current) setTimeout(() => grabRef.current.empezar({ manos: true }), 350); };
+    const t = globalThis.__fbeGrabarAlAbrir;
+    if (t) { globalThis.__fbeGrabarAlAbrir = 0; if (Date.now() - t < 8000) ir(); }
+    window.addEventListener('fbe-grabar-voz', ir);
+    return () => window.removeEventListener('fbe-grabar-voz', ir);
+  }, []);
   const enviarVoz = (x) => {
     const archivo = new File([x.blob], `nota-de-voz.${x.ext}`, { type: x.tipo });
     let url = null;

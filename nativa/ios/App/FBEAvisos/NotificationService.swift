@@ -52,6 +52,8 @@ final class NotificationService: UNNotificationServiceExtension {
             return
         }
         guard tipo == "respuesta" || tipo == "mensaje" else { entregar(c); return }
+        // (1.0.10, F28) «Tu coach», al momento: uno más sin leer y su hora (nunca el texto)
+        if tipo == "respuesta", AlmacenWidgets.sumarMensajeCoach() { WidgetCenter.shared.reloadAllTimelines() }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
         // (153) con el vale: los botones del chat que no abren la app
         let vale = ChatAviso.vale(c.userInfo)

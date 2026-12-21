@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 
 /// (remate de widgets, 13/12/2026) Qué widget pinta la entrada: cada uno sube en el montón inteligente a su hora
-enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir, travesia, equipo }
+enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir, travesia, equipo, chat }
 
 /// (Widgets) Una entrada: lo último que mandó la app y si es de hoy
 struct EntradaFBE: TimelineEntry {
@@ -107,6 +107,10 @@ enum RelevanciaHora {
             // (iPhone 1.0.9) «Tu equipo hoy»: de día, si alguien del equipo ha dicho que entrena hoy
             guard let q = d.equipo else { return 2 }
             return (q.nHoy ?? 0) > 0 && (7..<21).contains(h) ? 20 : 5
+        case .chat:
+            // (1.0.10, F28) «Tu coach»: arriba si tiene algo tuyo sin leer
+            guard let q = d.chat else { return 2 }
+            return (q.n ?? 0) > 0 ? 50 : 4
         }
     }
 }
@@ -161,6 +165,8 @@ enum Muestra {
         // (iPhone 1.0.9) «Tu equipo hoy», de ejemplo
         d.equipo = .init(hoy: [.init(n: "Carlos V.", h: "19:00"), .init(n: "Lucía F.", h: "07:30"), .init(n: "Bea R.", h: nil)], nHoy: 3,
                          reto: .init(t: "Diciembre sin fallar", v: 45, m: 60, u: "sesiones", eq: true), animos: ["Ana L.", "Rubén M."], nAnimos: 2)
+        // (1.0.10, F28) «Tu coach», de ejemplo: dos sin leer, de hace 20 minutos
+        d.chat = .init(n: 2, u: ISO8601DateFormatter().string(from: Date().addingTimeInterval(-1200)), c: "Pelayo")
         return d
     }
     static var coach: DatosWidgets {

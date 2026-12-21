@@ -32,7 +32,7 @@ const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
   // (lo de mañana: Hoy deja la fecha y la sesión que toca; la semana, su número y el bloque salen de sus piezas de hoy, sin
   // la racha, que cambia según lo de hoy)
-  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), equipo: (L, e) => L.piezaEquipo(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), equipo: (L, e) => L.piezaEquipo(e), chat: (L, e) => L.piezaChat(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 // (App de iPhone 1.0.7, foto del plato) «Menú de hoy» enseña la foto de la comida que toca: la de la casa de esa receta o,
@@ -421,6 +421,12 @@ export function oirEnlaces() {
     // (IA del iPhone, tercera tanda) Siri: «pregunta a FBE Equipo» (buscar?q=…) y «¿qué ceno hoy?» (que-ceno)
     if (/^fbeequipo:\/\/ir\/buscar(\?|\/?$)/i.test(String(d?.url || ''))) {
       import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q != null) b.pedirBusquedaApp(q); }).catch(() => {});
+      return;
+    }
+    // (1.0.10, F13) «Nota de voz a mi coach»: al chat, ya grabando
+    if (/^fbeequipo:\/\/ir\/grabar\/?$/i.test(String(d?.url || ''))) {
+      globalThis.__fbeGrabarAlAbrir = Date.now();
+      if (location.hash.startsWith('#mensajes')) { globalThis.__fbeGrabarAlAbrir = 0; try { window.dispatchEvent(new Event('fbe-grabar-voz')); } catch { /* */ } } else location.hash = '#mensajes';
       return;
     }
     // (tanda de diciembre) el acceso rápido «Apuntar mi peso»: a Hoy, con su campo abierto (como el atajo de la barra)

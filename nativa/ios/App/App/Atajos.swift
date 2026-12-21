@@ -268,6 +268,21 @@ struct EscribirACoach: AppIntent {
     }
 }
 
+/// (1.0.10, F13) «Nota de voz a mi coach»: abre el chat ya grabando (con una mano, en el gimnasio). En la app Atajos y en el
+/// botón de Acción (sin frase de Siri: las diez que deja Apple ya están puestas); en el Centro de control, su control.
+@available(iOS 17.0, *)
+struct NotaVozACoach: AppIntent {
+    static var title: LocalizedStringResource = "Nota de voz a mi coach"
+    static var description = IntentDescription("Abre el chat con tu coach ya grabando una nota de voz.")
+    static var openAppWhenRun: Bool = true
+    init() {}
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let url = URL(string: "fbeequipo://ir/grabar") { FbeAppPlugin.abrir(url) }
+        return .result()
+    }
+}
+
 @available(iOS 17.0, *)
 struct AtajosFBE: AppShortcutsProvider {
     /// (Belleza Excelsior 579) en la app Atajos y en Spotlight, las fichas de FBE Equipo en el morado de la app (antes, el color por defecto)

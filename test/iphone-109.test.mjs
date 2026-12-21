@@ -49,7 +49,7 @@ console.log('Lo nativo (sin compilar aquí: se comprueba que está todo enlazado
   check((pbx.match(/EquipoWidget\.swift in Sources/g) || []).length === 2 && (pbx.match(/path = EquipoWidget\.swift;/g) || []).length === 1, 'el widget «Tu equipo hoy» está en el proyecto y lo compilan los widgets');
   check(leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift').includes('EquipoWidget()') && ew.includes('let kind = "fbe.equipo"') && ew.includes('.widgetURL(Enlace.url("equipo"))'), 'va en el paquete de widgets y abre Equipo');
   check(ew.includes('.systemSmall') && ew.includes('.systemMedium') && ew.includes('.accessoryRectangular') && ew.includes('.accessoryInline'), 'pequeño, mediano y en la pantalla bloqueada');
-  check(!/kg|peso|kcal/i.test(ew) && !/kg|peso/i.test(leer('nativa/ios/App/FBEReloj/RelojVistas.swift').split('struct EquipoReloj')[1].split('\n}\n')[0]), 'ni kilos ni salud en el widget ni en el reloj');
+  check(!/\bkg\b|peso|kcal/i.test(ew) && !/kg|peso/i.test(leer('nativa/ios/App/FBEReloj/RelojVistas.swift').split('struct EquipoReloj')[1].split('\n}\n')[0]), 'ni kilos ni salud en el widget ni en el reloj');
   const wd = leer('nativa/ios/App/Compartido/WidgetsDatos.swift');
   check(wd.includes('var equipo: Equipo? = nil') && /struct Equipo: Codable/.test(wd), 'los datos del equipo, en el JSON compartido (opcionales: un JSON viejo se sigue leyendo)');
   check(leer('nativa/ios/App/FBEReloj/RelojVistas.swift').includes('if d?.fecha == FechaMadrid.dia(), let q = d?.equipo { EquipoReloj(q: q) }'), 'el reloj enseña los ánimos y quién entrena, solo con lo de hoy');

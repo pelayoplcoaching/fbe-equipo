@@ -3610,6 +3610,11 @@ export function crearApi(backend, opciones = {}) {
       if (filas.some((c) => !c.entregado_en)) api.marcarEntregados().catch(() => {});
       return filas;
     },
+    // (iPhone 1.0.10, F28) Cuándo te escribió tu coach por última vez (para el widget «Tu coach»), sin el texto
+    async ultimoDelCoach(atletaId) {
+      const filas = await b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'coach' }, order: [['creado_en', 'desc']], limit: 5, cols: 'creado_en,eliminado_en' });
+      return filas.find((c) => !c.eliminado_en)?.creado_en || null;
+    },
     // Un comentario es «un mensaje del chat» si va suelto o si lleva un adjunto del chat (lo marca la base);
     // lo demás es una respuesta pegada a una sesión, un check-in o un vídeo del diario
     esMensaje(c) { return !!c && (!!c.adjunto || (!c.sesion_id && !c.checkin_id && !c.archivo_id)); },

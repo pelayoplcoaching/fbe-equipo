@@ -93,6 +93,17 @@ export function piezaEquipo({ entrenan = [], reto = null, animos = [] } = {}) {
   return { ...(hoy.length ? { hoy: hoy.slice(0, 4), nHoy: hoy.length } : {}), ...(r ? { reto: r } : {}), ...(an.length ? { animos: an.slice(0, 3), nAnimos: an.length } : {}) };
 }
 
+// (iPhone 1.0.10, F28) «Tu coach»: cuántos mensajes suyos tienes sin leer (n, hasta 99), cuándo te escribió por última vez
+// (u, ISO) y su nombre de pila (c). Nunca el texto. Si nunca te ha escrito, null
+export function piezaChat({ sinLeer = 0, ultimo = null, nombre = null } = {}) {
+  const n = Math.min(99, Math.max(0, entero(sinLeer) || 0));
+  const t = ultimo ? Date.parse(ultimo) : NaN;
+  const u = Number.isNaN(t) ? null : new Date(t).toISOString();
+  const pila = String(nombre || '').trim().split(/\s+/)[0];
+  if (!n && !u) return null;
+  return { n, ...(u ? { u } : {}), ...(pila ? { c: corta(pila, 18) } : {}) };
+}
+
 // (App Store, 15/12/2026) 11 · El apunte que toca repasar, para el aviso de «Apuntes por repasar»
 export function piezaRepaso(x) {
   if (!x?.id || !x.q || !x.r) return null;
@@ -174,6 +185,7 @@ export function datosWidgets(piezas = {}, { fecha, ahora = new Date() } = {}) {
   if (piezas.travesia) d.travesia = piezas.travesia;
   if (piezas.repaso) d.repaso = piezas.repaso;
   if (piezas.equipo) d.equipo = piezas.equipo;
+  if (piezas.chat) d.chat = piezas.chat;
   // lo de mañana: lo de hoy sin marcar (lo ya cumplido de la semana, como está)
   if (piezas.manana) d.manana = { ...piezas.manana, falta: falta.length ? falta.map((x) => ({ ...x, hecho: !!x.sem })) : undefined };
   return d;

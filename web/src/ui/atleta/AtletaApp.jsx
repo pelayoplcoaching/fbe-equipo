@@ -52,6 +52,7 @@ const BuscadorTodo = perezoso(() => import('./BuscadorTodo.jsx'), 'BuscadorTodo'
 const HojaManual = perezoso(() => import('../Manual.jsx'), 'HojaManual', { mientras: null });
 // (nativas) solo en la app: los vídeos grabados con el iPhone bloqueado
 const VideosBloqueada = perezoso(() => import('./VideosBloqueada.jsx'), 'VideosBloqueada', { mientras: null });
+const PiezaChat = perezoso(() => import('./PiezaChat.jsx'), 'PiezaChat', { mientras: null });
 const AvisoDentro = perezoso(() => import('../AvisoDentro.jsx'), 'AvisoDentro', { mientras: null });
 const Equipo = perezoso(() => import('../Comunidad.jsx'), 'Equipo');
 const Checkin = perezoso(() => import('./Checkin.jsx'), 'Checkin');
@@ -400,6 +401,8 @@ export function AtletaApp() {
     <>
       <Pantallas {...{ sesionId, pendientesArchivos, propio, compartido, cerrarSesion, releer, salud, tab, dia, TABS, checkinPendiente, respuestasSueltas, mensajesSinLeer, nuevasEquipo, irAPestana, salirModoAtleta, insignia, atletaId: atleta.id }} />
       {/* (mensajes con la app oficial, B62) lo nuevo de tu coach, en un aviso de la app si estás en otra pantalla */}
+      {/* (iPhone 1.0.10, F28) el widget «Tu coach» */}
+      {!propio && !esPorSuCuenta(atleta) && esApp() && noLeidos.datos && <PiezaChat noLeidos={noLeidos.datos} dia={dia} />}
       {!propio && <AvisoDentro n={mensajesSinLeer} listo={!!noLeidos.datos} en={sesionId ? 'sesion' : tab} ultimo={(noLeidos.datos || []).find((c) => api.esMensaje(c)) || null} alAbrir={() => irAPestana('mensajes')} />}
       {videoEnlace && <VideoEnlazado key={`${videoEnlace.id}@${videoEnlace.t}`} id={videoEnlace.id} t={videoEnlace.t} alCerrar={() => setVideoEnlace(null)} />}
       {/* (v0.56) las novedades de la política, una vez (el coach en su modo atleta, no) */}

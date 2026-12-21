@@ -3,7 +3,7 @@ import SwiftUI
 import AppIntents
 
 /// (Widgets) La extensión de widgets de FBE Equipo: los ocho del lienzo «Widgets de FBE Equipo».
-///   Atletas: Hoy, Lo de hoy, Tu semana, Cómo llegas hoy, Menú de hoy, Tu travesía, Tu equipo hoy (1.0.9) y el descanso en
+///   Atletas: Hoy, Lo de hoy, Tu semana, Cómo llegas hoy, Menú de hoy, Tu travesía, Tu equipo hoy (1.0.9), Tu coach (1.0.10) y el descanso en
 ///   vivo (con sus controles).
 ///   Coach: Por revisar y A quién escribir.
 /// Los datos los manda la app (FbeWidgetsPlugin, desde la web) y se leen del llavero compartido (WidgetsDatos.swift).
@@ -18,6 +18,7 @@ struct FBEWidgets: WidgetBundle {
         MenuWidget()
         TravesiaWidget()
         EquipoWidget()
+        CoachWidget()
         PorRevisarWidget()
         EscribirWidget()
         DescansoVivo()
@@ -26,6 +27,7 @@ struct FBEWidgets: WidgetBundle {
             ControlDescanso()
             ControlGrabarSerie()
             ControlEscribirCoach()
+            ControlNotaVoz()
         }
     }
 }
@@ -98,6 +100,31 @@ struct AbrirChat: AppIntent {
     init() {}
     func perform() async throws -> some IntentResult & OpensIntent {
         .result(opensIntent: OpenURLIntent(Enlace.url("ir/mensajes")))
+    }
+}
+
+/// (1.0.10, F13) «Nota de voz a mi coach»: el chat, ya grabando
+@available(iOS 18.0, *)
+struct AbrirChatGrabando: AppIntent {
+    static var title: LocalizedStringResource = "Nota de voz a mi coach"
+    static var openAppWhenRun: Bool = true
+    init() {}
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(Enlace.url("ir/grabar")))
+    }
+}
+
+@available(iOS 18.0, *)
+struct ControlNotaVoz: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "fbe.control.voz") {
+            ControlWidgetButton(action: AbrirChatGrabando()) {
+                Label("Nota de voz a mi coach", systemImage: "mic.fill")
+            }
+            .tint(Paleta.lila)
+        }
+        .displayName("Nota de voz a mi coach")
+        .description("Abre el chat con tu coach ya grabando.")
     }
 }
 

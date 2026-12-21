@@ -29,6 +29,18 @@ struct DatosWidgets: Codable {
     /// (iPhone 1.0.9, 20/12/2026) «Tu equipo hoy» y los ánimos en el reloj (web: logica/widgets.js, piezaEquipo): quién del
     /// equipo ha dicho que entrena hoy y a qué hora, el reto del equipo en marcha y quién te ha animado esta semana. Es de un día
     var equipo: Equipo? = nil
+    /// (1.0.10, F28) «Tu coach» (web: logica/widgets.js, piezaChat): cuántos mensajes suyos tienes sin leer, cuándo te escribió
+    /// por última vez y su nombre de pila. Nunca el texto. No es de un día
+    var chat: Chat? = nil
+
+    struct Chat: Codable {
+        /// Sin leer, del coach
+        var n: Int?
+        /// Cuándo escribió el coach por última vez (ISO)
+        var u: String?
+        /// Su nombre de pila
+        var c: String?
+    }
 
     struct Equipo: Codable {
         /// Hasta cuatro de los que entrenan hoy (sin ti) y cuántos son
@@ -272,6 +284,18 @@ enum AlmacenWidgets {
     /// (nativas 8) Un aviso del servidor cambia el widget del coach al momento (FBEAvisos), sin abrir la app: una sesión,
     /// un check-in o un vídeo más por revisar. true si ha cambiado algo
     @discardableResult
+    /// (1.0.10, F28) «Tu coach», al momento (FBEAvisos): llega un mensaje del coach, uno más sin leer y su hora. Solo atleta
+    @discardableResult
+    static func sumarMensajeCoach(_ ahora: Date = Date()) -> Bool {
+        guard let raw = leer(cuentaDatos), var d = try? JSONDecoder().decode(DatosWidgets.self, from: raw), d.rol == "atleta" else { return false }
+        var q = d.chat ?? DatosWidgets.Chat()
+        q.n = min(99, (q.n ?? 0) + 1)
+        q.u = ISO8601DateFormatter().string(from: ahora)
+        d.chat = q
+        guard let j = try? JSONEncoder().encode(d) else { return false }
+        return escribir(cuentaDatos, j)
+    }
+
     static func sumarPorRevisar(_ que: String) -> Bool {
         guard let raw = leer(cuentaDatos), var d = try? JSONDecoder().decode(DatosWidgets.self, from: raw),
               d.rol == "coach", var r = d.coach?.revisar else { return false }
