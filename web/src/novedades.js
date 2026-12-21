@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.357': {
+    // (21/12/2026: la 1.0.10, lo que se ve también en la web. Decisiones de Pelayo del 21/12 hacia las 12:10: «Mensaje
+    // importante» y «Nota de vídeo redonda», dentro)
+    atleta: [
+      'Notas de vídeo en el chat: hasta un minuto, en un círculo. En Adjuntar, «Nota de vídeo».',
+    ],
+    coach: [
+      '«Mensaje importante» en Adjuntar: para lo urgente. En el iPhone, su aviso le llega aunque tenga puesto un modo Concentración.',
+      'Notas de vídeo en el chat: hasta un minuto, en un círculo. En Adjuntar, «Nota de vídeo».',
+    ],
+  },
   '0.356': {
     // (21/12/2026: abrir el chat más rápido. Pelayo, 21/12 hacia las 12:10: «Abrir el chat más rápido», lo primero)
     atleta: [
