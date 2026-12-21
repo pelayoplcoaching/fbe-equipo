@@ -15,6 +15,12 @@ import { num } from '../../logica/calculos.js';
 import { textoTiempo } from '../../logica/recetario-equipo.js';
 import { tomaDeLaHora, quedanDelDia, recetasDeLaToma, leerDeseo, aplicarDeseo, ordenarCenas, instruccionesCena, leerElegidas } from '../../logica/que-ceno.js';
 
+// (21/12/2026) «Con lo que tengo»: escribe lo que hay en casa (o, en el iPhone con iOS 27, una foto de la nevera) y salen las que
+// puede hacer y qué le falta de cada una (logica/lo-que-tengo.js)
+import { leerTengo, recetasConLoQueTengo, textoFaltan, INSTRUCCIONES_NEVERA, PREGUNTA_NEVERA, leerNevera, MAX_TENGO } from '../../logica/lo-que-tengo.js';
+
+const NADA = [];
+
 // recetas: las suyas (sin lo que no come y con sus dietas); macros(r): { kcal, proteina_g } de la ración que ve; favoritas:
 // Set de ids; conPlan: lleva la nutrición con su consentimiento (entonces se mira lo que le queda hoy); alAbrir(r); alCerrar()
 export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set(), conPlan = false, alAbrir, alCerrar }) {
@@ -26,6 +32,13 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
   const [deIA, setDeIA] = useState(null);   // { texto, toma, elegidas: [ids] }
   const [modelo, setModelo] = useState(null);
   const [pensando, setPensando] = useState(false);
+  const [conCasa, setConCasa] = useState(false);     // «Con lo que tengo»
+  const [guardado, setTengo] = usePreferencia('fbe-lo-que-tengo', []);
+  const tengo = useMemo(() => (Array.isArray(guardado) ? guardado.filter((x) => typeof x === 'string') : NADA), [guardado]);
+  const [apunto, setApunto] = useState('');
+  const [fotos, setFotos] = useState(false);
+  const [mirando, setMirando] = useState(false);
+  const [aviso, setAviso] = useState(null);
   const [dicho, setDicho] = useState(0);   // (IA del iPhone, tercera tanda) lo que pide, hablando
   const [elegido] = usePreferencia(`fbe-nut-dia-${hoy}`, null);
   // Lo que le queda hoy (como el dial de Hoy): solo si lleva la nutrición y su plan cuenta kcal
@@ -34,7 +47,7 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
   useEffect(() => {
     if (!pluginNativo('FbeApp')?.iaResponder) return undefined;
     let vivo = true;
-    import('../../datos/ia-iphone.js').then((m) => m.estadoIA()).then((e) => { if (vivo) setModelo(e.modelo); }).catch(() => {});
+    import('../../datos/ia-iphone.js').then((m) => m.estadoIA()).then((e) => { if (vivo) { setModelo(e.modelo); setFotos(!!e.fotos && !!pluginNativo('FbeApp')?.iaImagen); } }).catch(() => {});
     return () => { vivo = false; };
   }, []);
   const deseo = useMemo(() => leerDeseo(texto), [texto]);
@@ -42,7 +55,22 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
   const filtradas = useMemo(() => aplicarDeseo(deLaToma, deseo), [deLaToma, deseo]);
   const ordenadas = useMemo(() => ordenarCenas(filtradas, { macros, quedan, favoritas }), [filtradas, macros, quedan, favoritas]);
   const conIA = deIA && deIA.texto === texto.trim() && deIA.toma === toma;
-  const lista = conIA ? deIA.elegidas.map((id) => deLaToma.find((r) => r.id === id)).filter(Boolean) : ordenadas;
+  // (las de casa: entre todas las de esa comida, ordenadas antes por lo que le queda hoy)
+  const deCasa = useMemo(() => (conCasa ? recetasConLoQueTengo(ordenarCenas(deLaToma, { macros, quedan, favoritas }), tengo) : []), [conCasa, tengo, deLaToma, macros, quedan, favoritas]);
+  const faltan = useMemo(() => new Map(deCasa.map((x) => [x.r.id, x.faltan])), [deCasa]);
+  const anadir = (l) => { const ya = new Set(tengo); setTengo([...tengo, ...l.filter((x) => !ya.has(x))].slice(0, MAX_TENGO)); setPagina(0); };
+  const apuntar = (e) => { e?.preventDefault?.(); const l = leerTengo(apunto); if (l.length) { anadir(l); setApunto(''); setAviso(null); } };
+  const mirarFoto = async (archivo) => {
+    if (!archivo || mirando) return;
+    setMirando(true); setAviso(null);
+    try {
+      const [{ fotoParaModelo }, ia] = await Promise.all([import('../../logica/ia-comida.js'), import('../../datos/ia-iphone.js')]);
+      const l = leerNevera(await ia.responderConFoto(INSTRUCCIONES_NEVERA, PREGUNTA_NEVERA, await fotoParaModelo(archivo), { tope: 200 }));
+      if (l.length) anadir(l); else setAviso('No he reconocido alimentos en la foto. Prueba con más luz o escríbelos.');
+    } catch { setAviso('No he podido mirar la foto. Prueba otra vez.'); }
+    setMirando(false);
+  };
+  const lista = conCasa ? deCasa.map((x) => x.r) : conIA ? deIA.elegidas.map((id) => deLaToma.find((r) => r.id === id)).filter(Boolean) : ordenadas;
   const vistas = lista.slice(pagina * 3, pagina * 3 + 3);
   useEffect(() => { setPagina(0); }, [texto, toma]);
   const raras = deseo.raras || [];
@@ -79,15 +107,43 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
               : 'Hoy ya llegas a las kcal de tu plan.'}
           </p>
         )}
-        <div class="qc-fila-q">
+        <div class="segmentos qc-modo" role="group" aria-label="Cómo elegir">
+          <button type="button" aria-pressed={conCasa ? 'false' : 'true'} onClick={() => { setConCasa(false); setPagina(0); }}>Lo que me apetece</button>
+          <button type="button" aria-pressed={conCasa ? 'true' : 'false'} onClick={() => { setConCasa(true); setPagina(0); }}>Con lo que tengo</button>
+        </div>
+        {conCasa && (
+          <div class="pila-s qc-casa">
+            <div class="qc-fila-q">
+              <form class="buscador" onSubmit={apuntar}>
+                <Icono n="mas" />
+                <input class="entrada" type="text" enterkeyhint="done" maxLength={120} value={apunto} onInput={(e) => setApunto(e.currentTarget.value)} onBlur={apuntar}
+                  placeholder="Pollo, calabacín, huevos…" aria-label="Lo que tienes en casa" />
+              </form>
+              <Dictar etiqueta="Hablar" clase="qc-dictar" alTexto={(t) => { const l = leerTengo(t); if (l.length) anadir(l); }} />
+            </div>
+            {fotos && (
+              <label class="btn btn-peq qc-foto" aria-busy={mirando ? 'true' : undefined}><Icono n="camara" /> {mirando ? 'Mirando la foto…' : 'Foto de la nevera'}
+                <input type="file" accept="image/*" class="sr" disabled={mirando} onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; mirarFoto(f); }} />
+              </label>
+            )}
+            {aviso && <p class="peq secundario" role="status">{aviso}</p>}
+            {tengo.length > 0 && (
+              <ul class="qc-tengo" aria-label="Lo que tienes">
+                {tengo.map((x) => <li key={x}><button type="button" class="qc-tengo-b" aria-label={`Quitar ${x}`} onClick={() => { setTengo(tengo.filter((y) => y !== x)); setPagina(0); }}>{x}<Icono n="cerrar" /></button></li>)}
+                {tengo.length > 1 && <li><button type="button" class="btn-texto mini" onClick={() => setTengo([])}>Quitar todo</button></li>}
+              </ul>
+            )}
+          </div>
+        )}
+        {!conCasa && <div class="qc-fila-q">
           <form class="buscador" onSubmit={(e) => { e.preventDefault(); entender(); }}>
             <Icono n="receta" />
             <input class="entrada" type="search" enterkeyhint="search" maxLength={80} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
               placeholder="¿Algo en concreto? Rápida, con pescado, sin horno…" aria-label="Lo que te apetece (opcional)" />
           </form>
           <Dictar etiqueta="Hablar" clase="qc-dictar" alTexto={(t) => { setTexto(t.replace(/[.\s]+$/, '').slice(0, 80)); setDicho((n) => n + 1); }} />
-        </div>
-        {puedeIA && (
+        </div>}
+        {!conCasa && puedeIA && (
           <button type="button" class="btn btn-peq qc-ia" onClick={entender} disabled={pensando} aria-busy={pensando ? 'true' : undefined}>
             <Icono n="estrella" /> {pensando ? 'Leyendo lo que pides…' : 'Entenderlo con tu iPhone'}
           </button>
@@ -98,19 +154,19 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
             {vistas.map((r) => (
               <li key={r.id}>
                 <button type="button" class="qc-fila" data-receta={r.id} onClick={() => alAbrir(r)}>
-                  <span class="pila-xs qc-texto"><span class="qc-nombre">{r.nombre}{favoritas.has(r.id) ? <span class="sr"> (favorita)</span> : null}</span><span class="mini secundario num">{cifras(r)}</span></span>
+                  <span class="pila-xs qc-texto"><span class="qc-nombre">{r.nombre}{favoritas.has(r.id) ? <span class="sr"> (favorita)</span> : null}</span><span class="mini secundario num">{cifras(r)}</span>{conCasa && <span class={`mini qc-falta ${faltan.get(r.id)?.length ? "" : "qc-todo"}`}>{textoFaltan(faltan.get(r.id) || [])}</span>}</span>
                   <Icono n="derecha" />
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p class="peq secundario" role="status">{deLaToma.length ? `Ninguna de tus recetas encaja con «${texto.trim()}». Prueba con otra cosa o bórralo.` : `No hay recetas de ${toma === 'cena' ? 'cenas' : 'comidas'} en el recetario.`}</p>
+          <p class="peq secundario" role="status">{conCasa ? (tengo.length ? `Con eso no da para ninguna de tus recetas de ${toma === 'cena' ? 'cenas' : 'comidas'}: apunta algo más.` : 'Apunta lo que tienes en casa y te digo qué puedes hacer y qué te falta.') : deLaToma.length ? `Ninguna de tus recetas encaja con «${texto.trim()}». Prueba con otra cosa o bórralo.` : `No hay recetas de ${toma === 'cena' ? 'cenas' : 'comidas'} en el recetario.`}</p>
         )}
         {lista.length > 3 && <button type="button" class="btn-texto qc-otras" onClick={() => setPagina((pagina + 1) % Math.ceil(lista.length / 3))}><Icono n="reiniciar" /> Otras tres</button>}
-        {raras.length > 0 && !conIA && filtradas.length > 0 && <p class="mini terciario">No he encontrado «{raras.join(' ')}» en tus recetas: te enseño las que encajan con lo demás.</p>}
-        {conIA && !lista.length && <p class="mini terciario">Tu iPhone no ha encontrado ninguna que encaje: borra lo que has escrito para ver las demás.</p>}
-        <p class="mini terciario">{conIA ? 'Tu iPhone ha elegido entre tus recetas lo que pides; las cifras son las de cada receta.' : quedan ? 'Elegidas de tus recetas por lo que te queda hoy y lo que pides.' : 'Elegidas de tus recetas: primero las que más proteína tienen para sus kcal.'}</p>
+        {!conCasa && raras.length > 0 && !conIA && filtradas.length > 0 && <p class="mini terciario">No he encontrado «{raras.join(' ')}» en tus recetas: te enseño las que encajan con lo demás.</p>}
+        {!conCasa && conIA && !lista.length && <p class="mini terciario">Tu iPhone no ha encontrado ninguna que encaje: borra lo que has escrito para ver las demás.</p>}
+        <p class="mini terciario">{conCasa ? `Son recetas del equipo que llevan lo que tienes; el aceite, la sal y las especias no cuentan.${fotos ? ' La foto la mira tu iPhone: no se guarda ni sale de él.' : ''}` : conIA ? 'Tu iPhone ha elegido entre tus recetas lo que pides; las cifras son las de cada receta.' : quedan ? 'Elegidas de tus recetas por lo que te queda hoy y lo que pides.' : 'Elegidas de tus recetas: primero las que más proteína tienen para sus kcal.'}</p>
       </div>
     </Hoja>
   );

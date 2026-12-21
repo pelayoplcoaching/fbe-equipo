@@ -111,7 +111,14 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       const r = await ia.responderConFoto(INSTRUCCIONES_FOTO, PREGUNTA_FOTO, b64, { tope: 200 });
       const lista = leerLineasComida(r);
       if (!lista.length) setError('No he reconocido la comida de la foto. Prueba con el plato de frente y con buena luz, o escríbelo con tus palabras.');
-      else await ponerEntendidos(lista);
+      else {
+        // (21/12/2026) un alimento solo (un plátano, un yogur): directo a él, con su ración de siempre
+        const filas = basicos || (await import('../../datos/alimentos-basicos.js')).ALIMENTOS_BASICOS;
+        if (!basicos) setBasicos(filas);
+        const solo = lista.length === 1 ? buscarBasicos(filas, lista[0].nombre, 1)[0] : null;
+        if (solo) abrir(solo, solo.racion_g ? null : Math.min(MAX_GRAMOS, Math.round(lista[0].gramos)));
+        else await ponerEntendidos(lista);
+      }
     } catch { setError('No he podido mirar la foto. Prueba otra vez.'); }
     setOcupado(false);
   };
