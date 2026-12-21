@@ -6,6 +6,20 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.358': {
+    // (21/12/2026: el chat más como WhatsApp, tanda 1. Pelayo, 21/12 a las 16:30: «Adelante con todo». Las pegatinas
+    // salen con la 154; las listas, los emojis animados y los dos toques, ya)
+    atleta: [
+      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas (mantén pulsada una).',
+      'Listas y citas en los mensajes, como en WhatsApp: empieza una línea con «- », «1. » o «> ».',
+      'Dos toques en un mensaje para reaccionar con 💪 (lo cambias en Ajustes).',
+    ],
+    coach: [
+      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas (mantén pulsada una).',
+      'Listas y citas en los mensajes, como en WhatsApp: empieza una línea con «- », «1. » o «> ».',
+      'Dos toques en un mensaje para reaccionar con 💪 (lo cambias en Ajustes).',
+    ],
+  },
   '0.357': {
     // (21/12/2026: la 1.0.10, lo que se ve también en la web. Decisiones de Pelayo del 21/12 hacia las 12:10: «Mensaje
     // importante» y «Nota de vídeo redonda», dentro)

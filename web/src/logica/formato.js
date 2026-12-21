@@ -1,6 +1,7 @@
 // El formato de WhatsApp en los mensajes (v0.54): *negrita*, _cursiva_, ~tachado~ y `monoespaciado` (también con
 // tres comillas: ```así```). Devuelve un árbol de trozos que la pantalla pinta con sus etiquetas (nunca como HTML):
 //   { t: 'texto', v } | { t: 'enlace', v, youtube } | { t: 'negrita' | 'cursiva' | 'tachado', hijos: [...] } | { t: 'mono', v }
+//   y (W5) una línea de lista o de cita: { t: 'vineta' | 'num' | 'cita', n (la de una numerada), hijos: [...] }
 // Las reglas, como WhatsApp: el signo de apertura va al principio o tras algo que no es letra ni número, y lo sigue algo
 // que no es un espacio; el de cierre va tras algo que no es un espacio y antes del final o de algo que no es letra ni
 // número; sin saltar de línea (salvo ```…```). Los enlaces cuentan como una pieza entera: un «_» dentro de una dirección
@@ -89,8 +90,29 @@ export function tokensFormato(texto) {
     if (x.tipo === 'enlace' && enlaces.length < MAX_ENLACES) { s += String.fromCodePoint(BASE_ENLACE + enlaces.length); enlaces.push(x); }
     else s += x.valor;
   }
+  // (21/12/2026, W5: el formato de WhatsApp desde 2024) las líneas que empiezan por «- » o «* » son una lista, «1. » una
+  // lista numerada y «> » una cita. Cada una lleva dentro su formato de siempre. Con un bloque ``` en el texto, como antes.
+  if (!s.includes('```') && RE_ALGUNA_LINEA.test(s)) {
+    const lineas = s.split('\n');
+    const out = [];
+    lineas.forEach((l, i) => {
+      const m = RE_LINEA.exec(l);
+      if (m) {
+        const ini = l.length - m[4].length;
+        out.push({ t: m[3] ? 'cita' : m[2] ? 'num' : 'vineta', ...(m[2] ? { n: Number(m[2]) } : {}), hijos: leer(l, enlaces, preparar(l), ini, l.length) });
+        return;
+      }
+      out.push(...leer(l, enlaces, preparar(l), 0, l.length));
+      // (el salto, solo entre dos líneas normales: una de lista ya va en su propia línea)
+      if (i < lineas.length - 1 && !RE_LINEA.test(lineas[i + 1])) out.push({ t: 'texto', v: '\n' });
+    });
+    return out;
+  }
   return leer(s, enlaces, preparar(s), 0, s.length);
 }
+const RE_LINEA = /^(?:([-*])|(\d{1,3})\.|(>)) (.*\S.*)$/;
+const RE_ALGUNA_LINEA = /(?:^|\n)(?:[-*]|\d{1,3}\.|>) .*\S/;
+export const LINEAS_FORMATO = new Set(['vineta', 'num', 'cita']);
 
 // Los trozos de un mensaje, guardados por su id y su texto (al repintar el chat no se vuelve a leer nada)
 const CACHE = new Map();
@@ -111,6 +133,15 @@ export const conFormato = (tokens) => tokens.some((x) => x.t !== 'texto');
 
 // El texto sin las marcas (para citas, vistas previas y la búsqueda)
 export function textoPlano(texto) {
-  const plano = (ts) => ts.map((x) => (x.hijos ? plano(x.hijos) : x.v)).join('');
-  return plano(tokensFormato(texto));
+  // (W5) una línea de lista o de cita, con su salto al final
+  const plano = (ts) => {
+    let out = '';
+    for (const x of ts) {
+      if (LINEAS_FORMATO.has(x.t)) out += `${out && !out.endsWith('\n') ? '\n' : ''}${plano(x.hijos)}\n`;
+      else out += x.hijos ? plano(x.hijos) : x.v;
+    }
+    return out;
+  };
+  // (sin el salto del final de una última línea de lista)
+  return plano(tokensFormato(texto)).replace(/\n$/, '');
 }

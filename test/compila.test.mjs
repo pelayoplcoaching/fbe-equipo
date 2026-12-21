@@ -216,7 +216,10 @@ const PRESUPUESTO = {
   // (tanda del fin de semana, punto 10, adelgazar los estilos: −7,5 KB) fuera las reglas cuyas clases no salen en ningún sitio
   // y las declaraciones que pisa del todo otra más abajo en su mismo archivo (mismo selector y @media); capturas de cada pestaña
   // antes y después, en claro y oscuro, iguales. Medido: 973179 y 172468 bytes (con margen para la accesibilidad de la rama)
-  css: { crudo: 952, gz: 169 },
+  // (21/12/2026, el chat más como WhatsApp: +0,7 KB) las listas y las citas de los mensajes (las pinta el texto de cualquier
+  // hilo, así que van en el común) y los movimientos de un emoji solo al llegar (sus @keyframes se quedan en el común).
+  // Medido: 976058 y 173131 bytes
+  css: { crudo: 953, gz: 170 },
 };
 
 let ok = 0, fallos = 0;

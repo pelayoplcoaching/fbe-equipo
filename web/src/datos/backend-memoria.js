@@ -577,7 +577,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   }
   // Como la 032 (revisión): vaciar un mensaje (eliminar para todos), la cola de Storage y lo que Storage deja ver y borrar
   function vaciarComentario(c) {
-    Object.assign(c, { texto: 'Se eliminó este mensaje', dibujo: null, responde_a: null, editado_en: null, eliminado_en: c.eliminado_en || ahora(), archivo_id: c.adjunto ? null : c.archivo_id, resumen_sesion: false });
+    Object.assign(c, { texto: 'Se eliminó este mensaje', dibujo: null, pegatina: null, responde_a: null, editado_en: null, eliminado_en: c.eliminado_en || ahora(), archivo_id: c.adjunto ? null : c.archivo_id, resumen_sesion: false });
     db.comentario_reacciones = tabla('comentario_reacciones').filter((r) => r.comentario_id !== c.id);
     db.comentario_destacados = tabla('comentario_destacados').filter((d) => d.comentario_id !== c.id);
     // Como la 033: si estaba fijado, se desfija
@@ -915,6 +915,15 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           throw new Error('Solo puedes responder a un mensaje de esta conversación');
         }
       } else f.responde_a = null;
+      // Como la 154: una pegatina va suelta en el chat; la de texto, de 1 a 40 letras y 3 líneas como mucho
+      if (f.pegatina != null) {
+        if (!/^(p[0-9]{3}|c-[a-z_]{2,24}|t[1-4])$/.test(String(f.pegatina))) throw new Error('new row for relation "comentarios" violates check constraint "comentarios_pegatina_valida"');
+        if (f.archivo_id || f.sesion_id || f.checkin_id || f.dibujo || f.enviar_en) throw new Error('Una pegatina va suelta en el chat');
+        if (f.pegatina[0] === 't') {
+          const tx = String(f.texto || '').trim();
+          if (![...tx].length || [...tx].length > 40 || tx.split('\n').length > 3) throw new Error('Una pegatina de texto lleva entre 1 y 40 letras, en 3 líneas como mucho');
+        }
+      } else f.pegatina = null;
     }
     if (t === 'avisos') prepararAviso(f, null);
     if (t === 'tareas') f.creada_en = ahora();
@@ -1077,6 +1086,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const FIJOS_033 = ['cliente_id', 'reenviado', 'entregado_en', 'escuchado_en', 'video_respuesta_id'];
   function prepararComentario(m, antes) {
     const yo = esCoach() ? 'coach' : 'atleta';
+    // Como la 154: una pegatina no se cambia por otra ni se edita (al eliminarla para todos se va con el resto)
+    if ((m.pegatina ?? null) !== (antes.pegatina ?? null)) throw new Error('Una pegatina no se cambia por otra');
+    if (antes.pegatina && m.texto !== antes.texto) throw new Error('Una pegatina no se edita');
     // Como la 039: la marca del resumen de una sesión no se pone ni se quita después
     if ((m.resumen_sesion ?? false) !== (antes.resumen_sesion ?? false)) throw new Error('Un mensaje no pasa a ser (ni deja de ser) el resumen de una sesión');
     const igual = (k) => (m[k] ?? null) === (antes[k] ?? null);
@@ -6810,6 +6822,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (nombre === 'android_135') return true;
       // (153) los mensajes desde el aviso del iPhone: en la demo, la base ya los tiene (la política que toca es la de la 153)
       if (nombre === 'mensajes_153') return true;
+      // (154) las pegatinas del chat: la demo las tiene
+      if (nombre === 'pegatinas_154') return true;
       // (136) la carrera de FBE Esencial y la petición de un plan en FBE Equipo, como esa migración
       if (nombre === 'carrera_136') return true;
       if (/^carrera_(pedir_plan|peticion_anular|peticion_resolver|esencial_empezar|esencial_dejar|esencial_apuntar)$/.test(nombre)) {

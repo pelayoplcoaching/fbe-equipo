@@ -2437,7 +2437,8 @@ console.log('\nv0.53: días de entreno por semana (microciclos que no caben en u
   check(igual(tk('usa `RIR 2` hoy'), [{ t: 'texto', v: 'usa ' }, { t: 'mono', v: 'RIR 2' }, { t: 'texto', v: ' hoy' }]) && tk('```a\n*b*```')[0].t === 'mono' && tk('```a\n*b*```')[0].v === 'a\n*b*',
     '`monoespaciado` y ```bloque``` (dentro no hay más formato)');
   check(igual(tk('*_las dos_*'), [{ t: 'negrita', hijos: [{ t: 'cursiva', hijos: [{ t: 'texto', v: 'las dos' }] }] }]), 'se anidan (*_negrita y cursiva_*)');
-  check(igual(tk('2*3*4'), [{ t: 'texto', v: '2*3*4' }]) && igual(tk('mi_variable_larga'), [{ t: 'texto', v: 'mi_variable_larga' }]) && igual(tk('* suelto *'), [{ t: 'texto', v: '* suelto *' }]),
+  check(igual(tk('2*3*4'), [{ t: 'texto', v: '2*3*4' }]) && igual(tk('mi_variable_larga'), [{ t: 'texto', v: 'mi_variable_larga' }]) && igual(tk('es * suelto *'), [{ t: 'texto', v: 'es * suelto *' }]),
+    // ((21/12/2026, W5) «* » al principio de una línea es ahora una lista, como WhatsApp: test/whatsapp-mas.test.mjs)
     'como WhatsApp: dentro de una palabra o con espacios junto al signo, no es formato');
   check(igual(tk('*no\ncruza*'), [{ t: 'texto', v: '*no\ncruza*' }]) && igual(tk('*sin cerrar'), [{ t: 'texto', v: '*sin cerrar' }]), 'no salta de línea; sin cerrar, es texto');
   const conUrl = tk('Mira https://youtu.be/gMgvBspQ9lk_x y _esto_');

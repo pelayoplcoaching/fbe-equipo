@@ -48,6 +48,8 @@ export function TextoChat({ id = null, texto, clase = '', resaltar: consulta = '
     if (x.t === 'mono') return <code key={k} class="chat-mono">{hoja(x.v, k)}</code>;
     if (x.t === 'enlace' && enlaceInterno(x.v)) return <a key={k} href={enlaceInterno(x.v)} class="enlace-texto">Abrir el protocolo en la app</a>;
     if (x.t === 'enlace') return <a key={k} href={x.v} target="_blank" rel="noopener noreferrer" class="enlace-texto">{x.v.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}{x.v.length > 70 ? '…' : ''}</a>;
+    // (W5) una línea de lista o de cita (dentro del párrafo: un span en su propia línea)
+    if (x.t === 'vineta' || x.t === 'num' || x.t === 'cita') return <span key={k} class={`fmt-linea fmt-${x.t}`} data-num={x.t === 'num' ? `${x.n}.` : undefined}>{pintar(x.hijos, k)}</span>;
     const Et = x.t === 'negrita' ? 'strong' : x.t === 'cursiva' ? 'em' : 's';
     return <Et key={k}>{pintar(x.hijos, k)}</Et>;
   });

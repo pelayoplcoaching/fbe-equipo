@@ -29,6 +29,8 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   insigniaMensajes: false,
   // (iPhone 1.0.10, F24, en pruebas) las notas de voz con la grabadora del iPhone (siguen con el móvil bloqueado)
   vozFondo: false,
+  // (21/12/2026, W7) dos toques en un mensaje reaccionan con este emoji ('' = apagado). Como en Instagram o iMessage
+  dobleToque: '💪',
   // (v0.180) notas de voz: escucharlas siempre antes de enviarlas (apagado: al soltar el micro, salen, como en WhatsApp)
   vozRevisar: false,
   // v0.60: «Difuminar la cara» al enviar un vídeo, encendido de serie en este móvil (apagado si no se elige)

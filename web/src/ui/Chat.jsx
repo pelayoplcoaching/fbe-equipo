@@ -27,6 +27,9 @@ import { apuntarReciente, insertarEnTexto } from '../logica/emojis.js';
 import { textoPlano } from '../logica/formato.js';
 import { salidaDe } from '../datos/salida.js';
 import { PanelEmojis, BotonEmojis } from './chat/Emojis.jsx';
+// (pegatinas del chat, 154) el panel, el dibujo de cada una y las sugerencias al escribir un emoji
+import { PanelPegatinas, DibujoPegatina, SugerenciasPegatina } from './chat/Pegatinas.jsx';
+import { esPegatina, apuntarRecientePeg, alternarFavoritaPeg, leerFavoritasPeg } from '../logica/pegatinas.js';
 import { Visor } from './chat/Visor.jsx';
 import { HojaReenviar } from './chat/Reenviar.jsx';
 import { HojaConvertir } from './chat/Convertir.jsx';
@@ -43,7 +46,7 @@ import { cacheChat } from '../datos/cacheChat.js';
 import { tomarParaChat } from './Compartido.jsx';
 import { sonar } from './sonidos.js';
 import { prepararFoto } from './fotos.js';
-import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores, inicioVentana, ampliarVentana, claveMsg, indiceClave, esNotaVideo } from '../logica/chat.js';
+import { debeSonar, animEmoji, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores, inicioVentana, ampliarVentana, claveMsg, indiceClave, esNotaVideo } from '../logica/chat.js';
 import { leerReacciones, emojiValido } from '../logica/emojis.js';
 import { comprimible } from '../logica/imagen.js';
 import { useMarcaPagina } from './marca-pagina.js';
@@ -113,6 +116,11 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   const [citando, setCitando] = useState(null);      // v0.54: el mensaje al que se responde
   // (1.0.10, F9) el coach marca lo siguiente que envía como importante: su aviso pasa el modo Concentración del iPhone
   const [importante, setImportante] = useState(false);
+  // (pegatinas del chat, 154) ¿las tiene la base? y qué enseña el panel de abajo: los emojis o las pegatinas (se recuerda)
+  const [con154, setCon154] = useState(false);
+  useEffect(() => { let vivo = true; Promise.resolve(api.pegatinas154?.()).then((x) => { if (vivo) setCon154(x === true); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
+  const [vistaPanel, setVistaPanel] = useState(() => { try { return window.localStorage.getItem('fbe-panel-vista') === 'pegatinas' ? 'pegatinas' : 'emojis'; } catch { return 'emojis'; } });
+  const cambiarVista = (v) => { setVistaPanel(v); try { window.localStorage.setItem('fbe-panel-vista', v); } catch { /* */ } };
   const [editando, setEditando] = useState(null);
   const [menu, setMenu] = useState(null);            // el mensaje con su menú abierto
   const [recordarDe, setRecordarDe] = useState(null);   // (mensajes, F31) «Recuérdamelo»
@@ -735,6 +743,18 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     if (area.current) { area.current.style.height = 'auto'; area.current.classList.remove('desborda'); area.current._fbeLargo = -1; }
   };
 
+  // (pegatinas del chat, 154) una pegatina sale al momento por la bandeja de salida, como un texto (con la cita si la hay)
+  function enviarPegatina(k, t, { limpiar = false } = {}) {
+    if (!salida || !con154 || editando) return;
+    vibrar('chat-enviar', { sonido: false });
+    const cita = enElChat(citando) ? citando : null;
+    try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null, pegatina: k }); } catch (err) { aviso(err.message, 'error'); return; }
+    apuntarRecientePeg(almacen(), miId, k);
+    if (limpiar) limpiarCompositor(); else setCitando(null);
+    separador.current = null;
+    requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  }
+
   async function enviar(e) {
     e?.preventDefault();
     if (enviando) return;
@@ -1120,7 +1140,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
         seleccionando={!!seleccion} seleccionado={!!seleccion?.has(c.id)} alAlternar={() => enBurbuja.current.alternar(c)}
         alMenu={() => (c.fallo ? setFallido(c) : c.pendiente ? null : setMenu(c))} alResponder={() => enBurbuja.current.responder(c)} alIrA={(...a) => enBurbuja.current.irA(...a)} alAbrir={() => enBurbuja.current.abrirMedio(c)}
         alContexto={() => (c.contexto.tipo === 'archivo' ? setAbierto(c) : enBurbuja.current.irContexto?.(c.contexto))} alReacciones={() => setQuien(c)} alFallo={() => setFallido(c)}
-        alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()} />
+        alCancelarSubida={(id) => enBurbuja.current.cancelarSubida(id)} alReintentarSubida={(id) => enBurbuja.current.reintentarSubida(id)} alRecargar={() => enBurbuja.current.recargar()}
+        alDobleToque={puedeReaccionar(c) && !c.pendiente && !c.fallo ? () => enBurbuja.current.dobleToque?.(c) : null} />
   );
   // (fluidez, 20/12/2026) La lista, memorizada: al escribir (cada tecla cambia «texto») el chat se vuelve a pintar, pero lo de
   // dentro de la lista es el mismo y Preact se lo salta entero (antes repasaba las 400 burbujas en cada tecla). Aquí va todo
@@ -1246,7 +1267,14 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
 
   useMarcaPagina('hay-chat-lista');
   useMarcaPagina('hay-chat-barra');
-  enBurbuja.current = { alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
+  // (W7) dos toques: tu reacción del doble toque (si ya era esa, se queda; si está apagado, nada)
+  const dobleToque = (c) => {
+    const e = leerAjustes().dobleToque ?? '💪';
+    if (!e || !emojiValido(e)) return;
+    if ((c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji === e) { vibrar('chat-reaccion', { sonido: false }); return; }
+    reaccionar(c, e);
+  };
+  enBurbuja.current = { dobleToque, alternar, responder, irA: (id, o) => irA(id, { volver: true, ...o }), abrirMedio, irContexto, cancelarSubida, reintentarSubida, recargar: () => { conv.recargar(true); avisarCambio(); } };
   return (
     <div class={`chat msjc ${fondo && cabecera ? 'con-fondo' : ''} ${vigente ? 'con-fijado' : ''} ${seleccion ? 'seleccionando' : ''} ${emojis ? 'con-emojis' : ''} ${soltando ? 'soltando' : ''}`} ref={raiz} aria-label={`Chat con ${otro}`} {...arrastrar}>
       {soltando && <div class="chat-soltar" aria-hidden="true"><Icono n="clip" /><strong>Suelta aquí para adjuntarlo</strong><span class="peq">Fotos, vídeos o PDF</span></div>}
@@ -1392,6 +1420,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               </div>
             </div>
           )}
+          {/* (pegatinas del chat, 154, W3) un emoji solo en el cuadro: hasta tres pegatinas que lo llevan */}
+          {con154 && !editando && !adjuntos.length && soloEmojis(texto) === 1 && <SugerenciasPegatina texto={texto.trim()} alEnviar={(k, t) => enviarPegatina(k, t, { limpiar: true })} />}
           {grab.estado === 'revisar' ? <PanelRevisar g={grab} alEnviar={enviarVoz} /> : (
           <div class="chat-escribir">
             <input ref={input} type="file" accept="image/*,video/*" multiple class="sr" tabIndex={-1} aria-label="Elegir fotos o vídeos de la galería" onChange={elegido} />
@@ -1416,7 +1446,13 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               : !(grabandoVoz && grab.bloqueada) && <BotonMicro g={grab} bloqueado={micro.estado === 'denied'} />}
           </div>
           )}
-          {emojis && <PanelEmojis alElegir={ponerEmoji} />}
+          {emojis && con154 && !editando && (
+            <div class="chp-cambio" role="tablist" aria-label="Qué mandar">
+              <button type="button" role="tab" aria-selected={vistaPanel !== 'pegatinas' ? 'true' : 'false'} onMouseDown={(e) => e.preventDefault()} onClick={() => cambiarVista('emojis')}><span aria-hidden="true">😊</span> Emojis</button>
+              <button type="button" role="tab" aria-selected={vistaPanel === 'pegatinas' ? 'true' : 'false'} onMouseDown={(e) => e.preventDefault()} onClick={() => cambiarVista('pegatinas')}><span aria-hidden="true">🐺</span> Pegatinas</button>
+            </div>
+          )}
+          {emojis && (con154 && !editando && vistaPanel === 'pegatinas' ? <PanelPegatinas uid={miId} alEnviar={(k, t) => enviarPegatina(k, t)} alAviso={(t) => aviso(t)} /> : <PanelEmojis alElegir={ponerEmoji} />)}
         </div>
       </form>
 
@@ -1462,6 +1498,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           alInfo={() => { setMenu(null); setInfo(menu); }} alCambiar={() => { setMenu(null); setProgramar(menu); }} alSeleccionar={() => seleccionar(menu)}
           alFijar={() => { setMenu(null); setFijar(menu); }} alDesfijar={desfijar} alReenviar={() => { setMenu(null); setReenviar([menu]); }}
           alRecordar={() => { const m = menu; setMenu(null); if (recordatorioDe(m.id)) { quitarRecordatorio(m.id); aviso('Recordatorio quitado'); } else setRecordarDe(m); }}
+          favoritaPeg={esPegatina(menu) && leerFavoritasPeg(almacen(), miId).includes(menu.pegatina)}
+          alFavoritaPeg={() => { const m = menu; setMenu(null); const n = alternarFavoritaPeg(almacen(), miId, m.pegatina); aviso(n.includes(m.pegatina) ? 'Añadida a tus pegatinas favoritas' : 'Quitada de tus pegatinas favoritas'); }}
           alRincon={yo === 'atleta' && api.fijarAnimo ? () => { const m = menu; setMenu(null); api.fijarAnimo('chat', m.id, true).then(() => aviso('Guardado en tu rincón de ánimo, en tu perfil')).catch((e) => aviso(e.message, 'error')); } : null} />
       )}
       {recordarDe && (
@@ -1688,12 +1726,15 @@ class BurbujaFija extends Component {
   render(p) { return <Burbuja {...p} />; }
 }
 
-function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo,
+// (W4) la animación de un emoji solo que llega con el chat abierto (mensajes-a.css)
+const CLASE_ANIM = { late: 'emo-late', agita: 'emo-agita', sube: 'emo-sube', salta: 'emo-salta' };
+function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, consulta, actual, resaltada, hayMas, nueva, fijado, seleccionando, seleccionado, alAlternar, alMenu, alResponder, alIrA, alAbrir, alContexto, alReacciones, alFallo, alDobleToque = null,
   alCancelarSubida, alReintentarSubida, alRecargar }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
   const ref = useRef(null);
   const gesto = useRef(null);
+  const doble = useRef(null);
   const suprimirClic = useRef(false);
   const [entero, setEntero] = useState(false);
   const responder = !eliminado && !c.programado && !c.pendiente && !c.fallo && !seleccionando;
@@ -1703,8 +1744,10 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const saltaReaccion = useCambio(reacciones.map((r) => r.emoji).join(''));
   const saltaEstrella = useCambio(!!c.destacado);
   const est = estadoEnvio(c, yo);
-  const emojis = !c.archivo && !citado && !etq && !eliminado && !c.responde_a && !c.reenviado ? soloEmojis(c.texto) : 0;
-  const largo = !eliminado && !entero && !esMarcador(c) ? recortarLargo(c.texto) : { texto: c.texto, cortado: false };
+  // (pegatinas del chat, 154) una pegatina: sin burbuja, grande, con la hora encima
+  const peg = esPegatina(c);
+  const emojis = !peg && !c.archivo && !citado && !etq && !eliminado && !c.responde_a && !c.reenviado ? soloEmojis(c.texto) : 0;
+  const largo = !eliminado && !entero && !esMarcador(c) && !peg ? recortarLargo(c.texto) : { texto: c.texto, cortado: false };
   const esDoc = c.archivo && (c.archivo.tipo === 'documento' || c.archivo.mime === 'application/pdf');
   // (v0.56) una nota de voz, una encuesta o algo que aún se está subiendo
   const esVoz = !!c.archivo && (c.archivo.tipo === 'audio' || /^audio\//.test(c.archivo.mime || ''));
@@ -1715,11 +1758,26 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const soloMedio = !!c.archivo && !esDoc && !esVoz && esMarcador(c) && !eliminado;
   // (1.0.10, F22) una nota de vídeo: en su círculo, sin el marco de la burbuja (también mientras sube)
   const notaVideo = !eliminado && (esNotaVideo(c.archivo) || !!sub?.notaVideo);
-  const soltar = () => {
+  const soltar = (e) => {
     const g = gesto.current;
     gesto.current = null;
     if (!g) return;
     clearTimeout(g.t);
+    // (21/12/2026, W7) dos toques seguidos (dedo o lápiz, sin moverse, sin mantener y fuera de un botón): tu reacción del
+    // doble toque (Ajustes, «Dos toques en un mensaje»)
+    if (e?.type === 'pointerup' && alDobleToque && !g.activo && !g.largo && !g.control && g.tipo !== 'mouse' && (g.mov || 0) < 10) {
+      const ahora = Date.now(), d = doble.current;
+      if (d && ahora - d.t < 320 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 30) {
+        doble.current = null;
+        suprimirClic.current = true;
+        setTimeout(() => { suprimirClic.current = false; }, 350);
+        alDobleToque();
+        ref.current?.classList.add('doble-toque');
+        setTimeout(() => ref.current?.classList.remove('doble-toque'), 600);
+        return;
+      }
+      doble.current = { t: ahora, x: e.clientX, y: e.clientY };
+    }
     // El clic que sigue a soltar (tras deslizar o mantener pulsado) no cuenta; el siguiente, sí
     if (suprimirClic.current) setTimeout(() => { suprimirClic.current = false; }, 350);
     const el = ref.current;
@@ -1734,13 +1792,14 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     if (e.button > 0 || !conMenu || seleccionando || soloBotones()) return;
     if (e.target.closest('a, input, textarea')) return;
     const tipo = e.pointerType || 'mouse';
-    gesto.current = { x0: e.clientX, y0: e.clientY, tipo, dx: 0, activo: false, largo: false, umbral: false, id: e.pointerId,
+    gesto.current = { x0: e.clientX, y0: e.clientY, tipo, dx: 0, activo: false, largo: false, umbral: false, id: e.pointerId, mov: 0, control: !!e.target.closest('button, video, audio, img, svg'),
       t: tipo === 'mouse' ? null : setTimeout(() => { if (gesto.current) { gesto.current.largo = true; suprimirClic.current = true; vibrar('toque'); alMenu(); } }, 480) };
   };
   const mover = (e) => {
     const g = gesto.current;
     if (!g) return;
     const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    g.mov = Math.max(g.mov || 0, Math.abs(dx), Math.abs(dy));
     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearTimeout(g.t);
     if (!g.activo && g.tipo !== 'mouse' && responder && dx > 12 && Math.abs(dy) < 20) {
       g.activo = true;
@@ -1759,7 +1818,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', peg ? 'chp-burbuja' : '', peg && nueva ? 'chp-llega' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1808,14 +1867,15 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       {conEncuesta && <EncuestaChat key={`${c.encuesta.id}:${(c.encuesta.voto || []).join(',')}`} c={c} yo={yo} alVotado={alRecargar} />}
       {eliminado ? <p class="burbuja-texto burbuja-eliminada"><span aria-hidden="true">🚫 </span><em>Se eliminó este mensaje</em>{hueco}</p>
         : conEncuesta || (sub && !c.texto) ? null
+        : peg ? <DibujoPegatina k={c.pegatina} texto={c.texto} clase="chp-en-chat" />
         : !esMarcador(c) ? (
           <div class="burbuja-cuerpo">
-            <TextoChat id={entero || !largo.cortado ? c.id : `${c.id}-corto`} texto={textoVisible} clase="burbuja-texto" resaltar={consulta} fin={largo.cortado || c.programado ? null : hueco} />
+            <TextoChat id={entero || !largo.cortado ? c.id : `${c.id}-corto`} texto={textoVisible} clase={emojis && nueva ? `burbuja-texto ${CLASE_ANIM[animEmoji(c.texto)] || ''}` : 'burbuja-texto'} resaltar={consulta} fin={largo.cortado || c.programado ? null : hueco} />
             {largo.cortado && <button type="button" class="burbuja-leer-mas" onClick={() => setEntero(true)}>Leer más</button>}
           </div>
         ) : null}
       {mesInforme && <TarjetaInformeChat mes={mesInforme} atletaId={c.atleta_id} yo={yo} />}
-      <span class={`burbuja-pie ${c.programado ? 'pie-bloque' : ''} ${soloMedio ? 'sobre-medio' : ''}`}>{pieDentro}</span>
+      <span class={`burbuja-pie ${c.programado ? 'pie-bloque' : ''} ${soloMedio ? 'sobre-medio' : ''} ${peg ? 'chp-pie' : ''}`}>{pieDentro}</span>
       {conMenu && !seleccionando && <button type="button" class="burbuja-mas" aria-label="Más opciones" aria-haspopup="dialog" onClick={alMenu} style={soloBotones() ? 'opacity:1;pointer-events:auto' : undefined}><Icono n="abajo" /></button>}
       {reacciones.length > 0 && (
         <button type="button" class={`burbuja-reacciones ${saltaReaccion ? 'salta' : ''}`} key={reacciones.map((r) => r.emoji).join('')} onClick={alReacciones}
@@ -1829,7 +1889,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
 }
 
 // El menú de un mensaje (una hoja: en el móvil, abajo): las reacciones arriba y, debajo, lo que se puede hacer
-function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null }) {
+function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null, alFavoritaPeg = null, favoritaPeg = false }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
   const mia = (c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji || null;
@@ -1846,6 +1906,8 @@ function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirR
     alRincon && yo === 'atleta' && c.autor === 'coach' && !eliminado && !c.programado && !esMarcador(c) && c.texto && ['rincon', 'sol', 'A tu rincón de ánimo', alRincon],
     // (mensajes, F31) a la hora que elijas, un aviso que te trae a este mensaje
     alRecordar && !eliminado && !c.programado && !c.pendiente && ['recordar', 'reloj', recordatorioDe(c.id) ? 'Quitar el recordatorio' : 'Recuérdamelo', alRecordar],
+    // (pegatinas del chat, 154) una pegatina (no las de texto), a tus favoritas del panel
+    alFavoritaPeg && esPegatina(c) && c.pegatina[0] !== 't' && ['favorita-peg', 'estrella', favoritaPeg ? 'Quitar de tus pegatinas favoritas' : 'Añadir a tus pegatinas favoritas', alFavoritaPeg],
     ['seleccionar', 'seleccionar', 'Seleccionar', alSeleccionar],
     mio && !c.programado && ['info', 'pregunta', 'Info', alInfo],
     puedeEliminar(c, yo) && ['eliminar', 'basura', c.programado ? 'Cancelar el envío' : 'Eliminar para todos', alEliminar],

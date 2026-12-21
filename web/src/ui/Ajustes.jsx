@@ -461,6 +461,9 @@ export function AjustesMensajes({ coach = false }) {
       )}
       {hojaMicro === 'ayuda' && <AyudaMicro alCerrar={() => setHojaMicro(null)} />}
       {(hojaMicro === 'activar' || hojaMicro === 'probar') && <ActivarMicro soloProbar={hojaMicro === 'probar'} alCerrar={() => setHojaMicro(null)} />}
+      {/* (21/12/2026, W7) dos toques en un mensaje: una reacción */}
+      <FilaIos icono="cara" titulo="Dos toques en un mensaje" detalle={a.dobleToque === '' ? 'Apagado' : `Reacciona con ${a.dobleToque || '💪'}`}
+        bloque={<Segmentos opciones={[['💪', '💪'], ['❤️', '❤️'], ['👍', '👍'], ['🔥', '🔥'], ['', 'No']]} valor={a.dobleToque ?? '💪'} etiqueta="Reacción con dos toques" alCambiar={(v) => { if (v !== null) cambiar('dobleToque', v); }} />} />
       <Interruptor id="aj-sonidos-chat" icono="altavoz" texto="Sonidos del chat" valor={a.sonidosChat !== false}
         ayuda="Un tono suave al enviar y al recibir un mensaje, solo con el chat abierto (nunca en una conversación silenciada)." alCambiar={(v) => cambiar('sonidosChat', v)} />
       <Interruptor id="aj-fotos-hd" icono="imagen" texto="Enviar las fotos en HD" valor={a.fotosHd === true}

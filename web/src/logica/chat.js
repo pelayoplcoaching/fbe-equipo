@@ -3,6 +3,7 @@
 // momento o al volver la cobertura), reenviar y difundir, los PDF (nombre, firma y páginas), silenciar, fijar y copiar
 // varios mensajes.
 import { textoPlano } from './formato.js';
+import { RE_PEGATINA } from './pegatina-base.js';
 import { medioDe } from './mensajes.js';
 import { trozosConEnlaces } from './enlaces.js';
 
@@ -19,6 +20,19 @@ export function cuantosEmojis(texto) {
 }
 // Se pintan en grande y sin burbuja los de 1 a 3 emojis (como WhatsApp)
 export const soloEmojis = (texto) => { const n = cuantosEmojis(texto); return n >= 1 && n <= 3 ? n : 0; };
+// (21/12/2026, W4) Emojis animados: un emoji solo que llega con el chat abierto se mueve una vez, según cuál es (late un
+// corazón, se agita una risa o un brazo, sube un pulgar o una fiesta; el resto, un salto). Por su primer emoji, sin variantes
+const ANIM_EMOJI = [
+  ['late', ['❤', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '😍', '🥰', '💕', '💖', '💗', '😘']],
+  ['agita', ['😂', '🤣', '😆', '💪', '🙌', '👏', '👋', '🤝', '🙏', '😅']],
+  ['sube', ['👍', '🎉', '🥳', '🚀', '🔥', '✨', '⭐', '🏆', '🥇', '✅', '👌', '💯']],
+];
+export function animEmoji(texto) {
+  if (!soloEmojis(texto)) return null;
+  const primero = (String(texto).replace(/\s+/g, '').match(UN_EMOJI) || [''])[0].replace(/[\uFE0E\uFE0F]/g, '');
+  for (const [k, lista] of ANIM_EMOJI) if (lista.some((e) => primero.startsWith(e))) return k;
+  return 'salta';
+}
 
 // ------------------------------------------------------------------ mensajes largos
 export const LARGO_MAX = 700;
@@ -69,9 +83,11 @@ export const TEXTO_ESTADO = { pendiente: 'enviando', fallo: 'no enviado', enviad
 const uuid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));
 // (1.0.10, F9) importante: solo el coach (lo impone también la base); su aviso pasa el modo Concentración del iPhone
-export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, importante = false, ahora = Date.now(), id = uuid() }) {
+export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, importante = false, pegatina = null, ahora = Date.now(), id = uuid() }) {
   return { cliente_id: id, perfil, atletaId, autor, texto: String(texto ?? '').trim().slice(0, 4000), respondeA: respondeA || null,
     ...(importante && autor === 'coach' ? { importante: true } : {}),
+    // (154) una pegatina (su clave; el texto, lo que pone)
+    ...(typeof pegatina === 'string' && RE_PEGATINA.test(pegatina) ? { pegatina } : {}),
     creado_en: new Date(ahora).toISOString(), estado: 'pendiente', error: null, intentos: 0 };
 }
 // En orden de creación (y, a la misma hora, en el de llegada); sin repetir un id
@@ -103,6 +119,7 @@ export function conPendientes(mensajes = [], lista = [], { perfil, atletaId, aho
     // (uno que acaba de salir, 'enviado', espera aquí con su ✓ a que llegue la conversación de la base)
     reacciones: [], pendiente: x.estado === 'pendiente' || x.estado === 'enviando', fallo: x.estado === 'fallo', error: x.error || null,
     ...(x.importante ? { importante: true } : {}),
+    ...(x.pegatina ? { pegatina: x.pegatina } : {}),
   })), ...futuros];
 }
 
@@ -113,7 +130,8 @@ export function reenviable(c, yo, ahora = Date.now()) {
   return yo === 'coach' && !!c && c.autor === 'coach' && !c.eliminado_en && !c.pendiente && !c.fallo && !c.dibujo
     && !(c.enviar_en && Date.parse(c.enviar_en) > ahora) && !c.sesion_id && !c.checkin_id && (!c.archivo_id || !!c.adjunto)
     && !String(c.id || '').startsWith('pendiente-') && !c.encuesta && !c.subida // (v0.56) ni una encuesta (llegaría como texto) ni lo que aún se sube
-    && !c.fotograma; // (v0.57) ni el fotograma del vídeo de un atleta (es solo suyo; la base tampoco lo deja)
+    && !c.fotograma // (v0.57) ni el fotograma del vídeo de un atleta (es solo suyo; la base tampoco lo deja)
+    && !c.pegatina; // (154) ni una pegatina (llegaría como texto: chat_reenviar no la copia)
 }
 // A quién va: los elegidos que existen y no están de baja (como mucho 50); cuántos se saltan
 export function planReenvio(ids = [], atletas = []) {

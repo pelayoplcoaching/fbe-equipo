@@ -222,9 +222,10 @@ export function useGrabadora({ alError, alAviso = null, alAyuda = null, alActiva
       setSeg(s); setVivos(ondaViva(x.niveles, 28));
       op.current.alGrabando?.();   // «grabando audio…» para la otra parte (el canal ya lo espacia)
       // (v0.180) a 10 s del final, un toque
-      if (!x.avisado && quedaPoco(s, op.current.limite)) { x.avisado = true; x.tic = Math.floor(s); vibrar([30, 60, 30]); }
+      // ((21/12/2026) el segundo del último tic va aparte: guardarlo en x.tic perdía el intervalo, que no se paraba nunca)
+      if (!x.avisado && quedaPoco(s, op.current.limite)) { x.avisado = true; x.ultSeg = Math.floor(s); vibrar([30, 60, 30]); }
       // (mensajes, B59) y en esos diez últimos segundos, un tic por segundo
-      else if (x.avisado && Math.floor(s) !== x.tic) { x.tic = Math.floor(s); vibrar('chat-tic'); }
+      else if (x.avisado && Math.floor(s) !== x.ultSeg) { x.ultSeg = Math.floor(s); vibrar('chat-tic'); }
       // Al llegar al límite, se para sola (y lo grabado se queda)
       if (alLimite(s, op.current.limite)) { x.seg = op.current.limite; x.limite = true; vibrar(60); parar(); }
     }, 100);

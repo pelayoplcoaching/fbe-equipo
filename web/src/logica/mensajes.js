@@ -1,6 +1,7 @@
 // El chat como WhatsApp (v0.54): lo que no depende de la pantalla ni de la base. Citas, mensajes sin leer, búsqueda,
 // reacciones, ventanas de edición y de eliminación, «últ. vez», borradores, respuestas rápidas y vistas previas.
 import { textoPlano } from './formato.js';
+import { RE_PEGATINA } from './pegatina-base.js';
 import { trozosConEnlaces } from './enlaces.js';
 import { partesMadrid } from './fechas.js';
 import { emojiValido } from './emojis.js';
@@ -38,6 +39,12 @@ const ICONO_MEDIO = { foto: '📷 Foto', video: '🎥 Vídeo', documento: '📄 
 export function extractoCita(c, max = 160) {
   if (!c) return 'Mensaje no disponible';
   if (c.eliminado_en) return `🚫 ${TEXTO_ELIMINADO}`;
+  // (pegatinas del chat, 154) como WhatsApp: «Pegatina», con lo que pone
+  if (c.pegatina && RE_PEGATINA.test(c.pegatina)) {
+    const lo = textoPlano(c.texto || '').replace(/\s+/g, ' ').trim();
+    const t = lo ? `Pegatina: ${lo}` : 'Pegatina';
+    return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+  }
   const medio = medioDe(c);
   const pie = esMarcador(c) ? '' : textoPlano(c.texto || '').replace(/\s+/g, ' ').trim();
   const t = medio ? (pie ? `${ICONO_MEDIO[medio].split(' ')[0]} ${pie}` : ICONO_MEDIO[medio]) : pie;
@@ -111,7 +118,7 @@ export const siguienteReaccion = (actual, tocada) => (actual === tocada ? null :
 // ¿Se puede editar? Lo propio, de texto (sin foto ni vídeo), sin eliminar y en sus 15 minutos (un programado del coach,
 // mientras no sale, va por «Cambiar»)
 export function puedeEditar(c, yo, ahora = Date.now()) {
-  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || esProgramado(c, ahora)) return false;
+  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || c.pegatina || esProgramado(c, ahora)) return false;
   return ahora - Date.parse(c.creado_en) <= MINUTOS_EDITAR * 60000;
 }
 // ¿Se puede eliminar para todos? Lo propio en sus 48 horas (el programado del coach que no ha salido se cancela)

@@ -254,3 +254,77 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 .nv-grabar:disabled:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: var(--op-deshabilitado); cursor: default; }
 .nv-grabar:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 3px solid var(--blanco); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .nv-grabar > span:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { transition: none; } }
+
+
+/* ---------- Pegatinas del chat (21/12/2026, migracion 154, W1-W3; doc del proyecto claude/propuesta-whatsapp-pegatinas.md) ---------- */
+/* El cambio entre emojis y pegatinas, encima del panel */
+.chp-cambio:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; gap: var(--esp-4); padding: var(--esp-4) 0; }
+.chp-cambio button:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-6); min-height: 40px; border: var(--filo-fino) solid transparent; border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta-2); font: inherit; font-weight: 600; cursor: pointer; }
+.chp-cambio button[aria-selected="true"]:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado-suave); color: var(--morado); border-color: var(--morado); }
+.chp-cambio button:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--foco); outline-offset: 2px; }
+/* El panel: del mismo alto que el de los emojis */
+.chp-panel:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: min(300px, 42dvh); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra); overflow: hidden; }
+.chp-busca:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; align-items: center; gap: var(--esp-6); margin: var(--esp-6) var(--esp-8) 0; padding: 0 var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-3); }
+.chp-busca svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-16); height: var(--ico-16); flex: none; }
+.chp-busca-campo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { flex: 1; min-width: 0; min-height: 40px; border: 0; background: none; color: var(--tinta); font: inherit; }
+.chp-busca-campo:focus:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: none; }
+.chp-busca:focus-within:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--foco); outline-offset: 1px; }
+.chp-pestanas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; overflow-x: auto; gap: var(--esp-2); padding: var(--esp-4); border-bottom: var(--filo-fino) solid var(--linea); scrollbar-width: none; overscroll-behavior-x: contain; }
+.chp-pestanas button:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { flex: none; width: 44px; height: 44px; border: 0; border-radius: var(--r-s); background: none; color: var(--tinta-2); font: inherit; font-size: var(--letra-18); font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+.chp-pestanas button[aria-selected="true"]:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado-suave); color: var(--morado); }
+.chp-pestanas button:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.chp-cuerpo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { overflow-y: auto; padding: var(--esp-6) var(--esp-8); overscroll-behavior: contain; }
+.chp-rejilla:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--esp-4); }
+.chp-boton:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: var(--esp-4); border: 0; border-radius: var(--r-14); background: none; color: inherit; font: inherit; cursor: pointer; -webkit-touch-callout: none; user-select: none; }
+.chp-boton:hover:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado-suave); }
+.chp-boton:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.chp-boton:disabled:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: var(--op-deshabilitado); cursor: default; }
+.chp-estrella:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: absolute; top: var(--esp-2); right: var(--esp-2); display: grid; place-items: center; color: var(--oro); }
+.chp-estrella svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); }
+.chp-vacio:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .chp-pista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { margin: var(--esp-8) var(--esp-4); text-align: center; }
+.chp-error:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--rojo-500); }
+.chp-texto-hacer:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-6); }
+.chp-texto-campo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { resize: none; }
+.chp-estilos:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6); }
+.chp-estilo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { aspect-ratio: auto; min-height: 76px; }
+/* El dibujo */
+.chp-dibujo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; place-items: center; width: 100%; }
+.chp-img:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .chp-svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: block; width: 100%; height: auto; max-width: 100%; }
+/* Las de texto: cuatro estilos de papel, como una pegatina de verdad (siempre con su borde blanco) */
+.chp-texto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: auto; max-width: 100%; padding: var(--esp-8) var(--esp-12); border: 4px solid var(--blanco); border-radius: var(--r-16); font-family: var(--f); font-weight: 800; font-size: 1.05em; line-height: 1.08; text-align: center; white-space: pre-line; overflow-wrap: anywhere; box-shadow: var(--sombra); }
+.chp-t1:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado); color: var(--blanco); transform: rotate(-3deg); }
+.chp-t2:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--tinta-noche); color: var(--blanco); transform: rotate(2deg); letter-spacing: .02em; }
+.chp-t3:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--oro-300); color: var(--tinta-noche); transform: rotate(-2deg); }
+.chp-t4:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-color: transparent; background: none; box-shadow: none; color: var(--blanco); -webkit-text-stroke: .14em var(--morado); paint-order: stroke fill; transform: rotate(3deg); }
+/* En el chat: sin burbuja, grande, con la hora encima (como un emoji solo) */
+.msjc .burbuja.chp-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: none; box-shadow: none; padding: 0 var(--esp-2) var(--esp-22); }
+.msjc .burbuja.chp-burbuja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { display: none; }
+.chp-en-chat:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 148px; }
+.chp-en-chat.chp-texto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: auto; max-width: min(240px, 70vw); font-size: 1.45em; }
+.chp-pie:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { bottom: 2px; padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--hoja) 88%, transparent); }
+/* La tira de sugerencias (un emoji solo en el cuadro) */
+.chp-sugerencias:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; gap: var(--esp-4); width: fit-content; margin-bottom: var(--esp-6); padding: var(--esp-4); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra); }
+.chp-boton-peq:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  .msjc .burbuja.chp-llega .chp-dibujo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: pegatina-salta .55s var(--curva-rebote) both; }
+  .chp-panel:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: panel-sube .18s ease-out; }
+}
+/* W5 listas y citas en los mensajes (logica/formato.js): cada linea en la suya, con su vineta, su numero o su raya */
+.fmt-linea:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: block; position: relative; padding-left: 1.25em; }
+.fmt-vineta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { content: "\2022"; position: absolute; left: .35em; }
+.fmt-num:not(#m#m#m#m#m#m#m#m#m#m#m#m#m)::before { content: attr(data-num); position: absolute; left: 0; font-variant-numeric: tabular-nums; }
+.fmt-cita:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { margin: .15em 0; padding-left: .7em; border-left: .2em solid color-mix(in srgb, currentColor 45%, transparent); }
+/* W4 emojis animados: un emoji solo que llega con el chat abierto se mueve una vez y acaba en su tamano (no se sale) */
+@media (prefers-reduced-motion: no-preference) {
+  .emo-late:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: emo-late .9s ease-in-out 1 both; transform-origin: 50% 60%; }
+  .emo-agita:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: emo-agita .7s ease-in-out 1 both; transform-origin: 50% 90%; }
+  .emo-sube:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: emo-sube .6s var(--curva-rebote) 1 both; }
+  .emo-salta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .45s ease-out 1 both; }
+}
+@keyframes emo-late { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.14); } 40% { transform: scale(.96); } 60% { transform: scale(1.1); } }
+@keyframes emo-agita { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-6deg); } }
+@keyframes emo-sube { 0% { transform: translateY(40%) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* W7 dos toques: la burbuja da un pequeno latido (la reaccion salta en su pastilla, como siempre) */
+@media (prefers-reduced-motion: no-preference) {
+  .msjc .burbuja.doble-toque:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: emo-late .5s ease-in-out 1; }
+}

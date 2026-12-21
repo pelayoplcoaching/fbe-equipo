@@ -61,6 +61,7 @@ import { semanasObjetivo, paraRacha, semanaEnCurso, diasSemanaValido, semanaDelM
 import { resumenCorredor } from '../logica/carrera-avisos.js';
 import { limpiarManana } from '../logica/carrera-salud.js';
 import { REACCIONES_CHAT, siguienteReaccion, medioDe } from '../logica/mensajes.js';
+import { RE_PEGATINA, textoParaPegatina } from '../logica/pegatina-base.js';
 import { paraGuardarPropio, imagenValida, CLAVES_HUECO } from '../logica/a-medida.js';
 import { planDifusion, planReenvio, nombreSeguroPdf, PDF_MAX_MB, hastaFijado, fijadoVigente, hastaSilencio, silenciado, NOTA_VIDEO } from '../logica/chat.js';
 import { textoSerieVideo, serieValida, puntuacionValida, checklistValido, limpiarChecklist, tempoValido, plantillaValida, limpiarPlantilla, estadoVideo, tecnicaPorEjercicio } from '../logica/tecnica.js';
@@ -1420,6 +1421,15 @@ export function crearApi(backend, opciones = {}) {
         pr.then((x) => { if (x == null && api._v153 === pr) api._v153 = null; });
       }
       return api._v153;
+    },
+    // (154) las pegatinas del chat: sin ella, el panel no las ofrece (y lo que llegue con pegatina se ve igual)
+    async pegatinas154() {
+      if (!api._v154) {
+        const pr = (async () => { try { return (await b.rpc('pegatinas_154', {})) === true; } catch (e) { return /pegatinas_154|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(`${e?.message || ''} ${e?.code || ''}`) ? false : null; } })();
+        api._v154 = pr;
+        pr.then((x) => { if (x == null && api._v154 === pr) api._v154 = null; });
+      }
+      return api._v154;
     },
     // (146) la de FBE Esencial (su función se llama esencial_146)
     async esencial146() {
@@ -3574,8 +3584,14 @@ export function crearApi(backend, opciones = {}) {
     async felicitar(atletaId, sesionId, nombreSesion = '') {
       return api.comentar({ atletaId, sesionId, autor: 'coach', texto: `💪 ¡Bien hecho${nombreSesion ? ` en ${nombreSesion}` : ''}! He visto tu entreno.` });
     },
-    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false }) {
+    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false, pegatina = null }) {
       const fila = { atleta_id: atletaId, sesion_id: sesionId, checkin_id: checkinId, archivo_id: archivoId, texto: texto.trim(), autor };
+      // (pegatinas del chat, 154) una pegatina: su clave (el texto lleva lo que pone). Sin la 154, sale como texto
+      if (pegatina && !sesionId && !checkinId && !archivoId) {
+        if (!RE_PEGATINA.test(String(pegatina))) throw new Error('Esa pegatina no existe');
+        if (pegatina[0] === 't') { const x = textoParaPegatina(fila.texto); if (x.error) throw new Error(x.error); fila.texto = x.texto; }
+        fila.pegatina = pegatina;
+      }
       // (1.0.10, F9) un mensaje importante del coach (153): su aviso pasa el modo Concentración. Sin la 153, sale normal
       if (importante && autor === 'coach') fila.importante = true;
       if (videoRespuestaId) fila.video_respuesta_id = videoRespuestaId;
@@ -3596,6 +3612,7 @@ export function crearApi(backend, opciones = {}) {
         }
         if (clienteId && sinCliente033(e)) { const { cliente_id, ...sin } = fila; return (await insertar(sin))[0]; }
         if (fila.importante && /importante/.test(String(e?.message || ''))) { const { importante: _, ...sin } = fila; return (await insertar(sin))[0]; }
+        if (fila.pegatina && /pegatina/.test(String(e?.message || '')) && !/Una pegatina/.test(String(e?.message || ''))) { const { pegatina: _, ...sin } = fila; return (await insertar(sin))[0]; }
         throw e;
       }
     },
@@ -4073,7 +4090,7 @@ export function crearApi(backend, opciones = {}) {
     // respondeA (v0.54): el mensaje que cita (con foto o vídeo, el primero de varios lo lleva)
     // clienteId (v0.55): el id del móvil (sin repetir al reintentar). Un PDF (v0.55, migración 033) va como documento del
     // chat, con su nombre (saneado) y sus páginas (si se saben); la ruta la genera la app.
-    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false }) {
+    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false, pegatina = null }) {
       const t = String(texto || '').trim();
       if (enviarEn) {
         if (archivo) throw new Error('Los mensajes con foto o vídeo no se pueden programar');
@@ -4083,7 +4100,7 @@ export function crearApi(backend, opciones = {}) {
         if (cuando > Date.now() + 90 * 864e5) throw new Error('Un mensaje se programa como mucho a 90 días vista');
         return (await b.insert('comentarios', [{ atleta_id: atletaId, sesion_id: null, checkin_id: null, archivo_id: null, texto: t, autor, enviar_en: new Date(cuando).toISOString(), ...(respondeA ? { responde_a: respondeA } : {}) }]).catch(falta030).catch(falta032))[0];
       }
-      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante });
+      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante, pegatina });
       const esPdf = archivo.type === 'application/pdf';
       const esVideo = /^video\//.test(archivo.type || '');
       // (v0.56) una nota de voz: hasta dos minutos (081; sin ella, uno) y 3 MB, sin pie
