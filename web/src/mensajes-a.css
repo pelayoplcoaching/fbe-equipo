@@ -37,7 +37,7 @@
 .chat-mosaico .burbuja.en-mosaico .burbuja-pie:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { right: 6px; bottom: 6px; }
 
 /* B36 los enlaces de YouTube, como tarjeta grande */
-.msjc .burbuja .enlace-yt:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .burbuja .tarjeta-youtube:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-radius: var(--r-14); overflow: hidden; }
+.msjc .burbuja .tarjeta-youtube:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-radius: var(--r-14); overflow: hidden; }
 
 /* B37 lo que viene de una sesion, un check-in o un video: ficha fina con su icono */
 .msjc .burbuja-ctx:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: var(--anillo-acento-fino); }
@@ -86,7 +86,7 @@
 /* ---------- B. Escribir ---------- */
 /* B14 enviar se transforma en microfono (y al reves) cambiando de forma */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .boton-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .chat-escribir .btn-micro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .24s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .msjc .chat-enviar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: reaccion-salta .24s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 }
 /* B16 con texto largo, un degradado arriba de la caja indica que hay mas por encima. (fluidez) Solo cuando de verdad hay mas
    (clase desborda, la pone ui/Chat.jsx): con la mascara siempre puesta, cada letra repintaba la caja entera */
@@ -101,7 +101,7 @@
 html.hay-grabando .msjc .chat-lista:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { filter: saturate(.7) brightness(.94); transition: filter .3s ease-out; }
 /* B22 al soltar, la nota cae en la caja */
 @media (prefers-reduced-motion: no-preference) {
-  .msjc .panel-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .voz-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .msjc .voz-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: burbuja-sube .3s cubic-bezier(.3, 1.4, .5, 1) both; }
 }
 /* B23 la cita junto a la caja, con el color de quien la escribio */
 .msjc .chat-cita-compositor:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { border-left: var(--filo-marca) solid var(--morado); }

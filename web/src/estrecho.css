@@ -13,7 +13,7 @@
   :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .fila-ios-titulo, .fila-ios.interruptor-fila > label > span:first-child) { min-width: 0; overflow-wrap: break-word; }
   :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .peq, .fila-ios.interruptor-fila > label > .peq) { order: 9; grid-column: 1 / -1; }
   .fila-ios .fila-ios-valor { white-space: normal; text-align: right; max-width: 6rem; overflow-wrap: break-word; }
-  :is(.duelos .duelo-retar, .resumen-equipo-compartir, .perfil-ver-como) { white-space: normal; text-wrap: balance; }
+  :is(.duelos .duelo-retar, .resumen-equipo-compartir) { white-space: normal; text-wrap: balance; }
 }
 @media (max-width: 400px) {
   :root[data-letra="grande"] .fila-ios { gap: var(--esp-10); padding-left: var(--esp-12); padding-right: var(--esp-12); }
@@ -21,7 +21,7 @@
   :root[data-letra="grande"] :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .fila-ios-titulo, .fila-ios.interruptor-fila > label > span:first-child) { min-width: 0; overflow-wrap: break-word; }
   :root[data-letra="grande"] :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .peq, .fila-ios.interruptor-fila > label > .peq) { order: 9; grid-column: 1 / -1; }
   :root[data-letra="grande"] .fila-ios .fila-ios-valor { white-space: normal; text-align: right; max-width: 7rem; overflow-wrap: break-word; }
-  :root[data-letra="grande"] :is(.duelos .duelo-retar, .resumen-equipo-compartir, .perfil-ver-como) { white-space: normal; text-wrap: balance; }
+  :root[data-letra="grande"] :is(.duelos .duelo-retar, .resumen-equipo-compartir) { white-space: normal; text-wrap: balance; }
 }
 @media (max-width: 440px) {
   :root[data-letra="muy-grande"] .fila-ios { gap: var(--esp-10); padding-left: var(--esp-12); padding-right: var(--esp-12); }
@@ -29,7 +29,7 @@
   :root[data-letra="muy-grande"] :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .fila-ios-titulo, .fila-ios.interruptor-fila > label > span:first-child) { min-width: 0; overflow-wrap: break-word; }
   :root[data-letra="muy-grande"] :is(.fila-ios:not(.fila-ios-bloque) > .fila-ios-texto > .peq, .fila-ios.interruptor-fila > label > .peq) { order: 9; grid-column: 1 / -1; }
   :root[data-letra="muy-grande"] .fila-ios .fila-ios-valor { white-space: normal; text-align: right; max-width: 7rem; overflow-wrap: break-word; }
-  :root[data-letra="muy-grande"] :is(.duelos .duelo-retar, .resumen-equipo-compartir, .perfil-ver-como) { white-space: normal; text-wrap: balance; }
+  :root[data-letra="muy-grande"] :is(.duelos .duelo-retar, .resumen-equipo-compartir) { white-space: normal; text-wrap: balance; }
 }
 
 /* La fila de "Tus pagos" (y las que llevan un chip a la derecha): el chip no se corta ("Retrasad"); el texto cede el sitio */
