@@ -198,33 +198,135 @@ final class VozFBE: NSObject {
         antes = nil
     }
 
+    /// Un trozo de lo dicho y en qué segundo empieza (1.0.12: el texto que sigue a la voz y los subtítulos)
+    struct Trozo { let t: String; let s: Double; let d: Double }
+
     /// Pasa a texto una nota de voz (los bytes del audio, con su extensión: m4a, mp4, mp3, wav, caf o aac). `fin` recibe el
-    /// texto, o nil y el motivo («no», «permiso», «formato»)
-    static func transcribir(datos: Data, ext: String, idioma: String, fin: @escaping (String?, String?) -> Void) {
-        guard let r = reconocedor(idioma) else { fin(nil, "no"); return }
-        guard SFSpeechRecognizer.authorizationStatus() == .authorized else { fin(nil, "permiso"); return }
+    /// texto y sus trozos con su segundo, o nil y el motivo («no», «permiso», «formato»)
+    static func transcribir(datos: Data, ext: String, idioma: String, fin: @escaping (String?, [Trozo], String?) -> Void) {
         let limpia = ext.lowercased().filter { $0.isLetter || $0.isNumber }
         let destino = FileManager.default.temporaryDirectory.appendingPathComponent("fbe-voz-\(UUID().uuidString).\(limpia.isEmpty ? "m4a" : limpia)")
-        do { try datos.write(to: destino) } catch { fin(nil, "formato"); return }
-        let p = SFSpeechURLRecognitionRequest(url: destino)
+        do { try datos.write(to: destino) } catch { fin(nil, [], "formato"); return }
+        transcribir(archivo: destino, idioma: idioma) { t, trozos, m in
+            try? FileManager.default.removeItem(at: destino)
+            fin(t, trozos, m)
+        }
+    }
+
+    /// Lo mismo, de un audio que ya está en el iPhone (no lo borra). Con iOS 26, el reconocedor nuevo de Apple, hecho para
+    /// audios largos; si no está (o no puede), el de siempre
+    static func transcribir(archivo: URL, idioma: String, fin: @escaping (String?, [Trozo], String?) -> Void) {
+        guard SFSpeechRecognizer.authorizationStatus() == .authorized else { fin(nil, [], "permiso"); return }
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            Task {
+                if let trozos = await transcribirLargo(archivo: archivo, idioma: idioma), !trozos.isEmpty {
+                    let texto = trozos.map { $0.t }.joined(separator: " ").replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !texto.isEmpty { DispatchQueue.main.async { fin(texto, trozos, nil) }; return }
+                }
+                DispatchQueue.main.async { transcribirClasico(archivo: archivo, idioma: idioma, fin: fin) }
+            }
+            return
+        }
+        #endif
+        transcribirClasico(archivo: archivo, idioma: idioma, fin: fin)
+    }
+
+    #if compiler(>=6.2)
+    /// SpeechAnalyzer (iOS 26): todo en el propio iPhone. El modelo del idioma, si falta, lo baja el sistema la primera vez
+    @available(iOS 26.0, *)
+    private static func transcribirLargo(archivo: URL, idioma: String) async -> [Trozo]? {
+        guard let local = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: idioma)) else { return nil }
+        let transcriptor = SpeechTranscriber(locale: local, transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
+        do {
+            if let peticion = try await AssetInventory.assetInstallationRequest(supporting: [transcriptor]) { try await peticion.downloadAndInstall() }
+            let audio = try AVAudioFile(forReading: archivo)
+            let analizador = SpeechAnalyzer(modules: [transcriptor])
+            async let leidos: [Trozo] = {
+                var out: [Trozo] = []
+                for try await r in transcriptor.results where r.isFinal {
+                    let t = String(r.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !t.isEmpty { out.append(Trozo(t: t, s: r.range.start.seconds, d: r.range.duration.seconds)) }
+                }
+                return out
+            }()
+            if let ultimo = try await analizador.analyzeSequence(from: audio) { try await analizador.finalizeAndFinish(through: ultimo) } else { await analizador.cancelAndFinishNow() }
+            return try await leidos
+        } catch { return nil }
+    }
+    #endif
+
+    /// El reconocedor de siempre. En un audio con pausas da el texto por partes y empieza de nuevo en cada una: se van juntando
+    /// (si no, de una nota larga solo quedaría el final)
+    private static func transcribirClasico(archivo: URL, idioma: String, fin: @escaping (String?, [Trozo], String?) -> Void) {
+        guard let r = reconocedor(idioma) else { fin(nil, [], "no"); return }
+        let p = SFSpeechURLRecognitionRequest(url: archivo)
         p.requiresOnDeviceRecognition = true
-        p.shouldReportPartialResults = false
+        p.shouldReportPartialResults = true
         if #available(iOS 16.0, *) { p.addsPunctuation = true }
         var hecho = false
-        let acabar: (String?, String?) -> Void = { t, m in
+        var partes: [[Trozo]] = []     // lo ya cerrado
+        var actual: [Trozo] = []       // la parte que se está oyendo
+        let trozosDe: (SFTranscription) -> [Trozo] = { tr in
+            // (por frases: se corta tras un punto o cada 12 palabras)
+            var out: [Trozo] = [], palabras: [String] = [], ini = 0.0, finS = 0.0
+            for seg in tr.segments {
+                if palabras.isEmpty { ini = seg.timestamp }
+                palabras.append(seg.substring); finS = seg.timestamp + seg.duration
+                if palabras.count >= 12 || seg.substring.hasSuffix(".") || seg.substring.hasSuffix("?") || seg.substring.hasSuffix("!") {
+                    out.append(Trozo(t: palabras.joined(separator: " "), s: ini, d: max(0, finS - ini))); palabras = []
+                }
+            }
+            if !palabras.isEmpty { out.append(Trozo(t: palabras.joined(separator: " "), s: ini, d: max(0, finS - ini))) }
+            return out
+        }
+        let acabar: (String?) -> Void = { m in
             DispatchQueue.main.async {
                 guard !hecho else { return }
                 hecho = true
-                try? FileManager.default.removeItem(at: destino)
-                fin(t, m)
+                if !actual.isEmpty { partes.append(actual) }
+                let todos = partes.flatMap { $0 }
+                let t = todos.map { $0.t }.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                fin(t.isEmpty ? nil : t, todos, t.isEmpty ? (m ?? "nada") : nil)
             }
         }
         r.recognitionTask(with: p) { res, err in
-            if let res = res, res.isFinal {
-                let t = res.bestTranscription.formattedString.trimmingCharacters(in: .whitespacesAndNewlines)
-                acabar(t.isEmpty ? nil : t, t.isEmpty ? "nada" : nil)
-            } else if err != nil {
-                acabar(nil, "formato")
+            DispatchQueue.main.async {
+                if let res = res {
+                    let nuevos = trozosDe(res.bestTranscription)
+                    // (empieza de nuevo: lo de ahora arranca después de lo que ya había)
+                    if let a = actual.last, let n = nuevos.first, n.s >= a.s + max(a.d, 0.01), nuevos.count <= actual.count { partes.append(actual) }
+                    if !nuevos.isEmpty { actual = nuevos }
+                    if res.isFinal { acabar(nil) }
+                } else if err != nil { acabar("formato") }
+            }
+        }
+    }
+
+    /// El audio de un vídeo (para sus subtítulos): lo saca a un m4a en el propio iPhone y lo pasa a texto. No guarda nada
+    static func subtitular(video: URL, idioma: String, fin: @escaping ([Trozo], String?) -> Void) {
+        Task {
+            let dir = FileManager.default.temporaryDirectory
+            let id = UUID().uuidString
+            var local = video
+            var bajado: URL?
+            if !video.isFileURL {
+                guard let (tmp, _) = try? await URLSession.shared.download(from: video) else { DispatchQueue.main.async { fin([], "red") }; return }
+                let d = dir.appendingPathComponent("fbe-sub-\(id).\(video.pathExtension.isEmpty ? "mp4" : video.pathExtension)")
+                do { try FileManager.default.moveItem(at: tmp, to: d) } catch { DispatchQueue.main.async { fin([], "red") }; return }
+                local = d; bajado = d
+            }
+            let salida = dir.appendingPathComponent("fbe-sub-\(id).m4a")
+            let limpiar = { if let b = bajado { try? FileManager.default.removeItem(at: b) }; try? FileManager.default.removeItem(at: salida) }
+            let asset = AVURLAsset(url: local)
+            guard let pistas = try? await asset.loadTracks(withMediaType: .audio), !pistas.isEmpty,
+                  let exp = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else { limpiar(); DispatchQueue.main.async { fin([], "sinvoz") }; return }
+            exp.outputURL = salida
+            exp.outputFileType = .m4a
+            await exp.export()
+            guard exp.status == .completed else { limpiar(); DispatchQueue.main.async { fin([], "formato") }; return }
+            DispatchQueue.main.async {
+                transcribir(archivo: salida, idioma: idioma) { _, trozos, m in limpiar(); fin(trozos, trozos.isEmpty ? (m ?? "nada") : nil) }
             }
         }
     }

@@ -15,6 +15,7 @@ import { revocarLuego, crearGrabacion, puedeComponer, pintarFotograma, pintarDib
 import { useCorrecciones } from './correcciones.js';
 import { medidasSalida, burbuja, esquinaMasCercana, esquinaValida, NOMBRE_ESQUINA, ESQUINAS, MAX_SEG_REVISION, MAX_SEG_CARA, elegirFormato, lineaDeCapas, capasEn } from '../../logica/composicion.js';
 import { textoContador } from '../../logica/notasVoz.js';
+import { Subtitulos } from '../Subtitulos.jsx';
 
 const hayMedios = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 export const puedeGrabarRevision = () => hayMedios() && puedeComponer({ audio: true });
@@ -312,6 +313,7 @@ export function VideoRespuesta({ archivo, deQuien = 'respuesta' }) {
   const { api } = useApp();
   const [url, setUrl] = useState(null);
   const [mal, setMal] = useState(false);
+  const video = useRef(null);
   useEffect(() => {
     let vivo = true;
     if (archivo?.ruta) api.urlArchivo(archivo.ruta).then((u) => vivo && setUrl(u)).catch(() => vivo && setMal(true));
@@ -320,8 +322,11 @@ export function VideoRespuesta({ archivo, deQuien = 'respuesta' }) {
   if (!archivo || mal) return <p class="mini terciario"><Icono n="video" /> Vídeo no disponible</p>;
   if (!url) return <span class="medio-chat-hueco respuesta-video-hueco" />;
   return (
-    <video class="respuesta-video" src={url} controls playsInline preload="metadata" aria-label={`Vídeo: ${deQuien}${archivo.duracion_seg ? `, ${textoContador(archivo.duracion_seg)}` : ''}`}
+    <>
+      <video ref={video} class="respuesta-video" src={url} controls playsInline preload="metadata" aria-label={`Vídeo: ${deQuien}${archivo.duracion_seg ? `, ${textoContador(archivo.duracion_seg)}` : ''}`}
       onLoadedMetadata={(e) => { const v = e.currentTarget; if (!Number.isFinite(v.duration)) { v.currentTime = 1e7; v.addEventListener('timeupdate', () => { v.currentTime = 0; }, { once: true }); } }} />
+      <Subtitulos id={String(archivo.id || archivo.ruta)} url={url} video={() => video.current} />
+    </>
   );
 }
 export { formatoComposicion, burbuja };

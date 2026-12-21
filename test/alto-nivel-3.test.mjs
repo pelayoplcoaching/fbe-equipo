@@ -1,0 +1,25 @@
+// (iPhone 1.0.12, 21/12/2026) El texto que sigue a la voz y los subtítulos (logica/frases-voz.js)
+import { frasesDe, fraseEn, guardarFrases, abrirFrases, vtt } from '../web/src/logica/frases-voz.js';
+let ok = 0, mal = 0;
+const vale = (c, t) => { if (c) { ok++; console.log('  \u2713', t); } else { mal++; console.log('  \u2717', t); } };
+console.log('Frases con su segundo');
+const tr = [{ t: 'Hola, buenos días.', s: 0.4, d: 1.2 }, { t: 'He visto tu vídeo', s: 2, d: 1 }, { t: 'de sentadilla', s: 3.1, d: 0.8 }, { t: 'y está muy bien.', s: 4, d: 1 }, { t: 'La próxima, más despacio al bajar.', s: 8, d: 2 }];
+const fs = frasesDe(tr);
+vale(fs.length === 3, 'junta los trozos seguidos y corta tras un punto y tras una pausa');
+vale(fs[1].t === 'He visto tu vídeo de sentadilla y está muy bien.' && fs[1].s === 2 && fs[1].f === 5, 'cada frase sabe dónde empieza y dónde acaba');
+vale(fraseEn(fs, 0) === -1 && fraseEn(fs, 0.5) === 0 && fraseEn(fs, 4.2) === 1 && fraseEn(fs, 6.5) === 1 && fraseEn(fs, 60) === 2, 'la frase que suena en cada momento');
+const larga = frasesDe([{ t: Array.from({ length: 40 }, (_, i) => `p${i}`).join(' '), s: 10, d: 20 }]);
+vale(larga.length === 3 && larga[0].s === 10 && Math.abs(larga[1].s - 17) < 0.01 && larga.map((x) => x.t).join(' ').split(' ').length === 40, 'un trozo muy largo se reparte, sin perder palabras');
+vale(frasesDe([]).length === 0 && fraseEn([], 3) === -1, 'sin trozos (un iPhone con la versión de antes), nada');
+const ida = abrirFrases(JSON.parse(JSON.stringify(guardarFrases(fs))));
+vale(ida.length === 3 && ida[1].t === fs[1].t && ida[1].s === 2 && ida[1].f === 8, 'se guardan en poco sitio y vuelven');
+vale(abrirFrases(null).length === 0 && abrirFrases([['x'], 3, [1, 'a']]).length === 1, 'lo guardado estropeado no rompe nada');
+console.log('Subtítulos (WebVTT)');
+const v = vtt(frasesDe([{ t: 'a <b> --> c & d', s: 61.25, d: 2 }, { t: 'fin.', s: 70, d: 0 }]));
+vale(v.startsWith('WEBVTT\n\n00:01:01.250 --> 00:01:03.250\n'), 'la hora, como la quiere el navegador');
+vale(!/<b>/.test(v) && v.split('-->').length === 3, 'lo dicho no se cuela como código');
+vale(/00:01:10\.000 --> 00:01:11\.000/.test(v), 'una frase sin duración dura un segundo');
+const pisa = vtt([{ t: 'uno', s: 1, f: 9 }, { t: 'dos', s: 3, f: 4 }]);
+vale(/00:00:01\.000 --> 00:00:03\.000/.test(pisa), 'un subtítulo no pisa al siguiente');
+console.log(`\n${ok} bien, ${mal} mal`);
+if (mal) process.exit(1);

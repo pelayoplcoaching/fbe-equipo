@@ -45,6 +45,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "vozEscuchar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
+        // (1.0.12, 21/12/2026) los subtítulos de un vídeo, en el propio iPhone
+        CAPPluginMethod(name: "vozSubtitular", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
         CAPPluginMethod(name: "recetasVisual", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise),
@@ -683,8 +685,17 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let b = call.getString("base64"), b.count < 16_000_000, let d = Data(base64Encoded: b) else {
             call.resolve(["texto": NSNull(), "motivo": "formato"]); return
         }
-        VozFBE.transcribir(datos: d, ext: call.getString("ext") ?? "m4a", idioma: call.getString("idioma") ?? "es-ES") { t, m in
-            call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
+        VozFBE.transcribir(datos: d, ext: call.getString("ext") ?? "m4a", idioma: call.getString("idioma") ?? "es-ES") { t, trozos, m in
+            call.resolve(["texto": t.map { $0 as Any } ?? NSNull(), "motivo": m.map { $0 as Any } ?? NSNull(), "trozos": trozos.map { ["t": $0.t, "s": $0.s, "d": $0.d] }])
+        }
+    }
+    /// (1.0.12) Los subtítulos de un vídeo, hechos en el iPhone: { url, idioma? } → { trozos: [{ t, s, d }], motivo }
+    @objc func vozSubtitular(_ call: CAPPluginCall) {
+        guard let u = call.getString("url").flatMap({ URL(string: $0) }), u.scheme == "https" || u.isFileURL else {
+            call.resolve(["trozos": [Any](), "motivo": "formato"]); return
+        }
+        VozFBE.subtitular(video: u, idioma: call.getString("idioma") ?? "es-ES") { trozos, m in
+            call.resolve(["trozos": trozos.map { ["t": $0.t, "s": $0.s, "d": $0.d] }, "motivo": m.map { $0 as Any } ?? NSNull()])
         }
     }
 

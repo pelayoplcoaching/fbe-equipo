@@ -1928,7 +1928,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
         </button>
       )}
       {sub && <SubidaChat x={sub} alCancelar={() => alCancelarSubida(sub.id)} alReintentar={() => alReintentarSubida(sub.id)} />}
-      {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : notaVideo ? <NotaVideoChat archivo={c.archivo} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
+      {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : notaVideo ? <NotaVideoChat archivo={c.archivo} mio={mio} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
       {conEncuesta && <EncuestaChat key={`${c.encuesta.id}:${(c.encuesta.voto || []).join(',')}`} c={c} yo={yo} alVotado={alRecargar} />}
       {conEvento && <EventoChat key={`${c.evento.id}:${c.evento.respuesta || ''}`} c={c} yo={yo} conQuien={nombreDe(yo === 'coach' ? 'atleta' : 'coach')} alCambio={alRecargar} />}
       {conUnaVez && <UnaVezChat c={c} mio={mio} alAbrir={alUnaVez} />}

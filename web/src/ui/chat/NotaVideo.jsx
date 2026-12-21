@@ -10,6 +10,8 @@ import { Icono, Capa, useAtraparFoco, useApp } from '../comunes.jsx';
 import { formatoVideo, errorCamara } from '../../logica/tecnica.js';
 import { mmss } from '../../logica/notasVoz.js';
 import { NOTA_VIDEO_MAX_SEG } from '../../logica/chat.js';
+import { TextoVoz } from './TextoVoz.jsx';
+import { haySubtitulos } from '../../datos/ia-iphone.js';
 
 const sinMovimiento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const ahorroDatos = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
@@ -158,7 +160,7 @@ function Grabadora({ alCerrar, alEnviar }) {
 }
 
 // En la burbuja
-export function NotaVideoChat({ archivo }) {
+export function NotaVideoChat({ archivo, mio = false }) {
   const { api } = useApp();
   const v = useRef(null);
   const caja = useRef(null);
@@ -218,6 +220,7 @@ export function NotaVideoChat({ archivo }) {
   };
   const dur = archivo.duracion_seg || 0;
   return (
+    <>
     <div ref={caja} class={`nvc-nota ${sonando ? 'sonando' : ''} ${fallo ? 'fallo' : ''}`}>
       <button type="button" class="nvc-boton" onClick={cargarYTocar}
         aria-label={sonando ? 'Parar la nota de vídeo' : `Reproducir la nota de vídeo${dur ? ` de ${mmss(dur)}` : ''} con sonido`}>
@@ -229,5 +232,7 @@ export function NotaVideoChat({ archivo }) {
         {!sonando && <span class="nvc-pie num" aria-hidden="true"><Icono n={fallo ? 'video' : 'altavoz'} />{dur ? mmss(dur) : null}</span>}
       </button>
     </div>
+    {!mio && haySubtitulos() && <TextoVoz id={String(archivo.id || archivo.ruta)} esVideo pedirUrl={() => api.urlArchivo(archivo.ruta)} />}
+    </>
   );
 }

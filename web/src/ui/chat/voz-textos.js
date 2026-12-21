@@ -4,6 +4,7 @@
 // el resumen de las notas sin escuchar.
 import { pideResumen, INSTRUCCIONES_RESUMEN, limpiarResumen } from '../../logica/resumenVoz.js';
 import { leerAjustes } from '../ajustes.js';
+import { frasesDe, guardarFrases, abrirFrases } from '../../logica/frases-voz.js';
 
 const CLAVE = 'fbe-transcripciones';
 const MAX = 300;
@@ -19,9 +20,12 @@ function escribir(id, cambio) {
 }
 export const transcripcionDe = (id) => (id ? leer()[id]?.t || null : null);
 export const resumenDe = (id) => (id ? leer()[id]?.r || null : null);
-export const guardarTexto = (id, t) => escribir(id, { t });
+export const guardarTexto = (id, t, frases = null) => escribir(id, { t, ...(frases?.length ? { p: guardarFrases(frases) } : {}) });
+// (iPhone 1.0.12) sus frases con el segundo en que empiezan: [{ t, s, f }] (vacío, si se pasó a texto con una versión de antes)
+export const frasesDeVoz = (id) => (id ? abrirFrases(leer()[id]?.p) : []);
 export const guardarResumen = (id, r) => escribir(id, { r });
-export function olvidarTextosVoz() { try { localStorage.removeItem(CLAVE); } catch { /* */ } }
+// (y los subtítulos de los vídeos: ui/Subtitulos.jsx)
+export function olvidarTextosVoz() { try { localStorage.removeItem(CLAVE); localStorage.removeItem('fbe-subtitulos'); } catch { /* */ } }
 // La clave de una nota (la de siempre: el id de su archivo o su ruta)
 export const claveVoz = (archivo) => (archivo ? String(archivo.id || archivo.ruta || '') || null : null);
 
@@ -32,18 +36,26 @@ const enCola = (f) => { const p = cola.then(f, f); cola = p.catch(() => {}); ret
 // Pasa a texto una nota (si no lo estaba) y, si es larga y hay Apple Intelligence, la resume. pedirUrl: el enlace del audio.
 // Devuelve { texto, resumen, motivo } (motivo: 'formato' | 'nada' | 'red' | 'permiso' | null)
 // (ia-iphone.js se carga aquí, solo al usarlo: el chat y su buscador solo leen lo guardado)
-export function textoYResumen({ id, mime, pedirUrl, resumir = true }) {
+// (iPhone 1.0.12) esVideo: una nota de vídeo (el iPhone le saca el sonido él solo)
+export function textoYResumen({ id, mime, pedirUrl, resumir = true, esVideo = false }) {
   return enCola(async () => {
-    const { estadoIA, transcribir, responder, extDeAudio } = await import('../../datos/ia-iphone.js');
+    const { estadoIA, transcribir, responder, extDeAudio, subtitular } = await import('../../datos/ia-iphone.js');
     let texto = transcripcionDe(id);
     if (!texto) {
       if (mime && !extDeAudio(mime)) return { texto: null, resumen: null, motivo: 'formato' };
-      let blob;
-      try { blob = await (await fetch(await pedirUrl())).blob(); } catch { return { texto: null, resumen: null, motivo: 'red' }; }
-      const r = await transcribir(blob, mime || blob.type);
+      let r;
+      if (esVideo) {
+        const x = await pedirUrl().then(subtitular).catch(() => ({ trozos: [], motivo: 'red' }));
+        if (x.motivo === 'red') return { texto: null, resumen: null, motivo: 'red' };
+        r = { texto: x.trozos.map((t) => t.t).join(' ') || null, trozos: x.trozos, motivo: x.motivo };
+      } else {
+        let blob;
+        try { blob = await (await fetch(await pedirUrl())).blob(); } catch { return { texto: null, resumen: null, motivo: 'red' }; }
+        r = await transcribir(blob, mime || blob.type);
+      }
       if (!r?.texto) return { texto: null, resumen: null, motivo: r?.motivo === 'formato' ? 'formato' : r?.motivo === 'permiso' ? 'permiso' : 'nada' };
       texto = r.texto;
-      guardarTexto(id, texto);
+      guardarTexto(id, texto, frasesDe(r.trozos || []));
     }
     let resumen = resumenDe(id);
     if (!resumen && resumir && pideResumen(texto) && (await estadoIA()).modelo === 'si') {

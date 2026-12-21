@@ -98,7 +98,17 @@ export async function transcribir(blob, mime = blob?.type) {
   if (!blob || blob.size > 11_000_000) return { texto: null, motivo: 'formato' };
   const base64 = await aBase64(blob);
   const r = await Promise.resolve(p.vozTranscribir({ base64, ext, idioma: 'es-ES' })).catch(() => null);
-  return { texto: typeof r?.texto === 'string' && r.texto.trim() ? r.texto.trim() : null, motivo: r?.motivo || (r ? null : 'formato') };
+  // (1.0.12) y en qué segundo empieza cada trozo: [{ t, s, d }] (en las versiones de antes, ninguno)
+  return { texto: typeof r?.texto === 'string' && r.texto.trim() ? r.texto.trim() : null, trozos: trozosBuenos(r?.trozos), motivo: r?.motivo || (r ? null : 'formato') };
+}
+const trozosBuenos = (l) => (Array.isArray(l) ? l.filter((x) => typeof x?.t === 'string' && x.t.trim() && Number.isFinite(x.s)).map((x) => ({ t: x.t.trim(), s: Math.max(0, x.s), d: Number(x.d) || 0 })) : []);
+
+// (1.0.12) Los subtítulos de un vídeo, hechos en el propio iPhone (no sale de él): { trozos, motivo }
+export const haySubtitulos = () => { try { return typeof P()?.vozSubtitular === 'function'; } catch { return false; } };
+export async function subtitular(url) {
+  if (!haySubtitulos()) return { trozos: [], motivo: 'no' };
+  const r = await Promise.resolve(P().vozSubtitular({ url, idioma: 'es-ES' })).catch(() => null);
+  return { trozos: trozosBuenos(r?.trozos), motivo: r?.motivo || (r ? null : 'formato') };
 }
 
 export function aBase64(blob) {

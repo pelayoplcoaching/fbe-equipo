@@ -517,6 +517,8 @@ let sonandoAhora = null;
 const posiciones = new Map();
 // (audios, A8) por dónde va una nota (para «Responder en 1:23»): segundos o 0
 export const posicionVoz = (clave) => (clave ? Math.floor(posiciones.get(clave) || 0) : 0);
+// (iPhone 1.0.12) por dónde va la que suena ahora, con decimales (para el texto que sigue a la voz), o null si no suena
+export const segundoVoz = (clave) => (sonandoAhora && !sonandoAhora.paused && sonandoAhora.dataset?.clave === String(clave) ? sonandoAhora.currentTime : null);
 let orden = [];
 export const ponerOrdenVoz = (mensajes) => { orden = Array.isArray(mensajes) ? mensajes : []; };
 // Al cerrar sesión: ni borradores ni posiciones de otra cuenta
@@ -644,7 +646,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       <button type="button" class="btn btn-peq voz-vel num" aria-label={`Velocidad: ${textoVelocidad(vel)}. Cambiar`} onClick={cambiarVel}>{textoVelocidad(vel)}</button>
       {!compacto && <span class={`voz-micro ${escuchada ? 'escuchada' : ''}`} title={escuchada ? 'Escuchada' : 'Sin escuchar'}><Icono n="micro" /><span class="sr">{escuchada ? 'Escuchada' : 'Sin escuchar'}</span></span>}
       {url && (
-        <audio ref={audio} src={url} preload="metadata" data-pausa-musica
+        <audio ref={audio} src={url} preload="metadata" data-pausa-musica data-clave={clave || undefined}
           onPlay={(e) => { if (sonandoAhora && sonandoAhora !== e.currentTarget) { try { sonandoAhora.pause(); } catch { /* */ } } sonandoAhora = e.currentTarget; x.current.reintentado = false; x.current.intento = false; setSonando(true); alSonar(e.currentTarget); alReproducir?.(); alOido(true); }}
           onPause={(e) => { setSonando(false); alCallar(); alOido(false); sesionAudio('auto'); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
           onEnded={() => { tocar('chat-fin-nota', { sonido: false }); setSonando(false); alOido(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
@@ -688,5 +690,5 @@ export function NotaVozChat({ c, mio, alEscuchada, encadena = true, de = null })
   );
   // (IA del iPhone) las que te mandan, con «Pasar a texto» debajo
   if (mio || !pluginNativo('FbeApp')?.vozTranscribir) return reproductor;
-  return <>{reproductor}<TextoVoz id={String(a.id || a.ruta)} mime={a.mime || null} pedirUrl={() => api.urlArchivo(a.ruta, { tipo: 'audio' })} /></>;
+  return <>{reproductor}<TextoVoz id={String(a.id || a.ruta)} segundo={() => segundoVoz(a.id || a.ruta)} irA={(seg) => control.current?.sonar({ desde: seg })} mime={a.mime || null} pedirUrl={() => api.urlArchivo(a.ruta, { tipo: 'audio' })} /></>;
 }

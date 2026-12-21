@@ -4,10 +4,11 @@
 // tiene Apple Intelligence, «Resumen: …» y «Ver el texto entero». Con «Resumir las notas de voz al abrir el chat» (Ajustes), sale
 // solo, sin tocar nada (solo si ya se dio el permiso). ResumenVoces: un resumen de todas las que no has escuchado.
 // Solo en la app de iPhone con el reconocimiento de voz sin internet (si no, no sale nada).
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Icono, useApp } from '../comunes.jsx';
 import { estadoIA, pedirVoz, extDeAudio, responder } from '../../datos/ia-iphone.js';
-import { transcripcionDe, resumenDe, textoYResumen, resumirSolo, claveVoz } from './voz-textos.js';
+import { transcripcionDe, resumenDe, textoYResumen, resumirSolo, claveVoz, frasesDeVoz } from './voz-textos.js';
+import { fraseEn } from '../../logica/frases-voz.js';
 import { marcasDeTexto, etiquetaMarca } from '../../logica/ia-coach.js';
 import { pideResumen, textoVarias, INSTRUCCIONES_VARIAS, limpiarResumen } from '../../logica/resumenVoz.js';
 
@@ -28,7 +29,18 @@ function MarcasVoz({ texto }) {
   return <ul class="vt-marcas" aria-label="Lo que menciona">{m.map((x) => <li key={`${x.tipo}-${x.zona || ''}`} class={`chip ${x.tipo === 'dolor' ? 'alerta' : 'aviso'}`}>{etiquetaMarca(x)}</li>)}</ul>;
 }
 
-export function TextoVoz({ id, mime, pedirUrl }) {
+// (iPhone 1.0.12) El texto que sigue a la voz: la frase que suena, resaltada; tocar una la hace sonar desde ahí
+function TextoQueSigue({ frases, segundo, irA }) {
+  const [k, setK] = useState(-1);
+  useEffect(() => { const t = setInterval(() => { const s = segundo(); setK(s == null ? -1 : fraseEn(frases, s)); }, 250); return () => clearInterval(t); }, [frases]);
+  return (
+    <p class="peq voz-texto vt-frases" lang="es"><span class="sr">Nota de voz pasada a texto; toca una frase para oírla: </span>
+      {frases.map((f, i) => <span key={i}><button type="button" class={`vt-frase ${i === k ? 'suena' : ''}`} aria-current={i === k ? 'true' : undefined} onClick={() => irA(f.s)}>{f.t}</button>{' '}</span>)}
+    </p>
+  );
+}
+
+export function TextoVoz({ id, mime, pedirUrl, segundo = () => null, irA = null, esVideo = false }) {
   const { aviso, perfil } = useApp();
   const marcas = perfil?.rol === 'coach' ? (t) => <MarcasVoz texto={t} /> : () => null;
   const [texto, setTexto] = useState(() => transcripcionDe(id));
@@ -36,6 +48,7 @@ export function TextoVoz({ id, mime, pedirUrl }) {
   const [entero, setEntero] = useState(false);
   const [ia, setIa] = useState(null); // { voz, modelo }
   const [ocupado, setOcupado] = useState(false);
+  const frases = useMemo(() => (texto && irA ? frasesDeVoz(id) : []), [id, texto]);
   useEffect(() => { let vivo = true; estadoIA().then((e) => { if (vivo) setIa(e); }).catch(() => {}); return () => { vivo = false; }; }, []);
   const conModelo = ia?.modelo === 'si';
   const hacer = async ({ solo = false } = {}) => {
@@ -43,7 +56,7 @@ export function TextoVoz({ id, mime, pedirUrl }) {
     if (v === 'permiso') { if (solo) return; v = await pedirVoz(); setIa((x) => ({ ...x, voz: v })); }
     if (v !== 'si') { if (!solo) aviso(AVISOS.permiso, 'error'); return; }
     setOcupado(true);
-    const r = await textoYResumen({ id, mime, pedirUrl }).catch(() => ({ motivo: 'nada' }));
+    const r = await textoYResumen({ id, mime, pedirUrl, esVideo }).catch(() => ({ motivo: 'nada' }));
     setOcupado(false);
     if (r.texto) { setTexto(r.texto); setResumen(r.resumen || null); } else if (!solo) aviso(AVISOS[r.motivo] || AVISOS.nada, 'error');
   };
@@ -65,7 +78,7 @@ export function TextoVoz({ id, mime, pedirUrl }) {
     }
     return (
       <div class="vt-caja">
-        <p class="peq voz-texto" lang="es"><span class="sr">Nota de voz pasada a texto: </span>{texto}</p>
+        {frases.length > 1 ? <TextoQueSigue frases={frases} segundo={segundo} irA={irA} /> : <p class="peq voz-texto" lang="es"><span class="sr">Nota de voz pasada a texto: </span>{texto}</p>}
         {resumen ? <button type="button" class="btn-texto mini vt-ver" onClick={() => setEntero(false)}>Ver el resumen</button>
           : largo && conModelo ? (
             <button type="button" class="btn-texto mini vt-ver" onClick={() => hacer()} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>
