@@ -1812,6 +1812,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {completo && <QueTal e={e} ej={ej} sesionId={sesionId} />}
           <div class="acciones-ej">
             {!propio && !sobran && <SubirArchivo atletaId={atleta.id} sesionEjercicioId={e.id} ejercicioId={ej.id} titulo={`Vídeo: ${ej.nombre}`} etiqueta={videos + videosPendientes > 0 ? 'Enviar otro vídeo' : undefined} alSubir={alSubirVideo}
+              alContar={porTiempo ? null : (n) => { if (!activa || completo) return; cambiarBorr(activa, 'reps', String(n)); aviso(`Serie ${activa}: ${n} ${n === 1 ? 'repetición contada' : 'repeticiones contadas'} por la cámara. Revísala y márcala como hecha`); }}
               ejercicio={ej} series={Array.from({ length: filas }, (_, i) => i + 1).map((k) => ({ numero: k, texto: hechas[k] ? textoSerieVideo(hechas[k]) : null, rpe: hechas[k]?.rpe != null && Number(hechas[k].rpe) > 0 ? Number(hechas[k].rpe) : null }))}
               serieInicial={Math.max(0, ...Object.keys(hechas).map(Number).filter((k) => hechas[k])) || null} />}
             <BotonModelo ejercicio={ej} modelos={modelos} clase="btn-texto" />

@@ -23,6 +23,9 @@ export const puedeGrabarVideo = () => typeof navigator !== 'undefined' && !!navi
 
 export function CamaraVideo(props) { return <Capa><CamaraVideoPantalla {...props} /></Capa>; }
 
+// (lo que va por tiempo, sin repeticiones que contar)
+const sinReps = (ej) => /\b(plancha|isometric|farmer|paseo del granjero|wall sit)/i.test(String(ej?.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+
 function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', puntos = [], alCerrar, alGrabar }) {
   const video = useRef(null);
   const raiz = useRef(null);
@@ -47,6 +50,12 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
   const [lenta, setLenta] = useState(false);
   const [fpsReal, setFpsReal] = useState(null);
   const [verPorQue, setVerPorQue] = useState(false);
+  // (21/12/2026) Contar las repeticiones mientras se graba: se enciende con su botón y se queda como se deje. De serie, apagado:
+  // hasta probarlo con series de verdad, que lo pida quien graba
+  const [quiereContar, setQuiereContar] = usePreferencia('fbe-camara-contar', null);
+  const [puedeContar, setPuedeContar] = useState(false);
+  const [reps, setReps] = useState(0);
+  const contar = puedeContar && !sinReps(ejercicio) && quiereContar === true;
   const [nativa, setNativa] = useState(null); // { fps } de la cámara del iPhone (en la app), si llega a 60
   // (19/12/2026, análisis automático, punto 1) El encuadre comprobado con los puntos del cuerpo, en directo, hasta empezar a
   // grabar (ui/tecnica/analisis/encuadre-vivo.js, que se descarga al abrir la cámara)
@@ -90,6 +99,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
     return () => { vivo = false; soltarCamara(); };
   }, [trasera, abrir, lenta]);
 
+  useEffect(() => { let vivo = true; import('./analisis/encuadre-vivo.js').then((m) => { if (vivo) setPuedeContar(!!m.poseParaCamara(demo)); }).catch(() => {}); return () => { vivo = false; }; }, []);
   const vigilando = lista && !error && (estado === 'camara' || estado === 'contando');
   useEffect(() => {
     if (!vigilando) { setEncuadre(null); return undefined; }
@@ -154,6 +164,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
       try { candado?.release(); } catch { /* */ }
       pararTemporizadores();
       r.current.cancelada = true;
+      try { r.current.contador?.acabar(); } catch { /* */ }
       try { if (r.current.rec?.state === 'recording') r.current.rec.stop(); } catch { /* */ }
       soltarCamara();
       r.current.quitarNivel?.();
@@ -177,11 +188,20 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
       if (r.current.cancelada || !trozos.length) { if (!r.current.cancelada) { setEstado('camara'); setAbrir((n) => n + 1); } return; }
       const blob = new Blob(trozos, { type: f.tipo });
       const archivo = new File([blob], `grabacion-${Date.now()}.${f.ext}`, { type: f.tipo });
-      setGrabado({ archivo, url: URL.createObjectURL(blob), fps: r.current.fps || null });
+      const c = r.current.contado; r.current.contado = null;
+      setGrabado({ archivo, url: URL.createObjectURL(blob), fps: r.current.fps || null, contadas: c?.n || null, recorte: c?.recorte || null });
       setEstado('revisar');
     };
     try { rec.start(500); } catch (e) { soltarCamara(); setEstado('camara'); setError(errorCamara(e)); return; }
     const inicio = performance.now();
+    r.current.empezo = inicio; r.current.contador = null; r.current.contado = null; setReps(0);
+    if (contar) {
+      import('./analisis/contar-camara.js').then((m) => {
+        if (r.current.rec !== rec || rec.state !== 'recording') return;
+        r.current.desfase = (performance.now() - inicio) / 1000;
+        r.current.contador = m.contarMientras({ video: () => video.current, ejercicio, demo, alContar: (n) => { setReps(n); vibrarCorto(15); } });
+      }).catch(() => {});
+    }
     setSeg(0); setEstado('grabando'); sonarFBE('grabar-empieza'); vibrarCorto(40);
     r.current.tic = setInterval(() => {
       const s = (performance.now() - inicio) / 1000;
@@ -206,6 +226,12 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
   function parar() {
     clearInterval(r.current.tic); r.current.tic = null;
     sonarFBE('grabar-acaba');
+    // (lo contado, en segundos del vídeo: el contador arranca un instante después que la grabación)
+    const c = r.current.contador; r.current.contador = null;
+    if (c) {
+      const d = r.current.desfase || 0, x = c.acabar((performance.now() - r.current.empezo) / 1000 - d);
+      r.current.contado = { n: x.n, recorte: x.recorte ? { desde: Math.max(0, x.recorte.desde + d), hasta: x.recorte.hasta + d } : null };
+    }
     try { if (r.current.rec?.state === 'recording') r.current.rec.stop(); else soltarCamara(); } catch { soltarCamara(); }
   }
   function cerrar() {
@@ -250,6 +276,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
             {encuadre && vigilando && <span class={`aa-encuadre aa-encuadre-${encuadre.estado}`} role="status" aria-live="polite"><span class="aa-enc-ico" aria-hidden="true"><Icono n={encuadre.estado === 'ok' ? 'hecho' : 'camara'} /></span>{encuadre.texto}</span>}
             {cuenta != null && <span class="camara-cuenta num" role="timer" aria-live="assertive">{cuenta}</span>}
             {grabando && <span class="camara-rec num" role="timer" aria-label={`Grabando: ${mmss(seg)}`}><span class="camara-rec-punto" aria-hidden="true" />{mmss(seg)}{pararSola > 0 ? ` / ${mmss(pararSola)}` : ''}</span>}
+            {grabando && contar && <span class="camara-reps num" key={reps} role="status" aria-label={`${reps} ${reps === 1 ? 'repetición' : 'repeticiones'}`}>{reps}</span>}
             {error && <div class="camara-error" role="alert"><p>{error}</p><button class="btn" onClick={cerrar}>Elegir de la galería</button></div>}
             {!lista && !error && <span class="camara-espera">Abriendo la cámara…</span>}
           </>
@@ -265,18 +292,20 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
       <div class="camara-pie">
         {estado === 'revisar' ? (
           <div class="fila-envolver camara-decidir">
+            {grabado?.contadas > 0 && <p class="camara-contadas" role="status"><b class="num">{grabado.contadas}</b> {grabado.contadas === 1 ? 'repetición contada' : 'repeticiones contadas'}</p>}
             <button class="btn btn-grande" onClick={repetir}><Icono n="reiniciar" /> Repetir</button>
-            <button class="btn btn-primario btn-grande" onClick={() => { const g = grabado; setGrabado(null); alGrabar?.(g.archivo, { fps: g.fps }); }}><Icono n="hecho" /> Usar este vídeo</button>
+            <button class="btn btn-primario btn-grande" onClick={() => { const g = grabado; setGrabado(null); alGrabar?.(g.archivo, { fps: g.fps, contadas: g.contadas || null, recorte: g.recorte || null }); }}><Icono n="hecho" /> Usar este vídeo</button>
           </div>
         ) : (
           <>
             <p class="mini camara-pista" role="status"><b>{enc.titulo}.</b> {enc.texto}{' '}
               {nivel ? <span class={`camara-nivel-texto ${nivel.estado}`}>{textoNivel(nivel)}.</span> : null}
               {torcido ? ' Endereza el móvil para que la barra no salga inclinada.' : ''}</p>
-            {(pideNivel || puntos.length > 0 || capLenta != null || nativa) && (
+            {(pideNivel || puntos.length > 0 || capLenta != null || nativa || puedeContar) && (
               <div class="fila-envolver camara-extras">
                 {pideNivel && <button class="btn btn-peq" onClick={activarNivel}><Icono n="regla" /> Activar el nivel</button>}
                 {puntos.length > 0 && <button class="btn btn-peq" aria-pressed={verPuntos ? 'true' : 'false'} onClick={() => setVerPuntos(!verPuntos)}><Icono n="hecho" /> La corrección</button>}
+                {puedeContar && !sinReps(ejercicio) && <button class="btn btn-peq camara-contar" aria-pressed={contar ? 'true' : 'false'} disabled={grabando} onClick={() => setQuiereContar(!contar)}><Icono n={contar ? 'hecho' : 'reiniciar'} /> Contar las repeticiones</button>}
                 {nativa && !capLenta ? (
                   <button class="btn btn-peq camara-lenta camara-lenta-iphone" disabled={grabando || contando || estado !== 'camara'} onClick={grabarConIphone}>
                     <Icono n="reloj" /> Cámara lenta del iPhone ({nativa.fps} fps)

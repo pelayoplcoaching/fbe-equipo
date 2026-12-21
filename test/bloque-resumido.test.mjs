@@ -20,6 +20,7 @@ const E = [
 let l = lineasBloque(R, E);
 check(l.length === 5 && l.map((x) => x.k).join() === 'hecho,fuerza,esfuerzo,contado,mas', 'cinco líneas, en su orden');
 check(l[0].t === 'Ha hecho 20 de 24 sesiones (83 %) y el 88 % de las series.', l[0].t);
+{ const h = lineasBloque({ sesiones: { hechas: 7, total: 19 }, cumplimiento: { sesiones: { hechas: 7, total: 12, pct: 58 } }, principales: [], records: [], peso: null }, [])[0].t; check(h === 'Ha hecho 7 de las 12 sesiones que tocaban hasta hoy (58 %).', `a medias: ${h}`); }
 check(l[1].t === 'Fuerza estimada: sube en Sentadilla (+6,2 %) y Press banca (+3 %); sigue igual en Remo; baja en Peso muerto (−2,5 %).', l[1].t);
 check(l[2].t === 'Esfuerzo: el 65 % de las series, como estaba pautado; el 25 %, por encima, y el 10 %, más suave.', l[2].t);
 check(l[3].t === 'Ha contado dolor o molestias en rodilla (2 veces) y hombro (una vez), que duerme mal (una vez) y un viaje (una vez).', l[3].t);

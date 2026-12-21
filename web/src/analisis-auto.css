@@ -57,3 +57,11 @@
 .aa-encuadre-nadie .aa-enc-ico { color: var(--tiza); }
 @media (prefers-reduced-motion: no-preference) { .aa-encuadre { transition: background-color var(--mov-breve) ease; } }
 @media (forced-colors: active) { .aa-proxima { border-left-color: CanvasText; } .aa-encuadre { border: var(--filo-fino) solid CanvasText; } }
+
+/* (21/12/2026) las repeticiones contadas mientras se graba */
+.camara-reps { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; color: var(--blanco); font-size: clamp(5rem, 30vw, 9rem); font-weight: 800; line-height: 1; text-shadow: var(--sombra-camara-reps, 0 2px 18px rgba(0, 0, 0, .6)); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .camara-reps { animation: camara-reps-entra .28s cubic-bezier(.2, .8, .2, 1); } }
+@keyframes camara-reps-entra { from { transform: scale(1.25); opacity: .4; } }
+.camara-contar.camara-contar.camara-contar[aria-pressed="true"] { border-color: var(--oro-200); }
+.camara-contadas { flex-basis: 100%; margin: 0; text-align: center; color: var(--blanco); font-size: var(--letra-18); }
+.camara-contadas b { color: var(--oro-200); font-size: 1.35em; }

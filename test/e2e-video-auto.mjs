@@ -178,12 +178,21 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     const chip = cam.locator('.aa-encuadre');
     await chip.waitFor({ timeout: 15000 });
     check((await chip.textContent()).includes('Bien encuadrado') && (await chip.getAttribute('role')) === 'status', `la cámara comprueba el encuadre antes de grabar («${(await chip.textContent()).trim()}»)`);
+    const deContar = cam.getByRole('button', { name: 'Contar las repeticiones' });
+    check(await deContar.getAttribute('aria-pressed') === 'false', '«Contar las repeticiones» se puede encender (de serie, apagado)');
+    await deContar.click();
     await cam.getByRole('button', { name: /^Grabar en \d+ segundos/ }).click();
     await cam.locator('.camara-cuenta').waitFor();
     check(await chip.count() === 1, 'durante la cuenta atrás (cuando uno se coloca) sigue comprobándolo');
     await cam.locator('.camara-rec').waitFor({ timeout: 15000 });
     await p.waitForTimeout(500);
     check(await cam.locator('.aa-encuadre').count() === 0, 'y al empezar a grabar se para');
+    // (21/12/2026) contar las repeticiones mientras se graba: aquí, encendido a mano (de serie, apagado)
+    await p.waitForFunction(() => Number(document.querySelector('.camara-reps')?.textContent) === 2, null, { timeout: 15000 }).catch(() => {});
+    check((await cam.locator('.camara-reps').textContent().catch(() => '')).trim() === '2', 'mientras graba, cuenta las repeticiones en grande (2)');
+    await cam.getByRole('button', { name: 'Parar la grabación' }).click();
+    await cam.locator('.camara-contadas').waitFor({ timeout: 15000 });
+    check(/^2 repeticiones contadas$/.test((await cam.locator('.camara-contadas').textContent()).trim()), 'y al parar dice cuántas ha contado');
     await cam.getByRole('button', { name: 'Cerrar la cámara' }).click();
   } catch (e) { check(false, `la cámara: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 

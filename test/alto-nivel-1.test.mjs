@@ -67,6 +67,7 @@ console.log('\nVarias series dictadas');
   ];
   for (const [d, r] of casos) check(t(d) === r, `«${d}» → ${r}${t(d) === r ? '' : ` (sale ${t(d)})`}`);
   check(t('30, 30 y 25 segundos', { porTiempo: true }) === '30 30 25', 'por tiempo: «30, 30 y 25 segundos»');
+  check(t('cien por cinco, tres series') === '5x100 5x100 5x100' && t('cinco con cien en las tres series') === '5x100 5x100 5x100' && t('cien por cinco, 3 series iguales') === t('tres series de cien por cinco') && t('me faltan tres series') === '', 'y dicho al revés: «cien por cinco, tres series»');
   check(['ocho con cien, me sobraba una', 'ocho, no, siete con cien', '8 con 100 no 7 con 100', '6 con 60, me sobraban dos', 'ochenta y dos y medio por ocho', '3 series de 8 con 60 y 65', 'hola qué tal', ''].every((x) => S.leerSeries(x).length === 0), 'una sola serie, una corrección o algo que no cuadra: ninguna lista (y nada inventado)');
   check(S.numerosEnCifras('ciento ocho') === '108' && S.numerosEnCifras('cien ocho') === '100 8' && S.numerosEnCifras('cien y medio') === '100.5', '«ciento ocho» es 108; «cien ocho» son dos cifras');
   check(S.leerSerie('ocho con cien').kg === 100 && S.leerSerie('100 kilos, 8 repeticiones, esfuerzo 9').rpe === 9, 'la de una sola serie, como siempre');

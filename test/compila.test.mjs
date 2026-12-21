@@ -222,7 +222,10 @@ const PRESUPUESTO = {
   // (21/12/2026, tandas 2 y 3 del chat como WhatsApp: +0,8 KB) los eventos del chat, la franja del aviso de ausencia, las
   // etiquetas de las conversaciones, la barra de la nota de voz que sigue sonando (sale en cualquier pantalla) y la hoja de
   // borrar una pegatina tuya. Medido: 976817 y 173248 bytes
-  css: { crudo: 955, gz: 170 },
+  // (21/12/2026, «de alto nivel» 1: +3,4 KB) las gráficas de las respuestas a tu historial, «Con lo que tengo», «En sus notas y
+  // check-ins», el bloque resumido, las fotos alineadas, los macros de una receta y la cuenta de repeticiones de la cámara.
+  // Medido: 980201 y 173800 bytes
+  css: { crudo: 958, gz: 170 },
 };
 
 let ok = 0, fallos = 0;
