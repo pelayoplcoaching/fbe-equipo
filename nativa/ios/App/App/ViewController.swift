@@ -23,6 +23,67 @@ class ViewController: CAPBridgeViewController {
     }
 }
 
+/// (1.0.12, 21/12/2026) La barra de abajo con el cristal del iPhone (iOS 26 o posterior), en pruebas: la barra del sistema encima de
+/// la de la web, que le dice qué lleva, cuál es la de ahora y si se ve (web/src/ui/barra-cristal.js). Al tocar una, avisa y la web
+/// cambia de pantalla. La lente, el arrastre entre pestañas, los números y VoiceOver son los del iPhone.
+@available(iOS 26.0, *)
+@MainActor
+final class BarraCristal: NSObject, UITabBarDelegate {
+    static let shared = BarraCristal()
+    private let barra = UITabBar()
+    private var ids: [String] = []
+    private var firma = ""
+    private var visible = false
+    var alTocar: ((String) -> Void)?
+
+    struct Pieza { let id: String; let titulo: String; let icono: String; let numero: String }
+
+    func poner(en vista: UIView, piezas: [Pieza], activa: String?, color: UIColor?, oscuro: Bool) {
+        if barra.superview !== vista {
+            barra.removeFromSuperview()
+            barra.translatesAutoresizingMaskIntoConstraints = false
+            barra.delegate = self
+            barra.alpha = 0
+            barra.isUserInteractionEnabled = false
+            vista.addSubview(barra)
+            NSLayoutConstraint.activate([
+                barra.leadingAnchor.constraint(equalTo: vista.leadingAnchor),
+                barra.trailingAnchor.constraint(equalTo: vista.trailingAnchor),
+                barra.bottomAnchor.constraint(equalTo: vista.bottomAnchor),
+            ])
+        }
+        let nueva = piezas.map { "\($0.id)|\($0.titulo)|\($0.icono.count)" }.joined(separator: ";")
+        if nueva != firma {
+            firma = nueva; ids = piezas.map(\.id)
+            barra.setItems(piezas.enumerated().map { i, p in
+                let img = Data(base64Encoded: p.icono).flatMap { UIImage(data: $0, scale: 3) }?.withRenderingMode(.alwaysTemplate)
+                return UITabBarItem(title: p.titulo, image: img, tag: i)
+            }, animated: false)
+        }
+        for (i, p) in piezas.enumerated() where i < (barra.items?.count ?? 0) {
+            let n = p.numero.isEmpty ? nil : p.numero
+            if barra.items?[i].badgeValue != n { barra.items?[i].badgeValue = n }
+        }
+        let i = activa.flatMap { ids.firstIndex(of: $0) }
+        barra.selectedItem = i.flatMap { barra.items?[$0] }
+        barra.tintColor = color
+        barra.overrideUserInterfaceStyle = oscuro ? .dark : .light
+    }
+
+    func ver(_ si: Bool) {
+        guard si != visible else { return }
+        visible = si
+        barra.isUserInteractionEnabled = si
+        barra.superview?.bringSubviewToFront(barra)
+        UIView.animate(withDuration: si ? 0.2 : 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) { self.barra.alpha = si ? 1 : 0 }
+    }
+
+    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+        guard item.tag < ids.count else { return }
+        alTocar?(ids[item.tag])
+    }
+}
+
 #if DEBUG && targetEnvironment(simulator)
 /// (1.0.12, 21/12/2026) Solo en el simulador y en Debug: sigue el guion de nativa/pantallas (variable FBE_GUION) sobre la demo,
 /// para hacer capturas de la app de verdad en el iPhone. Con cada paso listo deja un archivo «listo-N» y espera a «hecho-N»

@@ -73,6 +73,8 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   // (FBE Esencial) quien va por su cuenta no tiene coach: lo suyo lo puede ver Pelayo
   const suyo = !coach && atleta?.modalidad === 'por_su_cuenta';
   const [a, setA] = useState(leerAjustes);
+  const [cristal, setCristal] = useState(false);
+  useEffect(() => { if (esApp()) import('./barra-cristal.js').then(async (m) => { m.arrancarCristal(); setCristal(await m.hayCristal()); }).catch(() => {}); }, []);
   const [sonido, setSonido] = useState(false);
   const [gestos, setGestos] = useState(false);
   const [iaHoja, setIaHoja] = useState(false);
@@ -133,6 +135,9 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
         <Interruptor id="aj-oled" icono="sueno" texto="Negro puro (OLED)" valor={!!a.oled} alCambiar={(v) => cambiar('oled', v)}
           ayuda={a.tema === 'oscuro' ? 'Fondo negro del todo: gasta menos batería.' : a.tema === 'sol' ? 'De noche, fondo negro del todo: gasta menos batería.' : 'Con el móvil en oscuro, fondo negro del todo.'} />
       )}
+      {/* (iPhone 1.0.12) solo donde se puede: la app con iOS 26 */}
+      {cristal && <Interruptor id="aj-cristal" icono="movil" texto="Barra de cristal" valor={!!a.cristal} alCambiar={(v) => cambiar('cristal', v)}
+        ayuda="La barra de abajo, con el cristal de tu iPhone. En pruebas." />}
       {/* (vista 282) la luz cálida de noche */}
       <Interruptor id="aj-calida" icono="luna" texto="Luz cálida de noche" valor={a.calida === true} alCambiar={(v) => cambiar('calida', v)}
         ayuda={a.altoContraste ? 'Con el alto contraste no se aplica.' : 'De 22:00 a 7:00, los blancos más cálidos.'} />

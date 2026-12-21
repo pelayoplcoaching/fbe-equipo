@@ -48,6 +48,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) sus ejercicios, para el widget «Tu ejercicio», Siri y Atajos
         CAPPluginMethod(name: "ejerciciosSiri", returnType: CAPPluginReturnPromise),
+        // (1.0.12, 21/12/2026) la barra de abajo con el cristal del iPhone (BarraCristal, en ViewController.swift)
+        CAPPluginMethod(name: "barraCristal", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) los subtítulos de un vídeo, en el propio iPhone
         CAPPluginMethod(name: "vozSubtitular", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
@@ -701,6 +703,27 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         WidgetCenter.shared.reloadTimelines(ofKind: "fbe.ejercicio")
         if #available(iOS 17.0, *) { AtajosFBE.updateAppShortcutParameters() }
         call.resolve(["ok": true])
+    }
+    /// (1.0.12) barraCristal({ consulta }) → { ok }: si se puede. barraCristal({ ver, items: [{ id, t, i, n }], activa, color, oscuro })
+    @objc func barraCristal(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { call.resolve(["ok": false]); return }
+        if call.getBool("consulta") == true { call.resolve(["ok": true]); return }
+        let ver = call.getBool("ver") ?? false
+        let l = (call.getArray("items") ?? []).compactMap { $0 as? [String: Any] }.map {
+            BarraCristal.Pieza(id: $0["id"] as? String ?? "", titulo: $0["t"] as? String ?? "", icono: $0["i"] as? String ?? "", numero: $0["n"] as? String ?? "")
+        }
+        let activa = call.getString("activa"), color = call.getString("color").flatMap { Self.colorDe($0) }, oscuro = call.getBool("oscuro") ?? false
+        DispatchQueue.main.async { [weak self] in
+            let b = BarraCristal.shared
+            if b.alTocar == nil { b.alTocar = { [weak self] id in self?.notifyListeners("barraToca", data: ["id": id]) } }
+            if ver, !l.isEmpty, let v = self?.bridge?.viewController?.view { b.poner(en: v, piezas: l, activa: activa, color: color, oscuro: oscuro) }
+            b.ver(ver && !l.isEmpty)
+            call.resolve(["ok": true])
+        }
+    }
+    private static func colorDe(_ hex: String) -> UIColor? {
+        guard hex.count == 7, hex.hasPrefix("#"), let n = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+        return UIColor(red: CGFloat((n >> 16) & 255) / 255, green: CGFloat((n >> 8) & 255) / 255, blue: CGFloat(n & 255) / 255, alpha: 1)
     }
     /// (1.0.12) Los subtítulos de un vídeo, hechos en el iPhone: { url, idioma? } → { trozos: [{ t, s, d }], motivo }
     @objc func vozSubtitular(_ call: CAPPluginCall) {

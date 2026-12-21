@@ -12,5 +12,11 @@
   {"nombre": "10-mensajes-oscuro", "tema": "dark", "js": "toca('.tab','Mensajes')", "pausa": 3},
   {"nombre": "11-coach-entrar", "tema": "light", "js": "location.replace('/?demo')", "hasta": "button.persona", "pausa": 2},
   {"nombre": "12-coach", "js": "toca('button.persona','Pelayo')", "hasta": ".app.coach", "pausa": 5},
-  {"nombre": "13-coach-sin-hojas", "js": "esc();setTimeout(esc,400);setTimeout(esc,800)", "pausa": 2.5}
+  {"nombre": "13-coach-sin-hojas", "js": "esc();setTimeout(esc,400);setTimeout(esc,800)", "pausa": 2.5},
+  {"nombre": "20-cristal-entrar", "js": "const a=JSON.parse(localStorage.getItem('fbe-ajustes')||'{}');a.cristal=true;localStorage.setItem('fbe-ajustes',JSON.stringify(a));location.replace('/?demo')", "hasta": "button.persona", "pausa": 2},
+  {"nombre": "21-cristal-hoy", "js": "toca('button.persona','Ana');setTimeout(esc,1500);setTimeout(esc,2200);setTimeout(esc,2900)", "hasta": "nav.tabs", "pausa": 5},
+  {"nombre": "22-cristal-progreso", "js": "toca('.tab','Progreso');setTimeout(()=>scrollTo(0,500),900)", "pausa": 2.5},
+  {"nombre": "23-cristal-mensajes", "js": "toca('.tab','Mensajes')", "pausa": 2.5},
+  {"nombre": "24-cristal-hoja", "js": "toca('.tab','Más')", "pausa": 1.5},
+  {"nombre": "25-cristal-oscuro", "tema": "dark", "js": "esc();setTimeout(()=>toca('.tab','Hoy'),500);setTimeout(()=>scrollTo(0,400),1400)", "pausa": 3.5}
 ]

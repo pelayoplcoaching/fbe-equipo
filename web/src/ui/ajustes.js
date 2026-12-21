@@ -25,6 +25,8 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   acento: ACENTO_DEFECTO, oled: false, calida: false, hapticos: true, letra: 'normal', respira: false, juegoDescanso: false, apunteDescanso: false, calmaJuego: false, sonidoJuego: false, loboJuego: 'tiza', descansoDefecto: DESCANSO_DEFECTO, fondoChat: 'dibujos',
   // v0.56: los sonidos del chat (al enviar y al recibir, con el chat abierto) y las fotos en HD (más grandes) de serie
   sonidosChat: true, fotosHd: false,
+  // (iPhone 1.0.12, en pruebas) la barra de abajo con el cristal de iOS 26 (ui/barra-cristal.js)
+  cristal: false,
   // (mensajes con la app oficial, F29) el número del icono, solo con lo que te han escrito (apagado: todo lo pendiente)
   insigniaMensajes: false,
   // (iPhone 1.0.10, F24, en pruebas) las notas de voz con la grabadora del iPhone (siguen con el móvil bloqueado)
@@ -102,6 +104,7 @@ export function normalizarAjustes(guardado = {}) {
   if (!TEMAS.includes(a.tema)) a.tema = AJUSTES_DEFECTO.tema;
   if (typeof a.acento !== 'string' || !/^[a-z]{1,20}$/.test(a.acento)) a.acento = AJUSTES_DEFECTO.acento;
   a.oled = a.oled === true;
+  a.cristal = a.cristal === true;
   a.calida = a.calida === true;   // (vista 282) la luz cálida de noche
   a.sesionNoche = a.sesionNoche === true;   // (belleza 538) la sesión, siempre de noche
   if (!['suave', 'normal', 'marcado'].includes(a.tacto)) a.tacto = 'normal';   // (belleza 610) la intensidad del tacto

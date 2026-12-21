@@ -14,6 +14,7 @@
 import { pluginNativo, esAppAndroid } from './nativo.js';
 import { NATIVO, WEB_APP, MANIFIESTO_APP, versionMayor } from '../logica/version-nativa.js';
 import { instalarTecladoNativo } from './teclado-nativo.js';
+import { leerAjustes } from './ajustes.js';
 
 // La versión de esta web (package.json, al compilar)
 const ESTA = typeof __APP_VERSION__ !== 'undefined' ? String(__APP_VERSION__) : '';
@@ -160,4 +161,6 @@ export function arrancar() {
   try { instalarActualizaciones(); } catch { /* */ }
   // (fluidez, 1.0.9) el teclado del sistema encoge la vista (teclado-nativo.js; sin el plugin, nada)
   try { instalarTecladoNativo(); } catch { /* */ }
+  // (1.0.12) la barra de abajo con el cristal del iPhone, si está encendida en Ajustes (barra-cristal.js)
+  if (leerAjustes().cristal) import('./barra-cristal.js').then((m) => m.arrancarCristal()).catch(() => {});
 }

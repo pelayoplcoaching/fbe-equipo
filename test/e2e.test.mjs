@@ -7795,6 +7795,15 @@ if (parte('Volver a abrir la app el mismo día')) try {
   console.log('  ✗ volver a abrir la app el mismo día:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (App de iPhone 1.0.12) la barra de abajo con el cristal del iPhone, con un plugin de mentira
+if (parte('App de iPhone: la barra de cristal')) try {
+  const { probarCristal } = await import('./e2e-cristal.mjs');
+  await probarCristal({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la barra de cristal:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (19/12/2026) el análisis automático de los vídeos: sale solo (coach: todo; atleta de FBE Equipo: lo medido) y la cámara
 // guiada comprueba el encuadre antes de grabar
 if (parte('Vídeos: el análisis automático')) try {

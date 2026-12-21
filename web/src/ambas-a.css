@@ -26,6 +26,8 @@ html[data-vv-ajuste] .tabs-flota.tabs-flota { bottom: calc(var(--tabs-abajo) - v
   }
 }
 @keyframes amb-tabs-baja { to { scale: .93; } }
+/* (iPhone 1.0.12) con la barra de cristal del iPhone encima (ui/barra-cristal.js), la de la web esta en su sitio pero no se ve */
+html[data-barra-cristal] .tabs-flota.tabs-flota { opacity: 0; animation: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tabs-flota.tabs-flota { box-shadow: none !important; outline: var(--filo-fino) solid var(--linea); }
 }
