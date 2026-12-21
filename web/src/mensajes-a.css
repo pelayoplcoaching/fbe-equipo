@@ -405,3 +405,14 @@ button.uv-toca:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px soli
 .voz-saltos:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { order: 10; flex-basis: 100%; display: flex; justify-content: center; gap: var(--esp-8); }
 .voz-salto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { min-width: 52px; min-height: 32px; border-radius: var(--r-pildora); font-weight: 700; }
 .cht2-mini-voz-s:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { font-size: var(--letra-12); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* (21/12/2026) las marcas de una nota de voz y "Busca en lo que te escriben" (coach) */
+.vt-marcas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; flex-wrap: wrap; gap: var(--esp-6); list-style: none; margin: var(--esp-4) 0 0; padding: 0; }
+.le-entendido:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { margin: 0; padding: 0 var(--esp-16) var(--esp-6); }
+.le-atleta:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-4); padding: var(--esp-12) var(--esp-16); }
+.le-cab:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; align-items: center; gap: var(--esp-10); min-width: 0; }
+.le-cab strong:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { overflow-wrap: anywhere; }
+.le-filas:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-4); list-style: none; margin: 0; padding: 0; }
+.le-fila:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-2); width: 100%; min-height: 44px; padding: var(--esp-8) var(--esp-10); border: 0; border-left: var(--filo-marca) solid var(--linea); border-radius: var(--r-xs); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.le-fila:active:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--tinta) 6%, transparent); }
+.le-fila .peq:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { overflow-wrap: anywhere; }

@@ -1577,7 +1577,7 @@ const textoPrevision = (meta, prev) => (prev ? (prev.llega ? `; a este ritmo lle
 // por detrás de la cifra): entonces, debajo, si cabe sobre el eje
 const yCifra = (yUlt, yAnt, suelo) => (yAnt != null && yAnt < yUlt - 4 && yUlt + 20 <= suelo - 2 ? yUlt + 20 : yUlt - 10);
 
-export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, rangoMin = null, records = false, clave, enCurso = false, meta = null, bloques = null, marcas = null, previo = null, textoPrevio = 'el periodo anterior', alAbrir = null, abrible = null, textoAbrir = null }) {
+export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, rangoMin = null, records = false, clave, enCurso = false, meta = null, bloques = null, marcas = null, notas = null, previo = null, textoPrevio = 'el periodo anterior', alAbrir = null, abrible = null, textoAbrir = null }) {
   const [W, ref] = useAncho();
   const id = useId();
   const n = puntos?.length || 0;
@@ -1626,6 +1626,8 @@ export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, ra
     + `${conMeta ? `; ${conMeta.texto}${textoPrevision(conMeta, prev)}` : ''}${marcasV.length ? `; ${marcasV.length} ${marcasV.length === 1 ? 'marca de test o competición' : 'marcas de test o competición'}` : ''}`
     + `${franjas.length ? `; de fondo, ${franjas.length} bloques (${franjas.map((f) => f.etiqueta).join(', ')})` : ''}`
     + `${previoV.length > 1 ? `; en gris, ${textoPrevio} (de ${conU(previoV[0].y)} a ${conU(previoV[previoV.length - 1].y)})` : ''}.`;
+  // (21/12/2026) las semanas de descarga y las pausas, una raya sobre el eje (logica/visual.js: notasGrafica)
+  const notasV = conFechas ? (notas || []) : [];
   const sel = raspado.sel;
   return (
     <CajaGrafica raspado={raspado} n={n} W={W} xs={xs} ys={puntos.map((p) => Y(p.y))} etiqueta={etiqueta || 'Evolución'} textoPunto={textoPunto} resumen={resumen} destacado={(i) => prs.includes(i)} alAbrir={alAbrir} abrible={abrible} textoAbrir={textoAbrir} fechas={conFechas ? fx : null}>
@@ -1644,6 +1646,7 @@ export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, ra
         <path class="linea" ref={morph.linea} d={d} pathLength="1" mask={tramos.length ? `url(#tramos-${id})` : undefined} />
         {tramos.map((i) => <line key={i} class={enCursoOk && i === n - 1 ? 'linea-curso' : 'linea-hueco'} x1={X(i - 1)} y1={Y(puntos[i - 1].y)} x2={X(i)} y2={Y(puntos[i].y)} />)}
         {sel != null && <line class="guia" x1={X(sel)} x2={X(sel)} y1={arr - 6} y2={H - abj} />}
+        {notasV.map((m) => <rect key={`${m.tipo}${m.desde}`} class={`nota-eje ${m.tipo}`} x={xDe(m.desde)} y={H - abj - 2} width={Math.max(6, xDe(m.hasta) - xDe(m.desde))} height="4" rx="2" />)}
         {marcasV.map((m) => { const mx = xDe(m.x), my = Y(m.y); return <path key={`${m.x}-${m.y}`} class="marca-test" d={`M${mx.toFixed(1)} ${(my - 6.5).toFixed(1)}l6.5 6.5-6.5 6.5-6.5-6.5z`} />; })}
         {puntos.map((p, i) => <circle key={i} class={`punto ${i === n - 1 ? 'ultimo' : ''} ${prs.includes(i) ? 'record' : ''} ${i === sel ? 'elegido' : ''} ${enCursoOk && i === n - 1 ? 'en-curso' : ''}`} cx={X(i)} cy={Y(p.y)} r={i === sel ? 5.5 : prs.includes(i) ? 4.5 : i === n - 1 ? 4.5 : 3} />)}
         {sel == null && <text class="valor" x={Math.min(X(n - 1), W - der)} y={yCifra(Y(ultimo.y), n > 1 ? Y(puntos[n - 2].y) : null, H - abj)} text-anchor="end">{conU(ultimo.y)}{enCursoOk ? ' (en curso)' : ''}</text>}

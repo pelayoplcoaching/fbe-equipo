@@ -23,6 +23,13 @@ const SUENO = /\b(dormido|dormi|duermo|durmiendo|he dormido)\s+(muy\s+)?(mal|poc
 const VIAJE = /\b(viaje|viajes|viajo|viajando|viajar|de viaje|vuelo|aeropuerto|vacaciones|hotel|fuera de casa)\b/;
 const HORARIO = /\b(cambio|cambiado|cambia|cambiar) (de )?(horario|turno|turnos)\b|\bturno de noche\b|\bturnos\b|\bguardias?\b|\bnuevo horario\b|\bhorario nuevo\b/;
 
+// (21/12/2026, «Busca en lo que te escriben») La primera zona de un texto ({ zona, re }), y si un texto la nombra
+export function zonaEnTexto(texto) {
+  const t = ` ${sinTildes(texto)} `;
+  const z = ZONAS_TXT.find(([re]) => re.test(t));
+  return z ? { re: z[0], zona: z[1] } : null;
+}
+
 export const TEXTO_MARCA = { dolor: 'Dolor', sueno: 'Duerme mal', viaje: 'Viaje', horario: 'Cambio de horario' };
 export const etiquetaMarca = (m) => (m.tipo === 'dolor' && m.zona ? `Dolor: ${m.zona}` : TEXTO_MARCA[m.tipo] || '');
 

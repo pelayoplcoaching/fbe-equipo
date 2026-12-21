@@ -8,6 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Icono, useApp } from '../comunes.jsx';
 import { estadoIA, pedirVoz, extDeAudio, responder } from '../../datos/ia-iphone.js';
 import { transcripcionDe, resumenDe, textoYResumen, resumirSolo, claveVoz } from './voz-textos.js';
+import { marcasDeTexto, etiquetaMarca } from '../../logica/ia-coach.js';
 import { pideResumen, textoVarias, INSTRUCCIONES_VARIAS, limpiarResumen } from '../../logica/resumenVoz.js';
 
 export { transcripcionDe } from './voz-textos.js';
@@ -19,8 +20,17 @@ const AVISOS = {
   permiso: 'Para pasar audios a texto, permite el reconocimiento de voz a FBE Equipo en Ajustes del iPhone',
 };
 
+// (21/12/2026) Para el coach, lo que menciona la nota, con las mismas marcas que su check-in (dolor y dónde, dormir mal, un viaje,
+// un cambio de horario): del texto que ha sacado el iPhone, con el lector propio de palabras
+function MarcasVoz({ texto }) {
+  const m = marcasDeTexto(texto);
+  if (!m.length) return null;
+  return <ul class="vt-marcas" aria-label="Lo que menciona">{m.map((x) => <li key={`${x.tipo}-${x.zona || ''}`} class={`chip ${x.tipo === 'dolor' ? 'alerta' : 'aviso'}`}>{etiquetaMarca(x)}</li>)}</ul>;
+}
+
 export function TextoVoz({ id, mime, pedirUrl }) {
-  const { aviso } = useApp();
+  const { aviso, perfil } = useApp();
+  const marcas = perfil?.rol === 'coach' ? (t) => <MarcasVoz texto={t} /> : () => null;
   const [texto, setTexto] = useState(() => transcripcionDe(id));
   const [resumen, setResumen] = useState(() => resumenDe(id));
   const [entero, setEntero] = useState(false);
@@ -49,6 +59,7 @@ export function TextoVoz({ id, mime, pedirUrl }) {
         <div class="vt-caja" aria-live="polite">
           <p class="peq vt-resumen" lang="es"><strong>Resumen:</strong> {resumen}</p>
           <button type="button" class="btn-texto mini vt-ver" onClick={() => setEntero(true)}>Ver el texto entero</button>
+          {marcas(texto)}
         </div>
       );
     }
@@ -61,6 +72,7 @@ export function TextoVoz({ id, mime, pedirUrl }) {
               <Icono n="estrella" /> {ocupado ? 'Resumiendo…' : 'Resumir'}
             </button>
           ) : null}
+        {marcas(texto)}
       </div>
     );
   }

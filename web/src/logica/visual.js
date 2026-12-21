@@ -134,6 +134,24 @@ export function franjasBloques(bloques = [], d0, dN, hoy = dN) {
   return out.length >= 2 ? out : [];
 }
 
+// (21/12/2026) Lo que explica un bajón en la gráfica de la fuerza o del tonelaje: las semanas de descarga y las pausas de la
+// asesoría, como una raya sobre el eje. [{ desde, hasta, tipo: 'descarga' | 'pausa' }] dentro del rango. descargas: [lunes];
+// pausas: [{ desde, hasta (null: sigue) }]
+export function notasGrafica({ descargas = [], pausas = [] } = {}, d0, dN) {
+  if (!ISO.test(d0 || '') || !ISO.test(dN || '')) return [];
+  const xs = [
+    ...[...new Set(descargas)].filter((l) => ISO.test(l || '')).map((l) => ({ desde: l, hasta: sumarDias(l, 6), tipo: 'descarga' })),
+    ...pausas.filter((p) => ISO.test(p?.desde || '')).map((p) => ({ desde: p.desde, hasta: ISO.test(p.hasta || '') ? p.hasta : dN, tipo: 'pausa' })),
+  ];
+  return xs.filter((n) => n.hasta >= d0 && n.desde <= dN).map((n) => ({ ...n, desde: n.desde < d0 ? d0 : n.desde, hasta: n.hasta > dN ? dN : n.hasta }))
+    .sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+}
+export function textoNotas(notas = []) {
+  const n = (t) => notas.filter((x) => x.tipo === t).length;
+  const d = n('descarga'), p = n('pausa');
+  return [d ? `${d} ${d === 1 ? 'semana de descarga' : 'semanas de descarga'}` : null, p ? `${p} ${p === 1 ? 'pausa' : 'pausas'}` : null].filter(Boolean).join(' y ');
+}
+
 // ---------- constancia (calendario de 16 semanas) ----------
 // sesiones: las hechas, con su fecha (día de Madrid) y su nombre. Columnas de lunes a domingo, de la más antigua a la
 // de hoy; nivel 0 (nada), 1 (una sesión) o 2 (dos o más); los días que aún no han llegado, -1.

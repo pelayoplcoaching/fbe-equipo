@@ -18,7 +18,7 @@ import { APARTADOS_CHECKIN } from '../logica/preguntas.js';
 import { objetivoDePropuesta } from '../logica/objetivos-atleta.js';
 import { textoVisible } from '../logica/texto.js';
 import { limpiarResumen } from '../logica/sesionVideos.js';
-import { e1rm, eventosRecord, seriesACsv, seriesPorGrupo } from '../logica/calculos.js';
+import { e1rm, eventosRecord, seriesACsv, seriesPorGrupo, NOMBRE_ZONA } from '../logica/calculos.js';
 import { resumenAnioCoach } from '../logica/anio-coach.js';
 import { TABLAS_COPIA, TABLAS_OPCIONALES } from './copia-tablas.js';
 import { migracionesQueFaltan } from './migracion.js';
@@ -459,6 +459,31 @@ export function metodosCoach(C) {
       const t = String(texto || '').trim();
       if (t.length < 2) return [];
       return (await b.rpc('chat_buscar', { p_texto: t.slice(0, 100), p_limite: limite }).catch(falta032)) || [];
+    },
+    // (21/12/2026, «Busca en lo que te escriben») Lo que han escrito los atletas entre dos días: sus mensajes, la nota de sus
+    // sesiones, la de su check-in y las de sus molestias: [{ id, tipo, atleta_id, texto, en, … }]. Se filtra en el móvil
+    // (logica/busca-atletas.js). deVoz(archivo_id): el texto de una nota de voz ya pasada en este móvil (o null)
+    async loEscrito({ desde, hasta, deVoz = null }) {
+      const [com, ses, che, mol] = await Promise.all([
+        b.select('comentarios', { eq: { autor: 'atleta' }, nulo: ['eliminado_en'], gte: { creado_en: `${desde}T00:00:00` }, lte: { creado_en: `${hasta}T23:59:59.999` }, order: [['creado_en', 'desc']], limit: 4000, cols: 'id,atleta_id,texto,creado_en,archivo_id' }),
+        b.select('sesiones', { nonulo: ['nota_atleta'], gte: { fecha_realizada: desde }, lte: { fecha_realizada: hasta }, order: [['fecha_realizada', 'desc']], limit: 2000, cols: 'id,semana_id,nombre,nota_atleta,fecha_realizada' }).catch(() => []),
+        b.select('checkins', { nonulo: ['notas'], gte: { creado_en: `${desde}T00:00:00` }, lte: { creado_en: `${hasta}T23:59:59.999` }, limit: 1000, cols: 'id,atleta_id,notas,creado_en' }).catch(() => []),
+        b.select('molestias', { nonulo: ['notas'], gte: { semana_inicio: desde }, lte: { semana_inicio: hasta }, limit: 1000, cols: 'id,atleta_id,zona,notas,semana_inicio' }).catch(() => []),
+      ]);
+      const semanas = ses.length ? await b.select('semanas', { in: { id: [...new Set(ses.map((s) => s.semana_id))] }, cols: 'id,bloque_id' }).catch(() => []) : [];
+      const bloques = semanas.length ? await b.select('bloques', { in: { id: [...new Set(semanas.map((s) => s.bloque_id))] }, cols: 'id,atleta_id' }).catch(() => []) : [];
+      const B = Object.fromEntries(bloques.map((x) => [x.id, x.atleta_id]));
+      const S = Object.fromEntries(semanas.map((s) => [s.id, B[s.bloque_id]]));
+      const filas = [];
+      for (const c of com) {
+        const voz = c.archivo_id && c.texto === 'Nota de voz';
+        const texto = voz ? deVoz?.(c.archivo_id) || '' : c.texto;
+        if (texto && !(c.archivo_id && ['Foto', 'Vídeo', 'Documento'].includes(texto))) filas.push({ id: c.id, tipo: voz ? 'voz' : 'mensaje', atleta_id: c.atleta_id, texto, en: c.creado_en });
+      }
+      for (const s of ses) if (S[s.semana_id] && String(s.nota_atleta || '').trim()) filas.push({ id: s.id, tipo: 'sesion', atleta_id: S[s.semana_id], texto: s.nota_atleta, en: s.fecha_realizada, sesion: s.nombre });
+      for (const c of che) if (String(c.notas || '').trim()) filas.push({ id: c.id, tipo: 'checkin', atleta_id: c.atleta_id, texto: c.notas, en: c.creado_en });
+      for (const m of mol) if (String(m.notas || '').trim()) filas.push({ id: m.id, tipo: 'molestia', atleta_id: m.atleta_id, texto: m.notas, en: m.semana_inicio, zona: NOMBRE_ZONA[m.zona] || m.zona });
+      return filas;
     },
     // cambios: { fijada?: bool, archivada?: bool, noLeida?: bool }
     async cambiarEstadoConversacion(atletaId, cambios = {}) {

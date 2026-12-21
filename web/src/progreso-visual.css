@@ -21,6 +21,11 @@
 .grafica .meta-bandera { fill: var(--ok-suave); stroke: var(--ok); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 /* Los tests y competiciones: un rombo dorado */
 .grafica .marca-test { fill: var(--oro-300); stroke: var(--oro); stroke-width: 1.5; stroke-linejoin: round; }
+/* (21/12/2026) Las semanas de descarga y las pausas, una raya sobre el eje */
+.grafica .nota-eje { fill: var(--morado); opacity: .55; }
+.grafica .nota-eje.pausa { fill: var(--tinta-3); }
+.notas-eje-txt { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
+.notas-eje-txt i { flex: none; width: var(--esp-14); height: var(--esp-4); border-radius: var(--r-4); background: var(--morado); opacity: .55; }
 /* El globo del dedo, en oro sobre un record */
 .grafica-globo.globo-record { display: inline-flex; align-items: center; gap: var(--esp-4); background: var(--grad-record); color: var(--neutro-950); border-color: var(--oro-300); }
 .grafica-globo.globo-record svg { width: var(--ico-14); height: var(--ico-14); flex: none; }

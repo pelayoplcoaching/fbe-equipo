@@ -614,7 +614,7 @@ export const METODOS_COACH = [
   'cambiarAsignacion', 'quitarReceta', 'resolverCambioReceta', 'platosDeLaSemana', 'guardarPropio',
   'ponerImagenPropia', 'quitarImagenPropia', 'guardarPregunta', 'quitarPregunta', 'recuperarPregunta',
   'guardarFrecuenciaPeso', 'guardarApartadosCheckin', 'pedirCuestionario', 'revisarCuestionario', 'aceptarPropuesta',
-  'descartarPropuesta', 'ultimoDelCoach', 'buscarMensajes', 'cambiarEstadoConversacion', 'listasDifusion',
+  'descartarPropuesta', 'ultimoDelCoach', 'buscarMensajes', 'loEscrito', 'cambiarEstadoConversacion', 'listasDifusion',
   'guardarListaDifusion', 'borrarListaDifusion', 'bytesUsados', 'espacioUsado', 'limpiezaVideos', 'borrarVideosViejos',
   'sesionParaRevisar', 'enviarResumenSesion', 'revisionAjustes', 'guardarRevisionAjustes', 'revisionDeSemana',
   'notaDeRevision', 'detalleRevision', 'progresoEquipo', 'videoAnterior', 'revisarLoDe', 'deshacerRevisados',
@@ -7224,6 +7224,8 @@ export function crearApi(backend, opciones = {}) {
     async bloquesDe(atletaId) {
       return b.select('bloques', { eq: { atleta_id: atletaId, es_plantilla: false }, order: [['fecha_inicio', 'desc'], ['numero', 'desc']] });
     },
+    // (21/12/2026) las semanas de descarga y las pausas, para las gráficas de Progreso (en api-equipo.js, fuera del arranque)
+    async notasGraficas(atletaId, bloques = null) { return (await import('./api-equipo.js')).notasGraficas(api, b, atletaId, bloques); },
     async plantillas() {
       return b.select('bloques', { eq: { es_plantilla: true }, order: [['nombre', 'asc']] });
     },

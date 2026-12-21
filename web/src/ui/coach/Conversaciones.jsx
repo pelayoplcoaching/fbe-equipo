@@ -18,6 +18,8 @@ import { cacheChat } from '../../datos/cacheChat.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 // (155) el aviso de ausencia y las etiquetas de las conversaciones
 import { HojaAusencia } from './Ausencia.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { esPreguntaDeAtletas } from '../../logica/busca-atletas.js';
 import { ETIQUETAS_CHAT, etiquetasDe, alternarEtiqueta, nombreEtiqueta, diaLargo } from '../../logica/chat-tanda2.js';
 
 // Mensajes del coach (v0.18): una conversación por atleta, como la lista de chats de WhatsApp.
@@ -28,6 +30,8 @@ import { ETIQUETAS_CHAT, etiquetasDe, alternarEtiqueta, nombreEtiqueta, diaLargo
 // lo ve el coach).
 // v0.55: el chat entra y sale deslizándose desde la derecha (en el móvil), 🔇 en las silenciadas (y «Silenciar» en sus
 // opciones), «Nuevo mensaje de difusión» y, al tocar una notificación, se abre esa conversación.
+// (21/12/2026) «Busca en lo que te escriben»: también en las notas de sus sesiones y sus check-ins
+const LoEscrito = perezoso(() => import('./LoEscrito.jsx'), 'LoEscrito', { mientras: null });
 const FILTROS = [['todos', 'Todos'], ['no-leidos', 'No leídos'], ['fijados', 'Fijados']];
 const almacen = () => { try { return window.localStorage; } catch { return null; } };
 const ICONO_ULTIMO = { foto: 'imagen', video: 'video', documento: 'documento', archivo: 'documento', audio: 'micro' };
@@ -87,7 +91,7 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
   const q = buscar.trim();
   const [enMensajes, setEnMensajes] = useState({ q: '', filas: [] });
   useEffect(() => {
-    if (q.length < 2) { setEnMensajes({ q: '', filas: [] }); return undefined; }
+    if (q.length < 2 || esPreguntaDeAtletas(q)) { setEnMensajes({ q: '', filas: [] }); return undefined; }
     const t = setTimeout(() => { api.buscarMensajes(q).then((filas) => setEnMensajes({ q, filas })).catch((e) => { setEnMensajes({ q, filas: [] }); aviso(e.message, 'error'); }); }, 300);
     return () => clearTimeout(t);
   }, [q]);
@@ -162,7 +166,7 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
       {dos ? <div class="mensajes-cab">{titulo}</div> : <CabeceraGrande>{titulo}</CabeceraGrande>}
       <BandaDemo />
       <ErrorCaja error={lista.error} reintentar={lista.recargar} />
-      <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" placeholder="Buscar atleta o mensaje" aria-label="Buscar atleta o mensaje" value={buscar} onInput={(e) => setBuscar(e.currentTarget.value)} /></div>
+      <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" placeholder="Buscar atleta, mensaje o «¿quién…?»" aria-label="Buscar atleta o mensaje" value={buscar} onInput={(e) => setBuscar(e.currentTarget.value)} /></div>
       {!q && !archivadas && (
         <div class="selector-chips conv-filtros" role="group" aria-label="Qué conversaciones ver">
           {FILTROS.map(([v, t]) => <button type="button" key={v} aria-pressed={filtro === v ? 'true' : 'false'} onClick={() => setFiltro(v)}>{t}</button>)}
@@ -215,7 +219,8 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
               </ul>
             </div>
           )}
-          {q.length >= 2 && (
+          {q.length >= 3 && <LoEscrito q={q} atletas={A} abrirMensaje={(a, id) => abrir(a, id)} abrirAtleta={abrirAtleta} />}
+          {q.length >= 2 && !esPreguntaDeAtletas(q) && (
             <section class="seccion" aria-labelledby="conv-en-mensajes">
               <h2 id="conv-en-mensajes" class="mini terciario conv-titulo-busqueda">Mensajes</h2>
               {enMensajes.q !== q ? <p class="peq terciario">Buscando…</p> : !mensajesEncontrados.length ? <p class="peq terciario">Ningún mensaje con «{q}».</p> : (

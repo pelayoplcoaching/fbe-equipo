@@ -1,6 +1,6 @@
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { mapaConstancia } from '../../logica/visual.js';
+import { mapaConstancia, notasGrafica, textoNotas } from '../../logica/visual.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
@@ -111,6 +111,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   // (v0.203) los bloques (sus franjas de fondo en 6M y Todo), las marcas de test (rombos en el 1RM) y qué semana de
   // series por músculo se ve
   const bloques = useCarga(() => api.bloquesDe(atletaId).catch(() => []), [atletaId], rv('bloques'));
+  // (21/12/2026) las semanas de descarga y las pausas, señaladas en las gráficas de la fuerza y del tonelaje
+  const notas = useCarga(() => (entrenamiento ? api.notasGraficas(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId, entrenamiento], rv('notas-graf'));
   const marcas = useCarga(() => api.marcas(atletaId).catch(() => []), [atletaId], rv('marcas'));
   const [semanaVol, setSemanaVol] = useState('esta');
   // (vista 260 y 268) el músculo que se ha tocado (en el mapa o en su barra): { g, desde: 'mapa' | 'barra' }
@@ -218,7 +220,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   // (belleza 181) tocar un punto de una gráfica semanal abre lo que hiciste esa semana (las ya cerradas; el atleta)
   const abrirSemana = (pts) => (!esCoach && !llamada ? { alAbrir: (i) => setSemanaVer(pts[i].x), abrible: (i) => !!pts[i] && pts[i].x < lunesDe(hoy), textoAbrir: (i) => `Ver la semana del ${fmtCorta(pts[i].x)}` } : {});
   const ptsTon = ventanaTon.map((w) => ({ x: w.semana, y: Math.round(w.valor / 100) / 10 }));
-  const graficaTon = (alto) => <Grafica records clave={rT} enCurso={tonEnCurso} bloques={largo(rT) ? bloques.datos : null} previo={previoTon} textoPrevio={PREVIO[rT]} alto={alto} puntos={ptsTon} unidad="t" etiqueta="Tonelaje por semana" {...abrirSemana(ptsTon)} />;
+  const notasTon = ptsTon.length > 1 ? notasGrafica(notas.datos || {}, ptsTon[0].x, ptsTon[ptsTon.length - 1].x) : [];
+  const graficaTon = (alto) => <Grafica records clave={rT} notas={notasTon} enCurso={tonEnCurso} bloques={largo(rT) ? bloques.datos : null} previo={previoTon} textoPrevio={PREVIO[rT]} alto={alto} puntos={ptsTon} unidad="t" etiqueta="Tonelaje por semana" {...abrirSemana(ptsTon)} />;
   // la fuerza: con su rango, su objetivo dentro de la gráfica (v0.203), sus tests como rombos y, en 6M y Todo, los bloques
   // de fondo; o, al comparar, dos o tres ejercicios en % desde el principio del rango (v0.204)
   const rFuerzaV = ej ? rangoFuerza || rangoConDatos(ej.puntos, '3m', hoy, { clave: 'semana', semanal: true }) : '3m';
@@ -229,10 +232,11 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   const eleccionInicial = () => [ej.id, ...ejercicios.filter((e) => e.id !== ej.id && e.puntos.length > 1).map((e) => e.id)].filter((id) => ejercicios.find((e) => e.id === id)?.puntos.length > 1).slice(0, 2);
   const seriesComparar = comparar ? compararEjercicios(ejercicios, elegidos, rFuerzaV, hoy) : [];
   const previoF = ej ? periodoAnterior(ej.puntos, rFuerzaV, hoy, { clave: 'semana', semanal: true }).map((w) => ({ x: w.semana, y: difVista(w.valor) })) : [];
+  const notasF = ptsF.length > 1 ? notasGrafica(notas.datos || {}, ptsF[0].semana, ptsF[ptsF.length - 1].semana) : [];
   const graficaFuerza = (alto) => (comparar
     ? (seriesComparar.length ? <GraficaComparar series={seriesComparar} alto={alto} /> : <p class="peq secundario">Elige dos o tres ejercicios con al menos dos semanas de datos en este rango.</p>)
     : <Grafica records clave={`${rFuerzaV}:${ej.id}`} puntos={ptsF.map((p) => ({ x: p.semana, y: difVista(p.valor), texto: p.kg > 0 && p.reps > 0 ? `${pesoTxt(p.kg, 2)} × ${p.reps}` : '' }))} unidad={etiquetaPeso()} etiqueta={`1RM estimado en ${ej.nombre}`}
-      meta={metaF} marcas={marcasEj} bloques={largo(rFuerzaV) ? bloques.datos : null} previo={previoF} textoPrevio={PREVIO[rFuerzaV]} alto={alto} {...abrirSemana(ptsF.map((p) => ({ x: p.semana })))} />);
+      meta={metaF} marcas={marcasEj} notas={notasF} bloques={largo(rFuerzaV) ? bloques.datos : null} previo={previoF} textoPrevio={PREVIO[rFuerzaV]} alto={alto} {...abrirSemana(ptsF.map((p) => ({ x: p.semana })))} />);
   const graficaMedida = (alto) => <Grafica puntos={puntosMedida} unidad="cm" alto={alto} etiqueta={`Evolución de ${medidaV.replace('_cm', '')}`} />;
 
   let constancia = null;
@@ -342,7 +346,7 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                   {(() => { const t = tendenciaFuerza(pts); return t && <p class={`mini lct-linea lct-${t.tipo}`}><Icono n={t.tipo === 'sube' ? 'arriba' : 'menos'} /> {textoTendencia(t)}</p>; })()}
                   {/* (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: cómo va en este ejercicio */}
                   <EstadoEjercicio ejercicioId={ej.id} atletaId={atletaId} />
-                  {pts.length > 1 ? graficaFuerza()
+                  {pts.length > 1 ? <>{graficaFuerza()}{notasF.length > 0 && <p class="mini terciario notas-eje-txt"><i aria-hidden="true" /> En este rango, {textoNotas(notasF)}: es normal que ahí baje.</p>}</>
                     : ej.puntos.length > 1 ? <p class="peq secundario">En este rango hay menos de dos semanas con datos: prueba uno más amplio.</p>
                       : <GraficaFantasma texto="Con dos semanas de datos aparece la gráfica." />}
                   {ej.puntos.length > 1 && <SelectorRango valor={rF} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" />}
@@ -373,7 +377,7 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
               <CifraSube texto={num(mediaTon, 1)} clase="v num" /><span class="u">t de media por semana en {nombreRango(rT)}</span>
               {ventanaTon.length > 1 && <span class="chip num chip-mejor">Mejor semana: <Odometro texto={`${num(mejorTon, 1)} t`} /></span>}
             </div>
-            {ventanaTon.length > 1 ? graficaTon()
+            {ventanaTon.length > 1 ? <>{graficaTon()}{notasTon.length > 0 && <p class="mini terciario notas-eje-txt"><i aria-hidden="true" /> En este rango, {textoNotas(notasTon)}: es normal que ahí baje.</p>}</>
               : <p class="peq secundario">En este rango hay menos de dos semanas con datos: prueba uno más amplio.</p>}
             <SelectorRango valor={rT} alCambiar={setRangoTon} etiqueta="Rango de la gráfica del tonelaje" />
             <NotaGrafica>Toneladas movidas cada semana: carga × repeticiones de todas tus series. La semana de ahora va en claro y discontinua hasta que acaba, y no cuenta en la media. En 1M, 3M y 6M, la línea gris es el periodo anterior, puesto debajo para comparar.</NotaGrafica>

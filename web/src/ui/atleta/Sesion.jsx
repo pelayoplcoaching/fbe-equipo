@@ -1789,7 +1789,18 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
             {/* (IA del iPhone) dicha en voz alta, se rellena la serie que toca (no se marca sola) */}
-            {activa && !completo && <DictarSerie numero={activa} porTiempo={porTiempo} libras={enLibras()} alEntender={(r) => {
+            {activa && !completo && <DictarSerie numero={activa} porTiempo={porTiempo} libras={enLibras()} quedan={Array.from({ length: filas }, (_, i) => i + 1).filter((k) => k >= activa && !hechas[k]).length} alEntenderVarias={(lista) => {
+              // (21/12/2026) varias seguidas: se rellenan las que quedan, en orden (no se marca ninguna)
+              const libres = Array.from({ length: filas }, (_, i) => i + 1).filter((k) => k >= activa && !hechas[k]);
+              const pone = lista.slice(0, libres.length);
+              pone.forEach((r, i) => {
+                if (r.kg != null) cambiarBorr(libres[i], 'kg', fmtV(r.kg, 2));
+                cambiarBorr(libres[i], 'reps', String(r.reps));
+                if (r.rpe != null) cambiarBorr(libres[i], 'rpe', r.rpe);
+              });
+              const dichas = pone.map((r) => (r.kg != null ? `${r.reps} × ${num(r.kg, 2)}` : `${r.reps}${porTiempo ? ' s' : ''}`)).join(', ');
+              aviso(`${pone.length} series rellenadas: ${dichas}.${lista.length > libres.length ? ` Has dicho ${lista.length} y ${libres.length === 1 ? 'queda 1' : `quedan ${libres.length}`}.` : ''} Revísalas y márcalas al hacerlas`);
+            }} alEntender={(r) => {
               if (r.kg != null) cambiarBorr(activa, 'kg', fmtV(r.kg, 2));
               if (r.reps != null) cambiarBorr(activa, 'reps', String(r.reps));
               if (r.rpe != null) cambiarBorr(activa, 'rpe', r.rpe);

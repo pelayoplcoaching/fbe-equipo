@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useApp } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
 import { esApp } from '../nativo.js';
-import { leerSerie, instruccionesSerie, leerRespuestaSerie, juntarSerie, algoEntendido, numerosEnCifras } from '../../logica/ia-serie.js';
+import { leerSerie, leerSeries, instruccionesSerie, leerRespuestaSerie, juntarSerie, algoEntendido, numerosEnCifras } from '../../logica/ia-serie.js';
 import { estadoIA, pedirVoz, escuchar, pararEscucha, responder, hayVozEnLaWeb } from '../../datos/ia-iphone.js';
 import { anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
@@ -22,7 +22,7 @@ const marcarVisto = () => { try { localStorage.setItem(K_VISTO, '1'); } catch { 
 const pideModelo = (texto, propio, porTiempo) => !propio.reps || (!porTiempo && propio.kg == null)
   || /\b(no|perdon|bueno|mejor|digo|espera)\b/.test(numerosEnCifras(texto));
 
-export function DictarSerie({ numero, porTiempo = false, libras = false, alEntender }) {
+export function DictarSerie({ numero, porTiempo = false, libras = false, quedan = 1, alEntender, alEntenderVarias = null }) {
   const { aviso } = useApp();
   const [estado, setEstado] = useState(null);
   const [oyendo, setOyendo] = useState(false);
@@ -53,6 +53,9 @@ export function DictarSerie({ numero, porTiempo = false, libras = false, alEnten
       return;
     }
     const opciones = { porTiempo, libras };
+    // (21/12/2026) varias seguidas («8 con 100, 8 con 100 y 7 con 100»): las lee el lector propio
+    const varias = quedan > 1 && alEntenderVarias ? leerSeries(r.texto, opciones) : [];
+    if (varias.length > 1) { setParcial(''); alEntenderVarias(varias); return; }
     const propio = leerSerie(r.texto, opciones);
     let final = propio;
     if (estado.modelo === 'si' && pideModelo(r.texto, propio, porTiempo)) {
@@ -76,6 +79,7 @@ export function DictarSerie({ numero, porTiempo = false, libras = false, alEnten
           <div class="pila-s">
             <Imagen id="ia-dictar-serie" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
             <p class="peq">Di las repeticiones, los kilos y, si quieres, el esfuerzo. Por ejemplo: «8 con 100», «100 kilos, 8 repeticiones, esfuerzo 9» o «6 con 60, me sobraban dos».</p>
+            {alEntenderVarias && <p class="peq">También varias seguidas: «8 con 100, 8 con 100 y 7 con 100» o «8, 8 y 7 con 100».</p>}
             <p class="peq secundario">Se rellena la serie que toca y tú la revisas y la marcas como hecha. {esApp() ? 'Lo entiende tu iPhone, sin enviar nada.' : ''}</p>
             <button type="button" class="btn btn-primario" onClick={() => { marcarVisto(); setAyuda(false); empezar(); }}><Icono n="micro" /> Empezar a dictar</button>
           </div>

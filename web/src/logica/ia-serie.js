@@ -45,7 +45,7 @@ export function numerosEnCifras(texto) {
     let ultimo = null;
     while (i < w.length) {
       const x = w[i];
-      if (x in CENTENAS && ultimo === null) { n += CENTENAS[x]; ultimo = 'c'; i++; continue; }
+      if (x in CENTENAS && ultimo === null) { n += CENTENAS[x]; i++; if (x === 'cien') break; ultimo = 'c'; continue; }   // («cien» cierra el número: 108 es «ciento ocho», y «cien ocho con cien» son dos series)
       if (x in DECENAS && (ultimo === null || ultimo === 'c')) { n += DECENAS[x]; ultimo = 'd'; i++; continue; }
       if (x === 'y' && ultimo === 'd' && (w[i + 1] in UNIDADES) && UNIDADES[w[i + 1]] >= 1 && UNIDADES[w[i + 1]] <= 9) { ultimo = 'y'; i++; continue; }
       if (x in UNIDADES && (ultimo === null || ultimo === 'c' || (ultimo === 'y' && UNIDADES[x] <= 9))) { n += UNIDADES[x]; ultimo = 'u'; i++; continue; }
@@ -107,6 +107,54 @@ export function leerSerie(texto, { porTiempo = false, libras = false } = {}) {
     else if (kg == null && reps != null && !porTiempo) kg = x;
   }
   return validar({ reps, kg, rpe }, { porTiempo, libras });
+}
+
+// (21/12/2026) Varias series seguidas: «8 con 100, 8 con 100 y 7 con 100», «8, 8 y 7 con 100», «3 series de 10 con 40» o
+// «100 por 8, 100 por 7». [{ reps, kg?, rpe? }] (dos o más) o [] si es una sola (o no se entiende, o se corrige al hablar:
+// «8, no, 7 con 100» es una sola serie, que lee leerSerie). El esfuerzo, el que se diga en cada una; dicho al final de una
+// lista de repeticiones («8, 8 y 7 con 100, esfuerzo 9»), solo en la última, que es la que lo lleva. Como mucho, 12.
+const CORRIGE = /\b(no|perdon|digo|espera|mejor dicho|quiero decir)\b/;
+export const MAX_SERIES_DICTADAS = 12;
+export function leerSeries(texto, { porTiempo = false, libras = false } = {}) {
+  const t = numerosEnCifras(texto).replace(FALLO, ' rpe 10 ').replace(/\b(?:luego|despues|a continuacion|la (?:primera|segunda|tercera|cuarta|quinta|ultima)|y otra(?: serie)?(?: de)?|otra(?: serie)?(?: de)?)\b/g, ' , ').replace(/\s+/g, ' ').trim();
+  if (CORRIGE.test(t.replace(/\bno me (?:quedaba|sobraba|salia|salio)\b/g, ' '))) return [];
+  const opciones = { porTiempo, libras };
+  const vale = (l) => (l.length >= 2 && l.length <= MAX_SERIES_DICTADAS && l.every((x) => x.reps != null) ? l : []);
+  // «3 series de 10 con 40» (todas iguales)
+  const m = t.match(/\b(\d{1,2}) series (?:de )?(.+)$/);
+  if (m && Number(m[1]) >= 2 && Number(m[1]) <= MAX_SERIES_DICTADAS && !/\bseries\b/.test(m[2])) {
+    // «4 series de 8 con 60, 60, 62,5 y 65»: los kilos de cada una (tienen que ser tantos como series)
+    const l = m[2].match(/^(\d{1,2})\s*(?:repeticiones|reps)?\s+con\s+(\d[\d.]*(?:\s*(?:,|y)\s*\d[\d.]*)+)\s*(?:kilos|kilo|kg|kgs|libras|lb|lbs)?$/);
+    if (l) { const kgs = l[2].split(/\s*(?:,|y)\s*/).map(Number); return kgs.length === Number(m[1]) ? vale(kgs.map((kg) => validar({ reps: Number(l[1]), kg }, opciones))) : []; }
+    const una = leerSerie(m[2].replace(/^de\s+/, ''), opciones);
+    const reps = una.reps ?? (porTiempo ? null : Number(m[2].match(/^(\d{1,2})\b/)?.[1]) || null);
+    if (reps != null && !/^\d+\s*(,|y)\s*\d/.test(m[2])) return vale(Array.from({ length: Number(m[1]) }, () => ({ ...una, reps })));
+  }
+  // Cada «8 con 100» o «100 por 8» (también sin comas, como lo escribe el dictado): su trozo llega hasta el siguiente
+  const PAREJA = /(\d+)\s*(?:repeticiones|repeticion|reps|rep)?\s+(?:con|a)\s+(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:kilos|kilo|kg|kgs|libras|lb|lbs)?\s*(?:por|x|\u00d7)\s*(\d+)/g;
+  const parejas = porTiempo ? [] : [...t.matchAll(PAREJA)];
+  const sueltas = (s) => s.replace(/\b(?:repeticiones|repeticion|reps|rep|segundos|segundo|seg|s)\b/g, ' ').split(/\s*(?:,|\by\b)\s*/).map((x) => x.trim()).filter(Boolean);
+  const enteras = (s) => { const p = sueltas(s); return p.length && p.every((x) => /^\d{1,3}$/.test(x)) ? p.map(Number) : null; };
+  if (parejas.length >= 1) {
+    const out = [];
+    const antes = enteras(t.slice(0, parejas[0].index)) || [];
+    parejas.forEach((p, i) => {
+      const fin = i + 1 < parejas.length ? parejas[i + 1].index : t.length;
+      const una = leerSerie(t.slice(p.index, fin).replace(p[0], ' '), opciones);   // (de lo que sigue, solo el esfuerzo)
+      const pareja = p[1] != null ? { reps: Number(p[1]), kg: Number(p[2]) } : { reps: Number(p[4]), kg: Number(p[3]) };
+      // «8, 8 y 7 con 100»: las de antes llevan los mismos kilos
+      if (i === 0) for (const r of antes) out.push(validar({ reps: r, kg: pareja.kg }, opciones));
+      const s = validar({ ...pareja, rpe: una.rpe ?? null }, opciones);
+      // «8 con 100, 8 y 7»: las de después, también
+      const cola = t.slice(p.index + p[0].length, fin).replace(/^\s*(?:kilos|kilo|kg|kgs|libras|lb|lbs)\b/, '').replace(/^\s*,?\s*/, '');
+      out.push(s);
+      if (una.rpe == null) for (const r of enteras(cola) || []) out.push(validar({ reps: r, kg: pareja.kg }, opciones));
+    });
+    return vale(out);
+  }
+  // Sin kilos («10, 10 y 8») o por tiempo («30, 30 y 25 segundos»)
+  const solas = enteras(t);
+  return solas && solas.length >= 2 ? vale(solas.map((r) => validar({ reps: r }, opciones))) : [];
 }
 
 // Lo que se le dice al modelo del iPhone (va desde aquí para poder afinarlo sin otra versión de la tienda)

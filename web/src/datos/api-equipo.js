@@ -59,3 +59,13 @@ export async function resumenDePlantillas(api, b, ids = []) {
   }
   return { faltan: Object.fromEntries(lista.map((id) => [id, faltanEnSemana(porBloque[id] || [])])), reparto };
 }
+
+// (21/12/2026) Lo que explica un bajón en las gráficas de Progreso: { descargas: [lunes], pausas: [{ desde, hasta }] }
+export async function notasGraficas(api, b, atletaId, bloques = null) {
+  const bs = bloques || await api.bloquesDe(atletaId);
+  const [semanas, pausas] = await Promise.all([
+    bs.length ? b.select('semanas', { in: { bloque_id: bs.map((x) => x.id) }, eq: { foco: 'descarga' }, nonulo: ['fecha_inicio'], cols: 'id,bloque_id,foco,fecha_inicio' }) : [],
+    api.pausas(atletaId).catch(() => []),
+  ]);
+  return { descargas: semanas.map((s) => s.fecha_inicio).sort(), pausas: pausas.map((p) => ({ desde: p.desde, hasta: p.hasta || null })) };
+}
