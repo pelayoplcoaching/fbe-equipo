@@ -41,7 +41,7 @@ export function lineasBloque(r, escrito = null) {
   const e = c.esfuerzo || {};
   if (e.conEsfuerzo >= 10) {
     const justo = Math.max(0, 100 - (e.pctEncima || 0) - (e.pctDebajo || 0));
-    out.push({ k: 'esfuerzo', t: `Esfuerzo: el ${justo} % de las series, como estaba pautado; el ${e.pctEncima || 0} %, por encima, y el ${e.pctDebajo || 0} %, m\u00e1s suave.` });
+    out.push({ k: 'esfuerzo', t: `Esfuerzo: el ${justo} % de las series, como estaba pautado${[e.pctEncima > 0 && `el ${e.pctEncima} %, por encima`, e.pctDebajo > 0 && `el ${e.pctDebajo} %, m\u00e1s suave`].filter(Boolean).map((x, i) => (i ? `, y ${x}` : `; ${x}`)).join('')}.` });
   }
   if (escrito) {
     const l = loContado(escrito);

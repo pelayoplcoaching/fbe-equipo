@@ -38,7 +38,7 @@ export function BloqueResumido({ r, atletaId, titulo }) {
     setOcupado(false);
   };
   return (
-    <section class="panel pila-s brs" aria-label="El bloque, resumido" aria-busy={d.cargando && !d.datos ? 'true' : undefined}>
+    <section class="panel panel-pad pila-s brs" aria-label="El bloque, resumido" aria-busy={d.cargando && !d.datos ? 'true' : undefined}>
       <div class="brs-cab"><h3>El bloque, resumido</h3>
         <button type="button" class="btn-texto mini" onClick={async () => aviso((await copiar(textoCopiar(titulo, r, lineas))) ? 'Copiado' : 'No se ha podido copiar')}><Icono n="copiar" /> Copiar</button></div>
       <ul class="brs-lista">{lineas.map((l) => <li key={l.k} class="peq">{l.t}</li>)}</ul>

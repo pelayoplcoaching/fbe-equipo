@@ -16,7 +16,7 @@ const DE_COMO = new Set(['integral', 'integrales', 'desnatada', 'desnatado', 'se
 // Grupos con los que se nombra lo mismo
 const IGUALES = [['frutos rojos', 'arandanos', 'fresas', 'frambuesas', 'moras'], ['alubias', 'judias blancas', 'habichuelas'], ['calabacin', 'zucchini'], ['patata', 'papa'], ['gambas', 'langostinos'], ['ensalada', 'lechuga', 'canonigos', 'rucula', 'brotes'], ['queso fresco', 'queso batido'], ['cacahuete', 'crema de cacahuete'], ['ternera', 'carne picada'], ['pan', 'tostadas', 'barra de pan', 'pan de molde', 'pan de centeno', 'pan de pita'], ['judias verdes', 'judia verde']];
 
-const nucleo = (t) => { const ws = llano(t).split(' ').filter((w) => w.length >= 2 && !VACIAS.has(w) && !/^\d+$/.test(w)); const n = ws.filter((w) => !DE_COMO.has(w)); return n.length ? n : ws; };
+export const nucleo = (t) => { const ws = llano(t).split(' ').filter((w) => w.length >= 2 && !VACIAS.has(w) && !/^\d+$/.test(w)); const n = ws.filter((w) => !DE_COMO.has(w)); return n.length ? n : ws; };
 const mismaPalabra = (a, b) => a === b || variantesPalabra(a).includes(b) || variantesPalabra(b).includes(a);
 
 // ¿Es (o vale como) lo mismo? «pollo» sirve para «Pechuga de pollo»; «leche» no sirve para «Leche de coco», ni «tomate» para «Atún»
