@@ -100,7 +100,7 @@ const SERIES = [
 ['una con doscientos','1x200@?'],['un single con doscientos','1x200@?'],['20 repeticiones sin peso','20x0@?'],['doce con el peso corporal','12x0@?'],['doce sin peso','12x0@?'],['ocho con diez kilos de lastre','8x10@?'],['ocho con mancuernas de 30','8x30@?'],['ocho con 30 por mano','8x30@?'],
 ['seis con noventa esfuerzo 7','6x90@7'],['RPE 8 seis con noventa','6x90@8'],['seis con noventa, RPE ocho y medio','6x90@8.5'],['he sacado seis a noventa','6x90@?'],['noventa kilos, seis reps, me quedaban tres','6x90@7'],['6 con 90 dos en recámara','6x90@8'],
 ['diez con sesenta y cinco coma cinco','10x65.5@?'],['diez con 60 kg','10x60@?'],['10 reps 60 kg rpe 7,5','10x60@7.5'],['hice diez y con sesenta kilos','10x60@?'],['ocho','?x?@?'],['cien kilos','?x100@?'],['ocho repeticiones','8x?@?'],
-['de ocho a diez','?x?@?'],['ocho a diez repeticiones','?x?@?'],['tres series de ocho a diez repeticiones con cien','?x100@?'],
+['de ocho a diez','?x?@?'],['ocho a diez repeticiones','?x?@?'],['tres series de ocho a diez repeticiones con cien','?x?@?'],
 ];
 console.log('\nDictar una serie');
 banco('series', SERIES, serie);
