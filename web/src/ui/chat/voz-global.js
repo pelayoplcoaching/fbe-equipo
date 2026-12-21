@@ -41,6 +41,18 @@ export function seguirSonando({ src, desde = 0, vel = 1, titulo = 'Nota de voz',
   cerrar.className = 'cht2-mini-voz-x';
   cerrar.setAttribute('aria-label', 'Parar la nota de voz');
   cerrar.textContent = '\u2715';
+  // (audios, A5) retroceder y adelantar 10 s
+  const salto = (d, etq, txt) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cht2-mini-voz-s';
+    b.setAttribute('aria-label', etq);
+    b.textContent = txt;
+    b.addEventListener('click', () => { try { const fin = Number.isFinite(audio.duration) ? audio.duration : total || 0; audio.currentTime = Math.max(0, Math.min(fin || audio.currentTime + d, audio.currentTime + d)); } catch { /* */ } });
+    return b;
+  };
+  const atras = salto(-10, 'Retroceder 10 segundos', '\u221210');
+  const alante = salto(10, 'Adelantar 10 segundos', '+10');
   const pintar = () => {
     const sonando = !audio.paused;
     boton.textContent = sonando ? '\u275A\u275A' : '\u25B6';
@@ -56,7 +68,7 @@ export function seguirSonando({ src, desde = 0, vel = 1, titulo = 'Nota de voz',
   audio.addEventListener('ended', pararVozGlobal);
   audio.addEventListener('error', pararVozGlobal);
   audio.addEventListener('loadedmetadata', () => { try { if (desde > 0.3) audio.currentTime = desde; } catch { /* */ } }, { once: true });
-  barra.append(boton, nombre, tiempo, cerrar);
+  barra.append(boton, nombre, atras, tiempo, alante, cerrar);
   document.body.appendChild(barra);
   actual = { audio, barra };
   pintar();

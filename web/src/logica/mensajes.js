@@ -87,10 +87,12 @@ const normalConsulta = (q) => normalLetras(String(q ?? '').trim().replace(/\s+/g
 
 // Buscar en el chat: los mensajes (en orden) cuyo texto contiene la consulta, sin tildes ni mayúsculas; ni los
 // eliminados ni las marcas de las fotos. Hacen falta 2 letras.
-export function coincidencias(mensajes = [], consulta) {
+// (audios, 21/12/2026, A4) extra(c): otro texto del mensaje donde buscar (el de una nota de voz pasada a texto en este móvil)
+export function coincidencias(mensajes = [], consulta, extra = null) {
   const q = normalConsulta(consulta);
   if (q.length < 2) return [];
-  return mensajes.filter((c) => !c.eliminado_en && !esMarcador(c) && normalLetras(textoPlano(c.texto || '')).includes(q)).map((c) => c.id);
+  return mensajes.filter((c) => !c.eliminado_en && ((!esMarcador(c) && normalLetras(textoPlano(c.texto || '')).includes(q))
+    || (extra && normalLetras(String(extra(c) || '')).includes(q)))).map((c) => c.id);
 }
 // Un texto partido en trozos con lo que coincide marcado: [{ v, marca }]
 export function resaltar(texto, consulta) {

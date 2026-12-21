@@ -1,16 +1,17 @@
 // Las notas de voz del chat (v0.56): lo que no depende de la pantalla ni del micro. Sin transcripción.
 // (v0.179) Como mucho DOS minutos (antes, uno): con la migración 081 la base acepta hasta 121 s; sin ella, la app sigue en
 // el minuto de siempre (limiteVoz). Se ve «0:42» y, cerca del final, lo que queda; al llegar al límite se para sola (y se
-// queda lo grabado, para escucharlo y enviarlo).
-export const LIMITE_VOZ_SEG = 120;
+// queda lo grabado, para escucharlo y enviarlo). (157, 21/12/2026) Hasta TRES minutos: con la 157 la base acepta 181 s y
+// dice 180; con la 081 sola, siguen los dos.
+export const LIMITE_VOZ_SEG = 180;
 export const LIMITE_VOZ_SIN_081 = 60;
-// El límite de esta base: lo que diga (voz_limite_seg, de la 081), entre 60 y 120; si no lo dice, el minuto
+// El límite de esta base: lo que diga (voz_limite_seg, de la 081 y la 157), entre 60 y 180; si no lo dice, el minuto
 export const limiteVoz = (deLaBase) => { const n = Math.round(Number(deLaBase)); return Number.isFinite(n) && n >= LIMITE_VOZ_SIN_081 ? Math.min(LIMITE_VOZ_SEG, n) : LIMITE_VOZ_SIN_081; };
 // «1 minuto», «2 minutos», «1 minuto y medio»
 export const textoLimite = (limite = LIMITE_VOZ_SEG) => (limite % 60 === 0 ? `${limite / 60} minuto${limite === 60 ? '' : 's'}` : `${mmss(limite)} min`);
 export const AVISO_VOZ_SEG = 10;
 export const MIN_VOZ_SEG = 1;
-export const MAX_VOZ_BYTES = 3 * 1048576;
+export const MAX_VOZ_BYTES = 4.5 * 1048576; // (157) antes, 3 MB
 export const VELOCIDADES = [1, 1.5, 2];
 
 export const mmss = (seg) => { const s = Math.max(0, Math.floor(Number(seg) || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };

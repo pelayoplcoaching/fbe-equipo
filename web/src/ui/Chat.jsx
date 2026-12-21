@@ -34,13 +34,16 @@ import { esPegatina, apuntarRecientePeg, alternarFavoritaPeg, leerFavoritasPeg }
 // (155) los eventos del chat y el aviso de ausencia del coach
 import { EventoChat, HojaEvento } from './chat/Evento.jsx';
 import { UnaVezChat, VisorUnaVez } from './chat/UnaVez.jsx';
+import { transcripcionDe as textoDeVoz, claveVoz } from './chat/voz-textos.js';
+import { vocesSinEscuchar, esNotaVoz } from '../logica/resumenVoz.js';
+import { mmss as mmssVoz } from '../logica/notasVoz.js';
 import { textoAusencia, diaLargo } from '../logica/chat-tanda2.js';
 import { Visor } from './chat/Visor.jsx';
 import { HojaReenviar } from './chat/Reenviar.jsx';
 import { HojaConvertir } from './chat/Convertir.jsx';
 import { InfoContacto, HojaSilenciar } from './chat/InfoContacto.jsx';
 import { DocumentoChat } from './chat/Documento.jsx';
-import { useGrabadora, BotonMicro, PanelGrabando, PanelRevisar, NotaVozChat, AyudaMicro, ActivarMicro, useEstadoMicro, ponerOrdenVoz } from './chat/NotaVoz.jsx';
+import { useGrabadora, BotonMicro, PanelGrabando, PanelRevisar, NotaVozChat, AyudaMicro, ActivarMicro, useEstadoMicro, ponerOrdenVoz, posicionVoz } from './chat/NotaVoz.jsx';
 import { LIMITE_VOZ_SIN_081 } from '../logica/notasVoz.js';
 import { EditorFoto } from './chat/EditorFoto.jsx';
 import { EncuestaChat, HojaEncuesta } from './chat/Encuesta.jsx';
@@ -62,6 +65,8 @@ import { pluginNativo } from './nativo.js';
 import { gruposMosaico, efectoDe, horasRecordar, saltoLargo } from '../logica/chat-mas.js';
 import { recordar, recordatorioDe, quitarRecordatorio, mensajePendiente } from './recordar-chat.js';
 const ResumenSinLeer = perezoso(() => import('./chat/ResumenSinLeer.jsx'), 'ResumenSinLeer', { mientras: null });
+// (audios, A3) las notas de voz sin escuchar, resumidas por el iPhone (su trozo, el de «Pasar a texto»)
+const ResumenVoces = perezoso(() => import('./chat/TextoVoz.jsx'), 'ResumenVoces', { mientras: null });
 // (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: solo en la app de iPhone, en su propio trozo
 const TusFrasesIA = perezoso(() => import('./TusFrasesIA.jsx'), 'TusFrasesIA', { mientras: null });
 
@@ -553,10 +558,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // (v0.56) también por tipo (fotos, vídeos, enlaces, documentos, notas de voz), con o sin texto
   const encontrados = useMemo(() => {
     if (!buscando) return [];
-    if (!filtroTipo) return coincidencias(mensajes, consulta).reverse();
+    // (audios, A4) también en lo que dicen las notas de voz ya pasadas a texto en este móvil
+    const enVoz = (c) => (c.archivo && c.archivo.tipo === 'audio' ? textoDeVoz(claveVoz(c.archivo)) : null);
+    if (!filtroTipo) return coincidencias(mensajes, consulta, enVoz).reverse();
     const delTipo = porTipo(mensajes, filtroTipo);
     if (consulta.trim().length < 2) return delTipo;
-    const conTexto = new Set(coincidencias(mensajes, consulta));
+    const conTexto = new Set(coincidencias(mensajes, consulta, enVoz));
     return delTipo.filter((id) => conTexto.has(id));
   }, [buscando, mensajes, consulta, filtroTipo]);
   const pos = actualId ? encontrados.indexOf(actualId) : -1;
@@ -805,7 +812,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const cita = citando;
     // v0.55: el texto suelto, a la bandeja de salida: sale en el chat al momento (⏱) y se envía (o espera la cobertura)
     if (!adjuntos.length && enElChat(cita) && salida) {
-      try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null, importante: yo === 'coach' && importante }); } catch (err) { aviso(err.message, 'error'); return; }
+      try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null, importante: yo === 'coach' && importante, respondeSeg: cita?._seg ?? null }); } catch (err) { aviso(err.message, 'error'); return; }
       // (iPhone 1.0.10, F15) con quién hablas, al iPhone (para sugerirlo al compartir desde otra app)
       if (typeof pluginNativo('FbeApp')?.donarConversacion === 'function') import('./compartir-sugerencias.js').then((s) => s.donarConversacion({ conversacion: s.conversacionDe(yo, atletaId), nombre: yo === 'coach' ? nombreAtleta : nombreCoach })).catch(() => {});
       limpiarCompositor();
@@ -1419,7 +1426,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               <Icono n={editando ? 'editar' : 'mensaje'} />
               <div class="pila-xs">
                 <strong class="peq">{editando ? 'Editando el mensaje' : citando.autor === yo ? 'Respondiendo a tu mensaje' : `Respondiendo a ${nombreDe(citando.autor).replace(/^Tu coach$/, 'tu coach')}`}</strong>
-                <span class="mini secundario chat-cita-texto">{extractoCita(editando || citando)}</span>
+                <span class="mini secundario chat-cita-texto">{extractoCita(editando || citando)}{!editando && Number.isInteger(citando?._seg) ? ` · en ${mmssVoz(citando._seg)}` : ''}</span>
               </div>
               <button type="button" class="btn btn-icono plano" aria-label={editando ? 'Cancelar la edición' : 'Cancelar la respuesta'} onClick={() => (editando ? limpiarCompositor() : setCitando(null))}><Icono n="cerrar" /></button>
             </div>
@@ -1460,6 +1467,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               </div>
             </div>
           )}
+          {/* (audios, A3) dos o más notas de voz sin escuchar: resumirlas juntas (solo en la app de iPhone) */}
+          {!editando && pluginNativo('FbeApp')?.vozTranscribir && (() => { const v = vocesSinEscuchar(mensajes, yo); return v.length >= 2 ? <ResumenVoces notas={v.map((c) => ({ c, pedirUrl: () => api.urlArchivo(c.archivo.ruta, { tipo: 'audio' }) }))} nombre={yo === 'coach' ? primerNombre : ''} /> : null; })()}
           {/* (155, W8) el aviso de ausencia del coach: al atleta, su frase y su nota; al coach, que lo tiene puesto */}
           {ausencia && (yo === 'atleta' ? (
             <div class="cht2-ausencia" role="note"><Icono n="sol" /><span class="pila-xs"><strong class="peq">{textoAusencia(ausencia, (nombreDelCoach.datos || nombreCoach || 'Tu coach').split(' ')[0])}</strong>{ausencia.texto && <span class="mini">{ausencia.texto}</span>}</span></div>
@@ -1546,6 +1555,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           alInfo={() => { setMenu(null); setInfo(menu); }} alCambiar={() => { setMenu(null); setProgramar(menu); }} alSeleccionar={() => seleccionar(menu)}
           alFijar={() => { setMenu(null); setFijar(menu); }} alDesfijar={desfijar} alReenviar={() => { setMenu(null); setReenviar([menu]); }}
           alRecordar={() => { const m = menu; setMenu(null); if (recordatorioDe(m.id)) { quitarRecordatorio(m.id); aviso('Recordatorio quitado'); } else setRecordarDe(m); }}
+          alResponderEn={esNotaVoz(menu) && posicionVoz(claveVoz(menu.archivo)) > 0 ? () => { const m = menu; responder({ ...m, _seg: posicionVoz(claveVoz(m.archivo)) }); } : null}
+          enSeg={esNotaVoz(menu) ? posicionVoz(claveVoz(menu.archivo)) : 0}
           alTraducir={nativoPuede.traducir ? () => { const m = menu; setMenu(null); pluginNativo('FbeApp')?.traducirTexto?.({ texto: textoPlano(m.texto || '') }).catch(() => {}); } : null}
           favoritaPeg={esPegatina(menu) && leerFavoritasPeg(almacen(), miId).includes(menu.pegatina)}
           alFavoritaPeg={() => { const m = menu; setMenu(null); const n = alternarFavoritaPeg(almacen(), miId, m.pegatina); aviso(n.includes(m.pegatina) ? 'Añadida a tus pegatinas favoritas' : 'Quitada de tus pegatinas favoritas'); }}
@@ -1905,9 +1916,9 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       {c.reenviado && !eliminado && <span class="burbuja-reenviado"><Icono n="reenviar" />Reenviado</span>}
       {c.importante && !eliminado && <span class="chat-imp-burbuja"><Icono n="alerta" />Importante</span>}
       {c.responde_a && !eliminado && (
-        <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => alIrA(c.responde_a)}>
+        <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => { alIrA(c.responde_a); if (citado && Number.isInteger(c.responde_seg)) setTimeout(() => { try { window.dispatchEvent(new CustomEvent('fbe-voz-desde', { detail: { id: c.responde_a, seg: c.responde_seg } })); } catch { /* */ } }, 450); }}>
           <strong>{citado ? nombreDe(citado.autor) : 'Mensaje anterior'}</strong>{' '}
-          <span>{citado ? extractoCita(citado) : hayMas ? 'Tócalo para cargarlo' : 'Ya no está en el chat'}</span>
+          <span>{citado ? extractoCita(citado) : hayMas ? 'Tócalo para cargarlo' : 'Ya no está en el chat'}{citado && Number.isInteger(c.responde_seg) ? ` · en ${mmssVoz(c.responde_seg)}` : ''}</span>
           <span class="sr">{citado ? `. Responde a ${nombreDe(citado.autor) === 'Tú' ? 'tu mensaje' : 'su mensaje'}. Ir al mensaje` : '. Responde a un mensaje anterior. Ir al mensaje'}</span>
         </button>
       )}
@@ -1945,13 +1956,15 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
 }
 
 // El menú de un mensaje (una hoja: en el móvil, abajo): las reacciones arriba y, debajo, lo que se puede hacer
-function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null, alFavoritaPeg = null, favoritaPeg = false, alTraducir = null }) {
+function HojaMensaje({ c, yo, miId, fijado, rapidas = REACCIONES_CHAT, alElegirReacciones, alCerrar, alResponder, alReaccionar, alCopiar, alEditar, alEliminar, alDestacar, alInfo, alCambiar, alSeleccionar, alFijar, alDesfijar, alReenviar, alRincon = null, alRecordar = null, alFavoritaPeg = null, favoritaPeg = false, alTraducir = null, alResponderEn = null, enSeg = 0 }) {
   const mio = c.autor === yo;
   const eliminado = !!c.eliminado_en;
   const mia = (c.reacciones || []).find((r) => r.usuario_id === miId)?.emoji || null;
   const [todos, setTodos] = useState(false);
   const acciones = [
     !eliminado && !c.programado && ['responder', 'mensaje', 'Responder', alResponder],
+    // (audios, A8) a una nota de voz que has dejado a medias: responder a ese momento
+    alResponderEn && !eliminado && !c.programado && ['responder-en', 'micro', `Responder en ${mmssVoz(enSeg)}`, alResponderEn],
     !eliminado && !esMarcador(c) && ['copiar', 'copiar', 'Copiar', alCopiar],
     reenviable(c, yo) && ['reenviar', 'reenviar', 'Reenviar', alReenviar],
     yo === 'coach' && puedeReaccionar(c) && (fijado ? ['desfijar', 'chincheta', 'Desfijar', alDesfijar] : ['fijar', 'chincheta', 'Fijar', alFijar]),

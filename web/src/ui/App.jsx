@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { olvidarTextosVoz } from './chat/voz-textos.js';
 import { Ilustracion } from './Ilustraciones.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { esPorSuCuenta, soloEnLaWeb, AVISO_SOLO_WEB } from '../logica/esencial.js';
@@ -154,7 +155,7 @@ export function App({ backend, api, cola }) {
       // (v0.54, revisión) Ni guardar lo de nadie: los borradores de los mensajes y la sesión en curso se van también
       // cuando la sesión se acaba sin «Salir» (caduca, se cierra en otro sitio, se cambia la contraseña)
       // (v0.55) y lo que quedaba en la bandeja de salida del chat
-      borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); backend.reiniciarChats?.();
+      borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarTextosVoz(); olvidarEntendidos(); borrarCompartido(); borrarPendientes(); backend.reiniciarChats?.();
       setEstado({ fase: 'fuera' });
       return;
     }
@@ -372,7 +373,7 @@ export function App({ backend, api, cola }) {
     releerAtleta: () => api.miAtleta().then((a) => a && setEstado((e) => (e.fase === 'atleta' && e.atleta?.id === a.id ? { ...e, atleta: { ...e.atleta, ...a } } : e))).catch(() => {}),
     // Al cerrar sesión, este móvil deja de recibir las notificaciones de esa cuenta
     // (v0.54) y los borradores de los mensajes de este móvil
-    salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); olvidarWidgetsApp(); quitarInsignia(); olvidarPortada(); olvidarQuien(); olvidarDonde(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
+    salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); olvidarWidgetsApp(); quitarInsignia(); olvidarPortada(); olvidarQuien(); olvidarDonde(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarTextosVoz(); olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
     reiniciarDemo: () => { backend.reiniciar?.(); olvidarRecuerdos(); ultimoUid.current = undefined; resolver(true); },
     // Modo atleta del coach (v0.37)
     propioCoach: estado.fase === 'coach' ? estado.propio || null : null,

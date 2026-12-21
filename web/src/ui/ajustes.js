@@ -31,6 +31,8 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   vozFondo: false,
   // (21/12/2026, W7) dos toques en un mensaje reaccionan con este emoji ('' = apagado). Como en Instagram o iMessage
   dobleToque: '💪',
+  // (audios, 21/12/2026, A1) en la app de iPhone: pasar a texto y resumir solas las notas de voz al abrir el chat
+  resumirVoz: false,
   // (v0.180) notas de voz: escucharlas siempre antes de enviarlas (apagado: al soltar el micro, salen, como en WhatsApp)
   vozRevisar: false,
   // v0.60: «Difuminar la cara» al enviar un vídeo, encendido de serie en este móvil (apagado si no se elige)

@@ -515,6 +515,8 @@ export function AyudaMicro({ alCerrar }) {
 // por dónde se dejó; y al acabar una suena la siguiente, si va justo después (ordenVoz lo dice el chat)
 let sonandoAhora = null;
 const posiciones = new Map();
+// (audios, A8) por dónde va una nota (para «Responder en 1:23»): segundos o 0
+export const posicionVoz = (clave) => (clave ? Math.floor(posiciones.get(clave) || 0) : 0);
 let orden = [];
 export const ponerOrdenVoz = (mensajes) => { orden = Array.isArray(mensajes) ? mensajes : []; };
 // Al cerrar sesión: ni borradores ni posiciones de otra cuenta
@@ -560,7 +562,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
   const barras = Array.isArray(onda) && onda.length ? onda : Array(32).fill(18);
   const recordar = (v) => { if (!clave) return; if (v > 0.3 && v < total - 0.3) posiciones.set(clave, v); else posiciones.delete(clave); };
   // Empieza a sonar (desde donde se dejó); silencioso: no enseña el fallo (cuando suena sola tras la anterior y el móvil no deja)
-  async function sonar({ silencioso = false, nuevoEnlace = false } = {}) {
+  async function sonar({ silencioso = false, nuevoEnlace = false, desde = null } = {}) {
     pararVozGlobal();   // (W11) la que seguía sonando fuera del chat, se calla
     if (mime) { try { if (document.createElement('audio').canPlayType(mime) === '') { if (!silencioso) setFallo('Este móvil no puede abrir este audio'); return; } } catch { /* */ } }
     let u = nuevoEnlace ? null : url;
@@ -570,12 +572,15 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       setCargando(false);
     }
     if (!u) return;
-    x.current.pendiente = t; x.current.intento = true;
+    // (audios, A8) desde un momento (al tocar una respuesta a ese momento)
+    const ini = Number.isFinite(desde) && desde >= 0 ? Math.min(desde, total) : t;
+    if (ini !== t) { setT(ini); recordar(ini); }
+    x.current.pendiente = ini; x.current.intento = true;
     setTimeout(() => {
       const b = audio.current;
       if (!b) return;
       b.playbackRate = vel;
-      if (x.current.pendiente > 0.3 && b.readyState >= 1) { try { b.currentTime = x.current.pendiente; x.current.pendiente = 0; } catch { /* al cargar */ } }
+      if ((x.current.pendiente > 0.3 || Number.isFinite(desde)) && b.readyState >= 1) { try { b.currentTime = x.current.pendiente; x.current.pendiente = 0; } catch { /* al cargar */ } }
       sesionAudio('playback');
       b.play().then(() => setFallo(null)).catch(() => { sesionAudio('auto'); if (!silencioso) setFallo('No se pudo reproducir: toca para reintentar'); });
     }, 0);
@@ -584,6 +589,8 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
   const alternar = () => { if (sonando) { audio.current?.pause(); return; } sonar({ nuevoEnlace: !!fallo && !!pedirUrl }); };
   const cambiarVel = () => { const v = siguienteVelocidad(vel); setVel(v); if (audio.current) audio.current.playbackRate = v; guardarVel(v); };
   const buscar = (e) => { const v = Number(e.currentTarget.value); setT(v); recordar(v); if (audio.current) audio.current.currentTime = v; };
+  // (audios, A5) retroceder y adelantar 10 s (en las notas de más de 30 s, sonando o paradas a medias; y desde la pantalla bloqueada)
+  const saltar = (d) => { const b = audio.current; const v = Math.max(0, Math.min(total, (b ? b.currentTime : t) + d)); setT(v); recordar(v); if (b) { try { b.currentTime = v; } catch { /* */ } } };
   // El enlace caduca a la hora: si falla con uno pedido, se pide otro (una vez) y sigue por donde iba
   const alFallar = () => {
     // (revisión) solo se vuelve a intentar si se quería oír (no al mover la barra de una nota parada)
@@ -602,6 +609,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
         ms.metadata = new globalThis.MediaMetadata({ title: titulo || 'Nota de voz', artist: 'FBE Equipo' });
         ms.setActionHandler('play', () => { sesionAudio('playback'); b.play().catch(() => {}); });
         ms.setActionHandler('pause', () => b.pause());
+        try { ms.setActionHandler('seekbackward', () => saltar(-10)); ms.setActionHandler('seekforward', () => saltar(10)); } catch { /* (no todos los navegadores) */ }
         fuera.current.ms = true;
       }
     } catch { /* */ }
@@ -610,7 +618,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
   const alCallar = () => {
     try { fuera.current.w?.release?.().catch?.(() => {}); } catch { /* */ }
     fuera.current.w = null;
-    try { if (fuera.current.ms && navigator.mediaSession) { navigator.mediaSession.setActionHandler('play', null); navigator.mediaSession.setActionHandler('pause', null); navigator.mediaSession.metadata = null; } } catch { /* */ }
+    try { if (fuera.current.ms && navigator.mediaSession) { navigator.mediaSession.setActionHandler('play', null); navigator.mediaSession.setActionHandler('pause', null); try { navigator.mediaSession.setActionHandler('seekbackward', null); navigator.mediaSession.setActionHandler('seekforward', null); } catch { /* */ } navigator.mediaSession.metadata = null; } } catch { /* */ }
     fuera.current.ms = false;
   };
   useEffect(() => alCallar, []);
@@ -627,6 +635,12 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
         <input type="range" class="voz-barra" min="0" max={total} step="0.1" value={t} onInput={buscar} aria-label="Posición en la nota de voz" aria-valuetext={`${mmss(t)} de ${mmss(total)}`} />
         <span class="mini num voz-tiempo" role={fallo ? 'alert' : undefined}>{fallo || (cargando ? 'Descargando…' : sonando || t > 0 ? mmss(t) : mmss(total))}</span>
       </span>
+      {!compacto && total > 30 && (sonando || t > 0) && (
+        <span class="voz-saltos" role="group" aria-label="Moverse por la nota">
+          <button type="button" class="btn btn-peq voz-salto num" aria-label="Retroceder 10 segundos" onClick={() => saltar(-10)}>−10</button>
+          <button type="button" class="btn btn-peq voz-salto num" aria-label="Adelantar 10 segundos" onClick={() => saltar(10)}>+10</button>
+        </span>
+      )}
       <button type="button" class="btn btn-peq voz-vel num" aria-label={`Velocidad: ${textoVelocidad(vel)}. Cambiar`} onClick={cambiarVel}>{textoVelocidad(vel)}</button>
       {!compacto && <span class={`voz-micro ${escuchada ? 'escuchada' : ''}`} title={escuchada ? 'Escuchada' : 'Sin escuchar'}><Icono n="micro" /><span class="sr">{escuchada ? 'Escuchada' : 'Sin escuchar'}</span></span>}
       {url && (
@@ -654,8 +668,11 @@ export function NotaVozChat({ c, mio, alEscuchada, encadena = true, de = null })
   useEffect(() => {
     if (!encadena) return undefined;   // (revisión) solo la burbuja: en «Archivos» la misma nota no suena dos veces
     const f = (e) => { if (String(e.detail) === String(c.id)) control.current?.sonar({ silencioso: true }); };
+    // (audios, A8) al tocar una respuesta a un momento de esta nota: suena desde ahí
+    const g = (e) => { if (String(e.detail?.id) === String(c.id)) control.current?.sonar({ desde: Number(e.detail.seg) || 0 }); };
     window.addEventListener('fbe-voz-siguiente', f);
-    return () => window.removeEventListener('fbe-voz-siguiente', f);
+    window.addEventListener('fbe-voz-desde', g);
+    return () => { window.removeEventListener('fbe-voz-siguiente', f); window.removeEventListener('fbe-voz-desde', g); };
   }, [c.id]);
   const acabar = () => {
     if (!encadena) return;

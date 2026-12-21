@@ -3644,7 +3644,7 @@ export function crearApi(backend, opciones = {}) {
     async felicitar(atletaId, sesionId, nombreSesion = '') {
       return api.comentar({ atletaId, sesionId, autor: 'coach', texto: `💪 ¡Bien hecho${nombreSesion ? ` en ${nombreSesion}` : ''}! He visto tu entreno.` });
     },
-    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false, pegatina = null, unaVez = false }) {
+    async comentar({ atletaId, sesionId = null, checkinId = null, archivoId = null, texto, autor, dibujo = null, respondeA = null, clienteId = null, videoRespuestaId = null, resumenSesion = false, importante = false, pegatina = null, unaVez = false, respondeSeg = null }) {
       const fila = { atleta_id: atletaId, sesion_id: sesionId, checkin_id: checkinId, archivo_id: archivoId, texto: texto.trim(), autor };
       // (156) ver una vez: la base lo comprueba y lo deja como «Foto» o «Vídeo»
       if (unaVez && archivoId && !sesionId && !checkinId) fila.una_vez = true;
@@ -3663,6 +3663,8 @@ export function crearApi(backend, opciones = {}) {
         fila.dibujo = dibujo;
       }
       if (respondeA) fila.responde_a = respondeA;
+      // (157, audios A8) responder a un momento de una nota de voz (la base lo quita si la cita no es una nota de voz)
+      if (respondeA && Number.isInteger(respondeSeg) && respondeSeg >= 0 && respondeSeg <= 600) fila.responde_seg = respondeSeg;
       if (clienteId) fila.cliente_id = clienteId;
       const insertar = (f) => b.insert('comentarios', [f]).catch(respondeA ? falta032 : videoRespuestaId ? falta038 : resumenSesion ? falta039 : (e) => { throw e; });
       try {
@@ -3676,6 +3678,8 @@ export function crearApi(backend, opciones = {}) {
         if (fila.importante && /importante/.test(String(e?.message || ''))) { const { importante: _, ...sin } = fila; return (await insertar(sin))[0]; }
         if (fila.pegatina && /pegatina/.test(String(e?.message || '')) && !/Una pegatina/.test(String(e?.message || ''))) { const { pegatina: _, ...sin } = fila; return (await insertar(sin))[0]; }
         if (fila.una_vez && /una_vez/.test(String(e?.message || ''))) throw new Error('Para mandar fotos de ver una vez falta la migración 156');
+        // (sin la 157, la respuesta sale sin su momento)
+        if (fila.responde_seg != null && /responde_seg/.test(String(e?.message || '')) && !/no se cambia/.test(String(e?.message || ''))) { const { responde_seg: _, ...sin } = fila; return (await insertar(sin))[0]; }
         throw e;
       }
     },
@@ -4159,7 +4163,7 @@ export function crearApi(backend, opciones = {}) {
     // respondeA (v0.54): el mensaje que cita (con foto o vídeo, el primero de varios lo lleva)
     // clienteId (v0.55): el id del móvil (sin repetir al reintentar). Un PDF (v0.55, migración 033) va como documento del
     // chat, con su nombre (saneado) y sus páginas (si se saben); la ruta la genera la app.
-    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false, pegatina = null, unaVez = false }) {
+    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false, pegatina = null, unaVez = false, respondeSeg = null }) {
       // (156) una foto o un vídeo de ver una vez: del chat (no al diario), sin pie ni nota de vídeo
       const v1 = !!unaVez && !!archivo && /^(image|video)\//.test(archivo.type || '');
       if (v1) { enDiario = false; notaVideo = false; derivado_de = null; texto = ''; }
@@ -4172,7 +4176,7 @@ export function crearApi(backend, opciones = {}) {
         if (cuando > Date.now() + 90 * 864e5) throw new Error('Un mensaje se programa como mucho a 90 días vista');
         return (await b.insert('comentarios', [{ atleta_id: atletaId, sesion_id: null, checkin_id: null, archivo_id: null, texto: t, autor, enviar_en: new Date(cuando).toISOString(), ...(respondeA ? { responde_a: respondeA } : {}) }]).catch(falta030).catch(falta032))[0];
       }
-      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante, pegatina });
+      if (!archivo) return api.comentar({ atletaId, texto: t, autor, respondeA, clienteId, importante, pegatina, respondeSeg });
       const esPdf = archivo.type === 'application/pdf';
       const esVideo = /^video\//.test(archivo.type || '');
       // (v0.56) una nota de voz: hasta dos minutos (081; sin ella, uno) y 3 MB, sin pie
@@ -4182,7 +4186,7 @@ export function crearApi(backend, opciones = {}) {
       if (esAudio) {
         await api.exigir034();
         if (!tipoAudio(archivo.type)) throw new Error('Ese audio no se puede enviar');
-        if (archivo.size > MAX_VOZ_BYTES) throw new Error('La nota de voz pesa demasiado (más de 3 MB)');
+        if (archivo.size > MAX_VOZ_BYTES) throw new Error('La nota de voz pesa demasiado (más de 4,5 MB)');
       }
       const tipo = esPdf ? 'documento' : esAudio ? 'audio' : enDiario ? (esVideo ? 'video_tecnica' : 'foto_progreso') : 'adjunto';
       const delChat = tipo === 'adjunto' || tipo === 'documento' || tipo === 'audio';
@@ -4462,7 +4466,7 @@ export function crearApi(backend, opciones = {}) {
     async guardarVozVideo(video, audio, { inicio = 0, seg, onda = null } = {}) {
       await api.exigir035();
       if (!tipoAudio(audio?.type)) throw new Error('Ese audio no se puede enviar');
-      if (audio.size > MAX_VOZ_BYTES) throw new Error('La voz pesa demasiado (más de 3 MB)');
+      if (audio.size > MAX_VOZ_BYTES) throw new Error('La voz pesa demasiado (más de 4,5 MB)');
       const archivo = audio instanceof File ? audio : new File([audio], `voz.${tipoAudio(audio.type).ext}`, { type: audio.type });
       const fila = await api.subirArchivo(video.atleta_id, archivo, { tipo: 'audio', duracion_seg: duracionGuardada(seg, LIMITE_VOZ_SIN_081), onda: ondaValida(onda) ? onda : null });
       try {

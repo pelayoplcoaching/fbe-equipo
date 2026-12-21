@@ -83,8 +83,10 @@ export const TEXTO_ESTADO = { pendiente: 'enviando', fallo: 'no enviado', enviad
 const uuid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); }));
 // (1.0.10, F9) importante: solo el coach (lo impone también la base); su aviso pasa el modo Concentración del iPhone
-export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, importante = false, pegatina = null, ahora = Date.now(), id = uuid() }) {
+export function nuevoPendiente({ perfil, atletaId, autor, texto, respondeA = null, importante = false, pegatina = null, respondeSeg = null, ahora = Date.now(), id = uuid() }) {
   return { cliente_id: id, perfil, atletaId, autor, texto: String(texto ?? '').trim().slice(0, 4000), respondeA: respondeA || null,
+    // (157, audios A8) el segundo de la nota de voz a la que responde
+    ...(respondeA && Number.isInteger(respondeSeg) && respondeSeg >= 0 ? { respondeSeg } : {}),
     ...(importante && autor === 'coach' ? { importante: true } : {}),
     // (154) una pegatina (su clave; el texto, lo que pone)
     ...(typeof pegatina === 'string' && RE_PEGATINA.test(pegatina) ? { pegatina } : {}),
@@ -114,7 +116,7 @@ export function conPendientes(mensajes = [], lista = [], { perfil, atletaId, aho
   const corte = mensajes.findIndex(futuro);
   const pasados = corte < 0 ? mensajes : mensajes.slice(0, corte), futuros = corte < 0 ? [] : mensajes.slice(corte);
   return [...pasados, ...mios.map((x) => ({
-    id: `pendiente-${x.cliente_id}`, cliente_id: x.cliente_id, atleta_id: x.atletaId, autor: x.autor, texto: x.texto, responde_a: x.respondeA,
+    id: `pendiente-${x.cliente_id}`, cliente_id: x.cliente_id, atleta_id: x.atletaId, autor: x.autor, texto: x.texto, responde_a: x.respondeA, responde_seg: x.respondeSeg ?? null,
     creado_en: x.creado_en, leido_en: null, entregado_en: null, sesion_id: null, checkin_id: null, archivo_id: null, archivo: null,
     // (uno que acaba de salir, 'enviado', espera aquí con su ✓ a que llegue la conversación de la base)
     reacciones: [], pendiente: x.estado === 'pendiente' || x.estado === 'enviando', fallo: x.estado === 'fallo', error: x.error || null,

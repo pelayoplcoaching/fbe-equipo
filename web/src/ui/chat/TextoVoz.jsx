@@ -1,48 +1,117 @@
 // (IA del iPhone, 13/12/2026) «Pasar a texto» bajo una nota de voz recibida: el iPhone la escucha y la escribe, en el propio
 // móvil (nada sale de él). El texto se queda guardado en este móvil (no en la base): la próxima vez sale ya escrito.
+// (audios, 21/12/2026; doc del proyecto «claude/propuesta-audios.md», A1 y A3) Y su resumen: si la nota es larga y el iPhone
+// tiene Apple Intelligence, «Resumen: …» y «Ver el texto entero». Con «Resumir las notas de voz al abrir el chat» (Ajustes), sale
+// solo, sin tocar nada (solo si ya se dio el permiso). ResumenVoces: un resumen de todas las que no has escuchado.
 // Solo en la app de iPhone con el reconocimiento de voz sin internet (si no, no sale nada).
 import { useEffect, useState } from 'preact/hooks';
 import { Icono, useApp } from '../comunes.jsx';
-import { estadoIA, pedirVoz, transcribir, extDeAudio } from '../../datos/ia-iphone.js';
+import { estadoIA, pedirVoz, extDeAudio, responder } from '../../datos/ia-iphone.js';
+import { transcripcionDe, resumenDe, textoYResumen, resumirSolo, claveVoz } from './voz-textos.js';
+import { pideResumen, textoVarias, INSTRUCCIONES_VARIAS, limpiarResumen } from '../../logica/resumenVoz.js';
 
-const CLAVE = 'fbe-transcripciones';
-const MAX = 300;
-const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch { return {}; } };
-export const transcripcionDe = (id) => (id ? leer()[id]?.t || null : null);
-function guardar(id, t) {
-  try {
-    const m = leer();
-    m[id] = { t, f: Date.now() };
-    const ids = Object.keys(m).sort((a, b) => (m[b].f || 0) - (m[a].f || 0));
-    for (const x of ids.slice(MAX)) delete m[x];
-    localStorage.setItem(CLAVE, JSON.stringify(m));
-  } catch { /* (sin sitio: se queda solo en pantalla) */ }
-}
+export { transcripcionDe } from './voz-textos.js';
+
+const AVISOS = {
+  formato: 'Este audio no se puede pasar a texto en el iPhone',
+  nada: 'No se ha entendido el audio',
+  red: 'No se ha podido descargar el audio. Prueba otra vez',
+  permiso: 'Para pasar audios a texto, permite el reconocimiento de voz a FBE Equipo en Ajustes del iPhone',
+};
 
 export function TextoVoz({ id, mime, pedirUrl }) {
   const { aviso } = useApp();
   const [texto, setTexto] = useState(() => transcripcionDe(id));
-  const [voz, setVoz] = useState(null);
+  const [resumen, setResumen] = useState(() => resumenDe(id));
+  const [entero, setEntero] = useState(false);
+  const [ia, setIa] = useState(null); // { voz, modelo }
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { let vivo = true; estadoIA().then((e) => { if (vivo) setVoz(e.voz); }).catch(() => {}); return () => { vivo = false; }; }, []);
-  if (texto) return <p class="peq voz-texto" lang="es"><span class="sr">Nota de voz pasada a texto: </span>{texto}</p>;
-  if (!voz || voz === 'no' || (mime && !extDeAudio(mime))) return null;
-  const pasar = async () => {
-    let v = voz;
-    if (v === 'permiso') { v = await pedirVoz(); setVoz(v); }
-    if (v !== 'si') { aviso('Para pasar audios a texto, permite el reconocimiento de voz a FBE Equipo en Ajustes del iPhone', 'error'); return; }
+  useEffect(() => { let vivo = true; estadoIA().then((e) => { if (vivo) setIa(e); }).catch(() => {}); return () => { vivo = false; }; }, []);
+  const conModelo = ia?.modelo === 'si';
+  const hacer = async ({ solo = false } = {}) => {
+    let v = ia?.voz;
+    if (v === 'permiso') { if (solo) return; v = await pedirVoz(); setIa((x) => ({ ...x, voz: v })); }
+    if (v !== 'si') { if (!solo) aviso(AVISOS.permiso, 'error'); return; }
     setOcupado(true);
-    try {
-      const url = await pedirUrl();
-      const blob = await (await fetch(url)).blob();
-      const r = await transcribir(blob, mime || blob.type);
-      if (r.texto) { guardar(id, r.texto); setTexto(r.texto); } else aviso(r.motivo === 'formato' ? 'Este audio no se puede pasar a texto en el iPhone' : 'No se ha entendido el audio', 'error');
-    } catch { aviso('No se ha podido descargar el audio. Prueba otra vez', 'error'); }
+    const r = await textoYResumen({ id, mime, pedirUrl }).catch(() => ({ motivo: 'nada' }));
     setOcupado(false);
+    if (r.texto) { setTexto(r.texto); setResumen(r.resumen || null); } else if (!solo) aviso(AVISOS[r.motivo] || AVISOS.nada, 'error');
+  };
+  // (A1) solo, al abrir el chat, si está el ajuste y ya hay permiso
+  useEffect(() => {
+    if (!ia || ia.voz !== 'si' || !resumirSolo() || ocupado) return;
+    if (!texto || (!resumen && conModelo && pideResumen(texto))) hacer({ solo: true });
+  }, [ia]);
+  if (texto) {
+    const largo = pideResumen(texto);
+    if (resumen && !entero) {
+      return (
+        <div class="vt-caja" aria-live="polite">
+          <p class="peq vt-resumen" lang="es"><strong>Resumen:</strong> {resumen}</p>
+          <button type="button" class="btn-texto mini vt-ver" onClick={() => setEntero(true)}>Ver el texto entero</button>
+        </div>
+      );
+    }
+    return (
+      <div class="vt-caja">
+        <p class="peq voz-texto" lang="es"><span class="sr">Nota de voz pasada a texto: </span>{texto}</p>
+        {resumen ? <button type="button" class="btn-texto mini vt-ver" onClick={() => setEntero(false)}>Ver el resumen</button>
+          : largo && conModelo ? (
+            <button type="button" class="btn-texto mini vt-ver" onClick={() => hacer()} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>
+              <Icono n="estrella" /> {ocupado ? 'Resumiendo…' : 'Resumir'}
+            </button>
+          ) : null}
+      </div>
+    );
+  }
+  if (!ia || ia.voz === 'no' || (mime && !extDeAudio(mime))) return null;
+  return (
+    <button type="button" class="btn-texto mini voz-a-texto" onClick={() => hacer()} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>
+      <Icono n="texto" /> {ocupado ? (conModelo ? 'Pasando a texto y resumiendo…' : 'Pasando a texto…') : conModelo ? 'Pasar a texto y resumir' : 'Pasar a texto'}
+    </button>
+  );
+}
+
+// (A3) Las notas de voz que no has escuchado (dos o más), resumidas juntas por el iPhone. notas: [{ c (el mensaje), pedirUrl }].
+// No cuenta como escucharlas (el micro azul no cambia). El resumen no se guarda.
+export function ResumenVoces({ notas = [], nombre = '' }) {
+  const { aviso } = useApp();
+  const [modelo, setModelo] = useState(null);
+  const [res, setRes] = useState(null);
+  const [paso, setPaso] = useState(null); // «2 de 3»
+  useEffect(() => { let vivo = true; estadoIA().then((e) => { if (vivo) setModelo(e.voz === 'si' || e.voz === 'permiso' ? e.modelo : 'no'); }).catch(() => {}); return () => { vivo = false; }; }, []);
+  const huella = notas.map((n) => n.c.id).join(',');
+  useEffect(() => { setRes(null); }, [huella]);
+  if (notas.length < 2 || modelo !== 'si') return null;
+  const resumir = async () => {
+    const e = await estadoIA({ fresco: true });
+    if (e.voz === 'permiso') { const v = await pedirVoz(); if (v !== 'si') { aviso(AVISOS.permiso, 'error'); return; } }
+    const textos = [];
+    for (let i = 0; i < notas.length; i++) {
+      setPaso(`${i + 1} de ${notas.length}`);
+      const n = notas[i];
+      const r = await textoYResumen({ id: claveVoz(n.c.archivo), mime: n.c.archivo?.mime || null, pedirUrl: n.pedirUrl, resumir: false }).catch(() => ({}));
+      if (r?.texto) textos.push({ texto: r.texto, seg: n.c.archivo?.duracion_seg || null });
+    }
+    setPaso('resumen');
+    const t = textoVarias(textos);
+    const r = t ? limpiarResumen(await responder(INSTRUCCIONES_VARIAS, t, { tope: 320 }).catch(() => null)) : '';
+    setPaso(null);
+    if (r) setRes({ texto: r, n: textos.length }); else aviso('Tu iPhone no ha podido resumirlas', 'error');
   };
   return (
-    <button type="button" class="btn-texto mini voz-a-texto" onClick={pasar} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>
-      <Icono n="texto" /> {ocupado ? 'Pasando a texto…' : 'Pasar a texto'}
-    </button>
+    <section class="msjr" aria-label="Las notas de voz que no has escuchado, resumidas">
+      {!res ? (
+        <button type="button" class="btn btn-peq msjr-b" onClick={resumir} disabled={!!paso} aria-busy={paso ? 'true' : undefined}>
+          <Icono n="micro" /> {paso === 'resumen' ? 'Resumiendo…' : paso ? `Pasando a texto (${paso})…` : `Resumir las ${notas.length} notas de voz sin escuchar`}
+        </button>
+      ) : (
+        <div class="pila-xs msjr-caja" aria-live="polite">
+          <strong class="msjr-t"><Icono n="micro" /> {res.n} notas de voz{nombre ? ` de ${nombre}` : ''}, resumidas</strong>
+          <p class="peq">{res.texto}</p>
+          <p class="mini terciario">Hecho por tu iPhone; no sale del móvil. No cuenta como escucharlas. Si algo importa, escúchalas.</p>
+        </div>
+      )}
+    </section>
   );
 }

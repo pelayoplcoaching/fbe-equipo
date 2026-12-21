@@ -464,6 +464,11 @@ export function AjustesMensajes({ coach = false }) {
       {/* (21/12/2026, W7) dos toques en un mensaje: una reacción */}
       <FilaIos icono="cara" titulo="Dos toques en un mensaje" detalle={a.dobleToque === '' ? 'Apagado' : `Reacciona con ${a.dobleToque || '💪'}`}
         bloque={<Segmentos opciones={[['💪', '💪'], ['❤️', '❤️'], ['👍', '👍'], ['🔥', '🔥'], ['', 'No']]} valor={a.dobleToque ?? '💪'} etiqueta="Reacción con dos toques" alCambiar={(v) => { if (v !== null) cambiar('dobleToque', v); }} />} />
+      {/* (audios, A1) en la app de iPhone: el texto y el resumen de las notas de voz, solos */}
+      {!!pluginNativo('FbeApp')?.vozTranscribir && (
+        <Interruptor id="aj-resumir-voz" icono="micro" texto="Resumir las notas de voz al abrir el chat" valor={a.resumirVoz === true}
+          ayuda="Tu iPhone pasa a texto y resume las que te mandan, sin que toques nada. Se hace en el propio móvil y se guarda solo en él." alCambiar={(v) => cambiar('resumirVoz', v)} />
+      )}
       <Interruptor id="aj-sonidos-chat" icono="altavoz" texto="Sonidos del chat" valor={a.sonidosChat !== false}
         ayuda="Un tono suave al enviar y al recibir un mensaje, solo con el chat abierto (nunca en una conversación silenciada)." alCambiar={(v) => cambiar('sonidosChat', v)} />
       <Interruptor id="aj-fotos-hd" icono="imagen" texto="Enviar las fotos en HD" valor={a.fotosHd === true}

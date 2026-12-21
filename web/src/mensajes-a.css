@@ -395,3 +395,13 @@ button.uv-toca:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px soli
 .uv-centro:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; place-items: center; min-height: 0; padding: var(--esp-8); }
 .uv-medio:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { max-width: 100%; max-height: 100%; -webkit-touch-callout: none; pointer-events: auto; }
 .uv-pie:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; align-items: center; justify-content: center; gap: var(--esp-6); margin: 0; padding: var(--esp-8) var(--esp-12) calc(var(--esp-12) + env(safe-area-inset-bottom, 0px)); color: var(--blanco); opacity: .85; text-align: center; }
+
+/* (audios, 21/12/2026) el resumen bajo una nota de voz, y retroceder o adelantar 10 s (debajo del reproductor) */
+.vt-caja:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-2); justify-items: start; margin-top: var(--esp-4); }
+.vt-caja p:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { margin: 0; overflow-wrap: anywhere; }
+.vt-resumen strong:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--morado); }
+.vt-ver svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-14); height: var(--ico-14); }
+.voz:has(.voz-saltos):not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { flex-wrap: wrap; }
+.voz-saltos:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { order: 10; flex-basis: 100%; display: flex; justify-content: center; gap: var(--esp-8); }
+.voz-salto:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { min-width: 52px; min-height: 32px; border-radius: var(--r-pildora); font-weight: 700; }
+.cht2-mini-voz-s:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { font-size: var(--letra-12); font-weight: 700; font-variant-numeric: tabular-nums; }

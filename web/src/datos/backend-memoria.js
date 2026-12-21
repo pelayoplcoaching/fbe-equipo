@@ -86,7 +86,7 @@ const DEFECTOS = {
   radar_ajustes: () => ({ datos: {}, actualizado_en: ahora() }),
   videos_modelo: () => ({ poster_ruta: null, duracion_seg: null, mime: null, bytes: null, angulo: null, orden: 0, creado_en: ahora() }),
   video_autoevaluacion: () => ({ rpe: null, nota: null, molestia: null, zona: null, creado_en: ahora(), actualizado_en: ahora() }),
-  comentarios: () => ({ sesion_id: null, checkin_id: null, archivo_id: null, leido_en: null, creado_en: ahora(), dibujo: null, adjunto: false, enviar_en: null, responde_a: null, editado_en: null, eliminado_en: null, cliente_id: null, reenviado: false, entregado_en: null, escuchado_en: null, video_respuesta_id: null, resumen_sesion: false, una_vez: false, una_vez_abierta_en: null }),
+  comentarios: () => ({ sesion_id: null, checkin_id: null, archivo_id: null, leido_en: null, creado_en: ahora(), dibujo: null, adjunto: false, enviar_en: null, responde_a: null, editado_en: null, eliminado_en: null, cliente_id: null, reenviado: false, entregado_en: null, escuchado_en: null, video_respuesta_id: null, resumen_sesion: false, una_vez: false, una_vez_abierta_en: null, responde_seg: null }),
   // v0.55 (033): fijar, silenciar y las listas de difusión
   conversacion_fijado: () => ({ hasta: null, fijado_en: ahora() }),
   chat_silencios: () => ({ hasta: null, creado_en: ahora() }),
@@ -585,7 +585,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   }
   // Como la 032 (revisión): vaciar un mensaje (eliminar para todos), la cola de Storage y lo que Storage deja ver y borrar
   function vaciarComentario(c) {
-    Object.assign(c, { texto: 'Se eliminó este mensaje', dibujo: null, pegatina: null, responde_a: null, editado_en: null, eliminado_en: c.eliminado_en || ahora(), archivo_id: c.adjunto ? null : c.archivo_id, resumen_sesion: false });
+    Object.assign(c, { texto: 'Se eliminó este mensaje', dibujo: null, pegatina: null, responde_a: null, responde_seg: null, editado_en: null, eliminado_en: c.eliminado_en || ahora(), archivo_id: c.adjunto ? null : c.archivo_id, resumen_sesion: false });
     db.comentario_reacciones = tabla('comentario_reacciones').filter((r) => r.comentario_id !== c.id);
     db.comentario_destacados = tabla('comentario_destacados').filter((d) => d.comentario_id !== c.id);
     // Como la 033: si estaba fijado, se desfija
@@ -930,6 +930,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           throw new Error('Solo puedes responder a un mensaje de esta conversación');
         }
       } else f.responde_a = null;
+      // Como la 157: el segundo de la nota de voz a la que responde (solo con cita, y si la cita es una nota de voz)
+      { const cit = f.responde_a ? buscar('comentarios', f.responde_a) : null; const aud = cit?.archivo_id ? buscar('archivos', cit.archivo_id) : null;
+        f.responde_seg = aud?.tipo === 'audio' && Number.isInteger(f.responde_seg) && f.responde_seg >= 0 && f.responde_seg <= 600 ? f.responde_seg : null; }
       // Como la 154: una pegatina va suelta en el chat; la de texto, de 1 a 40 letras y 3 líneas como mucho
       if (f.pegatina != null) {
         if (!/^(p[0-9]{3}|c-[a-z_]{2,24}|t[1-4])$/.test(String(f.pegatina))) throw new Error('new row for relation "comentarios" violates check constraint "comentarios_pegatina_valida"');
@@ -1117,6 +1120,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 154: una pegatina no se cambia por otra ni se edita (al eliminarla para todos se va con el resto)
     if ((m.pegatina ?? null) !== (antes.pegatina ?? null)) throw new Error('Una pegatina no se cambia por otra');
     if (antes.pegatina && m.texto !== antes.texto) throw new Error('Una pegatina no se edita');
+    // Como la 157: el momento de una respuesta no cambia
+    if ((m.responde_seg ?? null) !== (antes.responde_seg ?? null)) throw new Error('El momento de una respuesta no se cambia');
     // Como la 156: la marca de ver una vez no cambia, «abierta» solo la pone chat_una_vez_abrir y no se edita
     if ((m.una_vez ?? false) !== (antes.una_vez ?? false)) throw new Error('Un mensaje no pasa a ser (ni deja de ser) de ver una vez');
     if ((m.una_vez_abierta_en ?? null) !== (antes.una_vez_abierta_en ?? null)) throw new Error('Una foto de ver una vez se abre desde el chat');
@@ -1605,9 +1610,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la migración 014: tipos, miniatura en su carpeta y duración
     archivos: (f) => (f.pose == null || (f.tipo === 'foto_progreso' && ['frente', 'perfil', 'espalda'].includes(f.pose)))
       && ['video_tecnica', 'foto_progreso', 'adjunto', 'documento', 'audio'].includes(f.tipo)
-      // Como la 034 y la 081: una nota de voz, audio de 1 a 121 segundos y hasta 3 MB, con su ruta audio-…; su onda, de 8 a 64 barras
-      && (f.tipo !== 'audio' || (['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac'].includes(f.mime) && n(f.bytes) >= 1 && n(f.bytes) <= 3145728
-        && entero(n(f.duracion_seg)) && entre(n(f.duracion_seg), 1, 121) && /\/audio-[A-Za-z0-9._-]+\.(webm|ogg|m4a|mp4|mp3|aac|wav)$/.test(String(f.ruta)) && f.nombre == null && f.poster_ruta == null && f.paginas == null))
+      // Como la 034, la 081 y la 157: una nota de voz, audio de 1 a 181 segundos y hasta 4,5 MB, con su ruta audio-…; su onda, de 8 a 64 barras
+      && (f.tipo !== 'audio' || (['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac'].includes(f.mime) && n(f.bytes) >= 1 && n(f.bytes) <= 4718592
+        && entero(n(f.duracion_seg)) && entre(n(f.duracion_seg), 1, 181) && /\/audio-[A-Za-z0-9._-]+\.(webm|ogg|m4a|mp4|mp3|aac|wav)$/.test(String(f.ruta)) && f.nombre == null && f.poster_ruta == null && f.paginas == null))
       && (f.onda == null || (f.tipo === 'audio' && Array.isArray(f.onda) && f.onda.length >= 8 && f.onda.length <= 64 && f.onda.every((x) => Number.isInteger(x) && x >= 0 && x <= 100)))
       // Como la 033: un documento es un PDF de hasta 20 MB, con su nombre (saneado) y una ruta .pdf
       && (f.tipo !== 'documento' || (f.mime === 'application/pdf' && n(f.bytes) >= 1 && n(f.bytes) <= 20971520 && /\.pdf$/.test(String(f.ruta)) && /\.pdf$/i.test(String(f.nombre ?? '')) && f.poster_ruta == null))
@@ -5569,12 +5574,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           if (archivo?.size > 614400) throw new Error('El archivo supera el tamaño máximo permitido.');
           ficheros.set(`comunidad:${ruta}`, archivo); alProgreso?.(1); return;
         }
-        // Como la 034: las notas de voz, en su bucket («voz»: 3 MB y solo audio, registradas como nota de voz); en
+        // Como la 034 (y la 157): las notas de voz, en su bucket («voz»: 4,5 MB y solo audio, registradas como nota de voz); en
         // «archivos», nunca una nota de voz
         const a = archivoDeRuta(ruta);
         if (bucket === 'voz') {
           if (a?.tipo !== 'audio' || a.ruta !== ruta || !(esCoach() || (a.atleta_id === miAtletaId() && ruta.split('/')[0] === miAtletaId()))) throw sinPermiso();
-          if (archivo?.size > 3145728) throw new Error('The object exceeded the maximum allowed size');
+          if (archivo?.size > 4718592) throw new Error('The object exceeded the maximum allowed size');
           if (!['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac'].includes(String(tipo || '').split(';')[0])) throw new Error('mime type not supported');
         } else if (bucket === 'archivos' && a?.tipo === 'audio') throw sinPermiso();
         // Como la 037: en modelos/ solo sube el coach
@@ -8080,7 +8085,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         } catch (e) { db = antes; throw e; }
       }
       // Migración 081: cuánto puede durar una nota de voz (dos minutos)
-      if (nombre === 'voz_limite_seg') return 120;
+      if (nombre === 'voz_limite_seg') return 180; // (157) tres minutos
+      if (nombre === 'voz_157') return true;
       // Migración 034: «escuchado», encuestas y votos
       if (nombre === 'marcar_escuchado') {
         if (!uid || !(esCoach() || miAtletaId())) throw new Error('Necesitas iniciar sesión');
