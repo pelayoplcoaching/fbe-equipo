@@ -327,7 +327,7 @@
 .compartir-opciones .chip-boton.activo { color: var(--sobre-morado); border-color: transparent; background: linear-gradient(var(--oklab,) 135deg, var(--morado), color-mix(in srgb, var(--morado) 70%, var(--eq-rosa))); }
 
 /* 49 - Los destinos (WhatsApp, Instagram, Facebook) con su color de verdad en un disco, y la vista previa como una foto sobre la mesa */
-.compartir-destinos .btn > svg:first-child { box-sizing: border-box; width: var(--ico-24); height: var(--ico-24); padding: var(--esp-4); border-radius: 50%; color: var(--blanco); }
+.compartir-destinos [class*="destino-"] > svg:first-child { box-sizing: border-box; width: var(--ico-24); height: var(--ico-24); padding: var(--esp-4); border-radius: 50%; color: var(--blanco); }
 .compartir-destinos .destino-whatsapp > svg:first-child { background: var(--verde-500); }
 .compartir-destinos .destino-instagram > svg:first-child { background: linear-gradient(var(--oklab,) 135deg, var(--naranja-400), var(--rosa-500) 55%, var(--purpura-600)); }
 .compartir-destinos .destino-facebook > svg:first-child { background: var(--azul-500); }

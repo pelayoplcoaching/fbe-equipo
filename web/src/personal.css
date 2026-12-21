@@ -211,6 +211,10 @@
 .compartir-texto-caja .seg-compacto { align-self: start; }
 .compartir-video .video-previa { width: 110px; border-radius: var(--r-10); aspect-ratio: 4 / 5; object-fit: cover; background: var(--negro); }
 .compartir-video .fila-envolver { align-items: center; }
+.cpt-peli { display: grid; justify-items: center; gap: var(--esp-10); }
+.cpt-peli-lienzo { width: min(100%, 260px); aspect-ratio: 9 / 16; border-radius: var(--r-24); background: var(--noche-0); display: block; }
+.cpt-peli-barra { width: min(100%, 260px); height: 4px; border-radius: var(--r-pildora); background: var(--linea); overflow: hidden; }
+.cpt-peli-barra i { display: block; height: 100%; background: var(--morado); transform: scaleX(0); transform-origin: left; }
 .lo-compartido .fila-boton { grid-template-columns: auto minmax(0, 1fr) auto; }
 .lo-compartido .ico-fila { width: 34px; height: 34px; border-radius: var(--r-10); background: var(--morado-suave); color: var(--morado); display: grid; place-items: center; }
 .lo-compartido .ico-fila svg { width: var(--ico-18); height: var(--ico-18); }

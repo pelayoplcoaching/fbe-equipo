@@ -1039,7 +1039,26 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
   };
   // (tanda 2) La versión animada: un vídeo corto (5 s) de la tarjeta entrando con un brillo que la recorre, para historias
   const puedeVideo = typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && 'captureStream' in HTMLCanvasElement.prototype;
+  // (21/12/2026, punto 24) de una sesión, la película entera (ui/pelicula.js): se ve en el lienzo mientras se graba
+  const lienzoVideo = useRef(null);
+  const barraVideo = useRef(null);
+  const conPelicula = plantillas && !dibujar && !logro;
+  const grabarPelicula = async () => {
+    if (video?.estado === 'grabando') return;
+    if (video?.url) URL.revokeObjectURL(video.url);
+    setVideo({ estado: 'grabando' });
+    const sigue = () => montada.current;
+    try {
+      const [m, k] = await Promise.all([import('./pelicula.js'), prepararPelicula(datos, { ...opciones, foto: foto?.img || recuadro?.img || null })]);
+      if (!sigue() || !lienzoVideo.current) return;
+      const r = await m.grabarPelicula(lienzoVideo.current, datos, k, { sigue, alAvanzar: (p) => { if (barraVideo.current) barraVideo.current.style.transform = `scaleX(${p.toFixed(3)})`; } });
+      if (!r) return;
+      if (!sigue()) { URL.revokeObjectURL(r.url); return; }
+      setVideo({ estado: 'listo', ...r });
+    } catch (e) { if (sigue()) setVideo({ estado: 'error', mensaje: e.message }); }
+  };
   const grabarVideo = async () => {
+    if (conPelicula) { await grabarPelicula(); return; }
     if (!img?.blob || video?.estado === 'grabando') return;
     setVideo({ estado: 'grabando' });
     try {
@@ -1227,9 +1246,11 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
           {personalizable && puedeVideo && (
             <div class="compartir-video">
               {!video || video.estado === 'error' ? (
-                <button type="button" class="btn btn-peq" disabled={preparando} onClick={grabarVideo}><Icono n="video" /> Versión animada (5 s)</button>
-              ) : video.estado === 'grabando' ? <Cargando texto="Grabando el vídeo (5 s)" />
-                : <div class="fila-envolver"><video class="video-previa" src={video.url} muted playsInline autoPlay loop aria-label="La tarjeta animada" /><button type="button" class="btn btn-peq btn-primario" onClick={compartirVideo}><Icono n="compartir" /> Compartir el vídeo</button></div>}
+                <button type="button" class="btn btn-peq" disabled={preparando} onClick={grabarVideo}><Icono n="video" /> {conPelicula ? 'Tu sesión, en vídeo' : 'Versión animada (5 s)'}</button>
+              ) : video.estado === 'grabando' ? (conPelicula
+                ? <div class="cpt-peli"><canvas ref={lienzoVideo} class="cpt-peli-lienzo" role="img" aria-label="La película de tu sesión, grabándose" /><span class="cpt-peli-barra" aria-hidden="true"><i ref={barraVideo} /></span><span class="mini terciario" role="status">Grabando: deja la pantalla abierta hasta que acabe</span></div>
+                : <Cargando texto="Grabando el vídeo (5 s)" />)
+                : <div class={conPelicula ? 'cpt-peli' : 'fila-envolver'}><video class={conPelicula ? 'cpt-peli-lienzo' : 'video-previa'} src={video.url} muted playsInline autoPlay loop aria-label="La tarjeta animada" /><button type="button" class="btn btn-peq btn-primario" onClick={compartirVideo}><Icono n="compartir" /> Compartir el vídeo</button></div>}
               {video?.estado === 'error' && <span class="mini terciario">No se ha podido grabar aquí ({video.mensaje}).</span>}
             </div>
           )}
@@ -1242,6 +1263,24 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
 
 // (tanda 2) La tarjeta animada: 5 segundos en los que entra con un zoom suave y la recorre un brillo; después se queda
 // quieta (así en una historia se lee bien). Sale como vídeo del navegador (mp4 en el iPhone, webm en Android y Chrome).
+// (21/12/2026, punto 24) Lo que necesita la película de una sesión: los colores, la letra, el lobo y el fondo de su tarjeta (tu foto,
+// si la has puesto), pintado una vez a tamaño de historia
+const prepararPelicula = (d, { paleta = 'noche', fondo = 'auto', foto = null, handle = '', equipo = handleEquipo() } = {}) => enTurno(async () => {
+  await cargarFuentes();
+  const cv = empezar({ formato: 'historia', paleta });
+  const x = cv.getContext('2d');
+  const id = fondoElegido(fondo, fondoTarjeta(d), undefined, portadaPerfil());
+  const ilu = foto || C.clara || !id ? null : await cargarFondo(id);
+  if (ilu) ilu.fbeFoco = focoFondo(id);
+  if (foto) {
+    const r = encajarFoto(foto.naturalWidth || foto.width, foto.naturalHeight || foto.height, W, H);
+    x.fillStyle = C.fondo; x.fillRect(0, 0, W, H); x.drawImage(foto, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
+    velo(x, 0, H, [[0, 0.55], [0.3, 0.5], [0.6, 0.66], [1, 0.72]]);
+  } else if (ilu) { fondoIlustrado(x, ilu); velo(x, 0, H, [[0, 0.1], [0.35, 0.3], [0.62, 0.24], [0.85, 0], [1, 0]]); } else { fondoNoche(x); dibujarLobo(x, W - 620, H - 900, 980, C.clara ? '#140B3A' : '#FFFFFF', C.clara ? 0.04 : 0.055); }
+  const [, , lw, lh] = LOBO_CAJA.split(' ').map(Number);
+  return { c: C, utiles, lobo: dibujarLobo, razonLobo: lw / lh, fondo: cv, app: MARCA_APP, fecha: d.etiquetaFecha || (d.fecha ? fechaLarga(d.fecha) : ''), handle: handle ? conArroba(handle) : '',
+    firma: equipo ? `Entreno con ${conArroba(equipo)}` : 'Entrenado con FBE Coaching' };
+});
 async function animarTarjeta(blob, { segundos = 5, fps = 30 } = {}) {
   const img = new Image();
   const url = URL.createObjectURL(blob);
