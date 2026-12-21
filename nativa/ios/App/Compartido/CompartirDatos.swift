@@ -25,6 +25,9 @@ enum CompartirDatos {
         let bytes: Int64
         let t: Double         // cuándo se compartió (segundos desde 1970)
         var texto: String? = nil
+        /// (1.0.10, F15) a qué conversación va, si se compartió tocando a tu coach (o, al coach, a un atleta) en la fila de
+        /// arriba de «Compartir» (INSendMessageIntent.conversationIdentifier: el id del atleta de esa conversación)
+        var para: String? = nil
     }
 
     static var carpeta: URL? {

@@ -1,6 +1,7 @@
 import UIKit
 import UniformTypeIdentifiers
 import ImageIO
+import Intents
 
 /// (1.0.4, 15/12/2026) «Compartir → FBE Equipo» desde Fotos (u otra app que comparta fotos o vídeos; desde la 1.0.9, también
 /// PDF, enlaces y textos, que la app deja escritos en el chat). Pelayo, 09:15: «…y
@@ -69,8 +70,18 @@ final class ShareViewController: UIViewController {
         ])
     }
 
+    /// (1.0.10, F15) si se ha tocado a tu coach (o, al coach, a un atleta) en la fila de arriba de «Compartir»: su conversación.
+    /// Las sugiere el iPhone con lo que la app le cuenta al recibir y al enviar mensajes (INInteraction: FBEAvisos y
+    /// FbeAppPlugin.donarConversacion): «coach» en el iPhone del atleta; el id del atleta en el del coach
+    private var para: (id: String, nombre: String?)? {
+        guard let i = extensionContext?.intent as? INSendMessageIntent, let id = i.conversationIdentifier?.lowercased(),
+              id == "coach" || id.range(of: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", options: .regularExpression) != nil else { return nil }
+        return (id, i.speakableGroupName?.spokenPhrase ?? i.recipients?.first?.displayName ?? i.sender?.displayName)
+    }
+
     private func terminar(_ r: Guardador.Resultado) {
-        CompartirDatos.sumar(r.nuevos)
+        let destino = para
+        CompartirDatos.sumar(destino == nil ? r.nuevos : r.nuevos.map { var x = $0; x.para = destino?.id; return x })
         rueda.stopAnimating()
         rueda.isHidden = true
         icono.isHidden = false
@@ -83,6 +94,7 @@ final class ShareViewController: UIViewController {
             icono.image = UIImage(systemName: "checkmark.circle.fill")
             titulo.text = "Listo para enviar"
             var t = "\(resumen(r)). Abre FBE Equipo y lo tendrás preparado para enviarlo."
+            if let d = destino { t = "\(resumen(r)). Abre FBE Equipo: estará en el chat\(d.nombre.map { " con \($0)" } ?? ""), listo para enviarlo." }
             if r.grandes > 0 { t += r.grandes == 1 ? " Uno pasa del tamaño máximo y no se ha guardado." : " \(r.grandes) pasan del tamaño máximo y no se han guardado." }
             texto.text = t
             UINotificationFeedbackGenerator().notificationOccurred(.success)

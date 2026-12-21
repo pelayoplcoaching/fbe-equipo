@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import CoreSpotlight
+import Intents
 import Photos
 import VisionKit
 import StoreKit
@@ -108,6 +109,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "guardarEnArchivos", returnType: CAPPluginReturnPromise),
         // (1.0.10, F14) los mensajes en el buscador del iPhone
         CAPPluginMethod(name: "indexarMensajes", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F15) tu coach (o, al coach, sus atletas) en la fila de arriba de «Compartir»
+        CAPPluginMethod(name: "donarConversacion", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
@@ -272,6 +275,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         // (también las recetas para la inteligencia visual y Siri, y la que estuviera en pantalla; 1.0.10: y los mensajes)
         AlmacenRecetas.borrar()
         DispatchQueue.main.async { [weak self] in PantallaActual.receta(nil, nombre: nil, en: self?.bridge?.viewController) }
+        // (1.0.10, F15) y lo que el iPhone sabe de con quién hablas (las sugerencias de «Compartir»)
+        INInteraction.deleteAll(completion: nil)
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio, Self.dominioMensajes]) { _ in call.resolve() }
     }
 
@@ -306,6 +311,24 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(["indexados": items.count])
             }
         }
+    }
+
+    /// (1.0.10, F15) donarConversacion({ conversacion, nombre, foto? }): al enviar un mensaje, se lo cuenta al iPhone (como
+    /// hace cualquier app de mensajes) para que sugiera esa conversación en la fila de arriba de «Compartir»; tocarla abre la
+    /// extensión FBECompartir con su id. «conversacion»: «coach» (el atleta) o el id del atleta (el coach). Solo el nombre y la
+    /// foto de con quién hablas; nunca el texto. Al cerrar sesión se borra todo (borrarIndice).
+    @objc func donarConversacion(_ call: CAPPluginCall) {
+        guard let conv = call.getString("conversacion")?.lowercased(),
+              conv == "coach" || conv.range(of: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", options: .regularExpression) != nil,
+              let nombre = call.getString("nombre")?.trimmingCharacters(in: .whitespacesAndNewlines), !nombre.isEmpty else { call.reject("datos"); return }
+        let imagen = call.getString("foto").flatMap { Data(base64Encoded: $0) }.flatMap { $0.count <= 200_000 ? INImage(imageData: $0) : nil }
+        let persona = INPerson(personHandle: INPersonHandle(value: conv, type: .unknown), nameComponents: nil, displayName: String(nombre.prefix(40)),
+                               image: imagen, contactIdentifier: nil, customIdentifier: conv)
+        let intento = INSendMessageIntent(recipients: [persona], outgoingMessageType: .outgoingMessageText, content: nil,
+                                          speakableGroupName: nil, conversationIdentifier: conv, serviceName: nil, sender: nil, attachments: nil)
+        let interaccion = INInteraction(intent: intento, response: nil)
+        interaccion.direction = .outgoing
+        interaccion.donate { error in call.resolve(["ok": error == nil]) }
     }
 
     /// (1.0.10, F14) borrarMensajes(): al apagarlo, todos los mensajes fuera del buscador del iPhone

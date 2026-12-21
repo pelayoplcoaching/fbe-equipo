@@ -105,8 +105,10 @@ export function olvidarWidgets() {
   piezas = {}; quien = null; ultimoJson = null; conQue = null; fotoMandada = null;
   if (temporizador) { clearTimeout(temporizador); temporizador = null; }
   Promise.resolve(W()?.borrar?.()).catch(() => {});
-  // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie
+  // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie (1.0.10: también
+  // los mensajes del buscador y las sugerencias de «Compartir», que borra FbeApp.borrarIndice)
   import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
+  import('./compartir-sugerencias.js').then((m) => m.olvidarSugerencias()).catch(() => {});
   // (nativas) y lo que enseñaba la cámara de la pantalla bloqueada
   if (pluginNativo('FbeApp')?.camaraContexto) import('./tecnica/camara-nativa.js').then((m) => m.ponerContextoCamara(null)).catch(() => {});
 }

@@ -65,10 +65,13 @@ export function mirarNativos(alHaber) {
 // (153, app de iPhone) un enlace o un texto compartido desde otra app: espera aquí y se deja escrito en el chat
 let textoFuera = '';
 export const hayTextoFuera = () => !!textoFuera;
+// (1.0.10, F15) la conversación elegida en la fila de arriba de «Compartir» del iPhone (null: ninguna)
+let paraFuera = null;
 export async function leerCompartidos() {
   const nativos = await tomarNativos();
   const cache = typeof caches === 'undefined' ? [] : await leerCache();
   if (nativos.textos?.length) textoFuera = nativos.textos.join('\n').slice(0, 4000);
+  paraFuera = nativos.para || null;
   return [...nativos, ...cache].slice(0, 10);
 }
 async function leerCache() {
@@ -131,10 +134,17 @@ export function RecibirCompartidoCoach({ alAbrirChat }) {
     limpiarDireccion(['compartido', 'accion']);
     recibir(ok);
   }, []);
-  if (!archivos) return null;
   // (FBE Esencial: quien va por su cuenta no tiene chat: lo que le mandaras no lo vería)
   const lista = (atletas.datos || []).filter((a) => a.estado !== 'baja' && a.modalidad !== 'por_su_cuenta').sort((a, b) => a.nombre.localeCompare(b.nombre));
   const elegir = (a) => { dejarParaChat(a.id, archivos); setArchivos(null); alAbrirChat(a.id); };
+  // (1.0.10, F15) compartido tocando a un atleta en la fila de arriba de «Compartir»: directo a su chat, sin elegir
+  useEffect(() => {
+    if (!archivos || !paraFuera || paraFuera === 'coach' || !atletas.datos) return;
+    const a = lista.find((x) => x.id === paraFuera);
+    paraFuera = null;
+    if (a) elegir(a);
+  }, [archivos, atletas.datos]);
+  if (!archivos) return null;
   return (
     <Hoja titulo="Enviar a…" alCerrar={() => setArchivos(null)} medio>
       <p class="peq secundario"><Icono n="clip" /> {resumen(archivos)}. Elige la conversación: se abre con ello listo para enviar (puedes añadir un pie).</p>
@@ -163,7 +173,10 @@ export function RecibirCompartido({ programa }) {
       // (v0.56) un vídeo solo: elegir si va como vídeo de técnica o por el chat; lo demás (fotos, PDF, varios), al chat
       const fs = await leerCompartidos();
       setMirado(true);
-      if (fs.length === 1 && TIPOS_VIDEO.includes(fs[0].type) && !textoFuera) setArchivo(fs[0]);
+      // (1.0.10, F15) compartido tocando a tu coach en la fila de arriba de «Compartir»: al chat, sin preguntar
+      const alCoach = paraFuera === 'coach';
+      paraFuera = null;
+      if (fs.length === 1 && TIPOS_VIDEO.includes(fs[0].type) && !textoFuera && !alCoach) setArchivo(fs[0]);
       else if (fs.length || textoFuera) { dejarParaChat(atleta.id, fs); irAlChat(); }
       else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error');
     };

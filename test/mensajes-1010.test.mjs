@@ -146,5 +146,28 @@ check(/!esAppAndroid\(\)/.test(bm) && /typeof F\(\)\?\.indexarMensajes === 'func
 check(/texto="Mensajes en el buscador del iPhone"/.test(hoja) && /Se guarda solo en este iPhone/.test(hoja), 'el interruptor, en Notificaciones → Mensajes');
 check(/b\.indexarChat\(\{ uid: miId, atletaId, yo,/.test(chat) && /2500\)/.test(chat), 'el chat lo manda un rato después de cargar (solo si está encendido)');
 
+console.log('F15, tu coach en la fila de arriba de «Compartir»');
+{
+  const ext = leer('nativa/ios/App/FBECompartir/ShareViewController.swift');
+  const extPlist = leer('nativa/ios/App/FBECompartir/Info.plist');
+  const cd = leer('nativa/ios/App/Compartido/CompartirDatos.swift');
+  const comp = leer('nativa/ios/App/App/Compartir.swift');
+  const compWeb = leer('web/src/ui/Compartido.jsx');
+  const compNat = leer('web/src/ui/compartido-nativo.js');
+  const sug = leer('web/src/ui/compartir-sugerencias.js');
+  check(/<key>IntentsSupported<\/key>\s*<array>\s*<string>INSendMessageIntent<\/string>/.test(extPlist), 'la extensión de compartir acepta conversaciones (INSendMessageIntent)');
+  check(/extensionContext\?\.intent as\? INSendMessageIntent/.test(ext) && /id == "coach" \|\|/.test(ext) && /x\.para = destino\?\.id/.test(ext), 'lee a quién se ha tocado («coach» o el id del atleta) y lo apunta en lo compartido');
+  check(/var para: String\? = nil/.test(cd) && /extra\["para"\] = para/.test(comp), 'la app lo recibe con lo compartido');
+  check(/out\.para = String\(a\.para\)/.test(compNat) && /paraFuera = nativos\.para \|\| null/.test(compWeb), 'la web lo lee');
+  check(/const alCoach = paraFuera === 'coach'/.test(compWeb) && /!alCoach\) setArchivo\(fs\[0\]\)/.test(compWeb), 'el atleta: directo al chat (sin preguntar si es un vídeo de técnica)');
+  check(/lista\.find\(\(x\) => x\.id === paraFuera\)/.test(compWeb) && compWeb.indexOf("paraFuera === 'coach' || !atletas.datos") < compWeb.indexOf('if (!archivos) return null;'), 'el coach: directo al chat de ese atleta (y el hook, antes de salir)');
+  check(/CAPPluginMethod\(name: "donarConversacion"/.test(plugin2) && /interaccion\.direction = \.outgoing/.test(plugin2) && /content: nil/.test(plugin2.slice(plugin2.indexOf('func donarConversacion'))), 'al enviar, la app le cuenta al iPhone con quién habla (sin el texto)');
+  check(/INInteraction\.deleteAll/.test(plugin2.slice(plugin2.indexOf('func borrarIndice'))), 'al cerrar sesión, se borra');
+  const { conversacionDe } = await import('../web/src/ui/compartir-sugerencias.js');
+  check(conversacionDe('atleta', 'X') === 'coach' && conversacionDe('coach', 'ABC') === 'abc', 'la conversación: «coach» para el atleta (como en los avisos) y el id del atleta para el coach');
+  check(/6 \* 3600 \* 1000/.test(sug) && /!esAppAndroid\(\)/.test(sug), 'como mucho una vez cada 6 horas por conversación; solo iPhone');
+  check(/s\.donarConversacion\(\{ conversacion: s\.conversacionDe\(yo, atletaId\)/.test(chat), 'el chat lo hace al enviar un mensaje');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

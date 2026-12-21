@@ -30,14 +30,17 @@ extension FbeAppPlugin {
         if let origen = CompartirDatos.carpeta {
             for p in CompartirDatos.leer() {
                 // (153) un enlace o un texto: sin archivo
+                // (1.0.10, F15) «para»: la conversación elegida en la fila de arriba de «Compartir»
+                var extra: [String: Any] = [:]
+                if let para = p.para { extra["para"] = para }
                 if p.archivo.isEmpty {
-                    if let t = p.texto, !t.isEmpty { archivos.append(["texto": String(t.prefix(CompartirDatos.maxTexto)), "tipo": "text/plain", "nombre": p.nombre]) }
+                    if let t = p.texto, !t.isEmpty { archivos.append(["texto": String(t.prefix(CompartirDatos.maxTexto)), "tipo": "text/plain", "nombre": p.nombre].merging(extra) { a, _ in a }) }
                     continue
                 }
                 let de = origen.appendingPathComponent(p.archivo), a = destino.appendingPathComponent(p.archivo)
                 try? fm.removeItem(at: a)
                 guard (try? fm.moveItem(at: de, to: a)) != nil else { continue }
-                archivos.append(["ruta": a.path, "nombre": p.nombre, "tipo": p.tipo, "bytes": p.bytes])
+                archivos.append(["ruta": a.path, "nombre": p.nombre, "tipo": p.tipo, "bytes": p.bytes].merging(extra) { a, _ in a })
             }
         }
         CompartirDatos.vaciar()

@@ -756,6 +756,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     // v0.55: el texto suelto, a la bandeja de salida: sale en el chat al momento (⏱) y se envía (o espera la cobertura)
     if (!adjuntos.length && enElChat(cita) && salida) {
       try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: cita?.id || null, importante: yo === 'coach' && importante }); } catch (err) { aviso(err.message, 'error'); return; }
+      // (iPhone 1.0.10, F15) con quién hablas, al iPhone (para sugerirlo al compartir desde otra app)
+      if (typeof pluginNativo('FbeApp')?.donarConversacion === 'function') import('./compartir-sugerencias.js').then((s) => s.donarConversacion({ conversacion: s.conversacionDe(yo, atletaId), nombre: yo === 'coach' ? nombreAtleta : nombreCoach })).catch(() => {});
       limpiarCompositor();
       separador.current = null;
       requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
