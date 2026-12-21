@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import CoreSpotlight
 import Intents
+import AVFoundation
 import Photos
 import VisionKit
 import StoreKit
@@ -111,6 +112,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "indexarMensajes", returnType: CAPPluginReturnPromise),
         // (1.0.10, F15) tu coach (o, al coach, sus atletas) en la fila de arriba de «Compartir»
         CAPPluginMethod(name: "donarConversacion", returnType: CAPPluginReturnPromise),
+        // (1.0.10, F26) las notas de voz, al oído
+        CAPPluginMethod(name: "alOido", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "borrarMensajes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearDocumento", returnType: CAPPluginReturnPromise)
     ]
@@ -329,6 +332,14 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         let interaccion = INInteraction(intent: intento, response: nil)
         interaccion.direction = .outgoing
         interaccion.donate { error in call.resolve(["ok": error == nil]) }
+    }
+
+    /// (1.0.10, F26) alOido({ si }): mientras suena una nota de voz (lo pide la web al reproducirla y al pararla), el sensor de
+    /// proximidad: al acercar el iPhone a la oreja se apaga la pantalla y la nota pasa al auricular; al apartarlo, vuelve al
+    /// altavoz. Con auriculares o Bluetooth, nada. En un iPad (sin sensor), nada.
+    @objc func alOido(_ call: CAPPluginCall) {
+        let si = call.getBool("si") ?? false
+        DispatchQueue.main.async { call.resolve(["ok": AlOido.shared.poner(si)]) }
     }
 
     /// (1.0.10, F14) borrarMensajes(): al apagarlo, todos los mensajes fuera del buscador del iPhone
@@ -836,4 +847,54 @@ final class GuardarEnArchivos: NSObject, UIDocumentPickerDelegate {
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { acabar(["ok": true]) }
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { acabar(["ok": false, "cancelado": true]) }
+}
+
+/// (1.0.10, F26) Las notas de voz, al oído: con el sensor de proximidad, del altavoz al auricular y vuelta (FbeAppPlugin.alOido).
+/// Guarda cómo estaba la sesión de audio y la deja igual al apartar el iPhone o al acabar la nota. Solo en el hilo principal.
+final class AlOido: NSObject {
+    static let shared = AlOido()
+    private var activo = false
+    private var antes: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+
+    /// true si el sensor está encendido
+    func poner(_ si: Bool) -> Bool {
+        let d = UIDevice.current
+        if si == activo { return activo }
+        if si {
+            d.isProximityMonitoringEnabled = true
+            guard d.isProximityMonitoringEnabled else { return false }
+            activo = true
+            NotificationCenter.default.addObserver(self, selector: #selector(cambia), name: UIDevice.proximityStateDidChangeNotification, object: nil)
+        } else {
+            activo = false
+            NotificationCenter.default.removeObserver(self, name: UIDevice.proximityStateDidChangeNotification, object: nil)
+            altavoz()
+            d.isProximityMonitoringEnabled = false
+        }
+        return activo
+    }
+
+    @objc private func cambia() {
+        if UIDevice.current.proximityState { auricular() } else { altavoz() }
+    }
+
+    private func auricular() {
+        let s = AVAudioSession.sharedInstance()
+        // (con auriculares, Bluetooth o AirPlay, se queda donde está)
+        guard antes == nil, s.currentRoute.outputs.contains(where: { $0.portType == .builtInSpeaker }) else { return }
+        antes = (s.category, s.mode, s.categoryOptions)
+        do {
+            try s.setCategory(.playAndRecord, mode: .default, options: [.allowBluetoothA2DP])
+            try s.overrideOutputAudioPort(.none)
+        } catch {
+            altavoz()
+        }
+    }
+
+    private func altavoz() {
+        guard let a = antes else { return }
+        antes = nil
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(a.0, mode: a.1, options: a.2)
+    }
 }

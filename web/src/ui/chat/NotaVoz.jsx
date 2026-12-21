@@ -510,6 +510,8 @@ const guardarVel = (v) => { try { localStorage.setItem(CLAVE_VEL, String(v)); } 
 // es «audio para escuchar» (Audio Session API; donde no exista, nada cambia). Al pararse, vuelve a lo de siempre, para que
 // los sonidos de la app sigan respetando el silencio. Como en WhatsApp, la música de otras apps se para mientras suena.
 const sesionAudio = (tipo) => { try { if (navigator.audioSession && navigator.audioSession.type !== tipo) navigator.audioSession.type = tipo; } catch { /* */ } };
+// (iPhone 1.0.10, F26) mientras suena una nota de voz, al acercar el iPhone a la oreja pasa al auricular (FbeApp.alOido)
+const alOido = (si) => { try { const F = pluginNativo('FbeApp'); if (typeof F?.alOido === 'function') Promise.resolve(F.alOido({ si })).catch(() => {}); } catch { /* */ } };
 
 export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion = 0, onda = null, propio = false, escuchada = false, alReproducir = null, compacto = false, clave = null, mime = null, alAcabar = null, control = null, nueva = false, titulo = null }) {
   const audio = useRef(null);
@@ -524,7 +526,8 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
   useEffect(() => {
     const f = (e) => { const v = Number(e.detail); if (VELOCIDADES.includes(v)) { setVel(v); if (audio.current) audio.current.playbackRate = v; } };
     window.addEventListener('fbe-voz-velocidad', f);
-    return () => { window.removeEventListener('fbe-voz-velocidad', f); if (sonandoAhora && sonandoAhora === audio.current) sonandoAhora = null; };
+    // ((1.0.10, F26) si se va de la pantalla mientras suena, el sensor de proximidad se apaga)
+    return () => { window.removeEventListener('fbe-voz-velocidad', f); if (sonandoAhora && sonandoAhora === audio.current) { sonandoAhora = null; alOido(false); } };
   }, []);
   const total = Math.max(1, Number(duracion) || 0);
   const barras = Array.isArray(onda) && onda.length ? onda : Array(32).fill(18);
@@ -600,9 +603,9 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       {!compacto && <span class={`voz-micro ${escuchada ? 'escuchada' : ''}`} title={escuchada ? 'Escuchada' : 'Sin escuchar'}><Icono n="micro" /><span class="sr">{escuchada ? 'Escuchada' : 'Sin escuchar'}</span></span>}
       {url && (
         <audio ref={audio} src={url} preload="metadata" data-pausa-musica
-          onPlay={(e) => { if (sonandoAhora && sonandoAhora !== e.currentTarget) { try { sonandoAhora.pause(); } catch { /* */ } } sonandoAhora = e.currentTarget; x.current.reintentado = false; x.current.intento = false; setSonando(true); alSonar(e.currentTarget); alReproducir?.(); }}
-          onPause={(e) => { setSonando(false); alCallar(); sesionAudio('auto'); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
-          onEnded={() => { tocar('chat-fin-nota', { sonido: false }); setSonando(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
+          onPlay={(e) => { if (sonandoAhora && sonandoAhora !== e.currentTarget) { try { sonandoAhora.pause(); } catch { /* */ } } sonandoAhora = e.currentTarget; x.current.reintentado = false; x.current.intento = false; setSonando(true); alSonar(e.currentTarget); alReproducir?.(); alOido(true); }}
+          onPause={(e) => { setSonando(false); alCallar(); alOido(false); sesionAudio('auto'); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
+          onEnded={() => { tocar('chat-fin-nota', { sonido: false }); setSonando(false); alOido(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
           onLoadedMetadata={(e) => { if (x.current.pendiente > 0.3) { try { e.currentTarget.currentTime = x.current.pendiente; } catch { /* */ } x.current.pendiente = 0; } }}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onError={alFallar} />
       )}

@@ -182,5 +182,16 @@ console.log('F23, «Subiendo tu vídeo» en la pantalla bloqueada');
   check(/struct SubidaEnVivo: Widget/.test(vivo) && /SubidaEnVivo\(\)/.test(fbew) && /"Subiendo tu vídeo"/.test(vivo) && /"No se ha podido subir"/.test(vivo), 'la vista (pantalla bloqueada e isla), registrada');
 }
 
+console.log('F26, las notas de voz al oído');
+{
+  const voz = leer('web/src/ui/chat/NotaVoz.jsx');
+  const al = plugin2.slice(plugin2.indexOf('final class AlOido'));
+  check(/CAPPluginMethod\(name: "alOido"/.test(plugin2) && /isProximityMonitoringEnabled = true/.test(al) && /proximityStateDidChangeNotification/.test(al), 'el sensor de proximidad, solo mientras suena una nota');
+  check(/\$0\.portType == \.builtInSpeaker/.test(al) && /guard d\.isProximityMonitoringEnabled else \{ return false \}/.test(al), 'con auriculares o Bluetooth, o sin sensor (iPad), nada');
+  check(/antes = \(s\.category, s\.mode, s\.categoryOptions\)/.test(al) && /try\? s\.setCategory\(a\.0, mode: a\.1, options: a\.2\)/.test(al), 'deja la sesión de audio como estaba al apartar el iPhone');
+  check(/alReproducir\?\.\(\); alOido\(true\);/.test(voz) && /alCallar\(\); alOido\(false\);/.test(voz) && /setSonando\(false\); alOido\(false\); sesionAudio\('auto'\)/.test(voz) && /sonandoAhora = null; alOido\(false\);/.test(voz), 'el reproductor lo enciende al sonar y lo apaga al parar, al acabar y al irse');
+  check(/typeof F\?\.alOido === 'function'/.test(voz), 'con la 1.0.9 o antes, nada');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);
