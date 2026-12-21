@@ -169,5 +169,18 @@ console.log('F15, tu coach en la fila de arriba de «Compartir»');
   check(/s\.donarConversacion\(\{ conversacion: s\.conversacionDe\(yo, atletaId\)/.test(chat), 'el chat lo hace al enviar un mensaje');
 }
 
+console.log('F23, «Subiendo tu vídeo» en la pantalla bloqueada');
+{
+  const sub = leer('nativa/ios/App/App/Subidas.swift');
+  const desc = leer('nativa/ios/App/Compartido/Descanso.swift');
+  const vivo = leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift');
+  check(/struct SubidaAtributos: ActivityAttributes/.test(desc) && desc.indexOf('struct SubidaAtributos') < desc.lastIndexOf('#endif', desc.indexOf('#if canImport(AppIntents) && canImport(ActivityKit)')), 'los datos de la actividad, en lo compartido (dentro de «canImport(ActivityKit)»)');
+  check(/var p: Double/.test(desc) && /var estado: String/.test(desc) && /var n: Int/.test(desc) && !/nombre|archivo|para quien/i.test(desc.slice(desc.indexOf('struct SubidaAtributos'), desc.indexOf('var titulo: String', desc.indexOf('struct SubidaAtributos')))), 'solo el progreso (ni el nombre del archivo ni para quién)');
+  check(/if comprimir, #available\(iOS 16\.2, \*\)/.test(sub) && /static let minimo: Int64 = 15 \* 1024 \* 1024/.test(sub), 'solo vídeos, y de 15 MB o más');
+  check(/abs\(s\.p - ultimoP\) >= 0\.04/.test(sub) && /SubidaVivo\.shared\.progreso\(/.test(sub) && /SubidaVivo\.shared\.acabar\(id: id, resultado:/.test(sub), 'se actualiza cada 4 % o 5 s y se cierra al acabar');
+  check(/\.after\(Date\(\)\.addingTimeInterval\(300\)\)/.test(sub) && /\.after\(Date\(\)\.addingTimeInterval\(60\)\)/.test(sub) && /: \.immediate/.test(sub), '«Vídeo subido» un minuto; si falla, cinco; si se cancela, nada');
+  check(/struct SubidaEnVivo: Widget/.test(vivo) && /SubidaEnVivo\(\)/.test(fbew) && /"Subiendo tu vídeo"/.test(vivo) && /"No se ha podido subir"/.test(vivo), 'la vista (pantalla bloqueada e isla), registrada');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

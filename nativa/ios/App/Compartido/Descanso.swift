@@ -330,6 +330,21 @@ enum Descanso {
         await actualizar(a, e)
     }
 }
+
+/// (1.0.10, F23) «Subiendo tu vídeo» en la pantalla bloqueada y en la isla mientras un vídeo se sube por detrás (App/Subidas.swift,
+/// SubidaVivo; la vista, FBEWidgets/DescansoVivo.swift, SubidaEnVivo). Solo el progreso: ni el nombre del archivo ni para quién.
+@available(iOS 16.1, *)
+struct SubidaAtributos: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        /// de 0 a 1, de todos los que se están subiendo
+        var p: Double
+        /// «subiendo», «hecha» o «fallo»
+        var estado: String
+        /// cuántos vídeos se están subiendo
+        var n: Int
+    }
+    var titulo: String
+}
 #endif
 
 #if canImport(AppIntents) && canImport(ActivityKit)

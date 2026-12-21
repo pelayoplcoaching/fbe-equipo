@@ -679,3 +679,87 @@ struct HoyBloqueada: View {
         .environment(\.colorScheme, .dark)
     }
 }
+
+// MARK: - (1.0.10, F23) «Subiendo tu vídeo»
+
+/// Mientras un vídeo grande se sube por detrás (App/Subidas.swift, SubidaVivo): cuánto va y, al acabar, si ha llegado. Tocarlo
+/// abre la app. Solo el progreso: ni el nombre del archivo ni para quién es.
+struct SubidaEnVivo: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: SubidaAtributos.self) { ctx in
+            SubidaBloqueada(estado: ctx.state)
+                .activityBackgroundTint(Paleta.nocheHonda.opacity(0.96))
+                .activitySystemActionForegroundColor(Paleta.blanco)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Image(systemName: SubidaBloqueada.icono(ctx.state)).font(.system(size: 22, weight: .semibold)).foregroundStyle(SubidaBloqueada.color(ctx.state))
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if ctx.state.estado == "subiendo" { Text(SubidaBloqueada.porcentaje(ctx.state)).font(.cifra(20)).foregroundStyle(Paleta.blanco).monospacedDigit() }
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    Text(SubidaBloqueada.titulo(ctx.state)).font(.system(size: 15, weight: .bold)).foregroundStyle(Paleta.blanco).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if ctx.state.estado == "subiendo" { ProgressView(value: ctx.state.p).tint(Paleta.lavanda) }
+                    else { Text(SubidaBloqueada.texto(ctx.state)).font(.system(size: 13)).foregroundStyle(Paleta.lavanda).lineLimit(2) }
+                }
+            } compactLeading: {
+                Image(systemName: SubidaBloqueada.icono(ctx.state)).font(.system(size: 12, weight: .bold)).foregroundStyle(SubidaBloqueada.color(ctx.state))
+            } compactTrailing: {
+                if ctx.state.estado == "subiendo" { Text(SubidaBloqueada.porcentaje(ctx.state)).font(.system(size: 12, weight: .bold)).foregroundStyle(Paleta.lavanda).monospacedDigit() }
+                else { Image(systemName: ctx.state.estado == "hecha" ? "checkmark" : "exclamationmark").font(.system(size: 11, weight: .bold)).foregroundStyle(SubidaBloqueada.color(ctx.state)) }
+            } minimal: {
+                if ctx.state.estado == "subiendo" {
+                    ProgressView(value: ctx.state.p) { Image(systemName: "arrow.up").font(.system(size: 9, weight: .bold)) }
+                        .progressViewStyle(.circular).tint(Paleta.lavanda)
+                } else {
+                    Image(systemName: SubidaBloqueada.icono(ctx.state)).font(.system(size: 12, weight: .bold)).foregroundStyle(SubidaBloqueada.color(ctx.state))
+                }
+            }
+        }
+    }
+}
+
+struct SubidaBloqueada: View {
+    let estado: SubidaAtributos.ContentState
+
+    static func titulo(_ e: SubidaAtributos.ContentState) -> String {
+        switch e.estado {
+        case "hecha": return "Vídeo subido"
+        case "fallo": return "No se ha podido subir"
+        default: return e.n > 1 ? "Subiendo \(e.n) vídeos" : "Subiendo tu vídeo"
+        }
+    }
+    static func texto(_ e: SubidaAtributos.ContentState) -> String {
+        switch e.estado {
+        case "hecha": return "Ya está en FBE Equipo."
+        case "fallo": return "Abre FBE Equipo y se vuelve a intentar."
+        default: return "Puedes bloquear el iPhone: sigue subiéndose."
+        }
+    }
+    static func porcentaje(_ e: SubidaAtributos.ContentState) -> String { "\(Int((min(max(e.p, 0), 1) * 100).rounded(.down))) %" }
+    static func icono(_ e: SubidaAtributos.ContentState) -> String {
+        e.estado == "hecha" ? "checkmark.circle.fill" : e.estado == "fallo" ? "exclamationmark.triangle.fill" : "arrow.up.circle.fill"
+    }
+    static func color(_ e: SubidaAtributos.ContentState) -> Color { e.estado == "hecha" ? Paleta.verde : e.estado == "fallo" ? Paleta.coral : Paleta.lavanda }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Image(systemName: Self.icono(estado)).font(.system(size: 30, weight: .semibold)).foregroundStyle(Self.color(estado))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Self.titulo(estado)).font(.system(size: 16, weight: .bold)).foregroundStyle(Paleta.blanco).lineLimit(1)
+                    Spacer(minLength: 8)
+                    if estado.estado == "subiendo" { Text(Self.porcentaje(estado)).font(.cifra(18)).foregroundStyle(Paleta.blanco).monospacedDigit() }
+                }
+                if estado.estado == "subiendo" { ProgressView(value: estado.p).tint(Paleta.lavanda).accessibilityHidden(true) }
+                Text(Self.texto(estado)).font(.system(size: 12)).foregroundStyle(Paleta.lavanda).lineLimit(2)
+            }
+        }
+        .padding(16)
+        .accessibilityElement(children: .combine)
+    }
+}

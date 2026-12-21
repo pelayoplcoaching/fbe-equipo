@@ -22,6 +22,7 @@ struct FBEWidgets: WidgetBundle {
         PorRevisarWidget()
         EscribirWidget()
         DescansoVivo()
+        SubidaEnVivo()
         if #available(iOSApplicationExtension 18.0, *) {
             ControlSesion()
             ControlDescanso()

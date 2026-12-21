@@ -7,6 +7,9 @@
 import Foundation
 import AVFoundation
 import UIKit
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 
 final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
     static let shared = SubidasFondo()
@@ -69,6 +72,12 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
             t.taskDescription = id
             self.guardarEstado(id, ["estado": "subiendo", "fichero": fichero.lastPathComponent])
             t.resume()
+            // (1.0.10, F23) un vídeo grande: «Subiendo tu vídeo» en la pantalla bloqueada
+            #if canImport(ActivityKit)
+            if comprimir, #available(iOS 16.2, *), let tam = (try? FileManager.default.attributesOfItem(atPath: fichero.path)[.size]) as? Int64 {
+                DispatchQueue.main.async { SubidaVivo.shared.empezar(id: id, total: tam) }
+            }
+            #endif
             alEmpezar(true, nil)
         }
         guard comprimir else { lanzar(origen); return }
@@ -122,7 +131,12 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
     // MARK: URLSessionTaskDelegate
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
         guard let id = task.taskDescription else { return }
-        DispatchQueue.main.async { self.alCambiar?(["id": id, "estado": "subiendo", "enviado": totalBytesSent, "total": totalBytesExpectedToSend]) }
+        DispatchQueue.main.async {
+            self.alCambiar?(["id": id, "estado": "subiendo", "enviado": totalBytesSent, "total": totalBytesExpectedToSend])
+            #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) { SubidaVivo.shared.progreso(id: id, enviado: totalBytesSent, total: totalBytesExpectedToSend) }
+            #endif
+        }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
@@ -136,7 +150,12 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
         guardarEstado(id, e)
         // el archivo ya no hace falta (ni el comprimido)
         for x in ["dat", "c.mov", "c.mp4"] { try? FileManager.default.removeItem(at: archivo(id, x)) }
-        DispatchQueue.main.async { self.alCambiar?(e) }
+        DispatchQueue.main.async {
+            self.alCambiar?(e)
+            #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) { SubidaVivo.shared.acabar(id: id, resultado: ok ? "hecha" : cancelada ? "cancelada" : "fallo") }
+            #endif
+        }
     }
 
     func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
@@ -153,3 +172,72 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
         UserDefaults.standard.set(todo, forKey: claveEstado)
     }
 }
+
+#if canImport(ActivityKit)
+/// (1.0.10, F23) «Subiendo tu vídeo» en la pantalla bloqueada y en la isla, con lo que va de todos los vídeos que se suben (de
+/// 15 MB o más; los pequeños acaban antes de bloquear el móvil). Al acabar: «Vídeo subido» un minuto o, si alguno falla, «No se
+/// ha podido subir» unos minutos (la app lo reintenta al abrirla). Solo en el hilo principal.
+@available(iOS 16.2, *)
+final class SubidaVivo {
+    static let shared = SubidaVivo()
+    static let minimo: Int64 = 15 * 1024 * 1024
+    private var subidas: [String: (enviado: Int64, total: Int64)] = [:]
+    private var fallos = 0
+    private var hechas = 0
+    private var ultimoP: Double = -1
+    private var ultimaVez = Date.distantPast
+
+    func empezar(id: String, total: Int64) {
+        guard total >= Self.minimo, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        subidas[id] = (0, total)
+        publicar(forzar: true)
+    }
+
+    func progreso(id: String, enviado: Int64, total: Int64) {
+        guard subidas[id] != nil else { return }
+        subidas[id] = (enviado, max(total, 1))
+        publicar(forzar: false)
+    }
+
+    func acabar(id: String, resultado: String) {
+        let estaba = subidas.removeValue(forKey: id) != nil
+        if estaba, resultado == "fallo" { fallos += 1 }
+        if estaba, resultado == "hecha" { hechas += 1 }
+        if subidas.isEmpty { cerrar() } else if estaba { publicar(forzar: true) }
+    }
+
+    private var estado: SubidaAtributos.ContentState {
+        let e = subidas.values.reduce(Int64(0)) { $0 + $1.enviado }, t = subidas.values.reduce(Int64(0)) { $0 + $1.total }
+        return .init(p: t > 0 ? min(1, Double(e) / Double(t)) : 0, estado: "subiendo", n: subidas.count)
+    }
+
+    /// Como mucho cada 4 % o cada 5 segundos (iOS limita cuántas veces se puede cambiar)
+    private func publicar(forzar: Bool) {
+        let s = estado
+        guard forzar || abs(s.p - ultimoP) >= 0.04 || Date().timeIntervalSince(ultimaVez) >= 5 else { return }
+        ultimoP = s.p
+        ultimaVez = Date()
+        let contenido = ActivityContent(state: s, staleDate: nil, relevanceScore: 30)
+        if let a = Activity<SubidaAtributos>.activities.first {
+            Task { await a.update(contenido) }
+        } else {
+            _ = try? Activity.request(attributes: SubidaAtributos(titulo: "Subiendo"), content: contenido, pushType: nil)
+        }
+    }
+
+    private func cerrar() {
+        let fallo = fallos > 0, alguna = hechas > 0
+        fallos = 0
+        hechas = 0
+        ultimoP = -1
+        let final = SubidaAtributos.ContentState(p: 1, estado: fallo ? "fallo" : "hecha", n: 0)
+        // (si se cancelaron todas, se quita sin decir nada)
+        let politica: ActivityUIDismissalPolicy = fallo ? .after(Date().addingTimeInterval(300)) : alguna ? .after(Date().addingTimeInterval(60)) : .immediate
+        Task {
+            for a in Activity<SubidaAtributos>.activities {
+                await a.end(ActivityContent(state: final, staleDate: nil), dismissalPolicy: politica)
+            }
+        }
+    }
+}
+#endif
