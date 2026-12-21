@@ -161,7 +161,7 @@ check(/enElIphone/.test(dictar) && /ia-iphone\.js/.test(dictar), '«Dictar» (no
 const voz = leer('web/src/ui/chat/NotaVoz.jsx');
 check(/sesionAudio\('playback'\)/.test(voz) && (voz.match(/sesionAudio\('auto'\)/g) || []).length >= 3, 'las notas de voz suenan con el iPhone en silencio y, al pararse, todo vuelve a lo de siempre');
 check(/if \(mio \|\| !pluginNativo\('FbeApp'\)\?\.vozTranscribir\) return reproductor/.test(voz) && /TextoVoz/.test(voz), '«Pasar a texto» solo en las recibidas y solo en la app de iPhone');
-const textoVoz = leer('web/src/ui/chat/TextoVoz.jsx');
+const textoVoz = leer('web/src/ui/chat/TextoVoz.jsx') + leer('web/src/ui/chat/voz-textos.js');   // (audios, 21/12/2026: lo que se guarda, en voz-textos.js)
 check(/fbe-transcripciones/.test(textoVoz) && /const MAX = 300/.test(textoVoz), 'el texto se guarda en el propio móvil (hasta 300 notas), no en la base');
 const ia = leer('web/src/datos/ia-iphone.js');
 check(/'audio\/mp4': 'm4a'/.test(ia) && !/webm/.test(ia), 'solo se intenta con los audios que el iPhone sabe leer (no los .webm de Chrome)');
