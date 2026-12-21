@@ -11,7 +11,7 @@
    nada: cualquier regla propia de un componente manda sobre esta. */
 :where(button, [role="button"], [role="tab"], summary, a[href], label.interruptor-fila):where(:not(:disabled, [aria-disabled="true"])):active { opacity: var(--op-deshabilitado); }
 /* Los que ya tenían su respuesta (se encogen o cambian de fondo) no se atenúan además */
-.btn:active, .tab:active, .dia:active, .tarjeta-atleta:active, .fila-dia:active, .respuesta:active, .entreno:active, .vitrina-fila:active, .fila-semana:active,
+.btn:active, .tab:active, .dia:active, .tarjeta-atleta:active, .fila-dia:active, .respuesta:active, .entreno:active, .fila-semana:active,
 .paso button:active, .paso-grande button:active, .btn-avatar:active, .accion-fila:active, .opciones-grandes button:active, .trofeo-tarjeta:active, .dial:active,
 .chat-micro:active, .hoja-cab:active, .plegable-hoy > summary:active, .rejilla-secciones button:active { opacity: 1; }
 
