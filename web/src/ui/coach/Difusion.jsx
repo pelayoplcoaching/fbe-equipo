@@ -92,10 +92,18 @@ function HojaLista({ lista, atletas, alCerrar, alGuardada }) {
   );
 }
 
-function HojaEscribirDifusion({ lista, atletas, alCerrar, alEnviado }) {
+// (1.0.10, F18) inicial: { archivo, texto }, lo compartido desde otra app (Compartido.jsx, RecibirCompartidoCoach)
+export function HojaEscribirDifusion({ lista, atletas, alCerrar, alEnviado, inicial = null }) {
   const { api, aviso } = useApp();
-  const [texto, setTexto] = useState('');
-  const [adjunto, setAdjunto] = useState(null); // { archivo, url, esPdf, esVideo, paginas }
+  const [texto, setTexto] = useState(inicial?.texto || '');
+  const [adjunto, setAdjunto] = useState(() => {
+    const f = inicial?.archivo;
+    if (!f) return null;
+    if (f.type === 'application/pdf') return { archivo: f, esPdf: true, paginas: null };
+    let url = null;
+    try { url = URL.createObjectURL(f); } catch { /* */ }
+    return { archivo: f, url, esVideo: /^video\//.test(f.type || '') };
+  }); // { archivo, url, esPdf, esVideo, paginas }
   const [enviando, setEnviando] = useState(false);
   const [programar, setProgramar] = useState(false);
   const [encuesta, setEncuesta] = useState(false); // v0.56: una encuesta a la lista (cada uno, la suya)

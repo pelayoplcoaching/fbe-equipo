@@ -122,10 +122,15 @@ const resumen = (fs) => {
 };
 
 // Coach: lo que ha compartido, a la conversación que elija (se abre con ello en sus adjuntos)
-export function RecibirCompartidoCoach({ alAbrirChat }) {
+// (1.0.10, F18) cargarListas y HojaLista: las listas de difusión del coach y su hoja para escribir (los pone CoachApp: son
+// del coach y el atleta no los descarga)
+export function RecibirCompartidoCoach({ alAbrirChat, cargarListas = null, HojaLista = null }) {
   const { api, aviso } = useApp();
   const [archivos, setArchivos] = useState(null);
   const atletas = useCarga(() => (archivos ? api.atletas() : Promise.resolve([])), [!!archivos]);
+  // (1.0.10, F18) sus listas de difusión: con un solo archivo (o solo un texto), también a una lista
+  const listas = useCarga(() => (archivos && cargarListas ? Promise.resolve(cargarListas()).catch(() => []) : Promise.resolve([])), [!!archivos]);
+  const [difusion, setDifusion] = useState(null);
   useEffect(() => {
     const recibir = (ok) => leerCompartidos().then((fs) => { if (fs.length || textoFuera) setArchivos(fs); else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error'); });
     // (1.0.4) en la app de iPhone, lo compartido desde Fotos: al abrir y al volver a la app
@@ -145,6 +150,11 @@ export function RecibirCompartidoCoach({ alAbrirChat }) {
     if (a) elegir(a);
   }, [archivos, atletas.datos]);
   if (!archivos) return null;
+  const aLista = !!HojaLista && archivos.length <= 1 && (listas.datos || []).length > 0;
+  if (difusion) {
+    const A = [...(atletas.datos || [])].sort((a, b) => (a.estado === 'baja') - (b.estado === 'baja') || a.nombre.localeCompare(b.nombre));
+    return <HojaLista lista={difusion} atletas={A} inicial={{ archivo: archivos[0] || null, texto: textoFuera }} alCerrar={() => setDifusion(null)} alEnviado={() => { textoFuera = ''; setDifusion(null); setArchivos(null); }} />;
+  }
   return (
     <Hoja titulo="Enviar a…" alCerrar={() => setArchivos(null)} medio>
       <p class="peq secundario"><Icono n="clip" /> {resumen(archivos)}. Elige la conversación: se abre con ello listo para enviar (puedes añadir un pie).</p>
@@ -153,6 +163,14 @@ export function RecibirCompartidoCoach({ alAbrirChat }) {
         <ul class="lista hoja-acciones">
           {lista.map((a) => <li key={a.id}><button type="button" class="accion-fila" onClick={() => elegir(a)}><span class="ico"><Icono n="mensaje" /></span><span class="pila-xs"><strong>{a.nombre}</strong></span><Icono n="derecha" class="cola" /></button></li>)}
         </ul>
+      )}
+      {aLista && (
+        <>
+          <h3 class="sub-seccion">A una lista de difusión</h3>
+          <ul class="lista hoja-acciones">
+            {listas.datos.map((l) => <li key={l.id}><button type="button" class="accion-fila" onClick={() => setDifusion(l)}><span class="ico"><Icono n="equipo" /></span><span class="pila-xs"><strong>{l.nombre}</strong><span class="peq secundario">Le llega a cada uno en su chat</span></span><Icono n="derecha" class="cola" /></button></li>)}
+          </ul>
+        </>
       )}
     </Hoja>
   );

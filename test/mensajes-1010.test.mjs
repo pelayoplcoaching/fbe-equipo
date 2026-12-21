@@ -262,5 +262,15 @@ console.log('F27, los mensajes en el Apple Watch (apagado de serie; Pelayo, 21/1
   check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.81' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260, 'su aviso corto (2026-12.81)');
 }
 
+console.log('F18, el coach: lo compartido, también a una lista de difusión');
+{
+  const comp = leer('web/src/ui/Compartido.jsx');
+  const coachApp = leer('web/src/ui/coach/CoachApp.jsx');
+  const dif = leer('web/src/ui/coach/Difusion.jsx');
+  check(/export function HojaEscribirDifusion\(\{ lista, atletas, alCerrar, alEnviado, inicial = null \}\)/.test(dif) && /useState\(inicial\?\.texto \|\| ''\)/.test(dif), 'la hoja de difusión acepta lo compartido (un archivo y el texto)');
+  check(/const aLista = !!HojaLista && archivos\.length <= 1 && \(listas\.datos \|\| \[\]\)\.length > 0;/.test(comp) && /A una lista de difusión/.test(comp), 'con un solo archivo (o solo un texto), en «Enviar a…» salen sus listas');
+  check(!/listasDifusion|coach\/Difusion/.test(comp) && /cargarListas=\{\(\) => api\.listasDifusion\(\)\} HojaLista=\{HojaEscribirDifusion\}/.test(coachApp), 'lo del coach lo pone CoachApp (el atleta no lo descarga)');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

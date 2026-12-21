@@ -54,6 +54,8 @@ const CORTAS = { revision: 'Semanal', radar: 'Escribir' };
 // v0.55: «#mensajes/<atleta>» (al tocar la notificación de un mensaje): Mensajes, con esa conversación abierta
 // (mensajes con la app oficial, B62) un mensaje nuevo con la app abierta en otra pantalla, en un aviso de la app
 const AvisoDentro = perezoso(() => import('../AvisoDentro.jsx'), 'AvisoDentro', { mientras: null });
+// (1.0.10, F18) lo compartido desde otra app, también a una lista de difusión
+const HojaEscribirDifusion = perezoso(() => import('./Difusion.jsx'), 'HojaEscribirDifusion', { mientras: null });
 const RUTA_CHAT = /^mensajes\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const chatDeRuta = (h) => (RUTA_CHAT.exec(h) || [])[1] || null;
 
@@ -240,7 +242,8 @@ export function CoachApp() {
 
   return (
     <>
-    <RecibirCompartidoCoach alAbrirChat={(id) => { setFicha(null); setTab('mensajes'); setPeticion({ tab: 'mensajes', atletaId: id, id: Date.now() }); }} />
+    <RecibirCompartidoCoach alAbrirChat={(id) => { setFicha(null); setTab('mensajes'); setPeticion({ tab: 'mensajes', atletaId: id, id: Date.now() }); }}
+      cargarListas={() => api.listasDifusion()} HojaLista={HojaEscribirDifusion} />
     <div class="app coach" inert={buscar ? '' : undefined} aria-hidden={buscar ? 'true' : undefined}>
       <nav class="tabs" aria-label="Secciones">
         <div ref={barra} class={`tabs-in ${reparto.barra.filter(([t]) => t !== 'cuenta').length >= 7 ? 'tabs-muchas' : ''}`}>
