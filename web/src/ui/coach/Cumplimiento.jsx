@@ -1,9 +1,12 @@
 import { useState } from 'preact/hooks';
 import { useApp, useCarga } from '../comunes.jsx';
 import { InformeBloque, ListaInformes } from '../InformeBloque.jsx';
+import { perezoso } from '../perezoso.jsx';
 import { desdeISO, hoyISO, lunesDe } from '../../logica/fechas.js';
 import { textoDiasSemana } from '../../logica/semana-natural.js';
 
+// (21/12/2026) «El bloque, resumido»: se lo pasa el coach al informe, que también ve el atleta (así su app no lo carga)
+const BloqueResumido = perezoso(() => import('./BloqueResumido.jsx'), 'BloqueResumido', { mientras: null });
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const corta = (iso) => { const d = desdeISO(iso); return `${d.getDate()} ${MES[d.getMonth()]}`; };
 const clase = (p) => (p == null ? '' : p >= 90 ? 'ok' : p >= 75 ? 'medio' : 'bajo');
@@ -64,7 +67,7 @@ export function CumplimientoYBloques({ atletaId, diasSemana = null }) {
         <h2>Informes de sus bloques</h2>
         <ListaInformes informes={informes} alAbrir={setAbierto} coach />
       </section>
-      {abierto && <InformeBloque informe={abierto} salud coach atletaId={atletaId} alCerrar={() => setAbierto(null)} />}
+      {abierto && <InformeBloque informe={abierto} salud coach atletaId={atletaId} Resumen={BloqueResumido} alCerrar={() => setAbierto(null)} />}
     </>
   );
 }

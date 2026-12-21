@@ -22,7 +22,7 @@ async function abrirFoto(url) {
   }
   try { const img = new Image(); img.src = u; await img.decode(); return { img, ancho: img.naturalWidth, alto: img.naturalHeight, soltar: () => { if (u !== url) URL.revokeObjectURL(u); } }; } catch { if (u !== url) URL.revokeObjectURL(u); throw new Error('No se ha podido abrir la foto'); }
 }
-const FONDO = '#17101F';
+const FONDO = '#140B3A';
 function pintarFoto(x, f, a, alfa = 1) {
   x.save(); x.globalAlpha = alfa; x.translate(a.x, a.y); x.rotate(a.giro); x.scale(a.escala, a.escala); x.drawImage(f.img, 0, 0); x.restore();
 }
