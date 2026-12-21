@@ -193,5 +193,11 @@ console.log('F26, las notas de voz al oído');
   check(/typeof F\?\.alOido === 'function'/.test(voz), 'con la 1.0.9 o antes, nada');
 }
 
+console.log('Belleza G 83, «A quién escribir» con la foto de cada atleta');
+{
+  const cw = leer('nativa/ios/App/FBEWidgets/CoachWidgets.swift');
+  check(/if pleno, let datos = AlmacenWidgets\.fotoAtleta\(p\.id\), let foto = UIImage\(data: datos\)/.test(cw) && /\} else if pleno \{/.test(cw), 'con su foto (la de los avisos); sin ella o en modo tintado, sus iniciales');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

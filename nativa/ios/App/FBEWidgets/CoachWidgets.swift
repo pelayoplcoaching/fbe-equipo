@@ -405,7 +405,14 @@ struct EscribirVista: View {
         let cumple = p.motivo.lowercased().contains("cumple")
         let fondo = Circle().fill(LinearGradient(colors: [c.opacity(0.85), c], startPoint: .top, endPoint: .bottom))
         Group {
-            if pleno {
+            // (1.0.10, belleza G 83) con su foto, si la app la ha dejado para los avisos (AlmacenWidgets.fotoAtleta); en el modo
+            // tintado de la pantalla de inicio, las iniciales (una foto tintada no se reconoce)
+            if pleno, let datos = AlmacenWidgets.fotoAtleta(p.id), let foto = UIImage(data: datos) {
+                Image(uiImage: foto).resizable().scaledToFill()
+                    .frame(width: 28, height: 28).clipShape(Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
+                    .accessibilityHidden(true)
+            } else if pleno {
                 // (premium 286) las iniciales, con aire entre letras y su sombra
                 // (excelsior 471) las iniciales no se leen: el nombre va al lado
                 Text(p.ini).font(.system(size: 11, weight: .bold)).tracking(0.4).foregroundStyle(Paleta.blanco).accessibilityHidden(true)
