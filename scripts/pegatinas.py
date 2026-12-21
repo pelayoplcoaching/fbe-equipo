@@ -35,8 +35,13 @@ def sin_verde(im):
     r, g, b, a = im.split()
     # cuánto «más verde que lo demás» es cada punto (0 en el lobo, alto en el fondo)
     exceso = ImageChops.subtract(g, ImageChops.lighter(r, b))
-    # de 40 (lobo) a 110 (fondo): de opaco a transparente
-    alfa = exceso.point(lambda v: 255 if v <= 40 else 0 if v >= 110 else int(255 * (110 - v) / 70))
+    # el verde de esta imagen (no siempre sale el mismo): la mediana del borde
+    w, h = im.size
+    borde = sorted([exceso.getpixel((x, y)) for x in range(0, w, 16) for y in (2, h - 3)] + [exceso.getpixel((x, y)) for y in range(0, h, 16) for x in (2, w - 3)])
+    fondo = max(60, borde[len(borde) // 2])
+    hi, lo = fondo * 0.82, fondo * 0.38
+    # de «lo» (lobo) a «hi» (fondo): de opaco a transparente
+    alfa = exceso.point(lambda v: 255 if v <= lo else 0 if v >= hi else int(255 * (hi - v) / (hi - lo)))
     alfa = ImageChops.multiply(alfa, a)
     # sin el halo verde: en los puntos del borde, el verde no pasa del mayor de los otros dos
     g2 = ImageChops.darker(g, ImageChops.lighter(r, b).point(lambda v: min(255, v + 12)))
@@ -55,22 +60,37 @@ def letra(tam):
     sys.exit('Falta la letra Archivo Black (fonts-archivo / Google Fonts)')
 
 
-def rotulo_en(lienzo, texto, alto_libre):
-    """Lo que pone, abajo y centrado: blanco con borde morado noche, en una o dos líneas que quepan."""
+def maquetar(texto):
+    """Cómo van las letras: en una línea o en dos (lo que deje la letra más grande, como mucho 150 px y 210 de alto)."""
+    d = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
+    ancho_max, alto_max = LADO - 110, 230
+    palabras = texto.split()
+    opciones = [[texto]]
+    if len(palabras) > 1:
+        # el corte que deja las dos líneas más parecidas
+        cortes = [(' '.join(palabras[:i]), ' '.join(palabras[i:])) for i in range(1, len(palabras))]
+        opciones.append(list(min(cortes, key=lambda c: abs(len(c[0]) - len(c[1])))))
+    mejor = None
+    for lineas in opciones:
+        for tam in range(150, 40, -4):
+            f = letra(tam)
+            borde = max(8, tam // 9)
+            cajas = [d.textbbox((0, 0), l, font=f, stroke_width=borde) for l in lineas]
+            alto = sum(c[3] - c[1] for c in cajas) + (len(lineas) - 1) * tam // 8
+            if max(c[2] - c[0] for c in cajas) <= ancho_max and alto <= alto_max:
+                # (una línea gana a dos si su letra no es mucho más pequeña)
+                puntos = tam * (1.12 if len(lineas) == 1 else 1)
+                if not mejor or puntos > mejor[0]:
+                    mejor = (puntos, lineas, f, tam, borde, cajas, alto)
+                break
+    return mejor[1:]
+
+
+def rotulo_en(lienzo, maqueta):
+    """Lo que pone, abajo y centrado: blanco con borde morado noche."""
+    lineas, f, tam, borde, cajas, alto = maqueta
     d = ImageDraw.Draw(lienzo)
-    ancho_max = LADO - 120
-    lineas = [texto]
-    if len(texto) > 16:
-        lineas = textwrap.wrap(texto, width=max(10, (len(texto) + 1) // 2 + 2)) or [texto]
-        lineas = lineas[:2] if len(lineas) <= 2 else [' '.join(lineas[:-1]), lineas[-1]]
-    for tam in range(150, 40, -4):
-        f = letra(tam)
-        borde = max(8, tam // 9)
-        cajas = [d.textbbox((0, 0), l, font=f, stroke_width=borde) for l in lineas]
-        alto = sum(c[3] - c[1] for c in cajas) + (len(lineas) - 1) * tam // 8
-        if max(c[2] - c[0] for c in cajas) <= ancho_max and alto <= alto_libre:
-            break
-    y = LADO - 40 - alto
+    y = LADO - 36 - alto
     for l, c in zip(lineas, cajas):
         w = c[2] - c[0]
         d.text(((LADO - w) / 2 - c[0], y - c[1]), l, font=f, fill=(255, 255, 255, 255), stroke_width=borde, stroke_fill=NOCHE + (255,))
@@ -79,13 +99,14 @@ def rotulo_en(lienzo, texto, alto_libre):
 
 def pegatina(png, texto):
     dibujo = recortar(sin_verde(Image.open(png)))
-    # el dibujo, en lo de arriba (deja abajo sitio para las letras, que pisan un poco el dibujo, como en una pegatina)
-    alto_rot = 230 if len(texto) <= 16 else 330
-    caja_w, caja_h = LADO - 140, LADO - 60 - alto_rot + 90
+    maqueta = maquetar(texto)
+    alto_rot = maqueta[-1] + 36
+    # el dibujo, en lo de arriba (las letras pisan un poco el dibujo, como en una pegatina)
+    caja_w, caja_h = LADO - 120, LADO - 40 - alto_rot + 70
     esc = min(caja_w / dibujo.width, caja_h / dibujo.height)
     dibujo = dibujo.resize((max(1, round(dibujo.width * esc)), max(1, round(dibujo.height * esc))), Image.LANCZOS)
     capa = Image.new('RGBA', (LADO, LADO), (0, 0, 0, 0))
-    capa.paste(dibujo, ((LADO - dibujo.width) // 2, 50 + (caja_h - dibujo.height) // 2), dibujo)
+    capa.paste(dibujo, ((LADO - dibujo.width) // 2, 30 + (caja_h - dibujo.height) // 2), dibujo)
     # el borde blanco (la silueta, engordada) y una sombra suave debajo
     alfa = capa.split()[3].point(lambda v: 255 if v > 40 else 0)
     silueta = alfa.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(1.2))
@@ -95,7 +116,7 @@ def pegatina(png, texto):
     blanco = Image.new('RGBA', (LADO, LADO), (255, 255, 255, 0))
     blanco.putalpha(silueta)
     lienzo = Image.alpha_composite(Image.alpha_composite(sombra, blanco), capa)
-    rotulo_en(lienzo, texto, alto_rot)
+    rotulo_en(lienzo, maqueta)
     return lienzo
 
 

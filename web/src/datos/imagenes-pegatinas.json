@@ -1,1 +1,202 @@
-{}
+{
+"p001": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p001-256.043f6203.webp",
+"512": "imagenes/pegatinas/p001-512.429515d6.webp"
+}
+},
+"p002": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p002-256.3c5034bc.webp",
+"512": "imagenes/pegatinas/p002-512.437f3954.webp"
+}
+},
+"p003": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p003-256.3c96c2d6.webp",
+"512": "imagenes/pegatinas/p003-512.1afc5a5c.webp"
+}
+},
+"p004": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p004-256.bd506593.webp",
+"512": "imagenes/pegatinas/p004-512.3870ae1f.webp"
+}
+},
+"p005": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p005-256.22953d86.webp",
+"512": "imagenes/pegatinas/p005-512.48dbf407.webp"
+}
+},
+"p006": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p006-256.2e86d6b8.webp",
+"512": "imagenes/pegatinas/p006-512.617deb11.webp"
+}
+},
+"p007": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p007-256.4cba2005.webp",
+"512": "imagenes/pegatinas/p007-512.31bfcc01.webp"
+}
+},
+"p008": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p008-256.07743839.webp",
+"512": "imagenes/pegatinas/p008-512.4adc1794.webp"
+}
+},
+"p009": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p009-256.af2e9ed8.webp",
+"512": "imagenes/pegatinas/p009-512.0548e112.webp"
+}
+},
+"p010": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p010-256.d1622a69.webp",
+"512": "imagenes/pegatinas/p010-512.13692ae0.webp"
+}
+},
+"p011": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p011-256.25973807.webp",
+"512": "imagenes/pegatinas/p011-512.cb8f4f69.webp"
+}
+},
+"p012": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p012-256.59670f0d.webp",
+"512": "imagenes/pegatinas/p012-512.fe1cf173.webp"
+}
+},
+"p013": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p013-256.2421a977.webp",
+"512": "imagenes/pegatinas/p013-512.34a90283.webp"
+}
+},
+"p014": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p014-256.22b6430e.webp",
+"512": "imagenes/pegatinas/p014-512.d57530d7.webp"
+}
+},
+"p015": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p015-256.7bfe119d.webp",
+"512": "imagenes/pegatinas/p015-512.05e57132.webp"
+}
+},
+"p016": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p016-256.81a0234f.webp",
+"512": "imagenes/pegatinas/p016-512.613f8bae.webp"
+}
+},
+"p017": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p017-256.c896188d.webp",
+"512": "imagenes/pegatinas/p017-512.acd42ab4.webp"
+}
+},
+"p018": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p018-256.5fbca65e.webp",
+"512": "imagenes/pegatinas/p018-512.60799901.webp"
+}
+},
+"p019": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p019-256.eb2f2e83.webp",
+"512": "imagenes/pegatinas/p019-512.70e1df11.webp"
+}
+},
+"p020": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"256": "imagenes/pegatinas/p020-256.23672cc4.webp",
+"512": "imagenes/pegatinas/p020-512.6c04e9dc.webp"
+}
+}
+}
