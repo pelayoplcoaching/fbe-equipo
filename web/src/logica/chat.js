@@ -299,3 +299,9 @@ export function ampliarVentana(v, desde, todo = false) {
   const j = todo ? 0 : i - PASO_CHAT;
   return { desde: j <= 20 ? null : claveMsg(v[j]), cambia: true };
 }
+
+// (1.0.10, F22) La nota de vídeo (como en Telegram): un vídeo de hasta un minuto que se ve en un círculo. Va como un vídeo
+// más del chat (adjunto), con su marca en el nombre del archivo: sin migración, y en una app más antigua sale como un vídeo.
+export const NOTA_VIDEO = 'Nota de vídeo';
+export const NOTA_VIDEO_MAX_SEG = 60;
+export const esNotaVideo = (a) => !!a && a.tipo === 'adjunto' && /^video\//.test(a.mime || '') && a.nombre === NOTA_VIDEO;

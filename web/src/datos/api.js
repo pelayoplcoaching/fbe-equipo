@@ -62,7 +62,7 @@ import { resumenCorredor } from '../logica/carrera-avisos.js';
 import { limpiarManana } from '../logica/carrera-salud.js';
 import { REACCIONES_CHAT, siguienteReaccion, medioDe } from '../logica/mensajes.js';
 import { paraGuardarPropio, imagenValida, CLAVES_HUECO } from '../logica/a-medida.js';
-import { planDifusion, planReenvio, nombreSeguroPdf, PDF_MAX_MB, hastaFijado, fijadoVigente, hastaSilencio, silenciado } from '../logica/chat.js';
+import { planDifusion, planReenvio, nombreSeguroPdf, PDF_MAX_MB, hastaFijado, fijadoVigente, hastaSilencio, silenciado, NOTA_VIDEO } from '../logica/chat.js';
 import { textoSerieVideo, serieValida, puntuacionValida, checklistValido, limpiarChecklist, tempoValido, plantillaValida, limpiarPlantilla, estadoVideo, tecnicaPorEjercicio } from '../logica/tecnica.js';
 import { limpiarTextoRecordatorio, textoRecordatorioValido, recordatorioValido, sugerenciasRecordatorio, frasesPara, fraseValida, limpiarTextoFrase, frasesSugeridas, limpiarAutoevaluacion, autoevaluacionValida, mejorVideo, estadisticasRevision as estadisticasCola } from '../logica/correccion.js';
 import { repsManualValidas } from '../logica/repeticiones.js';
@@ -4064,7 +4064,7 @@ export function crearApi(backend, opciones = {}) {
     // respondeA (v0.54): el mensaje que cita (con foto o vídeo, el primero de varios lo lleva)
     // clienteId (v0.55): el id del móvil (sin repetir al reintentar). Un PDF (v0.55, migración 033) va como documento del
     // chat, con su nombre (saneado) y sus páginas (si se saben); la ruta la genera la app.
-    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false }) {
+    async enviarMensaje(atletaId, { texto = '', archivo = null, autor, enDiario = false, poster = null, duracion_seg = null, enviarEn = null, respondeA = null, clienteId = null, paginas = null, onda = null, alProgreso = null, senal = null, derivado_de = null, importante = false, notaVideo = false }) {
       const t = String(texto || '').trim();
       if (enviarEn) {
         if (archivo) throw new Error('Los mensajes con foto o vídeo no se pueden programar');
@@ -4091,11 +4091,13 @@ export function crearApi(backend, opciones = {}) {
       const fila = await api.subirArchivo(atletaId, archivo, { tipo, nota_atleta: enDiario && t ? t.slice(0, 500) : null, poster: esPdf || esAudio ? null : poster,
         duracion_seg: esPdf ? null : esAudio ? duracionGuardada(duracion_seg, await api.vozLimite()) : duracion_seg, alProgreso, senal,
         ...(esPdf ? { nombre: nombreSeguroPdf(archivo.name), paginas } : {}), ...(esAudio && ondaValida(onda) ? { onda } : {}),
-        ...(derivado_de && tipo === 'adjunto' && /^image\//.test(archivo.type || '') ? { derivado_de } : {}) });
+        ...(derivado_de && tipo === 'adjunto' && /^image\//.test(archivo.type || '') ? { derivado_de } : {}),
+        // (1.0.10, F22) la nota de vídeo: un vídeo del chat con su marca
+        ...(notaVideo && esVideo && tipo === 'adjunto' ? { nombre: NOTA_VIDEO } : {}) });
       // (v0.56) «Cancelar» justo cuando acababa de subirse: no sale (y su archivo se retira)
       if (senal?.cancelada) { if (delChat) await api.borrarArchivo(fila).catch(() => {}); const e = new Error('Cancelado'); e.cancelado = true; throw e; }
       try {
-        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? 'Vídeo' : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId, importante: delChat && importante });
+        return await api.comentar({ atletaId, archivoId: fila.id, texto: esAudio ? 'Nota de voz' : t || (esPdf ? 'Documento' : esVideo ? (notaVideo && tipo === 'adjunto' ? NOTA_VIDEO : 'Vídeo') : 'Foto'), autor, respondeA: delChat ? respondeA : null, clienteId, importante: delChat && importante });
       } catch (e) {
         // Sin su mensaje, un adjunto no es nada: se retira (un vídeo del diario se queda, ya está en el diario)
         if (delChat) await api.borrarArchivo(fila).catch(() => {});
@@ -4212,6 +4214,7 @@ export function crearApi(backend, opciones = {}) {
           ...(poster_ruta ? { poster_ruta } : {}), ...(dur != null ? { duracion_seg: dur } : {}),
           ...(tipo === 'documento' ? { nombre: nombreSeguroPdf(nombre || archivo.name), ...(Number.isInteger(paginas) && paginas >= 1 && paginas <= 5000 ? { paginas } : {}) } : {}),
           ...(tipo === 'audio' && ondaValida(onda) ? { onda } : {}),
+          ...(tipo === 'adjunto' && nombre === NOTA_VIDEO && /^video\//.test(archivo.type || '') ? { nombre: NOTA_VIDEO } : {}),
           ...enlaces, ...extras, ...(derivado_de && tipo === 'adjunto' ? { derivado_de } : {}),
         }]).catch(tipo === 'documento' ? falta033 : tipo === 'audio' ? falta034 : Object.keys(extras).length ? falta038 : Object.keys(enlaces).length || derivado_de ? falta035 : (e) => { throw e; });
         try { [fila] = await registrar(extras038); }

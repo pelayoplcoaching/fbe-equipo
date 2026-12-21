@@ -15,7 +15,8 @@ const esProgramado = (c, ahora = Date.now()) => !!c?.enviar_en && Date.parse(c.e
 // Un mensaje cuyo texto es solo la marca de la foto o el vídeo (sin pie)
 // (v0.55) también «Documento», la de un PDF sin pie
 // (v0.56) y «Nota de voz»
-export const esMarcador = (c) => !!(c?.archivo_id || c?.archivoId || c?.archivo) && (c.texto === 'Foto' || c.texto === 'Vídeo' || c.texto === 'Documento' || c.texto === 'Nota de voz');
+// (1.0.10) y «Nota de vídeo»
+export const esMarcador = (c) => !!(c?.archivo_id || c?.archivoId || c?.archivo) && (c.texto === 'Foto' || c.texto === 'Vídeo' || c.texto === 'Documento' || c.texto === 'Nota de voz' || c.texto === 'Nota de vídeo');
 // Qué lleva: 'foto' | 'video' | 'documento' (v0.55, un PDF) | 'archivo' | null (de su archivo, si se sabe; si no, de su marca)
 export function medioDe(c) {
   if (!c) return null;

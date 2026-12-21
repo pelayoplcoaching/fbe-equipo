@@ -1,7 +1,8 @@
 // La 1.0.10 (mensajes con la app oficial, lo que quedó tras la 1.0.9; decisiones de Pelayo del 21/12/2026 en el doc del
 // proyecto «claude/tanda-1-0-10-estado.md»). Uso: node test/mensajes-1010.test.mjs
 import { readFileSync } from 'node:fs';
-import { nuevoPendiente, conPendientes } from '../web/src/logica/chat.js';
+import { nuevoPendiente, conPendientes, esNotaVideo, NOTA_VIDEO, NOTA_VIDEO_MAX_SEG } from '../web/src/logica/chat.js';
+import { esMarcador } from '../web/src/logica/mensajes.js';
 import { crearSalida } from '../web/src/datos/salida.js';
 
 let ok = 0, fallos = 0;
@@ -39,6 +40,26 @@ check(/c\.importante && !eliminado && <span class="burbuja-importante">/.test(ch
 check(/const conImportante = !coach && esApp\(\) && !esAppAndroid\(\);/.test(hoja) && /<AvisosMensajes coach=\{coach \|\| suyo\} \/>/.test(hoja), 'al atleta (en la app de iPhone; no a FBE Esencial), en Avisos → Mensajes: qué es y cómo quitarlo');
 check(/usernotifications\.time-sensitive<\/key>\s*<true\/>/.test(permisos), 'la app lleva el permiso «Time Sensitive Notifications» (activado por Pelayo el 21/12/2026)');
 check(/if \(n\.urgente\) aps\['interruption-level'\] = 'time-sensitive';/.test(apns) && /update public\.notificaciones n set urgente = true/.test(m153), 'el servidor ya lo manda urgente (153 y apns.js)');
+
+console.log('F22, la nota de vídeo (Pelayo la quiere, 21/12/2026)');
+const nv = readFileSync(new URL('../web/src/ui/chat/NotaVideo.jsx', import.meta.url), 'utf8');
+const css = leer('web/src/mensajes-a.css');
+check(NOTA_VIDEO === 'Nota de vídeo' && NOTA_VIDEO_MAX_SEG === 60, 'hasta un minuto');
+check(esNotaVideo({ tipo: 'adjunto', mime: 'video/mp4', nombre: 'Nota de vídeo' }) && !esNotaVideo({ tipo: 'adjunto', mime: 'video/mp4', nombre: null }) && !esNotaVideo({ tipo: 'video_tecnica', mime: 'video/mp4', nombre: 'Nota de vídeo' }) && !esNotaVideo({ tipo: 'adjunto', mime: 'image/jpeg', nombre: 'Nota de vídeo' }) && !esNotaVideo(null),
+  'es un vídeo del chat con su marca en el nombre (sin migración; en una app más antigua, un vídeo normal)');
+check(esMarcador({ archivo: {}, texto: 'Nota de vídeo' }), 'su texto («Nota de vídeo») no sale como pie');
+check(/\.\.\.\(notaVideo && esVideo && tipo === 'adjunto' \? \{ nombre: NOTA_VIDEO \} : \{\}\)/.test(api) && /tipo === 'adjunto' && nombre === NOTA_VIDEO && \/\^video/.test(api), 'al subirla, el archivo lleva la marca (solo un vídeo del chat)');
+check(/notaVideo && tipo === 'adjunto' \? NOTA_VIDEO : 'Vídeo'/.test(api), 'y el mensaje dice «Nota de vídeo» (así sale en la lista y en las notificaciones)');
+check(/importante: !!a\.importante, notaVideo: !!a\.notaVideo/.test(chat) && /notaVideo: !!x\.notaVideo/.test(chat), 'la cola de subidas lleva «importante» y «nota de vídeo» hasta el final');
+check(/puedeNotaVideo\(\) && !editando && <li>/.test(chat) && /<strong>Nota de vídeo<\/strong>/.test(chat), 'se graba desde «Adjuntar» → «Nota de vídeo» (si el navegador o el iPhone pueden grabar)');
+check(/facingMode: frontal \? 'user' : 'environment'/.test(nv) && /if \(s >= NOTA_VIDEO_MAX_SEG\) parar\(\);/.test(nv), 'la cámara de delante de entrada (se puede cambiar) y para sola al minuto');
+check(/videoBitsPerSecond: 1200000/.test(nv), 'ligera: 1,2 Mb/s (un minuto, unos 9 MB)');
+check(/soltar\(\);\n\s*setGrabado/.test(nv) && /return \(\) => \{ vivo = false; soltar\(\); \};/.test(nv), 'la cámara se suelta al parar y al cerrar');
+check(/> Repetir</.test(nv) && /> Enviar</.test(nv) && /Así se verá en el chat\./.test(nv), 'al parar: cómo se verá, «Repetir» y «Enviar»');
+check(/new IntersectionObserver/.test(nv) && /threshold: 0\.6/.test(nv) && /sinMovimiento\(\) \|\| ahorroDatos\(\)/.test(nv), 'en el chat se mueve sin sonido solo a la vista (nada con «reducir movimiento» o ahorro de datos)');
+check(/el\.muted = false; el\.currentTime = 0;/.test(nv), 'un toque: desde el principio, con sonido');
+check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} \/>/.test(chat) && /notaVideo \? 'con-nota-video'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
+check(/\.nota-video:not\(#m/.test(css) && /border-radius: 50%/.test(css) && /prefers-reduced-motion: reduce\) \{ \.nv-grabar/.test(css), 'sus estilos, con «reducir movimiento»');
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 if (fallos) process.exit(1);

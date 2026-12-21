@@ -36,12 +36,14 @@ import { useGrabadora, BotonMicro, PanelGrabando, PanelRevisar, NotaVozChat, Ayu
 import { LIMITE_VOZ_SIN_081 } from '../logica/notasVoz.js';
 import { EditorFoto } from './chat/EditorFoto.jsx';
 import { EncuestaChat, HojaEncuesta } from './chat/Encuesta.jsx';
+// (1.0.10, F22) la nota de vídeo: grabarla y verla en su círculo
+import { GrabarNotaVideo, NotaVideoChat, puedeNotaVideo } from './chat/NotaVideo.jsx';
 import { HojaReaccionesRapidas } from './chat/Emojis.jsx';
 import { cacheChat } from '../datos/cacheChat.js';
 import { tomarParaChat } from './Compartido.jsx';
 import { sonar } from './sonidos.js';
 import { prepararFoto } from './fotos.js';
-import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores, inicioVentana, ampliarVentana, claveMsg, indiceClave } from '../logica/chat.js';
+import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAnteriores, inicioVentana, ampliarVentana, claveMsg, indiceClave, esNotaVideo } from '../logica/chat.js';
 import { leerReacciones, emojiValido } from '../logica/emojis.js';
 import { comprimible } from '../logica/imagen.js';
 import { useMarcaPagina } from './marca-pagina.js';
@@ -833,7 +835,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const ahora = Date.now();
     const nuevas = items.map((a, i) => ({ id: `${ahora}-${i}-${Math.random().toString(36).slice(2, 8)}`, archivo: a.archivo, url: a.url || null, esVideo: !!a.esVideo, esPdf: !!a.esPdf,
       esAudio: !!a.esAudio, nombre: a.nombre || null, paginas: a.paginas || null, seg: a.seg || null, onda: a.onda || null, editada: !!a.editada, preparada: !!a.preparada, hd: !!a.hd, enDiario: !!a.enDiario,
-      texto: a.texto || '', respondeA: a.respondeA || null, progreso: 0, estado: 'espera', error: null, creado_en: new Date(ahora + i).toISOString() }));
+      texto: a.texto || '', respondeA: a.respondeA || null, importante: !!a.importante, notaVideo: !!a.notaVideo, progreso: 0, estado: 'espera', error: null, creado_en: new Date(ahora + i).toISOString() }));
     subidasRef.current = [...subidasRef.current, ...nuevas];
     setSubidas(subidasRef.current);
     requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -855,7 +857,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           if (!x.esVideo && !x.esPdf && !x.esAudio && !x.editada && !x.preparada && comprimible(archivo.type)) archivo = (await prepararFoto(archivo, { hd: x.hd })).archivo;
           if (x.esVideo) { const cap = await capturarPoster(archivo).catch(() => null); poster = cap?.poster || null; duracion_seg = cap?.duracion ?? null; }
           if (!subidasRef.current.some((y) => y.id === x.id)) continue; // cancelada mientras se preparaba
-          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA, importante: !!x.importante,
+          await api.enviarMensaje(atletaId, { texto: x.texto, archivo, autor: yo, enDiario: x.enDiario, poster, duracion_seg, paginas: x.paginas, onda: x.onda, respondeA: x.respondeA, importante: !!x.importante, notaVideo: !!x.notaVideo,
             alProgreso: (p) => cambiarSubida(x.id, { progreso: Math.max(0.02, Math.min(1, p)) }), senal });
           quitarSubida(x.id);
           subidasRef.current = subidasRef.current.filter((y) => y.id !== x.id);
@@ -1418,6 +1420,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); input.current?.click(); }}><span class="ico"><Icono n="imagen" /></span><span class="pila-xs"><strong>Galería</strong><span class="peq secundario">Fotos y vídeos (hasta {MAX_FOTOS} a la vez)</span></span><span /></button></li>
             <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); inputDoc.current?.click(); }}><span class="ico"><Icono n="documento" /></span><span class="pila-xs"><strong>Documento</strong><span class="peq secundario">Un PDF de hasta {PDF_MAX_MB} MB</span></span><span /></button></li>
             {typeof pluginNativo('FbeApp')?.escanearDocumento === 'function' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); escanearDocumento(); }}><span class="ico"><Icono n="camara" /></span><span class="pila-xs"><strong>Escanear un documento</strong><span class="peq secundario">Con la cámara, en PDF: bordes rectos y sin sombras</span></span><span /></button></li>}
+            {puedeNotaVideo() && !editando && <li><button type="button" class="accion-fila" onClick={() => setHoja('nota-video')}><span class="ico"><Icono n="video" /></span><span class="pila-xs"><strong>Nota de vídeo</strong><span class="peq secundario">Hasta 1 minuto, en un círculo</span></span><span /></button></li>}
             {yo === 'coach' && !editando && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setImportante(true); setTimeout(() => area.current?.focus(), 0); }}><span class="ico"><Icono n="alerta" /></span><span class="pila-xs"><strong>Mensaje importante</strong><span class="peq secundario">Para lo urgente: le avisa aunque tenga puesto un modo Concentración</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => setHoja('encuesta')}><span class="ico"><Icono n="encuesta" /></span><span class="pila-xs"><strong>Encuesta</strong><span class="peq secundario">Una pregunta con opciones (de 2 a 12)</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setGuardadas(true); }}><span class="ico"><Icono n="rayo" /></span><span class="pila-xs"><strong>Respuestas guardadas</strong></span><span /></button></li>}
@@ -1538,6 +1541,16 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             <button type="button" class="btn" onClick={() => { const malas = new Set(sinLimpiar.filter((a) => a.sucia).map((a) => a.id)); setAdjuntos((xs) => xs.filter((x) => { if (malas.has(x.id) && x.url) URL.revokeObjectURL(x.url); return !malas.has(x.id); })); setSinLimpiar(null); }}><Icono n="basura" /> Quitar {sinLimpiar.filter((a) => a.sucia).length === 1 ? 'esa foto' : 'esas fotos'}</button>
           </div>
         </Hoja>
+      )}
+      {hoja === 'nota-video' && (
+        <GrabarNotaVideo alCerrar={() => setHoja(null)} alEnviar={(g) => {
+          setHoja(null);
+          const cita = citando && enElChat(citando) ? citando.id : null;
+          encolarSubidas([{ archivo: g.archivo, url: g.url, esVideo: true, notaVideo: true, seg: g.seg, texto: '', respondeA: cita, importante: yo === 'coach' && importante }]);
+          setCitando(null); setImportante(false);
+          separador.current = null;
+          vibrar('chat-enviar', { sonido: false });
+        }} />
       )}
       {hoja === 'encuesta' && <HojaEncuesta atletaId={atletaId} para={primerNombre} alCerrar={() => setHoja(null)} alEnviada={() => { setHoja(null); conv.recargar(true); alCambiar?.(); sonarSi('enviado'); }} />}
       {hoja === 'reacciones' && <HojaReaccionesRapidas uid={miId} alCerrar={() => { setRapidasEmoji(leerReacciones(almacen(), miId)); setHoja(null); }} />}
@@ -1671,6 +1684,8 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   const mesInforme = !eliminado && !c.programado ? leerTarjetaInforme(c) : null;
   const sub = c.subida || null;
   const soloMedio = !!c.archivo && !esDoc && !esVoz && esMarcador(c) && !eliminado;
+  // (1.0.10, F22) una nota de vídeo: en su círculo, sin el marco de la burbuja (también mientras sube)
+  const notaVideo = !eliminado && (esNotaVideo(c.archivo) || !!sub?.notaVideo);
   const soltar = () => {
     const g = gesto.current;
     gesto.current = null;
@@ -1715,7 +1730,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'con-nota-video' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1760,7 +1775,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
         </button>
       )}
       {sub && <SubidaChat x={sub} alCancelar={() => alCancelarSubida(sub.id)} alReintentar={() => alReintentarSubida(sub.id)} />}
-      {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
+      {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : notaVideo ? <NotaVideoChat archivo={c.archivo} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
       {conEncuesta && <EncuestaChat key={`${c.encuesta.id}:${(c.encuesta.voto || []).join(',')}`} c={c} yo={yo} alVotado={alRecargar} />}
       {eliminado ? <p class="burbuja-texto burbuja-eliminada"><span aria-hidden="true">🚫 </span><em>Se eliminó este mensaje</em>{hueco}</p>
         : conEncuesta || (sub && !c.texto) ? null
@@ -1948,7 +1963,7 @@ function FondoChat() {
 function SubidaChat({ x, alCancelar, alReintentar }) {
   const pct = Math.round((x.progreso || 0) * 100);
   const R = 18, C = 2 * Math.PI * R;
-  const que = x.esAudio ? 'la nota de voz' : x.esPdf ? `el PDF ${x.nombre || ''}`.trim() : x.esVideo ? 'el vídeo' : 'la foto';
+  const que = x.esAudio ? 'la nota de voz' : x.esPdf ? `el PDF ${x.nombre || ''}`.trim() : x.notaVideo ? 'la nota de vídeo' : x.esVideo ? 'el vídeo' : 'la foto';
   return (
     <div class={`subida-chat ${x.esAudio ? 'es-voz' : x.esPdf ? 'es-pdf' : ''} ${x.estado === 'fallo' ? 'fallida' : ''}`}>
       {x.esAudio ? <span class="subida-icono"><Icono n="micro" /><span class="mini num">{mmssCorto(x.seg || 0)}</span></span>
