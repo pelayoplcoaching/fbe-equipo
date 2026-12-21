@@ -127,6 +127,9 @@ export function leerSeries(texto, { porTiempo = false, libras = false } = {}) {
   if (CORRIGE.test(t.replace(/\bno me (?:quedaba|sobraba|salia|salio)\b/g, ' '))) return [];
   const opciones = { porTiempo, libras };
   const vale = (l) => (l.length >= 2 && l.length <= MAX_SERIES_DICTADAS && l.every((x) => x.reps != null) ? l : []);
+  // «100 por 5, 3 series» (o «en las 3 series»): lo mismo dicho al revés
+  const rev = t.match(/^(.*\d.*?)[\s,]+(?:en )?(?:las |mis )?(\d{1,2}) series(?: iguales)?[\s,.]*$/);
+  if (rev && !/\bseries\b/.test(rev[1]) && Number(rev[2]) >= 2) return leerSeries(`${rev[2]} series de ${rev[1]}`, opciones);
   // «3 series de 10 con 40» (todas iguales)
   const m = t.match(/\b(\d{1,2}) series (?:de )?(.+)$/);
   if (m && Number(m[1]) >= 2 && Number(m[1]) <= MAX_SERIES_DICTADAS && !/\bseries\b/.test(m[2])) {

@@ -6,6 +6,19 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.361': {
+    // (21/12/2026: «de alto nivel», tanda 1. Pelayo, 21/12 a las 21:42: «Ponte con todo en el orden que quieras»)
+    atleta: [
+      'Pregunta en el buscador: «¿he mejorado en sentadilla?» o «¿qué semana entrené más?». Contesta con tus datos y su gráfica.',
+      '«¿Qué ceno?», ahora «Con lo que tengo»: di lo que hay en casa y te salen las recetas y lo que te falta.',
+      'Dicta varias series de golpe: «tres series de cien por cinco». Y compara tus fotos de progreso alineadas.',
+    ],
+    coach: [
+      'En el informe del bloque, «El bloque, resumido»: lo que ha pasado en unas líneas, para copiar.',
+      'Busca en lo que te escriben: «En sus notas y check-ins» te dice quién ha hablado de algo y cuándo.',
+      'Al crear una receta, escanea la página y cuenta los macros con sus ingredientes.',
+    ],
+  },
   '0.360': {
     // (21/12/2026: la tanda de los audios, con la 157. Pelayo, 21/12 a las 21:15: «Adelante con todos sisi»)
     atleta: [

@@ -141,7 +141,7 @@ console.log('\nLa política y las novedades');
   check(nov[3] === '2026-12.84' && nov[2] === 'Notas de voz de hasta tres minutos y, en el iPhone, su texto y un resumen, hechos en el propio móvil.' && nov[2].length <= 260, 'y su aviso corto, tal cual');
   const n360 = NOVEDADES['0.360'];
   check(!!n360 && n360.atleta.length <= 3 && n360.coach.length <= 3 && [...n360.atleta, ...n360.coach].every((x) => x.length <= 140) && /3 minutos/.test(n360.atleta.join(' ')), 'las novedades de la 0.360 (cortas)');
-  check(JSON.parse(leer('package.json')).version === '0.360.0' && /node test\/audios\.test\.mjs/.test(JSON.parse(leer('package.json')).scripts.test), 'la versión y esta prueba en npm test');
+  check(/^0\.(3[6-9]|[4-9]\d)\d?\.\d+$/.test(JSON.parse(leer('package.json')).version) && /node test\/audios\.test\.mjs/.test(JSON.parse(leer('package.json')).scripts.test), 'la versión y esta prueba en npm test');
 }
 
 console.log('\nLas pantallas');

@@ -31,7 +31,7 @@ export function lineasBloque(r, escrito = null) {
   const p = c.sesiones?.pct;
   if (r.sesiones?.total) {
     const tocaban = c.sesiones?.total ?? r.sesiones.total;
-    out.push({ k: 'hecho', t: `Ha hecho ${c.sesiones?.hechas ?? r.sesiones.hechas} de ${tocaban} sesiones${p != null && tocaban ? ` (${p} %)` : ''}${c.series?.pct != null ? ` y el ${c.series.pct} % de las series` : ''}.` });
+    out.push({ k: 'hecho', t: `Ha hecho ${c.sesiones?.hechas ?? r.sesiones.hechas} ${tocaban < r.sesiones.total ? `de las ${tocaban} sesiones que tocaban hasta hoy` : `de ${tocaban} sesiones`}${p != null && tocaban ? ` (${p} %)` : ''}${c.series?.pct != null ? ` y el ${c.series.pct} % de las series` : ''}.` });
   }
   const con = (r.principales || []).filter((x) => x.cambio != null);
   const di = (x) => `${x.nombre} (${signo(x.cambio, 1)} %)`;
