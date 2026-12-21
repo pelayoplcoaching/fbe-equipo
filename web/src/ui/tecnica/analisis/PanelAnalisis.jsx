@@ -131,6 +131,18 @@ export default function PanelAnalisis({ video, esCoach = false, guardado = null,
     setCirculo(c);
     return c;
   }
+  // (21/12/2026) «Buscarlo solo»: propone el círculo (experimental); se mira, se ajusta o se toca el disco como siempre
+  async function buscarSolo() {
+    const r = rep(); if (!r || fase) return;
+    setError(''); setFase('buscando');
+    try {
+      const m = await import('./buscar-disco.js');
+      const c = await m.discoEn({ src: r.fuente(), t: tr.t0, ejercicio: ej, demo });
+      if (!vivo.current) return;
+      if (!c) { setError('No veo claro el disco: toca tú su centro con «Marcar la barra».'); return; }
+      r.ir(c.t); setCirculo({ ...c, solo: true });
+    } catch (e) { if (vivo.current) fallo(e); } finally { if (vivo.current) setFase(null); }
+  }
   async function seguir(desde = null) {
     const r = rep(); const c = desde || circulo;
     if (!r || !c || fase) return;
@@ -226,10 +238,11 @@ export default function PanelAnalisis({ video, esCoach = false, guardado = null,
               <span class="etq">1. El disco</span>
               <div class="fila-envolver">
                 <button type="button" class="btn btn-peq" disabled={enCurso || fase === 'toques'} onClick={() => elegirDisco()}><Icono n="diana" /> {circulo ? 'Marcar otra vez' : 'Marcar la barra'}</button>
+                {!circulo && fase !== 'eligiendo' && <button type="button" class="btn btn-peq" disabled={!!fase} onClick={buscarSolo}><Icono n="buscar" /> {fase === 'buscando' ? 'Buscando…' : 'Buscar el disco'}</button>}
                 {fase === 'eligiendo' && <button type="button" class="btn btn-peq plano" onClick={alCentro}>Ponerlo en el centro</button>}
                 {fase === 'eligiendo' && <button type="button" class="btn btn-peq plano" onClick={() => rep()?.cancelarEleccion?.()}>Cancelar</button>}
               </div>
-              <span class="ayuda" role="status">{fase === 'eligiendo' ? 'Toca el centro del disco en el vídeo (va al principio del tramo).' : circulo ? `Marcado en el ${textoMomento(circulo.t, true)}. Ajusta el círculo para que rodee el disco.` : 'En pausa, toca el centro del disco (o el extremo de la barra) en el primer fotograma del tramo.'}</span>
+              <span class="ayuda" role="status">{fase === 'eligiendo' ? 'Toca el centro del disco en el vídeo (va al principio del tramo).' : circulo?.solo ? 'Lo ha encontrado la app (experimental): comprueba que rodea el disco. Si no, ajústalo o márcalo tú.' : circulo ? `Marcado en el ${textoMomento(circulo.t, true)}. Ajusta el círculo para que rodee el disco.` : 'En pausa, toca el centro del disco (o el extremo de la barra) en el primer fotograma del tramo.'}</span>
               {circulo && fase !== 'eligiendo' && <AjustarCirculo circulo={circulo} setCirculo={setCirculo} mover={mover} vw={vw} deshabilitado={enCurso} />}
             </div>
           )}

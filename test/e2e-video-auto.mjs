@@ -208,6 +208,21 @@ export async function probarVideoAuto({ navegador, check, base = 'http://localho
     check((await det.locator('.aa-tarjeta').count()) === 0 && !pedidas.some((u) => /\/modelos\//.test(u)), 'en la demo, sin los puntos de prueba, no sale ni se descarga el modelo');
   } catch (e) { check(false, `sin puntos: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
 
+  // 4 bis. (21/12/2026) «Buscar el disco»: el coach no tiene que tocarlo (el vídeo de muestra: un monigote con un disco rojo)
+  ({ ctx, p, pedidas } = await abrir(false));
+  try {
+    await entrar(p, 'Pelayo');
+    await p.locator('.tab', { hasText: 'Revisar' }).first().click();
+    const t = p.locator('.tarjeta-revisar').filter({ hasText: 'Vídeo:' }).first();
+    await t.getByRole('button', { name: 'Ver y comentar' }).click();
+    await p.waitForFunction(() => [...document.querySelectorAll('.tarjeta-revisar video.medio')].some((v) => v.readyState >= 1 && v.videoWidth > 0));
+    await t.getByRole('button', { name: 'Analizar el vídeo' }).click();
+    await t.getByRole('button', { name: 'Buscar el disco' }).click();
+    await t.locator('.capa-circulo circle').waitFor({ timeout: 20000 });
+    const d = await t.locator('.capa-circulo circle').evaluate((c) => { const b = c.ownerSVGElement.getBoundingClientRect(), r = c.getBoundingClientRect(); return [(r.left + r.width / 2 - b.left) / b.width, (r.top + r.height / 2 - b.top) / b.height]; });
+    check(Math.abs(d[1] - 0.27) < 0.06 && Math.abs(d[0] - 0.5) < 0.12 && /Lo ha encontrado la app/.test(await t.locator('.analisis-cuerpo').textContent()), `«Buscar el disco» lo rodea sin tocar nada (en ${d.map((x) => x.toFixed(2)).join(', ')}) y pide comprobarlo`);
+  } catch (e) { check(false, `buscar el disco: ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+
   // 5. FBE Esencial (Tomás, sin coach): en el descanso, «Grábate y compáralo» con su vídeo: «Tu análisis» con correcciones
   {
     const ctx5 = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
