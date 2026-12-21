@@ -180,7 +180,7 @@ const CASCADA = {
     ['comunidad_votos', 'atleta_id'], ['comunidad_animos', 'atleta_id'], ['comunidad_animos', 'para_atleta_id'],
     ['comunidad_comentario_reacciones', 'atleta_id'], ['comunidad_bienvenidas', 'atleta_id'], ['comunidad_bienvenidas', 'para_atleta_id'],
     ['comunidad_companeros', 'de_atleta_id'], ['comunidad_companeros', 'para_atleta_id'], ['comunidad_reto_equipos', 'atleta_id'], ['comunidad_evento_asistentes', 'atleta_id'], ['comunidad_destacados', 'atleta_id'], ['comunidad_evento_espera', 'atleta_id'], ['comunidad_retos_propuestas', 'atleta_id'], ['comunidad_amitambien', 'atleta_id'], ['tareas', 'atleta_id'], ['conversacion_estado', 'atleta_id'],
-    ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
+    ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['chat_eventos', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
     ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['carrera_peticiones', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
@@ -190,7 +190,7 @@ const CASCADA = {
   fichas_ejercicio: [['ejercicios_fichas', 'ficha_id']],
   ejercicios: [['ejercicios_fichas', 'ejercicio_id'], ['tecnica_plantillas', 'ejercicio_id'], ['recordatorios_tecnica', 'ejercicio_id'], ['frases_correccion', 'ejercicio_id'], ['videos_modelo', 'ejercicio_id'], ['umbrales_velocidad', 'ejercicio_id']],
   // Como la 032: las reacciones y los destacados se van con su mensaje; (033) y lo fijado
-  comentarios: [['comentario_reacciones', 'comentario_id'], ['comentario_destacados', 'comentario_id'], ['conversacion_fijado', 'comentario_id'], ['encuestas_chat', 'comentario_id']],
+  comentarios: [['comentario_reacciones', 'comentario_id'], ['comentario_destacados', 'comentario_id'], ['conversacion_fijado', 'comentario_id'], ['encuestas_chat', 'comentario_id'], ['chat_eventos', 'comentario_id']],
   // Como la 034: el voto se va con su encuesta
   encuestas_chat: [['encuesta_votos', 'encuesta_id']],
   listas_difusion: [['listas_difusion_miembros', 'lista_id']],
@@ -458,6 +458,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 034: las encuestas, el coach y el atleta de esa conversación (de mensajes ya salidos); el voto, el coach y él
     encuestas_chat: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId() && comentarioVisible(x.comentario_id)),
     encuesta_votos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 155: los eventos del chat, el coach y el atleta de esa conversación; el aviso de ausencia, todos con sesión
+    chat_eventos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    coach_ausencia: () => !!sesion?.user,
     // Como la 034: la versión de la política vista, la propia (y el coach, todas)
     privacidad_vista: (x) => x.usuario_id === sesion?.user.id || esCoach(),
     // Como la 035: la corrección (con sus horas), solo el coach: el atleta lee la suya con video_correcciones() (días);
@@ -572,6 +575,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     f.archivada_en = f.archivada_en == null ? null : antes?.archivada_en || ahora();
     if (f.archivada_en) f.fijada_en = null;
     f.no_leida = !!f.no_leida;
+    // Como la 155: las etiquetas, de las cinco que hay y sin repetir
+    f.etiquetas = Array.isArray(f.etiquetas) ? f.etiquetas : (antes?.etiquetas || []);
+    if (f.etiquetas.length > 5 || new Set(f.etiquetas).size !== f.etiquetas.length || f.etiquetas.some((e) => !['revisar', 'nuevo', 'seguimiento', 'pago', 'pausa'].includes(e))) throw new Error('new row for relation "conversacion_estado" violates check constraint "conversacion_etiquetas_validas"');
     if (f.fijada_en && tabla('conversacion_estado').filter((e) => e.fijada_en && e.atleta_id !== f.atleta_id).length >= 3) throw new Error('Puedes fijar 3 conversaciones como mucho');
     f.actualizado_en = ahora();
   }
@@ -583,6 +589,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 033: si estaba fijado, se desfija
     db.conversacion_fijado = tabla('conversacion_fijado').filter((f) => f.comentario_id !== c.id);
     // Como la 034: su encuesta (y su voto), fuera
+    db.chat_eventos = tabla('chat_eventos').filter((e) => e.comentario_id !== c.id);   // (155)
     const enc = tabla('encuestas_chat').filter((e) => e.comentario_id === c.id).map((e) => e.id);
     if (enc.length) { db.encuestas_chat = tabla('encuestas_chat').filter((e) => !enc.includes(e.id)); db.encuesta_votos = tabla('encuesta_votos').filter((v) => !enc.includes(v.encuesta_id)); }
     db.notificaciones = tabla('notificaciones').filter((n) => !(n.clave === `comentario:${c.id}` && n.estado === 'pendiente'));
@@ -1105,6 +1112,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (deBajaYo()) throw new Error('Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada');
       if (antes.eliminado_en) throw new Error('Ese mensaje se eliminó: ya no se puede editar');
       if (antes.archivo_id || antes.dibujo || tabla('encuestas_chat').some((e) => e.comentario_id === antes.id)) throw new Error('Solo se editan los mensajes de texto');
+      if (tabla('chat_eventos').some((e) => e.comentario_id === antes.id)) throw new Error('Un evento no se edita: elimínalo y manda otro');
       if (Date.parse(antes.creado_en) < Date.now() - 15 * 60000) throw new Error('Un mensaje se edita en los 15 minutos siguientes a enviarlo');
       if (!['atleta_id', 'sesion_id', 'checkin_id', 'archivo_id', 'autor', 'creado_en', 'dibujo', 'adjunto', 'enviar_en', 'responde_a', 'eliminado_en', 'leido_en', ...FIJOS_033].every(igual)) throw new Error('De un mensaje solo se cambia el texto');
       if (!textoVisible(String(m.texto || ''))) throw new Error('Escribe el mensaje');
@@ -2047,7 +2055,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (!['tiempo', 'precio', 'seguimiento', 'app', 'resultados', 'otro'].includes(fila.motivo)) throw new Error('new row violates check constraint "esencial_bajas_validas"');
     }
     // (060) la travesía y los apuntes vistos, solo con sumar_travesia() y apuntar_apunte(); los envíos, nadie
-    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'chat_eventos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
     // Como la 027: entrar, reaccionar y avisar al coach van por sus funciones; los retos, solo el coach
     if (['comunidad_ajustes', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_reportes', 'comunidad_cupos', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_companeros', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_preguntas',
       'comunidad_evento_asistentes', 'comunidad_destacados', 'comunidad_moderacion',
@@ -5790,7 +5798,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // Como la 032: de una reacción, solo el emoji de la propia (en un mensaje en que aún se puede reaccionar); el estado
       // de las conversaciones, el coach; la presencia (solo con su función), los destacados y los cupos no se cambian
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'chat_eventos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       if (t === 'comentario_reacciones') {
         if (Object.keys(cambios).some((k) => k !== 'emoji')) throw new Error('De una reacción solo se cambia el emoji');
         if (!emojiValido(cambios.emoji)) throw new Error('Algún valor está fuera de rango.');
@@ -5961,6 +5969,19 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return copia(res);
       }
+      // Como la 155: el aviso de ausencia, una fila, del coach; el día, de hoy a seis meses; la nota, hasta 200 letras
+      if (t === 'coach_ausencia') {
+        if (!esCoach()) throw new Error('new row violates row-level security policy');
+        const fila = (Array.isArray(filas) ? filas : [filas])[0] || {};
+        const hoy = fechaMadrid();
+        const hasta = String(fila.hasta || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta < hoy || hasta > sumar(hoy, 180)) throw new Error('Elige un día de aquí a seis meses');
+        const texto = String(fila.texto || '').replace(/\s+/g, ' ').trim();
+        if (texto.length > 200) throw new Error('new row for relation "coach_ausencia" violates check constraint "coach_ausencia_valida"');
+        db.coach_ausencia = [{ id: 1, hasta, texto, actualizada_en: ahora() }];
+        persistirYa();
+        return copia(db.coach_ausencia);
+      }
       // Como la 122: el permiso lo pone (o lo cambia) el coach
       if (t === 'referencia_permisos') {
         if (!esCoach()) throw sinPermiso();
@@ -6047,7 +6068,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return copia(res);
       }
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'chat_eventos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       // Como la 034: la versión vista (con el usuario que sea, la base la pone a tu nombre: es la tuya la que cambia)
       if (t === 'privacidad_vista') {
         const res = (Array.isArray(filas) ? filas : [filas]).map((f) => {
@@ -6189,7 +6210,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // Como la 032: el atleta no borra mensajes a mano (los elimina para todos con comentario_eliminar); reacciones y
       // destacados, cada uno los suyos; la presencia y los cupos, nadie
       if (t === 'comentarios' && !esCoach()) return [];
-      if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'chat_eventos'].includes(t)) throw sinPermisoTabla(t);
+      // (155) el aviso de ausencia lo quita el coach
+      if (t === 'coach_ausencia') { if (!esCoach()) throw sinPermiso(); db.coach_ausencia = []; persistirYa(); return []; }
       if (['conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros'].includes(t) && !esCoach()) return [];
       if (t === 'listas_difusion') { borrarCascada(t, tabla(t).filter((x) => cumple(x, f)).map((x) => x.id)); persistirYa(); return []; }
       if (t === 'comentario_reacciones' || t === 'comentario_destacados' || t === 'chat_silencios') {
@@ -7980,6 +8003,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
             const c = buscar('comentarios', args.p_comentario);
             if (!c || c.autor !== 'coach' || c.eliminado_en || programadoAun(c) || c.sesion_id || c.checkin_id || (c.archivo_id && !c.adjunto) || c.dibujo) throw new Error('Solo se reenvían tus mensajes del chat que ya han salido');
             if (tabla('encuestas_chat').some((e) => e.comentario_id === c.id)) throw new Error('Una encuesta no se reenvía: crea otra (o mándala a una lista de difusión)');
+            if (tabla('chat_eventos').some((e) => e.comentario_id === c.id)) throw new Error('Un evento no se reenvía: manda otro');
             const a = c.archivo_id ? buscar('archivos', c.archivo_id) : null;
             // Solo lo que subió el coach: nunca la foto o el PDF de un atleta al chat de otro
             if (c.archivo_id && (!a || subidoPor(a) !== 'coach' || tabla('comentarios').some((k) => k.archivo_id === a.id && k.autor === 'atleta'))) throw new Error('Solo se reenvían las fotos, vídeos y documentos que has enviado tú');
@@ -8069,6 +8093,41 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           persistirYa();
           return { enviados: ids.length, saltados, ids };
         } catch (e) { db = antes; throw e; }
+      }
+      // (155) los eventos del chat: los manda el coach (con su mensaje) y los contesta el atleta de esa conversación
+      if (nombre === 'chat_155') return true;
+      if (nombre === 'chat_evento') {
+        if (!uid || !esCoach()) throw new Error('Solo el coach manda eventos');
+        const at = buscar('atletas', args.p_atleta);
+        if (!at || at.estado === 'baja') throw new Error('Ese atleta no está (o está de baja)');
+        const titulo = String(args.p_titulo || '').replace(/\s+/g, ' ').trim();
+        if (!titulo || titulo.length > 80 || !textoVisible(titulo)) throw new Error('Escribe qué es (hasta 80 letras)');
+        const t0 = Date.parse(args.p_empieza);
+        if (!Number.isFinite(t0) || t0 < Date.now() - 3600e3 || t0 > Date.now() + 365 * 864e5) throw new Error('Elige un día y una hora de aquí a un año');
+        const minutos = Number(args.p_minutos ?? 30);
+        if (!Number.isInteger(minutos) || minutos < 5 || minutos > 240) throw new Error('Un evento dura entre 5 minutos y 4 horas');
+        const enlace = String(args.p_enlace || '').trim() || null;
+        if (enlace && (enlace.length > 300 || !/^https:\/\/\S+$/.test(enlace))) throw new Error('El enlace tiene que empezar por https://');
+        if (args.p_cliente) { const ya = tabla('comentarios').find((x) => x.atleta_id === at.id && x.autor === 'coach' && x.cliente_id === args.p_cliente); if (ya) return ya.id; }
+        gastarCupoCoach('encuesta', 1);
+        const p = partesMadrid(new Date(t0).toISOString());
+        const k = insertar('comentarios', { atleta_id: at.id, texto: `📅 ${titulo} · ${p.fecha.slice(8, 10)}/${p.fecha.slice(5, 7)} ${p.hora}`, cliente_id: args.p_cliente || null }, { interno: true });
+        tabla('chat_eventos').push({ id: uuid(), comentario_id: k.id, atleta_id: at.id, titulo, empieza_en: new Date(t0).toISOString(), minutos, enlace, respuesta: null, respondido_en: null, creado_en: ahora() });
+        persistirYa();
+        return k.id;
+      }
+      if (nombre === 'chat_evento_responder') {
+        const mio = miAtletaId();
+        if (!uid || !mio || esCoach()) throw new Error('Solo el atleta de la conversación contesta');
+        const e = buscar('chat_eventos', args.p_evento);
+        const c = e ? buscar('comentarios', e.comentario_id) : null;
+        if (!e || e.atleta_id !== mio || !c || c.eliminado_en) throw new Error('Ese evento no está');
+        if (deBaja()) throw new Error('Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada');
+        if (args.p_respuesta != null && !['voy', 'no'].includes(args.p_respuesta)) throw new Error('Contesta «voy» o «no»');
+        gastarCupoChat('voto');
+        Object.assign(e, { respuesta: args.p_respuesta ?? null, respondido_en: args.p_respuesta ? ahora() : null });
+        persistirYa();
+        return e.respuesta;
       }
       if (nombre === 'encuesta_votar') {
         const mio = miAtletaId();

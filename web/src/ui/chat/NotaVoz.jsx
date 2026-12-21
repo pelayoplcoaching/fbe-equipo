@@ -1,5 +1,6 @@
 import { useMarcaPagina } from '../marca-pagina.js';
 import { vibrar as tocar } from '../hapticos.js';
+import { seguirSonando, pararVozGlobal } from './voz-global.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useApp } from '../comunes.jsx';
 import { perezoso } from '../perezoso.jsx';
@@ -547,13 +548,20 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
     const f = (e) => { const v = Number(e.detail); if (VELOCIDADES.includes(v)) { setVel(v); if (audio.current) audio.current.playbackRate = v; } };
     window.addEventListener('fbe-voz-velocidad', f);
     // ((1.0.10, F26) si se va de la pantalla mientras suena, el sensor de proximidad se apaga)
-    return () => { window.removeEventListener('fbe-voz-velocidad', f); if (sonandoAhora && sonandoAhora === audio.current) { sonandoAhora = null; alOido(false); } };
+    // (W11) y si sonaba, sigue sonando con la barrita de arriba (ui/chat/voz-global.js)
+    return () => {
+      window.removeEventListener('fbe-voz-velocidad', f);
+      const b = audio.current;
+      if (b && !b.paused && !b.ended && (b.currentSrc || b.src)) seguirSonando({ src: b.currentSrc || b.src, desde: b.currentTime, vel: b.playbackRate, titulo: titulo || 'Nota de voz', total: Number(duracion) || 0 });
+      if (sonandoAhora && sonandoAhora === audio.current) { sonandoAhora = null; alOido(false); }
+    };
   }, []);
   const total = Math.max(1, Number(duracion) || 0);
   const barras = Array.isArray(onda) && onda.length ? onda : Array(32).fill(18);
   const recordar = (v) => { if (!clave) return; if (v > 0.3 && v < total - 0.3) posiciones.set(clave, v); else posiciones.delete(clave); };
   // Empieza a sonar (desde donde se dejó); silencioso: no enseña el fallo (cuando suena sola tras la anterior y el móvil no deja)
   async function sonar({ silencioso = false, nuevoEnlace = false } = {}) {
+    pararVozGlobal();   // (W11) la que seguía sonando fuera del chat, se calla
     if (mime) { try { if (document.createElement('audio').canPlayType(mime) === '') { if (!silencioso) setFallo('Este móvil no puede abrir este audio'); return; } } catch { /* */ } }
     let u = nuevoEnlace ? null : url;
     if (!u && pedirUrl) {

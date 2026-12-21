@@ -30,6 +30,9 @@ import { PanelEmojis, BotonEmojis } from './chat/Emojis.jsx';
 // (pegatinas del chat, 154) el panel, el dibujo de cada una y las sugerencias al escribir un emoji
 import { PanelPegatinas, DibujoPegatina, SugerenciasPegatina } from './chat/Pegatinas.jsx';
 import { esPegatina, apuntarRecientePeg, alternarFavoritaPeg, leerFavoritasPeg } from '../logica/pegatinas.js';
+// (155) los eventos del chat y el aviso de ausencia del coach
+import { EventoChat, HojaEvento } from './chat/Evento.jsx';
+import { textoAusencia, diaLargo } from '../logica/chat-tanda2.js';
 import { Visor } from './chat/Visor.jsx';
 import { HojaReenviar } from './chat/Reenviar.jsx';
 import { HojaConvertir } from './chat/Convertir.jsx';
@@ -121,6 +124,10 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   useEffect(() => { let vivo = true; Promise.resolve(api.pegatinas154?.()).then((x) => { if (vivo) setCon154(x === true); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
   const [vistaPanel, setVistaPanel] = useState(() => { try { return window.localStorage.getItem('fbe-panel-vista') === 'pegatinas' ? 'pegatinas' : 'emojis'; } catch { return 'emojis'; } });
   const cambiarVista = (v) => { setVistaPanel(v); try { window.localStorage.setItem('fbe-panel-vista', v); } catch { /* */ } };
+  // (155) los eventos del chat y el aviso de ausencia del coach (si la base los tiene)
+  const [con155, setCon155] = useState(false);
+  const [ausencia, setAusencia] = useState(null);
+  useEffect(() => { let vivo = true; Promise.resolve(api.chat155?.()).then((x) => { if (!vivo || x !== true) return; setCon155(true); api.ausenciaCoach().then((a) => { if (vivo) setAusencia(a); }).catch(() => {}); }).catch(() => {}); return () => { vivo = false; }; }, [api]);
   const [editando, setEditando] = useState(null);
   const [menu, setMenu] = useState(null);            // el mensaje con su menú abierto
   const [recordarDe, setRecordarDe] = useState(null);   // (mensajes, F31) «Recuérdamelo»
@@ -1420,6 +1427,12 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
               </div>
             </div>
           )}
+          {/* (155, W8) el aviso de ausencia del coach: al atleta, su frase y su nota; al coach, que lo tiene puesto */}
+          {ausencia && (yo === 'atleta' ? (
+            <div class="cht2-ausencia" role="note"><Icono n="sol" /><span class="pila-xs"><strong class="peq">{textoAusencia(ausencia, (nombreDelCoach.datos || nombreCoach || 'Tu coach').split(' ')[0])}</strong>{ausencia.texto && <span class="mini">{ausencia.texto}</span>}</span></div>
+          ) : (
+            <div class="cht2-ausencia cht2-ausencia-coach" role="note"><Icono n="sol" /><span class="mini">Tienes puesto el aviso de ausencia hasta {diaLargo(ausencia.hasta)}: tus atletas lo ven encima de su chat.</span></div>
+          ))}
           {/* (pegatinas del chat, 154, W3) un emoji solo en el cuadro: hasta tres pegatinas que lo llevan */}
           {con154 && !editando && !adjuntos.length && soloEmojis(texto) === 1 && <SugerenciasPegatina texto={texto.trim()} alEnviar={(k, t) => enviarPegatina(k, t, { limpiar: true })} />}
           {grab.estado === 'revisar' ? <PanelRevisar g={grab} alEnviar={enviarVoz} /> : (
@@ -1487,6 +1500,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
             {typeof pluginNativo('FbeApp')?.escanearDocumento === 'function' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); escanearDocumento(); }}><span class="ico"><Icono n="camara" /></span><span class="pila-xs"><strong>Escanear un documento</strong><span class="peq secundario">Con la cámara, en PDF: bordes rectos y sin sombras</span></span><span /></button></li>}
             {puedeNotaVideo() && !editando && <li><button type="button" class="accion-fila" onClick={() => setHoja('nota-video')}><span class="ico"><Icono n="video" /></span><span class="pila-xs"><strong>Nota de vídeo</strong><span class="peq secundario">Hasta 1 minuto, en un círculo</span></span><span /></button></li>}
             {yo === 'coach' && !editando && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setImportante(true); setTimeout(() => area.current?.focus(), 0); }}><span class="ico"><Icono n="alerta" /></span><span class="pila-xs"><strong>Mensaje importante</strong><span class="peq secundario">Para lo urgente: le avisa aunque tenga puesto un modo Concentración</span></span><span /></button></li>}
+            {yo === 'coach' && con155 && !editando && <li><button type="button" class="accion-fila" onClick={() => setHoja('evento')}><span class="ico"><Icono n="calendario" /></span><span class="pila-xs"><strong>Evento</strong><span class="peq secundario">Una videollamada o una cita: día, hora y «Voy» o «No puedo»</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => setHoja('encuesta')}><span class="ico"><Icono n="encuesta" /></span><span class="pila-xs"><strong>Encuesta</strong><span class="peq secundario">Una pregunta con opciones (de 2 a 12)</span></span><span /></button></li>}
             {yo === 'coach' && <li><button type="button" class="accion-fila" onClick={() => { setHoja(null); setGuardadas(true); }}><span class="ico"><Icono n="rayo" /></span><span class="pila-xs"><strong>Respuestas guardadas</strong></span><span /></button></li>}
           </ul>
@@ -1619,6 +1633,7 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
           vibrar('chat-enviar', { sonido: false });
         }} />
       )}
+      {hoja === 'evento' && <HojaEvento atletaId={atletaId} para={primerNombre} alCerrar={() => setHoja(null)} alEnviado={() => { setHoja(null); conv.recargar(true); alCambiar?.(); sonarSi('enviado'); }} />}
       {hoja === 'encuesta' && <HojaEncuesta atletaId={atletaId} para={primerNombre} alCerrar={() => setHoja(null)} alEnviada={() => { setHoja(null); conv.recargar(true); alCambiar?.(); sonarSi('enviado'); }} />}
       {hoja === 'reacciones' && <HojaReaccionesRapidas uid={miId} alCerrar={() => { setRapidasEmoji(leerReacciones(almacen(), miId)); setHoja(null); }} />}
     </div>
@@ -1752,6 +1767,8 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
   // (v0.56) una nota de voz, una encuesta o algo que aún se está subiendo
   const esVoz = !!c.archivo && (c.archivo.tipo === 'audio' || /^audio\//.test(c.archivo.mime || ''));
   const conEncuesta = !!c.encuesta && !eliminado;
+  // (155, W9) un evento: su tarjeta (sin el texto, que es para las versiones que no lo conocen)
+  const conEvento = !!c.evento && !eliminado;
   // (v0.61) el informe de técnica del mes que manda el coach: su tarjeta, con «Ver el informe»
   const mesInforme = !eliminado && !c.programado ? leerTarjetaInforme(c) : null;
   const sub = c.subida || null;
@@ -1818,7 +1835,7 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
     }
   };
   const tecla = (e) => { if (conMenu && !seleccionando && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); alMenu(); } };
-  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', peg ? 'chp-burbuja' : '', peg && nueva ? 'chp-llega' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
+  const clases = ['burbuja', mio ? 'mia' : 'suya', notaVideo ? 'nvc-burbuja' : '', c.archivo || (sub && !sub.esAudio && !sub.esPdf) ? 'con-medio' : '', esVoz || sub?.esAudio ? 'con-voz' : '', conEncuesta ? 'con-encuesta' : '', conEvento ? 'cht2-con-evento' : '', sub ? 'subiendo' : '', soloMedio ? 'solo-medio' : '', peg ? 'chp-burbuja' : '', peg && nueva ? 'chp-llega' : '', c.programado ? 'programada' : '', gr.primero ? 'cola' : 'sigue sin-cola', gr.ultimo ? 'ultimo' : '', enMosaico ? 'en-mosaico' : '',
     eliminado ? 'eliminada' : '', reacciones.length ? 'con-reacciones' : '', actual ? 'actual' : '', resaltada ? 'resaltada' : '', emojis ? `solo-emojis emojis-${emojis}` : '',
     nueva ? 'nueva' : '', c.pendiente ? 'pendiente' : '', c.fallo ? 'fallida' : '', seleccionado ? 'seleccionada' : ''].filter(Boolean).join(' ');
   const hora = horaDe(c.creado_en);
@@ -1865,8 +1882,9 @@ function Burbuja({ c, yo, miId, gr, etq, enMosaico = false, citado, nombreDe, co
       {sub && <SubidaChat x={sub} alCancelar={() => alCancelarSubida(sub.id)} alReintentar={() => alReintentarSubida(sub.id)} />}
       {c.archivo && !eliminado && (esDoc ? <DocumentoChat archivo={c.archivo} /> : notaVideo ? <NotaVideoChat archivo={c.archivo} /> : esVoz ? <NotaVozChat c={c} mio={mio} alEscuchada={alRecargar} de={mio ? null : String(nombreDe(c.autor) || '').replace(/^Tu coach$/, 'tu coach')} /> : <MedioChat archivo={c.archivo} alAbrir={alAbrir} />)}
       {conEncuesta && <EncuestaChat key={`${c.encuesta.id}:${(c.encuesta.voto || []).join(',')}`} c={c} yo={yo} alVotado={alRecargar} />}
+      {conEvento && <EventoChat key={`${c.evento.id}:${c.evento.respuesta || ''}`} c={c} yo={yo} conQuien={nombreDe(yo === 'coach' ? 'atleta' : 'coach')} alCambio={alRecargar} />}
       {eliminado ? <p class="burbuja-texto burbuja-eliminada"><span aria-hidden="true">🚫 </span><em>Se eliminó este mensaje</em>{hueco}</p>
-        : conEncuesta || (sub && !c.texto) ? null
+        : conEncuesta || conEvento || (sub && !c.texto) ? null
         : peg ? <DibujoPegatina k={c.pegatina} texto={c.texto} clase="chp-en-chat" />
         : !esMarcador(c) ? (
           <div class="burbuja-cuerpo">

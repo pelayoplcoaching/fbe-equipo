@@ -328,3 +328,45 @@ html.hay-visor .chat-volver:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), html.hay-grabando .
 @media (prefers-reduced-motion: no-preference) {
   .msjc .burbuja.doble-toque:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { animation: emo-late .5s ease-in-out 1; }
 }
+
+/* ---------- Chat, tanda 2 (migracion 155, W8-W10): eventos, aviso de ausencia y etiquetas ---------- */
+/* W9 la tarjeta del evento, dentro de su burbuja */
+.cht2-evento:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-8); min-width: min(260px, 64vw); padding: var(--esp-4) 0 var(--esp-2); }
+.cht2-evento-cab:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); }
+.cht2-evento-ico:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-14); background: color-mix(in srgb, currentColor 12%, transparent); }
+.cht2-evento-ico svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-20); height: var(--ico-20); }
+.cht2-evento-titulo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { overflow-wrap: anywhere; }
+.cht2-evento-cuando:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: .85; }
+.cht2-evento-resp:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .cht2-evento-acc:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.cht2-evento-resp button[aria-pressed="true"]:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado); color: var(--sobre-morado); border-color: var(--morado); }
+.cht2-evento-estado:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { margin: 0; font-weight: 700; }
+.cht2-r-voy:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--ok); }
+.cht2-r-no:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--rojo-500); }
+.msjc .burbuja.mia .cht2-r-voy:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .msjc .burbuja.mia .cht2-r-no:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: inherit; }
+.cht2-evento-pasado .cht2-evento-cab:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { opacity: .7; }
+.cht2-evento-ahora .cht2-evento-ico:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--oro-300); color: var(--tinta-noche); }
+/* W8 la franja del aviso de ausencia, encima del cuadro de escribir */
+.cht2-ausencia:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-8); margin-bottom: var(--esp-6); padding: var(--esp-8) var(--esp-12); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra); color: var(--tinta); }
+.cht2-ausencia svg:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { width: var(--ico-20); height: var(--ico-20); color: var(--oro-400); }
+.cht2-ausencia-coach:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { box-shadow: none; background: color-mix(in srgb, var(--oro-300) 18%, var(--hoja)); }
+.cht2-error:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { color: var(--rojo-500); }
+/* W10 las etiquetas del coach */
+.cht2-etiquetas-elegir:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; gap: var(--esp-4); margin-bottom: var(--esp-12); }
+.cht2-et:not(#m#m#m#m#m#m#m#m#m#m#m#m#m), .cht2-filtro-et:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--neutro-500); border: var(--filo-fino) solid color-mix(in srgb, var(--et) 60%, transparent); }
+.cht2-et:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { min-height: 40px; padding: 0 var(--esp-12); border-radius: var(--r-pildora); background: none; color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.cht2-et[aria-pressed="true"]:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: color-mix(in srgb, var(--et) 22%, transparent); border-color: var(--et); }
+.cht2-et:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--foco); outline-offset: 2px; }
+.cht2-et-fila:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: inline-flex; flex-wrap: wrap; gap: var(--esp-4); margin-left: var(--esp-6); vertical-align: middle; }
+.cht2-et-mini:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--neutro-500); padding: 0 var(--esp-6); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--et) 20%, transparent); color: var(--tinta); font-size: var(--letra-11); font-weight: 600; line-height: 1.6; }
+.cht2-et-revisar:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--morado); }
+.cht2-et-nuevo:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--verde-500); }
+.cht2-et-seguimiento:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--cielo-500); }
+.cht2-et-pago:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--ambar-500); }
+.cht2-et-pausa:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { --et: var(--neutro-500); }
+/* W11 la nota de voz que sigue sonando fuera del chat: una barrita arriba, encima de todo */
+.cht2-mini-voz:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { position: fixed; z-index: var(--capa-pantalla); top: calc(env(safe-area-inset-top, 0px) + var(--esp-6)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--esp-8); max-width: min(420px, calc(100vw - 2 * var(--esp-12))); padding: var(--esp-4) var(--esp-6) var(--esp-4) var(--esp-4); border-radius: var(--r-pildora); background: var(--tinta-noche); color: var(--blanco); box-shadow: var(--sombra-alta); }
+.cht2-mini-voz button:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { display: grid; place-items: center; min-width: 40px; min-height: 40px; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cht2-mini-voz-b:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { background: var(--morado); }
+.cht2-mini-voz-t:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--letra-13); font-weight: 600; }
+.cht2-mini-voz-n:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { font-size: var(--letra-12); font-variant-numeric: tabular-nums; opacity: .8; }
+.cht2-mini-voz button:focus-visible:not(#m#m#m#m#m#m#m#m#m#m#m#m#m) { outline: 2px solid var(--blanco); outline-offset: 2px; }

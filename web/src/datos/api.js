@@ -601,6 +601,7 @@ const legalRecordada = (b) => { try { return localStorage.getItem(claveLegal(b))
 const recordarLegal = (b, v) => { try { localStorage.setItem(claveLegal(b), v); } catch { /* sin almacenamiento: se pregunta cada vez */ } };
 // (tanda del fin de semana, punto 8) Los métodos de api-coach.js (solo los usa el coach)
 export const METODOS_COACH = [
+  'ponerAusencia', 'quitarAusencia',
   'erroresApp', 'borrarErroresApp', 'rendimientoEquipo', 'borrarRendimiento', 'subirVozCoach', 'guardarAudioMensaje',
   'guardarMensajeCoach', 'guardarMusicaCoach', 'bibliotecaMusica', 'guardarBibliotecaMusica', 'borrarBibliotecaMusica',
   'usoMusicaCoach', 'guardarCarreraPerfil', 'guardarCarreraSalud', 'guardarCarreraEvento', 'borrarCarreraEvento',
@@ -1430,6 +1431,30 @@ export function crearApi(backend, opciones = {}) {
         pr.then((x) => { if (x == null && api._v154 === pr) api._v154 = null; });
       }
       return api._v154;
+    },
+    // (155) los eventos del chat, el aviso de ausencia del coach y las etiquetas de sus conversaciones
+    async chat155() {
+      if (!api._v155) {
+        const pr = (async () => { try { return (await b.rpc('chat_155', {})) === true; } catch (e) { return /chat_155|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(`${e?.message || ''} ${e?.code || ''}`) ? false : null; } })();
+        api._v155 = pr;
+        pr.then((x) => { if (x == null && api._v155 === pr) api._v155 = null; });
+      }
+      return api._v155;
+    },
+    // (155, W9) El coach manda un evento al chat de un atleta (con un enlace, si quiere). Devuelve el id del mensaje.
+    // (Va aquí y no con lo del coach: lo pide el chat, que también abre un atleta; la base solo deja al coach)
+    async crearEventoChat(atletaId, { titulo, empiezaISO, minutos = 30, enlace = null, clienteId = null }) {
+      return b.rpc('chat_evento', { p_atleta: atletaId, p_titulo: String(titulo || '').trim(), p_empieza: empiezaISO, p_minutos: Math.round(Number(minutos) || 30),
+        p_enlace: String(enlace || '').trim() || null, p_cliente: clienteId || nuevoUuid() });
+    },
+    // (155, W9) El atleta contesta «voy» o «no» (null: lo quita)
+    async responderEvento(eventoId, respuesta) {
+      return b.rpc('chat_evento_responder', { p_evento: eventoId, p_respuesta: respuesta === 'voy' || respuesta === 'no' ? respuesta : null });
+    },
+    // (155, W8) El aviso de ausencia del coach: { hasta, texto } si está puesto (y hasta hoy incluido); si no, null
+    async ausenciaCoach() {
+      const [x] = await b.select('coach_ausencia', {}).catch(() => []);
+      return x && x.hasta >= fechaMadrid() ? { hasta: x.hasta, texto: x.texto || '' } : null;
     },
     // (146) la de FBE Esencial (su función se llama esencial_146)
     async esencial146() {
@@ -3647,14 +3672,17 @@ export function crearApi(backend, opciones = {}) {
       const sesIds = unicos(mensajes.map((c) => c.sesion_id).filter(Boolean));
       const arcIds = unicos(mensajes.map((c) => c.archivo_id).filter(Boolean));
       const ids = mensajes.map((c) => c.id);
-      const [sesiones, archivos, reacciones, destacados, encuestas] = await Promise.all([
+      const [sesiones, archivos, reacciones, destacados, encuestas, eventos] = await Promise.all([
         sesIds.length ? b.select('sesiones', { in: { id: sesIds }, cols: 'id,nombre,semana_id' }).catch(() => []) : [],
         arcIds.length ? b.select('archivos', { in: { id: arcIds } }).catch(() => []) : [],
         ids.length ? b.select('comentario_reacciones', { in: { comentario_id: ids }, cols: 'comentario_id,usuario_id,emoji' }).catch(() => []) : [],
         ids.length && uid() ? b.select('comentario_destacados', { in: { comentario_id: ids }, eq: { usuario_id: uid() }, cols: 'comentario_id' }).catch(() => []) : [],
         // (v0.56) las encuestas y su voto (sin la 034, ninguna)
         ids.length ? b.select('encuestas_chat', { in: { comentario_id: ids } }).catch(() => []) : [],
+        // (155) los eventos del chat y su respuesta (sin la 155, ninguno)
+        ids.length ? b.select('chat_eventos', { in: { comentario_id: ids } }).catch(() => []) : [],
       ]);
+      const EV = porCampo(eventos, 'comentario_id');
       const votos = encuestas.length ? porCampo(await b.select('encuesta_votos', { in: { encuesta_id: encuestas.map((e) => e.id) } }).catch(() => []), 'encuesta_id') : {};
       const E = porCampo(encuestas, 'comentario_id');
       const S = porId(sesiones), A = porId(archivos), R = agrupar(reacciones, 'comentario_id'), D = new Set(destacados.map((x) => x.comentario_id));
@@ -3672,7 +3700,8 @@ export function crearApi(backend, opciones = {}) {
         const medio = archivo ? medioDe({ archivo }) : null;
         return { ...c, contexto, archivo: conMedio ? archivo : null, archivoId: archivo?.id || null, medio, programado: programado(c), fotograma: !!archivo?.derivado_de,
           reacciones: c.eliminado_en ? [] : (R[c.id] || []).map(({ usuario_id, emoji }) => ({ usuario_id, emoji })), destacado: D.has(c.id),
-          encuesta: E[c.id] && !c.eliminado_en ? { id: E[c.id].id, pregunta: E[c.id].pregunta, opciones: E[c.id].opciones, multiple: E[c.id].multiple, voto: votos[E[c.id].id]?.opciones || null, votado_en: votos[E[c.id].id]?.votado_en || null } : null };
+          encuesta: E[c.id] && !c.eliminado_en ? { id: E[c.id].id, pregunta: E[c.id].pregunta, opciones: E[c.id].opciones, multiple: E[c.id].multiple, voto: votos[E[c.id].id]?.opciones || null, votado_en: votos[E[c.id].id]?.votado_en || null } : null,
+          evento: EV[c.id] && !c.eliminado_en ? { id: EV[c.id].id, titulo: EV[c.id].titulo, empieza_en: EV[c.id].empieza_en, minutos: EV[c.id].minutos, enlace: EV[c.id].enlace || null, respuesta: EV[c.id].respuesta || null, respondido_en: EV[c.id].respondido_en || null } : null };
       });
     },
     // v0.54: responder, reaccionar, editar, eliminar para todos y destacar (migración 032)

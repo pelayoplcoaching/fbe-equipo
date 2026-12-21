@@ -107,7 +107,7 @@ console.log('El panel y la burbuja');
 }
 
 console.log('En la base (PGlite, 154)');
-check(MIGRACION_ULTIMA === 154, 'la app pide la 154');
+check(MIGRACION_ULTIMA >= 154, 'la app pide la 154 (o una posterior)');
 const db = new PGlite();
 await aplicarEsquema(db);
 const claims = (uid) => `select set_config('request.jwt.claim.sub', '${uid}', false); select set_config('request.jwt.claims', '${uid ? JSON.stringify({ sub: uid }) : ''}', false);`;

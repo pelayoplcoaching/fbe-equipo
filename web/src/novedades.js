@@ -7,17 +7,19 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.358': {
-    // (21/12/2026: el chat más como WhatsApp, tanda 1. Pelayo, 21/12 a las 16:30: «Adelante con todo». Las pegatinas
-    // salen con la 154; las listas, los emojis animados y los dos toques, ya)
+    // (21/12/2026: el chat más como WhatsApp, tandas 1 y 2. Pelayo, 21/12 a las 16:30: «Adelante con todo». Las pegatinas
+    // salen con la 154; los eventos, el aviso de ausencia y las etiquetas, con la 155; lo demás, ya)
     atleta: [
-      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas (mantén pulsada una).',
-      'Listas y citas en los mensajes, como en WhatsApp: empieza una línea con «- », «1. » o «> ».',
-      'Dos toques en un mensaje para reaccionar con 💪 (lo cambias en Ajustes).',
+      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas.',
+      'Eventos en el chat: a la videollamada que te propone tu coach contestas «Voy» o «No puedo» y la añades al calendario.',
+      'Listas y citas en los mensajes, dos toques para reaccionar con 💪 y la nota de voz sigue sonando si sales del chat.',
     ],
     coach: [
-      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas (mantén pulsada una).',
-      'Listas y citas en los mensajes, como en WhatsApp: empieza una línea con «- », «1. » o «> ».',
-      'Dos toques en un mensaje para reaccionar con 💪 (lo cambias en Ajustes).',
+      'Pegatinas en el chat: junto a los emojis, «Pegatinas». Las de FBE, las tuyas de texto y tus favoritas.',
+      'Eventos en el chat (Adjuntar, «Evento»): el día, la hora, tu enlace y su «Voy» o «No puedo».',
+      '«Aviso de ausencia» en Mensajes: tus atletas ven encima de su chat hasta qué día estás fuera.',
+      'Etiquetas en tus conversaciones (Revisar, Nuevo, Seguimiento, Pago pendiente, En pausa), con su filtro.',
+      'Listas y citas en los mensajes, dos toques para reaccionar y la nota de voz sigue sonando si sales del chat.',
     ],
   },
   '0.357': {

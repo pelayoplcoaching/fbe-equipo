@@ -131,7 +131,8 @@ export function reenviable(c, yo, ahora = Date.now()) {
     && !(c.enviar_en && Date.parse(c.enviar_en) > ahora) && !c.sesion_id && !c.checkin_id && (!c.archivo_id || !!c.adjunto)
     && !String(c.id || '').startsWith('pendiente-') && !c.encuesta && !c.subida // (v0.56) ni una encuesta (llegaría como texto) ni lo que aún se sube
     && !c.fotograma // (v0.57) ni el fotograma del vídeo de un atleta (es solo suyo; la base tampoco lo deja)
-    && !c.pegatina; // (154) ni una pegatina (llegaría como texto: chat_reenviar no la copia)
+    && !c.pegatina // (154) ni una pegatina (llegaría como texto: chat_reenviar no la copia)
+    && !c.evento; // (155) ni un evento (igual)
 }
 // A quién va: los elegidos que existen y no están de baja (como mucho 50); cuántos se saltan
 export function planReenvio(ids = [], atletas = []) {

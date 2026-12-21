@@ -466,7 +466,17 @@ export function metodosCoach(C) {
       if ('fijada' in cambios) fila.fijada_en = cambios.fijada ? new Date().toISOString() : null;
       if ('archivada' in cambios) fila.archivada_en = cambios.archivada ? new Date().toISOString() : null;
       if ('noLeida' in cambios) fila.no_leida = !!cambios.noLeida;
+      // (155, W10) sus etiquetas (de las cinco de logica/etiquetas-chat.js)
+      if ('etiquetas' in cambios) fila.etiquetas = [...new Set(cambios.etiquetas || [])];
       return (await b.upsert('conversacion_estado', [fila], 'atleta_id').catch(falta032))[0];
+    },
+    // (155, W8) El aviso de ausencia: hasta qué día (de hoy a seis meses) y una nota corta. Quitarlo, lo borra
+    async ponerAusencia({ hasta, texto = '' }) {
+      return (await b.upsert('coach_ausencia', [{ id: 1, hasta, texto: String(texto || '').trim().slice(0, 200) }], 'id'))[0];
+    },
+    async quitarAusencia() {
+      await b.delete('coach_ausencia', { eq: { id: 1 } });
+      return null;
     },
     // Las listas de difusión (solo el coach): [{ id, nombre, miembros: [atleta_id] }]
     async listasDifusion() {

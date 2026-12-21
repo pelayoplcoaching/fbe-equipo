@@ -118,7 +118,7 @@ export const siguienteReaccion = (actual, tocada) => (actual === tocada ? null :
 // ¿Se puede editar? Lo propio, de texto (sin foto ni vídeo), sin eliminar y en sus 15 minutos (un programado del coach,
 // mientras no sale, va por «Cambiar»)
 export function puedeEditar(c, yo, ahora = Date.now()) {
-  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || c.pegatina || esProgramado(c, ahora)) return false;
+  if (!c || c.autor !== yo || c.eliminado_en || c.archivo_id || c.archivoId || c.dibujo || c.pegatina || c.evento || esProgramado(c, ahora)) return false;
   return ahora - Date.parse(c.creado_en) <= MINUTOS_EDITAR * 60000;
 }
 // ¿Se puede eliminar para todos? Lo propio en sus 48 horas (el programado del coach que no ha salido se cancela)

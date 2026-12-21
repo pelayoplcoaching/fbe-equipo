@@ -16,6 +16,9 @@ import { HojaSilenciar } from '../chat/InfoContacto.jsx';
 import { useEstrecha } from '../BarraMas.jsx';
 import { cacheChat } from '../../datos/cacheChat.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+// (155) el aviso de ausencia y las etiquetas de las conversaciones
+import { HojaAusencia } from './Ausencia.jsx';
+import { ETIQUETAS_CHAT, etiquetasDe, alternarEtiqueta, nombreEtiqueta, diaLargo } from '../../logica/chat-tanda2.js';
 
 // Mensajes del coach (v0.18): una conversación por atleta, como la lista de chats de WhatsApp.
 // v0.54, más WhatsApp: fijar (3), archivar (con su fila «Archivados» arriba; un mensaje nuevo del atleta la saca),
@@ -41,6 +44,10 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
   const [vuelta, setVuelta] = useState(0);        // para releer los borradores al volver de un chat
   const [difusion, setDifusion] = useState(false);
   const [silenciar, setSilenciar] = useState(null); // la fila a silenciar (elegir cuánto)
+  // (155) el aviso de ausencia (si la base lo tiene) y las etiquetas
+  const con155 = useCarga(() => Promise.resolve(api.chat155?.()).catch(() => false), []);
+  const ausencia = useCarga(() => (con155.datos === true ? api.ausenciaCoach() : Promise.resolve(null)), [con155.datos]);
+  const [hojaAusencia, setHojaAusencia] = useState(false);
   // (diseño) En un ordenador con la ventana ancha, la lista a la izquierda y la conversación abierta a la derecha, a la
   // vez. En el móvil y en ventanas estrechas, como siempre: la conversación sustituye a la lista.
   const dos = !useEstrecha(1099);
@@ -95,6 +102,13 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
     try { await api.silenciar(fila.atleta.id, opcion); aviso(opcion ? `${fila.atleta.nombre.split(' ')[0]}: silenciada` : 'Notificaciones activadas'); await silencios.recargar(true); }
     catch (err) { aviso(err.message, 'error'); }
   }
+  // (155, W10) una etiqueta, sí o no (la hoja sigue abierta: se pueden poner varias)
+  async function cambiarEtiqueta(fila, k) {
+    const nuevas = alternarEtiqueta(etiquetasDe(fila.estado), k);
+    setOpciones({ ...fila, estado: { ...(fila.estado || {}), etiquetas: nuevas } });
+    try { await api.cambiarEstadoConversacion(fila.atleta.id, { etiquetas: nuevas }); await lista.recargar(true); }
+    catch (err) { aviso(err.message, 'error'); setOpciones(fila); }
+  }
   async function cambiarEstado(fila, cambios, hecho) {
     setOpciones(null);
     try { await api.cambiarEstadoConversacion(fila.atleta.id, cambios); aviso(hecho); await lista.recargar(true); alCambiar?.(); }
@@ -127,7 +141,11 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
   const nq = normalLetras(q);
   const porNombre = (x) => !nq || normalLetras(x.atleta.nombre).includes(nq);
   const nArchivadas = filasTodas.filter((x) => x.estado?.archivada_en).length;
-  const filas = filtrarConversaciones(filasTodas, q ? 'todos' : filtro, { archivadas: archivadas && !q }).filter(porNombre);
+  // (155) las etiquetas que se usan, como filtros más («et:pago»…)
+  const etiquetasUsadas = ETIQUETAS_CHAT.filter((e) => filasTodas.some((x) => etiquetasDe(x.estado).includes(e.k)));
+  const filtroEt = !q && filtro.startsWith('et:') ? filtro.slice(3) : null;
+  const filas = filtrarConversaciones(filasTodas, q || filtroEt ? 'todos' : filtro, { archivadas: archivadas && !q }).filter(porNombre)
+    .filter((x) => !filtroEt || etiquetasDe(x.estado).includes(filtroEt));
   const nFijadas = filasTodas.filter((x) => x.estado?.fijada_en).length;
   const sinLeer = (lista.datos || []).reduce((t, x) => t + x.sinLeer, 0);
   const A = Object.fromEntries((lista.datos || []).map((x) => [x.atleta.id, x.atleta]));
@@ -148,7 +166,16 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
       {!q && !archivadas && (
         <div class="selector-chips conv-filtros" role="group" aria-label="Qué conversaciones ver">
           {FILTROS.map(([v, t]) => <button type="button" key={v} aria-pressed={filtro === v ? 'true' : 'false'} onClick={() => setFiltro(v)}>{t}</button>)}
+          {etiquetasUsadas.map((e) => <button type="button" key={e.k} class={`cht2-filtro-et cht2-et-${e.k}`} aria-pressed={filtro === `et:${e.k}` ? 'true' : 'false'} onClick={() => setFiltro(filtro === `et:${e.k}` ? 'todos' : `et:${e.k}`)}>{e.t}</button>)}
         </div>
+      )}
+      {/* (155, W8) el aviso de ausencia */}
+      {!q && !archivadas && con155.datos === true && (
+        <button type="button" class="conv-difusion cht2-conv-ausencia" onClick={() => setHojaAusencia(true)}>
+          <span class="ico" aria-hidden="true"><Icono n="sol" /></span>
+          <span class="pila-xs"><strong>Aviso de ausencia</strong><span class="mini secundario">{ausencia.datos ? `Puesto hasta ${diaLargo(ausencia.datos.hasta)}` : 'Para vacaciones: tus atletas lo ven encima de su chat'}</span></span>
+          <Icono n="derecha" class="cola" />
+        </button>
       )}
       {!q && !archivadas && (
         <button type="button" class="conv-difusion" onClick={() => setDifusion(true)}>
@@ -213,9 +240,20 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
         </>
       )}
       {difusion && <HojaDifusion alCerrar={() => setDifusion(false)} alEnviado={() => { lista.recargar(true); alCambiar?.(); }} />}
+      {hojaAusencia && <HojaAusencia actual={ausencia.datos} nombre={(perfil?.nombre || 'Tu coach').split(' ')[0]} alCerrar={() => setHojaAusencia(false)} alCambio={() => ausencia.recargar(true)} />}
       {silenciar && <HojaSilenciar alCerrar={() => setSilenciar(null)} alElegir={(o) => cambiarSilencio(silenciar, o)} />}
       {opciones && (
         <Hoja titulo={opciones.atleta.nombre} alCerrar={() => setOpciones(null)}>
+          {con155.datos === true && (
+            <div class="cht2-etiquetas-elegir" role="group" aria-label="Etiquetas (solo las ves tú)">
+              <p class="mini secundario">Etiquetas (solo las ves tú)</p>
+              <div class="fila-envolver">
+                {ETIQUETAS_CHAT.map((e) => (
+                  <button type="button" key={e.k} class={`cht2-et cht2-et-${e.k}`} aria-pressed={etiquetasDe(opciones.estado).includes(e.k) ? 'true' : 'false'} onClick={() => cambiarEtiqueta(opciones, e.k)}>{e.t}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <ul class="lista hoja-acciones">
             {!opciones.estado?.archivada_en && (
               <li><button type="button" class="accion-fila" disabled={!opciones.estado?.fijada_en && nFijadas >= 3}
@@ -309,7 +347,7 @@ function FilaConversacion({ fila, perfilId, escribiendo, vuelta, consulta, silen
         onContextMenu={(e) => { e.preventDefault(); cancelar(); alOpciones(); }}>
         <Avatar nombre={atleta.nombre} foto={atleta.foto} clase="grande" />
         <span class="conv-texto">
-          <span class="conv-cab"><strong>{nombre}</strong><span class="conv-hora mini terciario">{silenciado(silencio) && <Icono n="silencio" titulo="Silenciada" class="conv-silencio" />}{estado?.fijada_en && <Icono n="chincheta" titulo="Fijada" />}{ultimo && cuando(ultimo.creado_en)}</span></span>
+          <span class="conv-cab"><strong>{nombre}</strong>{etiquetasDe(estado).length > 0 && <span class="cht2-et-fila">{etiquetasDe(estado).map((k) => <span key={k} class={`cht2-et-mini cht2-et-${k}`}>{nombreEtiqueta(k)}</span>)}</span>}<span class="conv-hora mini terciario">{silenciado(silencio) && <Icono n="silencio" titulo="Silenciada" class="conv-silencio" />}{estado?.fijada_en && <Icono n="chincheta" titulo="Fijada" />}{ultimo && cuando(ultimo.creado_en)}</span></span>
           <span class="conv-ultimo">
             {escribiendo ? <span class="conv-escribiendo">escribiendo…</span>
               : !prev ? <span class="terciario">Sin mensajes todavía</span>
