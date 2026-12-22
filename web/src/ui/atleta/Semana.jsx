@@ -107,7 +107,7 @@ export function Semana({ programa, abrirSesion, noLeidos = [], irA: irAPestana =
   const planificable = semana?.fecha_inicio && sumarDias(semana.fecha_inicio, 6) >= hoyISO() && sesiones.some((s) => !s.completada);
   const conMensajes = new Set(noLeidos.map((c) => c.sesion_id).filter(Boolean));
   const hechasSemana = sesiones.filter((x) => x.completada).length;
-  const anterior = idx > 0 ? p.semanas[idx - 1] : null, posterior = idx >= 0 && idx < (p?.semanas.length || 0) - 1 ? p.semanas[idx + 1] : null;
+  const posterior = idx >= 0 && idx < (p?.semanas.length || 0) - 1 ? p.semanas[idx + 1] : null;
 
   return (
     <div class="contenido">
@@ -146,15 +146,13 @@ export function Semana({ programa, abrirSesion, noLeidos = [], irA: irAPestana =
           </div>
           {semana && (
             <section class="seccion semana-vista" aria-labelledby="semana-titulo">
-              <div class="semana-nav">
-                <button type="button" class="btn btn-icono plano" disabled={!anterior} onClick={() => irA(-1)} aria-label={anterior ? `Semana anterior (semana ${anterior.numero})` : 'Semana anterior'}><Icono n="atras" /></button>
-                <div class="semana-nav-titulo">
-                  <h2 id="semana-titulo">Semana {semana.numero}{semana.id === p.actual?.id ? <span class="chip morado">Ahora</span> : null}</h2>
-                  <span class="peq secundario num">{semana.fecha_inicio ? rangoSemana(semana.fecha_inicio) : 'Sin fecha'} · {`${hechasSemana}\u00a0de\u00a0${sesiones.length}`} hechas</span>
-                </div>
-                <button type="button" class="btn btn-icono plano" disabled={!posterior} onClick={() => irA(1)} aria-label={posterior ? `Semana siguiente (semana ${posterior.numero})` : 'Semana siguiente'}><Icono n="derecha" /></button>
+              {/* (orden 965, 22/12/2026) una sola manera de cambiar de semana con botones: las fichas S1, S2… de arriba (y el gesto
+                  de deslizar los días). Antes había además dos flechas a los lados del título, que hacían lo mismo. */}
+              <div class="semana-nav-titulo">
+                <h2 id="semana-titulo">Semana {semana.numero}{semana.id === p.actual?.id ? <span class="chip morado">Ahora</span> : null}</h2>
+                <span class="peq secundario num">{semana.fecha_inicio ? rangoSemana(semana.fecha_inicio) : 'Sin fecha'} · {`${hechasSemana}\u00a0de\u00a0${sesiones.length}`} hechas</span>
               </div>
-              {/* Los días: se desliza a los lados para cambiar de semana (los botones de arriba hacen lo mismo) */}
+              {/* Los días: se desliza a los lados para cambiar de semana (las fichas de arriba hacen lo mismo) */}
               <div class={`dias-deslizar ${dir > 0 ? 'desde-der' : dir < 0 ? 'desde-izq' : ''}`} key={semana.id} {...gesto}>
                 {planificable
                   ? <PlanSemana semana={semana} sesiones={sesiones} alCambiar={() => recargar(true)} soloTira />

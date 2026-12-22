@@ -57,5 +57,13 @@ console.log('\nProgreso (961 y 962)');
     '(962) «Comparar ejercicios», el historial y «Cómo se calcula», juntos y debajo de la gráfica');
 }
 
+console.log('\nSemana (965)');
+{
+  const sem = leer('web/src/ui/atleta/Semana.jsx'), base = leer('web/src/estilos.css');
+  check(!/Semana anterior|Semana siguiente|class="semana-nav"/.test(sem) && /<div class="semanas-tabs" role="group" aria-label="Semanas del bloque"/.test(sem) && /const gesto = useDeslizar\(irA,/.test(sem),
+    '(965) una sola manera de cambiar de semana con botones: las fichas S1, S2… (y el gesto de deslizar los días); sin flechas junto al título');
+  check(!/\.semana-nav[ {]/.test(base) && /\.semana-nav-titulo \{ display: grid; gap: 1px; min-width: 0; \}/.test(base), '(965) y el título de la semana, a la izquierda, como los demás');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

@@ -2111,9 +2111,11 @@ if (parte(PRINCIPAL)) try {
   check(await tarjSem.count() >= 2 && await tarjSem.first().locator('.chip-musculo').count() >= 1 && /^unos \d+ min$/.test((await tarjSem.first().locator('.chip-min').textContent()).trim())
     && await tarjSem.first().locator('.picto[aria-hidden="true"]').count() >= 1, `cada sesión con sus músculos, unos minutos y sus pictogramas («${(await tarjSem.first().locator('.dia-chips').textContent()).trim()}»)`);
   check((await p.locator('#semana-titulo').textContent()).startsWith('Semana 4'), 'abre en la semana en curso');
-  await p.getByRole('button', { name: /^Semana anterior/ }).click();
+  // (orden 965, 22/12/2026) de semana se cambia con las fichas S1, S2… (antes, además, con dos flechas junto al título)
+  check(await p.locator('.semana-vista').getByRole('button', { name: /^Semana (anterior|siguiente)/ }).count() === 0, 'una sola manera de cambiar de semana con botones: sin flechas junto al título');
+  await p.locator('.semanas-tabs button', { hasText: 'S3' }).click();
   await p.locator('#semana-titulo', { hasText: 'Semana 3' }).waitFor();
-  check((await p.locator('.semanas-tabs button[aria-pressed="true"]').textContent()).startsWith('S3'), 'el botón de la semana anterior la cambia (la alternativa al gesto)');
+  check((await p.locator('.semanas-tabs button[aria-pressed="true"]').textContent()).startsWith('S3'), 'la ficha de la semana anterior la cambia (la alternativa al gesto)');
   const zonaDias = p.locator('.dias-deslizar');
   const bbDias = await zonaDias.boundingBox();
   await p.mouse.move(bbDias.x + bbDias.width * 0.75, bbDias.y + 14);

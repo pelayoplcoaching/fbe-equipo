@@ -2754,11 +2754,9 @@ button.cr-celda { cursor: pointer; }
 /* ---------- 4. Semana: la tira de días, deslizar para cambiar de semana y las tarjetas de sesión ---------- */
 /* (al deslizar o al entrar la semana nueva, lo que se mueve no ensancha la página; el margen deja sitio al foco) */
 .semana-vista { gap: var(--esp-12); overflow-x: clip; margin-inline: -6px; padding-inline: var(--esp-6); }
-.semana-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--esp-6); }
-.semana-nav .btn-icono { width: 44px; height: 44px; }
-.semana-nav .btn-icono:disabled { opacity: var(--op-deshabilitado); }
-.semana-nav-titulo { display: grid; justify-items: center; text-align: center; gap: 1px; min-width: 0; }
-.semana-nav-titulo h2 { font-size: var(--letra-19); font-weight: 800; font-stretch: 112%; display: inline-flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; justify-content: center; }
+/* (orden 965, 22/12/2026) sin las flechas a los lados (de semana se cambia con las fichas S1, S2... o deslizando los dias), el titulo va a la izquierda, como los demas */
+.semana-nav-titulo { display: grid; gap: 1px; min-width: 0; }
+.semana-nav-titulo h2 { font-size: var(--letra-19); font-weight: 800; font-stretch: 112%; display: inline-flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; }
 .semana-nav-titulo .chip { min-height: 22px; font-size: var(--letra-12); }
 .dias-deslizar { touch-action: pan-y; transition: transform var(--mov-breve) ease-out; }
 .dias-deslizar.arrastrando { transition: none; cursor: grabbing; }

@@ -343,7 +343,7 @@ console.log('v0.286 · Lo que quedaba de las primeras listas');
     && t([80, 85, 83]) === '' && t([80, 81]) === '' && t([80, 80.4, 80.6]) === 'Estable desde hace 2 semanas' && textoTendencia(tendenciaFuerza(sem([60, 62, 65])), 'Sentadilla') === 'Sentadilla: sube desde hace 2 semanas',
     '(B84) la lectura de la gráfica de fuerza: «Sube desde hace N semanas» (tres semanas sin bajar y más de un 1 % en total), «Estable…» (dentro del 1 %) y nada si baja o hay pocas');
   const PR = src('ui/atleta/Progreso.jsx');
-  check(/const t = tendenciaFuerza\(pts\); return t && <p class=\{`mini lct-linea lct-\$\{t\.tipo\}`\}>/.test(PR), '(B84) encima de la gráfica, en su línea');
+  check(/const t = tendenciaFuerza\(ptsF\); return t && <p class=\{`mini lct-linea lct-\$\{t\.tipo\}`\}>/.test(PR), '(B84) encima de la gráfica, en su línea');
   check(/\.sort\(\(x, y\) => y\[2\] - x\[2\] \|\| y\[3\] - x\[3\]\)/.test(PR), '(B94) las barras de series por músculo, de más a menos');
   const PL = src('ui/atleta/Plan.jsx');
   check(/class="btn btn-icono plano pln-ico" onClick=\{\(\) => setCalendario\(true\)\} aria-label="Añadir a mi calendario"/.test(PL) && /aria-label="Compartir mi semana" title="Compartir mi semana"/.test(PL),

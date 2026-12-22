@@ -133,7 +133,8 @@ export async function probarAMedida({ navegador, check, base = 'http://localhost
     await p.locator('.a-medida-hoy[data-momento="semana"]').waitFor({ timeout: 10000 });
     check(/Semana completa, Ana|Todas hechas/.test(await p.locator('.a-medida-hoy').textContent()), 'en Hoy, con la semana completa, la frase de su coach para eso');
     await irASeccion(p, 'Semana');
-    await p.getByRole('button', { name: /^Semana siguiente/ }).click();
+    // (orden 965) a la semana siguiente, por su ficha (ya no hay flechas junto al título)
+    await p.locator('.semanas-tabs button[aria-pressed="true"] + button').click();
     await p.locator('button.dia', { hasText: 'Torso B' }).first().click();
     const empezar = p.locator('.portada-empezar').getByRole('button').first();
     if (await empezar.waitFor({ timeout: 2500 }).then(() => true).catch(() => false)) await empezar.click();
