@@ -73,6 +73,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--morado); }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r-6); }
+/* (22/12/2026, visto en el simulador) en la app del movil, el anillo del foco solo con un teclado de verdad (Tab o flechas): al abrir
+   una pantalla o una hoja, el boton que recibe el foco salia recuadrado sin haberlo tocado. Los campos de escribir, siempre */
+html[data-sin-teclas] :focus-visible:not(input, textarea, select, [contenteditable="true"]) { outline: none !important; }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; font-stretch: 116%; font-weight: 700; letter-spacing: -0.01em; }
