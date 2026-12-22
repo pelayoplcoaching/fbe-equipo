@@ -1837,6 +1837,18 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
   .app.coach .chat-barra { left: calc(220px + max(24px, env(safe-area-inset-left, 0px))); bottom: 0; padding-bottom: var(--esp-16); }
   .app.coach .chat-pagina.chat-pagina { padding-bottom: calc(var(--chat-barra-alto, 104px) + var(--esp-16)); }
 }
+/* (22/12/2026) y el del atleta, con su menu a la izquierda (capitulos.css, C.1): la caja de escribir quedaba 110 px a la izquierda
+   de la conversacion, y debajo sobraba el sitio de la barra del movil */
+@media (min-width: 1100px) {
+  .app:not(.coach) .chat-barra { left: 228px; bottom: 0; padding-bottom: var(--esp-16); }
+  .app:not(.coach) .chat-pagina.chat-pagina { padding-bottom: calc(var(--chat-barra-alto, 104px) + var(--esp-16)); }
+  .app:not(.coach) :is(.chat-dia-flotante, .chat-nuevos) { left: calc(50% + 114px); }
+  .app:not(.coach) .chat-abajo { right: calc(50vw - 490px); bottom: calc(var(--chat-barra-alto, 104px) + var(--esp-8)); }
+  /* y sus avisos del menu, a la derecha del nombre, como los del coach (tapaban el icono) */
+  .app:not(.coach) .tab .tab-ico { position: static; }
+  .app:not(.coach) .tab .insignia { top: 50%; right: 10px; transform: translateY(-50%); }
+  .app:not(.coach) .tab .punto::after { top: calc(50% - 5px); right: 16px; }
+}
 .chat-en-ficha .chat-lista { min-height: 40vh; }
 .chat-en-ficha { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 /* Perfil y Cuenta solo en la barra ancha; en el móvil, desde el avatar */
@@ -2992,7 +3004,7 @@ button.cr-celda { cursor: pointer; }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
 /* (22/12/2026) en el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
    sale al empezar a bajar */
-@media (min-width: 900px) { .cabecera-grande:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
+@media (min-width: 900px) { .cabecera:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
 @keyframes cab-nace { to { background-color: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }

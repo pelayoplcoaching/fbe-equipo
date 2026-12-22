@@ -11,6 +11,7 @@ import { join, relative } from 'node:path';
 import { opcionesApp, opcionesWorker, soloAscii, PRODUCCION, archivosDeArranque, trozosSoloCoach } from '../scripts/opciones-build.mjs';
 import { cssDelCoach, separarCssPorTrozos, duenosDeCodigo } from '../scripts/css-coach.mjs';
 import { cubos } from '../scripts/css-cubos.mjs';
+import { sinMuertas } from '../scripts/css-muertas.mjs';
 import { estiloPortada, marcadoPortada } from '../scripts/portada.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -225,7 +226,9 @@ const PRESUPUESTO = {
   // (21/12/2026, «de alto nivel» 1: +3,4 KB) las gráficas de las respuestas a tu historial, «Con lo que tengo», «En sus notas y
   // check-ins», el bloque resumido, las fotos alineadas, los macros de una receta y la cuenta de repeticiones de la cámara.
   // Medido: 980201 y 173800 bytes
-  css: { crudo: 958, gz: 170 },
+  // (22/12/2026, −19 KB) al montar la app se quitan las declaraciones que otra pisa siempre (scripts/css-muertas.mjs).
+  // Medido: 961000 y 172200 bytes
+  css: { crudo: 942, gz: 169 },
 };
 
 let ok = 0, fallos = 0;
@@ -270,7 +273,7 @@ const lista0 = new Set(Object.entries(r.metafile.outputs).filter(([, o]) => Obje
 const perezosos = new Set(jsRutas.filter((f) => !arranque.has(f) && !lista0.has(f) && !soloCoach.has(f) && /(^|\/)chunks\//.test(f)));
 const extraCss = `${readFileSync(join(raiz, 'web/index.html'), 'utf8')}\n${marcadoPortada}\n${estiloPortada()}`;
 const duenoDe = duenosDeCodigo({ textos: new Map(jsRutas.map((f) => [f, texto(f)])), coach: soloCoach, candidatos: perezosos, extra: extraCss });
-const partesCss = cssDelCoach(texto(rutaCss), { jsCoach: jsRutas.filter((f) => soloCoach.has(f)).map(texto).join('\n'),
+const partesCss = cssDelCoach(sinMuertas(texto(rutaCss)).css, { jsCoach: jsRutas.filter((f) => soloCoach.has(f)).map(texto).join('\n'),
   jsOtros: `${jsRutas.filter((f) => !soloCoach.has(f)).map(texto).join('\n')}\n${extraCss}`, duenoDe });
 // (v0.210) y sin los de cada pantalla que no sale al abrir (van con su trozo, como en scripts/build.mjs)
 const partesTrozos = separarCssPorTrozos(partesCss.comun, { textos: new Map(jsRutas.map((f) => [f, texto(f)])), candidatos: perezosos, extra: extraCss, duenoDe });

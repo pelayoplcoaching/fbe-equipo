@@ -12,6 +12,7 @@ import { opcionesApp, opcionesWorker, soloAscii, PRODUCCION, archivosDeArranque,
 import { cssDelCoach, separarCssPorTrozos, duenosDeCodigo } from './css-coach.mjs';
 import { paginaPrivacidad, paginaBorrarCuenta } from './privacidad-publica.mjs';
 import { cubos } from './css-cubos.mjs';
+import { sinMuertas } from './css-muertas.mjs';
 
 const raiz = new URL('..', import.meta.url).pathname;
 const demo = process.argv.includes('--demo');
@@ -102,7 +103,11 @@ ${marcadoPortada}
   // (v0.210) el dueño de cada clase con todo el código a la vista, para no cambiar quién gana un empate al repartir
   const duenoDe = duenosDeCodigo({ textos: textosJs, coach: soloCoachRutas, candidatos: perezosos, extra: extraCss });
   // (para estudiar el reparto: FBE_CSS_ORIGINAL=<archivo.json> guarda el CSS sin repartir y qué trozo es cada cosa)
-  const cssOriginal = readFileSync(cssRuta, 'utf8');
+  // (v0.362.3) sin las declaraciones que otra pisa siempre (scripts/css-muertas.mjs); FBE_CON_MUERTAS=1, para comparar
+  const cssLeido = readFileSync(cssRuta, 'utf8');
+  const vivas = process.env.FBE_CON_MUERTAS ? { css: cssLeido, quitadas: 0 } : sinMuertas(cssLeido);
+  const cssOriginal = vivas.css;
+  console.log(`estilos: ${vivas.quitadas} declaraciones que nunca se veian, fuera (${((cssLeido.length - cssOriginal.length) / 1024).toFixed(1)} KB)`);
   if (process.env.FBE_CSS_ORIGINAL) writeFileSync(process.env.FBE_CSS_ORIGINAL, JSON.stringify({ css: cssOriginal, todas: todasJs, coach: [...soloCoachRutas], arranque: [...deArranqueRel], perezosos: [...perezosos], extra: extraCss }));
   const partesCss = cssDelCoach(cssOriginal, { jsCoach: jsDe(true), jsOtros: `${jsDe(false)}\n${extraCss}`, duenoDe });
   if (!partesCss.reglas) throw new Error('No ha salido ningún estilo solo del coach: revisa scripts/css-coach.mjs');
