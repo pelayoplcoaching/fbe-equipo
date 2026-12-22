@@ -59,7 +59,7 @@ check(/soltar\(\);\n\s*setGrabado/.test(nv) && /return \(\) => \{ vivo = false; 
 check(/> Repetir</.test(nv) && /> Enviar</.test(nv) && /Así se verá en el chat\./.test(nv), 'al parar: cómo se verá, «Repetir» y «Enviar»');
 check(/new IntersectionObserver/.test(nv) && /threshold: 0\.6/.test(nv) && /sinMovimiento\(\) \|\| ahorroDatos\(\)/.test(nv), 'en el chat se mueve sin sonido solo a la vista (nada con «reducir movimiento» o ahorro de datos)');
 check(/el\.muted = false; el\.currentTime = 0;/.test(nv), 'un toque: desde el principio, con sonido');
-check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} \/>/.test(chat) && /notaVideo \? 'nvc-burbuja'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
+check(/notaVideo \? <NotaVideoChat archivo=\{c\.archivo\} (?:mio=\{mio\} )?\/>/.test(chat) && /notaVideo \? 'nvc-burbuja'/.test(chat), 'en la burbuja, redonda (también mientras sube)');
 check(/\.nvc-nota:not\(#m/.test(css) && /border-radius: 50%/.test(css) && /prefers-reduced-motion: reduce\) \{ \.nv-grabar/.test(css), 'sus estilos, con «reducir movimiento»');
 
 console.log('F21, «Guardar en Archivos» desde el visor');
