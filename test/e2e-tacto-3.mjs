@@ -210,6 +210,9 @@ export async function probarTacto3({ navegador, check, base = 'http://localhost:
     await dedos('touchStart', [[X(0.35), g.y]]);
     for (let k = 1; k <= 6; k++) { await dedos('touchMove', [[X(0.35 + k * 0.02), g.y]]); await p.waitForTimeout(25); }
     const conDedo = await titular();
+    // (orden 977) con la cifra de arriba a la vista, el globo no sale (decía lo mismo): queda la guía sobre el punto
+    const globoDedo = await tactil.evaluate((t) => ({ uno: t.classList.contains('gdd-uno'), globos: [...t.querySelectorAll('.grafica-globo')].filter((x) => getComputedStyle(x).visibility !== 'hidden').length, guia: t.querySelectorAll('svg .guia').length }));
+    check(globoDedo.uno && globoDedo.globos === 0 && globoDedo.guia === 1, `(orden 977) y mientras, sin globo aparte: lo dice la cifra de arriba y la guía marca el punto (${JSON.stringify(globoDedo)})`);
     check(conDedo !== titular0 && /^[\d.,]+\s*\S+ · \d+ \S+/.test(conDedo) && await seccionG.locator('.gdd-titular').getAttribute('aria-hidden') === 'true', `(234) el titular sigue al dedo: «${conDedo}» (antes, «${titular0.slice(0, 30).replace(/0123456789/g, '')}…»)`);
     await dedos('touchStart', [[X(0.47), g.y], [X(0.9), g.y]]);
     await p.waitForTimeout(150);
@@ -228,7 +231,20 @@ export async function probarTacto3({ navegador, check, base = 'http://localhost:
     await p.waitForTimeout(400);
     const orden = ['1M', '3M', '6M', 'Todo'];
     check(orden.indexOf(alJuntar) === orden.indexOf(rango0) + 1 && orden.indexOf(alSeparar) < orden.indexOf(alJuntar), `(233) pellizcar cambia el rango: al juntar los dedos, de ${rango0} a ${alJuntar}; al separarlos, a ${alSeparar}`);
-    check(await p.locator('.gdd-titular, .gdd-tramo, .gdd-cambio, .gdd-oculto, .gdd-dos').count() === 0 && (await titular()).replace(/\s+/g, '').length > 0, 'al soltar, el titular vuelve y no queda nada de los dedos');
+    check(await p.locator('.gdd-titular, .gdd-tramo, .gdd-cambio, .gdd-oculto, .gdd-dos, .gdd-uno').count() === 0 && (await titular()).replace(/\s+/g, '').length > 0, 'al soltar, el titular vuelve y no queda nada de los dedos');
+    // (orden 977) con la cifra de arriba fuera de la pantalla, el globo sí sale (si no, no se leería nada)
+    await seccionG.locator('.cifra').first().evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().bottom + 4));
+    await p.waitForTimeout(500);
+    const b2 = await tactil.boundingBox();
+    const y2 = b2 ? b2.y + b2.height / 2 : 0;
+    if (b2 && y2 > 130 && y2 < 700) {
+      await dedos('touchStart', [[b2.x + b2.width * 0.35, y2]]);
+      for (let k = 1; k <= 6; k++) { await dedos('touchMove', [[b2.x + b2.width * (0.35 + k * 0.02), y2]]); await p.waitForTimeout(25); }
+      const fuera = await tactil.evaluate((t) => ({ uno: t.classList.contains('gdd-uno'), globos: [...t.querySelectorAll('.grafica-globo')].filter((x) => getComputedStyle(x).visibility !== 'hidden').length }));
+      await dedos('touchEnd', []);
+      await p.waitForTimeout(300);
+      check(!fuera.uno && fuera.globos === 1, `(orden 977) con la cifra de arriba fuera de la pantalla, el globo sigue saliendo (${JSON.stringify(fuera)})`);
+    } else check(true, '(orden 977) la gráfica no cabe con su cifra fuera de la pantalla: nada que mirar');
     const ampliar = p.locator('.btn-ampliar:visible').first();
     await tocar(ampliar);
     await p.locator('.grafica-grande .grafica-caja').waitFor();

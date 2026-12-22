@@ -44,7 +44,11 @@
 
 /* 4 · Progreso: la cifra de su objetivo y sus ejercicios */
 .cifra-objetivo { display: grid; gap: var(--esp-4); justify-items: start; }
-.cifra-objetivo-v { margin: var(--esp-2) 0; font-size: 2.25rem; line-height: 1.05; font-weight: 800; font-stretch: var(--ancho-titulo, 112%); }
+/* (orden 975, 22/12/2026) la cifra de tu objetivo, con la letra de las demas cifras grandes (la del marcador: estrecha y
+   tabular, como en Fuerza y en Cuerpo) y no con la ancha de .num: "76 kg" se escribia de una manera en Resumen y de
+   otra en Fuerza */
+.cifra-objetivo-v { margin: var(--esp-2) 0; font-size: var(--cifra-l); line-height: 1.05; }
+.cifra-objetivo-v > .num { font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); letter-spacing: var(--cifra-tr); }
 .cifra-objetivo-v small { font-size: var(--letra-16); font-weight: 600; color: var(--tinta-2); }
 .cifra-objetivo-cambio svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .tus-ejercicios-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--esp-10); }

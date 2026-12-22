@@ -23,6 +23,7 @@ import { semanaSalud } from '../../logica/integraciones.js';
 import { serieDias, datoSalud } from '../../logica/salud-vista.js';
 import { IcoSalud, MiniSalud, scSalud } from '../salud-graficas.jsx';
 import { leerBorradorCheckin, guardarBorradorCheckin, borrarBorradorCheckin, respuestasSemanaPasada, lineasSemanaCheckin } from '../../logica/cierre.js';
+import { cifraVistazo } from '../../logica/vistazo.js';
 import { pluginNativo, esApp as dentroDeLaApp } from '../nativo.js';
 
 // v0.49: las respuestas de una sola opción, en filas grandes (número y frase), fáciles de tocar con el pulgar
@@ -512,7 +513,13 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
       {!yaEnviado && lineasSemanaCheckin(resumen).length > 0 && (
         <section class="panel panel-pad ck-vistazo" aria-label="Tu semana de un vistazo">
           <span class="mini terciario">Tu semana de un vistazo</span>
-          <ul class="ck-vistazo-lista">{lineasSemanaCheckin(resumen).map((t) => <li key={t} class={`peq ck-vl ck-vl-${t.startsWith('Esfuerzo') ? 'rayo' : t.includes('toneladas') ? 'gimnasio' : t.startsWith('Último peso') ? 'bascula' : 'semana'}`}>{t}</li>)}</ul>
+          {/* (orden 978) una fila de cifras grandes sin caja (eran cuatro fichas grises con icono); la frase entera, para el lector de pantalla */}
+          <ul class="ck-vistazo-lista">{lineasSemanaCheckin(resumen).map((t) => {
+            const c = cifraVistazo(t);
+            return c
+              ? <li key={t} class="ck-vc"><span class="sr">{t}</span><span aria-hidden="true"><span class="ck-vc-n">{c.v}</span>{c.u && <span class="ck-vc-u">{c.u}</span>}</span><span class="ck-vc-pie" aria-hidden="true">{c.pie}</span></li>
+              : <li key={t} class="peq ck-vc-frase">{t}</li>;
+          })}</ul>
         </section>
       )}
       {/* (054) lo que dejó a medias en este móvil */}

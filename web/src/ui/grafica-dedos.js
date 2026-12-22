@@ -30,11 +30,15 @@ export function instalarGraficaDedos() {
       for (const x of c.children) x.classList.add('gdd-oculto');
       c.style.position = 'relative';
       c.appendChild(g.tit);
+      // (orden 977, 22/12/2026) con el titular a la vista, el globo de la gráfica sobra: decía lo mismo y tapaba la
+      // línea. Si la cifra queda fuera de la pantalla (o debajo de la cabecera), el globo sigue saliendo
+      const r = c.getBoundingClientRect();
+      if (c.contains(document.elementFromPoint(r.left + 4, r.top + r.height / 2))) g.tactil.classList.add('gdd-uno');
     }
     g.tit.firstChild.textContent = p.cifra;
     g.tit.lastChild.textContent = p.pie;
   };
-  const sinTitular = () => { if (g?.tit) { g.tit.remove(); g.tit = null; for (const x of g.cifra?.children || []) x.classList.remove('gdd-oculto'); if (g.cifra) g.cifra.style.position = ''; } };
+  const sinTitular = () => { if (g?.tit) { g.tit.remove(); g.tit = null; g.tactil.classList.remove('gdd-uno'); for (const x of g.cifra?.children || []) x.classList.remove('gdd-oculto'); if (g.cifra) g.cifra.style.position = ''; } };
   // ---- el tramo (235)
   const tramo = () => {
     const d = datos();

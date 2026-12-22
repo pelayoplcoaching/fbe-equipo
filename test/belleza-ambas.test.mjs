@@ -55,7 +55,8 @@ check(!/[^\x00-\x7F]/.test(cssC) && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(sinComC)
 const comp = src('ui/Compartir.jsx');
 check(/let MARCA_APP = 'FBE Equipo';/.test(comp) && /MARCA_APP = !propio && esPorSuCuenta\(atleta\) \? 'FBE Esencial' : 'FBE Equipo';/.test(comp) && /x\.fillText\(MARCA_APP, /.test(comp) && !/fillText\('FBE Equipo'/.test(comp),
   'C140: la tarjeta de compartir lleva la marca de su app (FBE Esencial a quien va por su cuenta)');
-check(/ck-vl ck-vl-\$\{/.test(src('ui/atleta/Checkin.jsx')) && /\.ck-vl-bascula \{ --ico-l: var\(--ico-bascula\); \}/.test(cssC), 'C146: el vistazo del check-in, en fichas con su icono');
+// (orden 978, 22/12/2026) las fichas grises con icono pasaron a una fila de cifras grandes sin caja
+check(/class="ck-vc"/.test(src('ui/atleta/Checkin.jsx')) && /\.ck-vistazo-lista \{ grid-template-columns: repeat\(auto-fit, minmax\(4\.25rem, 1fr\)\);/.test(cssC) && !/\.ck-vl\b/.test(cssC), 'C146: el vistazo del check-in, en una fila de cifras (eran fichas con su icono)');
 check(/atajo-perfil atajo-k-\$\{k\}/.test(src('ui/atleta/PerfilMas.jsx')) && /\.atajo-k-progreso \.atajo-ico/.test(cssC), 'C144: los atajos del perfil, cada uno con su color');
 check(/\.cerrar-hoja\.cerrar-hoja \{[^}]*width: 2\.75rem/.test(sinComC) && /\.bloque-equipo\.bloque-equipo \{[^}]*position: sticky/.test(sinComC), 'C110 y C129: la X de las hojas con 44 px y las etiquetas de Recetas pegadas arriba');
 

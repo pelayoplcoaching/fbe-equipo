@@ -225,6 +225,26 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.waitForTimeout(500);
       check(sinDia && await pistaSem.count() === 0, '(orden 968) y la próxima vez que abres la pantalla ya no salen (ni la de «Tu día» ni la de Semana)');
       await revisar('una sola barra y pistas que se van solas');
+      // ---- bloque 4 (orden 975 y 978): la misma letra para las cifras grandes, y el vistazo del check-in en una fila de cifras
+      await irASeccion(p, 'Progreso');
+      await subProgreso(p, 'resumen');
+      await p.locator('.cifra-objetivo-v > .num').first().waitFor();
+      const letraDe = (q) => p.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return ''; const c = getComputedStyle(e); return `${c.fontStretch} ${c.fontWeight} ${c.fontSize}`; }, q);
+      const letraObjetivo = await letraDe('.cifra-objetivo-v > .num');
+      await subProgreso(p, 'cuerpo');
+      await p.locator('.seccion-peso .cifra .v').first().waitFor();
+      const letraCuerpo = await letraDe('.seccion-peso .cifra .v');
+      check(!!letraObjetivo && letraObjetivo === letraCuerpo, `(orden 975) la cifra de tu objetivo (Resumen) y la del peso (Cuerpo), con la misma letra (${letraObjetivo} y ${letraCuerpo})`);
+      await irASeccion(p, 'Check-in');
+      await p.locator('.ck-vistazo li').first().waitFor();
+      await p.waitForTimeout(400);
+      const vz = await p.evaluate(() => { const lis = [...document.querySelectorAll('.ck-vistazo li.ck-vc')]; const c = (x) => getComputedStyle(x);
+        return { n: lis.length, filas: new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top))).size, cajas: lis.filter((li) => c(li).borderTopWidth !== '0px' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(c(li).backgroundColor)).length,
+          letra: lis[0] ? `${c(lis[0].querySelector('.ck-vc-n')).fontStretch} ${c(lis[0].querySelector('.ck-vc-n')).fontWeight}` : '', cifras: lis.map((li) => li.querySelector('.ck-vc-n').textContent + (li.querySelector('.ck-vc-u') ? ' ' + li.querySelector('.ck-vc-u').textContent : '') + ' · ' + li.querySelector('.ck-vc-pie').textContent).join(' | '),
+          leido: lis.map((li) => li.querySelector('.sr')?.textContent || '').join(' | '), ancho: document.documentElement.scrollWidth, alto: Math.round(document.querySelector('.ck-vistazo').getBoundingClientRect().height) }; });
+      check(vz.n >= 2 && vz.filas === 1 && vz.cajas === 0 && vz.letra === letraCuerpo.split(' ').slice(0, 2).join(' ') && vz.ancho <= 390 && /^\d+ de \d+ sesiones hechas \| /.test(vz.leido),
+        `(orden 978) el vistazo del check-in, una fila de cifras sin caja (${vz.n} en ${vz.filas} fila, ${vz.cajas} con caja, ${vz.alto} px): «${vz.cifras}»; el lector de pantalla oye «${vz.leido.slice(0, 60)}…»`);
+      await revisar('el vistazo del check-in en cifras');
     } finally { await ctx.close(); }
   }
 

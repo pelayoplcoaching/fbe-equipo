@@ -154,6 +154,8 @@
 .gdd-tramo:not(#n):not(#n) { position: absolute; top: 0; bottom: 0; border-inline: var(--filo-fuerte) solid var(--morado); background: var(--acento-a12); pointer-events: none; }
 .gdd-cambio:not(#n):not(#n) { position: absolute; top: var(--esp-2); transform: translateX(-50%); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-10); background: var(--flota); color: var(--sobre-flota); font-size: var(--letra-13); font-weight: 700; white-space: nowrap; pointer-events: none; }
 .gdd-dos:not(#n):not(#n) > :not(svg, .gdd-tramo, .gdd-cambio) { visibility: hidden; }
+/* (orden 977) con un dedo y la cifra grande de arriba a la vista, sin globo: la guia marca el punto y la cifra lo dice */
+.gdd-uno:not(#n):not(#n) > :not(svg) { visibility: hidden; }
 
 /* --- 243. Un solo buscador, en "Mas": sus filas --- */
 .bus-fila:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-12); width: 100%; min-height: 56px; padding: var(--esp-8) var(--esp-14); border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; }

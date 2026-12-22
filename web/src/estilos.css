@@ -2909,7 +2909,8 @@ button.cr-celda { cursor: pointer; }
 .macros-dia { display: grid; gap: var(--esp-14); width: 100%; min-width: 0; }
 .kcal-dia { display: grid; gap: var(--esp-6); }
 .kcal-dia-cifras { display: flex; justify-content: space-between; align-items: baseline; gap: var(--esp-8); flex-wrap: wrap; }
-.kcal-dia-cifras b { font-size: var(--letra-24); font-weight: 800; font-stretch: 116%; color: var(--tinta); }
+/* (orden 975) las calorias de hoy, con la letra de las cifras (la de los tres anillos de debajo), no con la de los titulos */
+.kcal-dia-cifras b { font-size: var(--letra-24); font-weight: var(--cifra-peso); font-stretch: var(--ancho-marcador); letter-spacing: var(--cifra-tr); font-variant-numeric: tabular-nums; color: var(--tinta); }
 .kcal-dia-quedan { text-align: right; color: var(--tinta-2); }
 .kcal-dia-quedan b { font-size: var(--letra-18); }
 .kcal-dia.pasado .kcal-dia-quedan, .kcal-dia.pasado .kcal-dia-quedan b { color: var(--aviso); }

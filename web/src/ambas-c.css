@@ -19,21 +19,14 @@
 /* -- C134 - El calendario de Semana, con el fin de semana un punto mas claro */
 .tira-dia.tira-dia:nth-child(n+6):not(.hoy) { background: color-mix(in srgb, var(--hoja-2) 45%, var(--hoja)); }
 
-/* -- C146 - El check-in: "Tu semana de un vistazo", cuatro cifras en fichas con su icono (era una lista de puntos) */
-.ck-vistazo-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); padding: 0; list-style: none; }
-.ck-vl {
-  display: grid; grid-template-columns: var(--ico-18) minmax(0, 1fr); align-items: start; gap: var(--esp-8); padding: var(--esp-10) var(--esp-12);
-  border-radius: var(--r-10); background: var(--hoja-2); font-variant-numeric: tabular-nums; text-wrap: balance;
-}
-.ck-vl::before {
-  content: ""; width: var(--ico-18); height: var(--ico-18); margin-block-start: var(--esp-2); background: var(--morado);
-  -webkit-mask: var(--ico-l) center / contain no-repeat; mask: var(--ico-l) center / contain no-repeat;
-}
-.ck-vl-semana { --ico-l: var(--ico-semana); }
-.ck-vl-rayo { --ico-l: var(--ico-rayo); }
-.ck-vl-gimnasio { --ico-l: var(--ico-gimnasio); }
-.ck-vl-bascula { --ico-l: var(--ico-bascula); }
-@media (forced-colors: active) { .ck-vl { border: var(--filo-fino) solid CanvasText; } .ck-vl::before { background: CanvasText; } }
+/* -- C146 - El check-in: "Tu semana de un vistazo". (orden 978, 22/12/2026) De cuatro fichas grises con icono a una
+   fila de cifras grandes sin caja: la cifra con la letra de las demas (la del marcador), su unidad y, debajo, lo que es */
+.ck-vistazo-lista { grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); gap: var(--esp-12) var(--esp-8); padding: 0; list-style: none; }
+.ck-vc { display: grid; gap: var(--esp-4); align-content: start; min-width: 0; }
+.ck-vc-n { font-size: var(--cifra-m); font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); line-height: 1; letter-spacing: var(--cifra-tr); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.ck-vc-u { margin-inline-start: var(--esp-4); font-size: var(--letra-13); font-weight: 600; color: var(--tinta-2); }
+.ck-vc-pie { font-size: var(--letra-12); line-height: 1.25; color: var(--tinta-2); text-wrap: balance; }
+.ck-vc-frase { grid-column: 1 / -1; }
 
 /* -- C138 - El video de la semana: mientras no hay miniatura, el fondo de la noche de la marca en lugar de la caja negra */
 .yt-fachada.yt-fachada { background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--marca-500) 35%, transparent), transparent 60%), linear-gradient(var(--oklab,) 160deg, var(--noche-2), var(--marca-900)); }
