@@ -309,7 +309,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
           {ejercicios.length > 0 && (comparar || ptsF.length > 1) && <Ampliable titulo={comparar ? 'Comparar ejercicios' : `Fuerza: ${ej.nombre}`}>{(alto) => <>{graficaFuerza(alto)}<SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" /></>}</Ampliable>}
         </div>
         {/* (vista 269) el primer día: aquí se queda la ilustración del vacío de progreso (la silueta, en el tonelaje y en tu primera semana) */}
-        {!ejercicios.length ? <div class="panel"><Vacio ilustracion="progreso" imagen="vacio-progreso" titulo="Sin datos todavía">{esCoach ? 'Cuando registre series, aquí saldrá su 1RM estimado de cada ejercicio, semana a semana.' : 'Cuando registres series, aquí verás tu 1RM estimado semana a semana.'}</Vacio></div> : (
+        {/* (orden 952 y 953) sin ninguna serie apuntada, una sola portada en lugar de tres vacíos seguidos (fuerza, tonelaje y vitrina) */}
+        {!ejercicios.length ? <div class="panel panel-pad"><PrimerDia esCoach={esCoach} irA={irA} /></div> : (
           <div class="panel panel-pad pila">
             {ejercicios.filter((e) => e.puntos.length > 1).length >= 2 && (
               <button type="button" class="btn-texto btn-comparar" aria-pressed={comparar ? 'true' : 'false'} onClick={() => { if (!comparar && !elegidos.length) setElegidos(eleccionInicial()); setComparar(!comparar); }}>
@@ -360,7 +361,7 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
         )}
       </section>
 
-      {semanasTon.length <= 1 && (
+      {semanasTon.length <= 1 && ejercicios.length > 0 && (
         <section class="seccion" data-grupo="fuerza">
           <h2>Tonelaje por semana</h2>
           <div class="panel panel-pad"><GraficaFantasma texto="Con dos semanas entrenando aparece la gráfica de las toneladas que mueves cada semana." /></div>
@@ -603,6 +604,32 @@ export function MapaConstancia({ atletaId, esCoach = false, records = null, chec
 // La vitrina de récords (v0.50): una tarjeta por ejercicio, como un trofeo: su mejor marca (el 1RM estimado de su
 // mejor serie, o las repeticiones si va sin carga), la serie y el día, y «Nuevo» si la batió hace menos de 30 días.
 // Al tocarla, una hoja con cómo ha ido subiendo (la gráfica táctil) y cada vez que la batió.
+// (orden 952 y 953, 22/12/2026) El primer día en Fuerza: la silueta de la gráfica que vendrá, con sus tres momentos marcados, y
+// debajo qué sale en cada uno. Sustituye a tres vacíos seguidos (el de la fuerza, la silueta del tonelaje y los marcos de la
+// vitrina). Frases aprobadas por Pelayo.
+const PRIMER_DIA = {
+  atleta: ['Tu progreso empieza con tu primera sesión', [['Con tu primera sesión', 'Tu 1RM estimado de cada ejercicio.'], ['A las dos semanas', 'La gráfica de tu fuerza y la de las toneladas que mueves.'], ['Con tu primer récord', 'Tu vitrina, con cada marca que superes.']]],
+  coach: ['Su progreso empieza con su primera sesión', [['Con su primera sesión', 'Su 1RM estimado de cada ejercicio.'], ['A las dos semanas', 'La gráfica de su fuerza y la de las toneladas que mueve.'], ['Con su primer récord', 'Su vitrina, con cada marca que supere.']]],
+};
+const PDIA_PUNTOS = [[48, 78], [150, 54], [252, 24]];
+function PrimerDia({ esCoach, irA }) {
+  const [titulo, pasos] = PRIMER_DIA[esCoach ? 'coach' : 'atleta'];
+  return (
+    <div class="pdia">
+      <svg class="pdia-silueta" viewBox="0 0 300 96" aria-hidden="true" focusable="false">
+        <line x1="12" x2="288" y1="30" y2="30" /><line x1="12" x2="288" y1="62" y2="62" /><line class="pdia-suelo" x1="12" x2="288" y1="90" y2="90" />
+        <path d="M12 84 C 28 83, 36 81, 48 78 S 110 62, 150 54 S 215 36, 252 24 S 280 17, 288 15" />
+        {PDIA_PUNTOS.map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="10" /><text x={x} y={y}>{i + 1}</text></g>)}
+      </svg>
+      <h3 class="pdia-t">{titulo}</h3>
+      <ol class="pdia-pasos">
+        {pasos.map(([t, d], i) => <li key={t}><span class="pdia-n" aria-hidden="true">{i + 1}</span><span class="pdia-txt"><strong>{t}</strong><span class="peq secundario">{d}</span></span></li>)}
+      </ol>
+      {!esCoach && irA && <button class="btn btn-peq" onClick={() => irA('hoy')}><Icono n="play" /> Ir a tu sesión de hoy</button>}
+    </div>
+  );
+}
+
 function Vitrina({ datos, ejercicios = [], esCoach, atletaId, abrirHistorial, irA }) {
   const [todas, setTodas] = useState(false);
   const [abierta, setAbierta] = useState(null);
@@ -612,6 +639,8 @@ function Vitrina({ datos, ejercicios = [], esCoach, atletaId, abrirHistorial, ir
   const nTrofeos = datos?.ejercicios?.length || 0;
   useEffect(() => seguirInclinacion(rejilla.current, (el, x) => el.style.setProperty('--mm-x', x.toFixed(2))), [nTrofeos, todas]);
   if (!datos) return null;
+  // (orden 952) sin ninguna serie apuntada, la vitrina va en la portada del primer día (PrimerDia): aquí, nada
+  if (!datos.ejercicios.length && !ejercicios.length) return null;
   if (!datos.ejercicios.length) {
     return (
       <section class="seccion" data-grupo="fuerza">

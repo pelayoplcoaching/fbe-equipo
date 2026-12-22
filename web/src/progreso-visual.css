@@ -37,6 +37,21 @@
 .grafica-fantasma svg line { stroke: var(--linea); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .grafica-fantasma svg path { fill: none; stroke: color-mix(in srgb, var(--morado) 35%, var(--hoja)); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .grafica-fantasma p { position: relative; margin: 0; max-width: 30ch; text-align: center; padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: var(--hoja); box-shadow: var(--anillo-suave); }
+/* (orden 952 y 953, 22/12/2026) El primer dia en Fuerza: la silueta de la grafica con sus tres momentos, y debajo que sale en
+   cada uno (ui/atleta/Progreso.jsx, PrimerDia). Una portada en lugar de tres vacios seguidos. */
+.pdia { display: grid; gap: var(--esp-14); justify-items: start; }
+.pdia-silueta { display: block; width: 100%; height: auto; }
+.pdia-silueta line { stroke: var(--linea); stroke-width: 1; stroke-dasharray: 2 4; }
+.pdia-silueta .pdia-suelo { stroke-dasharray: none; }
+.pdia-silueta path { fill: none; stroke: color-mix(in srgb, var(--morado) 35%, var(--hoja)); stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.pdia-silueta circle { fill: var(--hoja); stroke: color-mix(in srgb, var(--morado) 55%, var(--hoja)); stroke-width: 1.5; }
+.pdia-silueta text { fill: var(--tinta-2); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.pdia-t { margin: 0; font-size: var(--tipo-titular); line-height: var(--tipo-titular-lh); letter-spacing: var(--tipo-titular-tr); text-wrap: balance; }
+.pdia-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-10); justify-self: stretch; }
+.pdia-pasos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
+.pdia-n { display: grid; place-items: center; width: var(--esp-22); height: var(--esp-22); border-radius: 50%; border: var(--filo-fino) solid color-mix(in srgb, var(--morado) 55%, var(--hoja)); color: var(--tinta-2); font-size: var(--tipo-sobre); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pdia-txt { display: grid; gap: var(--esp-2); }
+@media (forced-colors: active) { .pdia-silueta path, .pdia-silueta circle { stroke: CanvasText; } .pdia-silueta text { fill: CanvasText; } }
 
 /* La minilinea (trofeos, cifra del objetivo, tendencias del check-in) */
 .mini-linea { display: block; overflow: visible; }

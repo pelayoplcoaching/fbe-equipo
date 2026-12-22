@@ -17,7 +17,7 @@ import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
 import { COLOR_MACRO } from './NutricionComun.jsx';
 import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comidas.js';
-import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas, limpiarNoComo, sinLoQueNoCome } from '../logica/recetario-equipo.js';
+import { porCapitulos, tresParaEmpezar, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas, limpiarNoComo, sinLoQueNoCome } from '../logica/recetario-equipo.js';
 import { recetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
 import { repartoDeCasa } from '../logica/compra.js';
 import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
@@ -148,6 +148,9 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   // (con tu ración, la proteína de la ración que se ve: la ajustada a ti, si la hay)
   const vistas = useMemo(() => (racion ? recetasConProteina(filtradas, racion, (r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)?.proteina_g) : filtradas), [filtradas, racion, ajuste]);
   const grupos = useMemo(() => (racion ? [] : porCapitulos(vistas)), [vistas, racion]);
+  // (orden 955) con «Favoritas» vacío (sin búsqueda ni más filtros), tres recetas del recetario para empezar
+  const favVacio = !racion && !vistas.length && elFiltro === 'favoritas' && !texto && !capitulo && !dietas.length;
+  const paraEmpezar = useMemo(() => (favVacio ? tresParaEmpezar(noComo.length ? sinLoQueNoCome(mias, noComo) : mias) : []), [favVacio, mias, noComo]);
   const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}|${noComo.join()}|${mias.length}`;
   if (!datos.datos) return datos.error ? <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando el recetario" />;
   if (!recetas.length) {
@@ -257,6 +260,12 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
           </div>
         </section>
       ))}
+      {paraEmpezar.length > 0 && (
+        <section class="seccion" aria-labelledby="cap-empezar">
+          <div class="seccion-cab"><h2 id="cap-empezar">Tres para empezar</h2></div>
+          <Bloque capitulo="empezar" bloque={null} recetas={paraEmpezar} favoritas={favoritas} alAbrir={abrir} reinicio={reinicio} ajuste={ajuste} />
+        </section>
+      )}
       {/* (tacto 242) con la lista entera a la vista, el índice lateral de sus capítulos */}
       {!esCoach && !abierta && grupos.length >= 3 && <IndiceLateral items={grupos.map((c) => ({ id: `cap-${c.capitulo}`, texto: c.capitulo }))} />}
       {editaNoComo && <HojaNoComo valor={noComo} alGuardar={setNoComo} alCerrar={() => setEditaNoComo(false)} />}

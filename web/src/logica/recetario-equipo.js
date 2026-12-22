@@ -23,6 +23,14 @@ export function ordenarRecetas(recetas = []) {
 }
 
 // [{ capitulo, n, bloques: [{ bloque, recetas }] }] en el orden del recetario
+// (orden 955, 22/12/2026) Con «Favoritas» vacío, tres recetas para empezar: la primera de cada uno de los tres primeros capítulos
+// (o, si hay menos capítulos, las siguientes del primero), en el orden del recetario. Siempre las mismas para la misma lista.
+export function tresParaEmpezar(recetas = []) {
+  const caps = porCapitulos(recetas).map((c) => c.bloques.flatMap((b) => b.recetas));
+  const out = caps.slice(0, 3).map((l) => l[0]);
+  for (const r of caps.flat()) { if (out.length >= 3) break; if (!out.includes(r)) out.push(r); }
+  return out.slice(0, 3);
+}
 export function porCapitulos(recetas = []) {
   const caps = [];
   for (const r of ordenarRecetas(recetas)) {

@@ -168,7 +168,7 @@ check(/class=\{`ahora-nombre\$\{a\.imagen && hayImagen\(a\.imagen\) \? ' ahora-c
   const mismo = ahoraToca({ ejercicios: ejs, hechas: { p1: { 1: { reps: 10 } }, p2: { 1: { reps: 8 } } }, tras: 'p2', imagenDe: (x) => `img-${x.id}` });
   check(otro?.otroEjercicio && otro.imagen === 'img-p2' && mismo && !mismo.otroEjercicio && mismo.imagen === null, '152: la miniatura solo cuando lo que viene es otro ejercicio');
 }
-const VACIOS = [['ui/Chat.jsx', 'vacio-mensajes'], ['ui/atleta/Comidas.jsx', 'vacio-recetas'], ['ui/Guias.jsx', 'vacio-guias'], ['ui/atleta/Progreso.jsx', 'vacio-progreso'], ['ui/atleta/Progreso.jsx', 'vacio-records'],
+const VACIOS = [['ui/Chat.jsx', 'vacio-mensajes'], ['ui/atleta/Comidas.jsx', 'vacio-recetas'], ['ui/Guias.jsx', 'vacio-guias'], ['ui/atleta/Progreso.jsx', 'vacio-records'],
   ['ui/atleta/PerfilSocial.jsx', 'vacio-entrenos'], ['ui/atleta/TuBloque.jsx', 'vacio-espera'], ['ui/atleta/Semana.jsx', 'vacio-espera'], ['ui/Diario.jsx', 'vacio-diario'], ['ui/Tareas.jsx', 'vacio-tareas'],
   ['ui/Comunidad.jsx', 'vacio-preguntas'], ['ui/coach/Revisar.jsx', 'coach-al-dia'], ['ui/coach/Ficha.jsx', 'coach-checkins'], ['ui/coach/Ficha.jsx', 'coach-objetivos'], ['ui/coach/HabitosCoach.jsx', 'coach-habitos'], ['ui/coach/NutricionCoach.jsx', 'coach-nutricion']];
 check(VACIOS.every(([f, id]) => new RegExp(`<Vacio [^>]*ilustracion="[a-z]+" imagen="${id}"`).test(src(f))),
@@ -233,7 +233,8 @@ check(/const conPermisoOrientacion = \(\) => typeof window !== 'undefined' && ty
     '195: los vacíos con su imagen nueva (cuadrada, en 240 y 360, con su color mientras carga y sus archivos)');
   const { readdirSync } = await import('node:fs');
   const todo = readdirSync(new URL('../web/src/ui/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.jsx')).map((f) => src(`ui/${f}`)).join('\n');
-  check([...nuevas, 'vacio-recetas'].every((id) => todo.includes(`imagen="${id}"`)) && lista['vacio-recetas']?.proporcion?.join() === '1,1', '195: cada imagen nueva, en su vacío (las diez del bloque 1)');
+  // (orden 952, 22/12/2026) «vacio-progreso» ya no sale: el primer día de Fuerza es una portada con la silueta de la gráfica (PrimerDia)
+  check([...nuevas.filter((id) => id !== 'vacio-progreso'), 'vacio-recetas'].every((id) => todo.includes(`imagen="${id}"`)) && /<PrimerDia /.test(todo) && lista['vacio-recetas']?.proporcion?.join() === '1,1', '195: cada imagen nueva, en su vacío (las diez del bloque 1)');
   const trozos = JSON.parse(src('datos/imagenes-trozos.json'));
   const { PORTADAS_IMG, imagenPortadaPerfil } = await import('../web/src/logica/perfil.js');
   check(PORTADAS_IMG.length === 8 && PORTADAS_IMG.every(([id]) => trozos[id]?.proporcion?.join() === '3,1' && Object.keys(trozos[id].archivos).join() === '480,960,1440' && !lista[id])

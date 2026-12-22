@@ -1626,8 +1626,11 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
    v0.16: diseño. La tarjeta del día (Hoy) es la pieza protagonista: oscura en los dos temas, con un brillo
    morado detrás del nombre de la sesión. Todo lo demás se queda tranquilo para que ella mande.
    ===================================================================== */
+/* (orden 951, 22/12/2026) overflow: clip detras de hidden: con hidden, los brillos de fondo (que sobresalen 170 px por abajo) dejaban
+   desplazar la tarjeta por dentro (al llevar el foco a su boton con un lector de pantalla o un robot) y el texto se quedaba
+   subido, con media tarjeta vacia. Con clip no hay nada que desplazar (donde no se entiende clip, vale hidden). */
 .hero-dia {
-  position: relative; overflow: hidden; isolation: isolate;
+  position: relative; overflow: hidden; overflow: clip; isolation: isolate;
   border-radius: calc(var(--r) + 4px); padding: var(--esp-18) var(--esp-18) var(--esp-16);
   background: var(--hero); color: var(--sobre-hero);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 24px 50px -24px color-mix(in srgb, var(--noche-1) 60%, transparent);

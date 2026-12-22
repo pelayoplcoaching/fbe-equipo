@@ -25,8 +25,8 @@ check(/<BarraLectura raiz=\{texto\} clave=\{r\.id\} \/>/.test(ayuda), '(271) y l
 check(/<FinGuia clave=\{clave\} alSiguiente=\{alSiguiente\} \/>/.test(guias) && /Guía leída/.test(guias) && /La siguiente/.test(guias) && /alSiguiente=\{\(g\) => \{ setAbierta/.test(guias), '(273) al acabar: «Guía leída» y, en «Aprende», la siguiente');
 check(/leida=\{leidas\.has\(g\.clave\)\}/.test(guias) && /fbe-guias-leidas/.test(lec), 'y en la lista, las leídas con su «Leída» (en el móvil, solo su clave)');
 check(/requestAnimationFrame/.test(lec) && /passive: true/.test(lec) && !/setInterval/.test(lec), 'la barra sigue al desplazamiento (una vez por imagen y sin frenarlo); nada que se mueva solo');
-check(/<Vacio ilustracion="progreso" imagen="vacio-progreso"/.test(prog) && /semanasTon\.length <= 1/.test(prog) && /Tu primera semana/.test(prog), '(269) el primer día: la silueta del tonelaje y tu primera semana dibujada (en la fuerza se queda la ilustración de su vacío)');
-check(/class="vitrina-rejilla vit-huecos"/.test(prog) && /Tu primer récord/.test(prog) && /<Vacio ilustracion="records" imagen="vacio-records"/.test(prog), '(270) la vitrina, con los marcos de tus primeros récords');
+check(/<PrimerDia esCoach=\{esCoach\} irA=\{irA\} \/>/.test(prog) && /semanasTon\.length <= 1 && ejercicios\.length > 0/.test(prog) && /Tu primera semana/.test(prog), '(269, orden 952) el primer día: en la fuerza, una sola portada (la silueta con sus tres momentos); la silueta del tonelaje, cuando ya hay alguna serie; y tu primera semana dibujada');
+check(/class="vitrina-rejilla vit-huecos"/.test(prog) && /Tu primer récord/.test(prog) && /<Vacio ilustracion="records" imagen="vacio-records"/.test(prog) && /if \(!datos\.ejercicios\.length && !ejercicios\.length\) return null;/.test(prog), '(270) la vitrina, con los marcos de tus primeros récords (desde la primera serie: antes, va en la portada del primer día)');
 check(/if \(!lista\.datos \|\| lista\.datos\.length\) return null;/.test(prog), 'la primera semana dibujada, solo a quien aún no ha acabado ninguna (no a quien vuelve de un parón)');
 
 console.log('\nLa hoja de estilos (lo de esta vuelta, en vista-b.css)');

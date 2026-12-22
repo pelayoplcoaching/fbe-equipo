@@ -75,7 +75,7 @@ function useSellos(sesiones, listo) {
 // Un título que se parte en varias líneas sin dejar «·» al principio de una ni el número lejos de su unidad
 const sinCortes = (t) => String(t || '').replace(/ \u00b7 /g, '\u00a0\u00b7 ').replace(/(\d) (d\u00edas?|semanas?|sesiones?)\b/g, '$1\u00a0$2');
 
-export function Semana({ programa, abrirSesion, noLeidos = [] }) {
+export function Semana({ programa, abrirSesion, noLeidos = [], irA: irAPestana = null }) {
   const { api, atleta, propio } = useApp();
   const { datos: p, cargando, error, recargar } = programa;
   const [elegida, setElegida] = useState(null);
@@ -125,7 +125,9 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
       <ErrorCaja error={error} reintentar={recargar} />
       {p?.semanas.length > 0 && <Pista id="semana" icono="semana">Aquí está tu bloque entero: cada semana con sus sesiones. Desliza los días a los lados para cambiar de semana. Para entrenar, vuelve a Hoy y toca «Empezar»; aquí puedes ver lo que viene y lo que ya hiciste.</Pista>}
       {!p?.semanas.length ? (
-        <div class="panel"><Vacio ilustracion="espera" imagen="vacio-espera" titulo={esPorSuCuenta(atleta) ? 'Aún sin semana' : 'Sin semanas publicadas'} accion={null}>{esPorSuCuenta(atleta) ? 'Cuando la app te prepare tu semana, aparecerá aquí.' : 'Cuando tu coach publique una semana, aparecerá aquí.'}</Vacio></div>
+        <div class="panel"><Vacio ilustracion="espera" imagen="vacio-espera" titulo={esPorSuCuenta(atleta) ? 'Aún sin semana' : 'Sin semanas publicadas'}
+          accion={/* (orden 954) a quien va por su cuenta, el camino a lo que falta: la tarjeta grande de Hoy dice el paso pendiente */
+            esPorSuCuenta(atleta) && !propio && irAPestana ? <button type="button" class="btn btn-peq" onClick={() => irAPestana('hoy')}>Ver qué falta</button> : null}>{esPorSuCuenta(atleta) ? 'Cuando la app te prepare tu semana, aparecerá aquí.' : 'Cuando tu coach publique una semana, aparecerá aquí.'}</Vacio></div>
       ) : (
         <>
           {/* (tacto 231) el bloque como una regla: deslizar el dedo por S1, S2, S3… pasa de semana, con un toque en cada una

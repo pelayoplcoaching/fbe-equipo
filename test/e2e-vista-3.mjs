@@ -84,14 +84,34 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       check(await hasta(async () => (await semanas.count()) === 1, 6000) && /Cuando acabe tu primera semana/.test(await p.locator('.sfa-txt').textContent()), '(269) en «Tus semanas», su primera semana dibujada y lo que saldrá');
       await subProgreso(p, 'fuerza');
       await p.waitForTimeout(1000);
-      const fuerza = p.locator('section.seccion:has(h2:text-is("Fuerza (1RM estimado)")) .vacio');
-      const ton = p.locator('section.seccion:has(h2:text-is("Tonelaje por semana")) .grafica-fantasma');
-      check(await fuerza.count() === 1 && /Sin datos todavía/.test(await fuerza.textContent()) && await ton.count() === 1, '(269) el tonelaje, con la silueta de lo que vendrá (la línea de puntos); la fuerza, con la ilustración de su vacío');
-      const huecos = p.locator('.vit-huecos .vit-hueco');
-      check(await huecos.count() === 2 && /Tu primer récord/.test(await huecos.first().textContent()) && await p.getByRole('button', { name: /Ir a tu sesión de hoy/ }).count() === 1, '(270) la vitrina, con los marcos de sus primeros récords (y el camino a su sesión)');
+      // (orden 952 y 953) sin ninguna serie, una sola portada en Fuerza: ni el vacío de antes, ni la silueta del tonelaje, ni los marcos
+      const portada = p.locator('section.seccion:has(h2:text-is("Fuerza (1RM estimado)")) .pdia');
+      check(await portada.count() === 1 && await portada.locator('.pdia-silueta circle').count() === 3 && await portada.locator('.pdia-pasos li').count() === 3
+        && (await portada.locator('.pdia-t').textContent()) === 'Tu progreso empieza con tu primera sesión'
+        && (await portada.locator('.pdia-pasos li').allTextContents()).join('|') === '1Con tu primera sesiónTu 1RM estimado de cada ejercicio.|2A las dos semanasLa gráfica de tu fuerza y la de las toneladas que mueves.|3Con tu primer récordTu vitrina, con cada marca que superes.',
+        '(orden 952) el primer día, en Fuerza, una sola portada: la silueta con sus tres momentos y qué sale en cada uno, tal cual');
+      check(await p.locator('section.seccion:has(h2:text-is("Tonelaje por semana"))').count() === 0 && await p.locator('.vit-hueco').count() === 0 && await p.locator('section.seccion:has(h2:text-is("Fuerza (1RM estimado)")) .vacio').count() === 0
+        && await p.getByRole('button', { name: /Ir a tu sesión de hoy/ }).count() === 1, '(orden 952) y no tres vacíos seguidos: sin la silueta del tonelaje ni los marcos de la vitrina (con el camino a su sesión)');
       await revisar('Progreso de Marina, el primer día');
       await subProgreso(p, 'logros');
       check(await hasta(async () => /sin medalla/i.test(await p.locator('main').textContent()), 5000), '(270) el álbum de medallas ya tenía sus huecos («Sin medalla», con lo que falta): ya estaba');
+      // (orden 955) con «Favoritas» vacío, tres recetas del recetario para empezar
+      await irASeccion(p, 'Recetas');
+      await p.getByRole('button', { name: 'Favoritas', exact: true }).first().click();
+      const tres = p.locator('section[aria-labelledby="cap-empezar"]');
+      check(await hasta(async () => (await tres.locator('.rejilla-recetas > *').count()) === 3, 6000) && (await tres.locator('h2').textContent()) === 'Tres para empezar' && /Aún no has guardado ninguna/.test(await p.locator('.vacio').first().textContent()),
+        '(orden 955) «Favoritas» vacío: debajo del aviso, «Tres para empezar» con tres recetas');
+      await p.getByRole('button', { name: 'Todas', exact: true }).first().click();
+      check(await hasta(async () => (await tres.count()) === 0, 4000), '(orden 955) y con la lista entera, no salen');
+      // (orden 954) la semana vacía de quien va por su cuenta lleva a lo que falta (la tarjeta grande de Hoy)
+      await irASeccion(p, 'Semana');
+      const falta = p.getByRole('button', { name: 'Ver qué falta', exact: true });
+      check(await hasta(async () => (await falta.count()) === 1, 6000) && /Aún sin semana/.test(await p.locator('.vacio').first().textContent()), '(orden 954) «Aún sin semana», con «Ver qué falta»');
+      await falta.click();
+      check(await hasta(async () => (await p.locator('.hero-dia').count()) === 1 && await p.locator('.hero-dia').isVisible(), 6000), '(orden 954) que lleva a Hoy, donde la tarjeta grande dice el paso pendiente');
+      // (orden 951) la tarjeta grande no se puede desplazar por dentro (sus brillos de fondo sobresalen por abajo)
+      const dentro = await p.evaluate(() => { const h = document.querySelector('.hero-dia'); h.scrollTop = 120; h.querySelector('button')?.scrollIntoView({ block: 'start' }); const r = { arriba: h.scrollTop, alto: h.scrollHeight - h.clientHeight }; window.scrollTo(0, 0); return r; });
+      check(dentro.arriba === 0, `(orden 951) la tarjeta grande de Hoy no se desplaza por dentro (${JSON.stringify(dentro)})`);
     } finally { await ctx.close(); }
   }
 
