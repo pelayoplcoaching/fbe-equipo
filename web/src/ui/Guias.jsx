@@ -453,7 +453,7 @@ function EstanteConceptos({ esCoach = false }) {
         {CONCEPTOS.map((c) => (
           <button type="button" class="tarjeta-guia" key={c.id} onClick={() => setAbierta(c)}>
             {hayImagen(c.imagen) ? <Imagen id={c.imagen} clase="tarjeta-guia-img" tamanos="72px" /> : <span class="tarjeta-guia-img vacia" aria-hidden="true"><Icono n="biblioteca" /></span>}
-            <span class="pila-xs tarjeta-guia-texto"><strong>{c.titulo}</strong><span class="mini terciario">{c.numero ? `Ficha ${c.numero}` : 'Para empezar'}</span>
+            <span class="pila-xs tarjeta-guia-texto"><strong>{c.titulo}</strong>{/* (orden 964) de qué va (su idea, en una frase) en lugar de «Ficha 5» */}<span class="mini secundario gui-idea">{c.idea || (c.numero ? `Ficha ${c.numero}` : 'Para empezar')}</span>
               {!esCoach && leidos.has(c.id) && <span class="fila-chips"><span class="chip ok lec-chip"><Icono n="hecho" class="lec-chip-i" />Leída</span></span>}</span>
           </button>
         ))}

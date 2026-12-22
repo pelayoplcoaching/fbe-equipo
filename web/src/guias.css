@@ -117,3 +117,5 @@
   }
 }
 @keyframes lec-portada-funde { to { opacity: .15; transform: translateY(22%) scale(.96); } }
+/* (orden 964, 22/12/2026) En cada ficha de «Entrenar con cabeza», su idea en dos lineas como mucho (ui/Guias.jsx) */
+.gui-idea { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

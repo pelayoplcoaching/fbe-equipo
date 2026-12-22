@@ -202,9 +202,12 @@ function Portada({ datos, cielo, ir }) {
   };
   return (
     <div class="pila">
-      <figure class="prot-portada prot-portada-inicio" data-cielo={cielo}><Imagen id={imgPortada} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" prioridad />
-        <span class="prot-banda" aria-hidden="true"><span class="prot-banda-ico"><IcoMomento m={cielo} t={16} /></span></span></figure>
-      <p class="secundario prot-intro"><Icono n="escudo" style={ico(20, 'morado', { marginTop: 'var(--esp-2)' })} /><span>Cada protocolo, revisado con los estudios: qué tiene base, cómo aplicarlo y cuándo te lo recuerda la app.</span></p>
+      {/* (orden 963, 22/12/2026) lo tuyo, lo primero: la portada, pequeña y al lado de su frase (antes, a todo el ancho y una encima
+          de otra: los protocolos empezaban a pantalla y media) */}
+      <div class="prot-cab">
+        <figure class="prot-portada prot-portada-inicio" data-cielo={cielo}><Imagen id={imgPortada} clase="prot-img" tamanos="96px" prioridad /></figure>
+        <p class="secundario prot-intro"><span>Cada protocolo, revisado con los estudios: qué tiene base, cómo aplicarlo y cuándo te lo recuerda la app.</span></p>
+      </div>
       {/* (33) el primer uso: tres pasos */}
       {guia >= 0 && (
         <section class="panel panel-pad prot-guia" aria-label="Cómo funciona">

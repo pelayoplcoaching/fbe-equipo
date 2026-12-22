@@ -1142,3 +1142,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .mot-plan:not(#n) { transition: background-color var(--mov-medio) ease; }
 }
+
+/* (orden 963, 22/12/2026) En la lista, la portada pequena y al lado de su frase: los protocolos empiezan arriba (ui/Protocolos.jsx) */
+.prot-cab:not(#n) { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--esp-12); align-items: center; }
+.prot-portada-inicio:not(#n) { aspect-ratio: 1; }
+.prot-cab:not(#n) > p { grid-template-columns: minmax(0, 1fr); font-size: var(--tipo-nota); line-height: var(--tipo-nota-lh); }

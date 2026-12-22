@@ -22,5 +22,17 @@ console.log('El recetario (958 a 960)');
     '(960) las recetas, con la foto grande arriba: dos por fila en el móvil, y la foto de 480 (no la de 800)');
 }
 
+console.log('\nProtocolos y Aprende (963 y 964)');
+{
+  const prot = leer('web/src/ui/Protocolos.jsx'), pcss = leer('web/src/protocolos.css');
+  check(/<div class="prot-cab">\s*<figure class="prot-portada prot-portada-inicio" data-cielo=\{cielo\}><Imagen id=\{imgPortada\} clase="prot-img" tamanos="96px" prioridad \/><\/figure>\s*<p class="secundario prot-intro"><span>Cada protocolo, revisado con los estudios: qué tiene base, cómo aplicarlo y cuándo te lo recuerda la app\.<\/span><\/p>/.test(prot)
+    && /\.prot-cab:not\(#n\) \{ display: grid; grid-template-columns: 96px minmax\(0, 1fr\);/.test(pcss) && /\.prot-portada-inicio:not\(#n\) \{ aspect-ratio: 1; \}/.test(pcss),
+    '(963) en Protocolos, la portada pequeña y al lado de su frase (la misma): la lista empieza arriba');
+  const guias = leer('web/src/ui/Guias.jsx'), gcss = leer('web/src/guias.css');
+  const { TODAS } = await import('../web/src/logica/conceptos.js');
+  check(/<span class="mini secundario gui-idea">\{c\.idea \|\| \(c\.numero \? `Ficha \$\{c\.numero\}` : 'Para empezar'\)\}<\/span>/.test(guias) && /\.gui-idea \{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; \}/.test(gcss)
+    && TODAS.every((c) => typeof c.idea === 'string' && c.idea.length > 20), '(964) en Aprende, cada ficha dice de qué va (su idea, en dos líneas como mucho) en vez de «Ficha 5»');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);
