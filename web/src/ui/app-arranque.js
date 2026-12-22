@@ -105,8 +105,8 @@ function instalarBarra() {
   const poner = () => {
     const est = estiloBarraApp(colorActual(), { debajo: !esAppAndroid() || bajoLaBarra() });
     if (!est || est === ultimo) return;
-    ultimo = est;
-    Promise.resolve(B.setStyle({ style: est })).catch(() => {});
+    ultimo = est; (window.__barra ||= []).push(`${Math.round(performance.now())}:${est}`);
+    Promise.resolve(B.setStyle({ style: est })).then(() => window.__barra.push('ok'), (e) => window.__barra.push(`mal ${e?.message}`));
   };
   poner();
   new MutationObserver(poner).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ['content', 'media'] });

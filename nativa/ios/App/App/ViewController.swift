@@ -172,7 +172,8 @@ final class GuionPantallas {
             }
             await duerme(p.pausa ?? 1.5)
             if let n = p.nativo { tocarNativo(n); await duerme(1) }
-            deja("listo-\(i)", nota + estado())
+            let j = ((try? await web.evaluateJavaScript("JSON.stringify([window.__barra?.slice(-8),[...document.querySelectorAll('meta[name=theme-color]')].map(m=>m.content+(m.media||'')+(m.id||''))])")) as? String) ?? ""
+            deja("listo-\(i)", nota + estado() + j)
             for _ in 0..<240 {
                 if FileManager.default.fileExists(atPath: carpeta.appendingPathComponent("hecho-\(i)").path) { break }
                 await duerme(0.25)
