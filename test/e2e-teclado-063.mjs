@@ -136,6 +136,8 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
     await cerrarDialogos();
     await p.evaluate(() => { window.__vib = []; Object.defineProperty(navigator, 'vibrate', { value: (x) => { window.__vib.push(x); return true; }, configurable: true }); });
     await p.locator('.tab', { hasText: 'Hoy' }).click();
+    // (orden 984) una pista por pantalla: la de deslizar sale cuando la de la sesión ya no sale (aquí, como si ya se hubiera visto)
+    await p.evaluate(() => localStorage.setItem('fbe-pista-sesion', 'true'));
     await p.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
     await p.locator('.portada-sesion, .ejercicio').first().waitFor();
     if (await p.locator('.portada-sesion').count()) await p.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true }).click();
@@ -146,7 +148,7 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
     // ---------------------------------------------------------------- la pista de la primera vez
     const pistaD = p.locator('.pista', { hasText: 'Desliza una serie a la derecha' });
     // (orden 968, 22/12/2026) la pista, en una línea: solo lo de deslizar (lo de mantener pulsado para el teclado ya no va en ella)
-    check(await hay(pistaD, 1) && /^Desliza una serie a la derecha para marcarla como hecha\.\s*Entendido$/.test((await pistaD.textContent()).trim()), 'la primera vez, en el móvil, una pista de una línea: deslizar para marcar');
+    check(await hay(pistaD, 1) && /^Desliza una serie a la derecha para marcarla como hecha\.\s*Entendido$/.test((await pistaD.textContent()).trim()) && await p.locator('.pista[role="note"]').count() === 1, 'en el móvil, con la pista de la sesión ya vista, una sola pista y de una línea: deslizar para marcar');
     await pistaD.getByRole('button', { name: 'Entendido' }).click();
     check(await hay(pistaD, 0), 'y con «Entendido» no vuelve');
 

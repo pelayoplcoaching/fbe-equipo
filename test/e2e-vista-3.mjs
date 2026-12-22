@@ -266,6 +266,88 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       } else check(false, 'la revisión de Tomás en Hoy');
     } finally { await ctx.close(); }
   }
+  // ------------------------------------------------------------ Los dos vigilantes (orden 984): una pista por pantalla y lo tuyo, arriba
+  {
+    const ctx = await nuevo();
+    try {
+      await entrar('/?demo', /Ana/);
+      // (una cuenta que lo ve todo por primera vez: en cada pantalla, una pista de caja como mucho)
+      const pistas = () => p.evaluate(() => [...document.querySelectorAll('.pista[role="note"]')].filter((x) => x.getClientRects().length).map((x) => x.querySelector('p')?.textContent.trim().slice(0, 22) || '?'));
+      const arriba = (q) => p.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; }, q);
+      const vistas = [];
+      const mirar = async (nombre) => { await p.waitForTimeout(700); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(250); vistas.push([nombre, await pistas()]); };
+      await mirar('Hoy');
+      await irASeccion(p, 'Semana');
+      await p.locator('.semana-vista').waitFor();
+      await mirar('Semana');
+      const ySemana = await arriba('.semana-vista');
+      await irASeccion(p, 'Progreso');
+      await subProgreso(p, 'resumen');
+      await mirar('Progreso');
+      await subProgreso(p, 'fuerza');
+      await p.locator('.grafica-tactil:visible').first().waitFor();
+      await mirar('Fuerza');
+      const yFuerza = { cifra: await arriba('.amb-cab-prog-v'), grafica: await arriba('.grafica-tactil') };
+      await subProgreso(p, 'cuerpo');
+      await p.locator('.seccion-peso:visible').first().waitFor();
+      await mirar('Cuerpo');
+      const yCuerpo = await arriba('.amb-cab-prog-v');
+      await irASeccion(p, 'Comidas');
+      await p.locator('.contenido .pestanas').first().waitFor();
+      await mirar('Comidas');
+      await irASeccion(p, 'Check-in');
+      await p.locator('.ck-vistazo li').first().waitFor();
+      await mirar('Check-in');
+      const yCheckin = { vistazo: await arriba('.ck-vistazo'), pregunta: await arriba('.ck-paso') };
+      await irASeccion(p, 'Hoy');
+      await p.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
+      await p.locator('.portada-sesion, .ejercicio').first().waitFor();
+      if (await p.locator('.portada-sesion').count()) await p.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true }).click();
+      await p.locator('.ejercicio').first().waitFor();
+      if (await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
+      await mirar('Sesión');
+      const deMas = vistas.filter(([, ps]) => ps.length > 1);
+      check(vistas.length === 8 && deMas.length === 0 && vistas.filter(([, ps]) => ps.length === 1).length >= 6,
+        `(orden 984) la primera vez, una pista por pantalla como mucho (${vistas.map(([n, ps]) => `${n}: ${ps.length}`).join(', ')})${deMas.length ? ` · de más: ${JSON.stringify(deMas)}` : ''}`);
+      check((vistas.find(([n]) => n === 'Sesión') || [0, []])[1].join().startsWith('Apunta los kilos'), '(orden 984) en la sesión, la primera vez, la de la sesión (la de deslizar espera a la siguiente)');
+      // Lo tuyo empieza arriba: en un móvil de 844 px de alto, sin tener que bajar (y con la pista de la primera vez puesta)
+      check(ySemana > 0 && ySemana <= 420 && yFuerza.cifra > 0 && yFuerza.cifra <= 360 && yFuerza.grafica > 0 && yFuerza.grafica <= 640 && yCuerpo > 0 && yCuerpo <= 360 && yCheckin.vistazo > 0 && yCheckin.vistazo <= 300 && yCheckin.pregunta > 0 && yCheckin.pregunta <= 640,
+        `(orden 984) lo tuyo empieza arriba: tu semana a ${ySemana} px; la cifra de Fuerza a ${yFuerza.cifra} y su gráfica a ${yFuerza.grafica}; la del peso a ${yCuerpo}; en el check-in, tu semana a ${yCheckin.vistazo} y la primera pregunta a ${yCheckin.pregunta}`);
+    } finally { await ctx.close(); }
+  }
+  // ------------------------------------------------------------ Pelayo (coach): su barra, flotante como la del atleta (orden 981)
+  {
+    const ctx = await nuevo();
+    try {
+      await entrar('/?demo', /Pelayo/);
+      const barraCoach = () => p.evaluate(() => { const n = document.querySelector('.app.coach nav.tabs'); if (!n) return null; const r = n.getBoundingClientRect(), c = getComputedStyle(n);
+        return { flota: n.classList.contains('tabs-flota'), marca: document.documentElement.classList.contains('barra-flota'), izq: Math.round(r.left), der: Math.round(innerWidth - r.right), abajo: Math.round(innerHeight - r.bottom), alto: Math.round(r.height), radio: parseFloat(c.borderTopLeftRadius), filtro: c.backdropFilter || c.webkitBackdropFilter || '', pestanas: n.querySelectorAll('.tab').length, visibles: [...n.querySelectorAll('.tab')].filter((b) => b.getClientRects().length).length }; });
+      const bc = await barraCoach();
+      check(!!bc && bc.flota && bc.marca && bc.izq >= 8 && bc.der >= 8 && bc.abajo >= 8 && bc.radio >= 20 && /blur/.test(bc.filtro) && bc.visibles >= 2 && bc.visibles <= 5,
+        `(orden 981) en el móvil, la barra del coach flota: una cápsula de cristal separada de los bordes (${bc?.izq}, ${bc?.der} y ${bc?.abajo} px), con ${bc?.visibles} pestañas`);
+      // al final de la lista, lo último queda por encima de la barra (no debajo)
+      const finLista = await p.evaluate(async () => { for (let k = 0; k < 6; k++) { window.scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 350)); }
+        const nav = document.querySelector('nav.tabs').getBoundingClientRect(); let b = 0; for (const e of document.querySelectorAll('.contenido *')) { if (!e.getClientRects().length) continue; if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; b = Math.max(b, e.getBoundingClientRect().bottom); }
+        return { ultimo: Math.round(b), barra: Math.round(nav.top) }; });
+      check(finLista.ultimo > 0 && finLista.ultimo <= finLista.barra, `al final de Atletas, lo último queda por encima de la barra (${finLista.ultimo} ≤ ${finLista.barra} px)`);
+      // en un chat, la caja de escribir va por encima de la barra, sin pisarse
+      await p.evaluate(() => [...document.querySelectorAll('nav.tabs .tab')].find((b) => /Mensajes/.test(b.textContent))?.click());
+      await p.locator('.conversacion').first().waitFor();
+      await p.evaluate(() => document.querySelector('.conversacion').click());
+      await p.locator('form.chat-barra').waitFor();
+      await p.waitForTimeout(700);
+      // (lo que se mira es el campo y sus botones: el margen de abajo de la caja sí puede rozar la cápsula, como en el atleta)
+      const chat = await p.evaluate(() => { const f = document.querySelector('form.chat-barra'), n = document.querySelector('nav.tabs').getBoundingClientRect(); const piezas = [...f.querySelectorAll('textarea, input, [contenteditable="true"], button')].filter((x) => x.getClientRects().length);
+        return { campo: Math.round(Math.max(...piezas.map((x) => x.getBoundingClientRect().bottom))), barra: Math.round(n.top), piezas: piezas.length }; });
+      check(chat.piezas >= 2 && chat.campo <= chat.barra, `en un chat, el campo de escribir y sus botones quedan por encima de la barra (${chat.campo} ≤ ${chat.barra} px)`);
+      await revisar('la barra del coach, flotante');
+      // en el ordenador no cambia: el menú de la izquierda, sin cápsula
+      await p.setViewportSize({ width: 1280, height: 800 });
+      await p.waitForTimeout(700);
+      const bo = await barraCoach();
+      check(!!bo && !bo.flota && !bo.marca && bo.izq === 0 && bo.alto >= 700, `y en el ordenador sigue siendo el menú de la izquierda (sin cápsula; ${bo?.alto} px de alto)`);
+    } finally { await ctx.close(); }
+  }
   check(errores.length === 0, `los primeros días y leer a gusto, sin errores${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }
 

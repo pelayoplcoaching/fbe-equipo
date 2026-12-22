@@ -19,7 +19,7 @@ import { EVENTO_PENDIENTES, listarPendientes } from '../../datos/pendientes.js';
 import { Calculadora, Aproximacion, HistorialEjercicio, Placas } from '../Herramientas.jsx';
 import { HojaCompartir, dibujarTarjeta } from '../Compartir.jsx';
 import { datosRecordDeSesion, PREF_RECORDATORIO } from '../../logica/compartir.js';
-import { guardarPreferencia } from '../preferencias.js';
+import { guardarPreferencia, leerPreferencia } from '../preferencias.js';
 import { leerAutoCompartir } from '../comunidad-local.js';
 import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
@@ -185,8 +185,14 @@ const ComoLlegas = perezoso(() => import('./ComoLlegas.jsx'), 'ComoLlegas', { mi
 // (M5) el ajuste de la mañana siguiente, solo en la sesión de hoy: { pauta: { series, carga_sugerida_kg, series_detalle } }
 const conAjusteDolor = (xs, aj) => (aj && Object.keys(aj).length ? xs.map((e) => (aj[e.id] ? { ...e, ...aj[e.id] } : e)) : xs);
 
+// (orden 984, 22/12/2026) Una pista por pantalla: la de deslizar una serie espera a que la de la sesión ya no salga. Se mira
+// al abrir la sesión, no al marcar la primera serie: así no aparece una mientras la otra sigue en pantalla. A quien va por
+// su cuenta no le sale la pista de la sesión (lleva su guía de la primera sesión): la de deslizar le sale como siempre.
+let pistaDeslizar = true;
+
 export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null }) {
   const { api, atleta, cola, aviso, propio, modo, backend } = useApp();
+  useState(() => { pistaDeslizar = (esPorSuCuenta(atleta) && !propio) || leerPreferencia('fbe-pista-sesion', false) === true; });
   // (personalización 2) cómo le hablamos: su nombre en el récord, la última serie y el final (también por voz)
   const trato = useTrato();
   // (v0.65) sin cobertura, de la copia del móvil; y en los dos casos, con lo que espera en la cola encima (lo apuntado sin
@@ -1741,7 +1747,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {/* Se queda hasta acabar el ejercicio: si desapareciera tras la primera serie, las filas subirían bajo el dedo */}
           {sugerencia && n < e.series && <p class={`sugerencia ${sugerencia.tipo}`}><Icono n={sugerencia.tipo === 'mantener' ? 'reiniciar' : 'arriba'} />{sugerencia.texto}</p>}
           {/* v0.63 (3): la primera vez, en el móvil (con el dedo), cómo marcar sin apuntar y cómo abrir el teclado */}
-          {siguiente && !completo && tactil() && <Pista id="deslizar-serie" icono="hecho">Desliza una serie a la derecha para marcarla como hecha.</Pista>}
+          {siguiente && !completo && tactil() && pistaDeslizar && <Pista id="deslizar-serie" icono="hecho">Desliza una serie a la derecha para marcarla como hecha.</Pista>}
           <div class="series-cab zd-cab" aria-hidden="true"><span>Serie</span><span>{enLibras() ? 'Lb' : 'Kg'}</span><span>{porTiempo ? 'Seg' : 'Reps'}</span><span>Esfuerzo</span><span /></div>
           {Array.from({ length: filas }, (_, i) => i + 1).map((k) => {
             const prop = enV(propuesta(k, hechas));

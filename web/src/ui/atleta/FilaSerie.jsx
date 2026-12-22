@@ -16,6 +16,7 @@ import { sonarFBE } from '../sonido.js';
 import { notaRpe } from '../../logica/sonido.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, useApp, pistaHecha } from '../comunes.jsx';
+import { guardarPreferencia } from '../preferencias.js';
 import { sinMovimiento } from '../transiciones.js';
 import { Placas } from '../Herramientas.jsx';
 import { num } from '../../logica/calculos.js';
@@ -266,7 +267,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     // (revisión M2) como «Hecha» en el teclado: primero se suelta el campo que se editaba (se guarda lo escrito y el cambio
     // pasa a las siguientes, con su aviso) y se cierra el teclado; luego se marca
     if (campoRef.current || dentro(document.activeElement)) cerrar();
-    pistaHecha('deslizar-serie');
+    guardarPreferencia('fbe-pista-deslizar-serie', true);   // (orden 984) quien ya desliza no necesita la pista, haya salido o no
     marcar();
   };
   // (tras un deslizamiento o una pulsación larga, el clic que viene detrás no cuenta: ni marca ni enfoca otra cosa)

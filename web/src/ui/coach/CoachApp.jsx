@@ -230,6 +230,10 @@ export function CoachApp() {
   useAtras(!ficha && tab !== 'atletas', () => elegirPestana('atletas'), 0);
   useAtras(!!ficha, cerrarFicha, 1);
   useMarcaPagina('hay-tabs');
+  // (orden 981, 22/12/2026) en el móvil, la barra del coach flota como la del atleta: la misma cápsula de cristal
+  // (ambas-a.css, «tabs-flota»), con el contenido pasando por debajo. Solo en estrecho, donde lleva cinco pestañas como
+  // mucho (cuatro y «Más»): de 700 px en adelante sigue pegada abajo y, desde 900, es el menú de la izquierda.
+  useMarcaPagina('barra-flota', estrecha);
   // (tu lado 712) lo que más tocas en tus paneles responde en la mano: los contadores, los filtros, la cabecera de cada
   // atleta en Revisar, las cifras del día y, al programar, las semanas y plegar una sesión. Va aquí y no en ui/pulido.js:
   // esas clases son solo del coach, y nombrarlas en el código común llevaría sus estilos al móvil de los atletas.
@@ -245,7 +249,7 @@ export function CoachApp() {
     <RecibirCompartidoCoach alAbrirChat={(id) => { setFicha(null); setTab('mensajes'); setPeticion({ tab: 'mensajes', atletaId: id, id: Date.now() }); }}
       cargarListas={() => api.listasDifusion()} HojaLista={HojaEscribirDifusion} />
     <div class="app coach" inert={buscar ? '' : undefined} aria-hidden={buscar ? 'true' : undefined}>
-      <nav class="tabs" aria-label="Secciones">
+      <nav class={`tabs${estrecha ? ' tabs-flota' : ''}`} aria-label="Secciones">
         <div ref={barra} class={`tabs-in ${reparto.barra.filter(([t]) => t !== 'cuenta').length >= 7 ? 'tabs-muchas' : ''}`}>
           <span class="tabs-pildora" aria-hidden="true" />
           <Marca />

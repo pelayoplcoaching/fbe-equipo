@@ -53,7 +53,7 @@ console.log('\nLas pistas de la primera vez (968)');
     check(new RegExp(`<Pista id="${id}"[^>]*>${esc(texto)}</Pista>`).test(src) && (!hecha || hecha.test(src)), `(968) la pista «${id}»: «${texto.slice(0, 60)}${texto.length > 60 ? '…' : ''}»${hecha ? ', y ya no vuelve' : ''}`);
   }
   const fila = leer('web/src/ui/atleta/FilaSerie.jsx'), comidas = leer('web/src/ui/ComidasComun.jsx');
-  check(/comprometer\(c\);\n    pistaHecha\('sesion'\);/.test(fila) && /cerrar\(\);\n    pistaHecha\('deslizar-serie'\);\n    marcar\(\);/.test(fila), '(968) las dos de la sesión ya no vuelven: al marcar tu primera serie y al deslizar una');
+  check(/comprometer\(c\);\n    pistaHecha\('sesion'\);/.test(fila) && /cerrar\(\);\n    guardarPreferencia\('fbe-pista-deslizar-serie', true\);[^\n]*\n    marcar\(\);/.test(fila), '(968) las dos de la sesión ya no vuelven: al marcar tu primera serie y al deslizar una');
   check(/await api\.apuntarMenu\(atletaId, \{ fecha, toma, \.\.\.datos \}\); pistaHecha\('menu-semana'\);/.test(comidas), '(968) y la del menú, al elegir tu primera comida');
   // Ninguna pista nueva sin pasar por aquí: son estas ocho (y dos de gesto)
   const { readdirSync, statSync } = await import('node:fs');

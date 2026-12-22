@@ -910,11 +910,10 @@ if (parte(PRINCIPAL)) try {
   // v0.49: la vibración al tocar (aquí, apuntada para comprobarla)
   await p.evaluate(() => { window.__vib = []; Object.defineProperty(navigator, 'vibrate', { value: (x) => { window.__vib.push(x); return true; }, configurable: true }); });
   const primero = p.locator('.ejercicio').first();
-  // v0.63: la pista de deslizar (la primera vez, en el móvil) se lee y se cierra (la prueba de los gestos está en e2e-teclado-063)
+  // v0.63: la pista de deslizar (en el móvil; la prueba de los gestos está en e2e-teclado-063). (orden 984, 22/12/2026) Una
+  // pista por pantalla: la primera vez sale solo la de la sesión; la de deslizar espera a la siguiente sesión
   const pistaDesliza = p.locator('.pista', { hasText: 'Desliza una serie a la derecha' });
-  check(await hay(pistaDesliza, 1), 'la primera vez, una pista de cómo marcar deslizando');
-  await pistaDesliza.getByRole('button', { name: 'Entendido' }).click();
-  await hay(pistaDesliza, 0);
+  check(await hay(p.locator('.pista', { hasText: 'Apunta los kilos y las repeticiones' }), 1) && await pistaDesliza.count() === 0, 'la primera vez, en la sesión, una sola pista: la de la sesión (la de deslizar espera a la siguiente)');
   check(await primero.locator('.serie.siguiente').count() === 1 && (await primero.locator('.serie.siguiente .n').textContent()) === 'T', 'la serie que toca (la top) va resaltada');
   await primero.getByLabel('Kilos de la serie 1').fill('42,5');
   await primero.getByLabel('Repeticiones de la serie 1').fill('6');

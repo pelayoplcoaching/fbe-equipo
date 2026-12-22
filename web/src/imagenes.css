@@ -29,7 +29,8 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 .foco-cab { --proporcion: 16 / 9; min-height: 9rem; }
 .foco-cab .cab-ilu-img { -webkit-mask-image: linear-gradient(var(--oklab,) to right, transparent 0%, var(--negro) 30%); mask-image: linear-gradient(var(--oklab,) to right, transparent 0%, var(--negro) 30%); }
 .foco-cab .cab-ilu-texto { max-width: 60%; font-size: inherit; font-weight: inherit; }
-.foco-cab-k { text-transform: uppercase; letter-spacing: .06em; opacity: .75; font-weight: 700; }
+/* (orden 973, repaso del 22/12/2026) "Foco de la semana", como se escribe: es el rotulo de un titulo, no ordena una lista */
+.foco-cab-k { font-size: var(--letra-13); opacity: .75; font-weight: 700; }
 .foco-cab-t { font-size: var(--letra-22); line-height: 1.15; font-weight: 800; }
 .foco-cab-f { opacity: .85; line-height: 1.35; }
 

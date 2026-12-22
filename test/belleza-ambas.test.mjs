@@ -19,7 +19,8 @@ check(/Bloque \{p\.bloque\.numero\}: \{nombreBloque\(p\.bloque\.nombre\)\}/.test
   'en Hoy, Semana y «Entender mi plan», con el nombre corto');
 
 console.log('\nLa barra flotante (A2 a A5) y la tarjeta grande (A14 a A17)');
-check(/<nav class="tabs tabs-flota" aria-label="Secciones">/.test(app) && /useMarcaPagina\('barra-flota', !sesionId\)/.test(app), 'la barra del atleta flota (la del coach, no) y avisa a <html> para dejar su hueco');
+// (orden 981, 22/12/2026) la del coach también flota, pero solo en el móvil (≤ 699 px, con «Más»); se mira en orden-5.test.mjs
+check(/<nav class="tabs tabs-flota" aria-label="Secciones">/.test(app) && /useMarcaPagina\('barra-flota', !sesionId\)/.test(app), 'la barra del atleta flota y avisa a <html> para dejar su hueco');
 check(/useMarcaPagina\('hay-a-mano', fuera\)/.test(hoy), '«Tu sesión», apoyada en la barra, deja su hueco al final de Hoy mientras se ve');
 check(/function NotaHero\(/.test(hoy) && /'Leer más'/.test(hoy) && /amb-nota-corta/.test(hoy), 'la nota de la semana, en tres líneas con «Leer más» si es larga');
 check(/<Icono n="hoy" \/><span><b>\{ejercicios\.length\}<\/b> ejercicios<\/span>/.test(hoy) && /<Icono n="reloj" \/><span>unos <b>/.test(hoy), '«5 ejercicios» y «unos 30 min», con su icono');
