@@ -147,12 +147,15 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     await irASeccion(p, 'Comidas');
     await p.getByRole('tab', { name: 'Recetario', exact: true }).click();
     const tarjetas = p.locator('.recetario-equipo .tarjeta-equipo');
-    const boton = p.locator('[data-tus-alimentos]').first();
-    await boton.waitFor({ timeout: 20000 });
+    // (orden 959) «Tus alimentos» va en su hoja, que se abre con el botón de junto al buscador
+    const abrirAlimentos = p.locator('.recetario-equipo [data-alimentos-abrir]');
+    const boton = p.locator('[role=dialog] [data-tus-alimentos]').first();
+    await abrirAlimentos.waitFor({ timeout: 20000 });
     await hasta(p, async () => (await tarjetas.count()) > 3);
     const total = await tarjetas.count();
     const nombres = async () => (await tarjetas.evaluateAll((xs) => xs.map((x) => x.textContent))).join(' | ');
     check(total > 3 && /Lentejas/.test(await nombres()), `el recetario del equipo, entero (${total} recetas, con las lentejas)`);
+    await abrirAlimentos.click();
     await boton.click();
     const hoja = p.locator('[role=dialog]').last();
     await hoja.locator('[data-alimento="salmon"]').waitFor({ timeout: 15000 });

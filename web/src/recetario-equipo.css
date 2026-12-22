@@ -47,3 +47,19 @@
 .qc-falta:not(#n):not(#n) { color: var(--tinta-2); }
 .qc-todo:not(#n):not(#n) { color: var(--ok); font-weight: 700; }
 .qc-dictar:not(#n):not(#n) { flex: none; }
+
+/* (orden 958 a 960, 22/12/2026) «Lo tuyo, lo primero»: arriba, el buscador con sus dos botones y una sola fila de filtros; y las
+   recetas con la foto grande, dos por fila en el movil (ui/RecetarioEquipo.jsx). */
+.rce-busca { display: flex; align-items: center; gap: var(--esp-6); }
+.rce-busca > div { flex: 1 1 auto; min-width: 0; }
+.rce-alimentos { position: relative; }
+.rce-alimentos[data-hay]::after { content: ""; position: absolute; top: var(--esp-8); right: var(--esp-8); width: var(--esp-8); height: var(--esp-8); border-radius: 50%; background: var(--morado); box-shadow: 0 0 0 2px var(--fondo); }
+.rce-que-btn { display: inline-flex; align-items: center; gap: var(--esp-6); flex: none; min-height: 36px; padding: 0 var(--esp-12); border-radius: var(--r-pildora); border: var(--filo-fino) solid color-mix(in srgb, var(--morado) 45%, var(--hoja)); background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); color: var(--morado); font-size: var(--letra-14); font-weight: 700; white-space: nowrap; }
+.rce-que-btn svg { width: var(--ico-14); height: var(--ico-14); }
+.rce-rejilla:not(#n) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--esp-12) var(--esp-10); }
+.rce-t:not(#n) { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 0; padding: 0; min-height: 0; }
+.rce-t:not(#n) > :first-child { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+.rce-t:not(#n) > :last-child { align-self: start; padding: var(--esp-10) var(--esp-10) var(--esp-12); }
+.rce-nombre:not(#n) { font-size: var(--letra-14); line-height: 1.25; }
+.rce-macros:not(#n) { font-size: var(--letra-12); }
+@media (forced-colors: active) { .rce-alimentos[data-hay]::after { background: Highlight; } }

@@ -167,8 +167,10 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
     const tarjetas = p.locator('.recetario-equipo .tarjeta-equipo');
     await tarjetas.first().waitFor();
     const total = await tarjetas.count();
-    const boton = p.locator('.recetario-equipo [data-no-como]');
-    check(/Ocultar lo que no comes/.test(await boton.textContent()), 'en el recetario, «Ocultar lo que no comes»');
+    // (orden 959) «Ocultar lo que no comes» va en la hoja «Tus alimentos», que se abre con el botón de junto al buscador
+    await p.locator('.recetario-equipo [data-alimentos-abrir]').click();
+    const boton = p.locator('[role=dialog] [data-no-como]');
+    check(/Ocultar lo que no comes/.test(await boton.textContent()), 'en el recetario, «Ocultar lo que no comes» (en la hoja «Tus alimentos»)');
     await boton.click();
     const hoja = p.getByRole('dialog', { name: 'Lo que no comes' });
     await hoja.waitFor();
@@ -180,7 +182,7 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
     await hoja.waitFor({ state: 'detached' });
     const estado = p.locator('.recetario-equipo [role=status]');
     check(await hasta(p, async () => /ocultas? por lo que no comes/.test(await estado.textContent()) && await tarjetas.count() < total)
-      && await p.locator('.recetario-equipo .tarjeta-equipo', { hasText: /lentejas|atún/i }).count() === 0 && /No como: lentejas, atún/.test(await boton.textContent()),
+      && await p.locator('.recetario-equipo .tarjeta-equipo', { hasText: /lentejas|atún/i }).count() === 0 && /No como: lentejas, atún/.test(await p.locator('.recetario-equipo [data-alimentos-abrir]').getAttribute('aria-label')) && await p.locator('.recetario-equipo [data-alimentos-abrir][data-hay]').count() === 1,
       `dejan de salir las recetas que lo llevan, y lo dice (${(await estado.textContent()).trim()}; ${await tarjetas.count()} de ${total})`);
     await revisar(p, 'recetario-oscuro');
     await p.reload();
@@ -188,7 +190,9 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
     await irASeccion(p, 'Comidas');
     await p.getByRole('tab', { name: 'Recetario' }).click();
     await tarjetas.first().waitFor();
-    check(await hasta(p, async () => /No como: lentejas, atún/.test(await boton.textContent()) && await tarjetas.count() < total), 'al volver a abrir la app, sigue puesto');
+    check(await hasta(p, async () => /No como: lentejas, atún/.test(await p.locator('.recetario-equipo [data-alimentos-abrir]').getAttribute('aria-label')) && await tarjetas.count() < total), 'al volver a abrir la app, sigue puesto');
+    await p.locator('.recetario-equipo [data-alimentos-abrir]').click();
+    check(await hasta(p, async () => /No como: lentejas, atún/.test(await boton.textContent())), '(orden 959) y la hoja «Tus alimentos» lo dice');
     await boton.click();
     await hoja.waitFor();
     await hoja.getByRole('button', { name: 'Quitar el filtro' }).click();

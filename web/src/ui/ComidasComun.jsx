@@ -38,11 +38,11 @@ import { fechaAdmiteFoto } from '../logica/platos.js';
 // (9/12/2026) La foto de una receta. Si tiene foto de la casa (ui/fotos-casa.js: la misma mesa y la misma luz en todo el
 // recetario), esa; si no (o si no carga), la que tenía: la suya, el plato tipo o la escena de su toma. `sinCasa`: solo la
 // suya (el coach, al editarla, ve la foto que subió)
-export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false, sinCasa = false }) {
+export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false, sinCasa = false, tamanos = null }) {
   const casa = useFotoCasa(sinCasa ? null : receta?.nombre);
   const suya = <FotoSuya receta={receta} grande={grande} src={src} toma={toma} espera={espera} />;
   return casa && hayImagen(casa)
-    ? <Imagen id={casa} clase={`receta-foto de-casa ${grande ? 'grande' : ''}`} tamanos={grande ? '(min-width: 640px) 560px, 92vw' : '104px'} alternativa={suya} />
+    ? <Imagen id={casa} clase={`receta-foto de-casa ${grande ? 'grande' : ''}`} tamanos={tamanos || (grande ? '(min-width: 640px) 560px, 92vw' : '104px')} alternativa={suya} />
     : suya;
 }
 // (10/12/2026, belleza) En el menú del día, la receta enseña su miniatura a la derecha: su foto de la casa o, si aún no la

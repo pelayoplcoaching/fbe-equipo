@@ -49,14 +49,15 @@ function TarjetaEquipo({ r, favorita, alAbrir, ajuste = null }) {
   const m = macrosDe(r, aj?.factor || 1);
   const conProt = m?.proteina_g != null;
   return (
-    <button type="button" class="tarjeta-receta tarjeta-equipo" data-receta={r.id} onClick={(ev) => alAbrir(r, ev.currentTarget)}
+    <button type="button" class="tarjeta-receta tarjeta-equipo rce-t" data-receta={r.id} onClick={(ev) => alAbrir(r, ev.currentTarget)}
       // (tacto 223) al mantenerla pulsada se asoma: su foto en grande, lo que es y sus macros
       data-asoma="suyo" ref={(el) => { verla.current = el; if (el) el.__asoma = () => ({ titulo: r.nombre, foto: el.querySelector('img')?.currentSrc || null, sub: [tiempo, r.libro?.dificultad].filter(Boolean).join(' · '),
         lineas: [m && ['Por ración', textoMacros(m, true)], r.libro?.descripcion && [String(r.libro.descripcion).slice(0, 140), '']].filter(Boolean), mas: 0, pie: '' }); }}>
-      <FotoReceta receta={r} src={foto} espera={!casa && estado === 'espera'} toma={ordenarTomas(r.tomas || [])[0] || null} />
+      {/* (orden 960) la foto, grande y arriba: a 40vw el móvil pide la de 480 (la de 800 pesaría el doble para lo mismo) */}
+      <FotoReceta receta={r} src={foto} espera={!casa && estado === 'espera'} toma={ordenarTomas(r.tomas || [])[0] || null} tamanos="(min-width: 700px) 160px, 40vw" />
       <span class="pila-xs tarjeta-receta-texto">
-        <span class="nombre">{favorita && <Icono n="estrella" class="favorita" titulo="Guardada" />}{r.nombre}</span>
-        <span class="mini secundario num">{textoMacros(conProt ? { ...m, proteina_g: null } : m, true) || (conProt ? '' : 'Sin macros')}{aj && aj.factor !== 1 && <span class="terciario"> · para ti</span>}</span>
+        <span class="nombre rce-nombre">{favorita && <Icono n="estrella" class="favorita" titulo="Guardada" />}{r.nombre}</span>
+        <span class="mini secundario num rce-macros">{textoMacros(conProt ? { ...m, proteina_g: null } : m, true) || (conProt ? '' : 'Sin macros')}{aj && aj.factor !== 1 && <span class="terciario"> · para ti</span>}</span>
         <span class="fila-chips">
           {conProt && <span class="chip amb-prot num"><b>{num(m.proteina_g, 0)} g</b>prot.</span>}
           {tiempo && <span class="chip"><Icono n="reloj" />{tiempo}</span>}
@@ -72,7 +73,7 @@ function Bloque({ capitulo, bloque, recetas, favoritas, alAbrir, reinicio, ajust
   return (
     <div class="pila-s">
       {bloque && <h3 class="bloque-equipo">{bloque}</h3>}
-      <div class="rejilla-recetas">{recetas.slice(0, tramos.hasta).map((r) => <TarjetaEquipo key={r.id} r={r} favorita={favoritas.has(r.id)} alAbrir={alAbrir} ajuste={ajuste} />)}</div>
+      <div class="rejilla-recetas rce-rejilla">{recetas.slice(0, tramos.hasta).map((r) => <TarjetaEquipo key={r.id} r={r} favorita={favoritas.has(r.id)} alAbrir={alAbrir} ajuste={ajuste} />)}</div>
       {tramos.mas}
     </div>
   );
@@ -123,6 +124,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const [noComoPref, setNoComo] = usePreferencia('fbe-no-como', []);
   const noComo = useMemo(() => (esCoach ? [] : limpiarNoComo(noComoPref)), [noComoPref, esCoach]);
   const [editaNoComo, setEditaNoComo] = useState(false);
+  const [verAlimentos, setVerAlimentos] = useState(false);   // (orden 959) la hoja con «Tus alimentos» y «Ocultar lo que no comes»
   // (IA del iPhone, tercera tanda) también pedido desde Hoy o por Siri (ui/que-ceno-pedido.js)
   const pideQueCeno = !esCoach && !!atletaId && (enComidas || !alAnadir);
   // (IA del iPhone, tercera tanda) buscar recetas con una foto: el iPhone reconoce lo que hay (sin Apple Intelligence) y
@@ -177,24 +179,36 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
     <div class="pila recetario-equipo">
       <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} />
       <div class="pila-s">
-        <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
-          placeholder="Buscar por nombre o ingrediente" aria-label="Buscar en el recetario" /></div>
-        {!esCoach && atletaId && (
-          <button type="button" class="btn-texto no-como-btn" data-que-ceno="" onClick={() => setQueCeno(true)}>
-            <Icono n="estrella" /> <span>{new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno? Tres de tus recetas para hoy' : '¿Qué como? Tres de tus recetas para hoy'}</span>
-          </button>
-        )}
-        {conFoto && (
-          <>
-            <button type="button" class="btn-texto no-como-btn" data-receta-foto="" disabled={mirandoFoto} aria-busy={mirandoFoto ? 'true' : undefined} onClick={() => fotoRef.current?.click()}>
-              <Icono n="camara" /> <span>{mirandoFoto ? 'Mirando la foto…' : 'Buscar con una foto: tus recetas parecidas'}</span>
+        {/* (orden 958 y 959, 22/12/2026) de once filas antes de la primera receta a tres: el buscador (con la foto y «Tus alimentos»
+            a su lado), una sola fila de filtros que se desliza y la cuenta. Antes, cada acceso era una línea de texto suelta */}
+        <div class="rce-busca">
+          <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
+            placeholder="Buscar por nombre o ingrediente" aria-label="Buscar en el recetario" /></div>
+          {conFoto && (
+            <>
+              <button type="button" class="btn btn-icono plano" data-receta-foto="" disabled={mirandoFoto} aria-busy={mirandoFoto ? 'true' : undefined} aria-label={mirandoFoto ? 'Mirando la foto…' : 'Buscar con una foto: tus recetas parecidas'} onClick={() => fotoRef.current?.click()}>
+                <Icono n="camara" />
+              </button>
+              <input ref={fotoRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; buscarPorFoto(f); }} />
+            </>
+          )}
+          {!esCoach && (
+            <button type="button" class="btn btn-icono plano rce-alimentos" data-alimentos-abrir="" data-hay={noComo.length || textoAlimentos(alimentos.datos) ? '' : undefined} aria-haspopup="dialog"
+              aria-label={noComo.length ? `Tus alimentos. No como: ${noComo.join(', ')}` : 'Tus alimentos'} onClick={() => setVerAlimentos(true)}>
+              <Icono n="receta" />
             </button>
-            <input ref={fotoRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; buscarPorFoto(f); }} />
-          </>
-        )}
+          )}
+        </div>
         {deFoto?.nada && <p class="peq secundario" role="status">No he encontrado recetas parecidas a esa foto. <button type="button" class="btn-texto mini" onClick={() => setDeFoto(null)}>Vale</button></p>}
         {/* (10/12/2026, belleza) los filtros y las dietas, en una sola fila que se desliza */}
         <div class="rce-filtros">
+        {!esCoach && atletaId && (
+          <div class="rce-que">
+            <button type="button" class="rce-que-btn" data-que-ceno="" aria-label={new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno? Tres de tus recetas para hoy' : '¿Qué como? Tres de tus recetas para hoy'} onClick={() => setQueCeno(true)}>
+              <Icono n="estrella" /> {new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno?' : '¿Qué como?'}
+            </button>
+          </div>
+        )}
         <div class="selector-chips" role="group" aria-label="Filtrar las recetas">
           {filtros.map(([f, t]) => <button type="button" key={f} aria-pressed={elFiltro === f ? 'true' : 'false'} onClick={() => setFiltro(f)}>{f === 'favoritas' ? `${t}${favoritas.size ? ` (${favoritas.size})` : ''}` : t}</button>)}
         </div>
@@ -203,23 +217,13 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             {lasDietas.map(([d, t, n]) => <button type="button" key={d} data-dieta={d} aria-pressed={dietas.includes(d) ? 'true' : 'false'} onClick={() => cambiarDieta(d)}>{t} <span class="num terciario">{n}</span></button>)}
           </div>
         )}
-        </div>
-        {!esCoach && atletaId && alimentos.datos && (
-          <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => setEditaAlimentos(true)}>
-            <Icono n="receta" /> <span>{textoAlimentos(alimentos.datos) ? `Tus alimentos: ${textoAlimentos(alimentos.datos)}` : 'Tus alimentos: lo que te gusta y lo que no comes'}</span>
-          </button>
-        )}
-        {!esCoach && (
-          <button type="button" class="btn-texto no-como-btn" data-no-como="" onClick={() => setEditaNoComo(true)}>
-            <Icono n="ajustes" /> <span>{noComo.length ? `No como: ${noComo.join(', ')}` : 'Ocultar lo que no comes'}</span>
-          </button>
-        )}
+        {/* (los capítulos, en la misma fila: tocar el elegido lo quita, así que «Todo» sobra) */}
         {caps.length > 1 && (
           <div class="selector-chips capitulos-equipo" role="group" aria-label="Capítulo">
-            <button type="button" aria-pressed={!capitulo ? 'true' : 'false'} onClick={() => setCapitulo(null)}>Todo</button>
             {caps.map((c) => <button type="button" key={c.capitulo} aria-pressed={capitulo === c.capitulo ? 'true' : 'false'} onClick={() => setCapitulo(capitulo === c.capitulo ? null : c.capitulo)}>{c.capitulo} <span class="num terciario">{c.n}</span></button>)}
           </div>
         )}
+        </div>
         {racion && (
           <div class="rec-racion" role="note">
             <span class="rec-racion-ico" aria-hidden="true"><Icono n="proteina" /></span>
@@ -271,6 +275,21 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       {editaNoComo && <HojaNoComo valor={noComo} alGuardar={setNoComo} alCerrar={() => setEditaNoComo(false)} />}
       {queCeno && <QueCeno recetas={filtrarRecetas(mias, { dietas, noComo })} macros={(r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)} favoritas={favoritas} conPlan={!!ajuste}
         alAbrir={(r) => { setQueCeno(false); abrir(r, null); }} alCerrar={() => setQueCeno(false)} />}
+      {/* (orden 959) «Tus alimentos» y «Ocultar lo que no comes», en su hoja (el botón, junto al buscador) */}
+      {verAlimentos && (
+        <Hoja titulo="Tus alimentos" alCerrar={() => setVerAlimentos(false)}>
+          <div class="pila">
+            {atletaId && alimentos.datos && (
+              <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => { setVerAlimentos(false); setEditaAlimentos(true); }}>
+                <Icono n="receta" /> <span>{textoAlimentos(alimentos.datos) ? `Tus alimentos: ${textoAlimentos(alimentos.datos)}` : 'Tus alimentos: lo que te gusta y lo que no comes'}</span>
+              </button>
+            )}
+            <button type="button" class="btn-texto no-como-btn" data-no-como="" onClick={() => { setVerAlimentos(false); setEditaNoComo(true); }}>
+              <Icono n="ajustes" /> <span>{noComo.length ? `No como: ${noComo.join(', ')}` : 'Ocultar lo que no comes'}</span>
+            </button>
+          </div>
+        </Hoja>
+      )}
       {editaAlimentos && <HojaAlimentos atletaId={atletaId} inicial={alimentos.datos} alCerrar={() => setEditaAlimentos(false)} alGuardado={() => alimentos.recargar(true)} />}
       {abierta && <HojaRecetaEquipo r={abierta} favorita={favoritas.has(abierta.id)} esCoach={esCoach} alCerrar={cerrar} ajuste={ajuste ? ajuste(abierta) : null}
         alMarcar={atletaId && !esCoach ? (si) => marcar(abierta, si) : null}

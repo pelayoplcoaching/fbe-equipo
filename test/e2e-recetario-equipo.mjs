@@ -80,9 +80,14 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     check(total === 10 && /10 recetas en 4 capítulos/.test(await p.locator('.recetario-equipo [role=status]').textContent()) && await p.locator('.recetario-equipo h2').count() === 4,
       `el recetario entero, por capítulos (${total} recetas)`);
     await revisar(p, 'lista');
+    // (orden 958 y 960) lo tuyo, lo primero: la primera receta empieza en la mitad de arriba de la pantalla, con la foto grande
+    const arriba = await p.evaluate(() => { const t = document.querySelector('.recetario-equipo .rce-t'), f = t.firstElementChild.getBoundingClientRect(), r = t.getBoundingClientRect(); return { top: Math.round(r.top), alto: innerHeight, foto: Math.round(f.width), tarjeta: Math.round(r.width), columnas: getComputedStyle(document.querySelector('.rce-rejilla')).gridTemplateColumns.split(' ').length, filas: [...document.querySelectorAll('.recetario-equipo .no-como-btn')].length }; });
+    check(arriba.top < arriba.alto * 0.56 && arriba.foto === arriba.tarjeta && arriba.columnas >= 2 && arriba.filas === 0, `(orden 958 y 960) la primera receta, en la mitad de arriba, con la foto a todo el ancho de su tarjeta y sin enlaces sueltos antes (${JSON.stringify(arriba)})`);
     await p.locator('.capitulos-equipo button', { hasText: 'Cenas' }).click();
     check(await hay(p, p.locator('.recetario-equipo .tarjeta-equipo'), 2) && await p.locator('.recetario-equipo h2').count() === 1, 'un capítulo: solo sus recetas');
-    await p.locator('.capitulos-equipo button', { hasText: 'Todo' }).click();
+    // (orden 958) los capítulos van en la fila de filtros, sin «Todo»: tocar el elegido lo quita
+    check(await p.locator('.capitulos-equipo button', { hasText: 'Todo' }).count() === 0 && await p.locator('.rce-filtros .capitulos-equipo').count() === 1, '(orden 958) los capítulos, en la misma fila que los filtros (sin «Todo»)');
+    await p.locator('.capitulos-equipo button', { hasText: 'Cenas' }).click();
     await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).fill('platano avena');
     check(await hay(p, p.locator('.recetario-equipo .tarjeta-equipo'), 1), 'buscar por ingredientes, sin tildes: una receta');
     await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).fill('zzz');
