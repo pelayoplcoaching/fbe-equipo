@@ -2768,15 +2768,19 @@ button.cr-celda { cursor: pointer; }
 .dia.con-resumen { align-items: start; }
 .dia.con-resumen > svg { align-self: center; }
 .dia-cuerpo { display: grid; gap: var(--esp-2); min-width: 0; }
-.dia-resumen { display: grid; gap: var(--esp-8); margin-top: var(--esp-6); }
+.dia-resumen { display: grid; gap: var(--esp-6); margin-top: var(--esp-6); }
 .dia-pictos { display: flex; gap: var(--esp-6); flex-wrap: wrap; }
 .dia-pictos .picto { width: 1.875rem; height: 1.875rem; border-radius: var(--r-xs); }
 .dia.actual .dia-pictos .picto { background: var(--morado-suave); color: var(--morado); }
 .dia.hecha .dia-pictos .picto { opacity: .75; }
-.dia-chips { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-6); }
-.chip-musculo, .chip-min { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 24px; padding: 1px var(--esp-8); border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 600; background: var(--hoja-2); color: var(--tinta-2); border: var(--filo-fino) solid var(--linea); white-space: nowrap; }
-.chip-min { background: none; }
-.chip-min svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
+/* (orden 974, 22/12/2026) de tres filas de cajas por sesion (aparatos, una ficha por musculo y otra para los minutos) a dos:
+   los aparatos y, debajo, una linea de texto con lo que trabaja (con puntos entre medias) y lo que dura (tras un espacio
+   ancho, sin punto: si no cabe y baja de linea, no deja un punto suelto).
+   (Tras un escape como \B7 van dos espacios: el primero lo cierra y el segundo es el que se ve.) */
+.dia-chips { font-size: var(--letra-13); line-height: 1.35; color: var(--tinta-2); }
+.dia-chips > :nth-last-child(n+3)::after { content: " \B7  "; color: var(--tinta-3); }
+.dia-chips > :nth-last-child(2)::after { content: "\2003  "; }
+.dia-chips > :last-child { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .dias-deslizar, .dias-deslizar.desde-der, .dias-deslizar.desde-izq { animation: none; transition: none; } }
 
 /* ---------- 5. La vitrina de récords: trofeos ---------- */

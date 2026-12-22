@@ -62,5 +62,14 @@ console.log('\nLas pistas de la primera vez (968)');
   check(todas.join() === PISTAS.map((x) => x[1]).sort().join(), `(968) las pistas de la primera vez son estas ocho (${todas.join(', ')})`);
 }
 
+console.log('\nLas sesiones de Semana (974)');
+{
+  const base = leer('web/src/estilos.css'), hoy = leer('web/src/ui/atleta/Hoy.jsx');
+  check(/\.dia-chips \{ font-size: var\(--letra-13\); line-height: 1\.35; color: var\(--tinta-2\); \}/.test(base) && /\.dia-chips > :nth-last-child\(n\+3\)::after \{ content: " \\B7  "; color: var\(--tinta-3\); \}/.test(base)
+    && /\.dia-chips > :nth-last-child\(2\)::after \{ content: "\\2003  "; \}/.test(base) && /\.dia-chips > :last-child \{ white-space: nowrap; \}/.test(base) && !/\.chip-(musculo|min)[ ,{:>.]/.test(base),
+    '(974) en cada sesión, lo que trabaja y lo que dura van en una línea de texto (sin una ficha con borde por músculo): de tres filas de cajas a dos');
+  check(/<span class="chip-min num">\{resumen\.minutos \? `unos \$\{resumen\.minutos\} min` : `\$\{resumen\.ejercicios\} ejercicios`\}<\/span>/.test(hoy) && /<span class="dia-pictos">/.test(hoy), '(974) con los mismos datos (los aparatos, los músculos y los minutos); el reloj de los minutos, fuera');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

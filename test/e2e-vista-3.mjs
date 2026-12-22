@@ -205,6 +205,10 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.evaluate(() => { const x = [...document.querySelectorAll('.semanas-tabs button')]; (x.find((e) => e.getAttribute('aria-pressed') !== 'true') || x[0])?.click(); });
       check(txtSem === 'Tu bloque entero. Para entrenar, vuelve a Hoy y toca «Empezar».' && await hasta(async () => (await pistaSem.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-semana')) === 'true',
         `(orden 968) la de Semana, corta («${txtSem}»), se va sola al cambiar de semana`);
+      // (orden 974) cada sesión de la semana: los aparatos y una línea de texto (sin fichas con borde)
+      const ses = await p.evaluate(() => { const d = document.querySelector('.semana-dias .dia.con-resumen, .dia.con-resumen'); if (!d) return null; const ch = d.querySelector('.dia-chips'); const c = (e) => getComputedStyle(e);
+        return { txt: ch.textContent.trim(), cajas: [...ch.children].filter((x) => c(x).borderTopWidth !== '0px' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(c(x).backgroundColor)).length, pictos: d.querySelectorAll('.dia-pictos .picto').length, alto: Math.round(ch.getBoundingClientRect().height) }; });
+      check(!!ses && ses.cajas === 0 && ses.pictos >= 1 && /unos \d+ min$/.test(ses.txt) && ses.alto <= 40, `(orden 974) en Semana, cada sesión con sus aparatos y una línea de texto («${ses?.txt}»: ${ses?.cajas} fichas con caja, ${ses?.alto} px)`);
       await revisar('una sola barra y pistas que se van solas');
     } finally { await ctx.close(); }
   }

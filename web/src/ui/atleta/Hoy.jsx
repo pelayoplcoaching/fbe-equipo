@@ -1490,7 +1490,7 @@ export function DiaSesion({ sesion, semana = null, actual, abrir, mensajes, resu
       <span class="dia-chips">
         {/* (17/12/2026, «que sepa siempre qué hace», arreglo) en FBE Esencial, una sesión de cuerpo entero se dice así */}
         {resumen.cuerpoEntero && esPorSuCuenta(atletaDia) ? <span class="chip-musculo">Cuerpo entero</span> : resumen.grupos.map((g) => <span key={g} class="chip-musculo">{NOMBRE_GRUPO[g] || g}</span>)}
-        <span class="chip-min num"><Icono n="reloj" />{resumen.minutos ? `unos ${resumen.minutos} min` : `${resumen.ejercicios} ejercicios`}</span>
+        <span class="chip-min num">{resumen.minutos ? `unos ${resumen.minutos} min` : `${resumen.ejercicios} ejercicios`}</span>
       </span>
     </span>
   );
