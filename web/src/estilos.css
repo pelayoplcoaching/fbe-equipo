@@ -1790,7 +1790,9 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-dia { display: grid; gap: var(--esp-4); }
 .chat-sep { justify-self: center; margin: var(--esp-14) 0 var(--esp-8); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo-suave); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 .burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; border-bottom-left-radius: var(--r-6); }
-.burbuja.mia { justify-self: end; background: var(--morado-suave); box-shadow: none; border-bottom-left-radius: var(--r); }
+/* (22/12/2026, visto en el simulador) la tuya, un punto mas intensa y con la misma sombra que la del otro: con el tema claro se
+   perdia en el fondo (contraste 1,00; ahora, 1,1 a 1,2, como en las apps de mensajes) */
+.burbuja.mia { justify-self: end; background: color-mix(in srgb, var(--morado) 7%, var(--morado-suave)); border-bottom-left-radius: var(--r); }
 .burbuja + .burbuja.mia, .burbuja.mia + .burbuja.mia { margin-top: 0; }
 .burbuja-texto { font-size: var(--letra-15-5); line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
 .burbuja-pie { display: flex; align-items: center; font-size: var(--letra-11-5); color: var(--tinta-3); font-variant-numeric: tabular-nums; }
@@ -1808,8 +1810,10 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .medio-chat-play svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .chat-nota { text-align: center; padding: var(--esp-10) 0 0; }
 .chat-barra { position: fixed; left: 0; right: 0; z-index: var(--capa-pegado); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-  padding: var(--esp-8) max(var(--esp-12), env(safe-area-inset-right, 0px)) var(--esp-8) max(var(--esp-12), env(safe-area-inset-left, 0px));
-  background: color-mix(in srgb, var(--tiza) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  padding: var(--esp-8) max(var(--esp-12), env(safe-area-inset-right, 0px)) var(--esp-8) max(var(--esp-12), env(safe-area-inset-left, 0px)); }
+/* (22/12/2026) la conversacion se funde con el fondo al llegar a la caja y no vuelve a salir por debajo: antes se cortaba en una
+   raya y se veian trozos de mensajes alrededor del menu. Y sin cristal que recalcular al desplazarse */
+.chat-barra::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--esp-20)) 0 calc(-64px - env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--tiza) var(--esp-32)); pointer-events: none; }
 .chat-barra-in { max-width: var(--ancho-atleta); margin: 0 auto; display: grid; gap: var(--esp-6); }
 .chat-escribir { display: flex; }
 .chat-escribir .btn-icono { width: 42px; height: 42px; }
@@ -3908,6 +3912,11 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 @media (forced-colors: active) { .burbuja.cola::before { display: none; } .burbuja-elegir-marca { forced-color-adjust: auto; } }
 /* (la hora va encima: la foto, el vídeo o el PDF dan el ancho a su burbuja) */
 .burbuja .medio-chat:not(.mini) { width: 280px; max-width: 100%; }
+/* (22/12/2026) una foto o un video, a ras de la burbuja con un filo de 4 px por los cuatro lados; y su texto no la ensancha: va al
+   ancho de la foto (antes quedaba un hueco a la derecha) */
+.burbuja:has(> .medio-chat:not(.mini)) { padding: var(--esp-4); }
+.burbuja:has(> .medio-chat:not(.mini)) > .medio-chat { border-radius: var(--r-10); }
+.burbuja:has(> .medio-chat:not(.mini)) > .burbuja-cuerpo { width: 0; min-width: 100%; padding: 0 var(--esp-6) var(--esp-4); }
 .burbuja .doc-chat:not(.mini) { width: 300px; max-width: 100%; }
 .burbuja { grid-template-columns: minmax(0, 1fr); }
 .doc-chat-ico span { background: var(--rojo-600); color: var(--blanco); }
