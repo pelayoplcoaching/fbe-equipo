@@ -12,9 +12,24 @@ class ViewController: CAPBridgeViewController {
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { Self.enJuego ? .bottom : [] }
 
     private var colorDeLaWeb: NSKeyValueObservation?
+    /// (1.0.12) Las letras de la hora y la batería, según el color que hay detrás. Lo pedía la web con el plugin StatusBar y, tras
+    /// escribir en el buscador o en el chat, a veces no llegaba: la hora se quedaba en negro sobre la noche (visto en el simulador:
+    /// el color de la pantalla sí llegaba). Ahora sale de ese mismo color y lo del plugin solo vale mientras aún no hay ninguno.
+    private var letrasDeLaHora: UIStatusBarStyle?
+    override var preferredStatusBarStyle: UIStatusBarStyle { letrasDeLaHora ?? super.preferredStatusBarStyle }
+    /// La misma cuenta que hace la web (estiloBarra, web/src/ui/app-arranque.js)
+    static func letras(sobre color: UIColor) -> UIStatusBarStyle? {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard color.getRed(&r, green: &g, blue: &b, alpha: &a), a > 0.5 else { return nil }
+        func lineal(_ c: CGFloat) -> CGFloat { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b) > 0.4 ? .darkContent : .lightContent
+    }
     private func pintarVentana() {
         guard #available(iOS 15.0, *), let c = webView?.themeColor else { return }
         view.window?.backgroundColor = c
+        guard let l = Self.letras(sobre: c), l != letrasDeLaHora else { return }
+        letrasDeLaHora = l
+        UIView.animate(withDuration: 0.2) { self.setNeedsStatusBarAppearanceUpdate() }
     }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)

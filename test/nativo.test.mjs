@@ -285,6 +285,9 @@ console.log('Descargar y compartir dentro de la app, y la barra de arriba (ui/ap
   check(compartidos.at(-1).text === 'Mi récord' && compartidos.at(-1).url === 'https://atletas.fuerzabasadaenevidencia.com/' && !compartidos.at(-1).files, 'y texto o un enlace, sin archivo');
   check(aa.estiloBarra('#EEEEF2') === 'LIGHT' && aa.estiloBarra('#1E1548') === 'DARK' && aa.estiloBarra('#0E0D15') === 'DARK' && aa.estiloBarra('raro') === null,
     'la barra de arriba: letras oscuras con el tema claro, claras con el oscuro y en la portada');
+  // (1.0.12) y el iPhone hace la misma cuenta con el color de la pantalla, sin esperar a que se lo digan (la hora se quedaba en negro sobre la noche)
+  { const vc = readFileSync(new URL('../nativa/ios/App/App/ViewController.swift', import.meta.url), 'utf8');
+    check(/override var preferredStatusBarStyle: UIStatusBarStyle \{ letrasDeLaHora \?\? super/.test(vc) && /0\.2126 \* lineal\(r\) \+ 0\.7152 \* lineal\(g\) \+ 0\.0722 \* lineal\(b\) > 0\.4 \? \.darkContent : \.lightContent/.test(vc) && /observe\(\\\.themeColor/.test(vc), 'iPhone: la hora, clara u oscura según el color de la pantalla de ahora'); }
   check(aa.estiloBarraApp('#EEEEF2', { android: true, debajo: false }) === 'DARK' && aa.estiloBarraApp('#EEEEF2', { android: true, debajo: true }) === 'LIGHT' && aa.estiloBarraApp('#EEEEF2', { android: false, debajo: false }) === 'LIGHT',
     '(Android) si la app queda debajo de la barra (motor web viejo), letras claras sobre la noche; si llega hasta arriba, como en el iPhone');
   const nat = leer('web/src/ui/nativo.js'), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
