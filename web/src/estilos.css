@@ -1792,10 +1792,10 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-vacio { display: grid; justify-items: center; text-align: center; gap: var(--esp-8); padding: 36px var(--esp-16) var(--esp-20); margin: 0 auto; }
 .chat-dia { display: grid; gap: var(--esp-4); }
 .chat-sep { justify-self: center; margin: var(--esp-14) 0 var(--esp-8); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo-suave); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
-.burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; border-bottom-left-radius: var(--r-6); }
+.burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; }
 /* (22/12/2026, visto en el simulador) la tuya, un punto mas intensa y con la misma sombra que la del otro: con el tema claro se
    perdia en el fondo (contraste 1,00; ahora, 1,1 a 1,2, como en las apps de mensajes) */
-.burbuja.mia { justify-self: end; background: color-mix(in srgb, var(--morado) 7%, var(--morado-suave)); border-bottom-left-radius: var(--r); }
+.burbuja.mia { justify-self: end; background: color-mix(in srgb, var(--morado) 7%, var(--morado-suave)); }
 .burbuja + .burbuja.mia, .burbuja.mia + .burbuja.mia { margin-top: 0; }
 .burbuja-texto { font-size: var(--letra-15-5); line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
 .burbuja-pie { display: flex; align-items: center; font-size: var(--letra-11-5); color: var(--tinta-3); font-variant-numeric: tabular-nums; }
@@ -1812,7 +1812,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .medio-chat-play { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-8) var(--esp-4) var(--esp-4); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--neutro-950) 72%, transparent); color: var(--blanco); font-size: var(--letra-12); font-weight: 700; }
 .medio-chat-play svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .chat-nota { text-align: center; padding: var(--esp-10) 0 0; }
-.chat-barra { position: fixed; left: 0; right: 0; z-index: var(--capa-pegado); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+.chat-barra { position: fixed; left: 0; right: 0; z-index: var(--capa-pegado);
   padding: var(--esp-8) max(var(--esp-12), env(safe-area-inset-right, 0px)) var(--esp-8) max(var(--esp-12), env(safe-area-inset-left, 0px)); }
 /* (22/12/2026) la conversacion se funde con el fondo al llegar a la caja y no vuelve a salir por debajo: antes se cortaba en una
    raya y se veian trozos de mensajes alrededor del menu. Y sin cristal que recalcular al desplazarse */
@@ -2610,8 +2610,6 @@ button.cr-celda { cursor: pointer; }
 /* ---------- Chat: grupos, separadores pegados, fotos con hueco y «Mensajes nuevos» ---------- */
 .chat-sep { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 4px); z-index: 3; box-shadow: var(--anillo-suave), 0 2px 8px -4px color-mix(in srgb, var(--noche-1) 25%, transparent); }
 .burbuja.sigue { margin-top: -2px; }
-.burbuja.suya.sin-cola { border-bottom-left-radius: var(--r); }
-.burbuja.mia.sin-cola { border-bottom-right-radius: var(--r); }
 .burbuja.sin-cola .burbuja-pie { position: absolute; }
 .medio-chat img { position: absolute; inset: 0; opacity: 0; transition: opacity var(--mov-medio) ease-out; }
 .medio-chat video { position: absolute; inset: 0; }
@@ -3739,8 +3737,6 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .burbuja-fallo { z-index: 0; isolation: isolate; }
 
 /* El pico: en la primera burbuja de cada grupo (como WhatsApp); las siguientes, redondas */
-.burbuja.suya { border-bottom-left-radius: var(--r); }
-.burbuja.mia { border-bottom-right-radius: var(--r); }
 .burbuja.suya.cola { border-top-left-radius: var(--r-4); }
 .burbuja.mia.cola { border-top-right-radius: var(--r-4); }
 .burbuja.cola::before { content: ""; position: absolute; top: 0; width: 10px; height: 14px; background: inherit; }
