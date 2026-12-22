@@ -52,9 +52,9 @@ console.log('\nProgreso (961 y 962)');
     '(961) la cabecera mide lo que lleva dentro, y lo que acompaña a la cifra se lee sobre la noche');
   check(/cifra: caja\.closest\('\.panel'\)\?\.querySelector\('\.cifra'\) \|\| caja\.closest\('section'\)\?\.querySelector\('\.amb-cab-prog-v'\) \|\| null/.test(dedos), '(961) y al leer la gráfica con el dedo, la cifra de la cabecera sigue al dedo');
   check(/const ALTO_ARRIBA = 200;/.test(prog) && /graficaFuerza\(arriba \? ALTO_ARRIBA : undefined\)/.test(prog) && /graficaPeso\(arriba \? ALTO_ARRIBA : undefined\)/.test(prog), '(962) la gráfica de la cabecera, más alta (200; en la ficha del coach, como estaba)');
-  check(/\{arriba \? <div class="prg-fila">\{btnComparar\}\{btnHistorial\}\{notaF\}<\/div> : <>\{btnHistorial\}\{notaF\}<\/>\}/.test(prog) && /\{!arriba && btnComparar\}/.test(prog)
-    && /\.prg-fila \{ display: flex; flex-wrap: wrap; align-items: center;/.test(pv) && /\.prg-fila > details\[open\] \{ flex-basis: 100%; \}/.test(pv),
-    '(962) «Comparar ejercicios», el historial y «Cómo se calcula», juntos y debajo de la gráfica');
+  check(/\{arriba \? <><div class="fac-grupo prg-fila">\{btnComparar\}\{btnHistorial\}<\/div>\{notaF\}<\/> : <>\{btnHistorial\}\{notaF\}<\/>\}/.test(prog) && /\{!arriba && btnComparar\}/.test(prog)
+    && !/\.prg-fila/.test(pv) && /\.fac-grupo:not\(#n\):not\(#n\) > \.btn-texto \{/.test(leer('web/src/vista-a.css')),
+    '(962 y 971) «Comparar ejercicios» y el historial, juntos y debajo de la gráfica, en filas con su icono y su flecha (no enlaces sueltos); «Cómo se calcula», debajo');
 }
 
 console.log('\nSemana (965)');

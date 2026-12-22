@@ -84,12 +84,12 @@ export async function probarProgreso204({ navegador, check, base = 'http://local
           const r = (e) => (e ? e.getBoundingClientRect() : null);
           const cab = s.querySelector('.amb-cab-prog'), cifra = cab?.querySelector('.cifra .v'), caja = s.querySelector('.grafica-caja'), fila = s.querySelector('.prg-fila');
           return { cabs: [...document.querySelectorAll('.amb-cab-prog')].filter((x) => x.getClientRects().length).length, titulo: cab?.querySelector('h2')?.textContent, cifra: cifra?.textContent.trim() || '', enPanel: !!s.querySelector('.panel .cifra'),
-            yCifra: r(cifra)?.top, yCaja: r(caja)?.top, alto: r(s.querySelector('svg.grafica'))?.height, fila: fila ? [...fila.children].map((x) => x.textContent.trim()) : [], yFila: r(fila)?.top, desborda: document.documentElement.scrollWidth - innerWidth };
+            yCifra: r(cifra)?.top, yCaja: r(caja)?.top, alto: r(s.querySelector('svg.grafica'))?.height, fila: fila ? [...fila.children].map((x) => x.textContent.trim()) : [], nota: fila?.nextElementSibling?.querySelector('summary')?.textContent.trim() || '', filaCaja: fila ? getComputedStyle(fila.firstElementChild).backgroundColor : '', yFila: r(fila)?.top, desborda: document.documentElement.scrollWidth - innerWidth };
         });
         check(o.cabs === 1 && o.titulo === 'Fuerza (1RM estimado)' && /\d/.test(o.cifra) && !o.enPanel && o.yCifra < o.yCaja && o.yCifra < 420,
           `(orden 961) la cifra de Fuerza, en la cabecera de su pestaña y arriba (a ${Math.round(o.yCifra)} px; su gráfica, a ${Math.round(o.yCaja)})`);
-        check(o.alto >= 190 && o.fila.length === 3 && o.fila[0] === 'Comparar ejercicios' && /historial$/.test(o.fila[1]) && /^Cómo se calcula/.test(o.fila[2]) && o.yFila > o.yCaja && o.desborda <= 0,
-          `(orden 962) la gráfica, más alta (${Math.round(o.alto)} px), y debajo de ella «Comparar ejercicios», el historial y «Cómo se calcula»`);
+        check(o.alto >= 190 && o.fila.length === 2 && o.fila[0] === 'Comparar ejercicios' && /historial$/.test(o.fila[1]) && /^Cómo se calcula/.test(o.nota) && !/rgba?\(0, 0, 0, 0\)|transparent/.test(o.filaCaja) && o.yFila > o.yCaja && o.desborda <= 0,
+          `(orden 962 y 971) la gráfica, más alta (${Math.round(o.alto)} px), y debajo de ella «Comparar ejercicios» y el historial, en filas con su forma (no enlaces sueltos), y «Cómo se calcula»`);
         await secF.scrollIntoViewIfNeeded();
       }
       if (primera) {

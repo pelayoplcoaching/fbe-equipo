@@ -362,8 +362,9 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
               </>
             )}
             {comparar && <SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la comparación" />}
-            {/* (orden 962) en la pantalla del atleta, lo de alrededor de la gráfica va junto y debajo de ella */}
-            {arriba ? <div class="prg-fila">{btnComparar}{btnHistorial}{notaF}</div> : <>{btnHistorial}{notaF}</>}
+            {/* (orden 962 y 971) en la pantalla del atleta, lo de alrededor de la gráfica va junto y debajo de ella, y no como
+                enlaces sueltos: en filas con su icono y su flecha (las de «fac-grupo», vista-a.css) */}
+            {arriba ? <><div class="fac-grupo prg-fila">{btnComparar}{btnHistorial}</div>{notaF}</> : <>{btnHistorial}{notaF}</>}
           </div>
         )}
       </section>
