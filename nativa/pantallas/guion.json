@@ -32,6 +32,7 @@
   {"nombre": "33-coach-revisar", "js": "toca('nav button, nav a','Revisar')", "pausa": 3},
   {"nombre": "34-coach-mensajes", "js": "toca('nav button, nav a','Mensajes')", "pausa": 3},
   {"nombre": "35-coach-ficha", "js": "toca('nav button, nav a','Atletas');setTimeout(()=>toca('main button, main a','Ana López'),1200)", "pausa": 4},
+  {"nombre": "36-coach-programa", "js": "[...document.querySelectorAll('.pestanas button,[role=tab]')].find(x=>/^Programa/.test(x.textContent.trim()))?.click();setTimeout(()=>{const t=document.querySelector('.tabla-pauta');if(t)scrollTo(0,t.getBoundingClientRect().top+scrollY-150)},2200)", "pausa": 4},
   {"nombre": "40-cristal-puerta", "js": "const a=JSON.parse(localStorage.getItem('fbe-ajustes')||'{}');a.cristal=true;localStorage.setItem('fbe-ajustes',JSON.stringify(a));toca('nav button, nav a','Atletas');setTimeout(()=>{scrollTo(0,0);toca('button','Cambiar de cuenta')},1500);setTimeout(()=>location.replace('/?demo'),3000)", "hasta": "button.persona", "pausa": 5},
   {"nombre": "41-cristal-hoy", "js": "toca('button.persona','Ana');setTimeout(esc,1500);setTimeout(esc,2200);setTimeout(esc,2900)", "hasta": "nav.tabs", "pausa": 5},
   {"nombre": "42-cristal-hoy-bajando", "js": "scrollTo(0,420)", "pausa": 1.5},
