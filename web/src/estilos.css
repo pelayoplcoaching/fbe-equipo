@@ -3006,8 +3006,13 @@ button.cr-celda { cursor: pointer; }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
 /* (22/12/2026) en la tableta y el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
    sale al empezar a bajar */
-@media (min-width: 700px) { .cabecera:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
-@keyframes cab-nace { to { background-color: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); } }
+@media (min-width: 700px) {
+  /* (sin fondo de partida, solo las grandes: esas, al bajar, pasan a .compacta y lo recuperan. Las demas lo pierden solo dentro de la
+     animacion: si no la hay -menos movimiento, la entrada de la sesion-, se quedan con su fondo y nada se monta encima) */
+  @media (prefers-reduced-motion: no-preference) { .cabecera-grande:not(.compacta) { background-color: transparent; backdrop-filter: none; } }
+  .cabecera:not(.compacta) { animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; }
+}
+@keyframes cab-nace { from { background-color: transparent; backdrop-filter: none; } to { background-color: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }
 @media (min-width: 900px) { .app.coach .tabs { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-right: var(--filo-fino) solid var(--linea); } }

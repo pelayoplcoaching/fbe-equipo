@@ -58,6 +58,25 @@ export async function probarHora({ navegador, check, base = 'http://localhost:41
     check(s.sep >= s.cab && s.sep < s.cab + 90, `el chat se abre con «sin leer» justo debajo de la cabecera (${Math.round(s.sep)} y ${Math.round(s.cab)})`);
     check(errores.length === 0, `sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
   } catch (e) { check(false, `la zona de la hora: ${e.message.split('\n').slice(0, 3).join(' / ')}`); } finally { await ctx.close(); }
+  // (22/12/2026) en la tableta y el ordenador, la cabecera no lleva fondo arriba del todo, pero al bajar tiene que tenerlo: en la
+  // v0.362.3, dentro de la sesión, se quedaba sin él y el texto pasaba por encima
+  for (const quieto of ['no-preference', 'reduce']) {
+    const c2 = await navegador.newContext({ viewport: { width: 1180, height: 820 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: quieto, bypassCSP: true });
+    const q = await c2.newPage();
+    try {
+      await q.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); } catch { /* */ } });
+      await q.goto(`${base}/?demo`); await q.locator('button.persona', { hasText: 'Ana' }).first().click(); await q.locator('nav.tabs').waitFor(); await q.waitForTimeout(1500);
+      for (let i = 0; i < 4; i++) { await q.keyboard.press('Escape'); await q.waitForTimeout(150); }
+      const fondo = async (y) => { await q.evaluate((v) => scrollTo(0, v), y); await q.waitForTimeout(450); return q.evaluate(() => { const e = [...document.querySelectorAll('.cabecera')].filter((x) => x.getClientRects().length).at(-1); if (!e) return -1; const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); return scrollY < 30 ? 2 : m.length > 3 ? m[3] : 1; }); };
+      const mal = [];
+      for (const h of ['hoy', 'semana', 'comidas', 'aprende', 'protocolos', 'checkin', 'progreso', 'mensajes', 'equipo', 'perfil']) { await q.evaluate((v) => { location.hash = `#${v}`; }, h); await q.waitForTimeout(700); for (const y of [45, 400]) { const a = await fondo(y); if (a < 0.6) mal.push(`${h} a ${y} (${a})`); } }
+      await q.evaluate(() => { location.hash = '#hoy'; }); await q.waitForTimeout(700);
+      const toca = (t) => q.evaluate((v) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(v) && b.offsetParent)?.click(), t);
+      await q.evaluate(() => scrollTo(0, 0)); await toca('Empezar sesión'); await q.waitForTimeout(1500); await toca('Empezar'); await q.waitForTimeout(1800);
+      const s = await fondo(500); if (s < 0.6) mal.push(`sesión (${s})`);
+      check(!mal.length && await q.locator('.serie').count() > 0, `en el ordenador, al bajar, la cabecera tapa lo que pasa por debajo${quieto === 'reduce' ? ' (con menos movimiento)' : ''} ${mal.join(', ')}`);
+    } catch (e) { check(false, `la cabecera en el ordenador: ${e.message.split('\n')[0]}`); } finally { await c2.close(); }
+  }
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright');
