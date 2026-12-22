@@ -131,7 +131,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 
 /* El aviso del coach y sus respuestas: la misma voz lavanda que la nota del coach (antes, una barra morada a la
    izquierda con sombra y un marco morado de 2 px). */
-.aviso-coach { background: var(--morado-suave); padding-left: var(--esp-14); }
+.aviso-coach { padding-left: var(--esp-14); }
 .respuestas { box-shadow: var(--sombra); }
 .respuestas > .panel-pad { background: var(--morado-suave); border-radius: var(--r) var(--r) 0 0; padding-bottom: var(--esp-12); }
 .respuestas > .panel-pad + .lista > li:first-child > * { border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -282,7 +282,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
    sesión se juntaba con la nota del coach, que es otro bloque lila. Ahora es una nota: letra pequeña sin caja, tres
    líneas como mucho («Leer más» abre el resto) y una equis para quitarla (para los lectores de pantalla sigue
    llamándose «Entendido»). Pisa .pista y sus variantes (1655–1659 de estilos.css). */
-.pista, .seccion > .pista, .contenido > .pista { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: var(--esp-8); padding: var(--esp-4) 0 var(--esp-4) var(--esp-4); border: 0; border-radius: 0; background: none; font-size: var(--letra-13); line-height: 1.45; color: var(--tinta-2); }
+.pista, .seccion > .pista, .contenido > .pista { align-items: start; gap: var(--esp-8); padding: var(--esp-4) 0 var(--esp-4) var(--esp-4); border: 0; border-radius: 0; background: none; font-size: var(--letra-13); line-height: 1.45; color: var(--tinta-2); }
 .pista > svg { width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--morado); stroke-width: 2; }
 /* Al pie de una tarjeta («Tu día»): con el margen de la tarjeta y su raya */
 .panel > .pista { padding: var(--esp-10) var(--esp-12) var(--esp-10) var(--esp-16); border-top: var(--filo-fino) solid var(--linea); }
@@ -622,7 +622,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta tr[data-fila] { position: relative; display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); row-gap: var(--esp-8); align-items: end; margin-inline: -3px; padding: var(--esp-12) 0 var(--esp-16); border-top: var(--filo-fino) solid var(--linea); }
   .tabla-pauta tbody td { display: block; min-width: 0; padding: 0 var(--esp-4); border-top: 0; vertical-align: baseline; }
   .tabla-pauta tbody td::before { display: block; margin: 0 0 var(--esp-4) var(--esp-2); font-size: var(--letra-11); line-height: 1.2; font-weight: 600; color: var(--tinta-3); white-space: nowrap; }
-  .tabla-pauta tr[data-fila] > td:nth-child(n+4):not(:nth-last-child(-n+2))::before { margin-left: 0; text-align: center; }
+  .tabla-pauta tr[data-fila] > td:nth-child(n+4)::before { margin-left: 0; text-align: center; }
   .tabla-pauta tr[data-fila] > td.col-ejercicio { display: contents; --sale: 0px; }
   .tabla-pauta td.col-ejercicio > :nth-child(n) { order: 6; grid-column: 1 / -1; contain: none; justify-self: start; min-width: 0; max-width: calc(100% - 2 * var(--esp-4)); margin: 0 var(--esp-4); }
   .tabla-pauta td.col-ejercicio > :nth-child(n):not(.chip, .btn-texto) { width: calc(100% - 2 * var(--esp-4)); }
@@ -631,31 +631,25 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta td.col-ejercicio > .equivalentes:nth-child(n), .tabla-pauta td.col-ejercicio > .variante-tempo:nth-child(n) { order: 5; }
   .tabla-pauta .col-ejercicio > .variante-tempo:nth-child(n) { display: grid; grid-template-columns: minmax(0, 1fr) 76px; }
   .tabla-pauta .variante-tempo .backoff { grid-column: 1 / -1; }
-  .tabla-pauta tr[data-fila] > td:nth-child(n+4):not(:nth-last-child(-n+2)) { order: 3; }
+  .tabla-pauta tr[data-fila] > td:nth-child(n+4) { order: 3; }
   .tabla-pauta tr[data-fila] > :is(td:nth-child(1), td:nth-child(2), td:nth-last-child(2)) { order: 4; }
   .tabla-pauta td:nth-child(4)::before { content: "Series"; }
   .tabla-pauta td:nth-child(5)::before { content: "Reps de"; }
   .tabla-pauta td:nth-child(6)::before { content: "a"; }
   .tabla-pauta td:has(> [data-celda="rir"])::before { content: "RIR"; }
   .tabla-pauta td:has(> [data-celda="rpe"])::before, .tabla-pauta td.resumen-detalle[title^="El RPE"]::before { content: "RPE"; }
-  .tabla-pauta td:is([data-col="Kilos"], .resumen-detalle[title^="Los kilos"])::before { content: "Kilos"; }
+  .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
   .tabla-pauta input.n { min-width: 0; padding-inline: var(--esp-2); }
   .tabla-pauta td.resumen-detalle { line-height: 40px; text-align: center; border-radius: var(--r-10); }
   .tabla-pauta td:nth-child(1)::before { content: "Prioridad"; }
   .tabla-pauta td:nth-child(2)::before { content: "Súper."; }
-  .tabla-pauta td:nth-last-child(2)::before { content: "Descanso"; }
+  .tabla-pauta tr[data-fila] > td:nth-last-child(2)::before { content: "Descanso"; text-align: start; }
   .tabla-pauta .sel-prioridad select, .tabla-pauta select[aria-label="Descanso"] { min-width: 0; }
 }
 @container pauta (max-width: 599px) {
-  .tabla-pauta tr[data-fila] > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 10; }
-  .tabla-pauta tr[data-fila]:has(> td:nth-child(10):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 12; }
-  .tabla-pauta tr[data-fila]:has(> td:nth-child(9):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 15; }
-  .tabla-pauta tr[data-fila]:has(> td:nth-child(8):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 20; }
-  /* con los kilos, que llevan - y + a los lados: un tercio de la fila para ellos y el resto a partes iguales */
-  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 8; }
-  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(10):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 10; }
-  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(9):last-child) > td:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 13; }
-  .tabla-pauta tr[data-fila]:has(> td[data-col="Kilos"]):has(> td:nth-child(n+9):last-child) > td[data-col="Kilos"]:nth-child(n+4):not(:nth-last-child(-n+2)) { grid-column: span 20; }
+  /* las cifras, a partes iguales (--parte la pone Editor.jsx segun las que haya); los kilos, que llevan - y +, un tercio */
+  .tabla-pauta tr[data-fila] > td:nth-child(n+4) { grid-column: span var(--parte, 10); }
+  .tabla-pauta tr[data-fila] > td[data-col="Kilos"] { grid-column: span 20; }
   .tabla-pauta tr[data-fila] > td:nth-child(1) { grid-column: span 30; }
   .tabla-pauta tr[data-fila] > td:nth-child(2) { grid-column: span 12; }
   .tabla-pauta tr[data-fila] > td:nth-last-child(2) { grid-column: span 18; }
@@ -665,10 +659,10 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta td.col-ejercicio > :nth-child(n) { flex: 1 1 100%; }
   .tabla-pauta td.col-ejercicio > .btn-ejercicio:nth-child(n) { flex: 1 1 60%; }
   .tabla-pauta td.col-ejercicio > .chip:nth-child(n) { flex: none; }
-  .tabla-pauta tr[data-fila] > td:nth-child(n+4):not(:nth-last-child(-n+2)) { order: 4; flex: 1 1 52px; }
+  .tabla-pauta tr[data-fila] > td:nth-child(n+4) { order: 4; flex: 1 1 52px; }
   .tabla-pauta tr[data-fila] > td:nth-child(1) { flex: 2 1 124px; }
   .tabla-pauta tr[data-fila] > td:nth-child(2) { flex: 1 1 66px; }
-  .tabla-pauta tr[data-fila] > td[data-col="Kilos"]:nth-child(n+4):not(:nth-last-child(-n+2)) { flex: 2 1 112px; }
+  .tabla-pauta tr[data-fila] > td[data-col="Kilos"] { flex: 2 1 112px; }
   .tabla-pauta tr[data-fila] > td:nth-last-child(2) { flex: 1 1 82px; }
   .tabla-pauta td.col-ejercicio > .equivalentes:nth-child(n) { flex: 1 1 30%; width: auto; }
   .tabla-pauta .col-ejercicio > .variante-tempo:nth-child(n) { flex: 1 1 60%; width: auto; grid-template-columns: minmax(0, 1fr) 76px 9.5rem; }
@@ -1467,7 +1461,7 @@ body { font-kerning: normal; font-optical-sizing: auto; }
 .rep-barra > .btn-icono.plano:first-child svg { width: var(--ico-20); height: var(--ico-20); }
 .rep-reloj { padding: var(--esp-4) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); min-width: 0; }
 .reproductor video.medio { border-radius: var(--r-s); }
-.rep-marco { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 8%, transparent); }
+.rep-marco { }
 .dos-angulos-tiempo { min-height: 32px; }
 
 /* ── 71 · El carné con la marca nueva (tanda 21) ──────────────────────────────────────────────────────────────────────

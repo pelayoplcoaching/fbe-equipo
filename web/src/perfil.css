@@ -69,7 +69,7 @@
 
 /* -- La vitrina: tus tres mejores records -- */
 .perfil-vitrina { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-8); }
-.perfil-trofeo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--esp-12); row-gap: var(--esp-2); align-items: center;
+.perfil-trofeo { display: grid; column-gap: var(--esp-12); row-gap: var(--esp-2); align-items: center;
   padding: var(--esp-12) var(--esp-14); border-radius: var(--r-s); background: var(--hoja); box-shadow: var(--sombra); }
 .perfil-trofeo[data-puesto="1"] { background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--oro-400) 18%, var(--hoja)), var(--hoja) 70%); }
 .pt-puesto { grid-area: ico; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--oro-400) 22%, var(--hoja-2)); color: var(--ambar-600); }

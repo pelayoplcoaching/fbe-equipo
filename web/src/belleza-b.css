@@ -60,6 +60,11 @@
   .app:not(.coach) .contenido.equipo > * { grid-column: 1 / -1; }
   .app:not(.coach) .contenido.equipo > .eq-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-14); grid-column: 2; grid-row: span 2; min-width: 0; }
   .app:not(.coach) .contenido.equipo > .eq-lado ~ * { grid-column: 1; min-width: 0; }
+  /* (22/12/2026) y el del coach, igual (aparte, para que no pese en el movil de un atleta) */
+  .app.coach .contenido.equipo { max-width: 1120px; grid-template-columns: minmax(0, 1fr) 340px; grid-auto-flow: row dense; align-items: start; column-gap: var(--esp-24); }
+  .app.coach .contenido.equipo > * { grid-column: 1 / -1; }
+  .app.coach .contenido.equipo > .eq-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-14); grid-column: 2; grid-row: span 2; min-width: 0; }
+  .app.coach .contenido.equipo > .eq-lado ~ * { grid-column: 1; min-width: 0; }
 }
 
 /* -- B9 - Perfil con la letra grande o muy grande en un movil: en las filas con un valor a la derecha ("Como te

@@ -30,6 +30,8 @@ export function EquipoCoach() {
       <CabeceraGrande><div class="titulo"><h1>Equipo</h1><div class="sub">El muro de tus atletas: avisos, encuestas, retos y constancia</div></div></CabeceraGrande>
       <BandaDemo />
       <ConFichas><ConPerfiles>
+      {/* (22/12/2026) en el ordenador, al lado del muro, como lo ve el atleta (belleza-b.css, B8); en el movil, seguido */}
+      <div class="eq-lado">
       <TiraMomentos coach />
       <Proximos coach cambios={eventos} alCambiar={() => setEventos((v) => v + 1)} />
       {/* (141) quién compite y cuándo (si hay alguna apuntada) */}
@@ -37,6 +39,7 @@ export function EquipoCoach() {
       {/* (142) el amigo invisible de ánimos: organizarlo y cómo va (solo recuentos) */}
       <AmigoInvisible coach />
       <EntrenandoAhora />
+      </div>
       <Pestanas opciones={VISTAS} valor={vista} alCambiar={setVista} etiqueta="Equipo" idBase="eqc" clase="pestanas-justas" />
       <div class="pestana-panel" role="tabpanel" id="eqc-panel" aria-labelledby={`eqc-${vista}`} key={vista}>
         {vista === 'muro' && <Muro coach eventos={eventos} alEventos={() => setEventos((v) => v + 1)} />}

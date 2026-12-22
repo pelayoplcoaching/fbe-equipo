@@ -26,7 +26,7 @@ export function RetoTravesia() {
   };
   const valido = Number(String(kms).replace(',', '.')) >= 1 && Number(String(kms).replace(',', '.')) <= 10000;
   return (
-    <section class="panel tv-reto-coach" aria-labelledby="tv-reto-coach-t">
+    <section class="panel panel-pad tv-reto-coach" aria-labelledby="tv-reto-coach-t">
       <h3 id="tv-reto-coach-t"><Icono n="luna" /> El reto de La travesía</h3>
       {datos === null
         ? <p class="secundario">Para poner un reto en el juego del descanso falta ejecutar la migración 063 en Supabase.</p>

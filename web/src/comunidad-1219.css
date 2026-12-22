@@ -386,6 +386,7 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c43-bg-grito.c43-grito-bingo:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--oro-suave); color: var(--oro-texto); }
 .c43-bg-carton:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-6); margin: 0; padding: 0; list-style: none; counter-reset: none; }
 .c43-bg-c:not(#e#e#e#e#e#e#e#e#e#e#e#e) { position: relative; display: grid; align-content: start; gap: var(--esp-4); min-width: 0; aspect-ratio: 1; padding: var(--esp-8); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja-2); }
+@media (min-width: 900px) { .c43-bg-c:not(#e#e#e#e#e#e#e#e#e#e#e#e) { aspect-ratio: 2.2; } }
 .c43-bg-c.c43-hecha:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border-color: var(--acento-a30); background: var(--acento-a12); }
 .c43-bg-c.c43-en-linea:not(#e#e#e#e#e#e#e#e#e#e#e#e) { border: var(--filo-medio) solid var(--oro-400); background: var(--oro-suave); }
 .c43-bg-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) { font-size: var(--letra-20); line-height: 1; }
