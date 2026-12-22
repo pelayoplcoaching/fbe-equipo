@@ -660,7 +660,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta td.col-ejercicio > .btn-ejercicio:nth-child(n) { flex: 1 1 60%; }
   .tabla-pauta td.col-ejercicio > .chip:nth-child(n) { flex: none; }
   .tabla-pauta tr[data-fila] > td:nth-child(n+4) { order: 4; flex: 1 1 52px; }
-  .tabla-pauta tr[data-fila] > td:nth-child(1) { flex: 2 1 124px; }
+  .tabla-pauta tr[data-fila] > td:nth-child(1) { flex: 3 1 144px; }
   .tabla-pauta tr[data-fila] > td:nth-child(2) { flex: 1 1 66px; }
   .tabla-pauta tr[data-fila] > td[data-col="Kilos"] { flex: 2 1 112px; }
   .tabla-pauta tr[data-fila] > td:nth-last-child(2) { flex: 1 1 82px; }
