@@ -3790,8 +3790,8 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .cabecera-contacto-boton::after { content: ""; position: absolute; inset: -6px -4px; }
 .cabecera-contacto-boton:focus-visible { outline: none; }
 .cabecera-contacto:has(.cabecera-contacto-boton:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r-xs); }
-.cabecera-chat .sub { display: flex; align-items: center; gap: var(--esp-4); }
-.sub-silencio { width: 14px; height: 14px; flex: none; }
+/* (22/12/2026) en linea: con flex no salian los puntos suspensivos y la frase se cortaba a media letra */
+.sub-silencio { width: 14px; height: 14px; margin-right: var(--esp-4); vertical-align: -2px; }
 
 /* El mensaje fijado, debajo de la cabecera */
 .chat-fijado { position: sticky; top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px)); z-index: 6; display: flex; align-items: center; gap: var(--esp-2);
