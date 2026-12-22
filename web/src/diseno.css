@@ -120,9 +120,10 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .pauta-cardio select.selector { padding-right: 34px; }
 /* Sobre la cámara el desplegable es oscuro: su flecha, clara */
 .camara-parar select.selector { background-image: var(--selector-flecha-clara); background-repeat: no-repeat; background-position: right 6px center; background-size: 18px 18px; padding-right: 30px; }
-/* En la tabla del editor las celdas son estrechas: se quedan con el desplegable del sistema */
-.tabla-pauta select.selector, .tabla-pauta select.entrada { appearance: auto; -webkit-appearance: auto; background-image: none; padding-right: var(--esp-8); }
-@media (forced-colors: active) { select.selector, select.entrada { appearance: auto; -webkit-appearance: auto; background-image: none; padding-right: var(--esp-14); } }
+/* (22/12/2026, visto en el simulador) en el iPhone, el desplegable del sistema no hace caso del alto que se le pide: en el editor
+   salia a 31 puntos junto a casillas de 40, y era dificil de tocar. Los del coach llevan tambien la flecha propia */
+.app.coach select:not(.selector, .entrada) { appearance: none; -webkit-appearance: none; background-image: var(--selector-flecha); background-repeat: no-repeat; background-position: right 5px center; background-size: 16px 16px; padding-right: var(--esp-24); text-overflow: ellipsis; cursor: pointer; }
+@media (forced-colors: active) { select.selector, select.entrada, .app.coach select:not(.selector, .entrada) { appearance: auto; -webkit-appearance: auto; background-image: none; padding-right: var(--esp-14); } }
 
 /* ---------- 4. Tres niveles de superficie -------------------------------------------------------------------
    Plano: lo que el coach dice (lavanda) y las notas de la app (tinte gris), sin sombra ni marcos.
@@ -369,9 +370,9 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .tabla-pauta .col-ejercicio > * { white-space: normal; }
 .tabla-pauta .col-ejercicio select { white-space: nowrap; }
 .tabla-pauta .col-ejercicio > .btn-ejercicio { display: flex; min-height: 40px; }
-.tabla-pauta .col-ejercicio > .equivalentes { display: inline-block; width: 10.5rem; min-height: 34px; margin: var(--esp-6) var(--esp-6) 0 0; vertical-align: top; }
+.tabla-pauta .col-ejercicio > .equivalentes { display: inline-block; width: 11.25rem; min-height: 34px; margin: var(--esp-6) var(--esp-6) 0 0; vertical-align: top; }
 .tabla-pauta .col-ejercicio > .variante-tempo { display: inline-grid; contain: inline-size; grid-template-columns: minmax(0, 1fr) 76px 10.5rem; width: calc(100% + var(--sale)); margin: var(--esp-6) calc(-1 * var(--sale)) 0 0; vertical-align: top; }
-.tabla-pauta .col-ejercicio > .equivalentes + .variante-tempo { width: calc(100% + var(--sale) - 10.5rem - 6px); }
+.tabla-pauta .col-ejercicio > .equivalentes + .variante-tempo { width: calc(100% + var(--sale) - 11.25rem - 6px); }
 .tabla-pauta .variante-tempo input.variante, .tabla-pauta .variante-tempo input.tempo { margin-top: 0; }
 .tabla-pauta .variante-tempo .backoff { grid-column: auto; }
 .tabla-pauta .col-ejercicio > .nota-pauta { display: flex; }

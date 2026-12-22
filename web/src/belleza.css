@@ -250,6 +250,8 @@
 
 /* -- 20 - El saludo del coach con el cielo de la hora (detras del texto y del dibujo) ------------------------------ */
 .cab-ilu > .cab-cielo { z-index: 0; }
+/* en una franja larga, el cielo se apaga antes de llegar a la ilustracion: detras de ella se notaba el corte */
+@media (min-width: 700px) { .cab-ilu > .cab-cielo { mask-image: linear-gradient(var(--oklab,) 90deg, var(--negro) 52%, transparent 82%); } }
 .cab-ilu > .cab-cielo .cielo-luna { right: 32%; }   /* (22/12/2026: a 44 %, en el movil caia encima del texto) */
 
 /* -- 21 - Pausa fuera de la pantalla (v0.209, rendimiento) ------------------------------------------------------------
