@@ -257,7 +257,7 @@ export function HojaObjetivo({ nota = null, alCerrar, alGuardar }) {
           <div class="pila-s">
             <label class="pila-xs">
               <span class="peq"><strong>Ejercicio</strong></span>
-              <select value={ejId} onChange={(e) => setEjId(e.currentTarget.value)} disabled={ejs.cargando}>
+              <select class="entrada" value={ejId} onChange={(e) => setEjId(e.currentTarget.value)} disabled={ejs.cargando}>
                 <option value="">{ejs.cargando ? 'Cargando tus ejercicios…' : 'Elige uno de tu rutina'}</option>
                 {(ejs.datos || []).map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
                 {d0.ejercicio_id && !(ejs.datos || []).some((e) => e.id === d0.ejercicio_id) && <option value={d0.ejercicio_id}>{d0.ejercicio || 'El de antes'}</option>}
