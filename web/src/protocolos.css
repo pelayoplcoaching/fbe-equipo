@@ -342,7 +342,7 @@
 .prot-pantalla:not(#n) { background-image: linear-gradient(var(--oklab,) to bottom, color-mix(in srgb, var(--cielo, var(--morado)) 8%, transparent), transparent 480px); }
 .prot-pantalla:not(#n)[data-sec] { background-image: linear-gradient(var(--oklab,) to bottom, color-mix(in srgb, var(--sec) 10%, transparent), transparent 520px); }
 /* en el ordenador la columna no llega a los bordes: el tinte se apaga a los lados en vez de cortarse en recto */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .prot-pantalla:not(#n) { background-image: radial-gradient(50% 480px at 50% 0, color-mix(in srgb, var(--cielo, var(--morado)) 9%, transparent), transparent); }
   .prot-pantalla:not(#n)[data-sec] { background-image: radial-gradient(50% 520px at 50% 0, color-mix(in srgb, var(--sec) 11%, transparent), transparent); }
 }

@@ -3004,9 +3004,9 @@ button.cr-celda { cursor: pointer; }
 .tab { color: var(--tinta-2); }
 .cabecera, body::before { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
-/* (22/12/2026) en el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
+/* (22/12/2026) en la tableta y el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
    sale al empezar a bajar */
-@media (min-width: 900px) { .cabecera:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
+@media (min-width: 700px) { .cabecera:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
 @keyframes cab-nace { to { background-color: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }
