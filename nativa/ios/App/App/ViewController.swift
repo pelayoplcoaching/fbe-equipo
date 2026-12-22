@@ -11,12 +11,29 @@ class ViewController: CAPBridgeViewController {
     static var enJuego = false
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { Self.enJuego ? .bottom : [] }
 
+    private var colorDeLaWeb: NSKeyValueObservation?
+    private func pintarVentana() {
+        guard #available(iOS 15.0, *), let c = webView?.themeColor else { return }
+        view.window?.backgroundColor = c
+    }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        pintarVentana()
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FbeSaludPlugin())
         bridge?.registerPluginInstance(FbeWidgetsPlugin())
         bridge?.registerPluginInstance(FbeAppPlugin())
         // (Mejoras nativas) los botones de los avisos van delante del de Capacitor (AvisosRouter.swift)
         AvisosRouter.engancharCapacitor(bridge?.notificationRouter)
+        // (1.0.12, visto en el simulador) detrás del teclado se veía el negro de la ventana: en las esquinas redondas de iOS 26 y en
+        // la franja de encima. Ahora, el color de la pantalla de ahora (el theme-color de la web: el tema, la portada…)
+        if #available(iOS 15.0, *) {
+            colorDeLaWeb = webView?.observe(\.themeColor, options: [.initial, .new]) { [weak self] _, _ in
+                DispatchQueue.main.async { self?.pintarVentana() }
+            }
+        }
         #if DEBUG && targetEnvironment(simulator)
         GuionPantallas.empezar(webView)
         #endif
