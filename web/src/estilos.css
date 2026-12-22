@@ -4893,7 +4893,7 @@ body.arrastre-en-curso { cursor: grabbing; user-select: none; -webkit-user-selec
 .tabla-pauta td[data-col="Kilos"] { min-width: 108px; }
 .tabla-pauta .col-ejercicio > .fbe-series-caja, .tabla-pauta .col-ejercicio > .atajos-previa { contain: inline-size; width: calc(100% + var(--sale)); margin-right: calc(-1 * var(--sale)); }
 .con-pasos { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: var(--esp-2); align-items: stretch; }
-.con-pasos .paso { min-height: 40px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta-2); }
+.con-pasos .paso { height: auto; min-height: 40px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta-2); }
 .con-pasos .paso:hover { border-color: var(--morado); color: var(--morado); }
 .con-pasos .paso svg { width: var(--ico-14); height: var(--ico-14); }
 .detalle-cab, .detalle-fila { grid-template-columns: 24px 96px 116px 48px 32px; gap: var(--esp-4); }
@@ -4939,7 +4939,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
   .tabla-pauta .fbe-series td::before { content: none; display: none; }
   .tabla-pauta td[data-col="Kilos"] { min-width: 0; }
-  .tabla-pauta .con-pasos > .paso { height: 40px; min-height: 0; }
+  .tabla-pauta .con-pasos > .paso { min-height: 0; }
   .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
   .tabla-pauta .fbe-series-caja.en-editor .fbe-series { width: 100%; table-layout: fixed; }
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
