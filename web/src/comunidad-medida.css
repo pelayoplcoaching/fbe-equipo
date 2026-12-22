@@ -485,7 +485,8 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 .ev-espera-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); background: var(--oro-suave); color: var(--oro-texto); font-weight: 700; }
 .pr-botones:not(#n) { gap: var(--esp-4); }
 .ceq-cab:not(#n) { align-items: center; }
-.ceq-mes:not(#n) { margin: 0; font-size: var(--letra-17); text-transform: capitalize; }
+.ceq-mes:not(#n) { margin: 0; font-size: var(--letra-17); }
+.ceq-mes:not(#n)::first-letter { text-transform: uppercase; }
 .ceq-tabla:not(#n) { width: 100%; border-collapse: separate; border-spacing: var(--esp-2); table-layout: fixed; }
 .ceq-tabla:not(#n) th { padding-bottom: var(--esp-4); color: var(--tinta-3); font-size: var(--letra-12); font-weight: 600; }
 .ceq-tabla:not(#n) abbr { text-decoration: none; }

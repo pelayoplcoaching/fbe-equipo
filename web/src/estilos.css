@@ -2989,6 +2989,12 @@ button.cr-celda { cursor: pointer; }
 .tab { color: var(--tinta-2); }
 .cabecera, body::before { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
+/* (22/12/2026) en el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
+   sale al empezar a bajar */
+@media (min-width: 900px) { @supports (animation-timeline: scroll()) {
+  .cabecera-grande:not(.compacta) { animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 var(--esp-20); }
+} }
+@keyframes cab-nace { from { background-color: transparent; } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }
 @media (min-width: 900px) { .app.coach .tabs { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-right: var(--filo-fino) solid var(--linea); } }
@@ -2996,8 +3002,11 @@ button.cr-celda { cursor: pointer; }
   .tabs, .hoja-dialogo { background: var(--hoja); }
   .cabecera, body::before, .cabecera-grande.compacta { background: var(--tiza); }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+/* (y con los colores forzados, el alto contraste de Windows: sin desenfoques; el sistema pone los colores) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .tabs, .hoja-dialogo, .cabecera, body::before, .cabecera-grande.compacta, .hero-dia .toca-hoy, .portada-sesion .btn-icono, .portada-meta li { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tabs, .hoja-dialogo { background: var(--hoja) !important; }
   .cabecera, body::before, .cabecera-grande.compacta { background: var(--tiza) !important; }
   .tabs { box-shadow: 0 -1px 0 var(--linea) !important; }
@@ -3007,10 +3016,6 @@ button.cr-celda { cursor: pointer; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hero-dia .toca-hoy, .portada-meta li { background: color-mix(in srgb, var(--blanco) 14%, var(--hero)); }
   .portada-sesion .btn-icono { background: var(--tinta-noche); }
-}
-/* Colores forzados (Alto contraste de Windows): sin desenfoques; el sistema pone los colores */
-@media (forced-colors: active) {
-  .tabs, .hoja-dialogo, .cabecera, body::before, .cabecera-grande.compacta, .hero-dia .toca-hoy, .portada-sesion .btn-icono, .portada-meta li { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
 /* ---------- 3. Hoy: tres diales (constancia, carga y cómo llegas) ---------- */
@@ -3914,11 +3919,10 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 }
 @media (forced-colors: active) { .burbuja.cola::before { display: none; } .burbuja-elegir-marca { forced-color-adjust: auto; } }
 /* (la hora va encima: la foto, el vídeo o el PDF dan el ancho a su burbuja) */
-.burbuja .medio-chat:not(.mini) { width: 280px; max-width: 100%; }
+.burbuja .medio-chat:not(.mini) { width: 280px; max-width: 100%; border-radius: var(--r-10); }
 /* (22/12/2026) una foto o un video, a ras de la burbuja con un filo de 4 px por los cuatro lados; y su texto no la ensancha: va al
    ancho de la foto (antes quedaba un hueco a la derecha) */
 .burbuja:has(> .medio-chat:not(.mini)) { padding: var(--esp-4); }
-.burbuja:has(> .medio-chat:not(.mini)) > .medio-chat { border-radius: var(--r-10); }
 .burbuja:has(> .medio-chat:not(.mini)) > .burbuja-cuerpo { width: 0; min-width: 100%; padding: 0 var(--esp-6) var(--esp-4); }
 .burbuja .doc-chat:not(.mini) { width: 300px; max-width: 100%; }
 .burbuja { grid-template-columns: minmax(0, 1fr); }

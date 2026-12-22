@@ -141,7 +141,6 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .tarjeta-semana-abrir .mini { color: var(--tinta-2); }
 .tarjeta-semana-abrir > svg { color: var(--morado); }
 .tarjeta-semana-quitar { color: var(--tinta-3); }
-.tarjeta-semana-disco,
 
 /* ---------- 5. El color significa una sola cosa -------------------------------------------------------------
    Rojo = alerta o pendiente (y el disco «obligatorio», que siempre lleva forma de disco). Fuera de eso, los datos
@@ -319,7 +318,9 @@ select.seguida-orden { max-width: min(100%, 17rem); }
    aviso de mensajes nuevos; pisa 1877, 3576 y 3842 de estilos.css). */
 :root { --lista-conv: 22.5rem; }
 .mensajes-dos { display: grid; grid-template-columns: var(--lista-conv) minmax(0, 1fr); margin-left: calc(-1 * max(var(--esp-24), env(safe-area-inset-left, 0px))); }
-.mensajes-dos > .contenido { position: sticky; top: 0; z-index: 6; align-self: start; align-content: start; height: 100vh; height: 100dvh; max-width: none; margin: 0; padding: var(--esp-20) var(--esp-12) var(--esp-24); gap: var(--esp-12); overflow-y: auto; overscroll-behavior: contain; border-right: var(--filo-fino) solid var(--linea); background: var(--tiza); }
+/* (22/12/2026: grid-auto-rows, porque con la altura fija las filas que se desplazan se aplastaban: los filtros no se veian y el aviso de
+   ausencia se salia de su tarjeta) */
+.mensajes-dos > .contenido { position: sticky; top: 0; z-index: 6; align-self: start; align-content: start; grid-auto-rows: max-content; height: 100vh; height: 100dvh; max-width: none; margin: 0; padding: var(--esp-20) var(--esp-12) var(--esp-24); gap: var(--esp-12); overflow-y: auto; overscroll-behavior: contain; border-right: var(--filo-fino) solid var(--linea); background: var(--tiza); }
 .mensajes-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-12); padding: 0 var(--esp-4); }
 .mensajes-cab h1 { font-size: var(--tipo-titulo); font-stretch: 116%; font-weight: 800; line-height: 1.08; letter-spacing: -0.022em; } /* como el título grande de las demás pantallas (bloque 1) */
 .mensajes-cab .sub { margin-top: var(--esp-2); font-size: var(--letra-14); color: var(--tinta-2); }
@@ -1131,7 +1132,7 @@ img.img-llega { opacity: 0; }
   .atletas-tabla tbody tr { transition: background-color var(--mov-rapido) var(--curva-casa); }
   .atletas-tabla tbody tr:hover { background: var(--fila-hover); }
   /* (color 3) y las demás tablas del escritorio, igual */
-  :is(.tabla-registro, .tabla-nutricion, .tabla-comparar, .tabla-salud) tbody tr:hover:hover > td { background: var(--fila-hover); }
+  :is(.tabla-nutricion, .tabla-comparar, .tabla-salud) tbody tr:hover:hover > td { background: var(--fila-hover); }
   .tarjeta-atleta { transition: transform var(--mov-rapido) var(--curva-casa), box-shadow var(--mov-rapido) var(--curva-casa); }
   .tarjeta-atleta:hover { transform: translateY(-1px); box-shadow: var(--sombra-flotante), 0 0 0 1px var(--borde); }
 }
@@ -1812,7 +1813,7 @@ img.post-foto, img.receta-foto, .tira-fotos img, .galeria img, .galeria-pista im
    se pulsa, también en casillas, opciones y filas que se despliegan. */
 @media (hover: hover) and (pointer: fine) {
   html { scrollbar-color: color-mix(in srgb, var(--tinta-3) 60%, transparent) transparent; }
-  :where(html, .hoja-cuerpo, .paleta-lista, .enfoque-cuerpo, .seguida-cuerpo, .tabla-scroll) { scrollbar-width: thin; }
+  :where(html, .hoja-cuerpo, .paleta-lista, .enfoque-cuerpo, .seguida-cuerpo) { scrollbar-width: thin; }
   label:has(> input[type="checkbox"]), label:has(> input[type="radio"]), .casilla, summary, select, [role="button"], [role="tab"] { cursor: pointer; }
 }
 
