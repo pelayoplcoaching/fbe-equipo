@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Capa, Icono, useApp, useAtraparFoco } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { TextoChat } from '../Enlaces.jsx';
 import { sinMovimiento } from '../transiciones.js';
 import { soloBotones } from '../ajustes.js';
@@ -31,6 +32,7 @@ function VisorDentro({ medios, inicio = 0, nombreDe = () => '', alCerrar, alResp
   const cerrarRef = useRef(alCerrar);
   cerrarRef.current = alCerrar;
   useAtraparFoco(ref);
+  useBarraDeNoche();
   const m = medios[i];
   const esFoto = (a) => /^image\//.test(a?.mime || '') || a?.tipo === 'foto_progreso';
 

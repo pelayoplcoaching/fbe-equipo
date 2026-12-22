@@ -4,6 +4,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono } from './comunes.jsx';
+import { useBarraDeNoche } from './barra-color.js';
 
 // La barra de la tarjeta de ahora: parada, o de nuevo desde el principio (al seguir, la tarjeta vuelve a tener su tiempo)
 function barra(el, si) {
@@ -18,6 +19,7 @@ function barra(el, si) {
 // (belleza 334) La pausa, también sin mantener pulsado: con el botón de arriba (BotonPausa) y con la barra espaciadora
 export function useHistoriaTacto(caja, o) {
   const [pausa, setPausa] = useState(false);
+  useBarraDeNoche();
   const vivo = useRef(null);
   vivo.current = { ...o, setPausa };
   const alternar = () => setPausa((p) => { barra(caja.current, !p); return !p; });

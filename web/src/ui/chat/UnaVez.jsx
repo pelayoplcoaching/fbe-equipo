@@ -5,6 +5,7 @@
 //     guardar, compartir ni reenviar, y sin el menú de mantener pulsado. Al cerrarlo, se va.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Capa, Icono, useApp, useAtraparFoco } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { estadoUnaVez } from '../../logica/mensajes.js';
 
 const TEXTOS = {
@@ -40,6 +41,7 @@ function VisorDentro({ c, quien = '', alCerrar }) {
   const ref = useRef(null);
   const url = useRef(null);
   useAtraparFoco(ref);
+  useBarraDeNoche();
   useEffect(() => {
     let vivo = true;
     api.abrirUnaVez(c.id).then((x) => {

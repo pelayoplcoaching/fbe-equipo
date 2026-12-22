@@ -4,6 +4,7 @@
 // 26 y 52 semanas, un momento a pantalla completa con confeti, una vez por hito en este móvil.
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Capa, Icono, useAtraparFoco, usePreferencia } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { calendarioRacha, proximoHito, hitoPorCelebrar, marcarHitos, NOMBRE_ESTADO_SEMANA, textoSemanas } from '../../logica/racha.js';
 import { fmtCorta, hoyISO } from '../../logica/fechas.js';
 import { lanzarConfeti } from '../confeti.js';
@@ -36,6 +37,7 @@ export function Llama({ clase = '' }) {
 function usePantalla(alCerrar) {
   const ref = useRef(null);
   useAtraparFoco(ref);
+  useBarraDeNoche();
   useEffect(() => {
     const previo = document.activeElement;
     ref.current?.focus();

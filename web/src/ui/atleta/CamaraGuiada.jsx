@@ -2,6 +2,7 @@
 // encuadrar igual, cuenta atrás con pitidos para hacérsela solo y la foto recortada a 3:4, como se ve.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, Icono, Hoja, Segmentos, usePreferencia, useAtraparFoco, Capa } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { LIMITE_ARCHIVO_MB } from '../../datos/api.js';
 import { prepararAudio, vibrarCorto } from './sesion-audio.js';
 import { sonarFBE } from '../sonido.js';   // (sonido, tanda 2) la cuenta y la grabación, con la familia de FBE
@@ -82,6 +83,7 @@ function CamaraGuiadaPantalla({ pose, guia, alCerrar, alCapturar }) {
   const marco = useRef(null);
   const raiz = useRef(null);
   useAtraparFoco(raiz);
+  useBarraDeNoche();
   const [frontal, setFrontal] = useState(true);
   const [error, setError] = useState(null);
   const [lista, setLista] = useState(false);

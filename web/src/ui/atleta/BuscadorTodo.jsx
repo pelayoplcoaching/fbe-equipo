@@ -17,6 +17,7 @@ import { vista } from '../../logica/unidades.js';
 import { indexar, parecidos, documentos, recetasDe, leerIntencion } from '../../logica/por-significado.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { pluginNativo } from '../nativo.js';
+import { sinBarraTeclado } from '../teclado-nativo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
@@ -60,6 +61,8 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   const [deGuias, setDeGuias] = useState(null);
   const [leyendo, setLeyendo] = useState(null);
   const [dicho, setDicho] = useState(0);
+  const [volverBarra] = useState(sinBarraTeclado);
+  useEffect(() => volverBarra, []);
   const entrada = useRef(null);
   const hay = (id) => secciones.some(([t]) => t === id);
   // Lo que se busca se pide una vez, al abrirlo (lo que ya estaba pedido en otra pantalla sale de lo recordado)

@@ -7,6 +7,7 @@
 //     movimiento» o «ahorro de datos»); un toque la pone desde el principio con sonido y el anillo avanza; otro, la para.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Capa, useAtraparFoco, useApp } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { formatoVideo, errorCamara } from '../../logica/tecnica.js';
 import { mmss } from '../../logica/notasVoz.js';
 import { NOTA_VIDEO_MAX_SEG } from '../../logica/chat.js';
@@ -32,6 +33,7 @@ export function GrabarNotaVideo(props) { return <Capa><Grabadora {...props} /></
 function Grabadora({ alCerrar, alEnviar }) {
   const raiz = useRef(null);
   useAtraparFoco(raiz);
+  useBarraDeNoche();
   const camara = useRef(null);
   const r = useRef({});
   const [frontal, setFrontal] = useState(true);

@@ -5,7 +5,7 @@ export async function probarHora({ navegador, check, base = 'http://localhost:41
   const ctx = await navegador.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true, reducedMotion: 'reduce' });
   const p = await ctx.newPage(); p.setDefaultTimeout(15000);
   const errores = []; p.on('pageerror', (e) => errores.push(e.message));
-  await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); } catch { /* */ } });
+  await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-escena-200', '1'); localStorage.setItem('fbe-probar-bienvenida', '1'); } catch { /* */ } });
   try {
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
@@ -13,13 +13,30 @@ export async function probarHora({ navegador, check, base = 'http://localhost:41
     await p.locator('button.persona', { hasText: 'Ana' }).first().waitFor();
     const franja = await p.evaluate(() => { const s = getComputedStyle(document.body, '::before'); return { alto: s.height, fondo: s.backgroundColor, vidrio: s.backdropFilter }; });
     check(franja.alto === '59px' && franja.fondo === 'rgba(0, 0, 0, 0)' && franja.vidrio === 'none', `en la puerta, el cielo llega hasta arriba (${franja.fondo}, ${franja.vidrio})`);
+    // (el color de la barra del sistema, del que sale si la hora va en blanco o en negro: app-arranque.js)
+    const barra = () => p.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]:not(#tc-portada)')].find((m) => !m.media || matchMedia(m.media).matches)?.content.toUpperCase());
+    const NOCHE = '#1E1548';
+    check(await barra() === NOCHE, 'y la hora, en blanco');
     await p.locator('button.persona', { hasText: 'Ana' }).first().click();
     await p.locator('nav.tabs').waitFor();
+    await p.locator('.bdia').first().waitFor();
+    check(await barra() === NOCHE, 'también con la bienvenida del día');
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    check(await barra() === NOCHE, 'y sigue así al volver a la app');
     for (let i = 0; i < 6; i++) { await p.waitForTimeout(350); if (!(await p.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await p.keyboard.press('Escape'); }
     const cab = () => p.evaluate(() => Math.round(document.querySelector('.cabecera').getBoundingClientRect().top));
     await p.evaluate(() => window.scrollTo(0, 0));
     const arriba = await cab(); await p.evaluate(() => window.scrollTo(0, 600)); await p.waitForTimeout(150); const bajada = await cab();
     check(arriba === 59 && bajada === 59, `la cabecera empieza donde se pega, sin franja (${arriba} y ${bajada})`);
+    const deDia = await barra();
+    check(deDia !== NOCHE, `en Hoy, con el tema claro, en negro (${deDia})`);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.getByRole('button', { name: /^Empezar sesi/ }).first().click();
+    await p.locator('.portada-sesion').waitFor();
+    check(await barra() === NOCHE, 'en la portada de la sesión, en blanco');
+    await p.locator('.portada-barra button').first().click();
+    await p.locator('nav.tabs').waitFor();
+    check(await barra() === deDia, 'y al salir, como estaba');
     await p.locator('.tab[data-tab="mensajes"]').click();
     await p.locator('#chat-sin-leer').waitFor();
     await p.waitForTimeout(500);

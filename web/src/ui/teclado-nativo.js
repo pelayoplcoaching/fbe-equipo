@@ -57,5 +57,13 @@ export function barraTeclado(visible) {
   aplicarBarra();
 }
 
+// (21/12/2026) Un buscador: tampoco lleva flechas ni «OK» (la lupa del teclado ya busca). Se pide antes de poner el cursor; al
+// cerrarlo, vuelve a lo que había (con un chat debajo, sigue sin ella)
+export function sinBarraTeclado() {
+  const antes = barraVisible;
+  barraTeclado(false);
+  return () => barraTeclado(antes);
+}
+
 // (para las pruebas)
 export function _reiniciarTecladoNativo() { instalado = false; estado.activo = false; estado.abierto = false; estado.alto = 0; barraVisible = true; }

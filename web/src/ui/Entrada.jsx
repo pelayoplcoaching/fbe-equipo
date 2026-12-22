@@ -16,6 +16,7 @@ import { perezoso } from './perezoso.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { useMarcaPagina } from './marca-pagina.js';
+import { useBarraDeNoche } from './barra-color.js';
 import { CieloHora } from './Cielo.jsx';
 import { CORREO_CONTACTO, SIN_CUENTA_ANDROID } from '../logica/esencial.js';
 import { invitacionDelEnlace, CLAVE_ALGUNA_VEZ, TextoPrivacidad } from './Acceso.jsx';
@@ -206,6 +207,7 @@ function Marco({ vista = 'entrar', esencial = false, alEnviar = null, fondoDeSie
   const deNoche = hayImagen(idPuerta);
   const nombre = esencial ? 'FBE Esencial' : 'FBE Equipo';
   useMarcaPagina('hay-puerta', deNoche);   // (el cielo, también detrás de la hora del iPhone: puerta.css)
+  useBarraDeNoche(deNoche);
   const Caja = alEnviar ? 'form' : 'div';
   return (
     <div class={`app${deNoche ? ' pta-noche' : ''}`} data-acc={vista}>

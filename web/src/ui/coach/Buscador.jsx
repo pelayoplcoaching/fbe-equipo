@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Cargando, Capa } from '../comunes.jsx';
 import { construirResultados } from '../../logica/busqueda.js';
+import { sinBarraTeclado } from '../teclado-nativo.js';
 
 // Búsqueda rápida (Ctrl/Cmd + K): saltar a un atleta (o a una de sus pestañas), una sección,
 // una plantilla, un ejercicio o una acción, sin soltar el teclado.
@@ -13,6 +14,8 @@ function BuscadorPantalla({ alCerrar, ir }) {
     .then(([atletas, plantillas, ejercicios, recursos]) => ({ atletas, plantillas, ejercicios, recursos })), []);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
+  const [volverBarra] = useState(sinBarraTeclado);
+  useEffect(() => volverBarra, []);
   const entrada = useRef(null);
   const lista = useRef(null);
   const items = construirResultados(datos.datos, q);
