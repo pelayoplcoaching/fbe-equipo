@@ -606,7 +606,7 @@ export function MapaConstancia({ atletaId, esCoach = false, records = null, chec
 // Al tocarla, una hoja con cómo ha ido subiendo (la gráfica táctil) y cada vez que la batió.
 // (orden 952 y 953, 22/12/2026) El primer día en Fuerza: la silueta de la gráfica que vendrá, con sus tres momentos marcados, y
 // debajo qué sale en cada uno. Sustituye a tres vacíos seguidos (el de la fuerza, la silueta del tonelaje y los marcos de la
-// vitrina). Frases aprobadas por Pelayo.
+// vitrina). Frases aprobadas por Pelayo el 22/12/2026 a las 14:55 («Visto bueno a los textos»).
 const PRIMER_DIA = {
   atleta: ['Tu progreso empieza con tu primera sesión', [['Con tu primera sesión', 'Tu 1RM estimado de cada ejercicio.'], ['A las dos semanas', 'La gráfica de tu fuerza y la de las toneladas que mueves.'], ['Con tu primer récord', 'Tu vitrina, con cada marca que superes.']]],
   coach: ['Su progreso empieza con su primera sesión', [['Con su primera sesión', 'Su 1RM estimado de cada ejercicio.'], ['A las dos semanas', 'La gráfica de su fuerza y la de las toneladas que mueve.'], ['Con su primer récord', 'Su vitrina, con cada marca que supere.']]],
