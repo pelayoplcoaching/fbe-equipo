@@ -7,6 +7,7 @@
 // Estilos: ayuda.css (clases ayu-*, escritas tal cual en el elemento al que se aplican, para que vayan con este trozo).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Capa } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { sinMovimiento } from '../transiciones.js';
 import { BarraLectura } from '../lectura.jsx';
 import { NOMBRE_PRIMERAS_4, WEB_FBE, CORREO_CONTACTO, nombreBloque } from '../../logica/esencial.js';
@@ -676,6 +677,7 @@ function useTacto(caja, o) {
 }
 export function HistoriaRevision(props) { return <Capa><HistoriaRevisionPantalla {...props} /></Capa>; }
 function HistoriaRevisionPantalla({ semanaId = null, n = null, alEntera, alCerrar }) {
+  useBarraDeNoche();
   const { api, backend, atleta } = useApp();
   const d = useCarga(() => datos.revision(api, backend, atleta.id, semanaId ? { semanaId } : {}), [atleta.id, semanaId]);
   const r = d.datos;

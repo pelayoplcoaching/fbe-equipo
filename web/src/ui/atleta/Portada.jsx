@@ -25,6 +25,7 @@ import { HoyComoEstas } from './Conocerte.jsx';
 import { FotoMotivacion } from './Suyo.jsx';
 import { TiempoHoy, Calentamiento } from './SesionTuya.jsx';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { useBarraDeNoche } from '../barra-color.js';
 import { perezoso } from '../perezoso.jsx';
 
 // (v0.245) FBE Esencial: «Lo de hoy, en 20 segundos», antes de empezar
@@ -45,6 +46,7 @@ function ejemploSobran(ejercicios = []) {
 export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, alEmpezar, salud = false, prep = null, corta = null, alCorta = null }) {
   // (personalización 2) «Ana, hoy toca»: con su nombre (o su apodo), encima del nombre de la sesión
   useMarcaPagina('hay-portada-sesion');
+  useBarraDeNoche();
   const trato = useTrato();
   const paraTi = antesDelTitulo(trato, { esHoy: !sesion.dia_previsto || sesion.dia_previsto === hoyISO() });
   const { api, propio, atleta } = useApp();

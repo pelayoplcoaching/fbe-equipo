@@ -95,6 +95,12 @@ const conCapacitor = (plataforma, plugins) => { globalThis.Capacitor = { isNativ
   nativo.barraTeclado(true);
   check(K.llamadas.at(-1)[0] === 'barra' && K.llamadas.at(-1)[1] === true, 'al salir del chat, la barra vuelve (los formularios la usan)');
   check(nativo.instalarTecladoNativo({ doc: d, win: w }) === true && Object.keys(K.l).length === 2, 'instalarlo dos veces no duplica nada');
+  const volver = nativo.sinBarraTeclado();
+  check(K.llamadas.at(-1)[1] === false, 'en un buscador, sin la barra de flechas');
+  volver();
+  check(K.llamadas.at(-1)[1] === true, 'y al cerrarlo, como estaba');
+  nativo.barraTeclado(false); nativo.sinBarraTeclado()();
+  check(K.llamadas.at(-1)[1] === false, 'con un chat debajo, sigue sin ella');
 }
 {
   nativo._reiniciarTecladoNativo();

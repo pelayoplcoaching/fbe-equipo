@@ -3,6 +3,7 @@
 // completa y las audio-píldoras del coach. La lógica, en logica/apuntes-camino.js.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Capa, useApp, useCarga, useSinCoach } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { estadoDuelo } from '../../logica/apuntes-camino.js';
 import { sinMovimiento } from '../transiciones.js';
 import { vibrar } from '../hapticos.js';
@@ -69,6 +70,7 @@ export function LigaYDuelos({ alJugar }) {
 
 // --- Historias a pantalla completa: tocar a la derecha pasa, a la izquierda vuelve; solas, cada seis segundos ---
 export function Historia({ diapositivas = [], alAcabar, alCerrar, tono = 'morado' }) {
+  useBarraDeNoche();
   const [i, setI] = useState(0);
   const [pausa, setPausa] = useState(false);
   const quieto = sinMovimiento();

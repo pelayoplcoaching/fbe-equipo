@@ -9,6 +9,7 @@
 // propone la cámara lenta del propio móvil y elegir el vídeo de la galería.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Segmentos, usePreferencia, useAtraparFoco, Capa, useApp } from '../comunes.jsx';
+import { useBarraDeNoche } from '../barra-color.js';
 import { prepararAudio, vibrarCorto } from '../atleta/sesion-audio.js';
 import { sonarFBE } from '../sonido.js';   // (sonido, tanda 2) la cuenta y la grabación, con la familia de FBE
 import { encuadreDe, nivelDe, textoNivel, CUENTAS_ATRAS, PARAR_SOLA, MAX_GRABACION_SEG, formatoVideo, errorCamara } from '../../logica/tecnica.js';
@@ -30,6 +31,7 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
   const video = useRef(null);
   const raiz = useRef(null);
   useAtraparFoco(raiz);
+  useBarraDeNoche();
   const enc = encuadreDe(ejercicio?.nombre || '', ejercicio?.grupos_musculares || [], ejercicio?.tipo || []);
   const [trasera, setTrasera] = useState(true);
   const [abrir, setAbrir] = useState(0); // al cambiar, se vuelve a abrir la cámara («Repetir»)

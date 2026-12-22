@@ -190,6 +190,8 @@ export const temaConSol = (d = new Date()) => (momentoDelDia(horaDecimal(d), hoy
 // la vista, y al volver a ella
 let relojLuz = null;
 function alVolverLuz() { if (document.visibilityState === 'visible') aplicarTema(); }
+let tinteBarra = null;
+export function tenirBarraDe(color) { tinteBarra = color || null; try { aplicarTema(); } catch { /* */ } }
 export function aplicarTema(temaPedido = leerAjustes().tema, a = leerAjustes()) {
   const pedido = TEMAS.includes(temaPedido) ? temaPedido : 'sistema';
   if (typeof document === 'undefined') return;
@@ -234,11 +236,12 @@ export function aplicarTema(temaPedido = leerAjustes().tema, a = leerAjustes()) 
   if (css && !hoja) { hoja = document.createElement('style'); hoja.id = 'fbe-acento'; document.head.appendChild(hoja); }
   if (hoja && hoja.textContent !== css) hoja.textContent = css;   // (cada cinco minutos: sin rehacer los estilos si no cambia)
   const COLOR = coloresBarra(acentoDe(a.acento));
-  // Color de la barra del sistema en la app instalada (la de la portada de arranque se queda en morado hasta que se va)
+  // Color de la barra del sistema en la app instalada (la de la portada de arranque se queda en morado hasta que se va). Con algo
+  // que llena la pantalla de otro color (barra-color.js), el suyo: esto se vuelve a pasar cada cinco minutos
   for (const m of document.querySelectorAll('meta[name="theme-color"]:not(#tc-portada)')) {
     m.dataset.original ||= m.getAttribute('content');
     const oscura = /dark/.test(m.getAttribute('media') || '');
     const noche = oled ? COLOR.oled : COLOR.oscuro;
-    m.setAttribute('content', tema === 'sistema' ? (oscura ? noche : COLOR.claro) : tema === 'oscuro' ? noche : COLOR.claro);
+    m.setAttribute('content', tinteBarra || (tema === 'sistema' ? (oscura ? noche : COLOR.claro) : tema === 'oscuro' ? noche : COLOR.claro));
   }
 }
