@@ -11,7 +11,7 @@
    belleza.css, tal cual y en su orden, con :not(#n) tres veces: asi el reparto las lleva con el trozo de la bienvenida
    y los estilos del arranque pesan menos. Lo nuevo va debajo. */
 /* (de estilos.css) */
-.bdia:not(#n):not(#n):not(#n) { --bv-fondo: var(--tinta-noche); --bv-tinta: var(--blanco); --bv-tinta-2: var(--marca-300); --bv-boton: var(--blanco); --bv-sobre-boton: var(--marca-900); position: fixed; inset: 0; z-index: var(--capa-encima); display: grid; grid-template-rows: 1fr auto; padding: calc(env(safe-area-inset-top, 0px) + var(--esp-32)) max(var(--esp-24), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + var(--esp-28)) max(var(--esp-24), env(safe-area-inset-left, 0px)); background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--marca-600) 55%, transparent), transparent 70%), var(--bv-fondo); color: var(--bv-tinta); color-scheme: dark; }
+.bdia:not(#n):not(#n):not(#n) { --bv-fondo: var(--tinta-noche); --bv-tinta: var(--blanco); --bv-tinta-2: var(--marca-300); --bv-boton: var(--blanco); --bv-sobre-boton: var(--marca-900); position: fixed; inset: 0; z-index: var(--capa-encima); display: grid; grid-template-rows: 1fr auto; padding: calc(env(safe-area-inset-top, 0px) + var(--esp-32)) max(var(--esp-24), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + var(--esp-28)) max(var(--esp-24), env(safe-area-inset-left, 0px)); color: var(--bv-tinta); color-scheme: dark; }
 .bdia-cuerpo:not(#n):not(#n):not(#n) { display: grid; max-width: 34rem; width: 100%; margin: 0 auto; }
 .bdia:not(#n):not(#n):not(#n) h1 { margin: 0; display: grid; }
 .bdia-saludo:not(#n):not(#n):not(#n) { font-weight: 600; color: var(--bv-tinta-2); }
@@ -25,7 +25,7 @@
   .bdia-cuerpo:not(#n):not(#n):not(#n) { animation: bdia-entra .5s cubic-bezier(.2, .8, .2, 1) both; }
 }
 /* (de diseno.css) */
-.bdia:not(#n):not(#n):not(#n) { --bv-oro: var(--oro-200); --bv-tinta-3: var(--marca-300); --bv-tarjeta: rgba(255, 255, 255, .07); --bv-filo: rgba(255, 255, 255, .1); gap: var(--esp-16); padding-top: calc(env(safe-area-inset-top, 0px) + var(--esp-22)); }
+.bdia:not(#n):not(#n):not(#n) { --bv-oro: var(--oro-200); --bv-tinta-3: var(--marca-300); --bv-tarjeta: rgba(255, 255, 255, .07); --bv-filo: rgba(255, 255, 255, .1); gap: var(--esp-16); }
 .bdia-cuerpo:not(#n):not(#n):not(#n) { align-self: stretch; align-content: start; gap: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .bdia-cuerpo:not(#n):not(#n):not(#n)::-webkit-scrollbar { display: none; }
 .bdia-cuerpo:not(#n):not(#n):not(#n):focus-visible { outline: 2px solid var(--bv-tinta-2); outline-offset: 4px; border-radius: var(--r-xs); }

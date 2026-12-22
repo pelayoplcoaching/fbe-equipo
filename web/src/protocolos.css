@@ -47,7 +47,7 @@
 /* Como hacerlo: los pasos, con su numero en un circulo */
 .prot-pasos:not(#n) { display: grid; gap: var(--esp-10); margin: 0; padding: 0; list-style: none; counter-reset: prot-paso; }
 .prot-pasos:not(#n) > li { position: relative; padding-left: calc(var(--esp-28) + var(--esp-10)); line-height: 1.45; counter-increment: prot-paso; }
-.prot-pasos:not(#n) > li::before { content: counter(prot-paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: var(--morado-suave); font-size: var(--letra-13); font-weight: 700; }
+.prot-pasos:not(#n) > li::before { content: counter(prot-paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; font-size: var(--letra-13); font-weight: 700; }
 
 /* Preguntas frecuentes: plegadas, una debajo de otra */
 .prot-dudas:not(#n) { display: grid; border-top: var(--filo-fino) solid var(--linea); }
@@ -138,7 +138,7 @@
 .prot-nuevo:not(#n) { position: absolute; top: var(--esp-8); right: var(--esp-8); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--oro); color: var(--negro); font-size: var(--letra-11); font-weight: 700; letter-spacing: .02em; box-shadow: var(--sombra); }
 
 /* (F20) Por donde empezar: la tarjeta del primero, con su miniatura */
-.prot-empieza:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; width: 100%; border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 135deg,  var(--acento-a8), var(--hoja) 70%); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
+.prot-empieza:not(#n) { display: grid; align-items: center; width: 100%; border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 135deg,  var(--acento-a8), var(--hoja) 70%); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
 .prot-empieza-img:not(#n) { display: block; overflow: hidden; background: var(--hoja-2); }
 .prot-empieza-et:not(#n) { font-weight: 700; }
 

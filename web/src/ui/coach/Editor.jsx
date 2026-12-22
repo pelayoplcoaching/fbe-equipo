@@ -1422,7 +1422,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
               <th style="width:168px">Prioridad</th><th style="width:96px" title="Misma letra en ejercicios seguidos: se alternan y se descansa al acabar la ronda">Superserie</th><th class="col-ejercicio">Ejercicio</th><th style="width:64px">Series</th><th style="width:62px">Reps de</th><th style="width:62px">Reps a</th>
               {col.rir && <th style="width:58px">RIR</th>}{col.rpe && <th style="width:58px">RPE</th>}{col.kg && <th style="width:112px">Kilos</th>}<th style="width:88px">Descanso</th><th style="width:80px"><span class="sr">Acciones</span></th>
             </tr></thead>
-            <tbody>
+            <tbody style={`--parte:${col.kg ? Math.floor(40 / (3 + !!col.rir + !!col.rpe)) : Math.floor(60 / (3 + !!col.rir + !!col.rpe))}`}>
               {pautas.map((p, i) => (
                 <tr key={p.id} data-fila data-ejercicio={p.ejercicio_id} class={`${plegado.has(`p:${p.id}`) ? 'sin-detalle' : ''} ${pendiente(p.id) ? 'sin-guardar' : ''}`} title={pendiente(p.id) ? 'Sin guardar: se guarda solo cuando vuelva la conexión' : undefined}>
                   <td data-col="Prioridad"><span class="sel-prioridad">
@@ -1505,7 +1505,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                     <td class="resumen-detalle num" title="Serie a serie: cámbialo en las series de debajo">{p.reps_max ?? '–'}</td>
                     {col.rir && <td data-col="RIR"><input class="n" data-celda="rir" enterKeyHint="next" inputMode="decimal" aria-label="RIR objetivo" defaultValue={p.rir_objetivo == null ? '' : num(p.rir_objetivo, 1)} onChange={numero(p.id, 'rir_objetivo', true)} /></td>}
                     {col.rpe && <td class="resumen-detalle num" title="El RPE de la última serie">{p.rpe_objetivo == null ? '–' : num(p.rpe_objetivo, 1)}</td>}
-                    {col.kg && <td class="resumen-detalle num" title="Los kilos de la mayoría de las series">{p.carga_sugerida_kg == null ? '–' : num(p.carga_sugerida_kg, 2)}</td>}
+                    {col.kg && <td class="resumen-detalle num" data-col="Kilos" title="Los kilos de la mayoría de las series">{p.carga_sugerida_kg == null ? '–' : num(p.carga_sugerida_kg, 2)}</td>}
                   </> : <>
                   <td data-col="Series"><input class="n" data-celda="series" enterKeyHint="next" inputMode="numeric" aria-label="Series" key={`series-${p.series}`} defaultValue={p.series} onChange={(e) => {
                     // Con top + back-off hacen falta al menos dos series: con una sola, deja de serlo.

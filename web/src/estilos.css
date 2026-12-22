@@ -16,7 +16,8 @@
   --r-s: 12px;
   --r-xs: 8px;
   --ancho-atleta: 560px;
-  --ancho-coach: 1120px;
+  /* (22/12/2026) en un monitor grande, el coach tiene mas sitio: hasta 1440 px (la barra de la izquierda y los margenes son 300) */
+  --ancho-coach: clamp(1120px, 100vw - 300px, 1440px);
   /* v0.51: la escala tipográfica. Archivo tiene un eje de anchura (62–125 %): ancha y pesada para los títulos y la
      tarjeta del día; estrecha, seminegra y tabular para las cifras grandes (kilos, repeticiones, tiempos, recuentos),
      que se leen como un marcador. Tamaño, interlineado y tracking de cada nivel (en rem: crecen con la letra). */
@@ -98,6 +99,7 @@ p { margin: 0; }
 .pila, .pila-s, .seccion, .editor-sesion { grid-template-columns: minmax(0, 1fr); }
 .separa > *, .fila > * { min-width: 0; }
 .contenido.coach { max-width: var(--ancho-coach); }
+.contenido.coach.coach-medio { max-width: 1120px; }
 .cabecera {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
   background: var(--tiza);
@@ -359,7 +361,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .en-sesion .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .en-sesion .contenido { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 .temporizador.fin { animation: latido .9s ease-in-out 3; }
-.temporizador.fin .cuenta { font-size: clamp(2.25rem, 12vw, 3rem); }
+.temporizador.fin .cuenta { }
 .temporizador.fin .reloj-descanso .carril { stroke: var(--c-disco, var(--morado)); stroke-opacity: .55; }
 @keyframes latido { 50% { scale: 1.02; } }
 /* La píldora: abajo, en el centro, con un anillo pequeño y lo que queda; tocarla vuelve al temporizador */
@@ -489,7 +491,7 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .semanas-tabs button.programada .est { color: var(--ok); }
 .semanas-tabs button[aria-pressed="true"] { border-color: var(--morado); box-shadow: var(--anillo-acento-fino); }
 .editor-sesion { display: grid; gap: var(--esp-12); }
-.editor-sesion-cab { display: grid; grid-template-columns: 1fr 190px auto; gap: var(--esp-8); align-items: center; }
+.editor-sesion-cab { display: grid; gap: var(--esp-8); align-items: center; }
 @media (max-width: 640px) { .editor-sesion-cab { grid-template-columns: 1fr auto; }  }
 .pauta-hueco { container: pauta / inline-size; min-width: 0; }
 .tabla-pauta-env { margin-inline: -4px; }
@@ -577,7 +579,7 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .sugerencia.subir { background: var(--ok-suave); color: var(--tinta); }
 .sugerencia.subir svg { color: var(--ok); }
 .sugerencia.mantener svg { color: var(--aviso); }
-.acciones-ej { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-4); margin-top: var(--esp-2); }
+.acciones-ej { display: grid; border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-4); margin-top: var(--esp-2); }
 .acciones-ej .btn-texto { justify-self: start; }
 .acciones-ej .btn-texto { font-size: var(--letra-14-5); text-decoration: none; }
 .lista-elegir button.elegida { background: var(--morado-suave); }
@@ -653,7 +655,7 @@ img.medio { background: var(--hoja-2); }
 .recurso-enlace .detalle { font-size: var(--letra-13-5); color: var(--tinta-2); }
 
 /* Revisar (bandeja del coach) */
-.rejilla-revisar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.rejilla-revisar { display: grid; align-items: start; }
 .tarjeta-revisar { gap: var(--esp-10); }
 .revisar-cab .nombre-atleta { padding: 0; min-height: 24px; color: var(--tinta); font-weight: 700; font-size: var(--letra-15-5); }
 .mensaje-pendiente { box-shadow: inset 3px 0 0 var(--morado), var(--sombra); }
@@ -987,7 +989,7 @@ kbd { font: 600 0.6875rem/1 var(--f); font-variant-numeric: tabular-nums; paddin
 .medalla.fantasma .medalla-cifra { fill: var(--tinta-3); }
 .medalla.fantasma .medalla-buje { fill: var(--linea); stroke: none; }
 .medalla.fantasma .medalla-agujero { fill: var(--hoja); }
-.logros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--esp-14) var(--esp-8); }
+.logros { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-14) var(--esp-8); }
 .logro { width: 100%; background: none; border: 0; padding: var(--esp-4) var(--esp-2); border-radius: var(--r-s); display: grid; justify-items: center; gap: var(--esp-4); color: inherit; font: inherit; cursor: pointer; text-align: center; }
 .logro:hover { background: var(--hoja-2); }
 .logro-titulo { font-size: var(--letra-13-5); font-weight: 700; line-height: 1.2; }
@@ -1006,7 +1008,7 @@ kbd { font: 600 0.6875rem/1 var(--f); font-variant-numeric: tabular-nums; paddin
 .informe p { margin: 0; }
 .informe h3 { margin: 0; font-size: var(--letra-15); }
 .informe .chip { vertical-align: middle; margin-left: var(--esp-4); }
-.informe-cifras { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.informe-cifras { }
 .informe-cifra { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-12); border-radius: var(--r-s); background: var(--hoja-2); min-width: 0; }
 .informe-cifra b { white-space: nowrap; font-size: var(--letra-21); font-weight: 800; font-stretch: 112%; line-height: 1.1; }
 .informe-fuerza li { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: var(--esp-12); align-items: center; padding: var(--esp-10) 0; }
@@ -1117,7 +1119,7 @@ kbd { font: 600 0.6875rem/1 var(--f); font-variant-numeric: tabular-nums; paddin
 .avisos-lista { border: var(--filo-fino) solid var(--linea); border-radius: var(--r-s); margin-bottom: var(--esp-4); }
 .aviso-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-8); align-items: center; }
 .aviso-fila span:last-child { white-space: pre-line; }
-.fila-campos { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.fila-campos { }
 .aviso-coach p, .aviso-fila span:last-child { overflow-wrap: anywhere; }
 .avisos-lista.caducados { opacity: .8; }
 
@@ -1421,7 +1423,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 }
 
 /* ===================================================================== v0.11: nutrición */
-.nutricion-hoy.con-cifras { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; text-align: left; border: 0; border-radius: var(--r-s); background: none; color: var(--tinta); cursor: pointer; font: inherit; }
+.nutricion-hoy.con-cifras { width: 100%; display: grid; align-items: center; text-align: left; border: 0; border-radius: var(--r-s); background: none; color: var(--tinta); cursor: pointer; font: inherit; }
 .nutricion-hoy.con-cifras:hover { background: var(--hoja-2); }
 .segmentos-dia button { min-height: 36px; font-size: var(--letra-14); }
 .barra-macro { display: grid; gap: var(--esp-4); }
@@ -1792,7 +1794,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-lista { display: grid; gap: var(--esp-4); padding: var(--esp-6) 0 var(--esp-12); }
 .chat-vacio { display: grid; justify-items: center; text-align: center; gap: var(--esp-8); padding: 36px var(--esp-16) var(--esp-20); margin: 0 auto; }
 .chat-dia { display: grid; gap: var(--esp-4); }
-.chat-sep { justify-self: center; margin: var(--esp-14) 0 var(--esp-8); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo-suave); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
+.chat-sep { justify-self: center; margin: var(--esp-14) 0 var(--esp-8); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 .burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; }
 /* (22/12/2026, visto en el simulador) la tuya, un punto mas intensa y con la misma sombra que la del otro: con el tema claro se
    perdia en el fondo (contraste 1,00; ahora, 1,1 a 1,2, como en las apps de mensajes) */
@@ -1825,7 +1827,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-area { flex: 1; min-height: 44px; padding: var(--esp-10) var(--esp-14); border-radius: 22px; resize: none; line-height: 1.35; background: var(--hoja); box-shadow: var(--sombra); border: 0; }
 .chat-area:focus { outline: 2px solid var(--foco); outline-offset: -1px; }
 .chat-enviar { border-radius: 50%; flex: none; }
-.chat-adjunto { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; padding: var(--esp-8) var(--esp-8) var(--esp-8) var(--esp-10); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra); }
+.chat-adjunto { display: grid; align-items: center; padding: var(--esp-8) var(--esp-8) var(--esp-8) var(--esp-10); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra); }
 .chat-adjunto img, .chat-adjunto video { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-10); background: var(--hoja-2); display: block; }
 .chat-adjunto .casilla { grid-template-columns: 18px 1fr; gap: var(--esp-8); font-size: var(--letra-12-5); color: var(--tinta-2); }
 .chat-adjunto .casilla input { width: 16px; height: 16px; }
@@ -2074,7 +2076,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .post { min-width: 0; }
 .post.fijada { box-shadow: var(--sombra), inset 3px 0 0 var(--morado); }
 .post.oculta { opacity: .75; }
-.post-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--esp-10); align-items: center; }
+.post-cab { display: grid; gap: var(--esp-10); align-items: center; }
 .post-quien { min-width: 0; }
 .post-quien strong { overflow-wrap: anywhere; }
 .post-quien .chip { min-height: 22px; font-size: var(--letra-12); padding: 0 var(--esp-8); }
@@ -2097,7 +2099,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .comentario-acciones .btn-texto { min-height: 30px; padding: var(--esp-2) 0; margin-right: var(--esp-10); }
 /* La tarjeta de un entreno */
 .entreno-equipo { box-shadow: var(--anillo-suave); }
-.ee-num { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ee-num { }
 .ee-ejercicios { font-size: var(--letra-14); }
 .ee-ejercicios li { justify-content: space-between; }
 .ee-ejercicios li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -2110,7 +2112,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .reto-yo { display: flex; gap: var(--esp-6); align-items: center; }
 .reto-yo svg { width: var(--ico-18); height: var(--ico-18); color: var(--morado); }
 .progreso-equipo > li { border-top: 0; }
-.fila-progreso { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(56px, 30%) auto; gap: var(--esp-10); align-items: center; padding: var(--esp-8) 0; }
+.fila-progreso { display: grid; gap: var(--esp-10); align-items: center; padding: var(--esp-8) 0; }
 .fila-progreso:has(.pos) { grid-template-columns: 22px auto minmax(0, 1fr) minmax(56px, 30%) auto; padding: var(--esp-10) var(--esp-14); }
 .fila-progreso .pos { font-weight: 700; color: var(--tinta-2); text-align: right; }
 .fila-progreso .nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--letra-14-5); }
@@ -2207,7 +2209,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .encuesta-campo-fila { display: flex; gap: var(--esp-6); align-items: center; }
 .encuesta-campo-fila .entrada { flex: 1; min-width: 0; }
 .encuesta-pregunta { font-weight: 700; }
-.encuesta-opcion { position: relative; overflow: hidden; justify-content: space-between; gap: var(--esp-10); border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: var(--tinta); font-size: var(--letra-15); font-weight: 600; text-align: left; }
+.encuesta-opcion { position: relative; overflow: hidden; justify-content: space-between; gap: var(--esp-10); border: var(--filo-fino) solid var(--linea); color: var(--tinta); font-size: var(--letra-15); font-weight: 600; text-align: left; }
 .encuesta-opcion .eo-barra { position: absolute; left: 0; top: 0; bottom: 0; background: var(--morado-suave); transition: width var(--mov-lento) ease; }
 .encuesta-opcion .eo-texto, .encuesta-opcion .eo-pct { position: relative; }
 .encuesta-opcion .eo-texto { display: inline-flex; gap: var(--esp-6); align-items: center; min-width: 0; overflow-wrap: anywhere; }
@@ -2457,7 +2459,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .cabecera-grande { transition: box-shadow var(--mov-breve) ease-out, background-color var(--mov-breve) ease-out; overflow-anchor: none; }
 .cabecera-grande .titulo h1 { font-size: var(--tipo-titulo); font-stretch: var(--ancho-expandido); font-weight: 800; line-height: var(--tipo-titulo-lh); letter-spacing: var(--tipo-titulo-tr); }
 .cabecera-grande .sub { font-size: var(--letra-14); margin-top: var(--esp-4); }
-.cabecera-grande.compacta { padding-top: var(--esp-10); padding-bottom: var(--esp-8); background: color-mix(in srgb, var(--tiza) 90%, transparent); }
+.cabecera-grande.compacta { padding-top: var(--esp-10); padding-bottom: var(--esp-8); }
 .cabecera-grande.compacta .titulo h1 { font-size: var(--letra-18); line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: titulo-compacta .2s ease-out; }
 .cabecera-grande.compacta .titulo > :not(h1) { display: none; }
 .cabecera-grande.compacta .avatar.grande { width: 32px; height: 32px; font-size: var(--letra-13); }
@@ -2990,8 +2992,8 @@ button.cr-celda { cursor: pointer; }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
 /* (22/12/2026) en el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
    sale al empezar a bajar */
-@media (min-width: 900px) { .cabecera-grande:not(.compacta) { animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
-@keyframes cab-nace { from { background-color: transparent; } }
+@media (min-width: 900px) { .cabecera-grande:not(.compacta) { background-color: transparent; backdrop-filter: none; animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
+@keyframes cab-nace { to { background-color: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }
 @media (min-width: 900px) { .app.coach .tabs { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-right: var(--filo-fino) solid var(--linea); } }
@@ -3700,7 +3702,7 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .chat-adjunto-pdf svg { width: var(--ico-24); height: var(--ico-24); }
 
 /* El panel de emojis (en el sitio del teclado) */
-.panel-emojis { display: grid; grid-template-rows: auto minmax(0, 1fr); height: min(300px, 42dvh); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra); overflow: hidden; }
+.panel-emojis { display: grid; height: min(300px, 42dvh); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra); overflow: hidden; }
 .panel-emojis-cats { display: flex; overflow-x: auto; gap: var(--esp-2); padding: var(--esp-4); border-bottom: var(--filo-fino) solid var(--linea); scrollbar-width: none; }
 .panel-emojis-cats button { flex: none; width: 44px; height: 44px; border: 0; border-radius: var(--r-s); background: none; font-size: var(--letra-20); display: grid; place-items: center; cursor: pointer; }
 .panel-emojis-cats button[aria-selected="true"] { background: var(--morado-suave); box-shadow: inset 0 -2px 0 var(--morado); }
