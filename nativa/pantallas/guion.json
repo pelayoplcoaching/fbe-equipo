@@ -38,5 +38,18 @@
   {"nombre": "43-cristal-progreso", "js": "toca('.tab','Progreso');setTimeout(()=>scrollTo(0,500),900)", "pausa": 2.5},
   {"nombre": "44-cristal-mensajes", "js": "toca('.tab','Mensajes')", "pausa": 2.5},
   {"nombre": "45-cristal-hoja", "js": "toca('.tab','Más')", "pausa": 1.5},
-  {"nombre": "46-cristal-oscuro", "tema": "dark", "js": "esc();setTimeout(()=>toca('.tab','Hoy'),500);setTimeout(()=>scrollTo(0,400),1400)", "pausa": 3.5}
+  {"nombre": "46-cristal-oscuro", "tema": "dark", "js": "esc();setTimeout(()=>toca('.tab','Hoy'),500);setTimeout(()=>scrollTo(0,400),1400)", "pausa": 3.5},
+  {"nombre": "50-hora-puerta", "js": "document.documentElement.removeAttribute('data-tema');localStorage.removeItem('fbe-ajustes');localStorage.setItem('fbe-primeros-pasos-oculto','true');localStorage.setItem('fbe-escena-200','1');location.replace('/?demo')", "hasta": "button.persona", "pausa": 5},
+  {"nombre": "51-hora-bienvenida", "js": "toca('button.persona','Ana')", "hasta": "nav.tabs", "pausa": 3},
+  {"nombre": "52-hora-hoy", "js": "esc();setTimeout(esc,400);setTimeout(esc,800);setTimeout(esc,1200)", "pausa": 2.5},
+  {"nombre": "53-hora-buscar", "js": "toca('.tab','Más');setTimeout(()=>toca('button','Buscar en la app'),900)", "pausa": 3.5},
+  {"nombre": "54-hora-hoy", "js": "esc();setTimeout(esc,400)", "pausa": 2},
+  {"nombre": "55-hora-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3},
+  {"nombre": "56-hora-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
+  {"nombre": "57-hora-chat", "js": "location.hash='#mensajes';setTimeout(()=>document.querySelector('.chat textarea')?.focus(),1600)", "pausa": 4},
+  {"nombre": "58-hora-sesion", "js": "document.activeElement?.blur();location.hash='#hoy';setTimeout(()=>{scrollTo(0,0);toca('button','Empezar sesión')},1600)", "pausa": 5},
+  {"nombre": "59-hora-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
+  {"nombre": "60-hora-buscar", "js": "toca('.tab','Más');setTimeout(()=>toca('button','Buscar en la app'),900)", "pausa": 3.5},
+  {"nombre": "61-hora-hoy", "js": "esc();setTimeout(esc,400)", "pausa": 2},
+  {"nombre": "62-hora-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3}
 ]
