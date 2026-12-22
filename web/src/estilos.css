@@ -491,7 +491,8 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .editor-sesion { display: grid; gap: var(--esp-12); }
 .editor-sesion-cab { display: grid; grid-template-columns: 1fr 190px auto; gap: var(--esp-8); align-items: center; }
 @media (max-width: 640px) { .editor-sesion-cab { grid-template-columns: 1fr auto; }  }
-.tabla-pauta-env { overflow-x: auto; margin-inline: -4px; }
+.pauta-hueco { container: pauta / inline-size; min-width: 0; }
+.tabla-pauta-env { margin-inline: -4px; }
 .tabla-pauta { width: 100%; border-collapse: separate; border-spacing: 0 4px; min-width: 980px; font-size: var(--letra-14); }
 .tabla-pauta .col-ejercicio { min-width: 230px; }
 .tabla-pauta .btn-ejercicio { width: 100%; justify-content: flex-start; text-align: left; font-weight: 600; line-height: 1.25; padding-block: var(--esp-6); }
@@ -4900,18 +4901,17 @@ body.arrastre-en-curso { cursor: grabbing; user-select: none; -webkit-user-selec
 .tabla-pauta .con-pasos input.n { min-width: 0; padding-inline: var(--esp-2); }
 .deshacer-flotante { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 6; background: var(--hoja); box-shadow: var(--sombra); }
 @media (min-width: 900px) { .deshacer-flotante { bottom: 24px; right: 24px; } }
-@media (min-width: 700px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .detalle-series { width: 22.5rem; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .detalle-series { width: 22.5rem; } }
 .detalle-fila .con-pasos .paso { min-height: 36px; background: var(--hoja); }
 .detalle-acciones { gap: var(--esp-12); }
 .atajos-previa { gap: var(--esp-12); margin-top: var(--esp-6); }
 /* que columna se esta tocando: su nombre sale sobre la casilla al entrar en ella */
-@media (min-width: 700px) {
+@container pauta (min-width: 960px) {
 .tabla-pauta td[data-col] { position: relative; }
 .tabla-pauta td[data-col]:focus-within::before { content: attr(data-col); position: absolute; left: var(--esp-4); bottom: calc(100% - 6px); z-index: 3; padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--tinta); color: var(--hoja); font-size: var(--letra-11); font-weight: 600; white-space: nowrap; pointer-events: none; }
 }
 /* en pantallas anchas la tabla cabe entera: sus titulos se quedan arriba al bajar */
-@media (min-width: 1280px) {
-  .tabla-pauta-env { overflow-x: visible; }
+@container pauta (min-width: 960px) {
   .tabla-pauta-env .tabla-pauta > thead > tr > th { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 4; background: var(--hoja); padding-top: var(--esp-6); border-bottom: var(--filo-fino) solid var(--linea); }
 }
 .lista-elegir .elegir-fila { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
@@ -4928,22 +4928,22 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .vista-nombre { display: flex; align-items: baseline; gap: var(--esp-6); min-width: 0; }
 .vista-nombre > .disco { flex: none; align-self: center; }
 .vista-letra { font-weight: 700; color: var(--morado); }
-@media (max-width: 699px) {
+@container pauta (max-width: 959px) {
   .tabla-pauta-env .tabla-pauta tr[data-fila] > td.col-acciones { position: static; order: 0; grid-column: 1 / -1; padding: 0 var(--esp-4); }
   .tabla-pauta .acciones-fila { display: flex; justify-content: flex-end; gap: var(--esp-2); }
   .tabla-pauta .acciones-fila > span:empty { display: none; }
-  .tabla-pauta-env .tabla-pauta .col-ejercicio > .btn-ejercicio { margin-right: 0; width: 100%; }
-  .tabla-pauta .col-ejercicio > .fbe-series-caja, .tabla-pauta .col-ejercicio > .atajos-previa, .tabla-pauta .col-ejercicio > .detalle-series { contain: none; width: 100%; margin-right: 0; }
   .tabla-pauta .fbe-series thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .tabla-pauta .fbe-series tbody { display: table-row-group; }
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
   .tabla-pauta .fbe-series td::before { content: none; display: none; }
   .tabla-pauta td[data-col="Kilos"] { min-width: 0; }
   .tabla-pauta .con-pasos > .paso { min-height: 0; }
-  .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
   .tabla-pauta .fbe-series-caja.en-editor .fbe-series { width: 100%; table-layout: fixed; }
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
   .tabla-pauta .fbe-series thead th { white-space: normal; }
+}
+@container pauta (min-width: 600px) and (max-width: 959px) { .tabla-pauta-env .tabla-pauta tr[data-fila] > td.col-acciones { order: 1; flex: none; } }
+@media (max-width: 699px) {
   .editor-sesion-barra { flex-wrap: wrap; }
   .editor-sesion-barra > .menu-sesion { max-width: 150px; }
 }
@@ -4974,8 +4974,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .edh-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
 .marca-buscador { margin-left: var(--esp-8); padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--morado); font-weight: 600; }
 /* (v0.186) en bloque: en linea se montaba sobre la variante cuando el ejercicio no lleva ayuda de la guia entre medias */
-.tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; }
-@media (max-width: 699px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { width: 100%; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; } }
 
 /* ---------- v0.186: el editor manual, tercera tanda (como le fue, por programar, candado, nota solo para el coach, sin conexion) ---------- */
 .como-fue { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; }
@@ -4986,7 +4985,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .nota-solo-coach svg { flex: none; width: var(--ico-14); height: var(--ico-14); }
 .tabla-pauta-env .tabla-pauta .col-ejercicio .nota-solo-coach input.variante { flex: 1; min-width: 0; width: auto; margin-top: 0; }
 /* La casilla del ejercicio es estrecha y lo de debajo se sale hacia la derecha (--sale), como la variante */
-@media (min-width: 700px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .nota-solo-coach { width: calc(100% + var(--sale, 0px)); max-width: 36rem; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .nota-solo-coach { width: calc(100% + var(--sale, 0px)); max-width: 36rem; } }
 .pct-rm { margin-top: var(--esp-4); }
 .tabla-pauta tbody > tr.sin-guardar > td { background: var(--aviso-suave); }
 .guardado.pendiente { color: var(--alerta); font-weight: 600; }

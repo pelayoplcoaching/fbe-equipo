@@ -108,6 +108,13 @@ export async function probarRevision193({ navegador, check, base = 'http://local
     // 11 y 14: programar en su pestaña
     await pest.getByRole('button', { name: 'Programar' }).click();
     check(await hasta(async () => (await uno.locator('.rev-editor .semanas-tabs').count()) === 1, 15000) && await uno.locator('.rev-editor-lado').count() === 1, 'la pestaña «Programar» es el editor, con su semana al lado');
+    // (22/12/2026) con la semana del atleta al lado, la tabla de ejercicios no cabe y se salía de su recuadro: ahí va en
+    // tarjetas, con las cifras en una sola línea justo debajo del nombre
+    check(await hasta(async () => uno.locator('.rev-editor table.tabla-pauta tr[data-fila]').first().evaluate((tr) => {
+      const caja = tr.closest('.editor-sesion').getBoundingClientRect(), t = tr.getBoundingClientRect(), y = (s) => tr.querySelector(s).getBoundingClientRect();
+      const n = y('.btn-ejercicio'), s = y('[data-celda="series"]'), r = y('[data-celda="reps_min"]'), v = y('.variante-tempo');
+      return t.left >= caja.left - 1 && t.right <= caja.right + 1 && tr.querySelector('.btn-ejercicio') && Math.abs(s.top - r.top) < 2 && s.top >= n.bottom && s.top - n.bottom < 60 && v.top >= s.bottom;
+    }), 8000), 'en la revisión, la tabla de ejercicios no se sale de su recuadro y las cifras van bajo el nombre');
     await revisar('uno-programar');
     await pest.getByRole('button', { name: 'Su semana' }).click();
     // 17: comentar el check-in

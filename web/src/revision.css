@@ -58,6 +58,8 @@
 .rev-comentarios li { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
 
 .rev-uno-barra { display: flex; align-items: center; gap: var(--esp-10); flex-wrap: wrap; position: sticky; top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 2; }
+/* lo que pasa por debajo no asoma entre la cabecera y la barra */
+.rev-uno-barra::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--esp-12); background: var(--tiza); }
 .rev-uno-salir { margin-left: auto; }
 /* (21/12/2026) debajo de la cabecera encogida (40 px), que la tapaba a medias; en el movil, en una sola linea */
 @media (max-width: 699px) {

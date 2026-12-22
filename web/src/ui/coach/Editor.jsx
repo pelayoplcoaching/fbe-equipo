@@ -1416,7 +1416,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
       {(sesion.tipo === 'cardio' || sesion.cardio || conCardio) ? <PautaCardio sesion={sesion} guardar={guardar} conCarrera={conCarrera} zonas={zonasCarrera} />
         : <button class="btn-texto cp-extra" style="justify-self:start" onClick={() => setConCardio(true)}><Icono n="intervalos" /> Añadir cardio al final</button>}
       {pautas.length > 0 && (
-        <div class="tabla-pauta-env">
+        <div class="pauta-hueco"><div class="tabla-pauta-env">
           <table class="tabla-pauta">
             <thead><tr>
               <th style="width:168px">Prioridad</th><th style="width:96px" title="Misma letra en ejercicios seguidos: se alternan y se descansa al acabar la ronda">Superserie</th><th class="col-ejercicio">Ejercicio</th><th style="width:64px">Series</th><th style="width:62px">Reps de</th><th style="width:62px">Reps a</th>
@@ -1538,7 +1538,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
               ))}
             </tbody>
           </table>
-        </div>
+        </div></div>
       )}
       {sueltas.length > 0 && <p class="mini terciario">La letra {sueltas[0].superserie} solo está en un ejercicio (o no van seguidos): para una superserie, pon la misma letra a dos o más ejercicios seguidos.</p>}
       <button class="btn-texto cp-anadir-ej" onClick={() => elegir(null)}><Icono n="mas" /> Añadir ejercicio</button>

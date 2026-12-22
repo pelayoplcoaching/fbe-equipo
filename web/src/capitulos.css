@@ -1044,7 +1044,7 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 /* (6.2) Editor (coach), en el ordenador: el selector de la técnica de la última serie cortaba su texto («Sin técnica en la
    última s…»); ahora mide 15,5 rem y sale de la celda por la derecha, como las otras opciones del ejercicio, sin ensanchar
    la columna (el margen negativo hace que la tabla no crezca: con «width: auto» la página se desbordaba 4 px a 1280) */
-@media (min-width: 700px) {
+@container pauta (min-width: 960px) {
   .tabla-pauta .col-ejercicio > .equivalentes.fb12-sel:not(#c#c#c#c), .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio:not(#c#c#c#c) { display: block; width: 15.5rem; max-width: none; margin-right: -4.5rem; }
 }
 /* (6.4) y «Mover, llevar, historial…», justo encima, del mismo ancho: los dos selectores quedan en columna */
