@@ -1,0 +1,10 @@
+2026-12-22 07:07:35.379 App[12741:42393] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/364BE462-64FB-4DF8-8207-68405537E436/data/Containers/Data/Application/09BB4E67-35A9-44F8-8946-C1236EC3219C/Library/Cookies/com.fuerzabasadaenevidencia.equipo.binarycookies
+2026-12-22 07:07:35.775 App[12741:42393] KeyboardPlugin: no resize
+2026-12-22 07:07:49.817 App[12741:42417] Accessory bar visible change 1
+2026-12-22 07:07:52.162 App[12741:42417] Accessory bar visible change 1
+2026-12-22 07:08:49.708 App[12741:42413] Accessory bar visible change 0
+2026-12-22 07:09:13.645 App[12741:42412] No Assistant asset for language es-ES
+2026-12-22 07:09:13.648 App[12741:42412] Accessory bar visible change 1
+2026-12-22 07:09:13.666 App[12741:42412] Accessory bar visible change 0
+2026-12-22 07:09:13.707 App[12741:42393] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 07:09:14.633 App[12741:42412] Accessory bar visible change 1
