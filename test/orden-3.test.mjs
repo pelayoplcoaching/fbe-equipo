@@ -71,5 +71,15 @@ console.log('\nLas sesiones de Semana (974)');
   check(/<span class="chip-min num">\{resumen\.minutos \? `unos \$\{resumen\.minutos\} min` : `\$\{resumen\.ejercicios\} ejercicios`\}<\/span>/.test(hoy) && /<span class="dia-pictos">/.test(hoy), '(974) con los mismos datos (los aparatos, los músculos y los minutos); el reloj de los minutos, fuera');
 }
 
+console.log('\nLas etiquetas en mayúsculas (973)');
+{
+  const base = leer('web/src/estilos.css'), guias = leer('web/src/guias.css'), yt = leer('web/src/youtube.css');
+  const regla = (css, sel) => (css.match(new RegExp(`(^|\\n)${sel.replace(/[.,]/g, '\\$&')} \\{[^}]*\\}`)) || [''])[0];
+  const rotulos = [regla(base, '.t-sobre'), regla(base, '.destacado-sobre'), regla(guias, '.mito-semana-k'), regla(yt, '.video-semana-k, .directo-k')];
+  check(rotulos.every((r) => r.length > 20 && !/uppercase|letter-spacing/.test(r) && /font-size: var\(--letra-13\)/.test(r)),
+    '(973) los rótulos de encima de un título («El mito de la semana», «Récords», «Tonelaje», «Directo hoy»…), como se escriben: sin mayúsculas forzadas ni letras separadas');
+  check(/\.grupo-ios > h2 \{[^}]*text-transform: uppercase/.test(base) && /h3\.bloque-equipo \{[^}]*text-transform: uppercase/.test(leer('web/src/recetario-equipo.css')), '(973) las mayúsculas se quedan donde ordenan una lista: los grupos de Ajustes y los bloques del recetario');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

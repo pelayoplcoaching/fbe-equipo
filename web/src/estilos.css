@@ -2962,7 +2962,9 @@ button.cr-celda { cursor: pointer; }
 .t-titulo { font-size: var(--tipo-titulo); line-height: var(--tipo-titulo-lh); letter-spacing: var(--tipo-titulo-tr); font-stretch: var(--ancho-expandido); font-weight: 800; }
 .t-titular { font-size: var(--tipo-titular); line-height: var(--tipo-titular-lh); letter-spacing: var(--tipo-titular-tr); font-stretch: 112%; font-weight: 700; }
 .t-pie { font-size: var(--tipo-pie); line-height: var(--tipo-pie-lh); letter-spacing: var(--tipo-pie-tr); }
-.t-sobre { font-size: var(--tipo-sobre); letter-spacing: var(--tipo-sobre-tr); text-transform: uppercase; font-weight: 700; }
+/* (orden 973, 22/12/2026) los rotulos de encima de un titulo ("El mito de la semana", "Records", "Tonelaje"...), como se
+   escriben: las mayusculas quedan para lo que ordena una lista (los grupos de Ajustes, los bloques del recetario) y los sellos */
+.t-sobre { font-size: var(--letra-13); font-weight: 700; }
 .marcador { font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); letter-spacing: var(--cifra-tr); font-variant-numeric: tabular-nums; }
 .temporizador.fin .cuenta { font-size: clamp(2.5rem, 14vw, 3.5rem); }
 .ee-num .v { font-size: var(--cifra-m); font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); letter-spacing: var(--cifra-tr); }
@@ -3387,7 +3389,7 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 .destacados-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-10); }
 /* (revisión: solo dentro de su lista; el diario ya usa «.destacado» para sus vídeos destacados) */
 .destacados-lista > .destacado { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-8); align-content: start; padding: var(--esp-14) var(--esp-16); }
-.destacado-sobre { display: flex; align-items: center; gap: var(--esp-6); font-size: var(--tipo-sobre); letter-spacing: var(--tipo-sobre-tr); text-transform: uppercase; font-weight: 700; color: var(--morado); }
+.destacado-sobre { display: flex; align-items: center; gap: var(--esp-6); font-size: var(--letra-13); font-weight: 700; color: var(--morado); }
 .destacado-sobre svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
 .destacado-texto { font-size: var(--letra-17); line-height: 1.32; font-weight: 700; letter-spacing: -0.005em; text-wrap: pretty; }
 .destacado-ir { justify-self: start; margin-top: -4px; }

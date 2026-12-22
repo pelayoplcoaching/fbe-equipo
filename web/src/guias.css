@@ -85,7 +85,7 @@
 .lector-guia blockquote.guia-cita { font-size: var(--letra-16); }
 /* El mito de la semana */
 .mito-semana { display: grid; gap: var(--esp-6); width: 100%; text-align: left; border: 0; color: inherit; border-left: var(--filo-marca) solid var(--morado); }
-.mito-semana-k { display: inline-flex; align-items: center; gap: var(--esp-6); color: var(--morado); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.mito-semana-k { display: inline-flex; align-items: center; gap: var(--esp-6); color: var(--morado); font-size: var(--letra-13); font-weight: 700; }
 .mito-semana-k svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
 .mito-frase { margin: 0; font-size: var(--letra-18); line-height: 1.3; font-weight: 700; }
 .mito-semana-pie { display: inline-flex; align-items: center; gap: var(--esp-4); }
