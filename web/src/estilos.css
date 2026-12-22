@@ -4934,6 +4934,11 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
   .tabla-pauta-env .tabla-pauta tr[data-fila] > td.col-acciones { position: static; order: 0; grid-column: 1 / -1; padding: 0 var(--esp-4); }
   .tabla-pauta .acciones-fila { display: flex; justify-content: flex-end; gap: var(--esp-2); }
   .tabla-pauta .acciones-fila > span:empty { display: none; }
+  /* al arrastrar, el color y la raya son de la tarjeta entera (la celda del ejercicio no tiene caja) */
+  .tabla-pauta tr.arrastrando { background: var(--morado-suave); }
+  .tabla-pauta tr:is(.arrastrando, .soltar-antes, .soltar-despues) > td { background: none; }
+  .tabla-pauta tr.soltar-antes { box-shadow: inset 0 3px 0 var(--morado); }
+  .tabla-pauta tr.soltar-despues { box-shadow: inset 0 -3px 0 var(--morado); }
   .tabla-pauta .fbe-series thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .tabla-pauta .fbe-series tbody { display: table-row-group; }
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
