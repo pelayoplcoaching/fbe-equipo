@@ -72,6 +72,26 @@ console.log('\nLas sesiones de Semana (974)');
   check(/<span class="chip-min num">\{resumen\.minutos \? `unos \$\{resumen\.minutos\} min` : `\$\{resumen\.ejercicios\} ejercicios`\}<\/span>/.test(hoy) && /<span class="dia-pictos">/.test(hoy), '(974) con los mismos datos (los aparatos, los músculos y los minutos); el reloj de los minutos, fuera');
 }
 
+console.log('\nLa sesión, la primera serie más cerca (969)');
+{
+  // (22/12/2026, 21:30: «Me fío de tu criterio, aplica lo que consideres») De lo que se dibujó en el boceto se pone lo que
+  // mejora: «¿Dónde entrenas hoy?» en una fila cuando es el gimnasio. La frase del coach y la línea de cómo hacer cada
+  // repetición se quedan antes de la primera serie: están pensadas para leerse antes de hacerla
+  const jsx = leer('web/src/ui/atleta/DondeEntrenas.jsx'), css = leer('web/src/ambas-b.css'), ses = leer('web/src/ui/atleta/Sesion.jsx');
+  check(/<section class=\{`panel panel-pad donde-entrenas pila-s\$\{lugar === 'gimnasio' \? ' donde-fila' : ''\}`\} aria-labelledby="donde-entrenas">/.test(jsx) && /<strong id="donde-entrenas">¿Dónde entrenas hoy\?<\/strong>/.test(jsx) && /<FranjaLugar id=\{imagenLugar\(lugar\)\} \/>/.test(jsx),
+    '(969) «¿Dónde entrenas hoy?», en el gimnasio, va en una fila («donde-fila»): conserva su dibujo y su pregunta (para el lector de pantalla)');
+  const i = css.indexOf('/* (orden 969'), tramo = css.slice(i, css.indexOf('}\n}', i) + 3);
+  const R = ':root:not\\(\\[data-letra\\]\\) \\.donde-fila\\.donde-fila';
+  check(i > 0 && /^@media \(min-width: 390px\) \{/m.test(tramo) && new RegExp(`${R}:has\\(> \\.franja-pegada\\) \\{ grid-template-columns: 2\\.75rem minmax\\(0, 1fr\\); \\}`).test(tramo)
+    && new RegExp(`${R} > \\.franja-pegada \\+ \\.separa \\+ \\* \\{ grid-column: 2; grid-row: 1; \\}`).test(tramo) && new RegExp(`${R} > \\.separa \\{ position: absolute;[^}]*clip-path: inset\\(50%\\);`).test(tramo),
+    '(969) el dibujo del sitio y las tres opciones, en la misma fila; solo desde 390 px y con la letra normal (si no, como estaba)');
+  check((tramo.match(/:root:not\(\[data-letra\]\)/g) || []).length === 5 && !/display: none/.test(tramo), '(969) la pregunta no se quita: se recoge (sigue nombrando la tarjeta) y con la letra grande vuelve a verse');
+  // lo de dentro del ejercicio, en su orden: la frase del coach y cómo hacer cada repetición, antes de las series
+  const cuerpo = ses.slice(ses.indexOf('function Ejercicio('));
+  check(cuerpo.indexOf('<PistaProgresar') > 0 && cuerpo.indexOf('<PistaProgresar') < cuerpo.indexOf('class="series-cab zd-cab"') && !/\.ejercicio-cuerpo > \.(cita-coach|pista-progresar)[^{]*\{[^}]*order:/.test(css + leer('web/src/diseno.css')),
+    '(969) dentro del ejercicio no se mueve nada: cómo hacer cada repetición sigue antes de la primera serie');
+}
+
 console.log('\nLas etiquetas en mayúsculas (973)');
 {
   const base = leer('web/src/estilos.css'), guias = leer('web/src/guias.css'), yt = leer('web/src/youtube.css');

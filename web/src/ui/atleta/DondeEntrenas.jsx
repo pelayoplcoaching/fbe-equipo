@@ -55,7 +55,9 @@ export function DondeEntrenas({ atletaId, lugar, cambios = {}, sinAlternativa = 
   };
   const viaje = useDeViaje();
   return (
-    <section class="panel panel-pad donde-entrenas pila-s" aria-labelledby="donde-entrenas">
+    // (orden 969, 22/12/2026) en el gimnasio (lo de casi todos los días), la tarjeta va en una fila: el dibujo del sitio y
+    // las tres opciones («donde-fila», ambas-b.css); en casa o de viaje, entera, con su material y lo que cambia
+    <section class={`panel panel-pad donde-entrenas pila-s${lugar === 'gimnasio' ? ' donde-fila' : ''}`} aria-labelledby="donde-entrenas">
       {/* (imágenes) arriba, el sitio elegido: la sala de racks, el salón con las mancuernas o el gimnasio del hotel */}
       <FranjaLugar id={imagenLugar(lugar)} />
       <div class="separa">

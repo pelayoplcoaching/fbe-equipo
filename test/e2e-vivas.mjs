@@ -112,7 +112,10 @@ export async function probarVivas({ navegador, check, base = 'http://localhost:4
     await p.locator('.donde-entrenas .segmentos button', { hasText: 'Casa' }).click();
     await p.waitForFunction(() => document.querySelectorAll('.franja-cruce img').length === 2, null, { timeout: 4000 });
     const medio = await franja.locator('img').evaluateAll((els) => els.map((e) => e.dataset.imagen).join());
-    check(medio === 'donde-gimnasio,donde-casa' && await franja.evaluate((el) => Math.round(el.getBoundingClientRect().height)) === alto, 'al cambiar de sitio, la imagen nueva entra encima de la anterior, en el mismo hueco');
+    // (orden 969, 22/12/2026) en el gimnasio la tarjeta va en una fila (con el dibujo algo más pequeño) y, al elegir otro
+    // sitio, se abre entera: el hueco cambia de tamaño con la tarjeta, pero las dos imágenes lo llenan a la vez, una sobre otra
+    const hueco = await franja.evaluate((el) => { const r = el.getBoundingClientRect(); return { alto: Math.round(r.height), mismo: [...el.querySelectorAll('img')].every((i) => { const b = i.getBoundingClientRect(); return Math.abs(b.left - r.left) <= 1 && Math.abs(b.top - r.top) <= 1 && Math.abs(b.width - r.width) <= 1 && Math.abs(b.height - r.height) <= 1; }) }; });
+    check(medio === 'donde-gimnasio,donde-casa' && hueco.mismo && alto >= 40 && hueco.alto >= alto, `al cambiar de sitio, la imagen nueva entra encima de la anterior, en el mismo hueco (${alto} px en la fila del gimnasio; ${hueco.alto} con la tarjeta entera)`);
     await p.waitForFunction(() => { const i = document.querySelectorAll('.franja-cruce img'); return i.length === 1 && getComputedStyle(i[0]).opacity === '1'; }, null, { timeout: 4000 });
     check(await franja.locator('img').getAttribute('data-imagen') === 'donde-casa' && imagenes.filter((x) => x.startsWith('donde/')).length === antes + 1, 'acabado el fundido queda solo la nueva (y se ha pedido una imagen más, la suya)');
     await p.getByRole('button', { name: 'Terminar sesión' }).click();

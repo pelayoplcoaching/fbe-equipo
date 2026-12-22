@@ -306,6 +306,24 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.locator('.ejercicio').first().waitFor();
       if (await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
       await mirar('Sesión');
+      // (orden 969) «¿Dónde entrenas hoy?», en el gimnasio, en una fila: el dibujo y las tres opciones; en casa, la tarjeta entera
+      const donde = () => p.evaluate(() => { const d = document.querySelector('.donde-entrenas'); if (!d) return null; const r = (e) => e.getBoundingClientRect(); const img = d.querySelector('.franja-pegada'), seg = d.querySelector('.segmentos'), tit = d.querySelector('#donde-entrenas');
+        return { alto: Math.round(r(d).height), fila: !!img && Math.abs((r(img).top + r(img).height / 2) - (r(seg).top + r(seg).height / 2)) <= 2 && r(seg).left > r(img).right, titulo: Math.round(r(tit).width), nombre: d.getAttribute('aria-labelledby') === 'donde-entrenas' && tit.textContent.trim(),
+          cortados: [...seg.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 1).length, imagenes: d.querySelectorAll('.franja-cruce img').length, ancho: document.documentElement.scrollWidth }; });
+      const dGim = await donde();
+      check(!!dGim && dGim.fila && dGim.alto <= 84 && dGim.titulo <= 2 && dGim.nombre === '¿Dónde entrenas hoy?' && dGim.cortados === 0 && dGim.imagenes >= 1 && dGim.ancho <= 390,
+        `(orden 969) en la sesión, «¿Dónde entrenas hoy?» va en una fila en el gimnasio: el dibujo y las tres opciones, sin cortar ninguna (${dGim?.alto} px de alto; la pregunta sigue nombrando la tarjeta)`);
+      await p.evaluate(() => [...document.querySelectorAll('.donde-entrenas .segmentos button')].find((b) => /Casa/.test(b.textContent)).click());
+      await p.waitForFunction(() => !document.querySelector('.donde-entrenas').classList.contains('donde-fila'), null, { timeout: 5000 }).catch(() => {});
+      await p.waitForTimeout(700);
+      const dCasa = await donde();
+      check(!!dCasa && !dCasa.fila && dCasa.titulo > 60 && dCasa.alto > dGim.alto + 40 && await p.locator('.donde-entrenas').getByRole('button', { name: /Tu material/ }).count() === 1,
+        `y en casa, la tarjeta entera, con su pregunta, «Tu material» y lo que cambia (${dCasa?.alto} px)`);
+      await p.evaluate(() => [...document.querySelectorAll('.donde-entrenas .segmentos button')].find((b) => /Gimnasio/.test(b.textContent)).click());
+      await p.waitForFunction(() => document.querySelector('.donde-entrenas').classList.contains('donde-fila'), null, { timeout: 5000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      await cerrarDialogos();
+      await revisar('la sesión, con «¿Dónde entrenas hoy?» en una fila');
       const deMas = vistas.filter(([, ps]) => ps.length > 1);
       check(vistas.length === 8 && deMas.length === 0 && vistas.filter(([, ps]) => ps.length === 1).length >= 6,
         `(orden 984) la primera vez, una pista por pantalla como mucho (${vistas.map(([n, ps]) => `${n}: ${ps.length}`).join(', ')})${deMas.length ? ` · de más: ${JSON.stringify(deMas)}` : ''}`);

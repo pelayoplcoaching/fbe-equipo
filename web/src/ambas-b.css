@@ -77,6 +77,17 @@ html.hay-descanso { scroll-padding-bottom: 7.5rem; }
 .donde-entrenas.donde-entrenas > * { grid-column: 1 / -1; }
 .donde-entrenas.donde-entrenas > .franja-pegada { grid-column: 1; width: 3.5rem; height: 3.5rem; margin: 0; aspect-ratio: auto; border-radius: var(--r-10); }
 .donde-entrenas.donde-entrenas > .franja-pegada + .separa { grid-column: 2; }
+/* (orden 969, 22/12/2026) En el gimnasio (lo de casi todos los dias), en una fila: el dibujo del sitio y las tres opciones;
+   la pregunta queda para el lector de pantalla. En casa o de viaje, la tarjeta entera, con su material y lo que cambia.
+   Solo donde caben las tres opciones con su icono: desde 390 px de ancho y con la letra normal. (Lo que va detras de la
+   pregunta, "+ .separa + *", son las tres opciones: sin nombrar su clase, que tiene estilos en otros archivos) */
+@media (min-width: 390px) {
+  :root:not([data-letra]) .donde-fila.donde-fila { position: relative; }
+  :root:not([data-letra]) .donde-fila.donde-fila:has(> .franja-pegada) { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  :root:not([data-letra]) .donde-fila.donde-fila > .franja-pegada { width: 2.75rem; height: 2.75rem; }
+  :root:not([data-letra]) .donde-fila.donde-fila > .separa { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root:not([data-letra]) .donde-fila.donde-fila > .franja-pegada + .separa + * { grid-column: 2; grid-row: 1; }
+}
 
 /* -- B61 - La tarjeta del ejercicio, por capas: la ayuda ("Por que esto?", "Dudas"), mas discreta que la pauta y las series */
 .ayu-ej-b.ayu-ej-b .btn-texto { color: var(--tinta-2); font-weight: 600; }

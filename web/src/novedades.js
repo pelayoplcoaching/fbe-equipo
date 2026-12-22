@@ -6,6 +6,9 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.368': {
+    // (22/12/2026: belleza 969, «la tanda de ordenar»: «¿Dónde entrenas hoy?», en una fila en el gimnasio. Sin hoja)
+  },
   '0.367': {
     // (22/12/2026: belleza 981 y 984, «la tanda de ordenar», bloques 5 y 6: la barra del coach y los dos vigilantes. Sin hoja)
   },
