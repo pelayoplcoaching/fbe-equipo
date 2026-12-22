@@ -36,7 +36,7 @@ for ((i = 0; i < n; i++)); do
   if [ ! -f "$datos/listo-$i" ]; then echo "PARO en $nom"; xcrun simctl io "$udid" screenshot "$out/paro-$nom.png" || true; break; fi
   if [ -n "${quiere:-}" ] && [ "$quiere" != "$tema" ]; then xcrun simctl ui "$udid" appearance "$quiere"; tema="$quiere"; sleep 2; fi
   xcrun simctl io "$udid" screenshot "$out/$nom.png" >/dev/null 2>&1
-  echo "$nom $(tr '\n' ' ' < "$datos/listo-$i")"
+  echo "$nom $(tr '\n' ' ' < "$datos/listo-$i")" | tee -a "$out/pasos.txt"
   touch "$datos/hecho-$i"
 done
 # más pequeñas (la mitad), para mirarlas sin que pesen

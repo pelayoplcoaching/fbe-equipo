@@ -116,7 +116,7 @@ var enGuionDePantallas: Bool {
 /// (los mira nativa/pantallas/hacer.sh). No está en la app que se sube a Apple.
 @MainActor
 final class GuionPantallas {
-    struct Paso: Decodable { let nombre: String; var js: String?; var hasta: String?; var pausa: Double? }
+    struct Paso: Decodable { let nombre: String; var js: String?; var hasta: String?; var pausa: Double?; var nativo: String? }
     private static var actual: GuionPantallas?
     private let pasos: [Paso]
     private let web: WKWebView
@@ -135,6 +135,19 @@ final class GuionPantallas {
 
     private func duerme(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000)) }
     private func deja(_ nombre: String, _ texto: String = "") { try? texto.write(to: carpeta.appendingPathComponent(nombre), atomically: true, encoding: .utf8) }
+
+    /// Lo que pasa por debajo en cada paso (queda en pasos.txt, con las capturas)
+    private func estado() -> String {
+        let v = web.window, r = v?.rootViewController, b = v?.windowScene?.statusBarManager
+        let ventanas = (v?.windowScene?.windows ?? []).map { "\(type(of: $0))\($0.isKeyWindow ? "*" : "")\($0.isHidden ? "-" : "")" }.joined(separator: ",")
+        return "[pide \(r?.preferredStatusBarStyle.rawValue ?? -1) sale \(b?.statusBarStyle.rawValue ?? -1) web \(Int(web.frame.height)) de \(Int(v?.bounds.height ?? 0)) encima \(r?.presentedViewController.map { "\(type(of: $0))" } ?? "nada") ventanas \(ventanas) fondo \(v?.backgroundColor?.description ?? "nada")]"
+    }
+    private func tocarNativo(_ que: String) {
+        guard let v = web.window, let r = v.rootViewController else { return }
+        if que == "barra" { r.setNeedsStatusBarAppearanceUpdate() }
+        if que == "ventana" { v.makeKey(); r.setNeedsStatusBarAppearanceUpdate() }
+        if que == "fondo" { v.backgroundColor = nil; r.setNeedsStatusBarAppearanceUpdate() }
+    }
 
     private func correr() async {
         // (hasta que la web está pintada: en el Mac de GitHub puede tardar)
@@ -158,7 +171,8 @@ final class GuionPantallas {
                 if !esta { nota += "no aparece: \(h)\n" }
             }
             await duerme(p.pausa ?? 1.5)
-            deja("listo-\(i)", nota)
+            if let n = p.nativo { tocarNativo(n); await duerme(1) }
+            deja("listo-\(i)", nota + estado())
             for _ in 0..<240 {
                 if FileManager.default.fileExists(atPath: carpeta.appendingPathComponent("hecho-\(i)").path) { break }
                 await duerme(0.25)
