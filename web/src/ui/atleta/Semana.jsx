@@ -75,9 +75,9 @@ function useSellos(sesiones, listo) {
 // Un título que se parte en varias líneas sin dejar «·» al principio de una ni el número lejos de su unidad
 const sinCortes = (t) => String(t || '').replace(/ \u00b7 /g, '\u00a0\u00b7 ').replace(/(\d) (d\u00edas?|semanas?|sesiones?)\b/g, '$1\u00a0$2');
 
-export function Semana({ programa, abrirSesion: abrirLaSesion, noLeidos = [], irA: irAPestana = null }) {
-  // (orden 968) la pista de esta pantalla se va sola al abrir una sesión o al cambiar de semana
-  const abrirSesion = (id) => { pistaHecha('semana'); abrirLaSesion(id); };
+export function Semana({ programa, abrirSesion, noLeidos = [], irA: irAPestana = null }) {
+  // (orden 968) la pista de esta pantalla ya no vuelve cuando cambias de semana (abrir una sesión no la quita: al volver,
+  // la pantalla tiene que estar donde estaba, tacto 244)
   const { api, atleta, propio } = useApp();
   const { datos: p, cargando, error, recargar } = programa;
   const [elegida, setElegida] = useState(null);

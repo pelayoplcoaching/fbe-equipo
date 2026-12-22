@@ -29,7 +29,7 @@ console.log('\nEl primer día en Fuerza (952 y 953)');
 console.log('\nLa semana vacía de quien va por su cuenta (954)');
 {
   const sem = leer('web/src/ui/atleta/Semana.jsx');
-  check(/export function Semana\(\{ programa, abrirSesion: abrirLaSesion, noLeidos = \[\], irA: irAPestana = null \}\)/.test(sem)
+  check(/export function Semana\(\{ programa, abrirSesion, noLeidos = \[\], irA: irAPestana = null \}\)/.test(sem)
     && /esPorSuCuenta\(atleta\) && !propio && irAPestana \? <button type="button" class="btn btn-peq" onClick=\{\(\) => irAPestana\('hoy'\)\}>Ver qué falta<\/button> : null/.test(sem), '«Ver qué falta» lleva a Hoy; con coach (o viéndose como atleta), nada');
 }
 

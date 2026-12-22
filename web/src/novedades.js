@@ -7,7 +7,7 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.365': {
-    // (22/12/2026: belleza 966-968, «la tanda de ordenar», bloque 3, primera parte: menos voces a la vez. Sin hoja)
+    // (22/12/2026: belleza 966-968, 971 en Progreso, 973 y 974, «la tanda de ordenar», bloque 3: menos voces a la vez. Sin hoja)
   },
   '0.364': {
     // (22/12/2026: belleza 958-965, «la tanda de ordenar», bloque 2: lo tuyo, lo primero. Las mismas cosas, mejor colocadas: sin hoja)

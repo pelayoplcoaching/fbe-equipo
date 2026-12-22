@@ -1461,8 +1461,14 @@ if (parte(PRINCIPAL)) try {
   check(await p.evaluate(() => JSON.stringify(window.__vib?.slice(-1))) === '[[16,70,32]]', 'con su vibración');
   await revisar('checkin-enviado');
   await p.locator('.tab', { hasText: 'Progreso' }).click();
+  // (orden 968, 22/12/2026) la pista de la primera vez, en una línea. Al cambiar de pestaña queda apuntada (ya ha servido)
+  // sin quitarse en el momento, para que nada suba bajo el dedo; la próxima vez que se abre Progreso ya no sale. (Va aquí,
+  // en la primera visita a Progreso de toda la prueba: lo apuntado es del móvil, no de la cuenta.)
+  await p.locator('#prog-cuerpo').waitFor();
+  check(await p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' }).count() === 1, 'la primera vez, Progreso explica en una línea para qué sirve');
   await subProgreso(p, 'cuerpo');
   await p.getByRole('heading', { name: 'Peso corporal' }).waitFor();
+  check(await p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' }).count() === 1 && await p.evaluate(() => localStorage.getItem('fbe-pista-progreso')) === 'true', 'y al cambiar de pestaña queda apuntada (ya ha servido), sin quitarse en el momento');
   // (orden 961) la cifra del peso, la de su sección (la cuenta de medallas de Logros es ya otra cifra, y va antes en la página)
   check((await p.locator('.seccion-peso .cifra .v').first().textContent()) === '58,4', 'el peso aparece en su progreso');
   check(await p.getByRole('heading', { name: 'Medidas' }).count() === 1, 'y sus medidas');
@@ -1490,6 +1496,7 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.tab', { hasText: 'Progreso' }).click();
   await p.locator('.anillos-semana').waitFor();
   check(await p.locator('.anillos-svg .celebra').count() === 0, 'al volver, ya no se celebra otra vez (una vez por anillo y semana)');
+  check(await p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' }).count() === 0, 'y la pista de Progreso, la segunda vez que se abre, ya no sale');
   // Con «reducir movimiento», el estado quieto (sin animaciones en los anillos)
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('fbe-anillos-')) localStorage.removeItem(k); });
@@ -1992,9 +1999,8 @@ if (parte(PRINCIPAL)) try {
   await discosAna.getByRole('button', { name: 'Ver mis logros' }).click();
   await p.locator('.logros').waitFor();
   check(await p.locator('.logro').count() === 7, 'en Progreso, sus 7 logros');
-  // (orden 968, 22/12/2026) la pista de la primera vez, en una línea; se va sola al cambiar de pestaña (más abajo)
-  const pistaProg = p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' });
-  check(await pistaProg.count() === 1, 'la primera vez, Progreso explica en una línea para qué sirve');
+  // (orden 968) la pista de Progreso ya se vio y se apuntó más arriba, con otra cuenta en este mismo móvil: no vuelve
+  check(await p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' }).count() === 0, 'la pista de Progreso no vuelve a salir (ya se apuntó en este móvil)');
   // v0.51: medallas de metal: el nivel dice el metal (y su canto lo distingue sin el color)
   const metales = await p.locator('.logro .logro-metal').allTextContents();
   check(metales.length === 7 && metales.every((m) => ['Bronce', 'Plata', 'Oro', 'Diamante', 'Sin medalla'].includes(m)) && metales.some((m) => m !== 'Sin medalla')
@@ -2050,7 +2056,6 @@ if (parte(PRINCIPAL)) try {
     'con el teclado, las flechas mueven el punto (y hay un resumen en texto)');
   check(await p.locator('.grafica .punto.record').count() >= 1, 'la gráfica del 1RM marca los récords');
   // v0.15: pistas la primera vez y «Tu día»
-  check(await pistaProg.count() === 0 && await p.evaluate(() => localStorage.getItem('fbe-pista-progreso')) === 'true', 'y al cambiar de pestaña se ha ido sola (ya ha servido) y no vuelve');
   await p.locator('.tab', { hasText: 'Hoy' }).click();
   const tuDia = p.locator('.tu-dia');
   await tuDia.waitFor();

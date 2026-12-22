@@ -175,9 +175,10 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.locator('.hoy-a-mano').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
       check(parseFloat(await p.evaluate(() => getComputedStyle(document.querySelector('nav.tabs')).borderTopLeftRadius)) >= 20, 'y arriba del todo, sin «Tu sesión», la barra vuelve a ser una cápsula');
-      // la pista de «Tu día» se va sola al tocar una fila de la lista (aquí, los hábitos: no saca de Hoy)
+      // la pista de «Tu día» queda apuntada al tocar una fila de la lista (aquí, los hábitos: no saca de Hoy), sin
+      // quitarse en el momento: lo de debajo no sube bajo el dedo. Ya no sale la próxima vez (se mira más abajo)
       await p.evaluate(() => document.querySelector('.tu-dia .fila-dia[data-tipo="habitos"]').click());
-      check(await hasta(async () => (await pistaDia.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-tu-dia')) === 'true', '(orden 968) y se va sola al tocar algo de la lista (y no vuelve)');
+      check(await hasta(() => p.evaluate(() => localStorage.getItem('fbe-pista-tu-dia') === 'true'), 3000) && await pistaDia.count() === 1, '(orden 968) al tocar algo de la lista queda apuntada, sin quitarse bajo el dedo');
       // (orden 967) Hoy, tres niveles: «El detalle de hoy» es una sola tarjeta con todo plegado, y lo demás va sin caja
       for (let y = 0; y < 4200; y += 600) { await p.evaluate((v) => window.scrollTo(0, v), y); await p.waitForTimeout(250); }
       const niveles = () => p.evaluate(() => {
@@ -202,13 +203,27 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.waitForTimeout(900);
       const pistaSem = p.locator('.pista[role="note"]');
       const txtSem = (await pistaSem.locator('p').first().textContent().catch(() => '')).trim();
+      const tiraY = () => p.evaluate(() => Math.round(document.querySelector('.semanas-tabs').getBoundingClientRect().top + scrollY));
+      const tira0 = await tiraY();
       await p.evaluate(() => { const x = [...document.querySelectorAll('.semanas-tabs button')]; (x.find((e) => e.getAttribute('aria-pressed') !== 'true') || x[0])?.click(); });
-      check(txtSem === 'Tu bloque entero. Para entrenar, vuelve a Hoy y toca «Empezar».' && await hasta(async () => (await pistaSem.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-semana')) === 'true',
-        `(orden 968) la de Semana, corta («${txtSem}»), se va sola al cambiar de semana`);
+      const apuntada = await hasta(() => p.evaluate(() => localStorage.getItem('fbe-pista-semana') === 'true'), 3000);
+      await p.waitForTimeout(400);
+      const tira1 = await tiraY();
+      check(txtSem === 'Tu bloque entero. Para entrenar, vuelve a Hoy y toca «Empezar».' && apuntada && await pistaSem.count() === 1 && Math.abs(tira1 - tira0) <= 1,
+        `(orden 968) la de Semana, corta («${txtSem}»): al cambiar de semana queda apuntada y la tira de semanas no se mueve (${tira0} → ${tira1} px)`);
       // (orden 974) cada sesión de la semana: los aparatos y una línea de texto (sin fichas con borde)
       const ses = await p.evaluate(() => { const d = document.querySelector('.semana-dias .dia.con-resumen, .dia.con-resumen'); if (!d) return null; const ch = d.querySelector('.dia-chips'); const c = (e) => getComputedStyle(e);
         return { txt: ch.textContent.trim(), cajas: [...ch.children].filter((x) => c(x).borderTopWidth !== '0px' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(c(x).backgroundColor)).length, pictos: d.querySelectorAll('.dia-pictos .picto').length, alto: Math.round(ch.getBoundingClientRect().height) }; });
       check(!!ses && ses.cajas === 0 && ses.pictos >= 1 && /unos \d+ min$/.test(ses.txt) && ses.alto <= 40, `(orden 974) en Semana, cada sesión con sus aparatos y una línea de texto («${ses?.txt}»: ${ses?.cajas} fichas con caja, ${ses?.alto} px)`);
+      // y a la vuelta ya no están: ni la de «Tu día» ni la de Semana
+      await irASeccion(p, 'Hoy');
+      await p.locator('.tu-dia').first().waitFor();
+      await p.waitForTimeout(500);
+      const sinDia = await pistaDia.count() === 0;
+      await irASeccion(p, 'Semana');
+      await p.locator('.semanas-tabs').waitFor();
+      await p.waitForTimeout(500);
+      check(sinDia && await pistaSem.count() === 0, '(orden 968) y la próxima vez que abres la pantalla ya no salen (ni la de «Tu día» ni la de Semana)');
       await revisar('una sola barra y pistas que se van solas');
     } finally { await ctx.close(); }
   }
