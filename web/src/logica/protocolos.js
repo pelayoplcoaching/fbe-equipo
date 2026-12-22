@@ -656,7 +656,7 @@ export const PROTOCOLOS = [
       ['Master y cols., Nat Med 2022', 'Unos 8.200 pasos al día, menos obesidad, apnea del sueño, reflujo y depresión (6.042 personas)', '10.1038/s41591-022-02012-w'],
       ['Buffey y cols., Sports Med 2022', 'Caminar un poco tras comer baja la glucosa más que estar sentado o de pie (metaanálisis)', '10.1007/s40279-022-01649-4'],
       ['Engeroff y cols., Sports Med 2023', 'El ejercicio después de comer baja la subida del azúcar (metaanálisis)', '10.1007/s40279-022-01808-7'],
-      ['Duran y cols., Med Sci Sports Exerc 2023', '5 minutos andando cada 30 minutos fue lo que más bajó el azúcar y la tensión de cinco pautas (11 personas)', 'pmid:36728338'],
+      ['Duran y cols., Med Sci Sports Exerc 2023', '5 minutos andando cada 30 minutos fue la única de cinco pautas que bajó el azúcar, y de las que más bajó la tensión (11 personas)', 'pmid:36728338'],
       ['Hamilton y cols., iScience 2022', 'Subir y bajar los talones sentado bajó la subida del azúcar (un solo laboratorio, pocos voluntarios)', '10.1016/j.isci.2022.104869'],
       ['Tudor-Locke y cols., Br J Sports Med 2018', 'Unos 100 pasos por minuto es intensidad moderada en adultos', '10.1136/bjsports-2017-097628'],
       ['Bratman y cols., Proc Natl Acad Sci U S A 2015', '90 minutos en un parque bajaron las vueltas a los problemas frente a una calle con tráfico (38 personas)', '10.1073/pnas.1510459112'],
