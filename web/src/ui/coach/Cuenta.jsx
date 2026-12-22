@@ -23,7 +23,7 @@ export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
   const [copia, setCopia] = useState(null);
   const [preparando, setPreparando] = useState(false);
   return (
-    <div class="contenido coach">
+    <div class="contenido coach coach-medio">
       <CabeceraGrande><Avatar nombre={perfil?.nombre || 'Coach'} foto={perfil?.foto} clase="grande" lleno ampliable perfilId={perfil?.id} /><div class="titulo"><h1>{perfil?.nombre || 'Cuenta'}</h1><div class="sub">{backend.auth.sesion()?.user.email}</div></div></CabeceraGrande>
       <BandaDemo />
       <AvisoMigraciones />

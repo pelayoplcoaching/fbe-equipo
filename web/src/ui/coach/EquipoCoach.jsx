@@ -26,7 +26,7 @@ export function EquipoCoach() {
     return () => window.removeEventListener('fbe-equipo-ir', alMuro);
   }, []);
   return (
-    <div class="contenido coach equipo">
+    <div class="contenido coach equipo coach-medio">
       <CabeceraGrande><div class="titulo"><h1>Equipo</h1><div class="sub">El muro de tus atletas: avisos, encuestas, retos y constancia</div></div></CabeceraGrande>
       <BandaDemo />
       <ConFichas><ConPerfiles>
