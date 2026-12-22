@@ -68,7 +68,7 @@ const ENCIMA = () => {
     #vf .vf-isla { position: absolute; top: 13px; left: 50%; width: 128px; height: 37px; margin-left: -64px; border-radius: 20px; background: #000; }
     #vf .vf-bateria { position: absolute; top: 19px; right: 32px; display: flex; gap: 6px; align-items: center; }
     #vf .vf-raya { position: absolute; bottom: 8px; left: 50%; width: 148px; height: 5px; margin-left: -74px; border-radius: 3px; background: currentColor; opacity: .9; }
-    #vf .vf-velo { position: absolute; inset: auto 0 0; height: 330px; background: linear-gradient(transparent, rgba(20,11,58,.82) 46%, rgba(20,11,58,.97)); opacity: 0; }
+    #vf .vf-velo { position: absolute; inset: auto 0 0; height: 370px; background: linear-gradient(transparent, rgba(20,11,58,.62) 26%, rgba(20,11,58,.95) 48%, rgba(20,11,58,.99)); opacity: 0; }
     #vf .vf-frase { position: absolute; font-variation-settings: normal; left: 26px; right: 26px; bottom: 62px; color: #fff; font-family: var(--f); font-weight: 800; font-stretch: var(--ancho-titulo); font-size: 33px; line-height: 1.12; letter-spacing: -.3px; text-wrap: balance; opacity: 0; }
     #vf .vf-dedo { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.42); box-shadow: 0 0 0 1.5px rgba(255,255,255,.75), 0 3px 14px rgba(20,11,58,.45); opacity: 0; }
   </style>

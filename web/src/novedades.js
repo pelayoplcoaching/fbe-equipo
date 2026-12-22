@@ -10,6 +10,7 @@ export const NOVEDADES = {
     // (21/12/2026: «de alto nivel», tanda 2, con el mismo permiso de Pelayo de las 21:42)
     atleta: [
       '«Tu sesión, en vídeo»: al compartir una sesión, un vídeo corto y vertical con tus cifras, listo para tus historias.',
+      'En los mensajes, los tuyos se distinguen mejor y las fotos van a ras de la burbuja.',
     ],
     coach: [
       'En el editor de sesiones, los kilos se ven enteros en el móvil. Y la búsqueda rápida vuelve a verse bien.',
