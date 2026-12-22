@@ -73,6 +73,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--morado); }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r-6); }
+/* (22/12/2026, visto en el simulador) en la app del movil, el anillo del foco solo con un teclado de verdad (Tab o flechas): al abrir
+   una pantalla o una hoja, el boton que recibe el foco salia recuadrado sin haberlo tocado. Los campos de escribir, siempre */
+html[data-sin-teclas] :focus-visible:not(input, textarea, select, [contenteditable]) { outline: none !important; }
 h1, h2, h3 { text-wrap: balance; margin: 0; }
 p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; font-stretch: 116%; font-weight: 700; letter-spacing: -0.01em; }
@@ -488,7 +491,8 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .editor-sesion { display: grid; gap: var(--esp-12); }
 .editor-sesion-cab { display: grid; grid-template-columns: 1fr 190px auto; gap: var(--esp-8); align-items: center; }
 @media (max-width: 640px) { .editor-sesion-cab { grid-template-columns: 1fr auto; }  }
-.tabla-pauta-env { overflow-x: auto; margin-inline: -4px; }
+.pauta-hueco { container: pauta / inline-size; min-width: 0; }
+.tabla-pauta-env { margin-inline: -4px; }
 .tabla-pauta { width: 100%; border-collapse: separate; border-spacing: 0 4px; min-width: 980px; font-size: var(--letra-14); }
 .tabla-pauta .col-ejercicio { min-width: 230px; }
 .tabla-pauta .btn-ejercicio { width: 100%; justify-content: flex-start; text-align: left; font-weight: 600; line-height: 1.25; padding-block: var(--esp-6); }
@@ -1789,10 +1793,10 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .chat-vacio { display: grid; justify-items: center; text-align: center; gap: var(--esp-8); padding: 36px var(--esp-16) var(--esp-20); margin: 0 auto; }
 .chat-dia { display: grid; gap: var(--esp-4); }
 .chat-sep { justify-self: center; margin: var(--esp-14) 0 var(--esp-8); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo-suave); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
-.burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; border-bottom-left-radius: var(--r-6); }
+.burbuja { position: relative; max-width: min(86%, 520px); border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); display: grid; justify-self: start; }
 /* (22/12/2026, visto en el simulador) la tuya, un punto mas intensa y con la misma sombra que la del otro: con el tema claro se
    perdia en el fondo (contraste 1,00; ahora, 1,1 a 1,2, como en las apps de mensajes) */
-.burbuja.mia { justify-self: end; background: color-mix(in srgb, var(--morado) 7%, var(--morado-suave)); border-bottom-left-radius: var(--r); }
+.burbuja.mia { justify-self: end; background: color-mix(in srgb, var(--morado) 7%, var(--morado-suave)); }
 .burbuja + .burbuja.mia, .burbuja.mia + .burbuja.mia { margin-top: 0; }
 .burbuja-texto { font-size: var(--letra-15-5); line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
 .burbuja-pie { display: flex; align-items: center; font-size: var(--letra-11-5); color: var(--tinta-3); font-variant-numeric: tabular-nums; }
@@ -1809,7 +1813,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .medio-chat-play { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-8) var(--esp-4) var(--esp-4); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--neutro-950) 72%, transparent); color: var(--blanco); font-size: var(--letra-12); font-weight: 700; }
 .medio-chat-play svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .chat-nota { text-align: center; padding: var(--esp-10) 0 0; }
-.chat-barra { position: fixed; left: 0; right: 0; z-index: var(--capa-pegado); bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+.chat-barra { position: fixed; left: 0; right: 0; z-index: var(--capa-pegado);
   padding: var(--esp-8) max(var(--esp-12), env(safe-area-inset-right, 0px)) var(--esp-8) max(var(--esp-12), env(safe-area-inset-left, 0px)); }
 /* (22/12/2026) la conversacion se funde con el fondo al llegar a la caja y no vuelve a salir por debajo: antes se cortaba en una
    raya y se veian trozos de mensajes alrededor del menu. Y sin cristal que recalcular al desplazarse */
@@ -2607,8 +2611,6 @@ button.cr-celda { cursor: pointer; }
 /* ---------- Chat: grupos, separadores pegados, fotos con hueco y «Mensajes nuevos» ---------- */
 .chat-sep { top: calc(var(--chat-sep-top, 64px) + env(safe-area-inset-top, 0px) + 4px); z-index: 3; box-shadow: var(--anillo-suave), 0 2px 8px -4px color-mix(in srgb, var(--noche-1) 25%, transparent); }
 .burbuja.sigue { margin-top: -2px; }
-.burbuja.suya.sin-cola { border-bottom-left-radius: var(--r); }
-.burbuja.mia.sin-cola { border-bottom-right-radius: var(--r); }
 .burbuja.sin-cola .burbuja-pie { position: absolute; }
 .medio-chat img { position: absolute; inset: 0; opacity: 0; transition: opacity var(--mov-medio) ease-out; }
 .medio-chat video { position: absolute; inset: 0; }
@@ -2986,6 +2988,10 @@ button.cr-celda { cursor: pointer; }
 .tab { color: var(--tinta-2); }
 .cabecera, body::before { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); }
 .cabecera-grande.compacta { background: var(--vidrio-cab); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: 0 1px 0 var(--vidrio-filo); }
+/* (22/12/2026) en el ordenador, arriba del todo la cabecera no lleva fondo (se veia su rectangulo sobre el degradado de la pagina): le
+   sale al empezar a bajar */
+@media (min-width: 900px) { .cabecera-grande:not(.compacta) { animation: cab-nace linear both; animation-timeline: scroll(root); animation-range: 0 20px; } }
+@keyframes cab-nace { from { background-color: transparent; } }
 .hoja-dialogo { background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: inset 0 1px 0 var(--vidrio-brillo); }
 @media (min-width: 700px) { .hoja-dialogo { box-shadow: inset 0 1px 0 var(--vidrio-brillo), var(--sombra-alta); } }
 @media (min-width: 900px) { .app.coach .tabs { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-right: var(--filo-fino) solid var(--linea); } }
@@ -2993,8 +2999,11 @@ button.cr-celda { cursor: pointer; }
   .tabs, .hoja-dialogo { background: var(--hoja); }
   .cabecera, body::before, .cabecera-grande.compacta { background: var(--tiza); }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+/* (y con los colores forzados, el alto contraste de Windows: sin desenfoques; el sistema pone los colores) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .tabs, .hoja-dialogo, .cabecera, body::before, .cabecera-grande.compacta, .hero-dia .toca-hoy, .portada-sesion .btn-icono, .portada-meta li { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tabs, .hoja-dialogo { background: var(--hoja) !important; }
   .cabecera, body::before, .cabecera-grande.compacta { background: var(--tiza) !important; }
   .tabs { box-shadow: 0 -1px 0 var(--linea) !important; }
@@ -3004,10 +3013,6 @@ button.cr-celda { cursor: pointer; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hero-dia .toca-hoy, .portada-meta li { background: color-mix(in srgb, var(--blanco) 14%, var(--hero)); }
   .portada-sesion .btn-icono { background: var(--tinta-noche); }
-}
-/* Colores forzados (Alto contraste de Windows): sin desenfoques; el sistema pone los colores */
-@media (forced-colors: active) {
-  .tabs, .hoja-dialogo, .cabecera, body::before, .cabecera-grande.compacta, .hero-dia .toca-hoy, .portada-sesion .btn-icono, .portada-meta li { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
 
 /* ---------- 3. Hoy: tres diales (constancia, carga y cómo llegas) ---------- */
@@ -3733,8 +3738,6 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .burbuja-fallo { z-index: 0; isolation: isolate; }
 
 /* El pico: en la primera burbuja de cada grupo (como WhatsApp); las siguientes, redondas */
-.burbuja.suya { border-bottom-left-radius: var(--r); }
-.burbuja.mia { border-bottom-right-radius: var(--r); }
 .burbuja.suya.cola { border-top-left-radius: var(--r-4); }
 .burbuja.mia.cola { border-top-right-radius: var(--r-4); }
 .burbuja.cola::before { content: ""; position: absolute; top: 0; width: 10px; height: 14px; background: inherit; }
@@ -3911,11 +3914,10 @@ html.hay-visor .chat-barra, html.hay-visor .chat-abajo { display: none; }
 }
 @media (forced-colors: active) { .burbuja.cola::before { display: none; } .burbuja-elegir-marca { forced-color-adjust: auto; } }
 /* (la hora va encima: la foto, el vídeo o el PDF dan el ancho a su burbuja) */
-.burbuja .medio-chat:not(.mini) { width: 280px; max-width: 100%; }
+.burbuja .medio-chat:not(.mini) { width: 280px; max-width: 100%; border-radius: var(--r-10); }
 /* (22/12/2026) una foto o un video, a ras de la burbuja con un filo de 4 px por los cuatro lados; y su texto no la ensancha: va al
    ancho de la foto (antes quedaba un hueco a la derecha) */
 .burbuja:has(> .medio-chat:not(.mini)) { padding: var(--esp-4); }
-.burbuja:has(> .medio-chat:not(.mini)) > .medio-chat { border-radius: var(--r-10); }
 .burbuja:has(> .medio-chat:not(.mini)) > .burbuja-cuerpo { width: 0; min-width: 100%; padding: 0 var(--esp-6) var(--esp-4); }
 .burbuja .doc-chat:not(.mini) { width: 300px; max-width: 100%; }
 .burbuja { grid-template-columns: minmax(0, 1fr); }
@@ -4892,25 +4894,24 @@ body.arrastre-en-curso { cursor: grabbing; user-select: none; -webkit-user-selec
 .tabla-pauta td[data-col="Kilos"] { min-width: 108px; }
 .tabla-pauta .col-ejercicio > .fbe-series-caja, .tabla-pauta .col-ejercicio > .atajos-previa { contain: inline-size; width: calc(100% + var(--sale)); margin-right: calc(-1 * var(--sale)); }
 .con-pasos { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: var(--esp-2); align-items: stretch; }
-.con-pasos .paso { min-height: 40px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta-2); }
+.con-pasos .paso { height: auto; min-height: 40px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja-2); color: var(--tinta-2); }
 .con-pasos .paso:hover { border-color: var(--morado); color: var(--morado); }
 .con-pasos .paso svg { width: var(--ico-14); height: var(--ico-14); }
 .detalle-cab, .detalle-fila { grid-template-columns: 24px 96px 116px 48px 32px; gap: var(--esp-4); }
 .tabla-pauta .con-pasos input.n { min-width: 0; padding-inline: var(--esp-2); }
 .deshacer-flotante { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 6; background: var(--hoja); box-shadow: var(--sombra); }
 @media (min-width: 900px) { .deshacer-flotante { bottom: 24px; right: 24px; } }
-@media (min-width: 700px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .detalle-series { width: 22.5rem; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .detalle-series { width: 22.5rem; } }
 .detalle-fila .con-pasos .paso { min-height: 36px; background: var(--hoja); }
 .detalle-acciones { gap: var(--esp-12); }
 .atajos-previa { gap: var(--esp-12); margin-top: var(--esp-6); }
 /* que columna se esta tocando: su nombre sale sobre la casilla al entrar en ella */
-@media (min-width: 700px) {
+@container pauta (min-width: 960px) {
 .tabla-pauta td[data-col] { position: relative; }
 .tabla-pauta td[data-col]:focus-within::before { content: attr(data-col); position: absolute; left: var(--esp-4); bottom: calc(100% - 6px); z-index: 3; padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--tinta); color: var(--hoja); font-size: var(--letra-11); font-weight: 600; white-space: nowrap; pointer-events: none; }
 }
 /* en pantallas anchas la tabla cabe entera: sus titulos se quedan arriba al bajar */
-@media (min-width: 1280px) {
-  .tabla-pauta-env { overflow-x: visible; }
+@container pauta (min-width: 960px) {
   .tabla-pauta-env .tabla-pauta > thead > tr > th { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 4; background: var(--hoja); padding-top: var(--esp-6); border-bottom: var(--filo-fino) solid var(--linea); }
 }
 .lista-elegir .elegir-fila { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
@@ -4927,22 +4928,22 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .vista-nombre { display: flex; align-items: baseline; gap: var(--esp-6); min-width: 0; }
 .vista-nombre > .disco { flex: none; align-self: center; }
 .vista-letra { font-weight: 700; color: var(--morado); }
-@media (max-width: 699px) {
+@container pauta (max-width: 959px) {
   .tabla-pauta-env .tabla-pauta tr[data-fila] > td.col-acciones { position: static; order: 0; grid-column: 1 / -1; padding: 0 var(--esp-4); }
   .tabla-pauta .acciones-fila { display: flex; justify-content: flex-end; gap: var(--esp-2); }
   .tabla-pauta .acciones-fila > span:empty { display: none; }
-  .tabla-pauta-env .tabla-pauta .col-ejercicio > .btn-ejercicio { margin-right: 0; width: 100%; }
-  .tabla-pauta .col-ejercicio > .fbe-series-caja, .tabla-pauta .col-ejercicio > .atajos-previa, .tabla-pauta .col-ejercicio > .detalle-series { contain: none; width: 100%; margin-right: 0; }
   .tabla-pauta .fbe-series thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .tabla-pauta .fbe-series tbody { display: table-row-group; }
   .tabla-pauta .fbe-series tbody td, .tabla-pauta .fbe-series tbody th { display: table-cell; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; }
   .tabla-pauta .fbe-series td::before { content: none; display: none; }
   .tabla-pauta td[data-col="Kilos"] { min-width: 0; }
-  .tabla-pauta .con-pasos > .paso { height: 40px; min-height: 0; }
-  .tabla-pauta td[data-col="Kilos"]::before { content: "Kilos"; }
+  .tabla-pauta .con-pasos > .paso { min-height: 0; }
   .tabla-pauta .fbe-series-caja.en-editor .fbe-series { width: 100%; table-layout: fixed; }
   .tabla-pauta .fbe-series thead th:first-child { width: 2.4rem; }
   .tabla-pauta .fbe-series thead th { white-space: normal; }
+}
+@container pauta (min-width: 600px) and (max-width: 959px) { .tabla-pauta-env .tabla-pauta tr[data-fila] > td.col-acciones { order: 1; flex: none; } }
+@media (max-width: 699px) {
   .editor-sesion-barra { flex-wrap: wrap; }
   .editor-sesion-barra > .menu-sesion { max-width: 150px; }
 }
@@ -4973,8 +4974,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .edh-fecha { display: flex; flex-wrap: wrap; gap: var(--esp-8); align-items: baseline; }
 .marca-buscador { margin-left: var(--esp-8); padding: 0 var(--esp-6); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--morado); font-weight: 600; }
 /* (v0.186) en bloque: en linea se montaba sobre la variante cuando el ejercicio no lleva ayuda de la guia entre medias */
-.tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; }
-@media (max-width: 699px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { width: 100%; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio { display: block; width: 12.5rem; min-height: 34px; margin: var(--esp-6) 0 0; } }
 
 /* ---------- v0.186: el editor manual, tercera tanda (como le fue, por programar, candado, nota solo para el coach, sin conexion) ---------- */
 .como-fue { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; }
@@ -4985,7 +4985,7 @@ input[type="checkbox"].elegir-marca:not(.interruptor) { width: 24px; height: 24p
 .nota-solo-coach svg { flex: none; width: var(--ico-14); height: var(--ico-14); }
 .tabla-pauta-env .tabla-pauta .col-ejercicio .nota-solo-coach input.variante { flex: 1; min-width: 0; width: auto; margin-top: 0; }
 /* La casilla del ejercicio es estrecha y lo de debajo se sale hacia la derecha (--sale), como la variante */
-@media (min-width: 700px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .nota-solo-coach { width: calc(100% + var(--sale, 0px)); max-width: 36rem; } }
+@container pauta (min-width: 960px) { .tabla-pauta-env .tabla-pauta .col-ejercicio > .nota-solo-coach { width: calc(100% + var(--sale, 0px)); max-width: 36rem; } }
 .pct-rm { margin-top: var(--esp-4); }
 .tabla-pauta tbody > tr.sin-guardar > td { background: var(--aviso-suave); }
 .guardado.pendiente { color: var(--alerta); font-weight: 600; }

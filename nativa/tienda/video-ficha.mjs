@@ -4,6 +4,7 @@
 //   FBE_FECHA=2026-12-17T18:30:00+01:00 node nativa/tienda/video-ficha.mjs <app> <salida> [escena,escena]
 // Deja un clip por escena (escena-*.mp4) y «ficha.mp4» (App Store). Con SIN_FRASE=1, los clips van sin frases (limpia-*.mp4) y sale
 // «bucle.mp4» (para la web: sin sonido y ligero) con su primera imagen. SOLO_MONTAR=1: junta los clips que ya hay.
+// VARIANTE=esencial: el de la página de FBE Esencial (la llegada, el plan y lo de dentro, con Tomás), con las frases de sus capturas.
 import { createRequire } from 'node:module';
 import { mkdirSync, existsSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -12,6 +13,7 @@ const { chromium } = createRequire(`${app}/package.json`)('playwright');
 const { servir } = await import(`${app}/test/servidor.mjs`);
 mkdirSync(out, { recursive: true });
 const LIMPIA = process.env.SIN_FRASE === '1', PRE = LIMPIA ? 'limpia' : 'escena';
+const ESENCIAL = process.env.VARIANTE === 'esencial';
 const FPS = 30, ANCHO = 443, ALTO = 960, INICIO = new Date(process.env.FBE_FECHA || '2026-12-17T18:30:00+01:00').getTime();
 
 // ------------------------------------------------------------------ el reloj de la página, en manos del guion
@@ -127,6 +129,48 @@ class Escena {
   async acabar() { this.ff.stdin.end(); await this.fin; await this.p.evaluate(() => window.__reloj.mano(false)); console.log('  ·', this.nombre, `${(this.n / FPS).toFixed(1)} s`); }
 }
 
+// (las escenas que tapan lo de abajo llevan la frase; las que se explican solas, no)
+// La app de iPhone, de mentira (la compra de Apple y «Continuar con Apple»): solo para que salga la llegada
+function capacitor() {
+  const vacio = async () => ({});
+  const oyente = async () => ({ remove: vacio });
+  const prod = (id, nombre, importe, periodo) => ({ id, nombre, descripcion: nombre, precio: `${String(importe).replace('.', ',')} €`, importe, moneda: 'EUR', periodo });
+  window.Capacitor = {
+    isNativePlatform: () => true,
+    Plugins: {
+      FbeApp: {
+        accesosRapidos: vacio, iaEstado: async () => ({ modelo: 'no', fotos: false, voz: 'no' }), indexar: vacio, borrarIndice: vacio, pedirValoracion: vacio,
+        comidaEstado: async () => ({ codigos: false, etiquetas: false, ia: 'no' }), addListener: oyente,
+        comprasEntorno: async () => ({ entorno: 'sandbox' }),
+        comprasProductos: async () => ({ productos: [
+          prod('fbe.esencial.entrenamiento.mensual', 'Esencial Entrenamiento', 19.99, 'mes'), prod('fbe.esencial.entrenamiento.anual', 'Esencial Entrenamiento', 199, 'año'),
+          prod('fbe.esencial.nutricion.mensual', 'Esencial Entreno y nutrición', 29.99, 'mes'), prod('fbe.esencial.nutricion.anual', 'Esencial Entreno y nutrición', 299, 'año'),
+        ] }),
+        comprasActivas: async () => ({ compras: [] }), comprasRestaurar: async () => ({ compras: [] }), comprasGestionar: vacio, comprasComprar: async () => ({ estado: 'cancelada' }),
+        entrarConApple: async () => ({ estado: 'cancelada' }),
+      },
+      FbeWidgets: { guardar: vacio, recoger: async () => ({ marcas: [] }), borrar: vacio, descansoEstado: async () => ({ activo: false }), seriesHechas: async () => ({ lista: [] }), addListener: oyente },
+      App: { addListener: oyente },
+      LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), schedule: vacio, cancel: vacio, addListener: oyente },
+      PushNotifications: { checkPermissions: async () => ({ receive: 'granted' }), addListener: oyente, getDeliveredNotifications: async () => ({ notifications: [] }), removeDeliveredNotifications: vacio },
+      StatusBar: { setStyle: vacio }, SplashScreen: { hide: vacio }, Health: { isAvailable: async () => ({ available: false }) },
+    },
+  };
+}
+async function abrirEsencial(llegada) {
+  const ctx = await nav.newContext({ viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'light', bypassCSP: true });
+  await ctx.addInitScript(RELOJ, INICIO); if (llegada) await ctx.addInitScript(capacitor);
+  await ctx.addInitScript((si) => { try { localStorage.setItem('fbe-escena-200', '1'); if (si) localStorage.setItem('fbe-probar-llegada', '1'); } catch { /* */ } }, llegada);
+  const p = await ctx.newPage(); p.setDefaultTimeout(20000);
+  p.on('pageerror', (e) => console.log('  ERROR', e.message.slice(0, 160)));
+  const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
+  await p.goto(`${base}/?demo=esencial`);
+  if (llegada) { await p.locator('.lle-portada').waitFor({ timeout: 30000 }); await p.waitForTimeout(1200); } else {
+    await p.getByRole('button', { name: /Tomás/ }).first().click(); await p.locator('nav.tabs').waitFor(); await p.waitForTimeout(2500); await cerrar(p);
+  }
+  await p.addStyleTag({ content: '.banda-demo, [data-banda-demo], .pista { display: none !important; } ::-webkit-scrollbar { display: none; }' });
+  return { ctx, p, cdp };
+}
 async function abrir() {
   const ctx = await nav.newContext({ viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'light', bypassCSP: true });
   await ctx.addInitScript(RELOJ, INICIO);
@@ -190,19 +234,50 @@ const ESCENAS = {
     await e.espera(0.2); await e.toca(p.locator('.chat .chat-enviar').first()); await e.espera(0.9);
   }, async (p) => { await ir(p, 'mensajes', '.chat'); await p.evaluate(() => { const fila = (el) => { let x = el; while (x?.parentElement && !/(^|\s)(chat-lista|chat-dia)(\s|$)/.test(x.parentElement.className || '')) x = x.parentElement; return x; }; for (const img of document.querySelectorAll('.chat [class*=burbuja] img')) fila(img)?.remove(); scrollTo(0, document.documentElement.scrollHeight); }); await p.waitForTimeout(700); }],
 };
+const boton = (p, n, exacto = true) => p.getByRole('button', { name: n, exact: exacto }).first();
+const LLEGADA = {
+  'e-portada': ['Tu plan de fuerza, ajustado cada semana', async (e, p) => { await e.espera(2.6); await e.espera(0.4); await e.toca(p.locator('.lle-portada').getByRole('button', { name: 'Empezar', exact: true })); }, async () => {}],
+  'e-preguntas': [null, async (e, p) => {
+    const da = async (l) => { await e.toca(l); await e.espera(0.12); };
+    await e.espera(0.7); await da(boton(p, /Ganar músculo/, false)); await da(boton(p, 'Siguiente')); await e.espera(0.35);
+    await da(boton(p, 'De 1 a 3 años')); await e.baja(330, 0.6); await da(p.getByRole('group', { name: 'Días a la semana' }).getByRole('button', { name: '4', exact: true }));
+    await da(p.getByRole('group', { name: 'Minutos por sesión' }).getByRole('button', { name: '60', exact: true })); await e.espera(0.2);
+  }, async (p) => { await p.locator('form.lle-preguntas').waitFor(); await p.waitForTimeout(900); }],
+  'e-plan': ['Tu rutina, según tu objetivo y tus días', async (e) => { await e.espera(1.5); await e.baja(420, 1.6); await e.espera(0.5); }, async (p) => {
+    await boton(p, 'Siguiente').click(); await boton(p, 'Gimnasio completo').click(); await boton(p, 'Siguiente').click();
+    const g = p.locator('form.lle-preguntas[data-paso="gustos"] fieldset.lle-pregunta'); await g.first().waitFor(); for (const x of await g.all()) await x.locator('.opciones button').first().click();
+    await boton(p, 'Ver mi plan').click(); await p.locator('.lle-plan').getByRole('heading', { name: 'Esta es tu rutina' }).waitFor(); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900);
+  }],
+};
+const DENTRO = {
+  'e-hoy': ['Tu sesión de hoy, lista', async (e) => { await e.espera(1.2); await e.baja(360, 1.3); await e.espera(0.4); }, (p) => ir(p, 'hoy', '.hero-dia')],
+  'e-revision': ['Cada semana, lo que cambia y por qué', async (e) => { await e.espera(3.4); }, async (p) => {
+    await ir(p, 'hoy', '.hero-dia'); const grupo = p.getByRole('button', { name: /Ver los \d+ avisos/ }).first(); if (await grupo.isVisible().catch(() => false)) { await grupo.click(); await p.waitForTimeout(800); }
+    const b = boton(p, 'Leer mi revisión'); await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForTimeout(2200); await p.locator('.historia-zona.siguiente').click(); await p.waitForTimeout(150);
+  }],
+  'e-progreso': ['Tu progreso, sin rellenar nada', async (e) => { await e.espera(1.2); await e.baja(560, 1.5); await e.espera(0.6); }, async (p) => { await p.keyboard.press('Escape'); await p.waitForTimeout(700); await cerrar(p); await ir(p, 'progreso', '.pestanas, [role=tablist]'); }],
+  'e-sesion': ['Apuntas y la app ajusta tu semana', async (e, p) => {
+    await e.espera(1.5); await e.toca(p.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true })); await e.espera(1.6);
+    const y = await p.evaluate(() => { const cab = document.querySelector('.sesion-vista > .cabecera').getBoundingClientRect().bottom; return scrollY + document.querySelector('.ejercicio').getBoundingClientRect().top - cab - 12; });
+    await e.baja(Math.max(0, y), 0.5); await e.espera(0.15);
+    for (let i = 0; i < 2; i++) { await e.toca(p.locator('.serie.activa .btn-hecha, .serie.activa button[aria-label^="Marcar"], .serie.activa .serie-ok').first()); await e.espera(0.9); }
+  }, async (p) => { await ir(p, 'hoy', '.hero-dia'); await p.locator('.hero-dia').getByRole('button', { name: /sesión/ }).first().click(); await p.locator('.portada-sesion').waitFor(); await p.waitForTimeout(1500); }],
+};
 // (la sesión, al final: si no, su aviso de «en curso» sale en las demás)
 const ORDEN = ['hoy', 'progreso', 'menu', 'recetas', 'mensajes', 'sesion', 'series'];
 const quiere = solo ? solo.split(',') : ORDEN;
-if (!process.env.SOLO_MONTAR) {
-  const { ctx, p, cdp } = await abrir();
-  for (const k of quiere) {
-    const [frase, guion, preparar] = ESCENAS[k];
+async function grabar({ ctx, p, cdp }, escenas, cuales) {
+  for (const k of cuales) {
+    const [frase, guion, preparar] = escenas[k];
     try {
       await preparar(p); const e = new Escena(p, cdp, `${PRE}-${k}`, LIMPIA ? null : frase); await e.empezar();
       try { await guion(e, p); } finally { await e.acabar(); }
     } catch (x) { console.log('  FALLA', k, String(x.message).split('\n')[0].slice(0, 200)); await p.evaluate(() => window.__reloj.mano(false)).catch(() => {}); await p.screenshot({ path: `${out}/falla-${k}.png` }).catch(() => {}); }
   }
   await ctx.close();
+}
+if (!process.env.SOLO_MONTAR) {
+  if (ESENCIAL) { const si = (o) => Object.keys(o).filter((k) => !solo || solo.split(',').includes(k)); if (si(LLEGADA).length) await grabar(await abrirEsencial(true), LLEGADA, si(LLEGADA)); if (si(DENTRO).length) await grabar(await abrirEsencial(false), DENTRO, si(DENTRO)); } else await grabar(await abrir(), ESCENAS, quiere);
 }
 await nav.close(); srv.close();
 
@@ -219,7 +294,8 @@ function montar(nombres, destino, { audio = true, alto = null, crf = null } = {}
   a.push('-r', String(FPS), '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.0', '-preset', 'slow', ...(crf ? ['-crf', String(crf)] : ['-b:v', '11M', '-maxrate', '12M', '-bufsize', '24M']), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', '-t', t.toFixed(3), destino);
   const r = spawnSync('ffmpeg', a); if (r.status) console.log(r.stderr.toString().slice(-600)); else console.log(destino, `${dura(destino).toFixed(1)} s`);
 }
-if (LIMPIA) {
+if (ESENCIAL) montar(['e-portada', 'e-preguntas', 'e-plan', 'e-hoy', 'e-sesion', 'e-revision', 'e-progreso'], `${out}/ficha-esencial.mp4`);
+else if (LIMPIA) {
   montar(['hoy', 'series', 'progreso', 'recetas'], `${out}/bucle.mp4`, { audio: false, alto: 1040, crf: 26 });
   spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${out}/bucle.mp4`, '-frames:v', '1', '-q:v', '4', `${out}/bucle.jpg`]);
 } else montar(['hoy', 'sesion', 'series', 'progreso', 'menu', 'recetas', 'mensajes'], `${out}/ficha.mp4`);

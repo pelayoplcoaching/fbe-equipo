@@ -73,6 +73,8 @@ export async function probarEditor184({ navegador, check, base = 'http://localho
     check(/Superserie/.test(titulos) && /Reps de/.test(titulos) && /Reps a/.test(titulos) && /Kilos/.test(titulos) && !/Súper\.|Reps mín/.test(titulos), 'los títulos de la tabla dicen lo que son: Superserie, Reps de, Reps a, Kilos');
     check(await sesion().locator('table.tabla-pauta > thead th').first().evaluate((el) => getComputedStyle(el).position) === 'sticky'
       && await p.evaluate(() => { const e = document.querySelector('.tabla-pauta-env'); return e.scrollWidth <= e.clientWidth + 1; }), 'en pantalla ancha la tabla cabe entera y sus títulos se quedan arriba al bajar');
+    // (22/12/2026) la clase «paso» de la sesión les daba 52 px y se metían debajo de la fila siguiente
+    check(await p.evaluate(() => [...document.querySelectorAll('.tabla-pauta td[data-col="Kilos"] .con-pasos')].every((c) => Math.abs(c.offsetHeight - document.querySelector('.tabla-pauta [data-celda="series"]').offsetHeight) < 2)), 'los kilos y sus botones miden lo mismo que las otras casillas');
     check(await deshacer().isDisabled(), 'al abrir no hay nada que deshacer');
 
     // --- + y − y deshacer

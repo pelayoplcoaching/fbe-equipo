@@ -110,6 +110,15 @@ const conCapacitor = (plataforma, plugins) => { globalThis.Capacitor = { isNativ
 }
 delete globalThis.Capacitor;
 check(/instalarTecladoNativo\(\)/.test(src('ui/app-arranque.js')), 'se instala al arrancar la app');
+{
+  // (22/12/2026) el anillo del foco, solo con un teclado de verdad
+  const { instalarFoco } = await import('../web/src/ui/app-arranque.js');
+  const at = new Set(), oye = {};
+  instalarFoco({ documentElement: { setAttribute: (k) => at.add(k), removeAttribute: (k) => at.delete(k) }, addEventListener: (n, f) => { oye[n] = f; } });
+  const nada = at.has('data-sin-teclas'); oye.keydown({ key: 'Escape', isTrusted: true }); oye.keydown({ key: 'Tab', isTrusted: false }); const sigue = at.has('data-sin-teclas');
+  oye.keydown({ key: 'Tab', isTrusted: true }); const con = !at.has('data-sin-teclas'); oye.pointerdown();
+  check(nada && sigue && con && at.has('data-sin-teclas') && /html\[data-sin-teclas\] :focus-visible:not\(input, textarea/.test(src('estilos.css')), 'en la app, el anillo del foco solo con Tab o flechas; al tocar la pantalla, fuera');
+}
 check(/:root\[data-teclado-sistema\] \.app \.tabs \{ display: none; \}/.test(src('estilos.css')) && /if \(e\?\.detail\?\.abierto\) \{ raizDoc\.style\.setProperty\('--teclado', '0px'\); raizDoc\.dataset\.teclado = ''; \}/.test(chat), 'con el teclado del sistema, el menú de abajo se esconde en toda la app y, en el chat, la caja va pegada abajo (data-teclado con --teclado a 0)');
 check(/hasAttribute\('data-teclado-sistema'\)/.test(chat), 'y arrastrar el chat hacia abajo también lo cierra');
 check(/window\.addEventListener\('fbe-teclado', alTeclado\)/.test(chat) && /barraTeclado\(false\)/.test(chat) && /barraTeclado\(true\)/.test(chat) && /if \(tecladoNativo\(\)\.activo\) \{/.test(chat), 'el chat: sin la barra, sigue abajo al abrirse y no pisa data-teclado');

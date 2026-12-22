@@ -78,7 +78,8 @@
 .cumples-hoy { display: flex; gap: var(--esp-10); align-items: flex-start; }
 .cumples-hoy > svg { flex: none; width: var(--ico-20); height: var(--ico-20); color: var(--oro-400); margin-top: 1px; }
 /* (v0.210) el nombre va dentro de la frase: sin el margen lateral del boton de texto (salia "Carlos Vera .") */
-.cumples-hoy .btn-texto { padding-inline: 0; }
+.cumples-hoy .btn-texto { position: relative; display: inline; min-height: 0; padding: 0; }   /* (dentro de una frase: sin abrir el renglon) */
+.cumples-hoy .btn-texto::after { content: ""; position: absolute; inset: calc(-1 * var(--esp-12)) calc(-1 * var(--esp-6)); }
 .lo-suyo-porque { margin: 0; display: grid; gap: var(--esp-4); font-size: var(--letra-17); line-height: 1.4; font-style: italic; }
 .lo-suyo-porque .t-sobre { font-style: normal; }
 .lo-suyo-datos { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-4) var(--esp-14); font-size: var(--letra-15); }

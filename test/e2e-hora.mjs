@@ -17,6 +17,11 @@ export async function probarHora({ navegador, check, base = 'http://localhost:41
     const barra = () => p.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]:not(#tc-portada)')].find((m) => !m.media || matchMedia(m.media).matches)?.content.toUpperCase());
     const NOCHE = '#1E1548';
     check(await barra() === NOCHE, 'y la hora, en blanco');
+    await p.evaluate(() => window.scrollTo(0, 5000)); await p.waitForTimeout(400);
+    const subida = await p.evaluate(() => ({ hoja: Math.round(document.querySelector('.acceso-caja').getBoundingClientRect().top), fondo: getComputedStyle(document.body, '::before').backgroundColor }));
+    check(subida.hoja < 51 && subida.fondo !== 'rgba(0, 0, 0, 0)' && await barra() !== NOCHE, `al subir la hoja hasta la hora, la franja vuelve y la hora va en negro (${JSON.stringify(subida)})`);
+    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
+    check(await barra() === NOCHE, 'y al bajar, otra vez el cielo');
     await p.locator('button.persona', { hasText: 'Ana' }).first().click();
     await p.locator('nav.tabs').waitFor();
     await p.locator('.bdia').first().waitFor();

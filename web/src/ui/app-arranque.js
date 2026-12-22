@@ -152,6 +152,16 @@ function instalarActualizaciones() {
   document.addEventListener('visibilitychange', mirar);
 }
 
+// ---------------------------------------------------------------- el anillo del foco, solo con un teclado de verdad
+// (22/12/2026) <html data-sin-teclas> hasta que se usa Tab o una flecha (un teclado conectado al iPhone o al iPad); al volver a tocar
+// la pantalla, otra vez sin anillo (la regla, en estilos.css). VoiceOver lleva su propio recuadro.
+export function instalarFoco(doc = document) {
+  const r = doc.documentElement;
+  r.setAttribute('data-sin-teclas', '');
+  doc.addEventListener('keydown', (e) => { if (e.isTrusted !== false && (e.key === 'Tab' || /^Arrow/.test(e.key))) r.removeAttribute('data-sin-teclas'); }, true);
+  doc.addEventListener('pointerdown', () => r.setAttribute('data-sin-teclas', ''), { capture: true, passive: true });
+}
+
 let hecho = false;
 export function arrancar() {
   if (hecho || typeof document === 'undefined') return;
@@ -159,6 +169,7 @@ export function arrancar() {
   try { instalarDescargas(); } catch { /* */ }
   try { instalarBarra(); } catch { /* */ }
   try { instalarActualizaciones(); } catch { /* */ }
+  try { instalarFoco(); } catch { /* */ }
   // (fluidez, 1.0.9) el teclado del sistema encoge la vista (teclado-nativo.js; sin el plugin, nada)
   try { instalarTecladoNativo(); } catch { /* */ }
   // (1.0.12) la barra de abajo con el cristal del iPhone, si está encendida en Ajustes (barra-cristal.js)

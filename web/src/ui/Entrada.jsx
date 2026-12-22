@@ -112,17 +112,18 @@ const PERSONAS_ESENCIAL = [
 ];
 
 
-// (diseño) Mientras se ve una pantalla de entrada, la barra del sistema sigue del color de la noche de la portada de
-// arranque (la franja de arriba de estas pantallas, en diseno.css, bloque 17): va la primera, que es la que manda
-function useBarraNoche() {
+// (diseño) Mientras se ve una pantalla de entrada, la barra del sistema sigue del color de la noche de la portada de arranque
+// (la franja de arriba de estas pantallas, en diseno.css, bloque 17). (22/12/2026) Y al subir la hoja hasta la hora del iPhone, la
+// franja vuelve y la hora va en negro: si no, lo escrito pasaba por debajo de ella
+function useHojaArriba(caja) {
+  const [arriba, setArriba] = useState(false);
   useEffect(() => {
-    const m = document.createElement('meta');
-    m.name = 'theme-color'; m.content = '#1E1548'; m.id = 'tc-entrada';
-    document.head.prepend(m);
-    return () => m.remove();
+    const mira = () => { const zona = parseFloat(getComputedStyle(document.body, '::before').height) || 0; setArriba(zona > 0 && (caja.current?.getBoundingClientRect().top ?? 999) < zona - 8); };
+    mira(); addEventListener('scroll', mira, { passive: true }); addEventListener('resize', mira);
+    return () => { removeEventListener('scroll', mira); removeEventListener('resize', mira); };
   }, []);
+  return arriba;
 }
-
 
 // (belleza 456, v0.294) Al entrar, la puerta se abre sin fotograma gris: la noche se queda puesta (un telón encima de todo,
 // con el mismo dibujo) hasta que lo siguiente está pintado (la bienvenida del día, que también es de noche, o Hoy con sus
@@ -206,8 +207,10 @@ function Marco({ vista = 'entrar', esencial = false, alEnviar = null, fondoDeSie
   const idPuerta = vista === 'activar' ? 'puerta-gimnasio' : 'puerta-lobo';
   const deNoche = hayImagen(idPuerta);
   const nombre = esencial ? 'FBE Esencial' : 'FBE Equipo';
-  useMarcaPagina('hay-puerta', deNoche);   // (el cielo, también detrás de la hora del iPhone: puerta.css)
-  useBarraDeNoche(deNoche);
+  const caja = useRef(null);
+  const tapada = useHojaArriba(caja);
+  useMarcaPagina('hay-puerta', deNoche && !tapada);   // (el cielo, también detrás de la hora del iPhone: puerta.css)
+  useBarraDeNoche(!tapada);
   const Caja = alEnviar ? 'form' : 'div';
   return (
     <div class={`app${deNoche ? ' pta-noche' : ''}`} data-acc={vista}>
@@ -225,7 +228,7 @@ function Marco({ vista = 'entrar', esencial = false, alEnviar = null, fondoDeSie
           <CieloHora clase="acceso-cielo" />
         </>
       ) : null}
-      <div class="acceso"><Caja class="acceso-caja" onSubmit={alEnviar || undefined}>
+      <div class="acceso"><Caja class="acceso-caja" ref={caja} onSubmit={alEnviar || undefined}>
         {!deNoche && <Marca nombre={nombre} />}
         {children}
       </Caja></div>
@@ -234,7 +237,6 @@ function Marco({ vista = 'entrar', esencial = false, alEnviar = null, fondoDeSie
 }
 
 export function Acceso() {
-  useBarraNoche();
   const { backend, modo } = useApp();
   // (alta, 2) con el enlace de la invitación, directamente «Activa tu cuenta», con su código
   const enlace = invitacionDelEnlace();
@@ -448,7 +450,6 @@ function CampoCodigo({ id, valor, alCambiar, ayuda = null }) {
 
 // Cuenta creada pero sin vincular a una ficha de atleta (el código falló o se confirmó el email en otro dispositivo)
 export function Vincular() {
-  useBarraNoche();
   const { backend, api, recargar, salir, perfil, codigoFallido } = useApp();
   // (Entrar con Apple, 16/12/2026) el nombre que dio Apple, a su perfil antes de comprar (de él sale el de su ficha)
   useEffect(() => {
@@ -512,7 +513,6 @@ export function Vincular() {
 
 // Tras abrir el enlace de recuperación: crear la contraseña nueva
 export function NuevaPassword() {
-  useBarraNoche();
   const { backend, recargar, aviso } = useApp();
   const [pass, setPass] = useState('');
   const [error, setError] = useState(null);
@@ -533,7 +533,6 @@ export function NuevaPassword() {
 
 // Segundo paso al entrar, para cuentas con la verificación en dos pasos activada
 export function SegundoPaso() {
-  useBarraNoche();
   const { backend, recargar, salir, modo } = useApp();
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState(null);

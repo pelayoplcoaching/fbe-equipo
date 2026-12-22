@@ -250,7 +250,7 @@
 
 /* -- 20 - El saludo del coach con el cielo de la hora (detras del texto y del dibujo) ------------------------------ */
 .cab-ilu > .cab-cielo { z-index: 0; }
-.cab-ilu > .cab-cielo .cielo-luna { right: 44%; }
+.cab-ilu > .cab-cielo .cielo-luna { right: 32%; }   /* (22/12/2026: a 44 %, en el movil caia encima del texto) */
 
 /* -- 21 - Pausa fuera de la pantalla (v0.209, rendimiento) ------------------------------------------------------------
    Lo que anima sin parar (el cielo de la hora, la llama de la racha) se para mientras no se ve: ui/marca-pagina.js le
