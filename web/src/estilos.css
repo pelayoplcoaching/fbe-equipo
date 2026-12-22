@@ -1667,6 +1667,8 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 @media (min-width: 560px) {
   .hero-dia { padding: var(--esp-22) var(--esp-22) var(--esp-20); grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: var(--esp-24); }
   .hero-dia > * { grid-column: 1 / -1; }
+  /* (22/12/2026) el cielo y el dibujo, de borde a borde: con una columna puesta, se quedaban en el hueco del texto y se veia el corte */
+  .hero-dia > :is([aria-hidden="true"], img, picture) { grid-column: auto; }
   .hero-dia > .hero-acciones, .hero-dia > .descanso-hoy, .hero-dia > .pila-s { grid-column: 1; }
   .hero-dia > .semana-resumen { grid-column: 2; border-top: 0; padding: 0 0 0 var(--esp-22); border-left: var(--filo-fino) solid rgba(255, 255, 255, .12); align-self: center; }
   .hero-dia .btn-hero { flex: 1 1 auto; max-width: 380px; white-space: nowrap; }
