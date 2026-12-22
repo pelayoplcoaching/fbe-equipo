@@ -42,8 +42,8 @@ console.log('\nProgreso (961 y 962)');
     '(961) en Progreso, el título y la cifra de Fuerza y del peso van en la cabecera de su pestaña (en la ficha del coach, donde estaban)');
   check(/<VistaProgreso atletaId=\{atleta\.id\} programa=\{programa\.datos\}[^>]* arriba \/>/.test(prog) && (prog.match(/<VistaProgreso /g) || []).length === 1 && !/<VistaProgreso [^>]* arriba/.test(leer('web/src/ui/coach/Ficha.jsx') + leer('web/src/ui/coach/SeguimientoPiezas.jsx')),
     '(961) solo en la pantalla del atleta');
-  check(/\{entrena && sub === 'resumen' && <CabeceraProgreso sub=\{sub\} \/>\}/.test(prog) && /<Logros salud=\{salud\} cab=\{\(t, v\) => <CabeceraProgreso sub="logros" cab=\{t\}>\{v\}<\/CabeceraProgreso>\} \/>/.test(prog)
-    && /if \(!lista\) return cab \? cab\(titulo, null\) : null;/.test(logros) && /cab\(titulo, <div class="cifra amb-cab-prog-v"><span class="v num">\{medallas\}<\/span><span class="u num">de \{total\} medallas<\/span><\/div>\)/.test(logros),
+  check(/\{entrena && sub === 'resumen' && <CabeceraProgreso sub=\{sub\} \/>\}/.test(prog) && /<Logros salud=\{salud\} cab=\{\(t, n, de\) => <CabeceraProgreso sub="logros" cab=\{t\}>\{n != null \? <div class="cifra amb-cab-prog-v"><span class="v num">\{n\}<\/span><span class="u num">de \{de\} medallas<\/span><\/div> : null\}<\/CabeceraProgreso>\} \/>/.test(prog)
+    && /if \(!lista\) return cab \? cab\(titulo\) : null;/.test(logros) && /\{cab \? cab\(titulo, medallas, total\) : <div class="seccion-cab">/.test(logros),
     '(961) una sola cabecera por pestaña: la de Logros lleva la cuenta de medallas (y sale desde el principio, antes de que lleguen)');
   check(/<div class="amb-cab-prog" aria-hidden=\{cab \? undefined : 'true'\}>/.test(prog) && /\{children \|\| <span class="amb-cab-prog-t" aria-hidden="true">\{texto\}<\/span>\}/.test(prog),
     '(961) con título deja de ser un adorno (el lector de pantalla la lee); sin cifra, el rótulo de siempre');

@@ -152,6 +152,43 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
     } finally { await ctx.close(); }
   }
 
+  // ------------------------------------------------------------ Ana: una sola barra abajo, y las pistas que se van solas
+  // (22/12/2026, belleza 966 y 968, «la tanda de ordenar», bloque 3)
+  {
+    const ctx = await nuevo();
+    try {
+      await entrar('/?demo', /Ana/);
+      // (ojo: el aro de «Tu día» lleva un círculo que también se llama «pista»; la pista de la primera vez es la nota)
+      const pistaDia = p.locator('.tu-dia .pista[role="note"]');
+      const txtDia = (await pistaDia.locator('p').first().textContent().catch(() => '')).trim();
+      check(txtDia === 'Esta lista es lo que te toca hoy. Lo demás es detalle.', `(orden 968) la pista de «Tu día», en una línea («${txtDia}»)`);
+      await p.evaluate(() => window.scrollTo(0, 900));
+      await p.locator('.hoy-a-mano').waitFor({ timeout: 8000 });
+      await p.waitForFunction(() => !document.querySelector('.hoy-a-mano').getAnimations().some((x) => x.playState === 'running'), null, { timeout: 4000 }).catch(() => {});
+      const b = await p.evaluate(() => {
+        const r = (q) => document.querySelector(q).getBoundingClientRect(), c = (q) => getComputedStyle(document.querySelector(q));
+        const m = r('.hoy-a-mano'), t = r('nav.tabs');
+        return { hueco: Math.round((t.top - m.bottom) * 10) / 10, dx: Math.round((Math.abs(m.left - t.left) + Math.abs(m.right - t.right)) * 10) / 10, rm: c('.hoy-a-mano').borderBottomLeftRadius, rt: c('nav.tabs').borderTopLeftRadius, rb: parseFloat(c('nav.tabs').borderBottomLeftRadius) };
+      });
+      check(Math.abs(b.hueco) <= 1 && b.dx <= 2 && b.rm === '0px' && b.rt === '0px' && b.rb >= 20,
+        `(orden 966) al bajar por Hoy, «Tu sesión» y las pestañas son una sola pieza: sin hueco (${b.hueco} px), del mismo ancho (${b.dx}) y con las esquinas de una tarjeta (${b.rm}, ${b.rt}, ${b.rb})`);
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.locator('.hoy-a-mano').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
+      check(parseFloat(await p.evaluate(() => getComputedStyle(document.querySelector('nav.tabs')).borderTopLeftRadius)) >= 20, 'y arriba del todo, sin «Tu sesión», la barra vuelve a ser una cápsula');
+      // la pista de «Tu día» se va sola al tocar una fila de la lista (aquí, los hábitos: no saca de Hoy)
+      await p.evaluate(() => document.querySelector('.tu-dia .fila-dia[data-tipo="habitos"]').click());
+      check(await hasta(async () => (await pistaDia.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-tu-dia')) === 'true', '(orden 968) y se va sola al tocar algo de la lista (y no vuelve)');
+      await irASeccion(p, 'Semana');
+      await p.waitForTimeout(900);
+      const pistaSem = p.locator('.pista[role="note"]');
+      const txtSem = (await pistaSem.locator('p').first().textContent().catch(() => '')).trim();
+      await p.evaluate(() => { const x = [...document.querySelectorAll('.semanas-tabs button')]; (x.find((e) => e.getAttribute('aria-pressed') !== 'true') || x[0])?.click(); });
+      check(txtSem === 'Tu bloque entero. Para entrenar, vuelve a Hoy y toca «Empezar».' && await hasta(async () => (await pistaSem.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-semana')) === 'true',
+        `(orden 968) la de Semana, corta («${txtSem}»), se va sola al cambiar de semana`);
+      await revisar('una sola barra y pistas que se van solas');
+    } finally { await ctx.close(); }
+  }
+
   // ------------------------------------------------------------ Tomás: su revisión semanal
   {
     const ctx = await nuevo();

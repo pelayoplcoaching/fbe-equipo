@@ -12,7 +12,7 @@ import { sonarFBE } from '../sonido.js';
 import { Fragment } from 'preact';
 import { GuiaSugerida, MitoDeLaSemana } from '../GuiasHoy.jsx';
 import { pedirSubProgreso } from './sub-progreso.js';
-import { FinDePagina, Siluetas, Reserva, useApp, useCarga, Icono, Disco, Cargando, Vacio, ErrorCaja, Marca, Hoja, Paso, usePreferencia, cuando, Pista, Avatar, useApuntar, IcoIos, CapaIcono } from '../comunes.jsx';
+import { FinDePagina, Siluetas, Reserva, useApp, useCarga, Icono, Disco, Cargando, Vacio, ErrorCaja, Marca, Hoja, Paso, usePreferencia, cuando, Pista, pistaHecha, Avatar, useApuntar, IcoIos, CapaIcono } from '../comunes.jsx';
 import { resumenDia, ordenDia, colocarDia } from '../../logica/dia.js';
 import { BandaConexion, BandaDemo } from '../App.jsx';
 import { VerArchivo } from '../archivos-perezoso.jsx';
@@ -460,6 +460,7 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
     if (!sinMovimiento()) setTimeout(() => ir(false), 320);
   };
   const ir = (x) => {
+    pistaHecha('tu-dia');
     if (x.accion === 'sesion' && x.sesionId) abrirSesion(x.sesionId);
     else if (x.accion === 'sesion' || x.accion === 'semana' || x.accion === 'plan') { abrirPlegableHoy('semana'); bajarA('.semana-dias'); }
     else if (x.accion === 'habitos') { abrirPlegableHoy('habitos'); bajarA('.seccion-habitos'); }
@@ -502,7 +503,7 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
           </li>
         ))}
       </ul>}
-      <Pista id="tu-dia">Esta lista es lo que te toca hoy. Lo demás de esta pantalla es detalle: puedes mirarlo o no.</Pista>
+      <Pista id="tu-dia">Esta lista es lo que te toca hoy. Lo demás es detalle.</Pista>
       {/* (belleza 557 ◆) sin sesión por empezar (ese día manda su cápsula, BarraEmpezar), lo siguiente de la lista queda a mano */}
       {sigueDia && <LoSiguiente key={sigueDia.id} item={sigueDia} ir={() => ir(sigueDia)} />}
       {tarea && <HojaTarea tarea={tarea} salud={salud} alCerrar={() => setTarea(null)} alCambiar={() => dia.recargar(true)}

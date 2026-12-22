@@ -15,7 +15,7 @@
 import { sonarFBE } from '../sonido.js';
 import { notaRpe } from '../../logica/sonido.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Icono, useApp } from '../comunes.jsx';
+import { Icono, useApp, pistaHecha } from '../comunes.jsx';
 import { sinMovimiento } from '../transiciones.js';
 import { Placas } from '../Herramientas.jsx';
 import { num } from '../../logica/calculos.js';
@@ -119,6 +119,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     // (revisión M2) lo que estaba a medio escribir se suelta antes (el cambio que pasa a las siguientes, con su aviso) y no
     // queda pendiente: así, al soltar el campo después, no se vuelve a guardar la serie
     for (const c of Object.keys(inicio.current)) comprometer(c);
+    pistaHecha('sesion');   // (orden 968) con la primera serie marcada, la pista de la sesión ya ha servido
     cambiar('kg', fmt(v.kg, 2)); cambiar('reps', fmt(v.reps, 0));
     setRecien(true);
     // (diseño, tanda 47) más que la última vez en esta misma serie: una pastilla verde con la diferencia (más kilos; o,
@@ -265,6 +266,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     // (revisión M2) como «Hecha» en el teclado: primero se suelta el campo que se editaba (se guarda lo escrito y el cambio
     // pasa a las siguientes, con su aviso) y se cierra el teclado; luego se marca
     if (campoRef.current || dentro(document.activeElement)) cerrar();
+    pistaHecha('deslizar-serie');
     marcar();
   };
   // (tras un deslizamiento o una pulsación larga, el clic que viene detrás no cuenta: ni marca ni enfoca otra cosa)

@@ -18,7 +18,7 @@ import { InformeBloque, ListaInformes } from '../InformeBloque.jsx';
 import { usePestanasDeslizables } from '../deslizar.js';
 import { tendenciaFuerza, textoTendencia } from '../../logica/tendencia-fuerza.js';
 import { EstadoEjercicio } from './Progresar.jsx';
-import { FinDePagina, CabeceraGrande, Siluetas, Reserva, useApp, useCarga, ErrorCaja, Grafica, GraficaPeso, GraficaFantasma, Vacio, Icono, Hoja, Paso, Segmentos, Pista, useAncho, Odometro, CifraSube, Pestanas } from '../comunes.jsx';
+import { FinDePagina, CabeceraGrande, Siluetas, Reserva, useApp, useCarga, ErrorCaja, Grafica, GraficaPeso, GraficaFantasma, Vacio, Icono, Hoja, Paso, Segmentos, Pista, pistaHecha, useAncho, Odometro, CifraSube, Pestanas } from '../comunes.jsx';
 import { metaFuerza, metaPeso, ritmoFrenteMeta, CuerpoEnCifras, MiniLinea, BloqueAros, LineaAncha } from './ProgresoPiezas.jsx';
 import { Ampliable, GraficaComparar, FlechaCifra, DiasSemanaMini, EscaleraRecords, PodioRecords, useTrofeosNuevos } from './ProgresoPiezas2.jsx';
 import { periodoAnterior, compararEjercicios, cifrasFrente, serieCifras, escaleraRecords, musculosRecord, diasCheckin } from '../../logica/progreso-visual-2.js';
@@ -1021,7 +1021,9 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
   const llegando = [progreso, constancia, semanas].some((c) => c.cargando && !c.datos);
   // La sub-pestaña: Resumen, salvo que se haya pedido otra al venir («Ver la gráfica» del peso, «Ver mis logros»)
   const [sub, setSub] = useState(() => tomarSubProgreso() || 'resumen');
-  const desliz = usePestanasDeslizables(SUBS_PROGRESO, sub, setSub);
+  // (orden 968) la pista de la pantalla se va sola al cambiar de pestaña; la de quien solo lleva la nutrición (sin pestañas), al salir
+  const desliz = usePestanasDeslizables(SUBS_PROGRESO, sub, (s) => { pistaHecha('progreso'); setSub(s); });
+  useEffect(() => () => pistaHecha('progreso-nutricion'), []);
   useEffect(() => {
     const al = (e) => { const pedida = tomarSubProgreso() || e.detail; if (SUBS_PROGRESO.some(([k]) => k === pedida)) { setSub(pedida); window.scrollTo(0, 0); } };
     window.addEventListener(EVENTO_SUB_PROGRESO, al);
@@ -1030,8 +1032,8 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
   return (
     <div class="contenido">
       <CabeceraGrande><div class="titulo"><h1>Tu progreso</h1></div>{esPorSuCuenta(atleta) && !propio && <BotonAyuda pantalla="progreso" />}</CabeceraGrande>
-      {entrena ? <Pista id="progreso" icono="progreso">Todo lo de aquí sale solo de lo que apuntas en cada sesión y en el check-in. No tienes que rellenar nada: entra de vez en cuando a ver cómo vas.</Pista>
-        : <Pista id="progreso-nutricion" icono="progreso">Aquí ves tu peso, tus medidas y tu nutrición: sale de lo que apuntas en Hoy y en el check-in.</Pista>}
+      {entrena ? <Pista id="progreso" icono="progreso">Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.</Pista>
+        : <Pista id="progreso-nutricion" icono="progreso">Sale de lo que apuntas en Hoy y en el check-in.</Pista>}
       {/* Cuatro sub-pestañas en lugar de una página de once pantallas. Todo sigue pintado (las cifras y las gráficas ya
           están cargadas): la sub-pestaña solo decide qué grupo se ve (diseno.css). A quien solo se le lleva la nutrición
           le queda una página corta, sin sub-pestañas. */}
@@ -1054,7 +1056,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           <Reserva id="prog-meses"><TusMeses salud={salud} /></Reserva>
           {entrena && <Reserva id="prog-bloques"><TusBloques salud={salud} /></Reserva>}
         </Grupo>
-        <Grupo g="logros">{entrena && <Logros salud={salud} cab={(t, v) => <CabeceraProgreso sub="logros" cab={t}>{v}</CabeceraProgreso>} />}</Grupo>
+        <Grupo g="logros">{entrena && <Logros salud={salud} cab={(t, n, de) => <CabeceraProgreso sub="logros" cab={t}>{n != null ? <div class="cifra amb-cab-prog-v"><span class="v num">{n}</span><span class="u num">de {de} medallas</span></div> : null}</CabeceraProgreso>} />}</Grupo>
         <VistaProgreso atletaId={atleta.id} programa={programa.datos} constanciaDada={constancia} progresoDado={progreso} entrenamiento={entrena} irA={irA} salud={salud} objetivosDados={objetivos} arriba />
         <Grupo g="cuerpo">
           {/* (salud 8) su descanso y su actividad, desde Salud del iPhone */}

@@ -1846,9 +1846,14 @@ const apartar = (alHecho) => {
 
 // Una pista corta la primera vez que se ve una pantalla (se cierra con «Entendido» y no vuelve). Para que la app,
 // con todo lo que hace, se entienda sola.
+// (orden 968, 22/12/2026) Y se va sola cuando haces lo que explica: quien lo hace llama a pistaHecha(id) (si la pista no
+// está en pantalla, no hace nada).
+const pistasVivas = {};
+export const pistaHecha = (id) => { pistasVivas[id]?.(true); };
 export function Pista({ id, children, icono = 'pregunta' }) {
   const [vista, setVista] = usePreferencia(`fbe-pista-${id}`, false);
   const t = useTresLineas(vista);
+  pistasVivas[id] = vista ? null : setVista;
   if (vista) return null;
   return (
     <div class="pista" role="note" {...apartar(() => setVista(true))}>

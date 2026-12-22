@@ -145,7 +145,8 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
 
     // ---------------------------------------------------------------- la pista de la primera vez
     const pistaD = p.locator('.pista', { hasText: 'Desliza una serie a la derecha' });
-    check(await hay(pistaD, 1) && /Mantenla pulsada para abrir el teclado/.test(await pistaD.textContent()), 'la primera vez, en el móvil, una pista: deslizar para marcar y mantener pulsado para el teclado');
+    // (orden 968, 22/12/2026) la pista, en una línea: solo lo de deslizar (lo de mantener pulsado para el teclado ya no va en ella)
+    check(await hay(pistaD, 1) && /^Desliza una serie a la derecha para marcarla como hecha\.\s*Entendido$/.test((await pistaD.textContent()).trim()), 'la primera vez, en el móvil, una pista de una línea: deslizar para marcar');
     await pistaD.getByRole('button', { name: 'Entendido' }).click();
     check(await hay(pistaD, 0), 'y con «Entendido» no vuelve');
 

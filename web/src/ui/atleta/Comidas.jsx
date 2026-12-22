@@ -70,7 +70,7 @@ export function Comidas({ salud, recargarConsentimientos, irA }) {
         {!r ? (!recetario.error && <Siluetas forma="tarjetas" n={3} texto="Cargando tus comidas" />) : vista === 'menu' ? (
           !salud ? <SinConsentimiento darConsentimiento={darConsentimiento} /> : (
             <>
-              <Pista id="menu-semana" icono="calendario">Elige qué vas a comer cada día de entre tus recetas (o escríbelo). Ves cómo cuadra con tu plan y, al final, la lista de la compra.</Pista>
+              <Pista id="menu-semana" icono="calendario">Elige qué comes cada día; al final tienes la lista de la compra.</Pista>
               <MenuSemana atletaId={atleta.id} recetario={rMenu} planes={planes.datos || []} />
             </>
           )

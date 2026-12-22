@@ -7,7 +7,7 @@ import { trasElCheckin, queHacerConMolestia, queHacerDolor, URL_SEMAFORO, APARTA
 import { ZONAS_DOLOR, intensidadDe } from '../../logica/dolor.js';
 import { GuiaSugerida } from '../Guias.jsx';
 import { ocasionesDeCheckin } from '../../logica/guias.js';
-import { CabeceraGrande, Siluetas, useApp, useCarga, ErrorCaja, Paso, Segmentos, Icono, Pista } from '../comunes.jsx';
+import { CabeceraGrande, Siluetas, useApp, useCarga, ErrorCaja, Paso, Segmentos, Icono, Pista, pistaHecha } from '../comunes.jsx';
 import { Regla } from '../Regla.jsx';
 import { LOBO_CAJA, loboD } from '../lobo-trazo.js';
 import { Hilo } from '../Hilo.jsx';
@@ -282,7 +282,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
   const ultimoPeso = pesos[0];
   const ultimasMedidas = datos.datos.medidas?.[0] || null;
   const yaEnviado = !!datos.datos.checkin;
-  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+  const set = (k) => (v) => { pistaHecha('checkin'); setF((x) => ({ ...x, [k]: v })); };
   // (v0.256) de 0 a 10: quien va por su cuenta, con la 109 y si esa semana no tiene ya molestias de las de antes (de 0 a 3)
   const escala10 = suyo && con109 && !(datos.datos.molestias || []).some((m) => m.valor == null);
   const intens10 = Object.fromEntries(Object.entries(dolor10).map(([z, v]) => [z, intensidadDe(v) ?? 0]));
@@ -505,7 +505,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
           {lunes === estaSemana ? 'Semana pasada' : 'Esta semana'}
         </button>
       </CabeceraGrande>
-      <Pista id="checkin" icono="checkin">Una vez a la semana, un minuto: una pregunta por pantalla. Las de una sola respuesta pasan solas a la siguiente; al final repasas todo y lo envías. No hace falta rellenarlo todo.</Pista>
+      <Pista id="checkin" icono="checkin">Un minuto a la semana. No hace falta rellenarlo todo.</Pista>
       {/* (alta, 50) quien va por su cuenta: para qué es su check-in (nadie lo contesta uno a uno) */}
       {suyo && !yaEnviado && <p class="peq secundario alta-checkin">Tu check-in queda en tu progreso: así ves cómo duermes, cómo llegas y cómo vas de una semana a otra. Pelayo no lo contesta uno a uno; {escala10 ? 'si marcas una molestia de 3 o más sobre 10' : 'si marcas una molestia moderada o grave'}, le sale como aviso.</p>}
       {/* (054) su semana de un vistazo, para que conteste con los datos delante */}

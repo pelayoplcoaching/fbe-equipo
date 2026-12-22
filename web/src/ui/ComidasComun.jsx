@@ -5,7 +5,7 @@
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { imagenComida, imagenReceta } from '../logica/imagenes.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Reserva, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, copiar, Segmentos, usePorTramos, useApuntar } from './comunes.jsx';
+import { useApp, useCarga, Reserva, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, copiar, Segmentos, usePorTramos, useApuntar, pistaHecha } from './comunes.jsx';
 import { COLOR_MACRO, MacrosDia } from './NutricionComun.jsx';
 import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
@@ -491,7 +491,7 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, yaPuesto = 
   const [prot, setProt] = useState(null);
   const [ocupado, una] = useUnaVez();
   const guardar = (datos) => una(async () => {
-    try { await api.apuntarMenu(atletaId, { fecha, toma, ...datos }); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
+    try { await api.apuntarMenu(atletaId, { fecha, toma, ...datos }); pistaHecha('menu-semana'); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
   });
   const repetir = (g) => una(async () => {
     try { await api.repetirMenu(atletaId, filaRepetida(g.e, { fecha, toma, conReceta: enRecetario(g.e.receta_id) })); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }

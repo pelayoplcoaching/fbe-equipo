@@ -351,9 +351,6 @@
 .prot-fila-ico:not(#n)[data-sec] { background: color-mix(in srgb, var(--sec) 14%, var(--hoja)); color: var(--sec); }
 .prot-fila-ico:not(#n)[data-ok] { background: var(--ok-suave); color: var(--ok); }
 
-/* 51 La banda del cielo sobre la ilustracion de portada, con el sol o la luna */
-.prot-banda:not(#n) { position: absolute; inset: 0 0 auto; z-index: 1; height: 42%; padding: var(--esp-10); background: linear-gradient(var(--oklab,) to bottom, color-mix(in srgb, var(--cielo, var(--oro)) 46%, transparent), transparent); color: var(--blanco); pointer-events: none; }
-.prot-banda-ico:not(#n) { display: inline-grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: color-mix(in srgb, var(--cielo, var(--oro)) 70%, var(--negro)); }
 /* 63 Titulos pequenos entre bloques */
 .prot-h-bloque:not(#n) { margin: var(--esp-6) 0 calc(-1 * var(--esp-4)); color: var(--tinta-2); }
 .prot-h-pronto:not(#n) { margin-top: var(--esp-14); }

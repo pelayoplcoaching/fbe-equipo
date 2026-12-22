@@ -45,6 +45,18 @@ html.hay-a-mano .contenido { padding-block-end: calc(var(--tabs-hueco) + 3.5rem 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .hoy-a-mano.hoy-a-mano { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+/* (orden 966, 22/12/2026) Una sola pieza: "Tu sesion" va pegada a la barra, sin hueco entre las dos (antes asomaba el contenido
+   por medio), del mismo ancho tambien al bajar (se encoge con ella, desde el mismo punto) y con las esquinas de una sola
+   tarjeta. En el ordenador (la barra es un menu a la izquierda) y con la barra de cristal del iPhone, como estaba. */
+@media (max-width: 1099.98px) {
+  html.hay-a-mano:not([data-barra-cristal]) .hoy-a-mano.hoy-a-mano { bottom: calc(var(--tabs-hueco) - var(--vv-ajuste, 0px)); border-radius: var(--r-24) var(--r-24) 0 0; transform-origin: 50% calc(100% + var(--tabs-alto)); }
+  html.hay-a-mano:not([data-barra-cristal]) .tabs-flota.tabs-flota { border-radius: 0 0 var(--r-24) var(--r-24); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      html.hay-a-mano:not([data-barra-cristal]) .hoy-a-mano.hoy-a-mano { animation: hoy-a-mano-sube .28s cubic-bezier(.2, .8, .2, 1) both, amb-tabs-baja linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 6rem; }
+    }
+  }
+}
 
 /* -- A6 - El borde de arriba se difumina: lo que pasa bajo la cabecera se desvanece en lugar de cortarse en seco (solo al
    bajar; arriba del todo no hay nada debajo) */

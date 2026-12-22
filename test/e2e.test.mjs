@@ -1992,6 +1992,9 @@ if (parte(PRINCIPAL)) try {
   await discosAna.getByRole('button', { name: 'Ver mis logros' }).click();
   await p.locator('.logros').waitFor();
   check(await p.locator('.logro').count() === 7, 'en Progreso, sus 7 logros');
+  // (orden 968, 22/12/2026) la pista de la primera vez, en una línea; se va sola al cambiar de pestaña (más abajo)
+  const pistaProg = p.locator('.pista', { hasText: 'Esto se rellena solo con lo que apuntas en tus sesiones y en el check-in.' });
+  check(await pistaProg.count() === 1, 'la primera vez, Progreso explica en una línea para qué sirve');
   // v0.51: medallas de metal: el nivel dice el metal (y su canto lo distingue sin el color)
   const metales = await p.locator('.logro .logro-metal').allTextContents();
   check(metales.length === 7 && metales.every((m) => ['Bronce', 'Plata', 'Oro', 'Diamante', 'Sin medalla'].includes(m)) && metales.some((m) => m !== 'Sin medalla')
@@ -2047,10 +2050,7 @@ if (parte(PRINCIPAL)) try {
     'con el teclado, las flechas mueven el punto (y hay un resumen en texto)');
   check(await p.locator('.grafica .punto.record').count() >= 1, 'la gráfica del 1RM marca los récords');
   // v0.15: pistas la primera vez y «Tu día»
-  const pistaProg = p.locator('.pista', { hasText: 'sale solo de lo que apuntas' });
-  check(await pistaProg.count() === 1, 'la primera vez, Progreso explica en una línea para qué sirve');
-  await pistaProg.getByRole('button', { name: 'Entendido' }).click();
-  check(await pistaProg.count() === 0, 'y con «Entendido» no vuelve');
+  check(await pistaProg.count() === 0 && await p.evaluate(() => localStorage.getItem('fbe-pista-progreso')) === 'true', 'y al cambiar de pestaña se ha ido sola (ya ha servido) y no vuelve');
   await p.locator('.tab', { hasText: 'Hoy' }).click();
   const tuDia = p.locator('.tu-dia');
   await tuDia.waitFor();

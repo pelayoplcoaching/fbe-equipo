@@ -137,14 +137,15 @@ const nombreMetal = (nivel) => metalDe(nivel)?.nombre || 'Sin medalla';
 const medallaDe = (nivel) => (metalDe(nivel) ? `medalla de ${metalDe(nivel).nombre.toLowerCase()}` : 'sin medalla');
 
 // Cuadrícula de logros (en Progreso)
-// (orden 961) cab(titulo, cifra): en Progreso, el título y la cuenta de medallas van en la cabecera de noche de la pestaña
+// (orden 961) cab(titulo, medallas, total): en Progreso, el título y la cuenta de medallas van en la cabecera de noche de la
+// pestaña (la pinta Progreso: este archivo se descarga al abrir la app y cada letra cuenta)
 export function Logros({ salud, cab = null }) {
   const { api, atleta } = useApp();
   const res = useCarga(() => api.logros(atleta.id, { salud }).catch(() => null), [atleta.id, salud], { recuerdo: `logros:${atleta.id}:${salud ? 1 : 0}` });
   const [abierto, setAbierto] = useState(null);
   const lista = res.datos?.lista;
   const titulo = <h2 id="logros-titulo">Logros</h2>;
-  if (!lista) return cab ? cab(titulo, null) : null;
+  if (!lista) return cab ? cab(titulo) : null;
   const medallas = lista.reduce((t, l) => t + l.nivel, 0), total = lista.length * 4;
   // (v0.204) la medalla que tienes más cerca brilla y dice cuánto te falta
   const proxima = proximaMedalla(lista);
@@ -153,8 +154,7 @@ export function Logros({ salud, cab = null }) {
     .then(() => conTransicion(() => setAbierto(l), 'morph', [{ nombre: 'vt-viaje', desde: el.querySelector('.medalla-metal'), hasta: '[data-llega="medalla"]' }]));
   return (
     <section class="seccion" aria-labelledby="logros-titulo">
-      {cab ? cab(titulo, <div class="cifra amb-cab-prog-v"><span class="v num">{medallas}</span><span class="u num">de {total} medallas</span></div>)
-        : <div class="seccion-cab">{titulo}<span class="peq secundario num">{medallas} de {total} medallas</span></div>}
+      {cab ? cab(titulo, medallas, total) : <div class="seccion-cab">{titulo}<span class="peq secundario num">{medallas} de {total} medallas</span></div>}
       <div class="panel panel-pad">
         <ul class="logros">
           {lista.map((l) => (
