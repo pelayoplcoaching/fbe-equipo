@@ -178,6 +178,26 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       // la pista de «Tu día» se va sola al tocar una fila de la lista (aquí, los hábitos: no saca de Hoy)
       await p.evaluate(() => document.querySelector('.tu-dia .fila-dia[data-tipo="habitos"]').click());
       check(await hasta(async () => (await pistaDia.count()) === 0, 3000) && await p.evaluate(() => localStorage.getItem('fbe-pista-tu-dia')) === 'true', '(orden 968) y se va sola al tocar algo de la lista (y no vuelve)');
+      // (orden 967) Hoy, tres niveles: «El detalle de hoy» es una sola tarjeta con todo plegado, y lo demás va sin caja
+      for (let y = 0; y < 4200; y += 600) { await p.evaluate((v) => window.scrollTo(0, v), y); await p.waitForTimeout(250); }
+      const niveles = () => p.evaluate(() => {
+        const pila = [...document.querySelectorAll('.tramo-pila')].find((x) => x.querySelector('.plegable-hoy')), c = (e) => (e ? getComputedStyle(e) : null);
+        const filas = [...pila.querySelectorAll('.plegable-hoy:not([hidden]) > summary')];
+        const caja = (e) => { const s = c(e); return !!s && (s.boxShadow !== 'none' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor)); };
+        return { pila: caja(pila), filas: filas.length, conCaja: filas.filter(caja).length, frase: caja(document.querySelector('.a-medida-hoy')), aprende: [...document.querySelectorAll('.conceptos-semana, .nota-coach[aria-label="Nuevo en Aprende"]')].filter((e) => !e.hasAttribute('data-cima') && e.getClientRects().length).map(caja) };
+      });
+      // (la fila de hábitos de «Tu día», tocada arriba, dejó abierto su plegable: se pliega todo antes de mirar)
+      await p.evaluate(() => document.querySelectorAll('details.plegable-hoy[open] > summary').forEach((x) => x.click()));
+      await p.waitForTimeout(600);
+      const n0 = await niveles();
+      check(n0.pila && n0.filas >= 3 && n0.conCaja === 0, `(orden 967) «El detalle de hoy», plegado: una sola tarjeta para sus ${n0.filas} filas (con caja propia: ${n0.conCaja})`);
+      check(n0.frase === false && n0.aprende.every((x) => x === false), `(orden 967) la frase del día de tu coach y los avisos de Aprende (${n0.aprende.length}), sin caja propia`);
+      await p.evaluate(() => document.querySelector('details.plegable-hoy:not([hidden]) > summary').click());
+      await p.waitForTimeout(600);
+      const n1 = await niveles();
+      check(!n1.pila && n1.conCaja === n1.filas - 1, `(orden 967) con una fila abierta, cada una de las demás con su caja, como antes (${n1.conCaja} de ${n1.filas})`);
+      await p.evaluate(() => { document.querySelector('details.plegable-hoy[open] > summary').click(); window.scrollTo(0, 0); });
+      await p.waitForTimeout(400);
       await irASeccion(p, 'Semana');
       await p.waitForTimeout(900);
       const pistaSem = p.locator('.pista[role="note"]');

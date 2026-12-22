@@ -1,4 +1,5 @@
 # Clases con estilos en varios archivos a propósito (test/clases.test.mjs). Una por línea: «clase: archivos».
+a-medida-hoy: hoy-bello.css personal.css
 acceso: diseno.css estilos.css imagenes.css puerta.css
 acceso-caja: diseno.css estilos.css imagenes.css puerta.css
 acceso-cielo: belleza-c.css belleza.css
@@ -263,7 +264,6 @@ chat-busqueda-tipos: diseno.css estilos.css
 chat-cita-compositor: estilos.css mensajes-a.css
 chat-dia-flotante: diseno.css estilos.css
 chat-enviar: diseno.css estilos.css mensajes-a.css
-chat-escribir: estilos.css mensajes-a.css
 chat-fijado: estilos.css mensajes-a.css
 chat-fijado-ir: estilos.css mensajes-a.css
 chat-fondo: diseno.css estilos.css
@@ -684,7 +684,6 @@ historia-halo: imagenes.css visual.css
 historia-linea: imagenes.css personal.css
 historia-mes: estilos.css imagenes.css
 historia-pantalla: ambas-j.css estilos.css personal.css
-historial-fecha: diseno.css estilos.css
 historial-fila: diseno.css estilos.css
 hito-chispas: belleza.css imagenes.css
 hito-cuerpo: estilos.css imagenes.css
@@ -1106,7 +1105,7 @@ reproductor: diseno.css estilos.css
 reproductor-spotify: diseno.css personal.css
 resaltada: ambas-d.css estilos.css mensajes-a.css
 reserva: belleza-b.css capitulos.css pulido.css vista-a.css
-reserva-plegable: ambas-a.css pulido.css
+reserva-plegable: ambas-a.css hoy-bello.css pulido.css
 respira-boton: apuntes.css belleza-a.css diseno.css estilos.css travesia.css
 responder: estilos.css sesion-bella-a.css
 respondiendo: comunidad-medida.css estilos.css

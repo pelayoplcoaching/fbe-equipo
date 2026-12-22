@@ -17,6 +17,19 @@ console.log('Hoy, una sola barra (966)');
     '(966) en el ordenador (el menú va a la izquierda) y con la barra de cristal del iPhone, como estaba');
 }
 
+console.log('\nHoy, tres niveles y no más (967)');
+{
+  const css = leer('web/src/hoy-bello.css');
+  const H = ':not\\(#h#h#h#h#h#h#h#h#h#h\\)';
+  check(new RegExp(`\\.hbella \\.tramo-pila:has\\(\\.plegable-hoy\\):not\\(:has\\(\\.plegable-hoy\\[open\\]\\)\\)${H} \\{ gap: 0; overflow: clip; border-radius: var\\(--r\\); background: var\\(--hoja\\); box-shadow: var\\(--sombra\\); \\}`).test(css)
+    && new RegExp(`> \\.reserva-plegable > \\.plegable-hoy > summary${H} \\{ min-height: 3\\.5rem; border-top: var\\(--filo-fino\\) solid var\\(--linea\\); border-radius: 0; background: none; box-shadow: none;`).test(css)
+    && !/\.tramo-pila > \.plegable-hoy/.test(css),
+    '(967) «El detalle de hoy», con todo plegado: una sola tarjeta y cada fila, una línea de ella (a través de su reserva: las reglas de antes no la veían)');
+  check(new RegExp(`\\.hbella \\.a-medida-hoy${H}, \\.hbella \\.conceptos-semana:not\\(\\[data-cima\\]\\)${H}, \\.hbella \\.nota-coach\\[aria-label="Nuevo en Aprende"\\]:not\\(\\[data-cima\\]\\)${H} \\{ background: none; box-shadow: none; border-radius: 0;`).test(css)
+    && /aria-label="Nuevo en Aprende" data-aviso="info"/.test(leer('web/src/ui/Conceptos.jsx')) && /class="nota-coach conceptos-semana"/.test(leer('web/src/ui/Conceptos.jsx')),
+    '(967) lo demás, callado: la frase del día de tu coach y los dos avisos de Aprende van sin caja propia (la de encima de la pila de avisos conserva la suya)');
+}
+
 console.log('\nLas pistas de la primera vez (968)');
 {
   const com = leer('web/src/ui/comunes.jsx');

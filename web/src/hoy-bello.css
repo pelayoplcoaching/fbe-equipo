@@ -94,12 +94,21 @@
 .hbella [class~="cer-vuelta"] .btn-primario svg:not(#h#h#h#h#h#h#h#h#h#h) { color: currentColor; }
 
 /* -- 10 - El detalle de hoy -- */
-/* 1147 las filas plegadas, en una sola tarjeta con separadores, como "Tu dia" */
-.hbella .tramo-pila:has(> .plegable-hoy):not(#h#h#h#h#h#h#h#h#h#h) { gap: 0; }
-.hbella .tramo-pila > .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-radius: 0; }
-.hbella .tramo-pila > .plegable-hoy:first-child > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-start-start-radius: var(--r); border-start-end-radius: var(--r); }
-.hbella .tramo-pila > .plegable-hoy:last-child:not([open]) > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-end-start-radius: var(--r); border-end-end-radius: var(--r); }
-.hbella .tramo-pila > .plegable-hoy + .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fino) solid var(--linea); }
+/* 1147 las filas plegadas, en una sola tarjeta con separadores, como "Tu dia"
+   (orden 967, 22/12/2026) No salia: cada fila va envuelta en su reserva (.reserva-plegable) y estas reglas buscaban las filas
+   como hijas directas, asi que eran seis tarjetas sueltas. Ahora la tarjeta es la pila entera (con todas plegadas) y cada
+   fila, una linea de ella: asi da igual cuales salgan (las vacias no se pintan) y cual sea la primera. Cada fila lleva su
+   filo arriba y sube lo que mide ese filo: el de la primera queda fuera de la tarjeta, recortado. Con una fila abierta, como estaba (cada
+   una con su caja): lo abierto lleva sus propias tarjetas dentro. */
+.hbella .tramo-pila:has(.plegable-hoy):not(:has(.plegable-hoy[open])):not(#h#h#h#h#h#h#h#h#h#h) { gap: 0; overflow: clip; border-radius: var(--r); background: var(--hoja); box-shadow: var(--sombra); }
+.hbella .tramo-pila:not(:has(.plegable-hoy[open])) > .reserva-plegable > .plegable-hoy:not(#h#h#h#h#h#h#h#h#h#h) { margin-top: calc(-1 * var(--filo-fino)); }
+.hbella .tramo-pila:not(:has(.plegable-hoy[open])) > .reserva-plegable > .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { min-height: 3.5rem; border-top: var(--filo-fino) solid var(--linea); border-radius: 0; background: none; box-shadow: none; outline-offset: calc(-1 * var(--esp-2)); }
+
+/* -- 10 bis - Tres niveles y no mas (orden 967, 22/12/2026): la tarjeta de hoy (de noche), las tarjetas de lo tuyo (Tu dia,
+   lo que te contesta tu coach, el detalle) y lo demas, callado: sin caja propia. Lo que se calla: la frase del dia de tu
+   coach y los dos avisos de Aprende ("Lo de esta semana" y "Nuevo en Aprende"); si van en la pila de avisos (con tres o mas,
+   vista-a.css), la de encima conserva su tarjeta. */
+.hbella .a-medida-hoy:not(#h#h#h#h#h#h#h#h#h#h), .hbella .conceptos-semana:not([data-cima]):not(#h#h#h#h#h#h#h#h#h#h), .hbella .nota-coach[aria-label="Nuevo en Aprende"]:not([data-cima]):not(#h#h#h#h#h#h#h#h#h#h) { background: none; box-shadow: none; border-radius: 0; padding-block: var(--esp-4); }
 
 /* -- 11 - El pie de Hoy -- */
 /* 1149 "Check-in semanal pendiente", con su flecha: se toca, y ahora lo parece */
