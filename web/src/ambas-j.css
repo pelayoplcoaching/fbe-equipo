@@ -31,7 +31,14 @@
 @media (forced-colors: active) { .historia-sesion:not(#n) .historia-fondo { display: none; } }
 
 /* -- 175 - La cabecera ilustrada de cada pestana de Progreso: la escena a la derecha y, a la izquierda, lo que hay en ella */
-.amb-cab-prog:not(#n) { position: relative; overflow: hidden; isolation: isolate; width: 100%; aspect-ratio: 5 / 2; max-height: 9rem; display: flex; align-items: center; padding: var(--esp-16) var(--esp-18); border-radius: var(--r); background: var(--hero); color: var(--sobre-hero); }
+/* (orden 961, 22/12/2026) en Fuerza y en Cuerpo lleva dentro el titulo de su seccion, su boton de ampliar y su cifra: ya no
+   tiene alto fijo, mide lo que lleva dentro (y no menos que antes de ancha) */
+.amb-cab-prog:not(#n) { position: relative; overflow: hidden; isolation: isolate; width: 100%; min-height: 7.5rem; display: grid; align-content: center; gap: var(--esp-4); padding: var(--esp-14) var(--esp-18); border-radius: var(--r); background: var(--hero); color: var(--sobre-hero); }
+.amb-cab-prog-c:not(#n) { align-items: center; flex-wrap: nowrap; margin: calc(-1 * var(--esp-8)) calc(-1 * var(--esp-10)) 0 0; min-height: var(--esp-40); }
+.amb-cab-prog-c:not(#n) > h2 { padding: 0; font-size: var(--letra-14); font-weight: 600; font-stretch: normal; letter-spacing: 0; color: var(--sobre-hero-2); }
+.amb-cab-prog-c:not(#n) > button { color: var(--sobre-hero); }
+/* lo que acompana a la cifra (su unidad, y lo que dice el dedo al leer la grafica), en el claro de la noche */
+.amb-cab-prog-v:not(#n) { --cifra-u: var(--sobre-hero-2); }
 .amb-cab-prog-img:not(#n) { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
 .amb-cab-prog-t:not(#n) { max-width: 55%; font-size: var(--letra-17); font-weight: 700; line-height: 1.2; text-wrap: balance; }
 /* en pantallas anchas la banda se alarga (no pasa de 9rem de alto) y recortarla a lo ancho partiria la escena: alli la imagen

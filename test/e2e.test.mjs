@@ -1463,7 +1463,8 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.tab', { hasText: 'Progreso' }).click();
   await subProgreso(p, 'cuerpo');
   await p.getByRole('heading', { name: 'Peso corporal' }).waitFor();
-  check((await p.locator('.cifra .v').first().textContent()) === '58,4', 'el peso aparece en su progreso');
+  // (orden 961) la cifra del peso, la de su sección (la cuenta de medallas de Logros es ya otra cifra, y va antes en la página)
+  check((await p.locator('.seccion-peso .cifra .v').first().textContent()) === '58,4', 'el peso aparece en su progreso');
   check(await p.getByRole('heading', { name: 'Medidas' }).count() === 1, 'y sus medidas');
   // v0.51: los anillos de la semana (sesiones, hábitos y check-in); el del check-in se acaba de cerrar: se celebra una vez
   const anillos = p.locator('.anillos-semana');

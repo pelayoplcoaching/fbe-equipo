@@ -83,11 +83,15 @@ const nombreRango = (k) => RANGOS_GRAFICA.find(([x]) => x === k)?.[3] || '';
 const PREVIO = { '1m': 'el mes anterior', '3m': 'los 3 meses anteriores', '6m': 'los 6 meses anteriores' };
 // (vista 266) la última pesada que se ha visto caer en la gráfica (solo su fecha)
 const CLAVE_PESO_VISTO = 'fbe-peso-visto';
+// (orden 962) el alto de la gráfica de la cabecera de una pestaña (de serie, 150 la de fuerza y 170 la del peso)
+const ALTO_ARRIBA = 200;
 const conSigno = (v, dec = 1) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v), dec)}`;
 
 // (v0.204) llamada: en el modo llamada del coach (pantalla completa para compartirla con él): sin lo que solo es para el
 // coach (apuntar o borrar marcas, la nota de dónde se ajusta el volumen)
-export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaDada = null, entrenamiento = true, irA = null, progresoDado = null, salud = false, objetivosDados = null, llamada = false }) {
+// (orden 961 y 962) arriba: en la pantalla de Progreso del atleta, la cifra de Fuerza y la del peso van en la cabecera de noche
+// de su pestaña (con su dibujo de fondo), la gráfica sale más alta y lo de alrededor se recoge debajo de ella
+export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaDada = null, entrenamiento = true, irA = null, progresoDado = null, salud = false, objetivosDados = null, llamada = false, arriba = false }) {
   const { api, backend, atleta, propio: modoAtletaCoach } = useApp();
   // (v0.213) con recuerdo: al volver a esta vista (o a la ficha del mismo atleta) sale al momento y se pone al día por detrás
   const rv = (que, si = true) => (si ? { recuerdo: `vista-progreso:${api.uid()}:${atletaId}:${que}` } : {});
@@ -246,6 +250,31 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
     constancia = { filas, hechas, total };
   }
 
+  const cifraP = ultPeso && (
+    <div class={`cifra${arriba ? ' amb-cab-prog-v' : ''}`}>
+      <span class="v num">{num(ultPeso.tendencia)}</span><span class="u">kg de tendencia</span>
+      {ritmo && <span class={`chip num ${frenteMeta === 'hacia' ? 'ok' : frenteMeta === 'contra' ? 'aviso' : ''}`}>{frenteMeta && <Icono n="diana" />}{signo(ritmo.kgSemana, 2)} kg por semana ({signo(ritmo.pctSemana)} %){frenteMeta && <span class="sr">{frenteMeta === 'hacia' ? ', hacia el objetivo' : ', en el otro sentido del objetivo'}</span>}</span>}
+    </div>
+  );
+  // v0.52: con su rango; la cifra rueda al cambiar de ejercicio y lo ganado en el rango, al cambiar de rango
+  const ultF = ej ? ej.puntos[ej.puntos.length - 1] : null;
+  const ganadoF = ptsF.length > 1 ? ptsF[ptsF.length - 1].valor - ptsF[0].valor : null;
+  const cifraF = ej && !comparar && (
+    <div class={`cifra${arriba ? ' amb-cab-prog-v' : ''}`}>
+      <CifraSube texto={pesoNum(ultF.valor, 1)} clase="v num" /><span class="u">{etiquetaPeso()}, semana del {fmtCorta(ultF.semana)}</span>
+      {ganadoF != null && <span class={`chip num fb7-ganado ${ganadoF > 0 ? 'ok' : ''}`}><Odometro texto={`${conSigno(difVista(ganadoF))} ${etiquetaPeso()}`} /> en {nombreRango(rFuerzaV)}</span>}
+    </div>
+  );
+  const btnComparar = ejercicios.filter((e) => e.puntos.length > 1).length >= 2 && (
+    <button type="button" class="btn-texto btn-comparar" aria-pressed={comparar ? 'true' : 'false'} onClick={() => { if (!comparar && !elegidos.length) setElegidos(eleccionInicial()); setComparar(!comparar); }}>
+      <Icono n="duplicar" /> {comparar ? 'Ver uno solo' : 'Comparar ejercicios'}
+    </button>
+  );
+  const btnHistorial = !comparar && <button class="btn-texto" style="justify-self:start" onClick={() => setHistorial(ej)}><Icono n="historial" /> Gráficas, récords e historial</button>;
+  const notaF = <NotaGrafica>Mejor serie de cada semana, con la fórmula de Epley y contando las repeticiones en recámara (RIR = 10 − RPE). Cada punto va en su semana: si hubo un parón, el tramo sale discontinuo. Los rombos dorados son tus marcas de test o competición y los puntos dorados, tus récords (al tocarlos, la serie que lo consiguió); en 1M, 3M y 6M, la línea gris es el periodo anterior, puesto debajo para comparar; la línea discontinua, la meta de tu objetivo de ese ejercicio y la punteada, hacia dónde vas a este ritmo. En 6M y Todo, las franjas de fondo son los bloques (B1, B2…). Al comparar, cada ejercicio sale en % desde su primera semana del rango, para poder ponerlos juntos aunque muevan kilos muy distintos.</NotaGrafica>;
+  // la cabecera de una sección: su título y su botón de ampliar y, arriba, también su cifra (sobre el dibujo de su pestaña)
+  const cabSec = (sub, cab, cifra) => (arriba ? <CabeceraProgreso sub={sub} cab={cab}>{cifra || null}</CabeceraProgreso> : <div class="seccion-cab">{cab}</div>);
+
   return (
     <>
       {(objActivos.length > 0 || (!esCoach && !modoAtletaCoach && !esPorSuCuenta(atleta))) && (
@@ -260,19 +289,13 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
       )}
 
       <section class="seccion seccion-peso" data-grupo="cuerpo">
-        <div class="seccion-cab">
-          <h2>Peso corporal</h2>
-          {ultPeso && seriePeso.length > 1 && <Ampliable titulo="Peso corporal">{(alto) => <>{graficaPeso(alto)}<SelectorRango valor={rP} alCambiar={setRangoPeso} etiqueta="Rango de la gráfica del peso" /></>}</Ampliable>}
-        </div>
+        {cabSec('cuerpo', <><h2>Peso corporal</h2>{ultPeso && seriePeso.length > 1 && <Ampliable titulo="Peso corporal">{(alto) => <>{graficaPeso(alto)}<SelectorRango valor={rP} alCambiar={setRangoPeso} etiqueta="Rango de la gráfica del peso" /></>}</Ampliable>}</>, cifraP)}
         <div class="panel panel-pad pila">
           {!ultPeso ? <GraficaFantasma forma="baja" texto="Aún no hay pesos registrados. Se apuntan desde Hoy o en el check-in semanal." /> : (
             <>
-              <div class="cifra">
-                <span class="v num">{num(ultPeso.tendencia)}</span><span class="u">kg de tendencia</span>
-                {ritmo && <span class={`chip num ${frenteMeta === 'hacia' ? 'ok' : frenteMeta === 'contra' ? 'aviso' : ''}`}>{frenteMeta && <Icono n="diana" />}{signo(ritmo.kgSemana, 2)} kg por semana ({signo(ritmo.pctSemana)} %){frenteMeta && <span class="sr">{frenteMeta === 'hacia' ? ', hacia el objetivo' : ', en el otro sentido del objetivo'}</span>}</span>}
-              </div>
+              {!arriba && cifraP}
               {cambioPeso != null && <p class="cambio-rango peq secundario"><Odometro texto={`${conSigno(cambioPeso)} kg`} clase="num" /> de tendencia en {nombreRango(rP)}</p>}
-              <div ref={pesoRef} class="pnu-raiz">{graficaPeso()}</div>
+              <div ref={pesoRef} class="pnu-raiz">{graficaPeso(arriba ? ALTO_ARRIBA : undefined)}</div>
               {ventanaPeso.length > 0 && <p class="mini terciario dias-bascula-txt num">{diasPesadaRango} {diasPesadaRango === 1 ? 'día' : 'días'} con pesada en {nombreRango(rP)}{previoPeso.length > 1 ? `; en gris, ${PREVIO[rP]}` : ''}</p>}
               {seriePeso.length > 1 && <SelectorRango valor={rP} alCambiar={setRangoPeso} etiqueta="Rango de la gráfica del peso" />}
               <NotaGrafica>Cada punto es una pesada; la línea, la tendencia (media que suaviza el agua y la sal del día a día). El ritmo sale de las pesadas de las últimas 3 semanas. Las marcas de abajo, sobre el eje, son los días que te pesaste.{metaP ? ' La línea discontinua es la meta de tu objetivo y la punteada, hacia dónde vas a este ritmo; el ritmo sale en verde si va hacia ella y en ámbar si va en el otro sentido.' : ''} En 1M, 3M y 6M, la línea gris es la tendencia del periodo anterior, puesta debajo para comparar. En 6M y Todo, las franjas de fondo son los bloques (B1, B2…).</NotaGrafica>
@@ -304,19 +327,12 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
 
       {entrenamiento && (<>
       <section class="seccion" data-grupo="fuerza">
-        <div class="seccion-cab">
-          <h2>Fuerza (1RM estimado)</h2>
-          {ejercicios.length > 0 && (comparar || ptsF.length > 1) && <Ampliable titulo={comparar ? 'Comparar ejercicios' : `Fuerza: ${ej.nombre}`}>{(alto) => <>{graficaFuerza(alto)}<SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" /></>}</Ampliable>}
-        </div>
+        {cabSec('fuerza', <><h2>Fuerza (1RM estimado)</h2>{ejercicios.length > 0 && (comparar || ptsF.length > 1) && <Ampliable titulo={comparar ? 'Comparar ejercicios' : `Fuerza: ${ej.nombre}`}>{(alto) => <>{graficaFuerza(alto)}<SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" /></>}</Ampliable>}</>, cifraF)}
         {/* (vista 269) el primer día: aquí se queda la ilustración del vacío de progreso (la silueta, en el tonelaje y en tu primera semana) */}
         {/* (orden 952 y 953) sin ninguna serie apuntada, una sola portada en lugar de tres vacíos seguidos (fuerza, tonelaje y vitrina) */}
         {!ejercicios.length ? <div class="panel panel-pad"><PrimerDia esCoach={esCoach} irA={irA} /></div> : (
           <div class="panel panel-pad pila">
-            {ejercicios.filter((e) => e.puntos.length > 1).length >= 2 && (
-              <button type="button" class="btn-texto btn-comparar" aria-pressed={comparar ? 'true' : 'false'} onClick={() => { if (!comparar && !elegidos.length) setElegidos(eleccionInicial()); setComparar(!comparar); }}>
-                <Icono n="duplicar" /> {comparar ? 'Ver uno solo' : 'Comparar ejercicios'}
-              </button>
-            )}
+            {!arriba && btnComparar}
             {comparar ? (
               <div class="selector-chips chips-comparar" role="group" aria-label="Ejercicios que comparar (hasta 3)">
                 {ejercicios.filter((e) => e.puntos.length > 1).slice(0, 12).map((e) => {
@@ -332,31 +348,22 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                 ))}
               </div>
             )}
-            {comparar ? graficaFuerza() : (() => {
-              // v0.52: con su rango; la cifra rueda al cambiar de ejercicio y lo ganado en el rango, al cambiar de rango
-              const rF = rFuerzaV, pts = ptsF;
-              const ult = ej.puntos[ej.puntos.length - 1];
-              const ganado = pts.length > 1 ? pts[pts.length - 1].valor - pts[0].valor : null;
-              return (
-                <>
-                  <div class="cifra">
-                    <CifraSube texto={pesoNum(ult.valor, 1)} clase="v num" /><span class="u">{etiquetaPeso()}, semana del {fmtCorta(ult.semana)}</span>
-                    {ganado != null && <span class={`chip num fb7-ganado ${ganado > 0 ? 'ok' : ''}`}><Odometro texto={`${conSigno(difVista(ganado))} ${etiquetaPeso()}`} /> en {nombreRango(rF)}</span>}
-                  </div>
-                  {/* (belleza B84, v0.286) la lectura de la gráfica, en una línea: lo que dice su propia línea */}
-                  {(() => { const t = tendenciaFuerza(pts); return t && <p class={`mini lct-linea lct-${t.tipo}`}><Icono n={t.tipo === 'sube' ? 'arriba' : 'menos'} /> {textoTendencia(t)}</p>; })()}
-                  {/* (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: cómo va en este ejercicio */}
-                  <EstadoEjercicio ejercicioId={ej.id} atletaId={atletaId} />
-                  {pts.length > 1 ? <>{graficaFuerza()}{notasF.length > 0 && <p class="mini terciario notas-eje-txt"><i aria-hidden="true" /> En este rango, {textoNotas(notasF)}: es normal que ahí baje.</p>}</>
-                    : ej.puntos.length > 1 ? <p class="peq secundario">En este rango hay menos de dos semanas con datos: prueba uno más amplio.</p>
-                      : <GraficaFantasma texto="Con dos semanas de datos aparece la gráfica." />}
-                  {ej.puntos.length > 1 && <SelectorRango valor={rF} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" />}
-                </>
-              );
-            })()}
+            {comparar ? graficaFuerza() : (
+              <>
+                {!arriba && cifraF}
+                {/* (belleza B84, v0.286) la lectura de la gráfica, en una línea: lo que dice su propia línea */}
+                {(() => { const t = tendenciaFuerza(ptsF); return t && <p class={`mini lct-linea lct-${t.tipo}`}><Icono n={t.tipo === 'sube' ? 'arriba' : 'menos'} /> {textoTendencia(t)}</p>; })()}
+                {/* (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: cómo va en este ejercicio */}
+                <EstadoEjercicio ejercicioId={ej.id} atletaId={atletaId} />
+                {ptsF.length > 1 ? <>{graficaFuerza(arriba ? ALTO_ARRIBA : undefined)}{notasF.length > 0 && <p class="mini terciario notas-eje-txt"><i aria-hidden="true" /> En este rango, {textoNotas(notasF)}: es normal que ahí baje.</p>}</>
+                  : ej.puntos.length > 1 ? <p class="peq secundario">En este rango hay menos de dos semanas con datos: prueba uno más amplio.</p>
+                    : <GraficaFantasma texto="Con dos semanas de datos aparece la gráfica." />}
+                {ej.puntos.length > 1 && <SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la gráfica del 1RM estimado" />}
+              </>
+            )}
             {comparar && <SelectorRango valor={rFuerzaV} alCambiar={setRangoFuerza} etiqueta="Rango de la comparación" />}
-            {!comparar && <button class="btn-texto" style="justify-self:start" onClick={() => setHistorial(ej)}><Icono n="historial" /> Gráficas, récords e historial</button>}
-            <NotaGrafica>Mejor serie de cada semana, con la fórmula de Epley y contando las repeticiones en recámara (RIR = 10 − RPE). Cada punto va en su semana: si hubo un parón, el tramo sale discontinuo. Los rombos dorados son tus marcas de test o competición y los puntos dorados, tus récords (al tocarlos, la serie que lo consiguió); en 1M, 3M y 6M, la línea gris es el periodo anterior, puesto debajo para comparar; la línea discontinua, la meta de tu objetivo de ese ejercicio y la punteada, hacia dónde vas a este ritmo. En 6M y Todo, las franjas de fondo son los bloques (B1, B2…). Al comparar, cada ejercicio sale en % desde su primera semana del rango, para poder ponerlos juntos aunque muevan kilos muy distintos.</NotaGrafica>
+            {/* (orden 962) en la pantalla del atleta, lo de alrededor de la gráfica va junto y debajo de ella */}
+            {arriba ? <div class="prg-fila">{btnComparar}{btnHistorial}{notaF}</div> : <>{btnHistorial}{notaF}</>}
           </div>
         )}
       </section>
@@ -844,13 +851,16 @@ function NuevaMarca({ atletaId, ejercicios, alCerrar }) {
 // izquierda, lo que hay en ella (un adorno: lo de la pestaña ya lo dice su nombre). Los id, enteros (no «progreso-» + pestaña:
 // el reparto de estilos creería que cualquier clase «progreso-…» puede salir de aquí)
 const CAB_PROG = { resumen: ['progreso-resumen', 'Tus semanas, tus cifras y tus bloques'], fuerza: ['progreso-fuerza', 'Tu fuerza y tus récords'], cuerpo: ['progreso-cuerpo', 'Tu cuerpo y tus hábitos'], logros: ['progreso-logros', 'Tus medallas y tus objetivos'] };
-function CabeceraProgreso({ sub }) {
+function CabeceraProgreso({ sub, cab = null, children = null }) {
   const [id, texto] = CAB_PROG[sub] || [];
-  if (!id || !hayImagen(id)) return null;
+  const img = !!id && hayImagen(id);
+  if (!img && !cab) return null;
+  // (orden 961) con su título y su cifra deja de ser un adorno: es la cabecera de la primera sección de la pestaña
   return (
-    <div class="amb-cab-prog" aria-hidden="true">
-      <Imagen key={id} id={id} clase="amb-cab-prog-img" tamanos="(min-width: 720px) 680px, 100vw" />
-      <span class="amb-cab-prog-t">{texto}</span>
+    <div class="amb-cab-prog" aria-hidden={cab ? undefined : 'true'}>
+      {img && <Imagen key={id} id={id} clase="amb-cab-prog-img" tamanos="(min-width: 720px) 680px, 100vw" />}
+      {cab && <div class="seccion-cab amb-cab-prog-c">{cab}</div>}
+      {children || <span class="amb-cab-prog-t" aria-hidden="true">{texto}</span>}
     </div>
   );
 }
@@ -1026,7 +1036,8 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           están cargadas): la sub-pestaña solo decide qué grupo se ve (diseno.css). A quien solo se le lleva la nutrición
           le queda una página corta, sin sub-pestañas. */}
       {entrena && <Pestanas opciones={SUBS_PROGRESO} valor={sub} alCambiar={desliz.cambiar} etiqueta="Qué ver de tu progreso" idBase="prog" clase="pestanas-progreso pestanas-justas" />}
-      {entrena && <CabeceraProgreso sub={sub} />}
+      {/* (orden 961) las de Fuerza, Cuerpo y Logros las pinta su primera sección, con su título y su cifra dentro */}
+      {entrena && sub === 'resumen' && <CabeceraProgreso sub={sub} />}
       {/* (diseño, tanda 21) deslizar el panel a los lados cambia de sub-pestaña (ui/deslizar.js) */}
       <div class={`progreso-panel ${entrena ? 'deslizable' : ''}`} id="prog-panel" role={entrena ? 'tabpanel' : undefined} aria-labelledby={entrena ? `prog-${sub}` : undefined} data-sub={entrena ? sub : undefined} ref={desliz.panel} {...(entrena ? desliz.gesto : {})}>
         <Grupo g="resumen">
@@ -1043,8 +1054,8 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           <Reserva id="prog-meses"><TusMeses salud={salud} /></Reserva>
           {entrena && <Reserva id="prog-bloques"><TusBloques salud={salud} /></Reserva>}
         </Grupo>
-        <Grupo g="logros">{entrena && <Logros salud={salud} />}</Grupo>
-        <VistaProgreso atletaId={atleta.id} programa={programa.datos} constanciaDada={constancia} progresoDado={progreso} entrenamiento={entrena} irA={irA} salud={salud} objetivosDados={objetivos} />
+        <Grupo g="logros">{entrena && <Logros salud={salud} cab={(t, v) => <CabeceraProgreso sub="logros" cab={t}>{v}</CabeceraProgreso>} />}</Grupo>
+        <VistaProgreso atletaId={atleta.id} programa={programa.datos} constanciaDada={constancia} progresoDado={progreso} entrenamiento={entrena} irA={irA} salud={salud} objetivosDados={objetivos} arriba />
         <Grupo g="cuerpo">
           {/* (salud 8) su descanso y su actividad, desde Salud del iPhone */}
           {salud && !propio && entrena && <PruebasProgreso />}

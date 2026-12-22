@@ -440,7 +440,7 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .grafica text.valor { fill: var(--tinta); font-weight: 700; font-size: 12.5px; }
 .cifra { display: flex; align-items: baseline; gap: var(--esp-10); flex-wrap: wrap; }
 .cifra .v { font-size: var(--cifra-l); font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); letter-spacing: var(--cifra-tr); font-variant-numeric: tabular-nums; }
-.cifra .u { color: var(--tinta-2); font-weight: 600; }
+.cifra .u { color: var(--cifra-u, var(--tinta-2)); font-weight: 600; }
 .barras { display: grid; gap: var(--esp-8); }
 .barra-fila { display: grid; grid-template-columns: 96px 1fr 36px; gap: var(--esp-10); align-items: center; font-size: var(--letra-14); }
 .barra-fila .pista { height: 10px; background: var(--hoja-2); border-radius: var(--r-6); position: relative; }

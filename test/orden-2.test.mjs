@@ -34,5 +34,28 @@ console.log('\nProtocolos y Aprende (963 y 964)');
     && TODAS.every((c) => typeof c.idea === 'string' && c.idea.length > 20), '(964) en Aprende, cada ficha dice de qué va (su idea, en dos líneas como mucho) en vez de «Ficha 5»');
 }
 
+console.log('\nProgreso (961 y 962)');
+{
+  const prog = leer('web/src/ui/atleta/Progreso.jsx'), logros = leer('web/src/ui/Logros.jsx'), cssJ = leer('web/src/ambas-j.css'), base = leer('web/src/estilos.css'), pv = leer('web/src/progreso-visual.css'), dedos = leer('web/src/ui/grafica-dedos.js');
+  check(/const cabSec = \(sub, cab, cifra\) => \(arriba \? <CabeceraProgreso sub=\{sub\} cab=\{cab\}>\{cifra \|\| null\}<\/CabeceraProgreso> : <div class="seccion-cab">\{cab\}<\/div>\);/.test(prog)
+    && /\{cabSec\('fuerza', <><h2>Fuerza \(1RM estimado\)<\/h2>/.test(prog) && /\{cabSec\('cuerpo', <><h2>Peso corporal<\/h2>/.test(prog) && (prog.match(/\{!arriba && cifra[FP]\}/g) || []).length === 2,
+    '(961) en Progreso, el título y la cifra de Fuerza y del peso van en la cabecera de su pestaña (en la ficha del coach, donde estaban)');
+  check(/<VistaProgreso atletaId=\{atleta\.id\} programa=\{programa\.datos\}[^>]* arriba \/>/.test(prog) && (prog.match(/<VistaProgreso /g) || []).length === 1 && !/<VistaProgreso [^>]* arriba/.test(leer('web/src/ui/coach/Ficha.jsx') + leer('web/src/ui/coach/SeguimientoPiezas.jsx')),
+    '(961) solo en la pantalla del atleta');
+  check(/\{entrena && sub === 'resumen' && <CabeceraProgreso sub=\{sub\} \/>\}/.test(prog) && /<Logros salud=\{salud\} cab=\{\(t, v\) => <CabeceraProgreso sub="logros" cab=\{t\}>\{v\}<\/CabeceraProgreso>\} \/>/.test(prog)
+    && /if \(!lista\) return cab \? cab\(titulo, null\) : null;/.test(logros) && /cab\(titulo, <div class="cifra amb-cab-prog-v"><span class="v num">\{medallas\}<\/span><span class="u num">de \{total\} medallas<\/span><\/div>\)/.test(logros),
+    '(961) una sola cabecera por pestaña: la de Logros lleva la cuenta de medallas (y sale desde el principio, antes de que lleguen)');
+  check(/<div class="amb-cab-prog" aria-hidden=\{cab \? undefined : 'true'\}>/.test(prog) && /\{children \|\| <span class="amb-cab-prog-t" aria-hidden="true">\{texto\}<\/span>\}/.test(prog),
+    '(961) con título deja de ser un adorno (el lector de pantalla la lee); sin cifra, el rótulo de siempre');
+  check(/\.amb-cab-prog:not\(#n\) \{[^}]*min-height: 7\.5rem; display: grid;[^}]*background: var\(--hero\); color: var\(--sobre-hero\); \}/.test(cssJ) && !/aspect-ratio: 5 \/ 2/.test(cssJ)
+    && /\.amb-cab-prog-v:not\(#n\) \{ --cifra-u: var\(--sobre-hero-2\); \}/.test(cssJ) && /\.cifra \.u \{ color: var\(--cifra-u, var\(--tinta-2\)\); font-weight: 600; \}/.test(base),
+    '(961) la cabecera mide lo que lleva dentro, y lo que acompaña a la cifra se lee sobre la noche');
+  check(/cifra: caja\.closest\('\.panel'\)\?\.querySelector\('\.cifra'\) \|\| caja\.closest\('section'\)\?\.querySelector\('\.amb-cab-prog-v'\) \|\| null/.test(dedos), '(961) y al leer la gráfica con el dedo, la cifra de la cabecera sigue al dedo');
+  check(/const ALTO_ARRIBA = 200;/.test(prog) && /graficaFuerza\(arriba \? ALTO_ARRIBA : undefined\)/.test(prog) && /graficaPeso\(arriba \? ALTO_ARRIBA : undefined\)/.test(prog), '(962) la gráfica de la cabecera, más alta (200; en la ficha del coach, como estaba)');
+  check(/\{arriba \? <div class="prg-fila">\{btnComparar\}\{btnHistorial\}\{notaF\}<\/div> : <>\{btnHistorial\}\{notaF\}<\/>\}/.test(prog) && /\{!arriba && btnComparar\}/.test(prog)
+    && /\.prg-fila \{ display: flex; flex-wrap: wrap; align-items: center;/.test(pv) && /\.prg-fila > details\[open\] \{ flex-basis: 100%; \}/.test(pv),
+    '(962) «Comparar ejercicios», el historial y «Cómo se calcula», juntos y debajo de la gráfica');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

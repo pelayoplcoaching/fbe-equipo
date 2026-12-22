@@ -75,6 +75,23 @@ export async function probarProgreso204({ navegador, check, base = 'http://local
       await sub('Fuerza');
       const secF = seccion('Fuerza (1RM estimado)');
       await secF.scrollIntoViewIfNeeded();
+      {
+        // (orden 961 y 962, 22/12/2026) la cifra va en la cabecera de noche de la pestaña (una sola a la vista), encima de la
+        // tarjeta de la gráfica; la gráfica sale más alta y lo de alrededor, junto y debajo de ella
+        await p.evaluate(() => window.scrollTo(0, 0));
+        await secF.locator('svg.grafica').first().waitFor();
+        const o = await secF.evaluate((s) => {
+          const r = (e) => (e ? e.getBoundingClientRect() : null);
+          const cab = s.querySelector('.amb-cab-prog'), cifra = cab?.querySelector('.cifra .v'), caja = s.querySelector('.grafica-caja'), fila = s.querySelector('.prg-fila');
+          return { cabs: [...document.querySelectorAll('.amb-cab-prog')].filter((x) => x.getClientRects().length).length, titulo: cab?.querySelector('h2')?.textContent, cifra: cifra?.textContent.trim() || '', enPanel: !!s.querySelector('.panel .cifra'),
+            yCifra: r(cifra)?.top, yCaja: r(caja)?.top, alto: r(s.querySelector('svg.grafica'))?.height, fila: fila ? [...fila.children].map((x) => x.textContent.trim()) : [], yFila: r(fila)?.top, desborda: document.documentElement.scrollWidth - innerWidth };
+        });
+        check(o.cabs === 1 && o.titulo === 'Fuerza (1RM estimado)' && /\d/.test(o.cifra) && !o.enPanel && o.yCifra < o.yCaja && o.yCifra < 420,
+          `(orden 961) la cifra de Fuerza, en la cabecera de su pestaña y arriba (a ${Math.round(o.yCifra)} px; su gráfica, a ${Math.round(o.yCaja)})`);
+        check(o.alto >= 190 && o.fila.length === 3 && o.fila[0] === 'Comparar ejercicios' && /historial$/.test(o.fila[1]) && /^Cómo se calcula/.test(o.fila[2]) && o.yFila > o.yCaja && o.desborda <= 0,
+          `(orden 962) la gráfica, más alta (${Math.round(o.alto)} px), y debajo de ella «Comparar ejercicios», el historial y «Cómo se calcula»`);
+        await secF.scrollIntoViewIfNeeded();
+      }
       if (primera) {
         await secF.locator('svg.grafica').first().waitFor();
         const altoNormal = await secF.locator('svg.grafica').first().evaluate((s) => s.getBoundingClientRect().height);
@@ -149,6 +166,10 @@ export async function probarProgreso204({ navegador, check, base = 'http://local
 
       // ---- Logros: el mapa y la próxima medalla
       await sub('Logros');
+      {
+        const o = await p.evaluate(() => { const v = [...document.querySelectorAll('.amb-cab-prog')].filter((x) => x.getClientRects().length); return { cabs: v.length, txt: v[0]?.textContent.replace(/\s+/g, ' ').trim() || '' }; });
+        check(o.cabs === 1 && /^Logros\s*\d+\s*de \d+ medallas$/.test(o.txt), `(orden 961) y en Logros, la cuenta de medallas («${o.txt}»)`);
+      }
       const mapa = p.locator('.mapa-constancia');
       await mapa.waitFor({ timeout: 10000 });
       if (primera) {
@@ -165,6 +186,10 @@ export async function probarProgreso204({ navegador, check, base = 'http://local
       await sub('Cuerpo');
       const secP = seccion('Peso corporal');
       await secP.scrollIntoViewIfNeeded();
+      {
+        const o = await secP.evaluate((s) => ({ cabs: [...document.querySelectorAll('.amb-cab-prog')].filter((x) => x.getClientRects().length).length, cifra: s.querySelector('.amb-cab-prog .cifra')?.textContent || '', enPanel: !!s.querySelector('.panel .cifra') }));
+        check(o.cabs === 1 && /^[\d,]+\s*kg de tendencia/.test(o.cifra) && !o.enPanel, '(orden 961) y la del peso, en la de Cuerpo');
+      }
       if (primera) {
         check(await hasta(async () => (await secP.locator('.tira-bascula .dia-bascula').count()) >= 2) && /\d+ días? con pesada en /.test(await secP.locator('.dias-bascula-txt').textContent()), `(12) bajo la gráfica del peso, una marca por día que te pesaste («${await secP.locator('.dias-bascula-txt').textContent().catch(() => '')}»)`);
         check(/días? con pesada/.test(await secP.locator('.grafica-caja .sr').first().textContent()), 'y el resumen lo cuenta');

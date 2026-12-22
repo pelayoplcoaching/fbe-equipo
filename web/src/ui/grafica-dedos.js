@@ -81,7 +81,7 @@ export function instalarGraficaDedos() {
     if (!tactil) return;
     if (g && g.tactil !== tactil) fin();
     if (g && soloBotones()) return;   // (belleza 343) sin el segundo dedo
-    if (!g) { const caja = tactil.parentElement; g = { tactil, caja, cifra: caja.closest('.panel')?.querySelector('.cifra') || null, dedos: new Map() }; }
+    if (!g) { const caja = tactil.parentElement; g = { tactil, caja, cifra: caja.closest('.panel')?.querySelector('.cifra') || caja.closest('section')?.querySelector('.amb-cab-prog-v') || null, dedos: new Map() }; }
     g.dedos.set(e.pointerId, e.clientX);
     if (g.dedos.size === 1) titular(indice(e.clientX));
     else { sinTitular(); g.sep0 = 0; tramo(); }

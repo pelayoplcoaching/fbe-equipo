@@ -201,20 +201,22 @@ export async function probarTacto3({ navegador, check, base = 'http://localhost:
     await p.waitForTimeout(900);
     const g = await centro(tactil);
     const panel = tactil.locator('xpath=ancestor::*[contains(@class,"panel")][1]');
-    const titular = () => panel.locator('.cifra').first().evaluate((e) => [...e.children].filter((x) => getComputedStyle(x).visibility !== 'hidden').map((x) => x.textContent.trim()).join(' '));
+    // (orden 961) la cifra va en la cabecera de noche de la sección, encima de la tarjeta de la gráfica
+    const seccionG = tactil.locator('xpath=ancestor::section[1]');
+    const titular = () => seccionG.locator('.cifra').first().evaluate((e) => [...e.children].filter((x) => getComputedStyle(x).visibility !== 'hidden').map((x) => x.textContent.trim()).join(' '));
     const rango = () => panel.locator('[role="group"][aria-label^="Rango"] button[aria-pressed="true"]').first().textContent().then((t) => t.trim());
     const titular0 = await titular(), rango0 = await rango();
     const X = (f) => g.b.x + g.b.width * f;
     await dedos('touchStart', [[X(0.35), g.y]]);
     for (let k = 1; k <= 6; k++) { await dedos('touchMove', [[X(0.35 + k * 0.02), g.y]]); await p.waitForTimeout(25); }
     const conDedo = await titular();
-    check(conDedo !== titular0 && /^[\d.,]+\s*\S+ · \d+ \S+/.test(conDedo) && await panel.locator('.gdd-titular').getAttribute('aria-hidden') === 'true', `(234) el titular sigue al dedo: «${conDedo}» (antes, «${titular0.slice(0, 30).replace(/0123456789/g, '')}…»)`);
+    check(conDedo !== titular0 && /^[\d.,]+\s*\S+ · \d+ \S+/.test(conDedo) && await seccionG.locator('.gdd-titular').getAttribute('aria-hidden') === 'true', `(234) el titular sigue al dedo: «${conDedo}» (antes, «${titular0.slice(0, 30).replace(/0123456789/g, '')}…»)`);
     await dedos('touchStart', [[X(0.47), g.y], [X(0.9), g.y]]);
     await p.waitForTimeout(150);
     await dedos('touchMove', [[X(0.46), g.y], [X(0.92), g.y]]);
     await p.waitForTimeout(200);
     const cambio = (await tactil.locator('.gdd-cambio').textContent().catch(() => '')).trim();
-    check(/^[+−±][\d.,]+ \S+ (en \d+ (semanas|días?)|del .+ al .+)$/.test(cambio) && await tactil.locator('.gdd-tramo').count() === 1 && await panel.locator('.gdd-titular').count() === 0, `(235) dos dedos marcan un tramo y dicen cuánto ha cambiado: «${cambio}»`);
+    check(/^[+−±][\d.,]+ \S+ (en \d+ (semanas|días?)|del .+ al .+)$/.test(cambio) && await tactil.locator('.gdd-tramo').count() === 1 && await seccionG.locator('.gdd-titular').count() === 0, `(235) dos dedos marcan un tramo y dicen cuánto ha cambiado: «${cambio}»`);
     // (v0.277) juntarlos lo justo para un solo cambio de rango (de 0,46 a 0,30 del ancho: el segundo pediría bajar de
     // 0,27), aunque la página vaya lenta y los movimientos tarden más que la pausa entre cambios (PELLIZCO_MS)
     for (let k = 1; k <= 10; k++) { await dedos('touchMove', [[X(0.46 + k * 0.008), g.y], [X(0.92 - k * 0.008), g.y]]); await p.waitForTimeout(30); }
