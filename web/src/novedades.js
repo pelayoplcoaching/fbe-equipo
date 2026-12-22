@@ -6,6 +6,9 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.366': {
+    // (22/12/2026: belleza 975-978, «la tanda de ordenar», bloque 4: cifras y gráficas con presencia. Sin hoja)
+  },
   '0.365': {
     // (22/12/2026: belleza 966-968, 971 en Progreso, 973 y 974, «la tanda de ordenar», bloque 3: menos voces a la vez. Sin hoja)
   },
