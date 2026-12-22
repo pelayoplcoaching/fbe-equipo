@@ -42,7 +42,8 @@ check(/\.banda-modo-atleta \{ max-width: var\(--ancho-atleta\); margin: calc\(va
 console.log('\nLa cabecera, debajo de la franja de la hora');
 {
   const est = src('estilos.css');
-  check(/\.contenido > \.cabecera:first-child \{ margin-top: env\(safe-area-inset-top, 0px\); \}/.test(est) && /\.cabecera \{\n  position: sticky; top: env\(safe-area-inset-top, 0px\);/.test(est),
+  // (22/12/2026) menos los 12 px de arriba de .contenido: empieza justo donde se pega, sin franja en medio (en el navegador, test/e2e-hora.mjs)
+  check(/\.contenido > \.cabecera:first-child \{ margin-top: max\(0px, env\(safe-area-inset-top, 0px\) - var\(--esp-12\)\); \}/.test(est) && /\.contenido \{[^}]*padding-block: var\(--esp-12\) /.test(est) && /\.cabecera \{\n  position: sticky; top: env\(safe-area-inset-top, 0px\);/.test(est),
     'con la cabecera pegada a la franja de la hora, su sitio empieza ya debajo de ella (si no, bajaba 47 px y tapaba lo primero de cada pantalla)');
 }
 

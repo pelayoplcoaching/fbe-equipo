@@ -28,6 +28,15 @@ export async function probarHora({ navegador, check, base = 'http://localhost:41
     await p.evaluate(() => window.scrollTo(0, 0));
     const arriba = await cab(); await p.evaluate(() => window.scrollTo(0, 600)); await p.waitForTimeout(150); const bajada = await cab();
     check(arriba === 59 && bajada === 59, `la cabecera empieza donde se pega, sin franja (${arriba} y ${bajada})`);
+    // (y en las demás pantallas: arriba del todo y al bajar, la cabecera está en el mismo sitio, así que no tapa lo primero)
+    const mal = [];
+    for (const h of ['semana', 'progreso', 'comidas', 'aprende', 'protocolos', 'equipo', 'checkin', 'perfil', 'hoy']) {
+      await p.evaluate((x) => { location.hash = `#${x}`; }, h); await p.waitForTimeout(900);
+      await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(120);
+      const c = await p.evaluate(() => { const e = document.querySelector('.contenido > .cabecera:first-child'); if (!e) return null; const r = e.getBoundingClientRect(); const s = e.nextElementSibling?.getBoundingClientRect(); return { top: Math.round(r.top), baja: !!s && s.height > 0 && s.top < r.bottom - 1 }; });
+      if (c && (c.top !== 59 || c.baja)) mal.push(`${h}: ${JSON.stringify(c)}`);
+    }
+    check(!mal.length, `ni en las demás pantallas ${mal.join(' ')}`);
     const deDia = await barra();
     check(deDia !== NOCHE, `en Hoy, con el tema claro, en negro (${deDia})`);
     await p.evaluate(() => window.scrollTo(0, 0));
