@@ -19,7 +19,7 @@ export function Mensajes({ abrirSesion, irA, releer }) {
   return (
     <div class="contenido chat-pagina">
       <Chat atletaId={atleta.id} nombreAtleta={atleta.nombre} nombreCoach="tu coach" fotoOtro={fotoCoach.datos} irContexto={irContexto} alLeer={() => { releer?.(); setN((x) => x + 1); }} alCambiar={() => releer?.()}
-        cabecera={{ izquierda: avatar, titulo: 'Tu coach', sub: 'Te contesta aquí; también te llega al móvil' }} />
+        cabecera={{ izquierda: avatar, titulo: 'Tu coach', sub: 'Te contesta aquí y te avisa' }} />
     </div>
   );
 }
