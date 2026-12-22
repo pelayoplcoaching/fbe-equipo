@@ -1,25 +1,29 @@
-2026-12-22 07:52:24.112 App[11408:40373] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/364BE462-64FB-4DF8-8207-68405537E436/data/Containers/Data/Application/9B03E2A3-3696-4FF6-BB0A-AC7510E6B238/Library/Cookies/com.fuerzabasadaenevidencia.equipo.binarycookies
-2026-12-22 07:52:24.302 App[11408:40373] KeyboardPlugin: no resize
-2026-12-22 07:52:30.885 App[11408:40418] Accessory bar visible change 1
-2026-12-22 07:52:33.239 App[11408:40419] Accessory bar visible change 1
-2026-12-22 07:53:42.197 App[11408:40373] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
-2026-12-22 07:53:42.203 App[11408:41818] Accessory bar visible change 0
-2026-12-22 07:53:45.943 App[11408:41818] Accessory bar visible change 1
-2026-12-22 07:54:24.170 App[11408:41826] Accessory bar visible change 0
-2026-12-22 07:55:45.706 App[11408:40418] No Assistant asset for language es-ES
-2026-12-22 07:55:45.715 App[11408:40418] Accessory bar visible change 1
-2026-12-22 07:55:45.720 App[11408:40418] Accessory bar visible change 0
-2026-12-22 07:55:45.721 App[11408:40418] Accessory bar visible change 1
-2026-12-22 07:55:45.733 App[11408:40373] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
-2026-12-22 07:55:45.806 App[11408:40418] No Assistant asset for language es-ES
-2026-12-22 07:55:45.808 App[11408:40418] Accessory bar visible change 0
-2026-12-22 07:55:45.809 App[11408:40418] Accessory bar visible change 1
-2026-12-22 07:55:45.850 App[11408:40373] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
-2026-12-22 07:55:52.061 App[11408:40418] Accessory bar visible change 1
-2026-12-22 07:56:18.925 App[11408:40373] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
-2026-12-22 07:56:18.928 App[11408:40418] Accessory bar visible change 0
-2026-12-22 07:56:25.465 App[11408:52774] Accessory bar visible change 1
-2026-12-22 07:56:32.363 App[11408:56857] Accessory bar visible change 1
-2026-12-22 07:57:38.407 App[11408:69396] Accessory bar visible change 0
-2026-12-22 07:57:39.093 App[11408:68344] No Assistant asset for language es-ES
-2026-12-22 07:57:46.375 App[11408:40426] Accessory bar visible change 1
+2026-12-22 09:40:41.936 App[24833:73331] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/364BE462-64FB-4DF8-8207-68405537E436/data/Containers/Data/Application/126E8E8E-3B52-4E0A-B338-69408D17744D/Library/Cookies/com.fuerzabasadaenevidencia.equipo.binarycookies
+2026-12-22 09:40:42.339 App[24833:73331] KeyboardPlugin: no resize
+2026-12-22 09:40:55.866 App[24833:73362] Accessory bar visible change 1
+2026-12-22 09:40:58.507 App[24833:73363] Accessory bar visible change 1
+2026-12-22 09:42:26.055 App[24833:73331] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 09:42:26.062 App[24833:73367] Accessory bar visible change 0
+2026-12-22 09:42:30.272 App[24833:73367] Accessory bar visible change 1
+2026-12-22 09:43:15.741 App[24833:73360] Accessory bar visible change 0
+2026-12-22 09:43:27.044 App[24833:83827] No Assistant asset for language es-ES
+2026-12-22 09:43:27.045 App[24833:83827] Accessory bar visible change 1
+2026-12-22 09:43:27.048 App[24833:83827] Accessory bar visible change 0
+2026-12-22 09:43:27.059 App[24833:73331] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 09:43:27.711 App[24833:84795] Accessory bar visible change 1
+2026-12-22 09:44:10.978 App[24833:73367] Accessory bar visible change 0
+2026-12-22 09:44:10.988 App[24833:73331] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 09:44:19.476 App[24833:84795] Accessory bar visible change 1
+2026-12-22 09:45:43.113 App[24833:97300] Accessory bar visible change 1
+2026-12-22 09:46:05.774 App[24833:73331] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 09:46:05.778 App[24833:92978] Accessory bar visible change 0
+2026-12-22 09:46:12.736 App[24833:97596] Accessory bar visible change 1
+2026-12-22 09:46:25.121 App[24833:97300] Accessory bar visible change 1
+2026-12-22 09:46:56.013 App[24833:97300] Accessory bar visible change 0
+2026-12-22 09:46:56.648 App[24833:97300] No Assistant asset for language es-ES
+2026-12-22 09:47:02.968 App[24833:101486] Accessory bar visible change 1
+2026-12-22 09:47:19.014 App[24833:73331] -canOpenURL: failed for URL: "whatsapp://stickerPack" - error: "No se ha podido completar la operación. (Error de OSStatus -10814.)"
+2026-12-22 09:47:19.020 App[24833:91042] Accessory bar visible change 0
+2026-12-22 09:47:24.516 App[24833:105264] Accessory bar visible change 1
+2026-12-22 09:47:37.204 App[24833:100943] Accessory bar visible change 0
+2026-12-22 09:47:41.575 App[24833:105264] Accessory bar visible change 1
