@@ -26,7 +26,13 @@ xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShow
 xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array es-ES || true
 xcrun simctl spawn "$udid" defaults write -g AppleLocale -string es_ES || true
 xcrun simctl install "$udid" "$app"
-SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/guion.json")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"
+# (22/12/2026) recien encendido, a veces iOS no abre la app a la primera («FBSOpenApplicationServiceErrorDomain»)
+abierta=
+for intento in 1 2 3 4; do
+  if SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/guion.json")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"; then abierta=1; break; fi
+  echo "no se abre (intento $intento)"; sleep 15
+done
+[ -n "$abierta" ] || exit 1
 datos="$(xcrun simctl get_app_container "$udid" "$id" data)/Documents"
 n="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$aqui/guion.json")"
 tema=light
