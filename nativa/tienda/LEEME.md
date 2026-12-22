@@ -31,6 +31,14 @@ Con la app en modo demostración (atletas inventados; nunca datos reales). Antes
   abierta (con unos puntos de prueba encima del monigote del vídeo de ejemplo: la demo no lleva el modelo).
 - Las nueve, con `marcos-iphone.mjs <app> <salida> <lista.json>` (lista en «claude/app-store-1-0-8.md» del proyecto).
 
+## El vídeo de la ficha y la demo en bucle (22/12/2026)
+- `FBE_FECHA=2026-12-17T18:30:00+01:00 node nativa/tienda/video-ficha.mjs <app> <salida>`: `ficha.mp4`, 886 × 1920, 30 fps, unos 29 s (Apple
+  pide de 15 a 30), H.264 y una pista de sonido en silencio. Siete escenas de la demo con las frases ya aprobadas de las capturas.
+- `SIN_FRASE=1 …` (el mismo): `bucle.mp4`, sin frases ni sonido, para la web, y su primera imagen (`bucle.jpg`).
+- El guion lleva el reloj de la página fotograma a fotograma: por eso sale fluido en cualquier ordenador. La hora, la batería y el dedo son
+  dibujos encima; en el recetario se quitan las cuentas de la demo (lleva diez recetas; la app, más de 500).
+- Requisitos: https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications
+
 ## Google Play (16/12/2026)
 
 | Qué | Tamaño | Guiones |
