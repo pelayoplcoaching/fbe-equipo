@@ -10,9 +10,14 @@
   {"nombre": "h08-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
   {"nombre": "h09-chat", "js": "location.hash='#mensajes';setTimeout(()=>document.querySelector('.chat textarea')?.focus(),1600)", "pausa": 4},
   {"nombre": "h10-sesion", "js": "document.activeElement?.blur();location.hash='#hoy';setTimeout(()=>{scrollTo(0,0);toca('button','Empezar sesión')},1600)", "pausa": 5},
-  {"nombre": "h11-barra", "nativo": "barra", "pausa": 0.5},
-  {"nombre": "h12-ventana", "nativo": "ventana", "pausa": 0.5},
-  {"nombre": "h13-fondo", "nativo": "fondo", "pausa": 0.5},
   {"nombre": "h14-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
-  {"nombre": "h15-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3}
+  {"nombre": "h15-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3},
+  {"nombre": "h20a-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
+  {"nombre": "h20b-buscar", "js": "toca('.tab','Más');setTimeout(()=>toca('button','Buscar en la app'),900)", "pausa": 3.5},
+  {"nombre": "h20c-hoy", "js": "esc();setTimeout(esc,400)", "pausa": 2},
+  {"nombre": "h20d-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3},
+  {"nombre": "h21a-hoy", "js": "document.querySelector('.portada-barra button')?.click()", "pausa": 2},
+  {"nombre": "h21b-buscar", "js": "toca('.tab','Más');setTimeout(()=>toca('button','Buscar en la app'),900)", "pausa": 3.5},
+  {"nombre": "h21c-hoy", "js": "esc();setTimeout(esc,400)", "pausa": 2},
+  {"nombre": "h21d-sesion", "js": "toca('button','Empezar sesión')", "pausa": 3}
 ]
