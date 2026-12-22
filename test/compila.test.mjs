@@ -200,7 +200,12 @@ const PRESUPUESTO = {
   // (18/12/2026, rendimiento) +1 KB: ponerse al día cada vez menos sin tocar nada, el tope de las lecturas y las partes del arranque
   // (18/12/2026, rendimiento 2) +2 KB: lo ya visto hoy, guardado en el móvil para volver a abrir la app (ui/recuerdos-guardados.js)
   // y la medida «hasta ver Hoy entero». Medido: 1627320 y 565057 bytes
-  js: { crudo: 1590, gz: 553 },
+  // (22/12/2026, «la tanda de ordenar», v0.366.0) código a 554 comprimido, a propósito: +1 KB. La tanda deja al abrir lo
+  // justo (que una pista de la primera vez quede apuntada al hacer lo que explica, ui/comunes.jsx, y la cabecera de Logros
+  // que pinta Progreso, ui/Logros.jsx; lo demás va en sus trozos) y el tope se había quedado a 8 bytes: los nombres de los
+  // trozos cambian con cada versión y mueven el comprimido unas decenas de bytes, más en GitHub que aquí. El bloque 4 no
+  // añade nada al arranque y aun así se pasó. Medido: 1611079 y 566752 bytes aquí; 566798 en GitHub (15 por encima de 553)
+  js: { crudo: 1590, gz: 554 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la
