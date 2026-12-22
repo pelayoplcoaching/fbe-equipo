@@ -9,8 +9,14 @@ const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda',
 const PruebasProgreso = perezoso(() => import('./EsencialPruebas.jsx'), 'PruebasProgreso', { mientras: null });
 // (seguimiento, 17/12/2026) tu semana base (fuerza, cardio, caminar y movilidad) de esta semana, en Resumen
 const SemanaBaseProgreso = perezoso(() => import('../SemanaBase.jsx'), 'SemanaBaseProgreso', { mientras: null });
+// (23/12/2026, «Tu cuerpo en 3D») el mapa muscular en una figura que se gira: en su propio trozo, y solo si este móvil puede
+// (ui/Cuerpo3D.jsx). La elección («Plano» o «3D») se queda en este dispositivo.
+const Cuerpo3D = perezoso(() => import('../Cuerpo3D.jsx'), 'Cuerpo3D', { mientras: null });
+const RUTA_3D = typeof __CUERPO3D__ !== 'undefined' ? __CUERPO3D__ : null;
+const puede3D = () => !!RUTA_3D && typeof WebGLRenderingContext !== 'undefined' && typeof DecompressionStream === 'function';
 
 import { Logros } from '../Logros.jsx';
+import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { AnillosSemana } from './Anillos.jsx';
 import { TarjetaObjetivo } from '../Objetivos.jsx';
 import { PropuestasTuyas } from './ObjetivosTuyos.jsx';
@@ -122,6 +128,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   // (vista 260 y 268) el músculo que se ha tocado (en el mapa o en su barra): { g, desde: 'mapa' | 'barra' }
   const [musc, setMusc] = useState(null);
   const mapaRef = useRef(null);
+  const [en3d, setEn3d] = useState(() => puede3D() && leerPreferencia('fbe-mapa-3d', false) === true);
+  const [fallo3d, setFallo3d] = useState(false);
   useLayoutEffect(() => {
     const m = mapaRef.current;
     if (!m) return;
@@ -409,10 +417,20 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
               lector de pantalla, lo mismo desde su barra, más abajo) */}
           {grupos.length > 0 && (
             <div class="mmt-raiz" ref={mapaRef} data-sel={musc?.g || undefined}
-              onClick={(ev) => { const g = ev.target.closest?.('.musculo[data-g]')?.dataset.g; if (!g || !(volFuente[g] > 0)) { if (musc?.desde === 'mapa') setMusc(null); return; } setMusc(musc?.g === g && musc.desde === 'mapa' ? null : { g, desde: 'mapa' }); }}>
-              <MapaMuscular series={volFuente} etiqueta={volPasada ? 'Series por músculo la semana pasada' : 'Series por músculo esta semana'} />
+              onClick={(ev) => { if (en3d) return; const g = ev.target.closest?.('.musculo[data-g]')?.dataset.g; if (!g || !(volFuente[g] > 0)) { if (musc?.desde === 'mapa') setMusc(null); return; } setMusc(musc?.g === g && musc.desde === 'mapa' ? null : { g, desde: 'mapa' }); }}>
+              {en3d
+                ? <Cuerpo3D ruta={RUTA_3D} series={volFuente} etiqueta={volPasada ? 'Series por músculo la semana pasada' : 'Series por músculo esta semana'} elegido={musc?.desde === 'mapa' ? musc.g : null}
+                  alElegir={(g) => { if (!g || !(volFuente[g] > 0)) { if (musc?.desde === 'mapa') setMusc(null); return; } setMusc(musc?.g === g && musc.desde === 'mapa' ? null : { g, desde: 'mapa' }); }}
+                  alFallar={() => { setEn3d(false); setFallo3d(true); }} />
+                : <MapaMuscular series={volFuente} etiqueta={volPasada ? 'Series por músculo la semana pasada' : 'Series por músculo esta semana'} />}
             </div>
           )}
+          {/* (23/12/2026) el mismo mapa, plano o en una figura que se gira */}
+          {grupos.length > 0 && puede3D() && !fallo3d && (
+            <Segmentos opciones={[['plano', 'Plano'], ['3d', '3D']]} valor={en3d ? '3d' : 'plano'} etiqueta="Cómo ver el mapa" clase="seg-compacto"
+              alCambiar={(v) => { if (!v) return; const si = v === '3d'; setEn3d(si); guardarPreferencia('fbe-mapa-3d', si); if (musc?.desde === 'mapa') setMusc(null); }} />
+          )}
+          {fallo3d && <p class="peq secundario" role="status">No se ha podido cargar la figura en 3D.</p>}
           {musc?.desde === 'mapa' && detalle(musc.g, volFuente[musc.g] || 0, 'mapa')}
           {/* (057) las guías de los músculos que ha entrenado */}
           {grupos.length > 0 && <GuiasDeGrupos grupos={grupos.map(([g]) => g)} />}

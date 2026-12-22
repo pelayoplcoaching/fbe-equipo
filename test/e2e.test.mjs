@@ -7811,6 +7811,15 @@ if (parte('App de iPhone: la barra de cristal')) try {
   console.log('  ✗ la barra de cristal:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (23/12/2026) «Tu cuerpo en 3D»: el mapa muscular en una figura que se gira (con su propio Chrome, que pinta WebGL por software)
+if (parte('Tu cuerpo en 3D')) try {
+  const { probarCuerpo3D } = await import('./e2e-cuerpo3d.mjs');
+  await probarCuerpo3D({ chromium, chrome: CHROME, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu cuerpo en 3D:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (19/12/2026) el análisis automático de los vídeos: sale solo (coach: todo; atleta de FBE Equipo: lo medido) y la cámara
 // guiada comprueba el encuadre antes de grabar
 if (parte('Vídeos: el análisis automático')) try {

@@ -1,0 +1,19 @@
+La figura en 3D del mapa muscular (modelos/cuerpo3d-1.bin)
+
+Esta hecha a partir de BodyParts3D (version 3.0, del 15/09/2011):
+
+  BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Cambios hechos para esta app: se han elegido los musculos de trece grupos, los huesos que quedan a la vista y la piel
+de la cabeza, las manos y los pies; cada pieza se ha simplificado (de unos 12 millones de triangulos a unos 50.000), se
+ha quitado lo que no se ve desde fuera y todo se ha guardado en un solo archivo. Como se hizo: scripts/cuerpo3d/ en el
+codigo de la app.
+
+The Database Center for Life Science no avala esta app ni el uso que hace de sus datos.
+
+Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical
+concepts. Nucleic Acids Res. 2009;37(Database issue):D782-5. doi:10.1093/nar/gkn613

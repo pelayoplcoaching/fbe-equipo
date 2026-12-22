@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.369': {
+    // (23/12/2026: «Tu cuerpo en 3D», el mapa muscular de Progreso en una figura que se gira. Sin hoja, de momento:
+    // la frase de la novedad, si la quiere, la escribe o la aprueba Pelayo)
+  },
   '0.368': {
     // (22/12/2026: belleza 969, «la tanda de ordenar»: «¿Dónde entrenas hoy?», en una fila en el gimnasio. Sin hoja)
   },

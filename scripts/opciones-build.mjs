@@ -23,6 +23,8 @@ export function opcionesApp(raiz, { demo = false, rutaWorker = null, poseDir = n
     loader: { '.json': 'json' },
     define: { __DEMO__: demo ? 'true' : 'false', __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).version),
       __WORKER_ANALISIS__: JSON.stringify(rutaWorker), __POSE__: JSON.stringify(demo ? null : poseDir),
+      // (23/12/2026) la figura en 3D del mapa muscular (modelos/cuerpo3d-1.bin): en la demo de un solo archivo no va
+      __CUERPO3D__: JSON.stringify(demo ? null : 'modelos/cuerpo3d-1.bin'),
       // (imágenes) la demo de un solo archivo no lleva las ilustraciones (no caben): sale el dibujo de líneas de siempre
       __IMAGENES__: demo ? 'false' : 'true' },
     // La demo privada lleva tu biblioteca real (vídeos y técnica) si está en tu ordenador; la web pública, solo nombres

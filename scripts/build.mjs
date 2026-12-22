@@ -46,6 +46,10 @@ if (!demo) {
   // (escáner de productos) el lector de códigos de barras usa piezas de ZXing (@zxing/library, Apache-2.0): su licencia va con la app
   mkdirSync(join(salida, 'licencias'), { recursive: true });
   copyFileSync(join(raiz, 'web/licencias/zxing-LICENSE.txt'), join(salida, 'licencias/zxing-LICENSE.txt'));
+  // (23/12/2026) «Tu cuerpo en 3D»: la figura del mapa muscular (hecha con scripts/cuerpo3d/ a partir de BodyParts3D, CC BY 4.0) y su
+  // licencia. Va en modelos/: no se guarda al instalar, sino la primera vez que alguien pide el 3D (ui/cuerpo3d.js)
+  copyFileSync(join(raiz, 'web/modelos/cuerpo3d-1.bin'), join(salida, 'modelos/cuerpo3d-1.bin'));
+  copyFileSync(join(raiz, 'web/licencias/bodyparts3d.txt'), join(salida, 'licencias/bodyparts3d.txt'));
 }
 
 const comun = opcionesApp(raiz, { demo, rutaWorker, poseDir: POSE_DIR });

@@ -4,7 +4,7 @@ import { num, NOMBRE_GRUPO, GRUPOS } from '../logica/calculos.js';
 // Mapa muscular: una figura de frente y otra de espalda con cada grupo coloreado según sus series
 // (el principal de cada ejercicio cuenta 1 y los secundarios, media). Dibujo propio y esquemático.
 
-const NIVELES = [[0, 'Sin series'], [1, '1 a 4'], [2, '5 a 9'], [3, '10 a 14'], [4, '15 o más']];
+export const NIVELES = [[0, 'Sin series'], [1, '1 a 4'], [2, '5 a 9'], [3, '10 a 14'], [4, '15 o más']];
 export const nivelSeries = (n) => (!(n > 0) ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 15 ? 3 : 4);
 
 // Mitad izquierda de cada figura (la derecha es su reflejo)
