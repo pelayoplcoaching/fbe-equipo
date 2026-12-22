@@ -40,6 +40,24 @@ export async function probarCristal({ navegador, check, base = 'http://localhost
     check(!!(await hasta((x) => !x.ver)), 'al escribir, con el teclado, también se quita');
     check(errores.length === 0, `sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
   } catch (e) { check(false, `la barra de cristal: ${e.message.split('\n').slice(0, 3).join(' / ')}`); } finally { await ctx.close(); }
+  // (22/12/2026, visto en el iPhone de Pelayo) el coach, en el móvil: «Revisión semanal» lleva su nombre corto («Semanal») en
+  // un <span>, no como texto suelto del botón, y la barra del iPhone la enseñaba sin nombre: solo el icono
+  const ctx2 = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+  try {
+    const q = await ctx2.newPage(); q.setDefaultTimeout(15000);
+    const errores2 = []; q.on('pageerror', (e) => errores2.push(e.message));
+    await q.addInitScript(APP);
+    await q.goto(`${base}/?demo`);
+    await q.locator('button.persona', { hasText: 'Pelayo' }).first().click();
+    await q.locator('nav.tabs').waitFor();
+    for (let i = 0; i < 6; i++) { await q.waitForTimeout(350); if (!(await q.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); }
+    let v = null;
+    for (const t0 = Date.now(); Date.now() - t0 < 6000;) { v = await q.evaluate(() => window.__cristal.ll.at(-1) || null); if (v?.ver) break; await q.waitForTimeout(80); }
+    check(!!v?.ver && v.items.map((x) => x.t).join() === 'Atletas,Revisar,Semanal,Mensajes,Más' && v.activa === 'atletas',
+      `la del coach, con sus cinco y sus nombres cortos (${v?.ver ? `${v.items.map((x) => x.t || '(sin nombre)').join(', ')}; ${v.activa}` : 'nada'})`);
+    check(!!v?.ver && v.items.every((x) => x.t && x.i.length > 200), 'ninguna pestaña del coach sin nombre ni sin icono');
+    check(errores2.length === 0, `sin errores en la del coach${errores2.length ? `: ${errores2.slice(0, 2).join(' | ')}` : ''}`);
+  } catch (e) { check(false, `la barra de cristal del coach: ${e.message.split('\n').slice(0, 3).join(' / ')}`); } finally { await ctx2.close(); }
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright');

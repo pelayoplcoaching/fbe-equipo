@@ -32,7 +32,10 @@ export function leerBarra(nav) {
   const items = botones.map((b, i) => {
     const d = b.querySelector('.tab-ico svg path')?.getAttribute('d') || '';
     const n = (b.querySelector('.insignia')?.textContent || '').match(/\d+\+?/)?.[0] || (b.querySelector('.punto') ? '\u2022' : '');
-    const t = [...b.childNodes].filter((x) => x.nodeType === 3).map((x) => x.nodeValue).join('').trim();
+    // El nombre: el texto suelto del botón o, si en el móvil va en corto (el coach: «Semanal», «Escribir»), el que se ve, que
+    // va en su <span> (22/12/2026: sin esto, «Revisión semanal» salía en la del iPhone con el icono y sin nombre)
+    const t = [...b.childNodes].filter((x) => x.nodeType === 3).map((x) => x.nodeValue).join('').trim()
+      || (b.querySelector(':scope > span[aria-hidden="true"]')?.textContent || '').trim();
     return { id: b.dataset.tab || `t${i}`, t, i: d ? iconoPng(d) : '', n };
   });
   const activa = botones.findIndex((b) => b.getAttribute('aria-current') === 'page');
