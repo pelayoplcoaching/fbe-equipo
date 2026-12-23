@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Hoja, Icono, Anillo, PortadaHistoria, CifraSube, useSinCoach } from './comunes.jsx';
-import { MapaMuscular } from './MapaMuscular.jsx';
+import { MapaVista } from './MapaVista.jsx';
 import { HojaCompartir } from './compartir-perezoso.jsx';
 import { rangoLargo } from './atleta/TuSemana.jsx';
 import { num, signo, NOMBRE_FOCO } from '../logica/calculos.js';
@@ -184,7 +184,8 @@ export function InformeBloque({ informe: r, salud = false, coach = false, atleta
         {Object.keys(r.musculos).length > 0 && (
           <section class="pila-s">
             <h3>Series semanales por músculo</h3>
-            <MapaMuscular series={r.musculos} etiqueta={`Series semanales medias por músculo en el bloque`} />
+            {/* (23/12/2026) plano o en la figura que se gira: ui/MapaVista.jsx */}
+            <MapaVista series={r.musculos} etiqueta={`Series semanales medias por músculo en el bloque`} />
           </section>
         )}
 

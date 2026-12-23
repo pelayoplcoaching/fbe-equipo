@@ -105,6 +105,56 @@ export async function probarCuerpo3D({ chromium, chrome, check, base = 'http://l
     // de vuelta al plano
     await tocarSeg(p, 'plano'); await p.locator('.mmt-raiz .mapa-muscular svg').waitFor();
     check(await p.locator('[data-cuerpo3d]').count() === 0 && await p.evaluate(() => localStorage.getItem('fbe-mapa-3d')) === 'false', '«Plano» devuelve el dibujo de siempre');
+    // (23/12/2026, por la mañana) la misma figura, en el informe del bloque: con «3D» elegido en un mapa, los demás salen ya en 3D
+    await tocarSeg(p, '3d'); await p.locator('[data-cuerpo3d="lista"]').waitFor({ timeout: 25000 });
+    await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].find((b) => /^Resumen/.test(b.textContent.trim()))?.click());
+    const bloque = p.locator('section', { has: p.getByRole('heading', { name: 'Tus bloques' }) }).locator('button.fila-semana').first();
+    if (await bloque.waitFor({ timeout: 6000 }).then(() => true, () => false)) {
+      await bloque.evaluate((b) => { b.scrollIntoView({ block: 'center' }); b.click(); });
+      const inf = p.locator('.hoja-dialogo .informe'); await inf.waitFor();
+      if (await inf.getByRole('heading', { name: 'Series semanales por músculo' }).count()) {
+        await inf.locator('[data-cuerpo3d="lista"]').waitFor({ timeout: 25000 });
+        const l2 = inf.locator('[data-cuerpo3d] canvas'); await l2.evaluate((c) => c.scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);
+        const g0 = png(await l2.screenshot());
+        check(pintado(g0) > 0.08 && await inf.locator('.segmentos button[data-v="3d"][aria-pressed="true"]').count() === 1, `en el informe del bloque sale ya en 3D, con su «Plano | 3D» (${Math.round(pintado(g0) * 100)} % del recuadro)`);
+        check(/^Series semanales medias por músculo en el bloque: /.test(await l2.getAttribute('aria-label') || ''), 'y dice sus series a quien no la ve');
+        await inf.locator('[data-cuerpo3d] button', { hasText: 'Detrás' }).evaluate((b) => b.click()); await p.waitForTimeout(250);
+        check(distintas(g0, png(await l2.screenshot())) > 0.03, 'se gira igual');
+        await inf.locator('.segmentos button[data-v="plano"]').evaluate((b) => b.click());
+        await inf.locator('.mapa-muscular svg').waitFor();
+        check(await inf.locator('[data-cuerpo3d]').count() === 0 && await p.evaluate(() => localStorage.getItem('fbe-mapa-3d')) === 'false', 'y «Plano» devuelve el dibujo, aquí y en los demás mapas');
+      } else check(true, '(el bloque de la demo no trae series por músculo: la figura del informe no se prueba)');
+      await p.keyboard.press('Escape');
+    } else check(true, '(la demo no trae ningún bloque con informe: la figura del informe no se prueba)');
+    // y en el resumen al terminar una sesión («Músculos de hoy»)
+    await p.evaluate(() => { localStorage.setItem('fbe-mapa-3d', 'true'); document.querySelector('.tab[data-tab="hoy"]').click(); });
+    await p.locator('[data-atajo="empezar"]').first().evaluate((b) => { b.scrollIntoView({ block: 'center' }); b.click(); });
+    for (let k = 0; k < 4 && !(await p.locator('.sesion-vista').count()); k++) {
+      await p.waitForTimeout(1200);
+      const b = p.getByRole('button', { name: /^Empezar$|Vamos|Saltar/ }).first();
+      if (await b.count()) await b.click().catch(() => {});
+    }
+    await p.locator('.sesion-vista').waitFor({ timeout: 15000 });
+    await p.waitForTimeout(1500);
+    for (let i = 0; i < 6; i++) {
+      const b = p.locator('[aria-modal="true"] button:has-text("Vale"), [aria-modal="true"] button:has-text("Seguir"), [aria-modal="true"] button:has-text("Ahora no"), [aria-modal="true"] button:has-text("Entendido"), .bienvenida button:has-text("Saltar")').first();
+      if (await b.isVisible().catch(() => false)) { await b.click().catch(() => {}); await p.waitForTimeout(350); } else break;
+    }
+    for (let k = 0; k < 60; k++) { const b = p.locator('button[aria-label^="Marcar la serie"]').first(); if (!(await b.count())) break; await b.scrollIntoViewIfNeeded().catch(() => {}); await b.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(180); }
+    await p.getByRole('button', { name: 'Terminar sesión' }).click();
+    await p.locator('.hoja-dialogo .segmentos button', { hasText: '8' }).first().click();
+    await p.getByRole('button', { name: 'Guardar y terminar' }).click();
+    await p.getByRole('heading', { name: 'Sesión terminada' }).waitFor({ timeout: 20000 });
+    const mus = p.locator('.resumen-musculos');
+    await mus.locator('[data-cuerpo3d="lista"]').waitFor({ timeout: 25000 });
+    const l3 = mus.locator('[data-cuerpo3d] canvas'); await l3.evaluate((c) => c.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
+    const h0 = png(await l3.screenshot());
+    check(pintado(h0) > 0.08 && /^Series por músculo de hoy: /.test(await l3.getAttribute('aria-label') || '') && await mus.locator('.segmentos button[data-v="3d"][aria-pressed="true"]').count() === 1,
+      `en el resumen de la sesión, «Músculos de hoy» sale en la figura, con su «Plano | 3D» (${Math.round(pintado(h0) * 100)} % del recuadro)`);
+    check(/BodyParts3D, \u00a9 The Database Center for Life Science/.test(await mus.textContent()), 'con la cita de la licencia debajo, como en Progreso');
+    await mus.locator('.segmentos button[data-v="plano"]').evaluate((b) => b.click());
+    await mus.locator('.mapa-muscular svg').waitFor();
+    check(await mus.locator('[data-cuerpo3d]').count() === 0, 'y «Plano» devuelve el dibujo');
     check(errores.length === 0, `sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
     await ctx.close(); abierto = null;
     // un navegador que no puede (sin WebGL): vuelve el plano y se dice

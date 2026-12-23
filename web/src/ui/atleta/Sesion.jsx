@@ -62,6 +62,7 @@ import { tempoDe } from '../../logica/tempo.js';
 let planRelojM = null;
 const cargarPlanReloj = () => (planRelojM ? Promise.resolve(planRelojM) : import('../../logica/plan-reloj.js').then((m) => { planRelojM = m; return m; }));
 import { MapaMuscular } from '../MapaMuscular.jsx';
+import { MapaVista } from '../MapaVista.jsx';
 import { Preparacion, ConsejoDia } from './Preparacion.jsx';
 import { consejoPreparacion, subeCarga, caraDe } from '../../logica/preparacion.js';
 import { propuestaDelDia, aplicarPropuesta, esSemanaDeVuelta } from '../../logica/como-llegas.js';
@@ -2427,7 +2428,8 @@ function Resumen({ resumen, sesion, pautas = [], familia, alCerrar, programa = n
       {Object.keys(resumen.musculos || {}).length > 0 && (
         <section class="seccion resumen-musculos" style={{ '--i': 7 }}>
           <h2>Músculos de hoy</h2>
-          <div class="panel panel-pad"><MapaMuscular series={resumen.musculos} etiqueta="Series por músculo de hoy" /></div>
+          {/* (23/12/2026) plano o en la figura que se gira: ui/MapaVista.jsx */}
+          <div class="panel panel-pad pila-s"><MapaVista series={resumen.musculos} etiqueta="Series por músculo de hoy" /></div>
         </section>
       )}
       {resumen.enCola && <div class="banda-conexion"><Icono n="sinred" />{esPorSuCuenta(atleta) ? 'Guardado en el móvil. Se enviará cuando vuelva la conexión.' : 'Guardado en el móvil. Se enviará a tu coach cuando vuelva la conexión.'}</div>}
