@@ -1,0 +1,65 @@
+// El cuestionario del bloque nuevo (logica/bloque-nuevo.js y datos/api-bloque-nuevo.js): cuándo sale, qué se guarda y qué ejercicios enseña.
+import { BLOQUE, claveBloque, claveEjercicios, PASOS, MUSCULOS, MAX_POR_MUSCULO, limpiar, falta, estado, empezado, deLoQueSabe, paraGuardarMarcas, leerMarcas, porMusculo, PRIMEROS, cuentaMarcas, textoMarcas, puedeHacer } from '../web/src/logica/bloque-nuevo.js';
+import { leerBloqueNuevo, guardarBloqueNuevo, guardarMarcas, loQueHaceAhora } from '../web/src/datos/api-bloque-nuevo.js';
+import { readFileSync } from 'node:fs';
+let ok = 0, fallos = 0;
+const check = (c, m) => { if (c) { ok++; console.log('  \u2713', m); } else { fallos++; console.log('  \u2717', m); } };
+const dia = (f) => new Date(`${f}T12:00:00Z`).getUTCDay();
+
+console.log('Las fechas');
+check(dia(BLOQUE.inicio) === 1 && dia(BLOQUE.abre) === 0 && dia(BLOQUE.cambia) === 3, 'empieza un lunes; el cuestionario sale un domingo y se puede cambiar hasta un miércoles');
+{ const fin = new Date(`${BLOQUE.inicio}T12:00:00Z`); fin.setUTCDate(fin.getUTCDate() + BLOQUE.semanas * 7 - 1); check(fin.toISOString().slice(0, 10) === '2027-04-25', `dieciséis semanas: acaba el ${fin.toISOString().slice(0, 10)}`); }
+check(estado(null, '2026-12-26') === null && estado(null, BLOQUE.abre) === 'pendiente' && estado(null, BLOQUE.cierra) === 'pendiente' && estado(null, '2027-01-03') === null, 'sin contestar, sale del domingo 27 al sábado 2');
+{ const e = { enviado: '2026-12-28T10:00:00Z' }; check(estado(e, '2026-12-28') === 'enviado' && estado(e, BLOQUE.cambia) === 'enviado' && estado(e, '2026-12-31') === null, 'enviado, se puede cambiar hasta el miércoles 30 y luego desaparece'); }
+check(empezado({ paso: 2 }) && !empezado({ paso: 0 }) && !empezado({ paso: 5, enviado: 'x' }) && !empezado(null), '«Seguir», solo a quien lo dejó a medias');
+
+console.log('\nLo que se guarda');
+const CLAVE = /^[a-z_]{2,24}:[A-Za-z0-9_-]{1,64}$/;   // (la regla de la base, migración 123)
+check([claveBloque(), ...MUSCULOS.map(([g]) => claveEjercicios(g))].every((k) => CLAVE.test(k)), 'las claves valen para la base');
+const lleno = limpiar({ dias: 4, cuales: ['V', 'L', 'Z'], minutos: 60, objetivos: ['musculo', 'nada', 'fuerza'], detalle: 'á'.repeat(2000), fecha_que: 'ñ'.repeat(500), fecha: '2027-03-01', priorizar: ['gluteo', 'espalda', 'biceps'], quitar: ['gluteo', 'gemelo'], lugar: 'casa', material: ['mancuernas', 'cohete'], volumen: 'mas', deporte: 'ñ'.repeat(900), viajes: 'ñ'.repeat(900), mas: 'ñ'.repeat(2000), paso: 99, enviado: '2026-12-28T10:00:00.000Z' });
+check(lleno.cuales.join() === 'L,V' && lleno.objetivos.join() === 'musculo,fuerza' && lleno.priorizar.join() === 'gluteo,espalda' && lleno.quitar.join() === 'gemelo' && lleno.material.join() === 'mancuernas' && lleno.paso === PASOS.length - 1, 'solo lo que vale: dos prioridades como mucho, y lo que prioriza no se quita');
+check(Buffer.byteLength(JSON.stringify(lleno)) <= 4000, `con todos los textos al máximo cabe en la base (${Buffer.byteLength(JSON.stringify(lleno))} de 4000 bytes)`);
+check(limpiar({}).priorizar === null && limpiar({ priorizar: [] }).priorizar.length === 0 && limpiar({}).material === null, 'sin contestar no es lo mismo que «ninguno»');
+const ids = Array.from({ length: 120 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+const muchas = paraGuardarMarcas(Object.fromEntries(ids.map((i) => [i, 'q'])), ids);
+check(muchas.q.length === MAX_POR_MUSCULO && Buffer.byteLength(JSON.stringify(muchas)) <= 4000, `y las marcas de un músculo, también (${Buffer.byteLength(JSON.stringify(muchas))} bytes con ${MAX_POR_MUSCULO})`);
+check(paraGuardarMarcas({ x: 'q' }, ['a']) === null, 'sin marcas en ese músculo, no se guarda nada');
+
+console.log('\nLo que se pide y lo que no');
+check(!!falta('dias', limpiar({})) && !falta('dias', limpiar({ dias: 3, minutos: 60 })) && !!falta('dias', limpiar({ dias: 4, minutos: 60, cuales: ['L', 'X'] })), 'días y minutos; y si marca los días, que le salgan las cuentas');
+check(!!falta('musculos', limpiar({})) && !falta('musculos', limpiar({ priorizar: [] })), '«Ninguno en especial» es una respuesta');
+check(!falta('lugar', limpiar({ lugar: 'gimnasio' })) && !!falta('lugar', limpiar({ lugar: 'casa' })) && !falta('lugar', limpiar({ lugar: 'casa', material: [] })), 'el material, solo a quien no va a un gimnasio completo');
+check(falta('ejercicios', limpiar({})) === null, 'los ejercicios no obligan a nada');
+{ const d = deLoQueSabe({ dias_semana: 7, minutos_sesion: 60, objetivos: ['fuerza'], lugar: 'gimnasio', inicial: { dias: ['L', 'X'], meta_que: 'Boda', meta_fecha: '2026-06-01' } }, { dias: 4 });
+  check(d.dias === 4 && d.minutos === 60 && d.objetivos[0] === 'fuerza' && d.lugar === 'gimnasio' && d.fecha === null && d.priorizar === null, 'sale relleno con lo que ya se sabe (sus días de ahora mandan; una fecha pasada, no)'); }
+
+console.log('\nLos ejercicios de cada músculo');
+const BIB = ['biblioteca-generica', 'biblioteca-ampliacion'].flatMap((f) => JSON.parse(readFileSync(new URL(`../web/src/datos/${f}.json`, import.meta.url)))).map((e, i) => ({ ...e, id: `e${i}` }));
+const com = BIB.slice(0, 148).map((e) => e.nombre), id = (n) => BIB.find((e) => e.nombre === n).id;
+{ const suyos = new Set([id('Remo gironda'), id('Floor press con mancuernas')]); const g = porMusculo(BIB, { suyos, d: { lugar: 'gimnasio' }, comunes: com });
+  const esp = g.find((x) => x.grupo === 'espalda'), pec = g.find((x) => x.grupo === 'pectoral');
+  check(g.length === 10 && esp.primeros[0].nombre === 'Remo gironda' && pec.primeros[0].nombre === 'Floor press con mancuernas', 'los diez músculos, y primero lo que ya hace');
+  check(pec.primeros[1].nombre === 'Press banca' && pec.primeros.length === PRIMEROS && pec.primeros.length + pec.resto.length === BIB.filter((e) => e.grupos_musculares?.[0] === 'pectoral').length, 'después los de siempre; diez a la vista y el resto, en «Ver más»');
+  check(g.every((x) => x.primeros.concat(x.resto).every((e) => e.grupos_musculares[0] === x.grupo)), 'cada uno, en su músculo'); }
+{ const d = limpiar({ lugar: 'casa', material: ['mancuernas'] }); const g = porMusculo(BIB, { d, comunes: com, marcas: { [id('Press banca')]: 'n' } }).find((x) => x.grupo === 'pectoral');
+  check(g.primeros.every((e) => puedeHacer(e, d) || e.nombre === 'Press banca') && g.primeros.some((e) => e.nombre === 'Press banca'), 'en casa, los que puede hacer con lo que tiene (y lo que ya marcó no se esconde)');
+  check(textoMarcas(cuentaMarcas(g.primeros, { [id('Press banca')]: 'n', [g.primeros[0].id]: 'q' })) === '1 que quieres, 1 que no', '«1 que quieres, 1 que no»'); }
+
+console.log('\nContra la base');
+{ const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js'); const { semillaDemo } = await import('../web/src/datos/semilla-demo.js'); const { hoyISO } = await import('../web/src/logica/fechas.js');
+  const b = crearBackendMemoria({ semilla: () => semillaDemo(hoyISO()), persistir: false });
+  await b.auth.entrar('ana@fbe.demo', 'demo');
+  const ana = (await b.select('atletas', {}))[0], ahora = await loQueHaceAhora(b, ana.id, hoyISO());
+  check(ahora.dias >= 2 && ahora.suyos.size >= 5, `lo que hace ahora: ${ahora.dias} días y ${ahora.suyos.size} ejercicios`);
+  check((await leerBloqueNuevo(b, ana.id)).datos === null, 'antes de empezar, nada');
+  const [uno, dos] = [...ahora.suyos];
+  await guardarMarcas(b, ana.id, 'espalda', { [uno]: 'q', [dos]: 's' }, [uno, dos]); await guardarBloqueNuevo(b, ana.id, { dias: 4, minutos: 60, paso: 2 });
+  const x = await leerBloqueNuevo(b, ana.id);
+  check(x.datos.dias === 4 && x.datos.paso === 2 && x.marcas[uno] === 'q' && x.marcas[dos] === 's', 'se guarda por pasos y se vuelve a leer');
+  await guardarMarcas(b, ana.id, 'espalda', {}, [uno, dos]); check(!Object.keys((await leerBloqueNuevo(b, ana.id)).marcas).length, 'quitar las marcas también se guarda');
+  await b.auth.salir?.(); await b.auth.entrar('pelayo@fbe.demo', 'demo').catch(() => b.auth.entrar('coach@fbe.demo', 'demo'));
+  check((await leerBloqueNuevo(b, ana.id)).datos?.dias === 4, 'el coach lo lee');
+  await b.auth.salir?.(); await b.auth.entrar('carlos@fbe.demo', 'demo');
+  check((await leerBloqueNuevo(b, ana.id)).datos === null, 'y otro atleta, no'); }
+console.log(`\n${ok} correctas, ${fallos} fallidas`);
+if (fallos) process.exit(1);

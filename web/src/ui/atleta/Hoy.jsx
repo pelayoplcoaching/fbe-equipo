@@ -83,6 +83,7 @@ const TuCarrera = perezoso(() => import('./Carrera.jsx'), 'TuCarrera', { mientra
 const InformeBloque = perezoso(() => import('../InformeBloque.jsx'), 'InformeBloque', { mientras: null });
 const TarjetaBloque = perezoso(() => import('../InformeBloque.jsx'), 'TarjetaBloque', { mientras: null });
 const TarjetaMes = perezoso(() => import('./TuMes.jsx'), 'TarjetaMes', { mientras: null });
+const TarjetaBloqueNuevo = perezoso(() => import('./BloqueNuevo.jsx'), 'TarjetaBloqueNuevo', { mientras: null });
 const TarjetaAnio = perezoso(() => import('./TuAnio.jsx'), 'TarjetaAnio', { mientras: null });
 const AvisoViaje = perezoso(() => import('./Viaje.jsx'), 'AvisoViaje', { mientras: null });
 const TarjetaSuplementos = perezoso(() => import('./Suplementos.jsx'), 'TarjetaSuplementos', { mientras: null });
@@ -315,6 +316,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
             <>
+              {!propio && !porSuCuenta && !verBienvenida && atleta.estado === 'activo' && <TarjetaBloqueNuevo salud={salud} />}
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
               {(!verPasos || esperaEsencial) && !propio && <AvisosCoach enTramo />}
             </>

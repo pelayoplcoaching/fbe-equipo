@@ -1,0 +1,11 @@
+/* (23/12/2026) «Tu proximo bloque»: el cuestionario del bloque nuevo (ui/atleta/BloqueNuevo.jsx). Lo demas, con las piezas del
+   cuestionario de siempre; aqui, solo los ejercicios de cada musculo. (:not(#n): que viaje con su trozo, no con el arranque) */
+.bqn-musculo:not(#n) { border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); }
+.bqn-musculo:not(#n) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-10); min-height: 52px; padding: var(--esp-8) var(--esp-14); cursor: pointer; list-style: none; }
+.bqn-musculo:not(#n) > summary::-webkit-details-marker { display: none; }
+.bqn-musculo:not(#n) > ul { padding: 0 var(--esp-14) var(--esp-12); }
+.bqn-ej:not(#n) { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--esp-8) var(--esp-12); padding: var(--esp-12) 0; border-top: var(--filo-fino) solid var(--linea); }
+.bqn-nombre:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4) var(--esp-8); font-weight: 600; line-height: 1.25; }
+.bqn-marcas:not(#n) { grid-column: 1 / -1; }
+.bqn-objetivo:not(#n) { display: grid; gap: var(--esp-2); justify-items: start; }
+.bqn-objetivo:not(#n) > span { margin: 0; }
