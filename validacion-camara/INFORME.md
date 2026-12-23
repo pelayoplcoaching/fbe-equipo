@@ -6,6 +6,54 @@ Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos rea
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
+## 0 sexies. El contador v0.371.6 con tomas que no había visto (24/12/2026, sesión de validación)
+
+Rama `validacion-coger-peso`, salida de `contador-coger-peso` (47f16d7). No se ha tocado ninguna regla.
+
+**En las 535 de antes** se reproduce 0 quinquies: exactas 341 → 365, mejoran 32, empeoran las mismas 5.
+
+**Tomas nuevas: 11**, de DVIDS (dominio público, demostraciones de los Marines), que no estaban en el banco ni se han visto
+al pensar la regla. Contadas a ojo por dos anotadores independientes **antes** de pasar el contador; coincidieron en las 11.
+Nueve son prueba justa (pantalla completa, cámara fija, cuerpo entero, una persona). Los nombres de ejercicio son los de la
+biblioteca de la app.
+
+| Prueba justa | Real | v0.371.5 | v0.371.6 | |
+|---|---|---|---|---|
+| Zancada estática con mancuernas, coge y deja (dv-548725) | 5 | 7 | **5** | mejora |
+| Zancada estática con mancuernas, coge y deja (dv-548450) | 5 | 7 | **5** | mejora |
+| Sentadilla lateral con mancuernas, coge y deja (dv-548454) | 4 | 6 | **4** | mejora |
+| Zancada con press sobre la cabeza, coge y deja (dv-549332) | 4 | 6 | **4** | mejora |
+| Zancada adelante con mancuernas, coge y deja (dv-549334) | 6 | 7 | 7 | igual |
+| Zancada lateral con mancuernas, las coge (dv-549290) | 6 | 7 | 7 | igual |
+| Zancada cruzada atrás con mancuernas, las coge (dv-549289) | 4 | 5 | 5 | igual |
+| Zancada adelante con barra, del soporte (dv-549282) | 3 | 3 | 3 | igual |
+| Zancada atrás con barra, del soporte (dv-549287) | 5 | 5 | 5 | igual |
+
+| Aparte | Real | v0.371.5 | v0.371.6 | |
+|---|---|---|---|---|
+| Remo renegado con pesas rusas, en plancha, persona pequeña (dv-679693) | 7 | 4 | 4 | igual |
+| Remo a una mano con pesa rusa, pantalla partida sin sincronizar (dv-679697) | 3 | 3 | 3 | igual |
+
+Total en las 11: exactas 3 → 7; mejoran 4, empeora 0. En prueba justa: 2 → 6 de 9.
+
+**Lo que dice:** la regla de «coger y dejar el peso» funciona en tomas que no había visto: quita las dos de más en las
+cuatro series en que se coge y se deja, y no estropea ninguna. **Lo que queda:** en tres series sigue sobrando una, la de
+coger las mancuernas (dv-549334, dv-549290 y dv-549289); en las tres el contador ya marcaba 1 antes de empezar la serie.
+En dv-549334 se coge y se deja, y solo sobra una.
+
+**Límites de esta prueba:** todas son del mismo sitio y del mismo tipo de vídeo que las 19 anteriores (una persona, series
+de 3 a 6 repeticiones), y todas de pierna. De lo que pedías:
+
+1. **Hip thrust o puente de glúteo: ninguno.** No hay en DVIDS (recorridas más de 1.500 fichas alrededor de la serie y buscado por nombre),
+   ni en Zenodo. Hay un conjunto en Kaggle que dice ser CC0 con una carpeta de hip thrust, pero son vídeos recopilados de
+   terceros y no se ve que quien lo sube tenga los derechos: no se usa.
+2. **Press de banca y press de hombros con mancuernas: nada nuevo.** Lo único público son las tomas en pantalla partida que ya
+   estaban en las 19.
+3. **Curl y remo con mancuernas a pantalla completa: ninguno.** Zancada con mancuernas, sí: las 7 de arriba.
+
+Otros tramos de DVIDS mirados y no usados: las fichas 5174xx-5175xx son los mismos vídeos que ya están en el banco, subidos
+dos veces; el resto de la serie es con latas de munición, sacos, TRX, gomas o estiramientos.
+
 ## 0 quinquies. Coger y dejar el peso ya no cuenta (sesión de la app, 23/12/2026 por la noche, v0.371.6)
 
 Con lo que ha encontrado 0 quater. Los puntos nuevos dan, antes de tocar nada, los mismos números que esa sesión en las 19.

@@ -1796,6 +1796,288 @@
    "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
    "prueba_justa": false,
    "nota": "Demostración de una sola toma, cámara fija. Antes: El video empieza ya tumbado en el banco con la barra sostenida arriba con los brazos estirados (no se ve sacarla del soporte). Después: Termina con la barra arriba, brazos estirados; el video acaba ahi (no se ve dejarla)."
+  },
+  {
+   "id": "dv-548450-0000",
+   "carpeta": "mancuernas",
+   "video": "548450",
+   "url": "https://www.dvidshub.net/video/548450",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada estática con mancuernas (titulada búlgara, sin banco)",
+   "ejercicio_app": {
+    "nombre": "Split squat con mancuernas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieto con las mancuernas en el suelo (0-6 s); se agacha y las coge (6.8-9.6 s); da un paso atrás a posición de zancada (11.6 s) y espera quieto en esa posición hasta ~19.6 s. Después: Junta los pies (34 s), se agacha y deja las mancuernas en el suelo (35-36.5 s) y sale andando del plano."
+  },
+  {
+   "id": "dv-548454-0000",
+   "carpeta": "mancuernas",
+   "video": "548454",
+   "url": "https://www.dvidshub.net/video/548454",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "sentadilla lateral con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Sentadilla cosaca",
+    "grupos_musculares": [
+     "aductores",
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo (0-5.5 s); se agacha y las coge (6-8 s); las sube a la altura de los hombros (9-10.5 s); abre las piernas (11.6 s) y espera quieto hasta ~18.4 s. Después: Junta los pies (33.6 s), baja las mancuernas, se agacha y las deja en el suelo (36.4-37.2 s); fundido a negro."
+  },
+  {
+   "id": "dv-548725-0000",
+   "carpeta": "mancuernas",
+   "video": "548725",
+   "url": "https://www.dvidshub.net/video/548725",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada estática con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Split squat con mancuernas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo (0-5 s); se agacha y las coge (5.6-8 s); paso atrás a posición de zancada (10.4 s) y espera quieto hasta ~18 s. Después: Junta los pies (32.8-33.2 s), se agacha y deja las mancuernas en el suelo (34-34.8 s); fundido a negro."
+  },
+  {
+   "id": "dv-549282-0000",
+   "carpeta": "otros-con-barra",
+   "video": "549282",
+   "url": "https://www.dvidshub.net/video/549282",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada adelante con barra",
+   "ejercicio_app": {
+    "nombre": "Zancadas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular",
+     "aislamiento"
+    ]
+   },
+   "vista": "lado",
+   "barra": true,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie junto al soporte (0-5 s); mete los hombros bajo la barra, la saca del soporte (5.2-8 s) y da unos pasos atrás (9.6-11 s); espera quieto con la barra en la espalda hasta ~17 s. Después: Se queda de pie con la barra en la espalda; fundido a negro (30.4 s). No devuelve la barra al soporte."
+  },
+  {
+   "id": "dv-549287-0000",
+   "carpeta": "otros-con-barra",
+   "video": "549287",
+   "url": "https://www.dvidshub.net/video/549287",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada atrás con barra",
+   "ejercicio_app": {
+    "nombre": "Zancadas hacia atrás con barra",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "espalda",
+   "barra": true,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie frente al soporte; coge la barra del soporte sobre la espalda (1.2-4 s), da unos pasos atrás (2.8-6 s) y espera quieto hasta ~12.8 s. Después: Queda de pie con la barra en la espalda; corte a negro (28.8 s). No devuelve la barra."
+  },
+  {
+   "id": "dv-549289-0000",
+   "carpeta": "mancuernas",
+   "video": "549289",
+   "url": "https://www.dvidshub.net/video/549289",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada cruzada atrás con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Zancadas hacia atrás con mancuernas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieto con las mancuernas en el suelo (0-10 s); se agacha y las coge (10.8-13.2 s); espera de pie hasta ~18.8 s. Después: Queda de pie con las mancuernas en las manos; corte a negro (32.8 s). No las deja."
+  },
+  {
+   "id": "dv-549290-0000",
+   "carpeta": "mancuernas",
+   "video": "549290",
+   "url": "https://www.dvidshub.net/video/549290",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada lateral con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Zancada lateral con mancuerna",
+    "grupos_musculares": [
+     "aductores",
+     "gluteo",
+     "cuadriceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo (0-5 s); se agacha y las coge (5.6-10 s); espera de pie hasta ~15.6 s. Después: Queda de pie con las mancuernas; corte a negro (36.8 s). No las deja."
+  },
+  {
+   "id": "dv-549332-0000",
+   "carpeta": "mancuernas",
+   "video": "549332",
+   "url": "https://www.dvidshub.net/video/549332",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada con press sobre la cabeza, con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Zancadas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular",
+     "aislamiento"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo (0-5.5 s); se agacha y las coge (6-9.6 s); espera de pie hasta ~17 s. Después: De pie (47.2-48.4 s), se agacha y deja las mancuernas en el suelo (48.8-50.8 s); corte a negro."
+  },
+  {
+   "id": "dv-549334-0000",
+   "carpeta": "mancuernas",
+   "video": "549334",
+   "url": "https://www.dvidshub.net/video/549334",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada adelante con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Zancadas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular",
+     "aislamiento"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo (0-6 s); se agacha y las coge (6.4-9.6 s); espera de pie hasta ~17 s. Después: De pie (42-43.2 s) y empieza a agacharse para dejar las mancuernas (43.6-44 s); el vídeo se corta con las mancuernas casi en el suelo."
+  },
+  {
+   "id": "dv-679693-0000",
+   "carpeta": "otros-sin-barra",
+   "video": "679693",
+   "url": "https://www.dvidshub.net/video/679693",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "remo renegado con pesas rusas",
+   "ejercicio_app": {
+    "nombre": "Remo con kettlebell a una mano",
+    "grupos_musculares": [
+     "espalda",
+     "biceps",
+     "deltoides"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-679",
+   "pantalla_partida": false,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": false,
+   "nota": "Persona pequeña, en plancha, con rótulo. Demostración de una sola toma, cámara fija. Antes: El vídeo empieza ya en plancha con las manos sobre dos kettlebells; no se ve cómo se coloca. Después: Tras el último remo apoya las rodillas (18.8 s) y acaba el vídeo."
+  },
+  {
+   "id": "dv-679697-0000",
+   "carpeta": "otros-sin-barra",
+   "video": "679697",
+   "url": "https://www.dvidshub.net/video/679697",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "remo a una mano con pesa rusa",
+   "ejercicio_app": {
+    "nombre": "Remo con kettlebell a una mano",
+    "grupos_musculares": [
+     "espalda",
+     "biceps",
+     "deltoides"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-679",
+   "pantalla_partida": true,
+   "tanda": "quinta vuelta (no vista al pensar las reglas de v0.371.6)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA, las dos vistas no van a la vez. Demostración de una sola toma, cámara fija. Antes: El vídeo empieza con ella ya inclinada, rodilla y mano apoyadas en el banco y la kettlebell en la mano; no la coge del suelo. Después: Queda en la misma posición con la kettlebell colgando; fin del vídeo (~9.8 s)."
   }
  ]
 }
