@@ -50,6 +50,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ejerciciosSiri", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) la barra de abajo con el cristal del iPhone (BarraCristal, en ViewController.swift)
         CAPPluginMethod(name: "barraCristal", returnType: CAPPluginReturnPromise),
+        // (1.0.13, 23/12/2026) la cuenta del descanso y el pie del modo enfoque, con el cristal del iPhone (Cristal.swift)
+        CAPPluginMethod(name: "cristalPiezas", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) los subtítulos de un vídeo, en el propio iPhone
         CAPPluginMethod(name: "vozSubtitular", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
@@ -718,6 +720,19 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
             if b.alTocar == nil { b.alTocar = { [weak self] id in self?.notifyListeners("barraToca", data: ["id": id]) } }
             if ver, !l.isEmpty, let v = self?.bridge?.viewController?.view { b.poner(en: v, piezas: l, activa: activa, color: color, oscuro: oscuro) }
             b.ver(ver && !l.isEmpty)
+            call.resolve(["ok": true])
+        }
+    }
+    /// (1.0.13) cristalPiezas({ consulta }) → { ok }: si se puede. cristalPiezas({ descanso, pie }): cada una con lo que dice y dónde
+    /// está (PastillaDescanso.Datos y PieEnfoque.Datos, en Cristal.swift), o sin ella para quitarla
+    @objc func cristalPiezas(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { call.resolve(["ok": false]); return }
+        if call.getBool("consulta") == true { call.resolve(["ok": true]); return }
+        let descanso = call.getObject("descanso"), pie = call.getObject("pie")
+        DispatchQueue.main.async { [weak self] in
+            let c = PiezasCristal.shared
+            if c.alTocar == nil { c.alTocar = { [weak self] id in self?.notifyListeners("cristalToca", data: ["id": id]) } }
+            if let v = self?.bridge?.viewController?.view { c.poner(en: v, descanso: descanso, pie: pie) }
             call.resolve(["ok": true])
         }
     }

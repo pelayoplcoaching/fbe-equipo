@@ -283,7 +283,7 @@ function EnfoquePantalla({
           barra={info.barra} discoMinimo={teclado.discoMinimo} alDisco={tipoCarga(info.ej.nombre) === 'discos' ? teclado.alDisco : null} lugar={teclado.lugar} alCalculadora={info.barra ? teclado.alCalculadora : null} alMovil={movilT} zona={zonaReps(e, prop)} alEscala={teclado.alEscala || null} />
       )}
       {metro && tempo && <Metronomo tempo={tempo} nombre={info.ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setMetro(false)} />}
-      <footer class="enfoque-pie">
+      <footer class="enfoque-pie" data-cristal="pie">
         <button class="btn btn-icono" onClick={() => ir(-1)} disabled={idx === 0} aria-label="Ejercicio anterior"><Icono n="atras" /></button>
         <div class="enfoque-despues">
           {siguienteEj ? <><span class="terciario mini">Después</span><span>{etiquetas[siguienteEj.id] ? `${etiquetas[siguienteEj.id]} ` : ''}{actualDe(siguienteEj).nombre}</span></> : <span class="terciario">Último ejercicio</span>}

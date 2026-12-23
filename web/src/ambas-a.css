@@ -28,6 +28,11 @@ html[data-vv-ajuste] .tabs-flota.tabs-flota { bottom: calc(var(--tabs-abajo) - v
 @keyframes amb-tabs-baja { to { scale: .93; } }
 /* (iPhone 1.0.12) con la barra de cristal del iPhone encima (ui/barra-cristal.js), la de la web esta en su sitio pero no se ve */
 html[data-barra-cristal] .tabs-flota.tabs-flota { opacity: 0; animation: none; }
+/* (iPhone 1.0.13) y con la cuenta del descanso y el pie del enfoque en cristal (ui/piezas-cristal.js), los de la web tampoco se ven
+   (ni gastan en su desenfoque); en el enfoque, el ejercicio pasa por debajo del pie, que es lo que el cristal deja ver */
+html[data-cristal-piezas] .pildora-descanso.pildora-descanso { opacity: 0; animation: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-cristal-piezas] .enfoque-pie.enfoque-pie { position: absolute; inset: auto 0 0; opacity: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-cristal-piezas]:not([data-teclado]) .enfoque-cuerpo.enfoque-cuerpo { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tabs-flota.tabs-flota { box-shadow: none !important; outline: var(--filo-fino) solid var(--linea); }
 }

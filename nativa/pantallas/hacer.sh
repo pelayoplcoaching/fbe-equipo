@@ -2,8 +2,9 @@
 # (21/12/2026) Capturas de la app de verdad en el simulador de iPhone, con la demo y siguiendo guion.json (cada paso: el JavaScript
 # que toca algo, lo que tiene que aparecer y cuánto esperar). Solo en un Mac con Xcode y con la app ya compilada en Debug:
 #   bash nativa/pantallas/hacer.sh <App.app> [carpeta de salida]. Lo usa .github/workflows/ios-pantallas.yml.
+#   Con GUION=guion-sesion.json, otro guion de esta carpeta (el corto de la sesión).
 set -euo pipefail
-app="$1"; out="${2:-/tmp/pantallas}"; aqui="$(cd "$(dirname "$0")" && pwd)"
+guion_de="${GUION:-guion.json}"; app="$1"; out="${2:-/tmp/pantallas}"; aqui="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$out"
 id="com.fuerzabasadaenevidencia.equipo"
 read -r udid nombre <<<"$(xcrun simctl list devices available -j | python3 -c '
@@ -29,15 +30,15 @@ xcrun simctl install "$udid" "$app"
 # (22/12/2026) recien encendido, a veces iOS no abre la app a la primera («FBSOpenApplicationServiceErrorDomain»)
 abierta=
 for intento in 1 2 3 4; do
-  if SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/guion.json")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"; then abierta=1; break; fi
+  if SIMCTL_CHILD_FBE_GUION="$(cat "$aqui/$guion_de")" xcrun simctl launch --stdout="$out/consola.txt" --stderr="$out/consola-2.txt" "$udid" "$id"; then abierta=1; break; fi
   echo "no se abre (intento $intento)"; sleep 15
 done
 [ -n "$abierta" ] || exit 1
 datos="$(xcrun simctl get_app_container "$udid" "$id" data)/Documents"
-n="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$aqui/guion.json")"
+n="$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$aqui/$guion_de")"
 tema=light
 for ((i = 0; i < n; i++)); do
-  read -r nom quiere <<<"$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))[int(sys.argv[2])]; print(p["nombre"], p.get("tema") or "")' "$aqui/guion.json" "$i")"
+  read -r nom quiere <<<"$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1]))[int(sys.argv[2])]; print(p["nombre"], p.get("tema") or "")' "$aqui/$guion_de" "$i")"
   for _ in $(seq 1 280); do [ -f "$datos/listo-$i" ] && break; sleep 0.25; done
   if [ ! -f "$datos/listo-$i" ]; then echo "PARO en $nom"; xcrun simctl io "$udid" screenshot "$out/paro-$nom.png" || true; break; fi
   if [ -n "${quiere:-}" ] && [ "$quiere" != "$tema" ]; then xcrun simctl ui "$udid" appearance "$quiere"; tema="$quiere"; sleep 2; fi

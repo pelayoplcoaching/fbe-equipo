@@ -5,6 +5,10 @@ name: App de iPhone (capturas de la app)
 
 on:
   workflow_dispatch:
+    inputs:
+      guion:
+        description: 'El guion (un archivo de nativa/pantallas)'
+        default: 'guion.json'
   push:
     branches: ['app-ios-*']
     paths: ['nativa/pantallas/**', '.github/workflows/ios-pantallas.yml']
@@ -56,6 +60,8 @@ jobs:
           fi
       - name: Las capturas
         shell: bash
+        env:
+          GUION: ${{ inputs.guion || 'guion.json' }}
         run: bash nativa/pantallas/hacer.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/pantallas"
       - name: Guardarlas en la rama capturas-pantallas (sin forzar)
         if: always()
