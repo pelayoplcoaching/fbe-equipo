@@ -10,8 +10,8 @@ const mediana = (xs) => { const v = xs.filter(esNum).sort((a, b) => a - b); retu
 const IDX = { ...PUNTOS_POSE };
 const CANDIDATOS = ['cadera', 'muneca', 'hombro'];
 
-// (23/12/2026, validación con vídeos reales: validacion-camara/INFORME.md) EXPERIMENTAL, apagado si no se pide
-// (crearContador({ experimental: true })). Dos cosas que hacían que las flexiones se quedaran en 1:
+// (23/12/2026, validación con vídeos reales: validacion-camara/INFORME.md) EXPERIMENTAL: se pide con
+// crearContador({ experimental: true }), y desde el 23/12 lo pide la cámara en todos los ejercicios (contar-camara.js). Dos cosas que hacían que las flexiones se quedaran en 1:
 // · con las manos quietas (flexiones, fondos) las muñecas no se mueven: se sigue el hombro;
 // · quien se echa al suelo o se tumba recorre mucho más que una repetición, y el detector (que pide un 30 % del recorrido de
 //   todo lo grabado) deja de verlas: se cuenta dentro de la postura en la que se queda.

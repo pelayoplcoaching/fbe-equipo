@@ -9,7 +9,9 @@ const CADA_MS = 100;
 export function contarMientras({ video, ejercicio = null, demo = false, alContar }) {
   let parado = false, det = null, t = null, n = 0;
   const inicio = performance.now();
-  const contador = crearContador({ ejercicio });
+  // (23/12/2026, Pelayo: «también puedes activar todo») con el modo experimental en todos los ejercicios: en 516 series reales mejora
+  // 45 y no empeora ninguna (validacion-camara/INFORME.md, 0 bis.8). Los otros tres ajustes, que sí estropean alguna, apagados
+  const contador = crearContador({ ejercicio, experimental: true });
   const lienzo = document.createElement('canvas');
   const ctx = lienzo.getContext('2d');
   (async () => {

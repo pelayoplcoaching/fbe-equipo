@@ -83,6 +83,9 @@ const doble = serie({ n: 2, baja: 2, pausa: 0.4, sube: 2.2, arriba: 1.5, rom: 0.
 const inquieto = { dur: doble.dur + 9, en: (x) => (x < 9 ? 0.45 + 0.012 * Math.sin(x * 4) : doble.en(x - 9)) };
 sem = 3; const d0 = correr(inquieto, SQ, {}); sem = 3; const d1 = correr(inquieto, SQ, { experimental: true });
 check(d0.fin.n === 2 && d1.fin.n === 2, `experimental: un doble pesado, moviéndose un poco antes, sigue siendo ${d1.fin.n}`);
+// (23/12/2026, Pelayo) la cámara cuenta con el modo experimental en todos los ejercicios y con los demás ajustes apagados
+{ const cam = (await import('node:fs')).readFileSync(new URL('../web/src/ui/tecnica/analisis/contar-camara.js', import.meta.url), 'utf8');
+  check(/crearContador\(\{ ejercicio, experimental: true \}\)/.test(cam) && !/esperarSerie|finCompleto|dosMunecas/.test(cam), 'la cámara enciende el modo experimental en todos los ejercicios, y nada más'); }
 // ---------------------------------------------------------------- (23/12/2026) ajustes de las correcciones 3, 6 y 7 (apagados si no se piden)
 const AJUSTES = ['esperarSerie', 'finCompleto', 'dosMunecas'];
 function correrCon(s, ej, ajustes, { hz = 9, punto, kp = null, hasta = s.dur } = {}) {
