@@ -57,7 +57,8 @@ function mismoMovimiento(a, b) {
 // ---------- Lo que lleva ahora ----------
 // semanas: las publicadas, de la más nueva a la más antigua: [{ lunes, foco, sesiones: [{ id, nombre, completada, pautas: [...] }] }]
 // → { volumen: { [grupo]: series por semana }, semanas: cuántas se han contado, dias, suyos: Map(idEjercicio → su última pauta),
-//     cumple: parte de las sesiones que hizo (0-1, o null), sesiones: las de su última semana normal }
+//     cumple: parte de las sesiones que hizo (0-1, o null), sesiones: las de su última semana normal, sueltas: las de esa semana
+//     que no son de fuerza }
 export function loQueLleva(semanas = [], ejercicios = {}) {
   const deFuerza = (w) => (w.sesiones || []).filter((s) => (s.pautas || []).some((p) => principal(ejercicios[p.ejercicio_id])));
   const con = semanas.map((w) => ({ ...w, fuerza: deFuerza(w) })).filter((w) => w.fuerza.length)
@@ -80,7 +81,9 @@ export function loQueLleva(semanas = [], ejercicios = {}) {
   const dias = Number(Object.entries(cuenta).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0]) || null;
   const todas = normales.flatMap((w) => w.fuerza);
   const cumple = todas.length ? todas.filter((s) => s.completada).length / todas.length : null;
-  return { volumen, semanas: normales.length, dias, suyos, cumple, sesiones: (normales[0]?.fuerza || []) };
+  // (lo que no es fuerza, como un día de cardio: sigue tal cual en el bloque nuevo)
+  const ultima = normales[0], sueltas = ultima ? (ultima.sesiones || []).filter((s) => !ultima.fuerza.includes(s) && (s.cardio || s.tipo === 'movilidad')) : [];
+  return { volumen, semanas: normales.length, dias, suyos, cumple, sesiones: ultima?.fuerza || [], sueltas };
 }
 
 // ---------- Cuántas series de cada músculo ----------
@@ -426,7 +429,7 @@ export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}
   return {
     ...r, porque: d ? porque : ['No ha contestado: se queda con el reparto y los ejercicios de ahora.'], puntos, volumen, objetivo: c.objetivo,
     total: { antes: suma(antes), despues: suma(r.volumen) }, avisos: avisos(r, c), otras: hechos.slice(1, 6).map((x) => ({ id: x.pl.id, nombre: x.pl.nombre, puntos: x.puntos })),
-    contesta: !!d, semanasContadas: lleva.semanas, dias: r.sesiones.length,
+    contesta: !!d, semanasContadas: lleva.semanas, dias: r.sesiones.length, sueltas: lleva.sueltas,
   };
 }
 

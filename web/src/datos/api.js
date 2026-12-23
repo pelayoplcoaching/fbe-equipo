@@ -2265,7 +2265,10 @@ export function crearApi(backend, opciones = {}) {
         b.select('bloques', { eq: { atleta_id: atletaId, es_plantilla: false }, order: [['fecha_inicio', 'desc'], ['numero', 'desc']] }),
         ritmoDe(atletaId),
       ]);
-      const bloque = bloqueId ? bloques.find((x) => x.id === bloqueId) : bloqueActual(bloques) || bloques[0] || null;
+      let bloque = bloqueId ? bloques.find((x) => x.id === bloqueId) : bloqueActual(bloques) || bloques[0] || null;
+      // (23/12/2026) un bloque ya publicado, el día que empieza, entra solo (aunque el de antes siga activo)
+      const nuevo = !bloqueId && bloques.find((x) => x.estado === 'planificado' && x.fecha_inicio > (bloque?.fecha_inicio || '') && x.fecha_inicio <= hoyISO());
+      if (nuevo && (await b.select('semanas', { eq: { bloque_id: nuevo.id, programacion: 'programada' }, limit: 1 })).length) bloque = nuevo;
       if (!bloque) return { bloques, bloque: null, semanas: [], sesiones: {}, actual: null, diasSemana, carril };
       const filtroSemanas = { eq: { bloque_id: bloque.id }, order: [['numero', 'asc']] };
       if (soloProgramadas) filtroSemanas.eq.programacion = 'programada';
