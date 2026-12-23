@@ -7,16 +7,25 @@ set -euo pipefail
 guion_de="${GUION:-guion.json}"; app="$1"; out="${2:-/tmp/pantallas}"; aqui="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$out"
 id="com.fuerzabasadaenevidencia.equipo"
-read -r udid nombre <<<"$(xcrun simctl list devices available -j | python3 -c '
-import json, sys
+elige() { xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
 d = json.load(sys.stdin)["devices"]
-ios = sorted([k for k in d if "iOS" in k], key=lambda k: [int(x) for x in k.rsplit("iOS-", 1)[1].split("-")])
+# (23/12/2026: hay sistemas con apellido, «iOS-27-2-iPhone19-4»: de cada uno, solo los numeros del principio)
+num = lambda k: [int(x) for x in re.match(r"[0-9-]*", k.rsplit("iOS-", 1)[1]).group(0).strip("-").split("-") if x]
+ios = sorted([k for k in d if "SimRuntime.iOS-" in k], key=num)
 for quiero in (lambda n: n.startswith("iPhone") and "Pro" in n and "Max" not in n, lambda n: n.startswith("iPhone")):
     for k in reversed(ios):
         for x in d[k]:
             if quiero(x["name"]):
                 print(x["udid"], x["name"].replace(" ", "_") + "_" + k.rsplit("iOS-", 1)[1]); sys.exit()
-')"
+'; }
+read -r udid nombre <<<"$(elige)" || true
+if [ -z "${udid:-}" ]; then
+  # (un Mac sin ningun iPhone creado: el Pro mas nuevo, con el sistema mas nuevo que lo admita)
+  tipo="$(xcrun simctl list devicetypes | grep -E "^iPhone [0-9]+ Pro \\(" | tail -n 1 | sed -E "s/.*\\((com[^)]*)\\).*/\\1/")"
+  xcrun simctl create "iPhone Pro de prueba" "$tipo" >/dev/null
+  read -r udid nombre <<<"$(elige)"
+fi
 echo "Simulador: $nombre ($udid)"
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
