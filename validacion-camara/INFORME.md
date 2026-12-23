@@ -46,7 +46,7 @@ del vídeo de otra persona y otro no es una sentadilla) y están excluidos. Qued
 | Contador: no contar la repetición cortada al parar (`finCompleto`) | **Dejar como experimental.** | Mejora 6 series y empeora 3 (0.4). |
 | Contador: las dos muñecas por separado (`dosMunecas`) | **Dejar como experimental.** Encenderlo solo en curl de bíceps sí tiene números. | Mejora las 16 series de curl de bíceps con mancuernas (exactas de 0 a 6, dentro de ±1 de 0 a 14) y no mejora ningún otro ejercicio. Empeora 2 clips de Mixkit de otros ejercicios (0.4). |
 | Contador: quitar las repeticiones sueltas (`sinSueltas`) | **Quitar.** | Mejora 20 y empeora 10. En las 60 series añadidas después de ajustarlo (Mixkit, multivista y dos de Commons) no mejora ninguna y empeora 6. |
-| «Buscarlo solo» con 0,85 | **Dejarlo encendido como está: una propuesta que la persona confirma.** No bajar el tamaño mínimo ni mirar más fotogramas. | Acierta 47 de 80 discos redondos (58,8 %). Propone un círculo donde no hay ningún disco en 78 de 1.456 fotogramas (5,4 %): 5,3 % en MM-Fit y 2,8 % en gimnasio real; contra una pared lisa y sin puntos del cuerpo, 34 %, casi siempre la cabeza. En peso muerto en gimnasio real (MyDeadlift) acierta 18 de 35. |
+| «Buscarlo solo» con 0,85 | **Dejarlo encendido como está: una propuesta que la persona confirma.** No bajar el tamaño mínimo ni mirar más fotogramas. | Acierta 47 de 80 discos redondos (58,8 %). Propone un círculo donde no hay ningún disco en 78 de 1.456 fotogramas (5,4 %): 5,3 % en MM-Fit y 2,8 % en gimnasio real; contra una pared lisa y sin puntos del cuerpo, 34 %, casi siempre la cabeza. Mirando todos los fotogramas de los vídeos sin barra (7.310) sale igual: 4,9 %, y 2,9 % en gimnasio real. En peso muerto en gimnasio real (MyDeadlift) acierta 18 de 35. |
 | Seguir la barra, como está hoy | **Dejar como experimental. No dar velocidades.** | Tocando el disco a mano en peso muerto en gimnasio real (MyDeadlift), sigue hasta el final 4 de 17 y está sobre el disco, con la barra arriba, en 4 de 10. En los dos tiempos, 0 de 9. |
 | Seguidor: abstenerse si deja de parecer un disco | **Encender cuando el seguimiento arranque de una propuesta automática.** | De las 73 trayectorias que arrancan sobre algo que no es un disco, para 41, y las que acaban dando 3 «repeticiones» o más bajan de 36 a 18. Sobre discos de verdad (50 trayectorias) no corta ninguna que siguiera encima: ninguna de las 35 de sentadilla, banca y peso muerto, y 2 de dos tiempos que ya se habían ido del disco. |
 | Seguidor: recuperar la barra | **Dejar como experimental y no admitir los levantamientos olímpicos.** | Peso muerto: hasta el final, de 4 a 7 de 17. Dos tiempos: de 0 a 3 de 9. Pero también sigue más tiempo lo que no es un disco (de 36 a 42 con 3 «repeticiones» o más) y junto a «abstenerse» pierde parte de lo ganado. |
@@ -99,8 +99,20 @@ tapado y 1.456 sin ningún disco a la vista):
   mancuerna, 1 en un objeto de un soporte y 1 en el suelo. **Ninguno claro en un disco colgado.** En casa (30): 23 en la cabeza
   o la cara, 6 en el disco de una mancuerna y 1 en el cuerpo. La cabeza oscura sobre una pared clara es lo que más le engaña;
   aquí el detector iba sin puntos del cuerpo, que es lo que en el iPhone le hace esquivarla.
-- **En todos los fotogramas** (uno cada 3 s de los vídeos sin barra, enteros): la pasada seguía en marcha al guardar esta
-  versión del informe.
+- **En todos los fotogramas** (uno cada 3 s de los 689 vídeos sin barra, enteros: 7.310 fotogramas en los que cualquier
+  círculo es inventado). Sale lo mismo que mirando dos fotogramas por vídeo:
+
+  | Dónde | Vídeos | Fotogramas | Propone un círculo con 0,85 | Vídeos en que lo propone alguna vez | Con 0,67 | Con 0,8 | Con 0,9 |
+  |---|---|---|---|---|---|---|---|
+  | Multivista, en gimnasio real | 477 | 4.880 | 140 (2,9 %) | 85 (17,8 %) | 53,2 % | 10,7 % | 0,8 % |
+  | Multivista, en una casa | 44 | 403 | 115 (28,5 %) | 26 (59,1 %) | 71,5 % | 40,7 % | 15,9 % |
+  | MM-Fit | 150 | 1.927 | 97 (5,0 %) | 55 (36,7 %) | 73,3 % | 15,9 % | 1,4 % |
+  | Mixkit, clips sin barra | 18 | 100 | 5 (5,0 %) | 4 (22,2 %) | 56 % | 13 % | 1 % |
+  | Todo | 689 | 7.310 | 357 (4,9 %) | 170 (24,7 %) | 59,5 % | 13,8 % | 1,8 % |
+
+  Lo que cuenta para la app es la columna por fotograma, porque «Buscarlo solo» mira un solo fotograma. La de vídeos dice
+  otra cosa: mirando unos diez fotogramas por vídeo, en uno de cada cuatro acaba proponiendo algo alguna vez, y por eso mirar
+  más fotogramas (corrección 8) empeora.
 
 **Seguidor** (el de hoy, sin ajustes):
 

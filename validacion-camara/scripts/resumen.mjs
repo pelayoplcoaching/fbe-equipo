@@ -5,6 +5,9 @@ import { join } from 'node:path';
 import { readdirSync } from 'node:fs';
 import { RESULTADOS, leerJson, pct, r2, media } from './lib/comun.mjs';
 
+// En el multivista, las personas 023 a 025 están grabadas en una casa contra una pared lisa; el resto, en un gimnasio (ver fuentes.json)
+const EN_CASA = new Set(['023', '024', '025']);
+const sitio = (f) => (f.fuente !== 'multivista' ? f.fuente : EN_CASA.has(f.id.slice(3, 6)) ? 'multivista · en una casa' : 'multivista · en gimnasio');
 const cuenta = (l, f) => { const c = {}; for (const x of l) { const k = f(x); c[k] = (c[k] || 0) + 1; } return c; };
 const fila = (...c) => console.log(`| ${c.join(' | ')} |`);
 const de = (n, t) => `${n}/${t}${t ? ` (${pct(n, t)} %)` : ''}`;
@@ -40,7 +43,7 @@ if (C.length) {
 const D = leerJson(join(RESULTADOS, 'disco.json'))?.filas || [];
 if (D.length) {
   console.log(`\n## Detector de disco · ${D.length} fotogramas de ${new Set(D.map((f) => f.id)).size} vídeos\n`);
-  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : f.fuente === 'multivista' ? 'F · gimnasio real sin barra (multivista)' : f.fuente === 'mixkit' ? 'G · clips de gimnasio sin disco a la vista (Mixkit)' : 'D · barra sin discos a la vista') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
+  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : f.fuente === 'multivista' ? (EN_CASA.has(f.id.slice(3, 6)) ? 'F2 · en una casa, sin barra (multivista)' : 'F1 · gimnasio real sin barra (multivista)') : f.fuente === 'mixkit' ? 'G · clips de gimnasio sin disco a la vista (Mixkit)' : 'D · barra sin discos a la vista') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
   const tipo = (j) => (j == null ? null : /^acierta|lo señala/.test(j) ? 'bien' : /se calla|no lo ve/.test(j) ? 'calla' : /se inventa/.test(j) ? 'inventa' : 'otra');
   fila('Caso', 'Fotogramas (vídeos)', 'Web: lo marca bien', 'Web: marca otra cosa / se inventa', 'Web: no dice nada', 'Con «vuelta» ≥ 0,85: bien', '≥ 0,85: otra cosa / inventa', 'Con cuerpo: bien', 'Con cuerpo: otra / inventa');
   for (const [k, l] of Object.entries(Object.groupBy(D, clase)).sort()) {
@@ -68,7 +71,7 @@ if (T.length) {
   const inv = (j) => /se inventa/.test(j || '');
   console.log(`\n## Disco en todo el vídeo, donde no hay barra · ${T.length} fotogramas de ${new Set(T.map((f) => f.id)).size} vídeos\n`);
   fila('Fuente', 'Vídeos', 'Fotogramas', 'Propone un círculo (el de la app)', 'Vídeos en los que propone alguna vez', 'Con «vuelta» ≥ 0,67', '≥ 0,8', '≥ 0,9');
-  for (const [k, l] of [...Object.entries(Object.groupBy(T, (f) => f.fuente)).sort(), ['TODO', T]]) {
+  for (const [k, l] of [...Object.entries(Object.groupBy(T, sitio)).sort(), ['TODO', T]]) {
     const vid = Object.values(Object.groupBy(l, (f) => f.id)), u = (x) => de(l.filter((f) => inv(f.barrido?.[x]?.web)).length, l.length);
     fila(k, vid.length, l.length, de(l.filter((f) => inv(f.web_juicio)).length, l.length), de(vid.filter((ll) => ll.some((f) => inv(f.web_juicio))).length, vid.length), u('0.67'), u('0.8'), u('0.9'));
   }
