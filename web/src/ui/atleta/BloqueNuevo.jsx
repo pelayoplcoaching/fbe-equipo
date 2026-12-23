@@ -26,16 +26,19 @@ const EMPIEZA = `${desdeISO(BLOQUE.inicio).getDate()} de enero`;
 // ---------- La tarjeta de Hoy ----------
 export function TarjetaBloqueNuevo({ salud }) {
   const { backend, atleta } = useApp();
-  const r = useCarga(() => leerBloqueNuevo(backend, atleta.id).catch(() => null), [atleta.id]);
-  const listo = useCarga(() => bloqueListo(backend, atleta.id, hoyISO()).catch(() => null), [atleta.id]);
+  // (en la demo solo sale con «&bloque» en la dirección, y entonces a cualquier fecha: para verlo antes de que llegue el día)
+  const demo = backend.modo === 'demo', hoy = hoyISO();
+  const sale = demo ? new URLSearchParams(location.search).has('bloque') : hoy >= BLOQUE.abre && hoy < BLOQUE.inicio;
+  // (fuera de esas fechas no se pregunta nada a la base; dentro, al volver a Hoy se enseña lo recordado)
+  const pide = (fn) => (sale ? fn().catch(() => null) : Promise.resolve(null));
+  const r = useCarga(() => pide(() => leerBloqueNuevo(backend, atleta.id)), [atleta.id], { recuerdo: `bloque-nuevo:${atleta.id}` });
+  const listo = useCarga(() => pide(() => bloqueListo(backend, atleta.id, hoy)), [atleta.id], { recuerdo: `bloque-listo:${atleta.id}` });
   const [viendo, setViendo] = useState(false);
   const [abierta, setAbierta] = useState(false);
   const d = r.datos;
-  // (en la demo solo sale con «&bloque» en la dirección, y entonces a cualquier fecha: para verlo antes de que llegue el día)
-  const demo = backend.modo === 'demo';
-  const como = d && (!demo || new URLSearchParams(location.search).has('bloque')) ? estado(d.datos, demo ? BLOQUE.abre : hoyISO()) : null;
+  const como = sale && d ? estado(d.datos, demo ? BLOQUE.abre : hoy) : null;
   // Ya publicado: que lo vea antes de empezarlo (hasta ese lunes, en Hoy sigue el de ahora)
-  if (listo.datos && !abierta) {
+  if (sale && listo.datos && !abierta) {
     return (
       <>
         <section class="nota-coach tarjeta-cuestionario" aria-label="Tu bloque nuevo" data-bloque-nuevo="listo">

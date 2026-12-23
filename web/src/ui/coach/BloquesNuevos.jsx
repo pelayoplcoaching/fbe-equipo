@@ -21,7 +21,7 @@ export function TarjetaBloques({ alActivar }) {
   const hoy = hoyISO();
   const sale = demo ? new URLSearchParams(location.search).has('bloque') : hoy >= SALE && hoy <= DEJA;
   const [abierta, setAbierta] = useState(false);
-  const c = useCarga(() => (sale ? cuentaBloques(backend) : Promise.resolve(null)).catch(() => null), [sale]);
+  const c = useCarga(() => (sale ? cuentaBloques(backend) : Promise.resolve(null)).catch(() => null), [sale], { recuerdo: 'bloques-nuevos-cuenta' });
   // El lunes que empiezan, los publicados pasan a ser el bloque activo de cada uno (la primera vez que el coach abre la app)
   useEffect(() => {
     activarLosQueEmpiezan(api, backend, hoy).then((n) => { if (!n) return; alActivar?.(); aviso(n === 1 ? 'Hoy empieza un bloque nuevo: ya es el activo' : `Hoy empiezan ${n} bloques nuevos: ya son los activos`); }).catch(() => {});
