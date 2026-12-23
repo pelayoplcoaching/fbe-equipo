@@ -1,0 +1,6 @@
+2026-12-23 18:46:16.414 App[12157:41506] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/364BE462-64FB-4DF8-8207-68405537E436/data/Containers/Data/Application/ED09A10E-A9F6-4175-9795-A1F88E945742/Library/Cookies/com.fuerzabasadaenevidencia.equipo.binarycookies
+2026-12-23 18:46:16.938 App[12157:41506] KeyboardPlugin: no resize
+2026-12-23 18:46:23.044 App[12157:41581] Accessory bar visible change 1
+2026-12-23 18:46:25.401 App[12157:41588] Accessory bar visible change 1
+2026-12-23 18:46:54.501 App[12157:41585] No Assistant asset for language es-ES
+2026-12-23 18:49:11.018 App[12157:41580] No Assistant asset for language es-ES
