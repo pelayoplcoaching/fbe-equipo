@@ -6,6 +6,42 @@ Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos rea
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
+## 0 quinquies. Coger y dejar el peso ya no cuenta (sesión de la app, 23/12/2026 por la noche, v0.371.6)
+
+Con lo que ha encontrado 0 quater. Los puntos nuevos dan, antes de tocar nada, los mismos números que esa sesión en las 19.
+
+| | Series | Exactas, v0.371.5 → v0.371.6 | Dentro de ±1 | Mejoran | Empeoran |
+|---|---|---|---|---|---|
+| Las 516 de antes | 516 | 336 → **352** | 424 → **430** | 24 | 5 |
+| Las 19 nuevas | 19 | 5 → **13** | 11 → **15** | 8 | 0 |
+| Todas | 535 | 341 → **365** | 435 → **445** | 32 | 5 |
+
+**Ojo con las 19:** la regla se ha pensado mirándolas, así que ya **no son una prueba independiente**. Lo que la sostiene es que
+también mejora las 516, que no se miraron para pensarla (sí para decidir en qué ejercicios se aplica).
+
+**Qué se ha hecho:**
+
+- **Coger y dejar el peso.** Se ve igual que una repetición, pero las manos bajan por debajo de la rodilla y bastante más que en las
+  demás de la serie (0,3 veces el tronco). Las del principio y las del final que son así no cuentan. Con esto sobra la regla que solo
+  valía para el rumano. Se aplica en sentadilla, zancada, rumano, peso muerto a una pierna, buenos días, remo y brazo. No en flexiones,
+  press, olímpicos ni peso muerto: ahí las manos bajan como parte del gesto, y medido, empeoraba.
+- **Rumano: la última vale aunque no se vuelva a bajar** (se acaba de pie). Era la repetición que se perdía en dv-548459.
+- **Peso muerto a una pierna y buenos días: se sigue el hombro.** La cadera casi no se mueve.
+
+Con el umbral entre 0,25 y 0,35 las exactas se quedan entre 363 y 365. A 5 y a 3,3 fotogramas por segundo, 364 y 359.
+En pantalla no hay más saltos que antes, y el último número que se ve queda a ±1 en 132 de las 148 series en que se aplica (antes 123).
+
+**Las 5 que empeoran**, todas de una o dos repeticiones: mmfit w16-s22 (10 · 9 → 8), w16-s23 (10 · 8 → 7) y w16-s26 (10 · 10 → 8), de brazo;
+w17-s14 zancadas (14 · 14 → 13); y mv-001 sentadilla sin peso (17 · 13 → 11).
+
+**Los nombres de ejercicio (la duda de 0 quater):** la biblioteca de la app no tiene ni press Arnold ni patada de tríceps, y llama a los
+otros «Curl martillo con mancuernas», «Press banca agarre cerrado» y «Peso muerto unilateral con mancuerna». Con esos nombres se aplica la
+misma regla que con los de la anotación. Al revisarlos salió algo que el banco no podía enseñar: «bisagra» incluye también hip thrust y
+puentes, donde los hombros no se mueven. Quedan fuera de todo lo de este apartado, con su prueba.
+
+**Sigue mal:** press Arnold (3 · 6), press de banca con mancuernas (4 · 11) y agarre cerrado desde los pies (5 · 1), curl martillo (3 · 2),
+extensión de tríceps (3 · 1); de hip thrust no hay ni un vídeo; y el modelo del iPhone sigue sin medirse.
+
 ## 0 quater. El contador v0.371.5 con tomas que no había visto (23/12/2026, sesión de validación)
 
 Rama `validacion-contador-nuevo`, salida de `contador-barra` (e153f21). No se ha tocado ninguna regla del contador.
@@ -112,8 +148,9 @@ del banco se quedan entre 312 y 316 con solo lo del peso muerto. A 5 y a 3,3 fot
 personas de MM-Fit que no se habían usado para ajustar nada (w18 a w20) mejoran igual: remo 0 → 5 de 9, curl 0 → 4 de 10, laterales 1 → 5 de 7.
 Pero las reglas se han pensado mirando estas mismas series: la prueba de verdad es con grabaciones nuevas.
 
-**Las 9 que empeoran:** cuatro pesos muertos en los que los puntos no son del levantador, sino de alguien de alrededor
-(dv-892958-0000, -0302 y -0512, dv-963217-0376); un remo en pantalla partida (dv-639914, 3 · 7 → 10); y cuatro de MM-Fit por una o dos
+**Las 9 que empeoran:** tres pesos muertos en los que los puntos no son del levantador, sino de alguien de alrededor
+(dv-892958-0000, -0302 y -0512, comprobado en el vídeo); uno en el que son suyos pero están descolocados (dv-963217-0376: de espaldas,
+doblado y medio tapado; ver 0 quater); un remo en pantalla partida (dv-639914, 3 · 7 → 10); y cuatro de MM-Fit por una o dos
 repeticiones (w16-s15 remo, 10 · 11 → 12; w16-s23 tríceps, 10 · 10 → 8; w17-s29 laterales, 10 · 12 → 13; w20-s18 tríceps, 10 · 10 → 11).
 
 **Lo que sigue mal:**

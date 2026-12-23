@@ -167,5 +167,27 @@ for (const [n, hz] of [[5, 9], [8, 4], [1, 9]]) {
   const REMO = { nombre: 'Remo con mancuernas', grupos_musculares: ['espalda'], tipo: [] }, INC = [0.42, 0.76], T = [0.42, 0.55];
   const q = cuerpo([[2, ...PIE], [1, ...ABAJO], [0.8, ...ABAJO], [0.8, ...INC], [0.8, ...INC], ...Array.from({ length: 8 }, () => [[0.8, ...T], [0.2, ...T], [1, ...INC], [0.3, ...INC]]).flat(), [0.8, ...ABAJO], [0.6, ...ABAJO], [1.1, ...PIE], [3, ...PIE]]);
   sem = 16; const e = correrCon({ dur: q.dur }, REMO, EXP, { kp: q.kp }); check(e.fin.n === 8, `remo: ocho inclinado, cogiendo y dejando el peso → ${e.fin.n}`); }
+// ---------------------------------------------------------------- (23/12/2026, noche) coger y dejar el peso: las manos van al suelo y en la serie no
+{ const ALTO = [0.25, 0.3], HONDO = [0.52, 0.57], COGE = [0.52, 0.8], k = [[1.2, ...HONDO], [0.2, ...HONDO], [1.1, ...ALTO], [0.4, ...ALTO]];
+  const de = (n, coge) => cuerpo([[2, ...PIE], ...(coge ? [[1.1, ...COGE], [0.8, ...COGE], [1.1, ...ALTO]] : [[1, ...ALTO]]), [3, ...ALTO], ...Array.from({ length: n }, () => k).flat(), [1, ...ALTO], ...(coge ? [[1.1, ...COGE], [0.6, ...COGE], [1.1, ...PIE]] : []), [2, ...PIE]]);
+  const GOB = { nombre: 'Sentadilla goblet', grupos_musculares: ['cuadriceps'], tipo: ['multiarticular'] };
+  const x = de(7, true); sem = 17; const y = correrCon({ dur: x.dur }, GOB, EXP, { kp: x.kp }); sem = 17; const z = correrCon({ dur: x.dur }, GOB, {}, { kp: x.kp });
+  check(y.fin.n === 7 && z.fin.n === 9, `sentadilla goblet: siete, cogiendo la pesa del suelo y dejándola → ${y.fin.n} (el contador de antes, ${z.fin.n})`);
+  const w = de(7, false); sem = 17; const v = correrCon({ dur: w.dur }, GOB, EXP, { kp: w.kp }); check(v.fin.n === 7, `sentadilla goblet: siete, con la pesa ya en las manos → ${v.fin.n}`);
+  const u = de(2, true); sem = 17; const q = correrCon({ dur: u.dur }, GOB, EXP, { kp: u.kp }); check(q.fin.n >= 2, `sentadilla goblet: con solo dos, nunca de menos → ${q.fin.n}`); }
+{ // sin peso, con las manos colgando: bajan con el cuerpo, pero en todas igual; no se quita ninguna
+  const k = [[1.2, 0.5, 0.78], [0.2, 0.5, 0.78], [1.1, ...PIE], [0.3, ...PIE]], x = cuerpo([[3, ...PIE], ...Array.from({ length: 8 }, () => k).flat(), [3, ...PIE]]);
+  sem = 18; const y = correrCon({ dur: x.dur }, SQ, EXP, { kp: x.kp }); check(y.fin.n === 8, `sentadilla sin peso, tocando el suelo en todas: ocho → ${y.fin.n}`); }
+{ // peso muerto a una pierna: la cadera casi no se mueve; se sigue el hombro. Y el rumano que se para de grabar arriba no pierde la última
+  const MEDIO = [0.42, 0.66], k = [[1.4, ...MEDIO], [0.2, ...MEDIO], [1.2, ...PIE], [0.6, ...PIE]];
+  const x = cuerpo([[2, ...PIE], [1.2, 0.52, 0.82], [0.8, 0.52, 0.82], [1.2, ...PIE], [3, ...PIE], ...Array.from({ length: 5 }, () => k).flat(), [1, ...PIE]]);
+  for (const [e, n] of [[{ nombre: 'Peso muerto a una pierna', grupos_musculares: ['isquios'], tipo: [] }, 'peso muerto a una pierna'], [RUM, 'rumano, acabando de pie']]) { sem = 19; const y = correrCon({ dur: x.dur }, e, EXP, { kp: x.kp }); check(y.fin.n === 5, `${n}: cinco, cogiendo el peso del suelo → ${y.fin.n}`); } }
+{ // hip thrust, puente y press francés tumbado (nombres de la biblioteca): no se les aplica nada de lo de estar de pie
+  const tumbado = (n, mueve) => { const dur = 5 + n * 2.6 + 4, sube = (t) => { const u = t - 5, i = Math.floor(u / 2.6); if (u < 0 || i >= n) return 0; const q = (u - i * 2.6) / 2.6; return q < 0.8 ? Math.sin((Math.PI * q) / 0.8) ** 2 : 0; };
+    return { dur, kp: (t) => { const k = Array.from({ length: 33 }, () => [0.5, 0.5, 0.1]), pon = (i, x, y) => { k[i] = [x + azar() * 0.004, y + azar() * 0.004, 0.9]; }, q = sube(t), ca = mueve === 'cadera' ? 0.72 - 0.17 * q : 0.6, mu = mueve === 'cadera' ? ca - 0.03 : 0.57 - 0.24 * q;
+      for (const d of [0, 1]) { pon(11 + d, 0.3, 0.58); pon(15 + d, mueve === 'cadera' ? 0.5 : 0.28, mu); pon(23 + d, 0.5, ca); pon(25 + d, 0.68, 0.55); pon(27 + d, 0.68, 0.85); } return k; } }; };
+  for (const [nombre, mueve] of [['Hip thrust', 'cadera'], ['Hip thrust unilateral con barra', 'cadera'], ['Puente de glúteo a una pierna', 'cadera'], ['Press francés con barra tumbado', 'manos']]) {
+    const x = tumbado(8, mueve); sem = 20; const y = correrCon({ dur: x.dur }, { nombre, grupos_musculares: mueve === 'cadera' ? ['gluteo'] : ['triceps'], tipo: [] }, EXP, { kp: x.kp });
+    check(y.fin.n === 8, `${nombre}: ocho → ${y.fin.n}`); } }
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
