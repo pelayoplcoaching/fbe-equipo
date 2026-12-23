@@ -49,7 +49,7 @@ export function cargaBloqueo(kg, reps, unidad = 'kg') {
   return Number.isFinite(r) ? `${r} repeticiones` : null;
 }
 
-// Las series que vienen (el plan del reloj, plan-reloj.js: { m, e, s, reps, d, kg?, r? }), con lo que enseña la tarjeta:
+// Las series que vienen (el plan del reloj, plan-reloj.js: { m, e, s, reps, d, kg?, r?, l? }), con lo que enseña la tarjeta:
 // [{ m, e, s, c, d, r? }]
 export function pasosBloqueo(plan, unidad = 'kg') {
   if (!Array.isArray(plan)) return [];
@@ -59,7 +59,8 @@ export function pasosBloqueo(plan, unidad = 'kg') {
     const x = { m: p.m.slice(0, 80), e: limpio(p.e).slice(0, 60), s: limpio(p.s).slice(0, 40), d: Math.max(0, Math.min(900, Math.round(Number(p.d) || 0))) };
     const c = cargaBloqueo(p.kg, p.reps, unidad);
     if (c) x.c = c;
-    if (Number.isFinite(p.r) && p.r >= 6 && p.r <= 10) x.r = p.r;
+    // (sin pautado, l: el iPhone los centra en el que se acaba de tocar en ese ejercicio)
+    if (!p.l && Number.isFinite(p.r) && p.r >= 6 && p.r <= 10) x.r = p.r;
     out.push(x);
   }
   return out;

@@ -323,7 +323,7 @@ function ponerSesionViva() {
     if (Number.isFinite(x.kg)) e.kg = x.kg;
     // (nativas 4 y 5) para el Apple Watch: el tempo (lo marca en la muñeca) y las series que vienen (sigue sin el iPhone)
     if (typeof x.tempo === 'string' && x.tempo) e.tempo = x.tempo.slice(0, 12);
-    // (16/12/2026) y, si la serie pide RPE, con qué número empieza la corona (el reloj lo pregunta tras «Hecha»)
+    // (16/12/2026) y con qué RPE empieza la corona: el reloj lo pregunta tras «Hecha» (desde el 23/12, en todas las series)
     if (Number.isFinite(x.rpe) && x.rpe >= 6 && x.rpe <= 10) e.rpe = x.rpe;
     // (18/12/2026) y el de la pantalla bloqueada, siempre (con o sin pautado)
     if (Number.isFinite(x.rpeBloqueo) && x.rpeBloqueo >= 6 && x.rpeBloqueo <= 10) e.rpeBloqueo = x.rpeBloqueo;

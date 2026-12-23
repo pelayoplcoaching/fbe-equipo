@@ -1,6 +1,6 @@
 {
  "anotador": "Claude (anotación visual sobre fotogramas con cuadrícula, scripts/hoja-anotacion.sh), hecha ANTES de ejecutar el detector sobre esos fotogramas",
- "metodo": "x e y: centro del disco en partes del ancho y del alto del vídeo (0 a 1). r: radio en partes del lado mayor del vídeo. visible: «circular» (se ve redondo), «eliptico» (girado: no se ve redondo), «canto» (de frente a la barra: se ve una franja) o «tapado». seguir: fotograma desde el que se prueba el seguidor. control: posición anotada más adelante para comprobar si el seguidor sigue encima. Precisión de la anotación: unos ±0,01 del lado mayor. Todo es una anotación de una sola persona a ojo: marcado para revisión donde se indica «dudosa». En MM-CleanJerk, las series de 20 kg son la barra sola (sin discos) y las de 30 y 40 kg llevan un disco por lado; se comprobó a la vista en las 56 grabaciones. De frente los discos se ven de canto. punto: donde tocaría la barra quien analiza cuando no hay disco (para probar el seguidor).",
+ "metodo": "x e y: centro del disco en partes del ancho y del alto del vídeo (0 a 1). r: radio en partes del lado mayor del vídeo. visible: «circular» (se ve redondo), «eliptico» (girado: no se ve redondo), «canto» (de frente a la barra: se ve una franja) o «tapado». seguir: fotograma desde el que se prueba el seguidor. control: posición anotada más adelante para comprobar si el seguidor sigue encima. Precisión de la anotación: unos ±0,01 del lado mayor. Todo es una anotación de una sola persona a ojo: marcado para revisión donde se indica «dudosa». En MM-CleanJerk, las series de 20 kg son la barra sola (sin discos) y las de 30 y 40 kg llevan un disco por lado; se comprobó a la vista en las 56 grabaciones. De frente los discos se ven de canto. punto: donde tocaría la barra quien analiza cuando no hay disco (para probar el seguidor). (23/12/2026) Añadido «cortado»: el disco de la barra está pero el borde del vídeo lo corta (con x, y, r aproximados si se ve más de la mitad). En MyDeadlift se anotaron 21 vídeos (3 por persona) de 191, en t = 0 y con la barra arriba; el resto no tiene disco anotado.",
  "videos": {
   "lp-001": {
    "fotogramas": [
@@ -1781,6 +1781,913 @@
       "y": 0.373,
       "r": 0.059
      }
+    }
+   ]
+  },
+  "md-gb-s01-r01": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.633,
+      "y": 0.839,
+      "r": 0.056
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.14,
+       "y": 0.735,
+       "r": 0.045
+      }
+     ]
+    },
+    {
+     "t": 1.8,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.573,
+      "y": 0.612,
+      "r": 0.058
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.14,
+       "y": 0.735,
+       "r": 0.045
+      }
+     ]
+    }
+   ]
+  },
+  "md-llk-s01-r06": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado"
+     },
+     "nota": "el disco queda por debajo del borde inferior: no se ve"
+    },
+    {
+     "t": 1.98,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.517,
+      "y": 0.765,
+      "r": 0.071
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.2,
+       "y": 0.66,
+       "r": 0.04
+      },
+      {
+       "que": "mancuerna en el suelo",
+       "x": 0.15,
+       "y": 0.72,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-pb-s01-r10": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.433,
+      "y": 0.897,
+      "r": 0.052
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.1,
+       "y": 0.765,
+       "r": 0.045
+      }
+     ]
+    },
+    {
+     "t": 2.35,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.467,
+      "y": 0.694,
+      "r": 0.053
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.11,
+       "y": 0.765,
+       "r": 0.045
+      }
+     ]
+    }
+   ]
+  },
+  "md-gb-s02-r25": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.575,
+      "y": 0.891,
+      "r": 0.061
+     },
+     "otros": [
+      {
+       "que": "mancuernero al fondo (muchas cabezas redondas)",
+       "x": 0.5,
+       "y": 0.5,
+       "r": 0.02
+      }
+     ]
+    },
+    {
+     "t": 1.2,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.547,
+      "y": 0.615,
+      "r": 0.062
+     }
+    }
+   ]
+  },
+  "md-gb-s02-r30": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.587,
+      "y": 0.909,
+      "r": 0.061
+     },
+     "otros": [
+      {
+       "que": "mancuernero al fondo (muchas cabezas redondas)",
+       "x": 0.5,
+       "y": 0.5,
+       "r": 0.02
+      }
+     ]
+    },
+    {
+     "t": 1.3,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.553,
+      "y": 0.625,
+      "r": 0.063
+     }
+    }
+   ]
+  },
+  "md-gb-s02-r35": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.587,
+      "y": 0.914,
+      "r": 0.051
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.05,
+       "y": 0.48,
+       "r": 0.03
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.06,
+       "y": 0.56,
+       "r": 0.03
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.07,
+       "y": 0.62,
+       "r": 0.03
+      },
+      {
+       "que": "disco cargado en una máquina, visto de cara",
+       "x": 0.78,
+       "y": 0.63,
+       "r": 0.03
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.9,
+       "y": 0.72,
+       "r": 0.04
+      }
+     ]
+    },
+    {
+     "t": 1.43,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.558,
+      "y": 0.662,
+      "r": 0.053
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.05,
+       "y": 0.48,
+       "r": 0.03
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.06,
+       "y": 0.56,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-gb-s03-r36": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.467,
+      "y": 0.716,
+      "r": 0.124
+     },
+     "otros": [
+      {
+       "que": "discos de colores guardados de canto",
+       "x": 0.2,
+       "y": 0.58,
+       "r": 0.05
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.24,
+       "y": 0.44,
+       "r": 0.03
+      }
+     ]
+    },
+    {
+     "t": 1.34,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.475,
+      "y": 0.471,
+      "r": 0.124
+     }
+    }
+   ]
+  },
+  "md-llk-s03-r13": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.529,
+      "y": 0.805,
+      "r": 0.127
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.75,
+       "y": 0.52,
+       "r": 0.03
+      },
+      {
+       "que": "discos de colores guardados de canto",
+       "x": 0.83,
+       "y": 0.66,
+       "r": 0.05
+      }
+     ]
+    },
+    {
+     "t": 1.74,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.496,
+      "y": 0.54,
+      "r": 0.125
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.75,
+       "y": 0.52,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-pb-s03-r14": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.529,
+      "y": 0.806,
+      "r": 0.127
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.75,
+       "y": 0.53,
+       "r": 0.03
+      }
+     ]
+    },
+    {
+     "t": 1.53,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.48,
+      "y": 0.543,
+      "r": 0.124
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.75,
+       "y": 0.53,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-gb-s04-r01": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.48,
+      "y": 0.94,
+      "r": 0.069
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.25,
+       "y": 0.74,
+       "r": 0.04
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.03,
+       "y": 0.9,
+       "r": 0.04
+      }
+     ],
+     "nota": "el disco toca el borde inferior del vídeo"
+    },
+    {
+     "t": 1.3,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.555,
+      "y": 0.774,
+      "r": 0.068
+     }
+    }
+   ]
+  },
+  "md-llk-s04-r06": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado"
+     },
+     "nota": "solo asoma el arco de arriba por el borde inferior"
+    },
+    {
+     "t": 1.7,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.478,
+      "y": 0.77,
+      "r": 0.047
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.2,
+       "y": 0.75,
+       "r": 0.04
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.75,
+       "y": 0.76,
+       "r": 0.04
+      }
+     ]
+    }
+   ]
+  },
+  "md-pb-s04-r10": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.525,
+      "y": 0.959,
+      "r": 0.049
+     },
+     "otros": [
+      {
+       "que": "disco apoyado en el rack, visto de cara",
+       "x": 0.03,
+       "y": 0.75,
+       "r": 0.035
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.2,
+       "y": 0.72,
+       "r": 0.04
+      }
+     ],
+     "nota": "el disco toca el borde inferior del vídeo"
+    },
+    {
+     "t": 2.15,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.538,
+      "y": 0.733,
+      "r": 0.051
+     },
+     "otros": [
+      {
+       "que": "disco apoyado en el rack, visto de cara",
+       "x": 0.03,
+       "y": 0.75,
+       "r": 0.035
+      }
+     ]
+    }
+   ]
+  },
+  "md-gb-s05-r44": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado",
+      "x": 0.382,
+      "y": 0.976,
+      "r": 0.074
+     },
+     "nota": "un tercio del disco queda fuera por abajo"
+    },
+    {
+     "t": 1.27,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.428,
+      "y": 0.743,
+      "r": 0.075
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.15,
+       "y": 0.72,
+       "r": 0.04
+      }
+     ]
+    }
+   ]
+  },
+  "md-llk-s05-r20": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado",
+      "x": 0.385,
+      "y": 0.99,
+      "r": 0.05
+     },
+     "nota": "medio disco fuera por abajo"
+    },
+    {
+     "t": 1.43,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.435,
+      "y": 0.736,
+      "r": 0.05
+     }
+    }
+   ]
+  },
+  "md-pb-s05-r24": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado"
+     },
+     "nota": "solo asoma el arco de arriba por el borde inferior"
+    },
+    {
+     "t": 1.41,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.437,
+      "y": 0.764,
+      "r": 0.054
+     }
+    }
+   ]
+  },
+  "md-gb-s06-r54": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.492,
+      "y": 0.935,
+      "r": 0.072
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.18,
+       "y": 0.7,
+       "r": 0.04
+      }
+     ],
+     "nota": "el disco toca el borde inferior del vídeo"
+    },
+    {
+     "t": 1.44,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.583,
+      "y": 0.746,
+      "r": 0.074
+     }
+    }
+   ]
+  },
+  "md-llk-s06-r30": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado",
+      "x": 0.482,
+      "y": 0.984,
+      "r": 0.054
+     },
+     "nota": "un tercio del disco queda fuera por abajo"
+    },
+    {
+     "t": 1.59,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.478,
+      "y": 0.713,
+      "r": 0.054
+     }
+    }
+   ]
+  },
+  "md-pb-s06-r34": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.542,
+      "y": 0.959,
+      "r": 0.054
+     },
+     "otros": [
+      {
+       "que": "disco apoyado en el rack, cortado por el borde izquierdo",
+       "x": 0.02,
+       "y": 0.73,
+       "r": 0.035
+      }
+     ],
+     "nota": "el disco toca el borde inferior del vídeo"
+    },
+    {
+     "t": 1.68,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.492,
+      "y": 0.734,
+      "r": 0.054
+     }
+    }
+   ]
+  },
+  "md-gb-s07-r11": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "cortado"
+     },
+     "otros": [
+      {
+       "que": "disco colgado en el rack, visto de cara (redondo)",
+       "x": 0.11,
+       "y": 0.73,
+       "r": 0.04
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.15,
+       "y": 0.655,
+       "r": 0.03
+      }
+     ],
+     "nota": "solo asoma el arco de arriba por el borde inferior"
+    },
+    {
+     "t": 2.13,
+     "seguir": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.488,
+      "y": 0.742,
+      "r": 0.057
+     },
+     "otros": [
+      {
+       "que": "disco colgado en el rack, visto de cara (redondo)",
+       "x": 0.11,
+       "y": 0.73,
+       "r": 0.04
+      },
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.15,
+       "y": 0.655,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-llk-s07-r16": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.502,
+      "y": 0.9,
+      "r": 0.042
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.16,
+       "y": 0.6,
+       "r": 0.03
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.13,
+       "y": 0.78,
+       "r": 0.045
+      }
+     ]
+    },
+    {
+     "t": 2.49,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.517,
+      "y": 0.655,
+      "r": 0.043
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.15,
+       "y": 0.6,
+       "r": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  "md-pb-s07-r20": {
+   "nota": "MyDeadlift: peso muerto visto de lado en un gimnasio real; un disco negro (o azul grande, S03) por lado, que se ve redondo. Anotado sobre la mitad inferior del fotograma con cuadrícula.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra en el suelo, antes de subir",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.458,
+      "y": 0.898,
+      "r": 0.04
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.15,
+       "y": 0.63,
+       "r": 0.03
+      },
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.13,
+       "y": 0.8,
+       "r": 0.045
+      }
+     ]
+    },
+    {
+     "t": 1.62,
+     "control": true,
+     "momento": "barra arriba (de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.522,
+      "y": 0.655,
+      "r": 0.042
+     },
+     "otros": [
+      {
+       "que": "disco colgado en un soporte, visto de cara (redondo)",
+       "x": 0.15,
+       "y": 0.63,
+       "r": 0.03
+      }
+     ]
     }
    ]
   }

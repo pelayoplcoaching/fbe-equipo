@@ -65,7 +65,8 @@ export function siguienteCampo(campo, { conRpe = false } = {}) {
 export const pideRpe = (se, objetivoSerie = null) => objetivoSerie?.rpe != null || se?.rpe_objetivo != null || se?.rir_objetivo != null;
 // (16/12/2026) El RPE en el Apple Watch: si la serie lo pide (lo mismo que en el móvil: pideRpe, o un RPE en lo propuesto),
 // el número con el que empieza la corona: el de lo propuesto, el RPE objetivo o 10 menos el RIR objetivo; si no se sabe, 8.
-// De 6 a 10, de medio en medio (RPE_TECLADO). null si la serie no lo pide.
+// De 6 a 10, de medio en medio (RPE_TECLADO). null si la serie no lo pide (entonces, el reloj empieza en el de la serie
+// anterior de ese ejercicio o en 8: rpeParaBloqueo, plan-bloqueo.js).
 export function rpeReloj(se, prop = null) {
   const n = (v) => (v == null || v === '' ? null : Number(v));
   const p = n(prop?.rpe), o = n(se?.rpe_objetivo), r = n(se?.rir_objetivo);

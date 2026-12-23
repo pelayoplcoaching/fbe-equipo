@@ -17,6 +17,10 @@ Plan, modelo de datos y fases: documento «App de atletas FBE — plan y modelo 
 el iPhone (`nativa/ios/App/App/Cristal.swift`) encima de las de la web, que siguen en su sitio sin verse (`web/src/ui/piezas-cristal.js`).
 La cuenta atrás la lleva el iPhone: mientras corre, la web no le manda nada. En la 1.0.12, en Android, en el navegador y en modo ligero,
 como estaba. Prueba: `test/e2e-cristal.mjs`; en el simulador, `nativa/pantallas/guion-sesion.json`.
+**v0.371.3 (23/12/2026): el RPE desde el Apple Watch, en todas las series (sin migración, sin hoja de novedades; no necesita app
+nueva: vale desde la 1.0.6).** Tras «Hecha», el reloj ya preguntaba «¿Qué RPE?», pero solo si la serie llevaba RPE o RIR en la pauta.
+Ahora lo pregunta siempre, como la pantalla bloqueada desde el 18/12: empieza en el pautado, en el de la serie anterior de ese ejercicio
+o en 8, y «Saltar» la apunta sin él. La pantalla bloqueada no cambia (`plan-reloj.js`, marca `l`; `plan-bloqueo.js`).
 
 **v0.371.2 (23/12/2026): cada frase, lo que dice su estudio (sin migración, sin hoja de novedades).** Los 241 estudios con DOI que cita la app, comparados con la frase que los cita (punto 33 de «de alto nivel»); la lista entera, con el motivo y el enlace de cada una, en `claude/fuentes-doi-comprobadas.md` del proyecto. 33 no cuadraban del todo (16 decían algo distinto y 17 eran matices). Frases aprobadas por Pelayo el 23/12 a las 14:43 («Visto bueno a todo y adelante»). Las que más cambian: el cannabis (la revisión sí ve mejoría, en estudios flojos), el riesgo de fibrilación del omega-3 (sube con cualquier dosis), la proteína (llena más, no se vio que se comiera menos), el café del estudio (400 mg, unos cuatro) y el alcohol (24 puntos, no un 24 %). También el último paso de «Diez minutos de movilidad», que chocaba con su cifra. **No se toca** «con 40 años o más, algo más» de proteína: es criterio de Pelayo. Prueba: `protocolos.test.mjs` («Cada frase, lo que dice su estudio»), que no deja volver a las viejas.
 

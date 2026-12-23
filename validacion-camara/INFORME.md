@@ -1,12 +1,394 @@
 # Validación de la cámara de técnica con vídeos reales
 
-23 de diciembre de 2026 · FBE Equipo v0.368.0 (`main`, 1ff5c0e) · banco de pruebas en `validacion-camara/` ([cómo repetirlo](LEEME.md))
+23 de diciembre de 2026 · primera vuelta sobre FBE Equipo v0.368.0 (`main`, 1ff5c0e); segunda vuelta sobre v0.371.0 (apartado 0) · banco de pruebas en `validacion-camara/` ([cómo repetirlo](LEEME.md))
 
 Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos reales de personas entrenando, con
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
-## 1. Veredicto por función
+## 0 bis. Tercera vuelta: sin vídeos propios (23/12/2026)
+
+No va a haber vídeos propios: todo lo que dependía de ellos se cubre aquí con material público, o se dice que no se puede.
+Este apartado es posterior al 0 y lo sustituye donde no coincidan. **Lo último está en 0 bis.8** (series de varias repeticiones).
+
+> **Al juntarlo con la app (sesión de la app, 23/12/2026):** nada encendido. De los cuatro ajustes del contador se ha quitado
+> `sinSueltas`, como recomienda este informe; los otros tres siguen apagados. Donde el texto hable de `sinSueltas`, es historia.
+
+### 0 bis.1 Qué se ha buscado y qué ha salido
+
+| Dónde | Resultado |
+|---|---|
+| Zenodo (14 búsquedas por su API) | Nada nuevo con barra. Un «Squat Dataset» sin barra y datos de fuerza sin vídeo. |
+| Mendeley Data | Su buscador público no responde a programas. Por buscador general: solo MyDeadlift y el multivista, que ya están. |
+| GitHub (15 búsquedas de proyectos de seguimiento de barra) | Solo uno trae vídeos de series (BarTrace, 13 vídeos con el peso de cada uno), pero su permiso es «para usar en BarTrace»: **no se usa** y se ha borrado lo bajado. |
+| Wikimedia Commons | Sigue devolviendo «demasiadas peticiones» a esta dirección y pide escribirles para seguir; no se ha insistido. Los 9 archivos de 0.5 siguen sin bajar. |
+| Kaggle «Workout/Exercises Video» | Licencia CC BY-NC-SA: no vale. |
+| **DVIDS (medios del ejército de EE. UU., dominio público)** | **Lo que ha servido.** 13 vídeos de competiciones de powerlifting bajados; 4 usados (uno más, «Courtesy Video» sin autor militar, se deja fuera por prudencia). Separados en sus 50 tomas continuas de 8 s o más; **23 entran** en el banco. |
+
+De las 50 tomas, dos anotadores independientes las miraron enteras: entran las 23 en que los dos ven el levantamiento completo
+y coinciden en ejercicio y recuento (en 2 de ellas no coincidían, 1 frente a 2, y un tercer vistazo lo dejó en 1; están marcadas
+como dudosas). Las otras 27 son primeros planos, tomas tapadas por ayudantes, rótulos o mezclas de planos (lista y motivo en
+`anotaciones/dvids.json`).
+
+### 0 bis.2 Conseguido frente al objetivo, ahora
+
+| Lo que pedías | Antes | Ahora | Lo que sigue faltando |
+|---|---|---|---|
+| Sentadilla con barra, 10 series completas | 2 demostraciones | **+8 tomas** en gimnasio real, con discos y gente; en 5 al menos un anotador ve al levantador antes de coger la barra | Son intentos de competición: **una repetición** cada una. Ninguna serie de varias. |
+| Press de banca, 10 series | 4 clips, todos ya tumbado | **+3 tomas** | Una repetición cada una. **Ninguna en la que los dos anotadores vean tumbarse**: las dos que lo mostraban quedaron fuera porque un ayudante tapa el levantamiento. |
+| Peso muerto, 10 series | 191 repeticiones sueltas | **+12 tomas**; en 8 se le ve antes de agarrar la barra, y casi todas siguen hasta soltarla | Una repetición cada una. |
+| Hip thrust, press militar con barra | Ninguno | Ninguno | No hay nada con licencia válida en lo que alcanzo. |
+| Fondos de gimnasio real con discos colgados | Solo MyDeadlift con barra | **+23 tomas** con jaulas, discos sueltos y en soportes, público y ayudantes | Espejos: sigo sin ver ninguno. |
+| Mismo atleta y misma carga a distinto esfuerzo, con RPE | Ninguno | **Ninguno en vídeo.** En su lugar, datos abiertos de encóder con el RIR real (0 bis.5) | No existe en abierto, que yo haya encontrado, vídeo con RPE fiable. |
+
+### 0 bis.3 El contador con lo de antes y lo de después (lo que no se había podido medir)
+
+Es la primera vez que el banco tiene levantamientos con barra grabados desde antes de coger la barra hasta después de
+dejarla. Cada toma tiene **una** repetición. Lo que marca la app al parar:
+
+| | Tomas | Exactas | Dentro de ±1 | Lo que marca |
+|---|---|---|---|---|
+| Sentadilla con barra | 8 | 3 | 7 | 0, 1, 1, 1, 2, 2, 2, 3 |
+| Press de banca | 3 | 1 | 2 | 1, 2, 5 |
+| Peso muerto | 12 | **0** | 4 | 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 7 |
+| Todas | 23 | 4 | 13 | **63 repeticiones contadas donde hay 23** |
+
+De las 63: 19 las cuenta **antes** de empezar el levantamiento, 26 durante y 18 **después**. En peso muerto, 8 de 12 tomas
+ya marcan algo antes de empezar (agacharse a colocar las manos, tensar, recolocarse) y 9 de 12 suman después (soltar la
+barra, agacharse otra vez). Solo con cámara fija y cuerpo entero: sentadilla 2 de 5 exactas, peso muerto 0 de 6.
+
+Las correcciones no lo arreglan: `esperarSerie`, `sinSueltas` y `dosMunecas` dan el mismo número en las 23 salvo una
+(`sinSueltas` baja una de 5 a 3); `finCompleto` acierta una de peso muerto (de 2 a 1). El modo experimental da exactamente lo mismo que el normal en las 23,
+también en las 3 de banca: **no se enciende** con este material, y sigue sin haber una toma válida desde antes de tumbarse.
+
+Qué significa: con una serie de verdad, donde alguien se coloca, saca la barra y la deja, el contador de hoy cuenta de más
+con barra. Hasta ahora no se veía porque los clips empezaban y acababan dentro de la serie. Pega: son competiciones, con
+ayudantes pegados al levantador y cámara de reportero; en 9 de las 23 la cámara se mueve o hay duda. No es un gimnasio vacío
+con el móvil apoyado.
+
+### 0 bis.4 Disco y seguimiento en estas tomas
+
+Disco anotado a ojo en 46 fotogramas (antes de empezar y arriba), sin ver el detector. Con discos de colores y la barra vista
+casi siempre en oblicuo: 7 se ven redondos, 28 como elipse y 11 de canto.
+
+- «Buscarlo solo» con 0,85: de los 7 redondos **no ve ninguno**. En los 39 que no se ven redondos se calla en 38 y en 1
+  señala algo del fondo. No propone nada falso sobre discos sueltos, jaulas ni cabezas: 1 propuesta equivocada en 46.
+  Con esto el total del banco queda en 47 de 87 discos redondos (54 %; antes 47 de 80).
+- Seguidor, tocando el disco a mano: en 6 de 23 no arranca (no encuentra dónde agarrarse). De las 17 que arrancan, sigue
+  hasta el final 10 y está sobre el disco con la barra arriba en 8. Da exactamente 1 repetición en 7 de 17 (en 6 da 0 y en 4
+  da 2).
+
+### 0 bis.5 Cuánto se frena la última repetición (sin cifra de RIR)
+
+No hay vídeo emparejado, así que se mide con los datos abiertos que ya estaban en el banco (osf.io/5ejcp: 46 personas,
+sentadilla con barra, 276 series hasta el fallo al 70, 80 y 90 %, velocidad de encóder). Como cada serie llega al fallo,
+«parar con N en la recámara» es la repetición a la que le quedaban N: misma persona, misma carga, misma serie.
+`scripts/frenada-datos-abiertos.py`.
+
+| Le quedaban | Más lenta que la primera (mediana) | De cada 10 series, 8 están entre |
+|---|---|---|
+| 0 | 47,7 % | 28 % y 64 % |
+| 1 | 37,3 % | 16 % y 53 % |
+| 2 | 30,9 % | 11 % y 48 % |
+| 3 | 27,1 % | 10 % y 42 % |
+| 4 | 22,8 % | 6 % y 38 % |
+
+- Dentro de la misma serie, la del fallo es 10,5 puntos más lenta que la anterior (mediana); en el 12,3 % de las series no
+  fue más lenta.
+- Depende mucho de la carga: con 1 en la recámara, 41 % de frenada al 70 % y 28 % al 90 %.
+- La mitad de las repeticiones con 0-1 en la recámara frenan un 42 % o más. También frena tanto el 18 % de las que tenían
+  2, el 7 % de las que tenían 3-4 y el 1,4 % de las que tenían 5 o más.
+
+Lectura: la frenada distingue bien «muy lejos» de «al límite», y mal entre 0, 1 y 2. Y esto es con encóder: la cámara hoy
+sigue el disco hasta el final en 10 de 17 tomas nuevas y 4 de 17 pesos muertos de MyDeadlift. **Sigue sin haber base para
+enseñar una cifra de RIR.** Sí la hay, con una velocidad bien medida, para un aviso del tipo «esta última ha ido mucho más
+lenta que la primera», sin número.
+
+### 0 bis.6 Qué cambia en las recomendaciones
+
+| Función | Antes | Ahora |
+|---|---|---|
+| Contador, como está | Experimental | **Experimental, y con un aviso nuevo:** con barra cuenta de más antes y después de la serie (63 por 23). Es lo primero que hay que arreglar antes de enseñarlo. |
+| `esperarSerie` | Experimental | Experimental. No arregla lo anterior. |
+| Modo experimental en banca | No todavía | **No todavía.** En 3 tomas nuevas no cambia nada. La prueba «desde antes de tumbarse» solo puede hacerse ya en el iPhone. |
+| «Buscarlo solo» con 0,85 | Encendido como propuesta | Igual. Falla por callar (0 de 7 redondos nuevos), no por inventar. Con discos vistos en oblicuo no propone nada: hay que poder tocar a mano. |
+| Seguidor | Experimental, sin velocidades | Igual. |
+| RIR por velocidad | Ninguna cifra | **Ninguna cifra.** |
+
+### 0 bis.7 Límites
+
+- Las 23 tomas son de un solo tipo de sitio (competiciones militares) y de una repetición. Sirven para lo de antes y lo de
+  después, no para saber cómo cuenta una serie de 8.
+- Siguen sin cubrir: series de varias repeticiones con barra desde antes de cogerla, banca desde antes de tumbarse, hip
+  thrust, press militar con barra y vídeo con RPE.
+- El punto 15 (rodillas) sigue pendiente: la app no tiene la función.
+- En el entorno se han permitido dos sitios más para poder bajar esto: `www.dvidshub.net` y su servidor de vídeo.
+
+### 0 bis.8 Ampliación del mismo día: series de varias repeticiones con barra
+
+Una segunda búsqueda en DVIDS sí encontró series de varias repeticiones. Lo que dice este apartado corrige a 0 bis.2 y
+0 bis.7 donde decían «ninguna serie de varias». Con esto el banco tiene **1.010 vídeos y 516 series contadas**.
+
+| Material nuevo (dominio público) | Qué es | Tomas |
+|---|---|---|
+| Demostraciones de los Marines, 2017 (Capt. Matthew Holfinger) | Una persona, gimnasio real, cámara fija, cuerpo entero, de pie junto a la barra antes de empezar. Sentadilla trasera (7 reps), frontal (5), lateral (5), sobre la cabeza (6), búlgara (4), peso muerto (5) y rumano (3) | 7 |
+| Demostraciones de los Marines, 2018 (mismo autor) | Press de banca, press inclinado, remo con barra, buenos días, push press, peso muerto rumano y **press militar de pie**, 3 reps cada una. **Pantalla partida**: dos vistas a media altura, la persona se ve pequeña | 7 |
+| Prueba de peso muerto a 3 repeticiones del ejército (Jason Norris) | Barra hexagonal, al aire libre, con gente alrededor, cámara en mano. 27 tomas; entran las 14 con un solo levantador y cuerpo entero (de 1 a 9 reps) | 14 |
+
+Dos anotadores independientes coincidieron en el recuento de todas. Quedan fuera una con goma en vez de barra, otra con
+dos ejercicios seguidos, 9 primeros planos, 3 tomas con varios levantadores seguidos y 1 mitad primer plano.
+
+**Contador, como está hoy:**
+
+| | Tomas | Reps reales | Marca | Exactas | ±1 | De más antes / después de la serie |
+|---|---|---|---|---|---|---|
+| Demostraciones 2017, cámara fija y cuerpo entero | 7 | 35 | 42 | 4 | 4 | 3 / 1 |
+| · de ellas, las 4 sentadillas a dos piernas | 4 | 23 | 23 | **4** | 4 | 0 / 0 |
+| · peso muerto, rumano y búlgara | 3 | 12 | 19 | 0 | 0 | 3 / 1 |
+| Demostraciones 2018, pantalla partida | 7 | 21 | 38 | 0 | 2 | 13 / 6 |
+| Peso muerto a 3 reps, cámara en mano | 14 | 54 | 57 | 2 | 8 | 13 / 6 |
+
+- **Sentadilla con barra, bien grabada: 4 de 4 exactas** (7, 5, 5 y 6 repeticiones), sin contar nada antes ni después. Es
+  el mejor resultado del contador con barra en todo el banco.
+- **Peso muerto sigue fallando** incluso con cámara fija, de lado y cuerpo entero: marca 8 donde hay 5 (las 3 de más,
+  dentro de la serie), y 5 donde hay 3 en el rumano. En las 14 tomas con barra hexagonal: 2 exactas; en unas cuenta de
+  más (10 por 7) y en otras de menos (5 por 9, 1 por 3).
+- Las de pantalla partida no son una prueba justa: nadie graba así y hay dos figuras en imagen. Se anotan pero no deben
+  pesar en la decisión. Aun así, lo único que hay de press de banca (marca 12 por 3) y de press militar de pie (4 por 3).
+- Modo experimental: en estas 28 tomas da lo mismo que el normal. En todo el banco sigue mejorando 45 series y empeorando 0.
+- Ajustes, en todo el banco (516 series): `esperarSerie` no cambia ninguna; `sinSueltas` mejora 26 y empeora 10;
+  `finCompleto` mejora 7 y empeora 3; `dosMunecas` mejora 16 y empeora 2. Total del contador: 269 exactas y 361 dentro de ±1.
+
+**Disco y seguimiento** en el peso muerto de demostración (disco negro visto redondo, de lado): «Buscarlo solo» lo
+encuentra en los 2 fotogramas anotados; el seguidor, tocando el disco, lo sigue el 98 % de la toma y cuenta **5 de 5**
+repeticiones, donde el contador por puntos del cuerpo marca 8. Total del banco: 49 de 89 discos redondos (55 %),
+78 propuestas falsas en 1.468 fotogramas sin disco redondo (5,3 %).
+
+**Qué cambia:**
+
+- Con barra, el contador vale para sentadilla bien encuadrada y no vale todavía para peso muerto. La recomendación sigue
+  siendo «experimental», pero ya se puede decir por ejercicio.
+- En peso muerto visto de lado con el disco redondo, contar con el disco funciona donde los puntos del cuerpo fallan
+  (una sola toma: es una pista, no una prueba).
+- Press de banca desde antes de tumbarse, hip thrust y vídeo con RPE siguen sin cubrir. Press militar con barra: solo la
+  toma de pantalla partida.
+
+## 0. Segunda vuelta (v0.371.0): lo conseguido, lo medido y lo que recomiendo
+
+Lo de este apartado es posterior al resto del informe y lo sustituye donde no coincidan. Se ha hecho sobre la v0.371.0, en la
+rama `claude/validacion-camara-lo-que-falta` (que ya lleva dentro `main` hasta la v0.371.1), con 959 vídeos (antes 214). Nada está encendido: todo lo nuevo es una opción
+apagada, y sin las opciones la app hace exactamente lo de antes (comprobado serie a serie, ver 0.6).
+
+### 0.1 Lo conseguido frente a lo que pedías
+
+| Lo que pedías | Conseguido | Lo que falta y por qué |
+|---|---|---|
+| Sentadilla con barra, 10 series completas | **Ninguna nueva.** Siguen las 2 demostraciones de Commons (2 y 4 repeticiones). | No hay series completas con licencia válida: Commons y Mixkit son planos cortos. Sí hay 24 vídeos de sentadilla **sin barra** en gimnasio real (multivista), 21 con recuento válido. |
+| Press de banca, 10 series | **4 clips**: 2 demostraciones de Commons (una nueva, 3 repeticiones) y 2 de Mixkit (6 y 4 repeticiones). | Todos empiezan ya tumbado. **Ninguno grabado desde antes de tumbarse.** |
+| Peso muerto, 10 series | **191 repeticiones sueltas** con barra y discos en gimnasios reales (MyDeadlift: 7 personas, de lado, móvil fijo, con máquinas y gente detrás). | El conjunto viene cortado repetición a repetición: ninguna serie completa. |
+| Dominadas | **3 clips** de Mixkit con recuento (1, 2 y 8 repeticiones). | Otro quedó fuera porque los dos anotadores no coincidieron (2 y 3) y otro no eran dominadas. |
+| Hip thrust | **Ninguno.** | No he encontrado ninguno con licencia que lo permita. |
+| Remo con barra | **1 demostración** de Commons (5 s, 2 repeticiones). | |
+| Press militar con barra | **Ninguno bajado.** | Hay uno localizado en Commons que no se deja bajar desde aquí (ver 0.5). |
+| Fondos de gimnasio real | **477 vídeos** del multivista grabados en un gimnasio de verdad (23 personas; máquinas, jaulas, mancuerneros, discos en los soportes, gente detrás), sin barra, y las 191 repeticiones de MyDeadlift, con barra. Otros 44 del multivista (3 personas) están grabados en una casa. | No he visto espejos en ninguno, y con barra y discos colgados detrás solo hay lo de MyDeadlift. El multivista lleva las caras difuminadas y algunos fotogramas difuminados enteros, que engañan al detector (0.3). |
+| Mismo atleta y misma carga a distinto esfuerzo, con RIR o RPE | **Ninguno.** | No hay vídeo público así. Se cubre con datos abiertos de encóder (0 bis.5). |
+
+De las tres vías que diste: de los candidatos de Commons han entrado 2 (press de banca y remo con barra) y quedan 9 sin
+bajar (0.5); MyDeadlift y el multivista de Mendeley están enteros, bajados por su API pública, sin saltar ninguna
+comprobación; BigThree100 no se ha usado: su página no responde desde aquí, no he podido leer su licencia y por lo que se
+describe en una nota de su universidad son datos de movimiento grabados con relojes, no vídeo. Además: 31 clips de Mixkit con su licencia libre (los 37 con licencia «restringida»,
+solo para uso personal, se han dejado fuera).
+
+Recuentos nuevos: 64 vídeos contados a ojo por dos anotadores independientes, sin usar el contador. Coincidieron en 60; los
+4 en que no coincidieron (por una repetición) no entran en las cifras. Otros 2 del multivista venían mal (uno es copia exacta
+del vídeo de otra persona y otro no es una sentadilla) y están excluidos. Quedan 58 series nuevas con recuento.
+
+### 0.2 Recomendación por función
+
+| Función | Recomendación | En qué números se apoya |
+|---|---|---|
+| Contador, como está hoy | **Dejar como experimental.** | 259 de 465 series exactas (55,7 %), 334 dentro de ±1 (71,8 %). Con barra, sin contar los dos tiempos ni el peso muerto suelto: 13 de 20 exactas y 19 dentro de ±1 (son clips cortos, no series completas). Peso muerto suelto: 175 de 191. Flexiones: 0 de 33. |
+| Contador, modo experimental (hombro y postura) | **Encender en flexiones. En press de banca, no todavía.** | En 465 series mejora 45 y **no empeora ninguna**; en las otras 420 da el mismo número. Lo que mejora: flexiones (32 de 33 series), extensión de tríceps (10) y press de hombros con mancuernas (3). En flexiones pasa de 0 a 17 exactas y de 1 a 26 dentro de ±1; en las 16 del multivista, que no existían cuando se ajustó, de 0 a 5 exactas y de 0 a 11 dentro de ±1. Tríceps y press de hombros solo están medidos en MM-Fit (una sala y una cámara); en las semanas que no se usaron para ajustar mejoran 6 y 3 series y no empeora ninguna. En los 4 clips de banca da lo mismo que el de siempre. No hay ningún vídeo público de banca grabado desde antes de tumbarse, así que eso sigue sin probar (ver 0 bis.3: tampoco en las tomas nuevas). |
+| Contador: no enseñar el número hasta que haya dos repeticiones (`esperarSerie`) | **Dejar como experimental.** | El recuento al parar no cambia en ninguna de las 465. El número que aparece antes de empezar la serie baja de 139 series a 53, y las veces que el número baja en pantalla, de 180 a 119. A cambio, una repetición suelta no sale en pantalla hasta parar: 178 de los 191 pesos muertos sueltos pasan de marcar 1 a marcar 0 mientras se graba. |
+| Contador: no contar la repetición cortada al parar (`finCompleto`) | **Dejar como experimental.** | Mejora 6 series y empeora 3 (0.4). |
+| Contador: las dos muñecas por separado (`dosMunecas`) | **Dejar como experimental.** Encenderlo solo en curl de bíceps sí tiene números. | Mejora las 16 series de curl de bíceps con mancuernas (exactas de 0 a 6, dentro de ±1 de 0 a 14) y no mejora ningún otro ejercicio. Empeora 2 clips de Mixkit de otros ejercicios (0.4). |
+| Contador: quitar las repeticiones sueltas (`sinSueltas`) | **Quitar.** | Mejora 20 y empeora 10. En las 60 series añadidas después de ajustarlo (Mixkit, multivista y dos de Commons) no mejora ninguna y empeora 6. |
+| «Buscarlo solo» con 0,85 | **Dejarlo encendido como está: una propuesta que la persona confirma.** No bajar el tamaño mínimo ni mirar más fotogramas. | Acierta 47 de 80 discos redondos (58,8 %). Propone un círculo donde no hay ningún disco en 78 de 1.456 fotogramas (5,4 %): 5,3 % en MM-Fit y 2,8 % en gimnasio real; contra una pared lisa y sin puntos del cuerpo, 34 %, casi siempre la cabeza. Mirando todos los fotogramas de los vídeos sin barra (7.310) sale igual: 4,9 %, y 2,9 % en gimnasio real. En peso muerto en gimnasio real (MyDeadlift) acierta 18 de 35. |
+| Seguir la barra, como está hoy | **Dejar como experimental. No dar velocidades.** | Tocando el disco a mano en peso muerto en gimnasio real (MyDeadlift), sigue hasta el final 4 de 17 y está sobre el disco, con la barra arriba, en 4 de 10. En los dos tiempos, 0 de 9. |
+| Seguidor: abstenerse si deja de parecer un disco | **Encender cuando el seguimiento arranque de una propuesta automática.** | De las 73 trayectorias que arrancan sobre algo que no es un disco, para 41, y las que acaban dando 3 «repeticiones» o más bajan de 36 a 18. Sobre discos de verdad (50 trayectorias) no corta ninguna que siguiera encima: ninguna de las 35 de sentadilla, banca y peso muerto, y 2 de dos tiempos que ya se habían ido del disco. |
+| Seguidor: recuperar la barra | **Dejar como experimental y no admitir los levantamientos olímpicos.** | Peso muerto: hasta el final, de 4 a 7 de 17. Dos tiempos: de 0 a 3 de 9. Pero también sigue más tiempo lo que no es un disco (de 36 a 42 con 3 «repeticiones» o más) y junto a «abstenerse» pierde parte de lo ganado. |
+| RIR por velocidad | **No enseñar ninguna cifra** (igual que antes). | Ver 0 bis.5: la frenada medida con encóder no separa 0, 1 y 2 en la recámara. |
+| Rodillas, frente y lado | **Pendiente.** | La app no tiene la función. El multivista sí da material para cuando exista: sus tres cámaras graban la misma serie a la vez, aunque no empiezan ni acaban en el mismo instante. |
+
+### 0.3 Lo medido con los vídeos nuevos
+
+**Contador** (lo que hace la app hoy, 465 series):
+
+| Grupo | Series | Exactas | Dentro de ±1 | Sesgo |
+|---|---|---|---|---|
+| Lo de la primera vuelta | 214 | 66 | 111 | −0,61 |
+| Peso muerto suelto, gimnasio real (MyDeadlift) | 191 | 175 | 187 | +0,06 |
+| Mixkit (clips cortos de gimnasio) | 21 | 9 | 19 | +0,57 |
+| Sentadilla sin barra, de frente (multivista) | 8 | 6 | 8 | −0,25 |
+| Sentadilla sin barra, en diagonal | 7 | 0 | 4 | −1,29 |
+| Sentadilla sin barra, de lado | 6 | 1 | 3 | −2,33 |
+| Flexiones (multivista), contador de hoy | 16 | 0 | 0 | −9,94 |
+| Flexiones (multivista), modo experimental | 16 | 5 | 11 | −0,44 |
+| Commons, lo nuevo (banca y remo con barra) | 2 | 2 | 2 | 0 |
+
+- **Press de banca** (4 clips, todos empezados ya tumbado): 3 exactos; el cuarto cuenta 3 donde hay 2. En uno de los cuatro
+  (Mixkit, 4 repeticiones) ya marcaba 1 antes de empezar. El modo experimental da lo mismo en los cuatro.
+- **Dominadas** (3 clips): 1 exacto; en los otros dos cuenta una de más (3 donde hay 2 y 9 donde hay 8).
+- **Series completas grabadas desde antes de coger la barra: no hay ninguna**, así que eso no se ha podido medir.
+- En Mixkit y multivista (58 series) el número ya marcaba 1 o más antes de empezar en 11 y bajó en pantalla en 36.
+- La sentadilla se cuenta bien de frente y mal de lado y en diagonal: en esas dos vistas se le escapan repeticiones.
+
+**Disco con 0,85** (1.569 fotogramas de 774 vídeos; 80 con un disco redondo a la vista, 33 con el disco girado, de canto o
+tapado y 1.456 sin ningún disco a la vista):
+
+| Dónde | Acierta el disco redondo | Propone un círculo donde no hay disco |
+|---|---|---|
+| Todo el banco | 47 de 80 (58,8 %) | 78 de 1.456 (5,4 %) |
+| Dos tiempos (de lado los aciertos) | 29 de 45 | 2 de 76 |
+| Peso muerto en gimnasio real (MyDeadlift) | 18 de 35 (51,4 %) | — |
+| MM-Fit (sala sin barra) | — | 16 de 300 (5,3 %) |
+| Multivista, en gimnasio real sin barra (477 vídeos) | — | 27 de 954 (2,8 %) |
+| Multivista, en una casa contra pared lisa (44 vídeos) | — | 30 de 88 (34,1 %) |
+
+- Con el 0,67 de antes: 57 de 80 y 861 de 1.456 (59 %). Con 0,8: 54 de 80 y 199 de 1.456 (13,7 %). Con 0,9: 36 de 80 y 32.
+  El cambio a 0,85 aguanta con los vídeos nuevos: los falsos siguen en el 5 % de media y son el 2,8 % en gimnasio real sin barra.
+  Lo que cuesta es más de lo que decía el barrido de la primera vuelta: en peso muerto en gimnasio real se queda sin ver casi
+  la mitad de los discos (17 de 35), y en esos 42 fotogramas no señala ninguna otra cosa.
+- Con los puntos del cuerpo (aproximación de lo que hace el iPhone): 40 de 80, y 37 de los 498 fotogramas sin disco que
+  tienen puntos del cuerpo (7,4 %).
+- En qué cae cuando se equivoca en el multivista, mirados los 57 uno a uno. En gimnasio (27): 9 en la cabeza, 7 en fotogramas
+  que el propio conjunto trae difuminados enteros, 4 en el cuerpo, 4 en un ventilador de pared, 1 en el disco de una
+  mancuerna, 1 en un objeto de un soporte y 1 en el suelo. **Ninguno claro en un disco colgado.** En casa (30): 23 en la cabeza
+  o la cara, 6 en el disco de una mancuerna y 1 en el cuerpo. La cabeza oscura sobre una pared clara es lo que más le engaña;
+  aquí el detector iba sin puntos del cuerpo, que es lo que en el iPhone le hace esquivarla.
+- **En todos los fotogramas** (uno cada 3 s de los 689 vídeos sin barra, enteros: 7.310 fotogramas en los que cualquier
+  círculo es inventado). Sale lo mismo que mirando dos fotogramas por vídeo:
+
+  | Dónde | Vídeos | Fotogramas | Propone un círculo con 0,85 | Vídeos en que lo propone alguna vez | Con 0,67 | Con 0,8 | Con 0,9 |
+  |---|---|---|---|---|---|---|---|
+  | Multivista, en gimnasio real | 477 | 4.880 | 140 (2,9 %) | 85 (17,8 %) | 53,2 % | 10,7 % | 0,8 % |
+  | Multivista, en una casa | 44 | 403 | 115 (28,5 %) | 26 (59,1 %) | 71,5 % | 40,7 % | 15,9 % |
+  | MM-Fit | 150 | 1.927 | 97 (5,0 %) | 55 (36,7 %) | 73,3 % | 15,9 % | 1,4 % |
+  | Mixkit, clips sin barra | 18 | 100 | 5 (5,0 %) | 4 (22,2 %) | 56 % | 13 % | 1 % |
+  | Todo | 689 | 7.310 | 357 (4,9 %) | 170 (24,7 %) | 59,5 % | 13,8 % | 1,8 % |
+
+  Lo que cuenta para la app es la columna por fotograma, porque «Buscarlo solo» mira un solo fotograma. La de vídeos dice
+  otra cosa: mirando unos diez fotogramas por vídeo, en uno de cada cuatro acaba proponiendo algo alguna vez, y por eso mirar
+  más fotogramas (corrección 8) empeora.
+
+**Seguidor** (el de hoy, sin ajustes):
+
+| Cómo empieza | Trayectorias | Sigue hasta el final | Sobre el disco en el control |
+|---|---|---|---|
+| Tocando el disco, Commons (sentadilla y banca) | 4 | 3 | 1 de 1 |
+| Tocando el disco, peso muerto en gimnasio real | 17 | 4 | 4 de 10 |
+| Tocando el disco, dos tiempos de lado | 9 | 0 | 0 de 9 |
+| Tocando la barra, press landmine | 4 | 2 | — |
+| Solo, disco bien detectado (peso muerto) | 10 | 1 | 1 de 5 |
+| Solo, sobre algo que no es el disco (MM-Fit y multivista) | 73 | 40 | no hay disco |
+
+De esas 73 que arrancan sobre algo que no es un disco, 61 dan alguna «repetición» y 36 dan 3 o más. Con 0,85 pasa mucho
+menos que antes (73 trayectorias de 1.342 fotogramas, frente a 227 de 300), pero cuando pasa sigue midiendo.
+
+### 0.4 Las correcciones 3 a 8, cada una antes y después
+
+Cada una es una opción apagada. «Antes» es la app de `HEAD` (`--base=HEAD`); «después», la misma con esa sola opción.
+
+| N.º | Corrección | Opción | Mejoran | Empeoran | Recomendación |
+|---|---|---|---|---|---|
+| 3 | No enseñar el número hasta que haya una serie | `esperarSerie` | Antes de empezar marcaba algo en 139 series; ahora en 53 | Al parar, ninguna. En pantalla, 195: no enseña las repeticiones sueltas | Experimental |
+| 3 | Descartar las repeticiones sueltas | `sinSueltas` | 20 | **10** | Quitar |
+| 6 | No dar por completa la repetición cortada al parar | `finCompleto` | 6 | **3** | Experimental |
+| 7 | Las dos muñecas por separado | `dosMunecas` | 16 | **2** | Experimental |
+| 4 | Seguidor: abstenerse | `abstenerse` | Para 41 de 73 trayectorias que no siguen un disco | **2**, las dos ya fuera del disco | Encender con la propuesta automática |
+| 5 | Seguidor: recuperar la barra | `recuperar` | 12 de 50 | **3** | Experimental |
+| 8 | Disco: admitir discos más pequeños | (solo medido) | Ninguno | Aciertos de 47 a 45 y falsos de 78 a 97 | No hacerlo |
+| 8 | Disco: mirar los fotogramas siguientes | (solo medido) | Aciertos de 47 a 52 de 80 | Falsos de 78 a 174 de 1.456 | No hacerlo |
+
+Las que empeoran, con sus números (referencia · antes → después):
+
+- **`sinSueltas`, 10 series.** MM-Fit: press de hombros w16-s10, 10 · 7 → 6; tríceps w16-s21, 10 · 10 → 9; abdominales w18-s18,
+  10 · 6 → 5; tríceps w18-s20, 10 · 9 → 7. En las cuatro, lo que quita está fuera de la serie etiquetada: eran repeticiones
+  de más que tapaban otras que el contador no veía. Multivista: sentadilla 001 en diagonal, 17 · 13 → 12; flexiones 003 en
+  diagonal, 19 · 9 → 8; flexiones 003 de frente, 19 · 15 → 14; sentadilla 003 de lado, 19 · 18 → 17; flexiones 006 de frente,
+  17 · 5 → 3; sentadilla 007 de lado, 15 · 12 → 7. Aquí quita repeticiones buenas: cuando al contador se le escapan varias
+  seguidas, las que quedan parecen sueltas.
+- **`finCompleto`, 3 series** (MM-Fit): tríceps w19-s21, 11 · 2 → 1; abdominales w20-s15, 10 · 1 → 0; elevaciones laterales
+  w19-s26, 9 · 9 → 8. En las dos primeras quita un gesto de después de la serie que el vídeo corta a medias (el recuento ya era
+  malo). En la tercera quita la última repetición buena, porque el clip acaba justo cuando termina de subir. Mejora 6: cuatro
+  pesos muertos sueltos (2 → 1, 2 → 1, 2 → 1 y 3 → 2 con referencia 1), unas dominadas (2 · 3 → 2) y una sentadilla (10 · 12 → 11).
+- **`dosMunecas`, 2 clips de Mixkit**: elevación de rodillas colgado, 5 · 5 → 9; cargada, sentadilla y press con mancuernas,
+  1 · 3 → 5. La referencia del primero es dudosa (sale de las notas de los anotadores, que lo contaron como dominadas). Los
+  umbrales se retocaron una vez, tras ver que la primera versión estropeaba tres series de dos tiempos; esos dos
+  clips llegaron después y no se ha vuelto a tocar.
+- **`esperarSerie`**: al parar no cambia nada. Mientras se graba, el número al acabar la serie queda peor en 195: 178 pesos
+  muertos sueltos (de 1 a 0), 11 series de MM-Fit en las que el contador solo veía 1 de 10 (de 1 a 0), 3 clips de Mixkit (de 1
+  a 0) y 3 series del multivista (dos de 2 a 0 y una de 1 a 0).
+- **`abstenerse`, 2 trayectorias** de dos tiempos tocando el disco: cj-0022 de lado, 3 · 1 → 0 (seguía el 31 % y ahora el 5 %);
+  cj-0041 de lado, 3 · 1 → 0 (del 27 % al 23 %). Las dos ya estaban fuera del disco en el control: pararlas es lo que se le pide.
+- **`recuperar`, 3 trayectorias** de dos tiempos: cj-0032 de lado, 3 · 1 → 6; cj-0042 de lado tocando, 3 · 1 → 11; y solo,
+  3 · 0 → 11. Ahora sigue la barra hasta el final (antes el 20 %), pero cada levantamiento tiene varias subidas y las cuenta
+  todas. Además, lo que no es un disco también se sigue más: con 3 «repeticiones» o más, de 36 a 42 de 73.
+- **`abstenerse` y `recuperar` juntas**: mejoran 8 y empeoran 5 de 50; «abstenerse» corta parte de lo que «recuperar» acaba de
+  encontrar (dos tiempos sobre el disco en el control: 3 con «recuperar», 1 con las dos).
+- **Disco más pequeño**: con el mínimo en 0,04 (hoy 0,045), 45 de 80 y 97 falsos; con 0,035, 39 y 239; con 0,03, 37 y 362.
+  Conociendo la altura de la persona y bajando a 0,07 de esa altura: de 40 a 43 de 80, y de 37 a 65 falsos de 498. Los discos
+  que no ve en gimnasio real no se arreglan con el tamaño.
+- **Mirar 0,2, 0,4 y 0,6 s después**: 5 aciertos más (22 en vez de 18 de 35 en peso muerto) y los falsos de 5,4 % a 12 %.
+
+### 0.5 Lo que hay que bajar a mano
+
+Wikimedia Commons corta las descargas desde este entorno (responde «demasiadas peticiones») y no se ha forzado. Son nueve
+archivos. Ya no son imprescindibles (ver 0 bis: DVIDS cubre lo de antes y lo de después con barra). Si aun así se quieren,
+se bajan con el navegador y van, con su nombre tal cual, a `validacion-camara/local/originales/commons/`.
+
+| Archivo | Pesa | Licencia | Enlace |
+|---|---|---|---|
+| `Deadlift_-_exercise_demonstration_video.webm` | 0,4 MB (446.868 bytes) | CC BY 3.0 | https://upload.wikimedia.org/wikipedia/commons/6/62/Deadlift_-_exercise_demonstration_video.webm |
+| `Shoulder_press_-_exercise_demonstration_video.webm` | 0,5 MB (463.728 bytes) | CC BY 3.0 | https://upload.wikimedia.org/wikipedia/commons/6/69/Shoulder_press_-_exercise_demonstration_video.webm |
+| `Army_Combat_Fitness_Test-_3_Repetition_Maximum_Deadlift_(MDL)_(Event_1).webm` | 23,3 MB (23.306.867 bytes) | Dominio público | https://upload.wikimedia.org/wikipedia/commons/a/af/Army_Combat_Fitness_Test-_3_Repetition_Maximum_Deadlift_%28MDL%29_%28Event_1%29.webm |
+| `Free_Weight_Training_Assistive_Exercise-_Assistive_Sumo_Deadlift.webm` | 7,5 MB (7.480.564 bytes) | Dominio público | https://upload.wikimedia.org/wikipedia/commons/2/29/Free_Weight_Training_Assistive_Exercise-_Assistive_Sumo_Deadlift.webm |
+| `Half_rack_resistance_exercise_workout.webm` | 23,6 MB (23.632.071 bytes) | CC BY 3.0 | https://upload.wikimedia.org/wikipedia/commons/e/eb/Half_rack_resistance_exercise_workout.webm |
+| `Goldenberg_bench_press_world_record_156kg_2020.webm` | 17,0 MB (16.974.659 bytes) | CC BY-SA 4.0 | https://upload.wikimedia.org/wikipedia/commons/e/eb/Goldenberg_bench_press_world_record_156kg_2020.webm |
+| `Crossfit_Squat_Snatch.webm` | 9,0 MB (9.039.413 bytes) | CC BY-SA 4.0 | https://upload.wikimedia.org/wikipedia/commons/c/c5/Crossfit_Squat_Snatch.webm |
+| `Strength_Training_Circuit-_Forward_Lunge.webm` | 6,7 MB (6.677.033 bytes) | Dominio público | https://upload.wikimedia.org/wikipedia/commons/5/57/Strength_Training_Circuit-_Forward_Lunge.webm |
+| `Kettlebell_Lunge_and_Twist.webm` | 3,0 MB (3.005.172 bytes) | CC BY-SA 4.0 | https://upload.wikimedia.org/wikipedia/commons/2/21/Kettlebell_Lunge_and_Twist.webm |
+
+Los dos primeros son los que más interesan (peso muerto y press militar con barra, del mismo autor que los que ya hay). Los
+enlaces, tamaños y licencias son los que da la API de Commons. Ninguno se ha visto todavía: su contenido está por revisar, y
+puede que alguno no sirva.
+
+### 0.6 Qué ha cambiado en el código y qué no
+
+- `web/src/logica/contar-vivo.js`: cuatro opciones nuevas en `crearContador` (`sinSueltas`, `esperarSerie`, `finCompleto`,
+  `dosMunecas`), apagadas. Sin ellas, en las 465 series el recuento, el número en pantalla, el momento de cada repetición y el
+  recorte son idénticos a los de `HEAD`: 0 diferencias.
+- `web/src/logica/seguir-disco.js` (nuevo): `crearSeguidorDeDisco(…, { abstenerse, recuperar })`. Sin opciones devuelve el
+  seguidor de siempre. `analisis.js` y `disco.js` no se han tocado, y la interfaz sigue llamando al seguidor de siempre.
+- La corrección 8 (disco) se ha medido en el banco (`probar-disco.mjs --reintentos` y los radios mínimos) y no se ha llevado a
+  la app, porque las dos variantes empeoran. La interfaz (`web/src/ui/`) no se ha tocado.
+- Pruebas: 12 comprobaciones nuevas en `test/contar-vivo.test.mjs` (38 en total) y un archivo nuevo, `test/seguir-disco.test.mjs`
+  (11), añadido a `npm test`. Los 365 archivos de prueba del repositorio pasan en la rama, ya con `main` (v0.371.1) dentro.
+  Para añadir la prueba nueva se ha tocado la línea `test` de `package.json`: si la sesión de la app la cambia a la vez, habrá
+  que juntar las dos.
+- Para encender algo: el modo experimental y los ajustes del contador se pasan en
+  `web/src/ui/tecnica/analisis/contar-camara.js:12`; «abstenerse», cambiando `crearSeguidor` por `crearSeguidorDeDisco` en
+  `web/src/ui/tecnica/analisis/procesar.js:109`.
+
+### 0.7 Límites de esta vuelta
+
+- Sigue sin haber series completas con barra grabadas desde antes de cogerla, ni banca desde antes de tumbarse, ni series
+  emparejadas. Lo que dependa de eso está sin medir, no medido a medias.
+- Los recuentos nuevos son de dos anotadores que miraban fotogramas, no de quien hizo la serie. Donde dudaron está apuntado.
+- Los clips de Mixkit pueden estar a cámara lenta: valen para contar y para el disco, no para velocidades.
+- El modelo de Apple del iPhone no se ha ejecutado. Qué probar allí y cómo apuntarlo: [PRUEBA-EN-IPHONE.md](PRUEBA-EN-IPHONE.md).
+
+## 1. Veredicto por función (primera vuelta, 214 vídeos)
 
 | Punto | Función | Qué se ha podido probar de verdad | Recomendación |
 |---|---|---|---|
@@ -222,6 +604,8 @@ se pudo bajar. Queda pendiente. Lo único medible: `vistaDe` nunca confunde fren
 - Sin referencia espacial ni etiquetas de RIR o RPE en ningún vídeo.
 
 ## 10. Correcciones propuestas, por impacto
+
+**Las correcciones 3 a 8 están hechas como opciones apagadas y medidas una a una: el resultado está en el apartado 0.4.**
 
 1. **Disco: exigir un círculo más completo (`minVuelta` 0,85) y no arrancar nunca el seguimiento sin confirmación.**
    Falsos positivos del 69 % al 5 %, aciertos del 66 % al 64 %. No aplicado: cambia el comportamiento por defecto y

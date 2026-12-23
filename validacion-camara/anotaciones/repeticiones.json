@@ -1,6 +1,6 @@
 {
  "anotador": "Claude (recuento visual sobre tiras de fotogramas a 4 por segundo, sin usar el contador de la app)",
- "metodo": "Las repeticiones de cada serie de MM-Fit son las etiquetas de los autores del conjunto (fotograma de inicio y fin, y número de repeticiones). Aquí se comprueba una muestra contando a ojo los ciclos en una tira de fotogramas (4 por segundo, desde 1,5 s antes del inicio etiquetado hasta el final del clip). Los momentos son aproximados (±0,25 s). En MM-CleanJerk el número de levantamientos y sus fases los dan tres anotadores del propio conjunto.",
+ "metodo": "Las repeticiones de cada serie de MM-Fit son las etiquetas de los autores del conjunto (fotograma de inicio y fin, y número de repeticiones). Aquí se comprueba una muestra contando a ojo los ciclos en una tira de fotogramas (4 por segundo, desde 1,5 s antes del inicio etiquetado hasta el final del clip). Los momentos son aproximados (±0,25 s). En MM-CleanJerk el número de levantamientos y sus fases los dan tres anotadores del propio conjunto. (23/12/2026) Mixkit y la muestra del multivista: cada vídeo lo contaron por separado dos anotadores (dos sesiones de Claude que no se veían entre sí) mirando una tira de 3 fotogramas por segundo (scripts/tira.sh), con permiso para sacar tiras más densas pero sin usar ningún detector. «completas» solo se da cuando los dos coinciden; si no, queda vacío y la serie no entra en las cifras del contador. «dudosa» recoge las dudas de cualquiera de los dos.",
  "videos": {
   "mmfit-w19-s01-squats": {
    "reps_comprobadas": {
@@ -139,6 +139,2271 @@
    "preparacion": "Fundido desde blanco al empezar (0-0,4 s). Sube (≈1,5 s), baja, sube (≈4,5 s) y baja. Rótulo «INCLINE PRESS» sobreimpreso.",
    "dudosa": "repeticiones contadas en una tira pequeña; momentos aproximados",
    "limitaciones": "Demostración de 6 s con 2 repeticiones. Empieza con un fundido desde blanco. Rótulo sobreimpreso. Vista en diagonal."
+  },
+  "mk-100543": {
+   "reps": {
+    "completas": 6,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 6,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 6,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.4,
+    3.5,
+    6.0,
+    8.2,
+    10.5,
+    12.5
+   ],
+   "serie": {
+    "ini": 0.3,
+    "fin": 13.3
+   },
+   "preparacion": "Antes: Ya está tumbado con la barra arriba y los brazos estirados; empieza a bajar a ≈0,3 s. Después: Lleva la barra al soporte (≈13,7 s) y se queda con las manos en ella hasta el final.",
+   "nota_anotadores": "Press de banca en blanco y negro, plano lateral bajo con ligero movimiento de cámara. Ritmo muy regular (~2,3 s por repetición). Arriba a ≈2,2, 4,6, 6,9, 9,3, 11,5 y 13,3 s. | Blanco y negro, cámara en movimiento que sigue la barra. Ritmo regular, ≈2,2 s por repetición."
+  },
+  "mk-100544": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.3,
+    4.9,
+    7.5,
+    10.0
+   ],
+   "serie": {
+    "ini": 1.3,
+    "fin": 11.0
+   },
+   "preparacion": "Antes: El vídeo empieza con la barra ya abajo en el pecho (0,0 s): solo se ve la subida de esa repetición (arriba ≈0,7 s). Después: Se queda con los brazos estirados y va llevando la barra hacia el soporte (≈12-13 s).",
+   "nota_anotadores": "Press de banca en blanco y negro, plano desde detrás de la cabeza, cámara con ligero movimiento. Incompleta: la primera, cortada por el inicio (empieza en el punto bajo, solo subida). Hay por tanto 5 subidas (arriba ≈0,7, 3,5, 6,1, 8,7 y 11,0 s) pero solo 4 bajadas+subidas completas. | Blanco y negro, cámara fija en contrapicado. Si se contara la subida inicial serían 5."
+  },
+  "mk-100552": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 0,
+    "origen": "elevaciones de rodillas: los dos anotadores, por separado, apuntaron 5 en su nota (se les pedía contar dominadas y no hay ninguna)"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 0,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 0,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [],
+   "serie": null,
+   "preparacion": "Antes: Está de pie, salta y se cuelga de la barra (≈0,8-1,2 s). Después: Sigue colgado con los brazos estirados cuando acaba el vídeo.",
+   "nota_anotadores": "No son dominadas: son elevaciones de rodillas colgado de la barra. Rodillas arriba a ≈2,4, 3,7, 5,1, 6,5 y 7,9 s. Plano medio de cintura para arriba; las manos y la barra quedan fuera de plano por arriba y las rodillas solo asoman por abajo. | No hay dominadas: permanece colgado con los brazos estirados todo el vídeo (los codos no se flexionan y la cabeza no sube) y hace 5 elevaciones de rodillas colgado (rodillas arriba ≈2,5, 3,7, 5,0, 6,4 y 7,9 s). La barra y las manos quedan fuera de plano.",
+   "dudosa": "el recuento de 5 elevaciones de rodillas sale de la nota de los dos anotadores, no de un recuento hecho a propósito; revisar"
+  },
+  "mk-40151": {
+   "reps": {
+    "completas": null,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 2,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": null,
+   "serie": null,
+   "preparacion": "Antes: El vídeo empieza a media bajada de una repetición anterior (codos doblados en 0,0 s; brazos estirados desde ≈0,8 s). Después: Cuelga con los brazos estirados (≈12-13 s), hace una cuarta subida (arriba ≈14,8 s) y el vídeo corta a media bajada (16,2 s).",
+   "nota_anotadores": "Hombre con gorra y mascarilla en una barra de parque; la cámara gira a su alrededor. Parece cámara lenta (~3,8 s por repetición). La cabeza llega a la altura de la barra; no se ve claro que la barbilla la supere. Incompletas: la bajada inicial y la cuarta (cortada por el final). La mujer de al lado se cuelga un instante (0-0,8 s), se suelta y se queda mirando: no hace repeticiones. | Dos personas en un parque a distancia similar de la cámara; cuento al hombre, que es el único que hace dominadas. La mujer: 0 dominadas. Dominadas muy lentas (≈4 s cada una). Cámara con ligero movimiento/zoom.",
+   "dudosa": "los dos anotadores no coinciden: 3 y 2 completas ; anotador 1: Entre 3 y 4: la cuarta llega arriba (≈14,4-15,2 s) y empieza a bajar, pero el vídeo se corta a media bajada (codos a ~90°). ; anotador 2: Entre 2 y 4 según criterio: 2 completas seguras; la 1.ª arranca con los brazos ya flexionados pero llega arriba (≈2,7 s) y baja entera; la 4.ª llega arriba (≈14,2 s) pero el vídeo acaba antes de terminar la bajada."
+  },
+  "mk-40157": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 2,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 2,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    3.9,
+    8.4
+   ],
+   "serie": {
+    "ini": 2.4,
+    "fin": 10.0
+   },
+   "preparacion": "Antes: Empieza bajando de una repetición anterior (codos doblados en 0,0 s); brazos estirados ≈1,3-2,3 s. Después: Cuelga (≈10-11 s), hace una tercera subida y el vídeo acaba justo arriba (≈12,9 s), sin bajada.",
+   "nota_anotadores": "Vídeo vertical, plano corto lateral-trasero; parece cámara lenta (~4,5 s por repetición). Incompletas: la bajada inicial (cortada por el principio) y la tercera subida (llega arriba a ≈12,9 s y se acaba el vídeo). La cabeza llega a la altura de la barra; por el ángulo no se aprecia si la barbilla la supera. | Vídeo vertical, visto de espaldas/de lado. Ritmo muy lento (≈4,5 s por repetición), posible cámara lenta. Colgado con brazos estirados ≈5,5–6,2 s y ≈10,2–11,0 s."
+  },
+  "mk-40235": {
+   "reps": {
+    "completas": 0,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 0,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 0,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [],
+   "serie": null,
+   "preparacion": "Antes: Barra sola en el suelo; unas piernas entran andando (≈1,3-5 s), se colocan y la persona se agacha a agarrar la barra (≈6-12 s). Después: La barra despega del suelo a ≈12,4 s y sale por arriba del plano a ≈13,5 s; el vídeo acaba a 14,6 s sin que vuelva a verse.",
+   "nota_anotadores": "Plano fijo a ras de suelo con luz azul; solo se ven las piernas y la barra. Si se contara como peso muerto, el momento «de pie» sería ≈13,8 s (no verificable: la barra está fuera de plano). A ≈14,2 s las rodillas vuelven a flexionarse un poco. | Plano bajo fijo a la altura de las piernas. Si se cuenta como repetición, el momento «de pie arriba» sería ≈14,0 s.",
+   "dudosa": "anotador 1: Entre 0 y 1: solo se ve el despegue de un levantamiento (≈12,4-13,5 s); barra y tronco salen de plano, las piernas quedan estiradas hacia ≈13,8-14,0 s y el vídeo acaba sin verse la bajada. Ni siquiera se puede asegurar que sea un peso muerto (podría ser el inicio de una cargada). ; anotador 2: Entre 0 y 1: hay un único levantamiento desde el suelo y las piernas quedan estiradas ≈14,0 s, pero la barra y el tronco salen de plano y no se ve la bajada. Además la barra parece seguir subiendo por encima de la cadera (no se ve junto a los muslos al final), así que podría ser una cargada o arrancada y no un peso muerto."
+  },
+  "mk-44410": {
+   "reps": {
+    "completas": 8,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 8,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 8,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    5.5,
+    9.1,
+    12.6,
+    16.1,
+    19.6,
+    23.0,
+    26.6,
+    30.1
+   ],
+   "serie": {
+    "ini": 4.1,
+    "fin": 31.3
+   },
+   "preparacion": "Antes: De pie bajo la barra, salta y se cuelga (≈1,2 s); queda colgado con los brazos estirados hasta ≈4,1 s. Después: Empieza una novena subida (≈32,3 s) y el vídeo acaba arriba (≈33,2 s), sin bajada.",
+   "nota_anotadores": "Dominadas vistas de espaldas, plano contrapicado fijo, luz roja lateral. Ritmo muy regular (~3,5 s por repetición). Incompleta: la novena, que llega arriba justo al final del vídeo. | Visto de espaldas, cámara fija. Ciclo muy regular de ≈3,5 s por dominada."
+  },
+  "mk-44414": {
+   "reps": {
+    "completas": 8,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 8,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 8,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    5.9,
+    10.4,
+    14.7,
+    19.2,
+    23.7,
+    28.2,
+    32.7,
+    37.2
+   ],
+   "serie": {
+    "ini": 1.7,
+    "fin": 38.6
+   },
+   "preparacion": "Antes: Agachada con las manos en la barra en el suelo; se coloca y la despega a ≈1,7 s. Después: Baja la barra a los hombros (≈38,5 s, con pequeña flexión de rodillas), luego a la cadera (≈40,5 s) y al suelo (≈43 s).",
+   "nota_anotadores": "Thrusters: solo la primera sale del suelo (cargada a hombros ≈3,0 s); las otras 7 salen de los hombros (sentadilla frontal + empuje). Fondo de cada sentadilla ≈4,1, 8,4, 12,6, 17,1, 21,5, 26,0, 30,5 y 35,0 s. La barra se mantiene arriba ~1 s en cada una; los momentos dados son el centro de ese tramo. Ritmo lento y muy regular (~4,5 s), posible cámara lenta. Plano general en ligero picado. | Cámara lenta evidente, plano general. Una sola cargada desde el suelo (tirón ≈1,9 s) y después 8 thrusters seguidos (sentadilla frontal + empuje) sin volver al suelo; cuento cada vez que la barra queda arriba con los brazos estirados. Fondo de cada sentadilla ≈4,1, 8,3, 12,7, 17,0, 21,4, 26,0, 30,4 y 35,1 s."
+  },
+  "mk-44433": {
+   "reps": {
+    "completas": 7,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 7,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    10.0,
+    14.5,
+    19.0,
+    23.3,
+    27.6,
+    31.9,
+    36.3
+   ],
+   "serie": {
+    "ini": 5.7,
+    "fin": 37.8
+   },
+   "preparacion": "Antes: De pie; se agacha (≈1 s), agarra la barra y se coloca; la despega a ≈5,7 s. Después: Tras la séptima baja la barra a los hombros, hace una sentadilla frontal más (fondo ≈38,6 s, de pie ≈40,0 s) pero NO empuja la barra arriba; la baja a la cadera (≈41 s) y al suelo (≈43,5 s).",
+   "nota_anotadores": "Thrusters en plano frontal bajo; la cámara sigue el movimiento y en el punto alto las manos y la barra rozan el borde superior. Solo la primera sale del suelo. Fondos de sentadilla ≈7,6, 12,1, 16,6, 21,0, 25,5, 29,6 y 34,1 s, más la sentadilla final sin empuje (≈38,6 s), que es la incompleta: un contador basado en la sentadilla daría 8. La barra se mantiene arriba 1-1,5 s en cada una; momentos dados = centro de ese tramo. | Cámara lenta, plano frontal cercano con la cámara inclinándose. Una cargada desde el suelo (tirón ≈5,7 s) y después thrusters seguidos sin volver al suelo; cuento cada vez que la barra queda arriba con los brazos estirados. Si se contaran sentadillas serían 8."
+  },
+  "mk-44434": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    9.0,
+    13.5,
+    17.5,
+    21.8
+   ],
+   "serie": {
+    "ini": 4.4,
+    "fin": 22.3
+   },
+   "preparacion": "Antes: De pie; se agacha, agarra la barra en el suelo y se coloca (0-4,3 s). Después: El vídeo acaba con los brazos estirados arriba en la cuarta, sin verse la bajada.",
+   "nota_anotadores": "Thrusters en plano corto que sigue a la atleta; en el punto alto solo se ven los brazos estirados (la barra sale por arriba del plano) en todas las repeticiones. Solo la primera sale del suelo (despega ≈4,4 s, barra en hombros ≈6,1 s). Fondos de sentadilla ≈7,0, 11,3, 15,5 y 19,9 s. Brazos estirados ≈8,3-9,8, 12,8-14,3, 16,8-18,3 y 21,4-22,3 s. | Cámara lenta, cámara cercana en movimiento; la barra sale a ratos del encuadre por arriba. Una cargada desde el suelo (tirón ≈4,6 s) y después 4 thrusters seguidos. El 4.º alcanza los brazos estirados ≈21,5 s, justo antes del final.",
+   "dudosa": "anotador 1: Entre 3 y 4: la cuarta llega arriba (brazos estirados desde ≈21,4 s) justo antes de que acabe el vídeo (22,3 s); no se ve la bajada y en el punto alto la barra queda fuera de plano."
+  },
+  "mk-44438": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    3.3
+   ],
+   "serie": {
+    "ini": 2.3,
+    "fin": 4.3
+   },
+   "preparacion": "Antes: El vídeo empieza con los dos ya abajo, en el fondo de una sentadilla (0-0,5 s); suben y quedan de pie ≈1,5-2,2 s. Después: Quedan de pie (≈4,3-5,2 s), empiezan otra bajada a ≈5,3 s y el vídeo corta en el fondo (6,1 s), sin subida.",
+   "nota_anotadores": "Dos personas sincronizadas: la mujer delante (la más cercana a la cámara, la que se cuenta) y un hombre detrás. El hombre hace exactamente lo mismo: 1 completa y 2 incompletas. La cámara se mueve (baja y gira). Incompletas: la subida inicial (empieza en el fondo) y la bajada final (el vídeo acaba en el fondo, ≈6,0 s). | Dos personas; cuento a la mujer, la más cercana a cámara. El hombre de detrás va sincronizado con ella: 1 completa y 2 incompletas también. Cámara baja en travelling; el tronco de la mujer sale del encuadre a ratos (≈4,3–5,5 s)."
+  },
+  "mk-44442": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 5,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 5,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    4.5,
+    9.4,
+    14.3,
+    19.2,
+    24.2
+   ],
+   "serie": {
+    "ini": 2.2,
+    "fin": 26.3
+   },
+   "preparacion": "Antes: El vídeo empieza con la barra ya arriba (0,0 s, final de una repetición anterior) y la baja al suelo (≈0,3-2,0 s). Después: Deja la barra en el suelo (≈26,3 s), la suelta y se incorpora (27-28 s).",
+   "nota_anotadores": "Arrancada con sentadilla: recibe la barra arriba en sentadilla (brazos ya estirados a ≈3,2, 8,3, 13,0, 18,0 y 22,8 s) y se pone de pie; los momentos dados son de pie con la barra arriba (la mantiene hasta ≈5,0, 9,7, 14,8, 19,6 y 24,6 s). Entre repeticiones baja la barra hasta el suelo. Incompleta: la del inicio, de la que solo se ve la barra arriba en el primer fotograma y la bajada. Plano frontal bajo; la cámara sigue la barra. | Cámara lenta, contrapicado. Arrancadas encadenadas tocando el suelo entre una y otra; recepción ≈3,5, 8,2, 13,0, 18,0 y 22,7 s."
+  },
+  "mk-52082": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    3.7
+   ],
+   "serie": {
+    "ini": 0.5,
+    "fin": 6.9
+   },
+   "preparacion": "Antes: De pie con las mancuernas colgando a los lados (0-0,4 s). Después: Tras bajar las mancuernas a los lados (≈7-8,2 s) repite la secuencia (mancuernas a hombros ≈8,8 s, fondo de sentadilla ≈10,2 s, empuje desde ≈11,9 s) y el vídeo acaba con las mancuernas arriba (brazos estirados desde ≈12,7 s), sin bajarlas.",
+   "nota_anotadores": "Vídeo vertical, plano de cintura para arriba que sigue al atleta (en la sentadilla la cámara baja con él). 1.ª: sube las mancuernas a los hombros ≈0,5-1,0 s, fondo de sentadilla ≈2,3 s, de pie ≈3,2 s, inicio del empuje desde los hombros ≈3,7 s (es el momento dado: punto más bajo del press, justo antes de empujar), brazos estirados ≈4,5-5,0 s, mancuernas de vuelta a los hombros ≈6,0 s y abajo a los lados ≈6,9 s. 2.ª (incompleta): inicio del empuje ≈11,9 s, arriba ≈12,7 s. Si se toma como punto bajo el fondo de la sentadilla serían ≈2,3 y ≈10,2 s. | Vídeo vertical, plano cercano; la cámara lo sigue al agacharse y las mancuernas salen a ratos del encuadre. En la 1.ª: cargada ≈0,5–1,2 s, fondo de la sentadilla ≈2,3 s, mancuernas en los hombros justo antes del empuje ≈3,9 s (es el momento que anoto), brazos estirados ≈4,5–5,0 s, vuelta a los hombros ≈6,0 s.",
+   "dudosa": "anotador 1: Entre 1 y 2: no es un press de hombros aislado sino cargada + sentadilla + press con mancuernas (tipo thruster), dos veces; la primera sube (≈4,5 s) y baja; la segunda llega arriba (≈12,7 s) pero el vídeo acaba sin bajada. El «punto más bajo» también es ambiguo (ver nota). ; anotador 2: Entre 1 y 2: sube las mancuernas arriba dos veces (≈4,7 y ≈12,8 s); la segunda llega con los brazos estirados pero el vídeo acaba sin bajada. Además no es un press de hombros puro sino cargada desde colgado + sentadilla + empuje (tipo thruster con mancuernas)."
+  },
+  "mk-52090": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.2,
+    4.5,
+    6.7,
+    8.9
+   ],
+   "serie": {
+    "ini": 1.2,
+    "fin": 9.8
+   },
+   "preparacion": "Antes: El vídeo empieza con la barra ya abajo, en el hombro (0,0 s): solo se ve ese primer empuje (brazo estirado ≈1,0 s). Después: El vídeo acaba con el brazo estirado arriba tras la cuarta (≈9,8-10,1 s).",
+   "nota_anotadores": "Press landmine a una mano, de pie con las piernas en zancada; plano general fijo, persona pequeña en el encuadre. Hay 5 empujes hacia arriba (brazo estirado a ≈1,0, 3,3, 5,5, 7,8 y 9,9 s); con la definición bajar+subir son 4 completas (puntos bajos dados) más el primer empuje, cortado por el inicio (incompleta). Ritmo regular (~2,2 s). | Plano general, cámara fija. Ritmo regular de ≈2,2 s. Anoto como momentos los puntos más bajos (barra de vuelta en el hombro).",
+   "dudosa": "anotador 2: Entre 4 y 5 según cómo se cuente: se ven 5 empujes (arriba ≈1,0, 3,2, 5,4, 7,6 y 9,8 s) pero solo 4 ciclos completos de bajar y subir; el primer empuje arranca ya desde abajo y el vídeo se corta con la barra arriba."
+  },
+  "mk-52094": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    3.1,
+    8.0,
+    12.5
+   ],
+   "serie": {
+    "ini": 0.2,
+    "fin": 14.8
+   },
+   "preparacion": "Antes: Ya está agachado agarrando la barra en el suelo; la despega casi de inmediato. Después: Baja la barra al suelo y el vídeo acaba justo al apoyarla (≈14,8 s).",
+   "nota_anotadores": "Cargada + empuje por encima de la cabeza con pequeña flexión de rodillas, saliendo del suelo y volviendo al suelo en cada repetición. Barra en hombros ≈1,3, 6,3 y 11,2 s; brazos estirados ≈2,7-3,5, 7,7-8,3 y 12,2-12,8 s; barra en el suelo ≈5,4, 10,3 y 14,8 s. Plano general fijo, persona pequeña en el encuadre. | Plano general lateral, cámara fija. Cada repetición sale del suelo: tirón ≈0,6 / 5,8 / 10,8 s; barra en los hombros ≈1,2 / 6,2 / 11,0 s (la recibe con las rodillas flexionadas); empuje con ayuda de piernas y brazos estirados ≈2,6–3,4 / 7,6–8,4 / 12,2–12,8 s; después baja a hombros, cadera y suelo (≈5,2–5,6 y ≈10,0–10,6 s entre repeticiones)."
+  },
+  "mk-52100": {
+   "reps": {
+    "completas": 0,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 0,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 0,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [],
+   "serie": null,
+   "preparacion": "Antes: No hay repeticiones: está de pie estirando. Después: No hay repeticiones: acaba de pie con los brazos en cruz.",
+   "nota_anotadores": "Calentamiento de pie, sin ejercicio de fuerza: estira un brazo cruzándolo por delante del pecho (≈0,3-3,6 s), luego el otro (≈5,0-8,0 s), balancea los brazos (≈9-10,6 s, con una ligera flexión de rodillas que no es una sentadilla), estira los dos brazos arriba con las manos juntas (≈11-15,6 s) y los abre en cruz (≈16-17,4 s). Plano general fijo, persona pequeña. | Sin ejercicio de fuerza, 0 repeticiones. Estira un brazo cruzándolo por delante del pecho (≈0,3–3,6 s), lo suelta y balancea los brazos (≈4,0–4,7 s), estira el otro brazo girando el tronco (≈5,0–7,7 s), balancea y cruza los brazos por delante (≈8,0–10,6 s, con una ligera flexión de rodillas ≈10,0–10,3 s que no es una sentadilla), sube los brazos con las manos entrelazadas sobre la cabeza y aguanta (≈11,0–15,7 s) y los baja abriéndolos en cruz (≈16,0–17,4 s)."
+  },
+  "mk-52104": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    2.2,
+    5.6,
+    8.8,
+    12.1
+   ],
+   "serie": {
+    "ini": 1.5,
+    "fin": 13.3
+   },
+   "preparacion": "Antes: El vídeo empieza con ella ya de pie lanzando el balón (≈0,2 s): no se ve esa sentadilla. Después: Recoge el balón (≈14,5 s), baja a otra sentadilla y el vídeo acaba en el fondo (≈15,3 s), sin subir ni lanzar.",
+   "nota_anotadores": "Wall ball de espaldas a la cámara, frente a la pared; la cámara va bajando poco a poco. Lanzamientos a ≈0,2, 3,3, 6,6, 9,9 y 13,2 s (el primero sin sentadilla visible). Incompletas: el lanzamiento inicial y la sentadilla final sin lanzamiento. Ritmo ~3,3 s; posible cámara lenta ligera. | Vista de espaldas frente a la pared; la cámara baja un poco en los primeros ≈2,5 s y luego queda fija. Lanzamientos ≈3,2, 6,5, 9,7 y 13,0 s; el balón sale del encuadre por arriba y vuelve ≈1,2 s después. Si se contaran los puntos más bajos visibles serían 5 (el último ≈15,2 s)."
+  },
+  "mk-52106": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.7,
+    4.8,
+    7.8
+   ],
+   "serie": {
+    "ini": 0.6,
+    "fin": 8.8
+   },
+   "preparacion": "Antes: De pie con la pesa rusa sujeta delante del pecho. Después: Baja la pesa con los brazos estirados (≈9,3-10,3 s) y se inclina hacia delante para dejarla en el suelo (≈10,5-12 s).",
+   "nota_anotadores": "Sentadilla goblet en plano frontal fijo, cuerpo entero. La inclinación final para dejar la pesa en el suelo es una flexión de cadera con las piernas casi rectas, no una sentadilla (un contador podría confundirla con una cuarta repetición). | Plano frontal, cámara casi fija. Sentadillas lentas (≈3 s cada una) con pausa de pie entre ellas."
+  },
+  "mk-52116": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    3.6
+   ],
+   "serie": {
+    "ini": 2.4,
+    "fin": 4.3
+   },
+   "preparacion": "Antes: De pie; se toca el pelo o la nuca con las manos y baja los brazos (0-2,3 s). Después: Queda de pie un momento (≈4,3-4,9 s), empieza otra bajada a ≈5,0 s y el vídeo corta a media bajada (5,5 s).",
+   "nota_anotadores": "Plano contrapicado desde cerca del suelo; la cámara se inclina siguiendo a la atleta y hay un destello de luz detrás a ≈3,5 s. Incompleta: la segunda sentadilla, cortada por el final a media bajada. | Cámara baja en movimiento."
+  },
+  "mk-733": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    9.6
+   ],
+   "serie": {
+    "ini": 3.4,
+    "fin": 9.5
+   },
+   "preparacion": "Antes: De pie detrás de la barra; se agacha y la agarra (≈1-3,3 s). Después: Mantiene la barra arriba con los brazos estirados hasta el final del vídeo (12,1 s); no se ve bajarla.",
+   "nota_anotadores": "Un solo levantamiento: despega ≈3,4 s, barra en hombros ≈5,7 s, pausa en hombros ≈5,8-8,8 s, empuje ≈9,0 s y brazos estirados desde ≈9,5 s hasta el final. La cámara sube siguiendo la barra; a partir de ≈6 s las piernas quedan fuera de plano (no se ve si el empuje lleva flexión o tijera de piernas). | Contrapicado; la cámara sube y se acerca siguiendo la barra, y las piernas quedan fuera de plano desde ≈7 s. Tirón desde el suelo ≈3,5 s, barra en los hombros ≈5,7–6,0 s, pausa en los hombros hasta ≈8,7 s, empuje ≈9,0 s y brazos estirados desde ≈9,5 s."
+  },
+  "mk-735": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    6.6
+   ],
+   "serie": {
+    "ini": 4.0,
+    "fin": 9.1
+   },
+   "preparacion": "Antes: El vídeo empieza con él arriba (cabeza a la altura de la barra en 0,0 s) y baja despacio hasta brazos estirados (≈2,7 s); cuelga hasta ≈4,0 s. Después: Cuelga un momento, se suelta de la barra (≈9,8 s), se frota las manos y se va andando por la izquierda (sale de plano ≈20 s); plano vacío hasta el final.",
+   "nota_anotadores": "Plano frontal general fijo, persona pequeña en el encuadre. Dominada lenta y controlada (posible cámara lenta): subida ≈4,0-6,3 s, barbilla por encima de la barra ≈6,3-6,9 s, bajada ≈7,0-9,1 s. Incompleta: la del inicio, de la que solo se ve la bajada. | Plano frontal, cámara fija. Dominada lenta: sube ≈4,0–6,2 s, arriba ≈6,2–6,8 s, baja ≈7,0–9,0 s."
+  },
+  "mk-752": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (3 por segundo, scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 2,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 2,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    5.5,
+    11.1
+   ],
+   "serie": {
+    "ini": 4.2,
+    "fin": 13.2
+   },
+   "preparacion": "Antes: El vídeo empieza con ella ya en el fondo de una sentadilla (0-0,4 s); sube y lleva el balón arriba (≈2,0 s). Después: El vídeo acaba con el balón arriba y los brazos estirados (desde ≈13,2 s).",
+   "nota_anotadores": "Sentadilla con balón medicinal y empuje arriba sin soltarlo; movimiento muy lento (ciclo ~5,6 s, balón sostenido arriba ~1,7 s), posible cámara lenta. Plano lateral fijo. Balón arriba ≈2,0-3,7, 7,5-9,3 y 13,2-14,5 s. Incompleta: la primera, que empieza ya en el fondo (solo se ve la subida y el empuje). | Plano lateral, cámara fija, cámara lenta. Ciclo de ≈5,7 s: fondo ≈5,0–5,7 s y ≈10,7–11,5 s; balón arriba ≈7,5–9,2 s y ≈13,2–14,2 s.",
+   "dudosa": "anotador 1: 2 seguras como sentadilla + empuje del balón por encima de la cabeza, pero no hay lanzamiento: el balón no se suelta de las manos en ningún momento; con la definición literal (sentadilla con lanzamiento) serían 0. ; anotador 2: No hay lanzamiento: sube el balón por encima de la cabeza con los brazos estirados sin soltarlo (en todos los fotogramas sigue en sus manos y no se ve pared ni diana en el encuadre), así que con el criterio estricto de «sentadilla con lanzamiento» no habría ninguna. Contando sentadilla + balón arriba: entre 2 y 3 (la primera empieza ya en el fondo y solo se ve la subida)."
+  },
+  "mv-001-pushup-diag": {
+   "reps": {
+    "completas": 30,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 30,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 30,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.6,
+    2.8,
+    4.0,
+    5.2,
+    6.2,
+    7.5,
+    8.7,
+    9.8,
+    11.0,
+    12.2,
+    13.3,
+    14.5,
+    15.7,
+    16.8,
+    17.9,
+    19.1,
+    20.1,
+    21.3,
+    22.4,
+    23.5,
+    24.5,
+    25.7,
+    26.7,
+    27.9,
+    28.9,
+    30.1,
+    31.1,
+    32.2,
+    33.3,
+    34.4
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 34.9
+   },
+   "preparacion": "Antes: El vídeo empieza con la persona ya en el punto bajo (0,0-0,4) y sube hasta 0,8; no se ve esa bajada. Después: Acaba arriba en plancha justo al terminar el vídeo (35,0).",
+   "nota_anotadores": "Horizontal. Incompleta: la del inicio (solo se ve la subida; la primera bajada completa empieza ~1,1). Ritmo rápido (~1,1 s por repetición). Última repetición comprobada a 15 fps: fondo 34,3-34,5 y brazos estirados 34,8-35,0. Banco, máquinas y mancuernas al fondo; alguien pasa por el fondo hacia 19-20 s sin tapar. | Horizontal, vista diagonal. Incompleta = cortada por el INICIO (no se ve el comienzo de la bajada; sí se ven el fondo ~0.3 s y la subida, así que un contador que cuente fondos daría 31). Ritmo muy rápido (~1.1-1.2 s por repetición). Gimnasio con máquinas, bancos y mancuernas detrás; una persona cruza por el fondo hacia 19.6-20 s. Recuento repasado dos veces por grupos de bajada."
+  },
+  "mv-001-pushup-frente": {
+   "reps": {
+    "completas": 27,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 27,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 27,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    0.5,
+    1.9,
+    3.0,
+    4.1,
+    5.3,
+    6.5,
+    7.7,
+    8.9,
+    10.0,
+    11.3,
+    12.4,
+    13.5,
+    14.7,
+    15.7,
+    16.9,
+    18.1,
+    19.1,
+    20.3,
+    21.3,
+    22.5,
+    23.5,
+    24.7,
+    25.7,
+    26.8,
+    27.9,
+    28.9,
+    30.1
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 31.1
+   },
+   "preparacion": "Antes: Ya en plancha arriba con los brazos estirados en el primer fotograma; empieza a bajar en 0,13. Después: El vídeo se corta a media bajada de la siguiente repetición.",
+   "nota_anotadores": "Vertical. Incompleta: la del final (tras subir en ~30,6 vuelve a bajar desde ~30,7 y el vídeo se corta bajando en 31,1). Persona al fondo en un banco con mancuernas; otra pasa por detrás hacia 17-18,5 s; rack de mancuernas al fondo. | Vertical, vista frontal. Incompleta = cortada por el FINAL (baja y el vídeo acaba abajo, sin subir). La primera arranca en el fotograma 0, sin posición de partida estable. Mucho desenfoque de movimiento. Otra persona sentada en un banco con mancuernas al fondo, gente andando (≈17.4-18.4 s), estanterías de mancuernas."
+  },
+  "mv-001-pushup-lado": {
+   "reps": {
+    "completas": 12,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 12,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 12,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.6,
+    3.6,
+    5.6,
+    7.8,
+    10.0,
+    12.6,
+    14.8,
+    17.0,
+    19.2,
+    21.7,
+    23.8,
+    25.8
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 26.6
+   },
+   "preparacion": "Antes: El vídeo empieza al final de una subida (codos flexionados en 0,00, arriba en 0,13-0,20). Después: Queda en plancha ~0,6 s, apoya las rodillas (27,4) y se levanta (hasta 28,9).",
+   "nota_anotadores": "Horizontal. Incompleta: la del inicio (solo se ve el final de la subida; la primera bajada completa empieza ~0,9). Ritmo lento (~2,1 s por repetición): es una serie distinta de la de las tomas diag y frente. Dos personas de pie al fondo justo detrás (una inclinada moviendo los brazos); discos (naranja/verde) en primer plano que tapan parcialmente los pies. | Horizontal, vista lateral. Incompleta = cortada por el INICIO (solo se ve el último tramo de la subida, ni bajada ni fondo). Otra persona de pie justo detrás, moviéndose; piernas de otra persona en el borde izquierdo; pies junto a discos naranja/verde; máquinas detrás."
+  },
+  "mv-002-pushup-diag": {
+   "reps": {
+    "completas": 12,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 12,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 12,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.7,
+    5.2,
+    7.5,
+    9.9,
+    12.2,
+    14.6,
+    17.1,
+    19.5,
+    21.9,
+    24.5,
+    26.9,
+    29.7
+   ],
+   "serie": {
+    "ini": 1.7,
+    "fin": 31.7
+   },
+   "preparacion": "Antes: Ya en plancha con los brazos estirados, quieto 1,7 s. Después: El vídeo se corta al empezar otra bajada.",
+   "nota_anotadores": "Horizontal. Incompleta: la del final (la última completa acaba de subir en 30,6; empieza a bajar otra vez en ~31,4 y el vídeo se corta a media bajada en 31,7). Pequeño cambio de encuadre hacia 1,8-2,0 s. Gente de pie al fondo a la izquierda y personas caminando por detrás (13-22 s); racks de mancuernas. Parece la misma serie que las tomas lado y frente, grabada a la vez (diag ~ lado - 0,2 s ~ frente - 1,1 s). | Horizontal, vista diagonal. Incompleta = cortada por el FINAL (solo el arranque de la bajada, 31.5-31.7 s; no llega al fondo). Gente de pie y andando al fondo, estanterías de mancuernas. Los tiempos coinciden con los de las otras dos vistas con desfase constante: parece la misma serie grabada con varias cámaras."
+  },
+  "mv-002-pushup-frente": {
+   "reps": {
+    "completas": 11,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 11,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 11,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    3.7,
+    6.3,
+    8.6,
+    10.9,
+    13.3,
+    15.8,
+    18.2,
+    20.6,
+    23.0,
+    25.6,
+    28.0
+   ],
+   "serie": {
+    "ini": 2.8,
+    "fin": 30.9
+   },
+   "preparacion": "Antes: De rodillas con las manos en el suelo (0,0-0,4), se pone en plancha en 0,6 y espera hasta 2,8. Después: El vídeo se corta en el punto bajo, sin subir.",
+   "nota_anotadores": "Vertical. Incompleta: la del final (la última completa acaba de subir en 29,0; baja desde 30,0, está abajo en 30,4-30,8 y el vídeo termina en 30,9 sin que suba). Racks de mancuernas al fondo; una persona de camiseta azul entra por la izquierda y se queda de pie detrás (17,4-23,8) y se va. El difuminado de la cara tapa a veces el torso o casi toda la imagen. Parece la misma serie que diag y lado, grabada a la vez. | Vertical, vista frontal. Incompleta = cortada por el FINAL (llega al fondo ~30.7 s pero el vídeo acaba sin subir; un contador que cuente fondos daría 12). Cuadros de desenfoque grandes sobre cabeza y torso. Una persona cruza el fondo entre ≈17.4 y 23.8 s; estanterías de mancuernas. Tramo 10.2-12.2 s revisado a 15 fps: es una sola repetición. Parece la misma serie que las otras dos vistas (desfase ~+1.0 s respecto a la diagonal)."
+  },
+  "mv-002-pushup-lado": {
+   "reps": {
+    "completas": 12,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 12,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 12,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    2.9,
+    5.5,
+    7.8,
+    10.0,
+    12.5,
+    14.7,
+    17.2,
+    19.7,
+    22.2,
+    24.8,
+    27.2,
+    29.9
+   ],
+   "serie": {
+    "ini": 1.9,
+    "fin": 30.6
+   },
+   "preparacion": "Antes: Ya en plancha con los brazos estirados, quieto 1,9 s. Después: Se queda en plancha arriba hasta el final del vídeo (31,2).",
+   "nota_anotadores": "Horizontal. Grupo de personas de pie al fondo moviéndose, no tapan. Parece la misma serie que diag y frente, grabada a la vez. | Horizontal, vista lateral algo diagonal. Camiseta amarilla. Varias personas de pie al fondo. Parece la misma serie que las otras dos vistas (desfase ~+0.1-0.2 s respecto a la diagonal)."
+  },
+  "mv-003-pushup-diag": {
+   "reps": {
+    "completas": 19,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 19,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 19,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    0.8,
+    2.3,
+    3.7,
+    5.1,
+    6.7,
+    8.1,
+    9.5,
+    10.9,
+    12.3,
+    13.7,
+    15.2,
+    16.7,
+    18.1,
+    19.7,
+    21.1,
+    22.7,
+    24.5,
+    26.5,
+    28.7
+   ],
+   "serie": {
+    "ini": 0.2,
+    "fin": 29.4
+   },
+   "preparacion": "Antes: Ya en plancha arriba con los brazos estirados en el primer fotograma. Después: En plancha hasta 29,8; hacia 30,0 recoge las rodillas y se levanta.",
+   "nota_anotadores": "Horizontal, baja resolución (624x348). Manos apoyadas en mancuernas hexagonales. Persona de pie inclinada justo detrás al inicio (0-5 s); gente al fondo al final. Las últimas repeticiones son más lentas (~2 s). Parece la misma serie que la toma frente, grabada a la vez. | Horizontal, vista diagonal, baja resolución (624x348). Manos apoyadas en mancuernas hexagonales. La primera repetición empieza casi sin margen (baja desde ~0.25 s). Ritmo que se va frenando al final (de ~1.4 s a ~2.2 s por repetición). Otra persona de pie al lado al inicio y gente al fondo. Mismos tiempos que la vista frontal: parece la misma serie grabada con varias cámaras."
+  },
+  "mv-003-pushup-frente": {
+   "reps": {
+    "completas": 19,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 19,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 19,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    0.6,
+    2.2,
+    3.6,
+    5.1,
+    6.6,
+    8.0,
+    9.4,
+    10.9,
+    12.3,
+    13.7,
+    15.1,
+    16.6,
+    18.1,
+    19.6,
+    21.1,
+    22.7,
+    24.4,
+    26.4,
+    28.6
+   ],
+   "serie": {
+    "ini": 0.1,
+    "fin": 29.6
+   },
+   "preparacion": "Antes: Ya en plancha arriba en el primer fotograma; empieza a bajar en 0,13. Después: Arriba en plancha hasta el final del vídeo (30,2).",
+   "nota_anotadores": "Vertical. Manos apoyadas en mancuernas. Persona de pie de espaldas (camiseta con el número 21) al fondo a la derecha todo el vídeo; racks de mancuernas. Misma serie que la toma diag, grabada a la vez (tiempos casi idénticos). | Vertical, vista frontal. Manos apoyadas en mancuernas. La primera arranca en el fotograma 0, sin posición de partida estable. Otra persona de pie de espaldas a la cámara al fondo (camiseta con un 21), estanterías de mancuernas. Mismos tiempos que la vista diagonal."
+  },
+  "mv-003-pushup-lado": {
+   "reps": {
+    "completas": 18,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 18,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 18,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.2,
+    2.6,
+    4.0,
+    5.4,
+    6.9,
+    8.3,
+    9.7,
+    11.2,
+    12.7,
+    14.1,
+    15.5,
+    17.0,
+    18.5,
+    20.1,
+    21.6,
+    23.4,
+    25.4,
+    27.6
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 28.4
+   },
+   "preparacion": "Antes: El vídeo empieza al final de una subida (0,0-0,2). Después: En plancha hasta 28,8; hacia 29,0 adelanta los pies y se levanta.",
+   "nota_anotadores": "Horizontal. Incompleta: la del inicio (solo se ve el final de la subida; la primera bajada completa empieza ~0,8). Manos apoyadas en mancuernas; cambio de encuadre hacia 3-4 s; gente al fondo. Parece la misma serie que frente y diag, pero este vídeo empieza ~1,1 s más tarde (por eso tiene una completa menos). | Horizontal, vista lateral; la persona ocupa poco encuadre (hubo que ampliar para ver los codos). Incompleta = cortada por el INICIO (solo se ve el final de la subida). Manos sobre mancuernas; otras personas y máquinas detrás. Corresponde a la misma serie de las otras vistas con ~1.0 s menos al principio (por eso aquí son 18 + 1 cortada en vez de 19)."
+  },
+  "mv-004-pushup-diag": {
+   "reps": {
+    "completas": null,
+    "incompletas": null,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 6,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": null,
+   "serie": null,
+   "preparacion": "Antes: El vídeo empieza arriba con los brazos casi estirados, justo iniciando la primera bajada (en 0,13 ya flexiona). Después: Recoge las rodillas (18,8) y se pone de pie (20,2).",
+   "nota_anotadores": "Vertical. Suelo de madera; persona sin camiseta al fondo a la izquierda; máquinas y banco al fondo. Ritmo lento (~2,5-3 s por repetición). Misma serie que frente y lado, grabada a la vez. | Vertical, vista diagonal, plano muy cercano: la cabeza se sale por arriba del encuadre cuando está arriba. Incompleta = cortada por el INICIO (se ven fondo y subida, pero no el comienzo de la bajada; un contador que cuente fondos daría 7). Suelo de madera, una persona al fondo. Ritmo lento (~2.5-3 s por repetición). Parece la misma serie que las otras dos vistas.",
+   "dudosa": "los dos anotadores no coinciden: 7 y 6 completas ; anotador 1: Cuento 7. La primera bajada ya estaba recién iniciada en el primer fotograma (brazos casi estirados; en la toma frontal simultánea se ve que empezó ~0,2 s antes). Si se exige ver el arranque desde brazos estirados serían 6 completas + 1 incompleta al inicio. Intervalo 6-7."
+  },
+  "mv-004-pushup-frente": {
+   "reps": {
+    "completas": 7,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 7,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.3,
+    3.5,
+    6.1,
+    8.8,
+    11.6,
+    14.7,
+    17.7
+   ],
+   "serie": {
+    "ini": 0.3,
+    "fin": 18.8
+   },
+   "preparacion": "Antes: Ya en plancha arriba con los brazos estirados (0,0-0,3). Después: En plancha arriba hasta el final del vídeo (19,5).",
+   "nota_anotadores": "Vertical. Suelo de madera, máquinas al fondo. Misma serie que diag y lado, grabada a la vez (frente ~ diag + 0,5 s); aquí la primera repetición se ve entera. | Vertical, vista frontal. Suelo de madera, máquinas detrás. La primera repetición empieza casi sin margen (baja desde ~0.3 s). Es la misma serie que las otras dos vistas pero empezando ~0.5 s antes, por eso aquí la primera sí se ve entera (7 completas frente a 6 + 1 cortada)."
+  },
+  "mv-004-pushup-lado": {
+   "reps": {
+    "completas": null,
+    "incompletas": null,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 6,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": null,
+   "serie": null,
+   "preparacion": "Antes: El vídeo empieza con la primera bajada recién iniciada (codos ya algo flexionados en 0,0; fondo 0,5-0,9). Después: Tras subir (18,2) adelanta una pierna (18,6) y se pone de pie (20,2).",
+   "nota_anotadores": "Horizontal. Suelo de madera; persona de pie al fondo (inclinada, a veces difuminada) que no tapa; rodillo de espuma y barras en primer plano a la derecha, junto a los pies; máquinas al fondo. Misma serie que diag y frente, grabada a la vez (tiempos casi iguales a diag). | Horizontal, vista lateral. Incompleta = cortada por el INICIO (se ven fondo y subida, no el comienzo de la bajada; un contador que cuente fondos daría 7). Ropa azul, suelo de madera, pies junto a barras/mancuernas en el suelo, espejos y una persona al fondo; aparece un cuadro de desenfoque a la derecha hacia 0.5 s.",
+   "dudosa": "los dos anotadores no coinciden: 7 y 6 completas ; anotador 1: Cuento 7. En el primer fotograma los codos ya están algo flexionados (primera bajada empezada ~0,2 s antes); se ve casi toda la bajada y toda la subida. Si se exige ver el arranque desde brazos estirados serían 6 completas + 1 incompleta al inicio. Intervalo 6-7."
+  },
+  "mv-005-pushup-diag": {
+   "reps": {
+    "completas": 6,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 6,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 6,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    2.0,
+    4.0,
+    6.2,
+    8.4,
+    10.4,
+    12.8
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 16.8
+   },
+   "preparacion": "Antes: El vídeo empieza con la persona ya en el punto bajo (0,0-0,4) y sube hasta 0,7; no se ve esa bajada. Después: Tras la última bajada sube a medias, recoge las rodillas (16,7-17,2) y se levanta (hasta 19,4).",
+   "nota_anotadores": "Vertical. Incompletas: la del inicio (solo se ve la subida; la primera bajada completa empieza ~1,5) y la del final (baja desde ~14,8, fondo 15,3-16,0, sube a medias hasta ~16,5 y apoya las rodillas sin estirar los brazos; la última completa acaba de subir en ~13,8). Persona de pie al fondo (pantalón corto de cuadros) en 0-5 s; el difuminado de la cara tapa a veces casi todo el torso. Misma serie que frente y lado, grabada a la vez. | Vertical, vista diagonal, plano muy cercano. Incompletas: 1 cortada por el INICIO (el vídeo empieza en el fondo) y 1 al FINAL que no llega a subir (fallo, cae de rodillas). Camiseta rosa, suelo de madera, una persona al fondo. Parece la misma serie que las otras dos vistas.",
+   "dudosa": "anotador 1: 6 seguras. La última bajada (fondo ~15,7) no la cuento: sube solo a medias y recoge las rodillas sin llegar a estirar los brazos (se ve claro en la toma lateral simultánea; aquí el difuminado tapa parte del torso). Si se diera por válida serían 7. Intervalo 6-7. ; anotador 2: La última (fondo ~15.7 s) llega abajo pero NO termina la subida: se queda a media altura y cae de rodillas. La cuento incompleta; con un criterio laxo valdría. Rango posible 6-7 completas (8 si además se cuenta la del inicio, de la que solo se ve la subida)."
+  },
+  "mv-005-pushup-frente": {
+   "reps": {
+    "completas": 7,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 7,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    0.9,
+    2.9,
+    4.8,
+    7.0,
+    9.2,
+    11.3,
+    13.7
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 17.9
+   },
+   "preparacion": "Antes: Ya en plancha arriba con los brazos estirados en el primer fotograma; baja enseguida (desde ~0,1). Después: Tras la última bajada sube a medias con los codos flexionados, apoya las rodillas (~18,0) y el vídeo acaba de rodillas (18,5).",
+   "nota_anotadores": "Vertical, vista frontal. Incompleta: la del final (baja desde ~15,4, fondo 16,0-16,8, sube a medias 16,9-17,8 y apoya las rodillas; la última completa acaba de subir en ~14,6). El difuminado es muy grande: tapa cabeza y torso en muchos fotogramas y algunos fotogramas enteros salen borrosos; el fondo de cada repetición se distingue por la altura de hombros y cabeza. Banco, mancuernas y saco de boxeo al fondo; nadie más. Misma serie que diag y lado, grabada a la vez (frente ~ diag + 0,8 s), por eso aquí sí se ve entera la primera. | Vertical, vista frontal, plano extremadamente cercano y con cuadros de desenfoque grandes sobre cabeza y torso. Incompleta = al FINAL, no llega a subir (fallo). La primera arranca en el fotograma 0, sin posición de partida estable. Suelo de madera. Es la misma serie que las otras dos vistas empezando ~0.7 s antes, por eso aquí la primera se ve entera.",
+   "dudosa": "anotador 1: 7 seguras. La última bajada (fondo ~16,4) no la cuento: sube con los codos todavía flexionados y apoya las rodillas sin estirar los brazos; en esta vista el difuminado tapa mucho. Si se diera por válida serían 8. Intervalo 7-8. ; anotador 2: La última (fondo ~16.4 s) llega abajo pero NO termina la subida: se queda a media altura y cae de rodillas. La cuento incompleta; con un criterio laxo valdría. Rango posible 7-8 completas."
+  },
+  "mv-005-pushup-lado": {
+   "reps": {
+    "completas": 6,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 6,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 6,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    2.4,
+    4.4,
+    6.5,
+    8.7,
+    10.9,
+    13.1
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 17.1
+   },
+   "preparacion": "Antes: El vídeo empieza a media bajada (codos ya claramente flexionados en 0,0; fondo 0,2-0,8; arriba en 1,2). Después: Tras la última bajada sube a medias, apoya la rodilla (17,1), queda a cuatro patas (17,6) y se levanta (hasta 19,4).",
+   "nota_anotadores": "Horizontal. Incompletas: la del inicio (el vídeo empieza con la bajada a medias; la primera bajada completa empieza ~1,8) y la del final (baja desde ~15,0, fondo 15,4-16,3, sube a medias hasta ~17,0 y apoya la rodilla sin estirar los brazos; la última completa acaba de subir en ~14,2). Piernas de personas de pie y caminando al fondo (arriba), una justo detrás de la cabeza; mancuernas hexagonales junto a los pies. Misma serie que diag y frente, grabada a la vez (lado ~ diag + 0,3 s). | Horizontal, vista lateral. Incompletas: 1 cortada por el INICIO (arranca a media bajada) y 1 al FINAL que no llega a subir (fallo, cae de rodillas). Mancuernas en el suelo junto a los pies, piernas de otras personas al fondo, suelo de madera.",
+   "dudosa": "anotador 1: 6 seguras. La última bajada (fondo ~15,9) no la cuento: a 15 fps los codos siguen claramente flexionados cuando adelanta y apoya la rodilla (17,0-17,1). La primera tampoco: el vídeo empieza a media bajada. Un contador que cuente fondos vería 8. Intervalo 6-7 (8 si además se cuenta la cortada al inicio). ; anotador 2: La última (fondo ~16.0 s) llega abajo pero NO termina la subida (los codos siguen flexionados cuando apoya las rodillas; comprobado en ampliación 16.4-17.5 s). La cuento incompleta; con un criterio laxo valdría. Rango posible 6-7 completas (8 si además se cuenta la cortada del inicio, de la que se ven fondo y subida)."
+  },
+  "mv-006-pushup-diag": {
+   "reps": {
+    "completas": 16,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 16,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 16,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.2,
+    2.4,
+    3.7,
+    4.9,
+    6.1,
+    7.4,
+    8.5,
+    9.8,
+    11.1,
+    12.3,
+    13.5,
+    14.7,
+    16.1,
+    17.3,
+    18.7,
+    19.9
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 20.5
+   },
+   "preparacion": "Antes: El vídeo empieza con la persona ya en el punto bajo (0,0-0,13) y sube hasta 0,5; no se ve esa bajada. Después: Se queda arriba en plancha hasta el final del vídeo (21,1).",
+   "nota_anotadores": "Vertical, cámara baja. Incompleta: la del inicio (solo se ve la subida; la primera bajada completa empieza ~0,85). Ritmo regular (~1,2 s por repetición). Algunos fotogramas salen totalmente borrosos por el difuminado (0,2-0,4; 12,6; 13,6) pero no ocultan ninguna repetición. Máquinas al fondo, nadie más. Misma serie que frente y lado, grabada a la vez. | Vertical, vista diagonal-frontal. Incompleta = cortada por el INICIO (el vídeo empieza en el fondo; un contador que cuente fondos daría 17). Suelo de madera, máquinas detrás. Varios fotogramas enteros desenfocados (≈0.2-0.4 s, 0.93 s, 2.7 s, 12.6 s, 13.7 s) que no impiden contar. Ritmo ~1.25 s por repetición. Recuento repasado a 10 fps. Parece la misma serie que las otras dos vistas."
+  },
+  "mv-006-pushup-frente": {
+   "reps": {
+    "completas": 17,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 17,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 17,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    0.5,
+    1.7,
+    2.9,
+    4.2,
+    5.5,
+    6.7,
+    7.9,
+    9.1,
+    10.3,
+    11.7,
+    12.9,
+    14.1,
+    15.3,
+    16.7,
+    17.9,
+    19.2,
+    20.6
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 21.2
+   },
+   "preparacion": "Antes: Ya en plancha arriba con los brazos estirados en el primer fotograma; baja enseguida (desde ~0,07). Después: Plancha arriba ~0,6 s, luego adelanta una rodilla (21,9), se arrodilla y se incorpora (hasta 22,7).",
+   "nota_anotadores": "Vertical, vista frontal. El difuminado tapa cabeza y parte del torso en muchos fotogramas; el fondo de cada repetición se distingue bien por la altura de los hombros. Ventana y máquinas al fondo, nadie más. Misma serie que diag y lado, grabada a la vez (frente ~ diag + 0,55 s), por eso aquí sí se ve entera la primera (17 frente a 16). | Vertical, vista frontal. Camiseta blanca, suelo de madera, ventanal y máquinas detrás. Cuadros de desenfoque grandes sobre cabeza y torso en muchos fotogramas, pero la altura de cabeza y hombros se sigue bien. La primera arranca en el fotograma 0 sin posición de partida estable: un contador que exija ver antes la posición alta podría dar 16. Recuento repasado a 10 fps. Es la misma serie que las otras dos vistas empezando ~0.6 s antes, por eso aquí la primera se ve entera (17 frente a 16 + 1 cortada)."
+  },
+  "mv-006-pushup-lado": {
+   "reps": {
+    "completas": 16,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 16,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 16,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.2,
+    2.3,
+    3.6,
+    4.7,
+    6.1,
+    7.3,
+    8.5,
+    9.7,
+    10.9,
+    12.3,
+    13.5,
+    14.7,
+    15.9,
+    17.3,
+    18.5,
+    19.9
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 20.6
+   },
+   "preparacion": "Antes: El vídeo empieza con la persona ya en el punto bajo (0,00) y sube hasta 0,4; no se ve esa bajada. Después: Plancha arriba hasta 21,1; adelanta una rodilla (21,2), se arrodilla (21,4) y el vídeo acaba (21,9).",
+   "nota_anotadores": "Horizontal. Incompleta: la del inicio (solo se ve la subida; la primera bajada completa empieza ~0,8). La cámara se mueve y cambia de encuadre durante el primer segundo. Máquinas y mancuernas al fondo; personas lejos al fondo hacia 11-12 s, no tapan. Misma serie que diag y frente, grabada a la vez (tiempos casi iguales a diag). | Horizontal, vista lateral. Incompleta = cortada por el INICIO (el vídeo empieza en el fondo; un contador que cuente fondos daría 17). Camiseta blanca y pantalón corto azul, suelo de madera, máquinas detrás; la cámara se mueve un poco al principio (≈0-1.7 s) y hay un fotograma desenfocado en 1.1 s. Recuento repasado a 10 fps."
+  },
+  "mv-001-squat-diag": {
+   "reps": {
+    "completas": 17,
+    "incompletas": null,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 17,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 17,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.1,
+    3.7,
+    5.2,
+    6.8,
+    8.5,
+    10.1,
+    12.0,
+    13.9,
+    15.6,
+    17.5,
+    19.3,
+    21.2,
+    22.9,
+    24.9,
+    26.8,
+    28.6,
+    30.5
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 32.0
+   },
+   "preparacion": "Antes: No hay nada antes: en t=0 la primera repetición ya está bajando (rodillas flexionadas, aprox. un tercio del descenso); toca fondo en ≈0,5 s y queda de pie en ≈1,1 s. Después: Queda de pie hacia 31,3 s tras la última completa y en los dos últimos fotogramas (31,86–31,93 s) empieza a flexionar otra vez; el vídeo se corta ahí.",
+   "nota_anotadores": "Incompletas: 1 por el inicio (bajada ya empezada, fondo ≈0,5 s) y 1 por el final (solo el arranque de la bajada, 2 fotogramas). serie_ini/serie_fin son el principio y el final del vídeo porque empieza y acaba en plena repetición. Gimnasio con bancos y torre de poleas detrás; muchos fotogramas con parches grandes de difuminado de anonimización; no hay otra persona. | Vista diagonal en gimnasio con máquinas y bancos al fondo. Muchos fotogramas salen muy emborronados (cuerpo difuminado), pero el ciclo se sigue bien. Ritmo ≈1,6–2,0 s por repetición. Fondo de la repetición incompleta inicial ≈0,5 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera.",
+   "dudosa": "anotador 1: La primera repetición empieza ya bajando en t=0 (fondo visible en ≈0,5 s) y se ve casi entera, solo falta el primer tercio de la bajada: 17 o 18 completas según el criterio. ; anotador 2: La primera repetición está cortada por el inicio (el vídeo arranca ya en plena bajada, pero se ve casi entera: fondo ≈0,5 s). La cuento como incompleta; si se admite, serían 18. Intervalo: 17–18."
+  },
+  "mv-001-squat-frente": {
+   "reps": {
+    "completas": 17,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 17,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 17,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.2,
+    2.8,
+    4.4,
+    6.0,
+    7.6,
+    9.2,
+    10.9,
+    12.7,
+    14.6,
+    16.3,
+    18.2,
+    20.0,
+    21.9,
+    23.7,
+    25.5,
+    27.5,
+    29.4
+   ],
+   "serie": {
+    "ini": 0.5,
+    "fin": 31.7
+   },
+   "preparacion": "Antes: De pie y quieto de 0 a ≈0,45 s; empieza a bajar hacia 0,5 s. Después: Queda de pie hacia 30,0 s tras la 17.ª; baja una 18.ª (fondo ≈31,3 s) y el vídeo termina en 31,7 s cuando todavía está subiendo.",
+   "nota_anotadores": "Incompleta: la última, cortada por el final durante la subida (su fondo sí se ve, ≈31,3 s). serie_fin_s es el final del vídeo porque acaba en plena repetición. Rack y mancuernas detrás; espejo a la derecha con el reflejo de una persona. | Vista frontal, nítida. Incompleta = la última (n.º 18), cortada por el final justo después del punto más bajo (fondo ≈31,3 s). Mancuernas/barras en soportes al fondo. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-001-squat-lado": {
+   "reps": {
+    "completas": 18,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 18,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 18,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    0.95,
+    2.45,
+    4.1,
+    5.7,
+    7.3,
+    9.0,
+    10.6,
+    12.5,
+    14.3,
+    16.1,
+    17.9,
+    19.7,
+    21.6,
+    23.4,
+    25.3,
+    27.2,
+    29.3,
+    31.05
+   ],
+   "serie": {
+    "ini": 0.3,
+    "fin": 31.8
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,26 s; empieza a bajar hacia 0,3 s. Después: Queda de pie hacia 31,8 s y el vídeo acaba de pie (31,93 s).",
+   "nota_anotadores": "Toma oscura y a contraluz. Al principio se ve otra persona en el borde superior izquierdo. Máquinas al fondo. | Vista lateral a contraluz (ventanas detrás), imagen oscura y con muchos fotogramas emborronados. En los primeros ~0,3 s se ve otra persona de pie arriba a la izquierda. La última repetición termina de pie justo antes del final del vídeo."
+  },
+  "mv-002-squat-diag": {
+   "reps": {
+    "completas": 13,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 13,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 13,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.6,
+    4.9,
+    7.0,
+    9.3,
+    11.5,
+    13.6,
+    15.8,
+    18.1,
+    20.2,
+    22.4,
+    24.5,
+    27.0,
+    29.4
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 30.4
+   },
+   "preparacion": "Antes: No hay nada antes: en t=0 ya está casi abajo (fondo ≈0,5 s) y queda de pie hacia 1,5 s; la primera completa empieza a bajar hacia 2,0 s. Después: Queda de pie hacia 30,4 s y el vídeo acaba de pie (30,9 s).",
+   "nota_anotadores": "Incompleta: la primera, cortada por el inicio (el vídeo empieza casi en el fondo, ≈0,5 s; prácticamente solo se ve la subida). serie_ini_s=0 porque el vídeo empieza en plena repetición. | Vista diagonal. Incompleta = la primera (el vídeo empieza ya casi en el punto más bajo; fondo ≈0,5 s). Máquinas y bancos al fondo. Ritmo ≈2,2 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-002-squat-frente": {
+   "reps": {
+    "completas": 14,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 14,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 14,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.0,
+    3.3,
+    5.5,
+    7.6,
+    9.9,
+    12.1,
+    14.3,
+    16.4,
+    18.7,
+    20.8,
+    23.0,
+    25.2,
+    27.7,
+    30.1
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 30.9
+   },
+   "preparacion": "Antes: En t=0 está con las piernas casi rectas pero inclinado hacia delante con las manos en los muslos, y baja enseguida. Después: Queda de pie hacia 30,9 s y el vídeo acaba de pie (31,1 s).",
+   "nota_anotadores": "Espejo a la derecha con reflejos, estante de mancuernas y bancos. | Vista frontal, nítida; la persona inclina mucho el tronco y la cabeza al bajar. Mancuernero y bancos al fondo.",
+   "dudosa": "anotador 1: La primera repetición arranca en t=0 desde una postura inclinada (manos en los muslos, piernas casi rectas), no desde de pie erguido: 13 o 14 completas según el criterio. ; anotador 2: La primera repetición arranca justo en el primer fotograma (rodillas aún rectas pero tronco ya inclinado); la cuento como completa. Si se considerase cortada por el inicio serían 13 completas + 1 incompleta. Total visible: 14."
+  },
+  "mv-002-squat-lado": {
+   "reps": {
+    "completas": null,
+    "incompletas": null,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 14,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 13,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": null,
+   "serie": null,
+   "preparacion": "Antes: De pie de 0 a ≈0,3 s; empieza a bajar hacia 0,35 s. Después: Termina de subir justo en el último fotograma (31,07 s): piernas rectas y tronco aún algo inclinado.",
+   "nota_anotadores": "Dos personas más detrás (camiseta azul y camiseta verde) en una máquina de poleas; espejo. | Vista lateral. Hay otra persona (camiseta azul) de pie justo detrás, que se solapa con el sujeto cuando este está de pie; más gente al fondo (parece un espejo/sala contigua). Ritmo ≈2,2 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera.",
+   "dudosa": "los dos anotadores no coinciden: 14 y 13 completas ; anotador 1: La última repetición (fondo ≈30,2 s) termina de subir justo en el último fotograma, con las piernas rectas pero el tronco todavía algo inclinado: 13 o 14 completas. ; anotador 2: La última repetición (n.º 14, fondo ≈30,2 s) llega a ~90 % de la subida cuando se corta el vídeo; la cuento como incompleta, pero un criterio menos estricto la daría por buena. Intervalo: 13–14."
+  },
+  "mv-003-squat-diag": {
+   "reps": {
+    "completas": 23,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 23,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 23,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    0.65,
+    2.1,
+    3.4,
+    4.8,
+    6.2,
+    7.7,
+    9.2,
+    10.6,
+    12.1,
+    13.4,
+    14.8,
+    16.2,
+    17.6,
+    19.0,
+    20.4,
+    21.7,
+    23.1,
+    24.5,
+    25.9,
+    27.2,
+    28.6,
+    30.0,
+    31.3
+   ],
+   "serie": {
+    "ini": 0.2,
+    "fin": 32.4
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,15 s; empieza a bajar hacia 0,2 s. Después: Queda de pie hacia 31,9–32,0 s tras la 23.ª y en los últimos fotogramas (32,2–32,33 s) empieza a flexionar de nuevo; el vídeo se corta ahí.",
+   "nota_anotadores": "Repeticiones rápidas (≈1,4 s cada una). Incompleta: la última, solo el arranque de la bajada antes del corte. serie_fin_s es el final del vídeo. A ratos se ve parte de otra persona en el borde izquierdo; bancos y torre de poleas detrás. | Vídeo de baja resolución (348×624), ritmo rápido (≈1,4 s por repetición), revisado con tiras ampliadas. Incompleta = bajada final apenas iniciada (desde ≈32,1 s). En los primeros segundos asoma otra persona por el borde izquierdo. Máquinas y bancos al fondo. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-003-squat-frente": {
+   "reps": {
+    "completas": 20,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 20,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 20,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    0.7,
+    2.2,
+    3.7,
+    5.1,
+    6.7,
+    8.3,
+    9.9,
+    11.5,
+    13.0,
+    14.5,
+    16.1,
+    17.6,
+    19.1,
+    20.7,
+    22.1,
+    23.7,
+    25.3,
+    26.7,
+    28.3,
+    29.9
+   ],
+   "serie": {
+    "ini": 0.2,
+    "fin": 31.2
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,13 s; empieza a bajar hacia 0,2 s. Después: De pie de ≈30,5 a 30,8 s tras la 20.ª; vuelve a bajar desde ≈30,9 s y el vídeo se corta a mitad de bajada (31,13 s).",
+   "nota_anotadores": "Incompleta: la última, cortada por el final a mitad de la bajada (no llega al fondo). serie_fin_s es el final del vídeo. Espejo a la derecha, estantes de mancuernas; fotogramas movidos. | Vista frontal, ritmo rápido (≈1,5 s). Incompleta = bajada final (desde ≈30,9 s), cortada antes de llegar abajo. Mancuernero al fondo; algunos fotogramas emborronados en la zona de piernas. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-003-squat-lado": {
+   "reps": {
+    "completas": 19,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 19,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 19,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    1.45,
+    3.0,
+    4.5,
+    6.0,
+    7.6,
+    9.1,
+    10.6,
+    12.3,
+    13.8,
+    15.3,
+    16.9,
+    18.4,
+    20.0,
+    21.5,
+    23.0,
+    24.5,
+    26.1,
+    27.6,
+    29.2
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 30.5
+   },
+   "preparacion": "Antes: No hay nada antes: el vídeo empieza ya en el fondo de una sentadilla (t=0) y queda de pie hacia 0,6 s. Después: De pie de ≈29,9 a 30,1 s tras la 19.ª; vuelve a bajar desde ≈30,2 s y el vídeo se corta a mitad de bajada (30,46 s).",
+   "nota_anotadores": "Incompletas: la primera (el vídeo empieza en el fondo, t≈0; solo se ve la subida) y la última (cortada a mitad de bajada). serie_ini/serie_fin son el principio y el final del vídeo. Otra persona (camiseta verde, pantalón corto azul) justo detrás, solapada con el sujeto, en una máquina de poleas; espejo; algunos fotogramas totalmente difuminados. | Vista lateral, ritmo rápido (≈1,55 s), revisado con tiras ampliadas. Incompletas = la primera (empieza ya abajo) y la última (acaba bajando). Hay otra persona (camiseta verde) de pie justo detrás, parcialmente tapada por el sujeto, y más gente al fondo (espejo/sala). Varios fotogramas emborronados. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-004-squat-diag": {
+   "reps": {
+    "completas": 12,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 12,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 12,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.2,
+    3.9,
+    6.8,
+    9.6,
+    12.4,
+    15.1,
+    17.7,
+    20.6,
+    23.3,
+    26.2,
+    29.0,
+    31.8
+   ],
+   "serie": {
+    "ini": 0.3,
+    "fin": 32.8
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,25 s; empieza a bajar hacia 0,3 s. Después: Queda de pie hacia 32,8 s y sigue de pie hasta el final (33,4 s).",
+   "nota_anotadores": "Repeticiones lentas (≈2,8 s) con las piernas muy abiertas. Suelo de madera, bancos y máquinas detrás, luz fuerte arriba a la izquierda. | Vista diagonal, sala oscura. Sentadilla con pies muy separados y manos juntas al pecho; ritmo lento (≈2,8 s). Máquinas al fondo."
+  },
+  "mv-004-squat-frente": {
+   "reps": {
+    "completas": 11,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 11,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 11,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.1,
+    3.8,
+    6.6,
+    9.5,
+    12.2,
+    15.0,
+    17.6,
+    20.6,
+    23.3,
+    26.2,
+    29.1
+   ],
+   "serie": {
+    "ini": 0.2,
+    "fin": 31.1
+   },
+   "preparacion": "Antes: De pie en t=0 (piernas abiertas, manos juntas); empieza a bajar hacia 0,2 s. Después: De pie de ≈30,1 a 30,7 s tras la 11.ª; desde ≈30,8 s empieza a bajar otra vez y el vídeo se corta (31,1 s) al principio de la bajada.",
+   "nota_anotadores": "Incompleta: la última, cortada por el final al empezar la bajada (no llega al fondo). serie_fin_s es el final del vídeo. Piernas muy abiertas, marco de cruce de poleas y ventana detrás; no hay otra persona. | Vista frontal, nítida. Pies muy separados, manos juntas al pecho; ritmo lento (≈2,8 s). Incompleta = bajada final (desde ≈30,8 s). Máquina multipower y banco detrás. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-004-squat-lado": {
+   "reps": {
+    "completas": 10,
+    "incompletas": 2,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 10,
+     "incompletas": 2
+    },
+    "anotador_2": {
+     "completas": 10,
+     "incompletas": 2
+    }
+   },
+   "momentos_s": [
+    3.0,
+    5.9,
+    8.8,
+    11.4,
+    14.2,
+    17.0,
+    19.8,
+    22.6,
+    25.4,
+    28.2
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 31.7
+   },
+   "preparacion": "Antes: No hay nada antes: el vídeo empieza ya en el fondo de una sentadilla (abajo de 0 a ≈0,5 s) y queda de pie hacia 1,2 s; la primera completa empieza a bajar hacia 2,1 s. Después: De pie de ≈29,2 a 29,9 s tras la 10.ª; baja otra (fondo ≈30,8 s) y en el último fotograma (31,66 s) está casi de pie pero con las rodillas aún algo flexionadas.",
+   "nota_anotadores": "Incompletas: la primera (el vídeo empieza en el fondo; solo se ve la subida) y la última (subida sin terminar al cortarse el vídeo; su fondo sí se ve, ≈30,8 s). serie_ini/serie_fin son el principio y el final del vídeo. Gimnasio grande de paredes amarillas con otras personas lejos al fondo; plataforma de step detrás; parches grandes de difuminado. | Vista lateral. Incompletas = la primera (empieza ya abajo) y la última (fondo ≈30,9 s, cortada durante la subida; un contador con umbral laxo podría contarla). Al fondo, lejos, hay otra persona de pie (camiseta blanca). Ritmo ≈2,8 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera.",
+   "dudosa": "anotador 1: La última repetición (fondo ≈30,8 s) está casi de pie en el último fotograma (31,66 s), con el tronco ya casi erguido pero las rodillas todavía flexionadas: 10 u 11 completas."
+  },
+  "mv-005-squat-diag": {
+   "reps": {
+    "completas": 13,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 13,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 13,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    0.9,
+    3.2,
+    5.5,
+    7.8,
+    10.1,
+    12.5,
+    14.9,
+    17.2,
+    19.5,
+    21.7,
+    24.1,
+    26.4,
+    28.9
+   ],
+   "serie": {
+    "ini": 0.1,
+    "fin": 29.7
+   },
+   "preparacion": "Antes: En t=0 está de pie (juntando las manos) y empieza a bajar enseguida (≈0,1 s). Después: Queda de pie hacia 29,7 s y sigue de pie hasta el final (31,3 s).",
+   "nota_anotadores": "Camiseta rosa y pantalón largo negro. Banco y mancuernas en el suelo detrás, luz fuerte arriba a la izquierda; parches de difuminado en algunos fotogramas. | Vista diagonal, sala oscura con foco arriba; bastantes fotogramas emborronados. Mancuernas en el suelo y banco detrás. Ritmo ≈2,3 s."
+  },
+  "mv-005-squat-frente": {
+   "reps": {
+    "completas": 13,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 13,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 13,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.35,
+    3.7,
+    5.9,
+    8.3,
+    10.6,
+    12.9,
+    15.3,
+    17.6,
+    19.9,
+    22.1,
+    24.5,
+    26.8,
+    29.3
+   ],
+   "serie": {
+    "ini": 0.35,
+    "fin": 30.1
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,3 s; empieza a bajar hacia 0,35 s. Después: Queda de pie hacia 30,1 s y sigue de pie hasta el final (31,2 s).",
+   "nota_anotadores": "Muchos fotogramas con parches grandes de difuminado sobre el tronco y las piernas, pero la altura de la cabeza se sigue bien. Espejo/máquina detrás con el reflejo de una persona; mancuerna en el suelo. | Vista frontal; casi todos los fotogramas tienen el cuerpo muy difuminado, pero se distingue bien de pie/abajo. Mancuerna en el suelo detrás, máquina al fondo. Ritmo ≈2,3 s."
+  },
+  "mv-005-squat-lado": {
+   "reps": {
+    "completas": null,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 18,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 18,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.5,
+    3.1,
+    4.8,
+    6.4,
+    8.0,
+    9.6,
+    11.3,
+    12.9,
+    14.6,
+    16.2,
+    17.9,
+    19.6,
+    21.2,
+    22.9,
+    24.5,
+    26.3,
+    28.0,
+    29.8
+   ],
+   "serie": null,
+   "preparacion": "Antes: De pie de 0 a ≈0,6 s; empieza a bajar hacia 0,7 s. Después: Queda de pie hacia 30,5 s y el vídeo acaba de pie (30,8 s); de pie mantiene siempre el tronco algo inclinado.",
+   "nota_anotadores": "ATENCIÓN: este archivo es idéntico byte a byte a mv-006-squat-lado.mp4 (mismo md5 y mismo tamaño), y la persona lleva la ropa de los vídeos mv-006 (camiseta blanca, pantalón corto azul), no la de mv-005 diag/frente (camiseta rosa, pantalón negro); parece un vídeo duplicado o mal asignado. El conteo en sí es claro. Repeticiones rápidas (≈1,65 s). Gimnasio grande con varias personas al fondo; mancuernas en el suelo; varios fotogramas totalmente difuminados (p. ej. 7,8, 8,6, 9,6, 11,4, 14,6–14,8, 16,4, 18,0, 24,4–24,6, 26,2 y 28,2 s). | ATENCIÓN: mv-005-squat-lado.mp4 y mv-006-squat-lado.mp4 son el MISMO archivo (bytes idénticos, mismo md5 bc583249…); la ropa (camiseta blanca con franja, pantalón corto azul marino) es la de la persona de mv-006, no la de mv-005 (camiseta rosa, pantalón largo negro). Vista lateral con cámara en mano (se mueve y cambia el encuadre; varios fotogramas totalmente emborronados). De pie mantiene el tronco inclinado y rodillas algo flexionadas. Mancuernas en el suelo y mucha gente al fondo. Ritmo ≈1,65 s. Revisado con tiras ampliadas.",
+   "dudosa": "EXCLUIDO: el archivo es idéntico byte a byte a mv-006-squat-lado (mismo md5) y muestra a la persona 006, no a la 005: el conjunto lo trae duplicado. Se cuenta solo como mv-006-squat-lado."
+  },
+  "mv-006-squat-diag": {
+   "reps": {
+    "completas": 18,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 18,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 18,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.9,
+    3.5,
+    5.1,
+    6.7,
+    8.3,
+    9.9,
+    11.5,
+    13.3,
+    14.9,
+    16.6,
+    18.3,
+    19.9,
+    21.5,
+    23.2,
+    24.9,
+    26.6,
+    28.5,
+    30.2
+   ],
+   "serie": {
+    "ini": 1.1,
+    "fin": 30.8
+   },
+   "preparacion": "Antes: De pie de 0 a ≈1,0 s (sube los brazos); empieza a bajar hacia 1,1 s. Después: Queda de pie hacia 30,8 s y el vídeo acaba de pie (31,1 s).",
+   "nota_anotadores": "Camiseta blanca con franja y pantalón corto azul; brazos extendidos al frente. Repeticiones rápidas (≈1,65 s). Máquinas detrás; un fotograma totalmente difuminado (≈20,4 s). | Vista diagonal. Brazos extendidos al frente durante toda la serie. Máquinas al fondo; algún fotograma suelto totalmente emborronado. Ritmo ≈1,65 s."
+  },
+  "mv-006-squat-frente": {
+   "reps": {
+    "completas": 17,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 17,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 17,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.1,
+    3.9,
+    5.5,
+    7.1,
+    8.7,
+    10.3,
+    12.0,
+    13.6,
+    15.3,
+    16.9,
+    18.6,
+    20.3,
+    21.9,
+    23.6,
+    25.2,
+    26.9,
+    28.7
+   ],
+   "serie": {
+    "ini": 1.2,
+    "fin": 30.5
+   },
+   "preparacion": "Antes: De pie con las manos en la cintura de 0 a ≈1,0 s; empieza a bajar hacia 1,2 s. Después: De pie de ≈29,4 a 29,9 s tras la 17.ª; baja otra vez desde ≈30,0 s y el vídeo se corta (30,5 s) cuando está llegando al fondo (≈30,4 s).",
+   "nota_anotadores": "Incompleta: la última, cortada por el final cuando llega abajo (≈30,4 s), sin subida. serie_fin_s es el final del vídeo. Espejo/cristal detrás con reflejos, banco; algunos fotogramas difuminados. | Vista frontal. Incompleta = la última (n.º 18): el vídeo acaba en el punto más bajo o muy cerca (≈30,4 s), sin subida. Máquinas al fondo; algunos fotogramas emborronados. Ritmo ≈1,65 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-006-squat-lado": {
+   "reps": {
+    "completas": 18,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 18,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 18,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.5,
+    3.1,
+    4.8,
+    6.4,
+    8.0,
+    9.6,
+    11.3,
+    12.9,
+    14.6,
+    16.2,
+    17.9,
+    19.6,
+    21.2,
+    22.9,
+    24.5,
+    26.3,
+    28.0,
+    29.8
+   ],
+   "serie": {
+    "ini": 0.7,
+    "fin": 30.5
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,6 s; empieza a bajar hacia 0,7 s. Después: Queda de pie hacia 30,5 s y el vídeo acaba de pie (30,8 s); de pie mantiene siempre el tronco algo inclinado.",
+   "nota_anotadores": "ATENCIÓN: este archivo es idéntico byte a byte a mv-005-squat-lado.mp4 (mismo md5 y mismo tamaño); el conteo es por tanto el mismo. La ropa (camiseta blanca, pantalón corto azul) coincide con la de mv-006 diag/frente. Repeticiones rápidas (≈1,65 s). Gimnasio grande con varias personas al fondo; mancuernas en el suelo; varios fotogramas totalmente difuminados (p. ej. 7,8, 8,6, 9,6, 11,4, 14,6–14,8, 16,4, 18,0, 24,4–24,6, 26,2 y 28,2 s). | ATENCIÓN: mv-005-squat-lado.mp4 y mv-006-squat-lado.mp4 son el MISMO archivo (bytes idénticos, mismo md5 bc583249…); la ropa (camiseta blanca con franja, pantalón corto azul marino) es la de la persona de mv-006, no la de mv-005 (camiseta rosa, pantalón largo negro). Vista lateral con cámara en mano (se mueve y cambia el encuadre; varios fotogramas totalmente emborronados). De pie mantiene el tronco inclinado y rodillas algo flexionadas. Mancuernas en el suelo y mucha gente al fondo. Ritmo ≈1,65 s. Revisado con tiras ampliadas."
+  },
+  "mv-007-squat-diag": {
+   "reps": {
+    "completas": null,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 0,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 0,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": null,
+   "serie": null,
+   "preparacion": "Antes: No hay sentadillas en el vídeo. Después: No hay sentadillas en el vídeo.",
+   "nota_anotadores": "Ejercicio distinto del esperado y con peso: remo inclinado con mancuernas (camiseta amarilla, pantalón largo claro de rayas). No hay ciclos de flexión de rodillas. Ciclo del remo ≈1,65 s; mancuernas abajo aprox. en 0,1, 1,6, 3,0, 5,0, 6,7, 8,4, 10,2, 12,0, 13,5, 15,1, 16,7, 18,3, 19,9, 21,6, 23,2, 24,9, 26,4, 28,0, 29,6 y 31,2 s (tiempos aproximados, hay muchos fotogramas totalmente difuminados). serie_ini/serie_fin van a null porque no hay serie de sentadillas. Máquinas detrás. | Vídeo mal etiquetado como sentadilla: ejercicio distinto y CON peso (dos mancuernas). No hay flexión de rodillas apreciable ni la persona llega a ponerse erguida en ningún momento. Máquinas al fondo; muchos fotogramas emborronados. Revisado con tiras ampliadas de todo el vídeo.",
+   "dudosa": "EXCLUIDO: no es una sentadilla. Los dos anotadores ven un remo inclinado con mancuernas (unos 19 ciclos); el conjunto lo trae mal etiquetado."
+  },
+  "mv-007-squat-frente": {
+   "reps": {
+    "completas": 15,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 15,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 15,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    1.3,
+    3.5,
+    5.7,
+    7.6,
+    9.7,
+    11.8,
+    13.9,
+    15.9,
+    18.1,
+    20.1,
+    22.3,
+    24.1,
+    26.3,
+    28.3,
+    30.3
+   ],
+   "serie": {
+    "ini": 0.5,
+    "fin": 30.8
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,4 s; empieza a bajar hacia 0,5 s. Después: Queda de pie hacia 30,8 s y el vídeo acaba de pie (31,1 s).",
+   "nota_anotadores": "Camiseta amarilla, manos juntas. Muchos fotogramas con parches de difuminado sobre el cuerpo, pero la altura de la cabeza se sigue bien. Máquina con espejo/cristal detrás. | Vista frontal. Bastantes fotogramas emborronados, pero se distingue bien de pie/abajo. Máquinas al fondo. Ritmo ≈2,05 s."
+  },
+  "mv-007-squat-lado": {
+   "reps": {
+    "completas": 15,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 15,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 15,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.4,
+    4.5,
+    6.6,
+    8.5,
+    10.7,
+    12.7,
+    14.8,
+    16.9,
+    19.0,
+    21.2,
+    23.0,
+    25.1,
+    27.1,
+    29.0,
+    31.15
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 31.8
+   },
+   "preparacion": "Antes: No hay nada antes: el vídeo empieza ya en el fondo de una sentadilla (abajo de 0 a ≈0,5 s) y queda de pie hacia 1,05 s; la primera completa empieza a bajar hacia 1,7 s. Después: Queda de pie hacia 31,8 s, en los tres últimos fotogramas (31,8–31,93 s).",
+   "nota_anotadores": "Incompleta: la primera, cortada por el inicio (el vídeo empieza en el fondo; solo se ve la subida). serie_ini_s=0 porque el vídeo empieza en plena repetición. La última completa (fondo ≈31,15 s) termina de pie solo ≈0,2 s antes del final, pero se ve claramente de pie. Toma lateral a contraluz en una sala grande con máquinas; muchos parches de difuminado. | Vista lateral, lejos y a contraluz; muchos fotogramas con el cuerpo emborronado. Incompleta = la primera (el vídeo empieza ya abajo, manos junto a la cabeza). La última termina de pie justo antes del final. Nave grande con máquinas al fondo. Ritmo ≈2,05 s. Revisado con tiras ampliadas. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-008-squat-diag": {
+   "reps": {
+    "completas": 14,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 14,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 14,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.6,
+    4.9,
+    7.1,
+    9.1,
+    11.1,
+    13.3,
+    15.7,
+    17.9,
+    19.9,
+    21.9,
+    24.1,
+    26.3,
+    28.6,
+    30.8
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 31.5
+   },
+   "preparacion": "Antes: No hay nada antes: en t=0 la primera repetición ya está bajando (rodillas claramente flexionadas, entre un tercio y la mitad del descenso); toca fondo en ≈0,3–0,6 s y queda de pie hacia 1,2 s; la primera completa empieza a bajar hacia 1,9 s. Después: Queda de pie hacia 31,5 s y el vídeo acaba de pie (31,86 s).",
+   "nota_anotadores": "Incompleta: la primera, cortada por el inicio (bajada ya empezada en t=0). serie_ini_s=0 porque el vídeo empieza en plena repetición. Camiseta azul y pantalón corto marrón, manos juntas; máquinas detrás y otras personas (difuminadas) al fondo; mancuernas en el borde inferior derecho. | Vista diagonal, nítida. Incompleta = la primera (el vídeo empieza a media bajada; fondo ≈0,5 s; un contador podría contarla). Máquinas al fondo. Ritmo ≈2,15 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera.",
+   "dudosa": "anotador 1: La primera repetición empieza ya bajando en t=0 (fondo visible en ≈0,45 s) y se ve casi entera, solo falta el principio de la bajada: 14 o 15 completas según el criterio."
+  },
+  "mv-008-squat-frente": {
+   "reps": {
+    "completas": 14,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 14,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 14,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    1.0,
+    3.1,
+    5.4,
+    7.5,
+    9.6,
+    11.8,
+    13.9,
+    16.2,
+    18.3,
+    20.5,
+    22.5,
+    24.6,
+    26.9,
+    29.2
+   ],
+   "serie": {
+    "ini": 0.3,
+    "fin": 31.07
+   },
+   "preparacion": "Antes: De pie de 0 a ≈0,25 s (junta las manos); empieza a bajar hacia 0,3 s. Después: De pie de ≈30,0 a 30,5 s tras la 14.ª; junta las manos y desde ≈30,65 s empieza a bajar otra vez; el vídeo se corta (último fotograma 31,0 s) a media bajada.",
+   "nota_anotadores": "Incompleta: la última, cortada por el final a media bajada (no llega al fondo). serie_fin_s es el final del vídeo. Camiseta azul y pantalón corto marrón; máquina con cristal/espejo detrás, suelo de madera; no se aprecia otra persona cerca. | Vista frontal, nítida. Incompleta = bajada final (desde ≈30,55 s). Máquinas al fondo. Ritmo ≈2,15 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "mv-008-squat-lado": {
+   "reps": {
+    "completas": 14,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de fotogramas (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 14,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 14,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    2.05,
+    4.2,
+    6.3,
+    8.5,
+    10.5,
+    12.7,
+    15.0,
+    17.1,
+    19.1,
+    21.3,
+    23.5,
+    25.7,
+    27.9,
+    30.0
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 30.85
+   },
+   "preparacion": "Antes: No hay nada antes: el vídeo empieza ya en el fondo de una sentadilla (t≈0–0,1 s) y queda de pie hacia 0,55 s; la primera completa empieza a bajar hacia 1,25 s. Después: Queda de pie hacia 30,85 s y sigue de pie hasta el final (31,33 s).",
+   "nota_anotadores": "Incompleta: la primera, cortada por el inicio (el vídeo empieza en el fondo; solo se ve la subida). serie_ini_s=0 porque el vídeo empieza en plena repetición. Toma lateral a contraluz con bastantes fotogramas totalmente difuminados (p. ej. 1,8, 4,2, 21,0, 21,6–21,8, 22,8, 23,2 y 25,0–25,6 s); el fondo de ≈25,7 s se apoya en un fotograma nítido (25,8 s) y en el ritmo regular (≈2,15 s por repetición). Gimnasio grande de paredes amarillas con máquinas al fondo; no se aprecia otra persona cerca. | Vista lateral a contraluz; muchos fotogramas emborronados. Incompleta = la primera (el vídeo empieza ya abajo). Nave grande con máquinas al fondo. Ritmo ≈2,15 s. Nota de criterio: serie_ini_s y serie_fin_s delimitan solo las repeticiones completas; el tramo de la repetición cortada queda fuera."
+  },
+  "cm-pb-yourmove": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo en una tira de 5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "momentos_s": [
+    4.4,
+    9.2,
+    14.4
+   ],
+   "serie": {
+    "ini": 1.5,
+    "fin": 14.6
+   },
+   "preparacion": "Antes: 1,5 s con la barra arriba y los brazos estirados (ya está tumbado; no se ve cómo coge la barra). Después: nada, el vídeo acaba al llegar arriba la tercera.",
+   "limitaciones": "Demostración en estudio con fondo blanco, discos vistos en oblicuo (elipses). No es un gimnasio real.",
+   "dudosa": "la tercera llega arriba en los dos últimos fotogramas (14,4-14,6 s de 14,84): 3, o 2 completas y 1 cortada"
+  },
+  "cm-remo-fitnessscape": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 1,
+    "origen": "contadas a ojo en una tira de 6 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "momentos_s": [
+    2.2,
+    4.2
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 5.1
+   },
+   "vista": "diag",
+   "preparacion": "Antes: nada, el vídeo empieza con la barra ya arriba (el final de una repetición anterior). Después: nada, acaba con la barra abajo.",
+   "limitaciones": "Demostración de 5 s en estudio. Desde 1,3 s un rótulo tapa la parte baja derecha de la imagen. Discos vistos en oblicuo.",
+   "dudosa": "2 tirones completos (suben a 2,2 y 4,2 s); el vídeo empieza a mitad de otro, del que solo se ve la bajada: 2, o 3 para quien cuente bajadas"
   }
  }
 }
