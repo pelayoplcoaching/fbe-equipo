@@ -9,7 +9,7 @@ pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 ## 0 bis. Tercera vuelta: sin vídeos propios (23/12/2026)
 
 No va a haber vídeos propios: todo lo que dependía de ellos se cubre aquí con material público, o se dice que no se puede.
-Este apartado es posterior al 0 y lo sustituye donde no coincidan.
+Este apartado es posterior al 0 y lo sustituye donde no coincidan. **Lo último está en 0 bis.8** (series de varias repeticiones).
 
 ### 0 bis.1 Qué se ha buscado y qué ha salido
 
@@ -120,6 +120,55 @@ lenta que la primera», sin número.
   thrust, press militar con barra y vídeo con RPE.
 - El punto 15 (rodillas) sigue pendiente: la app no tiene la función.
 - En el entorno se han permitido dos sitios más para poder bajar esto: `www.dvidshub.net` y su servidor de vídeo.
+
+### 0 bis.8 Ampliación del mismo día: series de varias repeticiones con barra
+
+Una segunda búsqueda en DVIDS sí encontró series de varias repeticiones. Lo que dice este apartado corrige a 0 bis.2 y
+0 bis.7 donde decían «ninguna serie de varias». Con esto el banco tiene **1.010 vídeos y 516 series contadas**.
+
+| Material nuevo (dominio público) | Qué es | Tomas |
+|---|---|---|
+| Demostraciones de los Marines, 2017 (Capt. Matthew Holfinger) | Una persona, gimnasio real, cámara fija, cuerpo entero, de pie junto a la barra antes de empezar. Sentadilla trasera (7 reps), frontal (5), lateral (5), sobre la cabeza (6), búlgara (4), peso muerto (5) y rumano (3) | 7 |
+| Demostraciones de los Marines, 2018 (mismo autor) | Press de banca, press inclinado, remo con barra, buenos días, push press, peso muerto rumano y **press militar de pie**, 3 reps cada una. **Pantalla partida**: dos vistas a media altura, la persona se ve pequeña | 7 |
+| Prueba de peso muerto a 3 repeticiones del ejército (Jason Norris) | Barra hexagonal, al aire libre, con gente alrededor, cámara en mano. 27 tomas; entran las 14 con un solo levantador y cuerpo entero (de 1 a 9 reps) | 14 |
+
+Dos anotadores independientes coincidieron en el recuento de todas. Quedan fuera una con goma en vez de barra, otra con
+dos ejercicios seguidos, 9 primeros planos, 3 tomas con varios levantadores seguidos y 1 mitad primer plano.
+
+**Contador, como está hoy:**
+
+| | Tomas | Reps reales | Marca | Exactas | ±1 | De más antes / después de la serie |
+|---|---|---|---|---|---|---|
+| Demostraciones 2017, cámara fija y cuerpo entero | 7 | 35 | 42 | 4 | 4 | 3 / 1 |
+| · de ellas, las 4 sentadillas a dos piernas | 4 | 23 | 23 | **4** | 4 | 0 / 0 |
+| · peso muerto, rumano y búlgara | 3 | 12 | 19 | 0 | 0 | 3 / 1 |
+| Demostraciones 2018, pantalla partida | 7 | 21 | 38 | 0 | 2 | 13 / 6 |
+| Peso muerto a 3 reps, cámara en mano | 14 | 54 | 57 | 2 | 8 | 13 / 6 |
+
+- **Sentadilla con barra, bien grabada: 4 de 4 exactas** (7, 5, 5 y 6 repeticiones), sin contar nada antes ni después. Es
+  el mejor resultado del contador con barra en todo el banco.
+- **Peso muerto sigue fallando** incluso con cámara fija, de lado y cuerpo entero: marca 8 donde hay 5 (las 3 de más,
+  dentro de la serie), y 5 donde hay 3 en el rumano. En las 14 tomas con barra hexagonal: 2 exactas; en unas cuenta de
+  más (10 por 7) y en otras de menos (5 por 9, 1 por 3).
+- Las de pantalla partida no son una prueba justa: nadie graba así y hay dos figuras en imagen. Se anotan pero no deben
+  pesar en la decisión. Aun así, lo único que hay de press de banca (marca 12 por 3) y de press militar de pie (4 por 3).
+- Modo experimental: en estas 28 tomas da lo mismo que el normal. En todo el banco sigue mejorando 45 series y empeorando 0.
+- Ajustes, en todo el banco (516 series): `esperarSerie` no cambia ninguna; `sinSueltas` mejora 26 y empeora 10;
+  `finCompleto` mejora 7 y empeora 3; `dosMunecas` mejora 16 y empeora 2. Total del contador: 269 exactas y 361 dentro de ±1.
+
+**Disco y seguimiento** en el peso muerto de demostración (disco negro visto redondo, de lado): «Buscarlo solo» lo
+encuentra en los 2 fotogramas anotados; el seguidor, tocando el disco, lo sigue el 98 % de la toma y cuenta **5 de 5**
+repeticiones, donde el contador por puntos del cuerpo marca 8. Total del banco: 49 de 89 discos redondos (55 %),
+78 propuestas falsas en 1.468 fotogramas sin disco redondo (5,3 %).
+
+**Qué cambia:**
+
+- Con barra, el contador vale para sentadilla bien encuadrada y no vale todavía para peso muerto. La recomendación sigue
+  siendo «experimental», pero ya se puede decir por ejercicio.
+- En peso muerto visto de lado con el disco redondo, contar con el disco funciona donde los puntos del cuerpo fallan
+  (una sola toma: es una pista, no una prueba).
+- Press de banca desde antes de tumbarse, hip thrust y vídeo con RPE siguen sin cubrir. Press militar con barra: solo la
+  toma de pantalla partida.
 
 ## 0. Segunda vuelta (v0.371.0): lo conseguido, lo medido y lo que recomiendo
 

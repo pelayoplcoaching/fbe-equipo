@@ -251,9 +251,9 @@ function dvids() {
     const orig = join(ORIGINALES, 'dvids', 'tomas', `${c.id}.mp4`); if (!existsSync(orig)) { console.log(`· DVIDS: falta tomas/${c.id}.mp4`); continue; }
     const destino = join(asegurar(join(VIDEOS, c.carpeta)), `${c.id}.mp4`);
     if (!hecho(destino)) copiar(orig, destino);
-    videos.push({ id: c.id, archivo: `${c.carpeta}/${c.id}.mp4`, fuente: 'dvids', url: c.url, autor: c.autor, licencia: 'Dominio público (obra del Gobierno de EE. UU.)', original: `dvids/${c.video}.mp4`, recorte: { ini: c.corte[0], fin: c.corte[1], nota: 'toma continua del montaje, de corte a corte' },
+    videos.push({ id: c.id, archivo: `${c.carpeta}/${c.id}.mp4`, fuente: 'dvids', url: c.url, autor: c.autor, licencia: 'Dominio público (obra del Gobierno de EE. UU.)', original: `dvids/${c.video}.mp4`, recorte: c.corte ? { ini: c.corte[0], fin: c.corte[1], nota: 'toma continua del montaje, de corte a corte' } : null,
       ejercicio: c.ejercicio, ejercicio_app: c.ejercicio_app, etiqueta_fuente: null, ...datos(destino), serie: null, vista: c.vista ?? null, vista_origen: c.vista ? 'anotado mirando el vídeo' : null,
-      reps: { completas: null, incompletas: null, origen: null }, barra: true, kg: null, rpe: null, rir: null, atleta: c.id, nota: c.nota || null, velocidad_fiable: false });
+      reps: { completas: null, incompletas: null, origen: null }, barra: c.barra ?? true, kg: null, rpe: null, rir: null, atleta: c.atleta || c.id, nota: c.nota || null, velocidad_fiable: false });
   }
   if (lista.length) console.log(`· DVIDS: ${videos.filter((v) => v.fuente === 'dvids').length} tomas`);
 }

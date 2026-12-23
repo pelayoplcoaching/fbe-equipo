@@ -12,13 +12,16 @@ AGENTE="validacion-interna/1.0"
 # id de la ficha (https://www.dvidshub.net/video/<id>) · estos cuatro se separan en tomas. Otros nueve se bajaron, se miraron y no se usan:
 # planos cortos, a oscuras o sin levantamientos seguidos; y el 605110 (Warrior Games 2018) figura como «Courtesy Video»,
 # sin autor militar identificado: aunque la ficha dice dominio público, puede tener derechos de terceros y se deja fuera.
-USADOS="963217 1032557 961680 943123"
+USADOS="963217 1032557 961680 943123 892958"
+# demostraciones de un ejercicio con barra, de una sola toma y cámara fija (Marine Corps TECOM): se usan enteras, tal cual
+ENTEROS="548423 548426 548428 548431 548433 548435 548436 548437 639911 639914 639920 639922 639925 639927 639930 639931"
+bajar() { id=$1; [ -s "$D/$id.mp4" ] && return 0
+  url=$(curl -sL -m 60 -A "$AGENTE" "https://www.dvidshub.net/video/$id" | grep -oE "https://d34w7g4gy10iej.cloudfront.net/[^\"' ]+\.mp4" | head -1)
+  [ -n "$url" ] || { echo "· $id: no encuentro el archivo en la ficha"; return 1; }
+  curl -s -m 900 -A "$AGENTE" -o "$D/$id.mp4" "$url"; sleep 3; }
+for id in $ENTEROS; do bajar $id || continue; [ -e "$T/dv-$id-0000.mp4" ] || ln "$D/$id.mp4" "$T/dv-$id-0000.mp4" 2>/dev/null || cp "$D/$id.mp4" "$T/dv-$id-0000.mp4"; done
 for id in $USADOS; do
-  if [ ! -s "$D/$id.mp4" ]; then
-    url=$(curl -sL -m 60 -A "$AGENTE" "https://www.dvidshub.net/video/$id" | grep -oE "https://d34w7g4gy10iej.cloudfront.net/[^\"' ]+\.mp4" | head -1)
-    [ -n "$url" ] || { echo "· $id: no encuentro el archivo en la ficha"; continue; }
-    curl -s -m 900 -A "$AGENTE" -o "$D/$id.mp4" "$url"; sleep 3
-  fi
+  bajar $id || continue
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$D/$id.mp4")
   # cortes de montaje: cambio brusco de imagen (umbral 0,30 sobre el vídeo reducido a 320 px de ancho)
   cortes=$(ffmpeg -nostdin -v info -i "$D/$id.mp4" -vf "scale=320:-2,select='gt(scene,0.30)',showinfo" -an -f null - 2>&1 | grep -oE "pts_time:[0-9.]+" | cut -d: -f2 | tr '\n' ' ')

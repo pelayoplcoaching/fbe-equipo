@@ -1742,6 +1742,65 @@
      "dudosa": "pila derecha cortada por el borde derecho"
     }
    ]
+  },
+  "dv-548431-0000": {
+   "nota": "DVIDS: demostración de peso muerto en gimnasio real, cámara fija, vista de lado, discos negros vistos redondos. Anotado a ojo sobre dos fotogramas con cuadrícula, antes de pasar el detector.",
+   "fotogramas": [
+    {
+     "t": 10.0,
+     "seguir": true,
+     "momento": "agachado con la barra en el suelo, antes de la serie",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.544,
+      "y": 0.85,
+      "r": 0.066
+     },
+     "disco2": {
+      "x": 0.635,
+      "y": 0.686,
+      "r": 0.044,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "aro de baloncesto al fondo",
+       "x": 0.56,
+       "y": 0.07,
+       "r": 0.02
+      }
+     ],
+     "dudosa": null
+    },
+    {
+     "t": 22.5,
+     "control": true,
+     "momento": "arriba, barra bloqueada",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.543,
+      "y": 0.556,
+      "r": 0.065
+     },
+     "disco2": {
+      "x": 0.64,
+      "y": 0.48,
+      "r": 0.04,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "aro de baloncesto al fondo",
+       "x": 0.56,
+       "y": 0.07,
+       "r": 0.02
+      }
+     ],
+     "dudosa": null
+    }
+   ]
   }
  }
 }

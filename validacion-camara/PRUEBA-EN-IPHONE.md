@@ -101,6 +101,7 @@ En una serie larga (más de un minuto): ¿el número va con retraso?, ¿se calie
 
 Es lo más importante que ha salido en la última vuelta del banco: en 23 levantamientos de competición de una repetición,
 grabados desde antes de coger la barra hasta después de dejarla, el contador marcó 63. En peso muerto no acertó ninguno de 12.
+En cambio, en 4 series de sentadilla con cámara fija y cuerpo entero acertó las 4. Lo que más interesa comprobar es el peso muerto.
 
 Con sentadilla, press de banca y peso muerto con barra: pulsa grabar **antes de acercarte a la barra**, colócate, haz la
 serie, deja la barra, aléjate y entonces para. En la columna `nota` apunta cuánto marcaba justo antes de la primera
