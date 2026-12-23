@@ -42,18 +42,26 @@ private func letraDeCifras(_ cuerpo: CGFloat, estrecha: Bool) -> UIFont {
     return UIFont(descriptor: d, size: cuerpo)
 }
 
+/// El cristal se aclara o se oscurece solo, según lo que tenga debajo: un color claro de la casa lleva otro para cuando está claro
+private func segun(_ color: UIColor?, enClaro: UIColor?) -> UIColor? {
+    guard let color, let enClaro else { return color }
+    return UIColor { $0.userInterfaceStyle == .light ? enClaro : color }
+}
+
 /// El aro: el carril y lo que queda, desde arriba y como las agujas del reloj; recién apuntada la serie, con su visto
 @available(iOS 26.0, *)
 @MainActor
 private final class AroDescanso: UIView {
     private let carril = CAShapeLayer(), arco = CAShapeLayer(), visto = CAShapeLayer()
     private let grueso: CGFloat = 4.5
+    private var tinta = UIColor.label, base = UIColor.label
     override var intrinsicContentSize: CGSize { CGSize(width: 34, height: 34) }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         for c in [carril, arco, visto] { c.fillColor = nil; c.lineCap = .round; c.lineJoin = .round; layer.addSublayer(c) }
         carril.lineWidth = grueso; arco.lineWidth = grueso; visto.lineWidth = 3
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (yo: AroDescanso, _: UITraitCollection) in yo.colores() }
     }
     required init?(coder: NSCoder) { nil }
 
@@ -66,15 +74,19 @@ private final class AroDescanso: UIView {
         v.move(to: CGPoint(x: c.x - 5.4, y: c.y + 0.4)); v.addLine(to: CGPoint(x: c.x - 1.5, y: c.y + 4.3)); v.addLine(to: CGPoint(x: c.x + 5.8, y: c.y - 4))
         visto.path = v.cgPath
     }
-    func pintar(frac: CGFloat, color: UIColor, conVisto: Bool) {
+    func pintar(frac: CGFloat, color: UIColor, base: UIColor, conVisto: Bool) {
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        carril.strokeColor = UIColor.label.resolvedColor(with: traitCollection).withAlphaComponent(0.22).cgColor
-        arco.strokeColor = color.cgColor
+        tinta = color; self.base = base
+        colores()
         arco.strokeEnd = min(1, max(0, frac))
         arco.isHidden = frac <= 0
-        visto.strokeColor = color.cgColor
         visto.isHidden = !conVisto
         CATransaction.commit()
+    }
+    private func colores() {
+        let c = tinta.resolvedColor(with: traitCollection).cgColor
+        carril.strokeColor = base.resolvedColor(with: traitCollection).withAlphaComponent(0.22).cgColor
+        arco.strokeColor = c; visto.strokeColor = c
     }
 }
 
@@ -87,7 +99,8 @@ final class PastillaDescanso: UIView {
         /// Cuándo acaba (segundos desde 1970; 0: en pausa o acabado) y lo que dura entero; sin cuenta, la parte del aro llena
         var fin: Double, total: Double, frac: CGFloat
         var letra: CGFloat, cx: CGFloat, cy: CGFloat, alto: CGFloat, maximo: CGFloat
-        var arco: UIColor?, cifra: UIColor?, tinte: UIColor?
+        /// `tinte`: el color que la llena; `sobre`: el de la letra encima
+        var arco: UIColor?, cifra: UIColor?, enClaro: UIColor?, tinte: UIColor?, sobre: UIColor?
         var oscuro: Bool
 
         init?(_ o: [String: Any]) {
@@ -95,7 +108,7 @@ final class PastillaDescanso: UIView {
             estado = e; rotulo = o["rotulo"] as? String ?? ""; valor = o["valor"] as? String ?? ""
             fin = Double(numero(o, "fin")) / 1000; total = Double(numero(o, "total")); frac = numero(o, "frac")
             letra = numero(o, "letra"); cx = numero(o, "cx"); cy = numero(o, "cy"); alto = numero(o, "alto"); maximo = numero(o, "maximo")
-            arco = color(o, "arco"); cifra = color(o, "cifra"); tinte = color(o, "tinte")
+            arco = color(o, "arco"); cifra = color(o, "cifra"); enClaro = color(o, "enClaro"); tinte = color(o, "tinte"); sobre = color(o, "sobre")
             oscuro = (o["oscuro"] as? NSNumber)?.boolValue ?? true
             guard alto > 0, maximo > 0 else { return nil }
         }
@@ -203,14 +216,17 @@ final class PastillaDescanso: UIView {
     private func pintar() {
         reloj?.invalidate(); reloj = nil
         guard let d = datos else { return }
-        rotulo.attributedText = NSAttributedString(string: d.rotulo.uppercased(), attributes: [.kern: 1.1, .foregroundColor: d.estado == "hecha" ? (d.arco ?? .label) : d.tinte == nil ? UIColor.secondaryLabel : UIColor.label.withAlphaComponent(0.85)])
+        let c: UIColor = segun(d.arco, enClaro: d.enClaro) ?? tintColor ?? UIColor.label
+        let encima: UIColor? = d.tinte == nil ? nil : (d.sobre ?? UIColor.label)
+        let deRotulo: UIColor = d.estado == "hecha" ? c : (encima?.withAlphaComponent(0.85) ?? UIColor.secondaryLabel)
+        rotulo.attributedText = NSAttributedString(string: d.rotulo.uppercased(), attributes: [.kern: 1.1, .foregroundColor: deRotulo])
         rotulo.isHidden = d.rotulo.isEmpty
         cifra.font = letraDeCifras(d.letra, estrecha: d.estado == "cuenta" || d.estado == "hecha")
-        cifra.textColor = d.cifra ?? .label
-        let c = d.arco ?? tintColor ?? .label
+        cifra.textColor = encima ?? segun(d.cifra, enClaro: d.enClaro) ?? UIColor.label
+        flecha.tintColor = encima?.withAlphaComponent(0.8) ?? UIColor.secondaryLabel
         guard d.fin > 0 else {
             cifra.text = d.valor
-            aro.pintar(frac: d.frac, color: c, conVisto: d.estado == "hecha")
+            aro.pintar(frac: d.frac, color: c, base: encima ?? UIColor.label, conVisto: d.estado == "hecha")
             return
         }
         contar(c)
@@ -226,7 +242,7 @@ final class PastillaDescanso: UIView {
             cifra.text = texto
             if visible && !cabia { colocar() }   // (de 10:00 a 9:59)
         }
-        aro.pintar(frac: d.total > 0 ? CGFloat(quedan / d.total) : 0, color: c, conVisto: d.estado == "hecha")
+        aro.pintar(frac: d.total > 0 ? CGFloat(quedan / d.total) : 0, color: c, base: .label, conVisto: d.estado == "hecha")
         guard quedan > 0 else { return }
         let t = Timer(timeInterval: max(0.05, quedan - (Double(n) - 0.5) + 0.01), repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.contar(c) } }
         t.tolerance = 0.03

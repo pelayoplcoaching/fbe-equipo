@@ -107,6 +107,12 @@ export async function probarPiezas({ navegador, check, base = 'http://localhost:
       const t0 = await pastilla.locator('.pst-valor').getAttribute('data-t');
       await p.waitForTimeout(3200);
       check(await p.evaluate(() => window.__piezas.pl.length) === antes && await pastilla.locator('.pst-valor').getAttribute('data-t') !== t0, 'mientras corre la cuenta, ni un mensaje');
+      // los diez últimos segundos: el dorado y, para cuando el cristal está claro, el dorado oscuro
+      await pastilla.evaluate((n) => n.setAttribute('data-sd-diez', ''));
+      const diez = await hasta((x) => !!x.descanso?.cifra);
+      check(/^#[0-9a-f]{6}$/.test(diez?.descanso.cifra || '') && diez.descanso.enClaro === '#7e5d00' && diez.descanso.cifra !== diez.descanso.enClaro, `en los diez últimos, la cifra lleva un color para cada cristal (${diez ? `${diez.descanso.cifra} y ${diez.descanso.enClaro}` : 'nada'})`);
+      await pastilla.evaluate((n) => n.removeAttribute('data-sd-diez'));
+      await hasta((x) => x.descanso && !x.descanso.cifra);
       await p.evaluate(() => window.__piezas.toca('descanso'));
       check(!!(await hasta((x) => x.descanso === null)) && await pastilla.count() === 0, 'tocarla vuelve al reloj grande y se quita');
       // al acabar, lo que toca, con el color de la casa
@@ -116,7 +122,7 @@ export async function probarPiezas({ navegador, check, base = 'http://localhost:
       for (let i = 0; i < 20 && await p.locator('.temporizador.fin').count() === 0; i++) await menos.click({ timeout: 1500 }).catch(() => {});
       await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       u = await hasta((x) => ['toca', 'otro', 'vamos'].includes(x.descanso?.estado), 5000);
-      check(!!u && u.descanso.fin === 0 && u.descanso.valor.length > 3 && /^#[0-9a-f]{6}$/.test(u.descanso.tinte), `al acabar, lo que toca, en morado (${u ? `${u.descanso.rotulo}: ${u.descanso.valor}, ${u.descanso.tinte}` : 'nada'})`);
+      check(!!u && u.descanso.fin === 0 && u.descanso.valor.length > 3 && /^#[0-9a-f]{6}$/.test(u.descanso.tinte) && u.descanso.sobre === '#ffffff', `al acabar, lo que toca, en morado (${u ? `${u.descanso.rotulo}: ${u.descanso.valor}, ${u.descanso.tinte}` : 'nada'})`);
       // el modo enfoque
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.getByRole('button', { name: 'Modo enfoque' }).click();

@@ -20,6 +20,9 @@ export function aHex(css) {
   return s;
 }
 const esClaro = (h) => !!h && 0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16) > 128;
+// (el cristal se aclara o se oscurece solo, según lo que tenga debajo: los colores claros de la casa, el dorado de los diez últimos
+// segundos y el verde de «hecha», llevan otro para cuando está claro; si no, no se leían)
+const ficha = (n) => aHex(getComputedStyle(raiz()).getPropertyValue(n).trim());
 const medio = (n) => Math.round(n * 2) / 2;
 // ¿Se ve? Está en la pantalla y lo que hay en su sitio es ella (con una hoja, el teclado de las series o el cartel encima, no)
 function caja(el) {
@@ -37,6 +40,7 @@ export function leerDescanso(b) {
   if (!v || !n || !arco) return null;
   const cs = getComputedStyle(b), cv = getComputedStyle(v), estado = b.dataset.pst || 'cuenta', fin = Number(b.dataset.fin) || 0;
   const lleno = estado === 'toca' || estado === 'otro' || estado === 'vamos';
+  const diez = b.hasAttribute('data-sd-diez'), enClaro = diez ? ficha('--oro-600') : estado === 'hecha' ? ficha('--verde-700') : null;
   const largo = parseFloat(arco.getAttribute('stroke-dasharray')) || 1;
   return {
     estado, fin, total: Number(b.dataset.total) || 0,
@@ -45,7 +49,9 @@ export function leerDescanso(b) {
     valor: estado === 'cuenta' && fin ? '' : v.dataset.t || '',
     frac: fin ? 0 : Math.round((1 - (parseFloat(arco.getAttribute('stroke-dashoffset')) || 0) / largo) * 1000) / 1000,
     letra: medio(parseFloat(cv.fontSize) || 22),
-    arco: aHex(getComputedStyle(arco).stroke), cifra: b.hasAttribute('data-sd-diez') ? aHex(cv.color) : null, tinte: lleno ? aHex(cs.backgroundColor) : null,
+    arco: aHex(getComputedStyle(arco).stroke), cifra: diez ? aHex(cv.color) : null, enClaro,
+    // (llena de color: el suyo y el de la letra que va encima)
+    tinte: lleno ? aHex(cs.backgroundColor) : null, sobre: lleno ? aHex(cs.color) : null,
     oscuro: esClaro(aHex(cs.color)), cx: medio(r.left + r.width / 2), cy: medio(r.top + r.height / 2), alto: medio(r.height), maximo: Math.max(120, innerWidth - 32),
   };
 }

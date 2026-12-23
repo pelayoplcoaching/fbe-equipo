@@ -43,9 +43,9 @@
 
 /* ------------------------------------------------------------------ Acabado */
 /* (1037) "!Vamos!" rozaba el aro por los dos lados: ahora cabe dentro con aire (fallo que ya estaba) */
-.sbella .temporizador.fin [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { font-size: min(calc(var(--letra-22) * 2), 11vw, var(--vamos, 11vw)); }
+.sbella .temporizador.fin [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { font-size: min(calc(var(--letra-22) * 2), 11vw); }
 /* (en el enfoque el aro es de 9,5 rem: con la letra de siempre se salia por los dos lados) */
-.sbella .temporizador.en-enfoque { --vamos: 2rem; }
+.sbella .temporizador.fin.en-enfoque [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { font-size: clamp(1.5rem, 8vw, 2rem); }
 /* (1038) El rotulo "Descanso terminado", en verde */
 .sbella .temporizador.fin [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--verde-300); }
 /* (1039) El lobo de "!Vamos!", con su resplandor */
