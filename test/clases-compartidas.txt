@@ -474,7 +474,7 @@ eliminada: estilos.css mensajes-a.css
 empezar-musica: diseno.css personal.css
 en-curso: belleza.css diseno.css estilos.css progreso-visual.css sesion-bella-a.css sesion-bella-c.css
 en-editor: coach-programar.css estilos.css
-en-enfoque: diseno.css estilos.css
+en-enfoque: diseno.css estilos.css sesion-bella-c.css
 en-medio: estilos.css pulido.css
 en-sesion: capitulos.css estilos.css
 en-tabla: atletas-lista.css coach-revisar.css

@@ -126,8 +126,10 @@ export async function probarPiezas({ navegador, check, base = 'http://localhost:
       const f = u?.pie, primero = await enf.locator('.enfoque-donde span').first().textContent();
       check(!!f && f.nombre === (await enf.locator('.enfoque-despues span').last().textContent()).trim() && f.rotulo === 'Después' && f.luego === true && f.lado >= 44 && f.x >= 15 && f.x + f.ancho <= 375.5 && f.y + f.alto <= 844,
         `el pie del enfoque: lo que viene después y sus dos botones (${f ? `${f.rotulo} ${f.nombre}` : 'nada'})`);
-      const medidas = await enf.evaluate((e) => { const c = e.querySelector('.enfoque-cuerpo'), q = e.querySelector('.enfoque-pie'); c.scrollTop = c.scrollHeight; const u2 = [...c.children].at(-1).getBoundingClientRect(); return { cuerpo: Math.round(c.getBoundingClientRect().bottom), alto: innerHeight, pie: q.getBoundingClientRect().top, ultimo: u2.bottom, se: getComputedStyle(q).opacity }; });
+      const medidas = await enf.evaluate((e) => { const c = e.querySelector('.enfoque-cuerpo'), q = e.querySelector('.enfoque-pie'); c.scrollTop = c.scrollHeight; const u2 = [...c.children].at(-1).getBoundingClientRect(); return { cuerpo: Math.round(c.getBoundingClientRect().bottom), alto: innerHeight, pie: q.getBoundingClientRect().top, ultimo: u2.bottom, se: [...new Set([...q.children].map((x) => getComputedStyle(x).opacity))].join() }; });
       check(medidas.cuerpo === medidas.alto && medidas.ultimo <= medidas.pie + 1 && medidas.se === '0', `el ejercicio pasa por debajo del pie, y lo último se puede ver entero (${JSON.stringify(medidas)})`);
+      const aro = await enf.evaluate((e) => { const c = e.querySelector('.temporizador.fin .cuenta'), r = e.querySelector('.reloj-descanso'); if (!c || !r) return null; const g = document.createRange(); g.selectNodeContents(c); return { texto: Math.round(g.getBoundingClientRect().width), aro: Math.round(r.getBoundingClientRect().width) }; });
+      check(!!aro && aro.texto < aro.aro * 0.72, `en el aro pequeño del enfoque, «¡Vamos!» cabe dentro (${JSON.stringify(aro)})`);
       await p.evaluate(() => window.__piezas.toca('luego'));
       u = await hasta((x) => x.pie && x.pie.antes === true);
       check(!!u && await enf.locator('.enfoque-donde span').first().textContent() !== primero, 'tocar «siguiente» en el del iPhone pasa de ejercicio');
