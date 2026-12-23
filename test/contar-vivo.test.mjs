@@ -182,6 +182,12 @@ for (const [n, hz] of [[5, 9], [8, 4], [1, 9]]) {
   const MEDIO = [0.42, 0.66], k = [[1.4, ...MEDIO], [0.2, ...MEDIO], [1.2, ...PIE], [0.6, ...PIE]];
   const x = cuerpo([[2, ...PIE], [1.2, 0.52, 0.82], [0.8, 0.52, 0.82], [1.2, ...PIE], [3, ...PIE], ...Array.from({ length: 5 }, () => k).flat(), [1, ...PIE]]);
   for (const [e, n] of [[{ nombre: 'Peso muerto a una pierna', grupos_musculares: ['isquios'], tipo: [] }, 'peso muerto a una pierna'], [RUM, 'rumano, acabando de pie']]) { sem = 19; const y = correrCon({ dur: x.dur }, e, EXP, { kp: x.kp }); check(y.fin.n === 5, `${n}: cinco, cogiendo el peso del suelo → ${y.fin.n}`); } }
+{ // zancada con mancuernas: las manos llegan casi al suelo en cada una; al cogerlas se dobla el tronco y en la zancada va erguido
+  const ZAN = { nombre: 'Zancadas hacia atrás con mancuernas', grupos_musculares: ['cuadriceps'], tipo: [] };
+  const zancada = (coge) => { const dur = 8 + 6 * 3 + 2; return { dur, kp: (t) => { const k = Array.from({ length: 33 }, () => [0.5, 0.5, 0.1]), pon = (i, x, y) => { k[i] = [x + azar() * 0.004, y + azar() * 0.004, 0.9]; };
+    const onda = (u, d) => (u < 0 || u > d ? 0 : Math.sin((Math.PI * u) / d) ** 2), z = t < 8 ? 0 : onda((t - 8) % 3, 2.4) * (t < 26 ? 1 : 0), g = coge ? onda(t - 2, 3) : 0;
+    for (const d of [0, 1]) { pon(11 + d, 0.48, 0.25 + 0.2 * z + 0.3 * g); pon(23 + d, 0.48, 0.5 + 0.18 * z + 0.12 * g); pon(15 + d, 0.47, 0.52 + 0.24 * z + 0.24 * g); pon(25 + d, 0.48, 0.7); pon(27 + d, 0.48, 0.92); } return k; } }; };
+  for (const coge of [true, false]) { const x = zancada(coge); sem = 21; const y = correrCon({ dur: x.dur }, ZAN, EXP, { kp: x.kp }); check(y.fin.n === 6, `zancada con mancuernas: seis, ${coge ? 'cogiéndolas del suelo' : 'con ellas ya en las manos'} → ${y.fin.n}`); } }
 { // hip thrust, puente y press francés tumbado (nombres de la biblioteca): no se les aplica nada de lo de estar de pie
   const tumbado = (n, mueve) => { const dur = 5 + n * 2.6 + 4, sube = (t) => { const u = t - 5, i = Math.floor(u / 2.6); if (u < 0 || i >= n) return 0; const q = (u - i * 2.6) / 2.6; return q < 0.8 ? Math.sin((Math.PI * q) / 0.8) ** 2 : 0; };
     return { dur, kp: (t) => { const k = Array.from({ length: 33 }, () => [0.5, 0.5, 0.1]), pon = (i, x, y) => { k[i] = [x + azar() * 0.004, y + azar() * 0.004, 0.9]; }, q = sube(t), ca = mueve === 'cadera' ? 0.72 - 0.17 * q : 0.6, mu = mueve === 'cadera' ? ca - 0.03 : 0.57 - 0.24 * q;

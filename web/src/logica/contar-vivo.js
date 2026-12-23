@@ -28,10 +28,11 @@ const POSTURA_MIN_S = 3, POSTURA_REPS = 4, POSTURA_ROM = 0.05;
 //   pero ahí lo que se mueve es la cadera y los hombros están quietos: se quedan como estaban, y sin lo de abajo.)
 // · COGER Y DEJAR EL PESO (sentadilla, zancada, rumano y los de arriba, remo y brazo): se ve igual que una repetición, pero
 //   las manos bajan por debajo de la rodilla y bastante más que en las demás. Las del principio y las del final que son así no
-//   cuentan. En los demás no se aplica: en flexiones, press u olímpicos las manos bajan como parte del propio gesto.
+//   cuentan. En las zancadas las manos bajan casi igual en cada una: ahí lo que las distingue es el tronco, que al coger el peso se
+//   dobla y en la zancada va erguido. En los demás no se aplica: en flexiones, press u olímpicos las manos bajan como parte del propio gesto.
 const VUELVE = 0.6, JUNTAS = 0.45, VISTO = 0.5;
 const DE_PIE = /\b(peso muerto|buenos dias|good mornings?)\b/;
-const COGE = new Set(['sentadilla', 'unilateral', 'tiron_h', 'brazo']), COGE_MANOS = 0.3, COGE_MIN = 3;
+const COGE = new Set(['sentadilla', 'unilateral', 'tiron_h', 'brazo']), COGE_MANOS = 0.3, COGE_MIN = 3, COGE_TRONCO = 0.75;
 // Los trozos seguidos de al menos 3 s a un mismo lado de la altura media entre lo más alto y lo más bajo de lo grabado
 function posturas(t) {
   let lo = Infinity, hi = -Infinity;
@@ -62,7 +63,7 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
   const suelo = experimental && !manosQuietas && (regla.clave === 'peso_muerto' || regla.clave === 'rumano');
   const bisagra = experimental && !manosQuietas && !suelo && regla.patron === 'bisagra' && DE_PIE.test(sinTildes(ejercicio?.nombre));
   const coge = experimental && !manosQuietas && (bisagra || regla.clave === 'rumano' || regla.clave === 'sentadilla' || COGE.has(regla.patron));
-  const manos = [], troncos = [];         // (coge) [t, la mano más baja, la rodilla más baja] y [lo alto, lo largo] del tronco
+  const manos = [], troncos = [];         // (coge) [t, la mano más baja, la rodilla más baja] y [lo alto, lo largo, t] del tronco
   const deBrazo = experimental && !manosQuietas && regla.punto === 'muneca' && (regla.patron === 'brazo' || regla.patron === 'tiron_h');
   const porManos = dosMunecas || (deBrazo && regla.patron === 'brazo');
   const tr = { cadera: [], muneca: [], hombro: [], brazo: [] };   // (brazo: la muñeca respecto al hombro)
@@ -114,7 +115,9 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
     const tronco = Math.max(troncos.map((x) => x[0]).sort((x, y) => x - y)[Math.floor(troncos.length * 0.9)], mediana(troncos.map((x) => x[1])));
     const m = l.map((r) => manos.reduce((z, x) => (x[0] >= r.t[0] - 0.2 && x[0] <= r.t[2] && (!z || x[1] > z[1]) ? x : z), null));
     const med = mediana(m.map((x) => x?.[1]));
-    const suelta = m.map((x) => !!x && x[2] != null && x[1] >= x[2] && x[1] - med > COGE_MANOS * tronco);
+    // (zancadas) lo alto que se ve el tronco abajo del todo, comparado con lo normal en la serie
+    const alto = regla.patron !== 'unilateral' ? [] : l.map((r) => mediana(troncos.filter((x) => Math.abs(x[2] - r.t[1]) <= 0.3).map((x) => x[0]))), altoMed = mediana(alto);
+    const suelta = m.map((x, i) => !!x && x[2] != null && x[1] >= x[2] && (x[1] - med > COGE_MANOS * tronco || (alto[i] != null && alto[i] < COGE_TRONCO * altoMed)));
     let a = 0, b = l.length;
     while (a < b && suelta[a]) a++;
     while (b > a && suelta[b - 1]) b--;
@@ -172,7 +175,7 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
           const ve = (n, k) => IDX[n].map((j) => (kp[j] && (kp[j][2] == null || kp[j][2] >= VISIBLE_MIN) ? kp[j][k] : null)).filter(esNum);
           const mu = ve('muneca', 1), ro = ve('rodilla', 1), al = [0, 1].map((k) => { const a = mediana(ve('hombro', k)), b = mediana(ve('cadera', k)); return a == null || b == null ? null : Math.abs(a - b); });
           if (mu.length) manos.push([t, Math.max(...mu), ro.length ? Math.max(...ro) : null]);
-          if (al[0] != null && al[1] != null) troncos.push([al[1], Math.hypot(...al)]);
+          if (al[0] != null && al[1] != null) troncos.push([al[1], Math.hypot(...al), t]);
         }
         const v = {};
         for (const c of CANDIDATOS) { const p = v[c] = punto(kp, c); if (p) tr[c].push([t, p[0], p[1]]); }

@@ -6,6 +6,24 @@ Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos rea
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
+## 0 septies. Coger las mancuernas antes de las zancadas (sesión de la app, 23/12/2026 por la noche, v0.371.7)
+
+Lo que 0 sexies dejaba mal: en tres zancadas con mancuernas (dv-549334, dv-549290, dv-549289) seguía contando la de cogerlas. La regla
+pide que las manos bajen **bastante más** que en las demás, y en una zancada con mancuernas ya bajan casi al suelo en cada repetición.
+Lo que cambia es el tronco: al cogerlas se dobla y en la zancada va erguido. Así que, **solo en zancadas** (patrón `unilateral`), tampoco
+cuenta la del principio o la del final en la que las manos pasan de la rodilla y el tronco se ve a menos de 0,75 de su altura normal.
+
+| | Series | Exactas, v0.371.6 → v0.371.7 | Dentro de ±1 | Mejoran | Empeoran |
+|---|---|---|---|---|---|
+| Todas | 546 | 372 → **378** | 455 → 455 | 6 | **0** |
+| Las 11 nuevas | 11 | 7 → **10** | | 3 | 0 |
+
+Las otras tres que mejoran son de otra fuente (MM-Fit, w18-s10, s11 y s12). Con el umbral en cualquier punto entre 0,75 y 0,9 sale lo mismo.
+En sentadilla no se aplica: ahí el tronco se inclina en la propia repetición y estropeaba dos series. **Las 11 ya no son prueba
+independiente de esta regla** (la de 0 quinquies sí la pasó con ellas, sin haberlas visto: 3 → 7).
+
+Sigue sin prueba independiente lo de remo y brazo, y sin ningún vídeo el hip thrust.
+
 ## 0 sexies. El contador v0.371.6 con tomas que no había visto (24/12/2026, sesión de validación)
 
 Rama `validacion-coger-peso`, salida de `contador-coger-peso` (47f16d7). No se ha tocado ninguna regla.
