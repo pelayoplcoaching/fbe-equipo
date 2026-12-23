@@ -1365,9 +1365,9 @@
    "doi": "10.17632/kgbb3yn47p.3",
    "autor": "Duddela Sai Prashanth, Priya Kamath, Rakshith Bhandary, S Ashlesh  Pai, Pratham PN, Advith P, Abhishek Mashetty",
    "licencia": "CC BY 4.0",
-   "contenido": "Vídeos de 26 personas en un gimnasio real haciendo siete ejercicios sin barra (inclinaciones laterales, remo y curl con mancuernas, flexiones, press de hombros, sentadilla sin peso y extensión de tríceps), bien y mal hechos, grabados con móvil de frente, de lado y en diagonal.",
+   "contenido": "Vídeos de 26 personas (23 en un gimnasio real y 3, las 023 a 025, en una casa) haciendo siete ejercicios sin barra (inclinaciones laterales, remo y curl con mancuernas, flexiones, press de hombros, sentadilla sin peso y extensión de tríceps), bien y mal hechos, grabados con móvil de frente, de lado y en diagonal.",
    "uso": "Controles negativos del disco en un gimnasio real; contador en ejercicios sin barra; vista de frente y de lado de la sentadilla.",
-   "limitaciones": "Sin barra con discos. Repeticiones sin etiquetar (se cuentan a ojo en lo que se use). Las tres vistas pueden no ser simultáneas.",
+   "limitaciones": "Sin barra con discos. Repeticiones sin etiquetar (se cuentan a ojo en lo que se use). En la mayoría de las personas las tres vistas son la misma serie grabada a la vez, pero no empiezan ni acaban en el mismo instante. Caras difuminadas y algunos fotogramas difuminados enteros. Dos archivos vienen mal y están marcados «EXCLUIDO» en anotaciones/repeticiones.json: mv-005-squat-lado es copia exacta de mv-006-squat-lado y mv-007-squat-diag no es una sentadilla.",
    "nota_descarga": "Igual que MyDeadlift. Los tres .zip del conjunto llevan los mismos vídeos ordenados de tres maneras: se baja solo «Dataset Exercise Quality-wise.zip».",
    "archivos": [
     {
@@ -1644,13 +1644,13 @@
    "nombre": "BigThree100",
    "url": null,
    "licencia": "restricción de uso comercial",
-   "motivo": "Solo como referencia metodológica: no se ha descargado ni usado ninguna grabación."
+   "motivo": "Solo como referencia metodológica: no se ha descargado ni usado nada. Su página (Digital Media Lab, Universidad de Bremen) no es accesible desde este entorno y la licencia no se ha podido leer; según una nota de la universidad son datos de movimiento de 101 atletas grabados con relojes, no vídeo."
   },
   {
    "nombre": "Wikimedia Commons (resto de candidatos)",
    "url": "https://commons.wikimedia.org",
    "licencia": "según cada archivo",
-   "motivo": "Se pudieron bajar cuatro vídeos (ver «commons» en «fuentes»). El servidor limitó el resto de peticiones (HTTP 429, también en las descargas), tras varios reintentos espaciados. Candidatos vistos en la búsqueda (scripts/buscar-commons.py) y SIN bajar ni revisar: «Barbell bench press exercise demonstration.webm» (Your Move, CC BY-SA 4.0, 15 s), «Half rack resistance exercise workout.webm» (FitnessScape, CC BY 3.0, 174 s), «Using a Power Rack in bodybuilding, powerlifting, strength training…» (FitnessScape, CC BY 3.0, 224 s), «Goldenberg bench press world record 156kg 2020.webm» (CC BY-SA 4.0, 78 s), «Strength Training Circuit- Forward Lunge.webm» (dominio público, 68 s), «Kettlebell Lunge and Twist.webm» (Taco fleur, CC BY-SA 4.0, 21 s), «2025 Skelton Gym Powerlifting Competition (977548).webm» y «Dragoon Week 2025 Weightlifting Competition (963715).webm» (dominio público). Las búsquedas de sentadilla, peso muerto, remo, press militar, hip thrust y dominadas no llegaron a responder."
+   "motivo": "Se pudieron bajar seis vídeos (ver «commons» en «fuentes»); los nueve candidatos que quedan, con enlace, tamaño y licencia, están en INFORME.md, apartado 0.5. Lo que sigue es la nota de la primera vuelta, cuando eran cuatro. El servidor limitó el resto de peticiones (HTTP 429, también en las descargas), tras varios reintentos espaciados. Candidatos vistos en la búsqueda (scripts/buscar-commons.py) y SIN bajar ni revisar: «Barbell bench press exercise demonstration.webm» (Your Move, CC BY-SA 4.0, 15 s), «Half rack resistance exercise workout.webm» (FitnessScape, CC BY 3.0, 174 s), «Using a Power Rack in bodybuilding, powerlifting, strength training…» (FitnessScape, CC BY 3.0, 224 s), «Goldenberg bench press world record 156kg 2020.webm» (CC BY-SA 4.0, 78 s), «Strength Training Circuit- Forward Lunge.webm» (dominio público, 68 s), «Kettlebell Lunge and Twist.webm» (Taco fleur, CC BY-SA 4.0, 21 s), «2025 Skelton Gym Powerlifting Competition (977548).webm» y «Dragoon Week 2025 Weightlifting Competition (963715).webm» (dominio público). Las búsquedas de sentadilla, peso muerto, remo, press militar, hip thrust y dominadas no llegaron a responder."
   },
   {
    "nombre": "YouTube",

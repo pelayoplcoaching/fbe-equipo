@@ -17,19 +17,19 @@ apagada, y sin las opciones la app hace exactamente lo de antes (comprobado seri
 | Lo que pedías | Conseguido | Lo que falta y por qué |
 |---|---|---|
 | Sentadilla con barra, 10 series completas | **Ninguna nueva.** Siguen las 2 demostraciones de Commons (2 y 4 repeticiones). | No hay series completas con licencia válida: Commons y Mixkit son planos cortos. Sí hay 24 vídeos de sentadilla **sin barra** en gimnasio real (multivista), 21 con recuento válido. |
-| Press de banca, 10 series | **4 clips**: 2 demostraciones de Commons (una nueva, 3 repeticiones) y 2 de Mixkit en gimnasio real (6 y 4 repeticiones). | Todos empiezan ya tumbado. **Ninguno grabado desde antes de tumbarse.** |
-| Peso muerto, 10 series | **191 repeticiones sueltas** en gimnasio real (MyDeadlift: 7 personas, de lado, discos en el suelo y gente detrás). | El conjunto viene cortado repetición a repetición: ninguna serie completa. |
+| Press de banca, 10 series | **4 clips**: 2 demostraciones de Commons (una nueva, 3 repeticiones) y 2 de Mixkit (6 y 4 repeticiones). | Todos empiezan ya tumbado. **Ninguno grabado desde antes de tumbarse.** |
+| Peso muerto, 10 series | **191 repeticiones sueltas** con barra y discos en gimnasios reales (MyDeadlift: 7 personas, de lado, móvil fijo, con máquinas y gente detrás). | El conjunto viene cortado repetición a repetición: ninguna serie completa. |
 | Dominadas | **3 clips** de Mixkit con recuento (1, 2 y 8 repeticiones). | Otro quedó fuera porque los dos anotadores no coincidieron (2 y 3) y otro no eran dominadas. |
 | Hip thrust | **Ninguno.** | No he encontrado ninguno con licencia que lo permita. |
 | Remo con barra | **1 demostración** de Commons (5 s, 2 repeticiones). | |
 | Press militar con barra | **Ninguno bajado.** | Hay uno localizado en Commons que no se deja bajar desde aquí (ver 0.5). |
-| Fondos de gimnasio real | **521 vídeos** del multivista (gimnasio real sin barra: máquinas, mancuernas, discos) y los 191 de MyDeadlift. | No he comprobado en cuántos hay espejo. El multivista lleva las caras difuminadas, y ese difuminado engaña a veces al detector (0.3). |
+| Fondos de gimnasio real | **477 vídeos** del multivista grabados en un gimnasio de verdad (23 personas; máquinas, jaulas, mancuerneros, discos en los soportes, gente detrás), sin barra, y las 191 repeticiones de MyDeadlift, con barra. Otros 44 del multivista (3 personas) están grabados en una casa. | No he visto espejos en ninguno, y con barra y discos colgados detrás solo hay lo de MyDeadlift. El multivista lleva las caras difuminadas y algunos fotogramas difuminados enteros, que engañan al detector (0.3). |
 | Mismo atleta y misma carga a distinto esfuerzo, con RIR o RPE | **Ninguno.** | Solo pueden ser tus vídeos. Está listo dónde dejarlos y el script que mide la frenada (`scripts/frenada.mjs`). |
 
 De las tres vías que diste: de los candidatos de Commons han entrado 2 (press de banca y remo con barra) y quedan 9 sin
 bajar (0.5); MyDeadlift y el multivista de Mendeley están enteros, bajados por su API pública, sin saltar ninguna
 comprobación; BigThree100 no se ha usado: su página no responde desde aquí, no he podido leer su licencia y por lo que se
-describe son datos de reloj, no vídeo. Además: 31 clips de Mixkit con su licencia libre (los 37 con licencia «restringida»,
+describe en una nota de su universidad son datos de movimiento grabados con relojes, no vídeo. Además: 31 clips de Mixkit con su licencia libre (los 37 con licencia «restringida»,
 solo para uso personal, se han dejado fuera).
 
 Recuentos nuevos: 64 vídeos contados a ojo por dos anotadores independientes, sin usar el contador. Coincidieron en 60; los
@@ -46,9 +46,9 @@ del vídeo de otra persona y otro no es una sentadilla) y están excluidos. Qued
 | Contador: no contar la repetición cortada al parar (`finCompleto`) | **Dejar como experimental.** | Mejora 6 series y empeora 3 (0.4). |
 | Contador: las dos muñecas por separado (`dosMunecas`) | **Dejar como experimental.** Encenderlo solo en curl de bíceps sí tiene números. | Mejora las 16 series de curl de bíceps con mancuernas (exactas de 0 a 6, dentro de ±1 de 0 a 14) y no mejora ningún otro ejercicio. Empeora 2 clips de Mixkit de otros ejercicios (0.4). |
 | Contador: quitar las repeticiones sueltas (`sinSueltas`) | **Quitar.** | Mejora 20 y empeora 10. En las 60 series añadidas después de ajustarlo (Mixkit, multivista y dos de Commons) no mejora ninguna y empeora 6. |
-| «Buscarlo solo» con 0,85 | **Dejarlo como está: una propuesta que la persona confirma.** No bajar el tamaño mínimo ni mirar más fotogramas. | Acierta 47 de 80 discos redondos (58,8 %). Propone un círculo donde no hay ningún disco en 78 de 1.456 fotogramas (5,4 %): 5,3 % en MM-Fit y 5,5 % en gimnasio real. En gimnasio real con barra (MyDeadlift) acierta 18 de 35. |
-| Seguir la barra, como está hoy | **Dejar como experimental. No dar velocidades.** | Tocando el disco a mano en peso muerto de gimnasio real, sigue hasta el final 4 de 17 y está sobre el disco, con la barra arriba, en 4 de 10. En los dos tiempos, 0 de 9. |
-| Seguidor: abstenerse si deja de parecer un disco | **Encender cuando el seguimiento arranque de una propuesta automática.** | No corta ninguna de las trayectorias que estaban sobre el disco (50 sobre discos reales). De las 73 que arrancan sobre algo que no es un disco, para 41, y las que acaban dando 3 «repeticiones» o más bajan de 36 a 18. |
+| «Buscarlo solo» con 0,85 | **Dejarlo encendido como está: una propuesta que la persona confirma.** No bajar el tamaño mínimo ni mirar más fotogramas. | Acierta 47 de 80 discos redondos (58,8 %). Propone un círculo donde no hay ningún disco en 78 de 1.456 fotogramas (5,4 %): 5,3 % en MM-Fit y 2,8 % en gimnasio real; contra una pared lisa y sin puntos del cuerpo, 34 %, casi siempre la cabeza. En peso muerto en gimnasio real (MyDeadlift) acierta 18 de 35. |
+| Seguir la barra, como está hoy | **Dejar como experimental. No dar velocidades.** | Tocando el disco a mano en peso muerto en gimnasio real (MyDeadlift), sigue hasta el final 4 de 17 y está sobre el disco, con la barra arriba, en 4 de 10. En los dos tiempos, 0 de 9. |
+| Seguidor: abstenerse si deja de parecer un disco | **Encender cuando el seguimiento arranque de una propuesta automática.** | De las 73 trayectorias que arrancan sobre algo que no es un disco, para 41, y las que acaban dando 3 «repeticiones» o más bajan de 36 a 18. Sobre discos de verdad (50 trayectorias) no corta ninguna que siguiera encima: ninguna de las 35 de sentadilla, banca y peso muerto, y 2 de dos tiempos que ya se habían ido del disco. |
 | Seguidor: recuperar la barra | **Dejar como experimental y no admitir los levantamientos olímpicos.** | Peso muerto: hasta el final, de 4 a 7 de 17. Dos tiempos: de 0 a 3 de 9. Pero también sigue más tiempo lo que no es un disco (de 36 a 42 con 3 «repeticiones» o más) y junto a «abstenerse» pierde parte de lo ganado. |
 | RIR por velocidad | **No enseñar ninguna cifra** (igual que antes). | Sin series emparejadas no hay nada nuevo que medir. |
 | Rodillas, frente y lado | **Pendiente.** | La app no tiene la función. El multivista sí da material para cuando exista: sus tres cámaras graban la misma serie a la vez, aunque no empiezan ni acaban en el mismo instante. |
@@ -85,14 +85,20 @@ tapado y 1.456 sin ningún disco a la vista):
 | Dos tiempos (de lado los aciertos) | 29 de 45 | 2 de 76 |
 | Peso muerto en gimnasio real (MyDeadlift) | 18 de 35 (51,4 %) | — |
 | MM-Fit (sala sin barra) | — | 16 de 300 (5,3 %) |
-| Gimnasio real sin barra (multivista) | — | 57 de 1.042 (5,5 %) |
+| Multivista, en gimnasio real sin barra (477 vídeos) | — | 27 de 954 (2,8 %) |
+| Multivista, en una casa contra pared lisa (44 vídeos) | — | 30 de 88 (34,1 %) |
 
 - Con el 0,67 de antes: 57 de 80 y 861 de 1.456 (59 %). Con 0,8: 54 de 80 y 199 de 1.456 (13,7 %). Con 0,9: 36 de 80 y 32.
-  El cambio a 0,85 aguanta con los vídeos nuevos: los falsos siguen en el 5 %, también en gimnasio real. Lo que cuesta es más
-  de lo que decía el barrido de la primera vuelta: en gimnasio real se queda sin ver casi la mitad de los discos.
-- Con los puntos del cuerpo (aproximación de lo que hace el iPhone): 40 de 80, y 37 de 498 sin barra (7,4 %).
-- En qué cae cuando se equivoca en gimnasio real, mirando 12 de los 57: 4 en la cara redonda de una mancuerna, 4 en la cabeza o
-  en la cara difuminada, 2 en fotogramas difuminados enteros por el conjunto, 1 en un objeto de la pared y 1 en el suelo.
+  El cambio a 0,85 aguanta con los vídeos nuevos: los falsos siguen en el 5 % de media y son el 2,8 % en gimnasio real sin barra.
+  Lo que cuesta es más de lo que decía el barrido de la primera vuelta: en peso muerto en gimnasio real se queda sin ver casi
+  la mitad de los discos (17 de 35), y en esos 42 fotogramas no señala ninguna otra cosa.
+- Con los puntos del cuerpo (aproximación de lo que hace el iPhone): 40 de 80, y 37 de los 498 fotogramas sin disco que
+  tienen puntos del cuerpo (7,4 %).
+- En qué cae cuando se equivoca en el multivista, mirados los 57 uno a uno. En gimnasio (27): 9 en la cabeza, 7 en fotogramas
+  que el propio conjunto trae difuminados enteros, 4 en el cuerpo, 4 en un ventilador de pared, 1 en el disco de una
+  mancuerna, 1 en un objeto de un soporte y 1 en el suelo. **Ninguno claro en un disco colgado.** En casa (30): 23 en la cabeza
+  o la cara, 6 en el disco de una mancuerna y 1 en el cuerpo. La cabeza oscura sobre una pared clara es lo que más le engaña;
+  aquí el detector iba sin puntos del cuerpo, que es lo que en el iPhone le hace esquivarla.
 - **En todos los fotogramas** (uno cada 3 s de los vídeos sin barra, enteros): la pasada seguía en marcha al guardar esta
   versión del informe.
 

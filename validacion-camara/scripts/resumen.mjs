@@ -2,6 +2,7 @@
 // Las tablas del informe, sacadas de local/resultados/*.json (lo que dejan probar-contador, probar-disco y probar-seguidor).
 //   node validacion-camara/scripts/resumen.mjs
 import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { RESULTADOS, leerJson, pct, r2, media } from './lib/comun.mjs';
 
 const cuenta = (l, f) => { const c = {}; for (const x of l) { const k = f(x); c[k] = (c[k] || 0) + 1; } return c; };
@@ -58,6 +59,21 @@ if (D.length) {
   console.log('\nDónde cae lo inventado (web):', JSON.stringify(Object.fromEntries(Object.entries(Object.groupBy(inv, (f) => f.fuente)).map(([k, l]) => [k, cuenta(l, (f) => (f.web_juicio !== 'se inventa un disco' ? f.web_juicio.replace('se inventa: ', 'objeto anotado: ') : f.web_donde || 'sin puntos del cuerpo'))]))));
   const v0 = Object.values(Object.groupBy(D.filter((f) => f.disco_presente && f.disco_visible !== 'canto'), (f) => f.id)).map((l) => l.sort((a, b) => a.t - b.t)[0]);
   console.log('Por vídeo, en el primer fotograma útil (lo que haría la app al abrir el análisis):', JSON.stringify(cuenta(v0, (f) => f.web_juicio)));
+}
+
+// ---------------------------------------------------------------- disco, en todos los fotogramas de lo que no tiene barra
+// Lo que deja «probar-disco.mjs --cada=<s>» (entero o repartido con --parte): ahí cualquier círculo que proponga es inventado.
+const T = readdirSync(RESULTADOS).filter((n) => /^disco-todo-el-video(-.+)?\.json$/.test(n)).flatMap((n) => leerJson(join(RESULTADOS, n))?.filas || []);
+if (T.length) {
+  const inv = (j) => /se inventa/.test(j || '');
+  console.log(`\n## Disco en todo el vídeo, donde no hay barra · ${T.length} fotogramas de ${new Set(T.map((f) => f.id)).size} vídeos\n`);
+  fila('Fuente', 'Vídeos', 'Fotogramas', 'Propone un círculo (el de la app)', 'Vídeos en los que propone alguna vez', 'Con «vuelta» ≥ 0,67', '≥ 0,8', '≥ 0,9');
+  for (const [k, l] of [...Object.entries(Object.groupBy(T, (f) => f.fuente)).sort(), ['TODO', T]]) {
+    const vid = Object.values(Object.groupBy(l, (f) => f.id)), u = (x) => de(l.filter((f) => inv(f.barrido?.[x]?.web)).length, l.length);
+    fila(k, vid.length, l.length, de(l.filter((f) => inv(f.web_juicio)).length, l.length), de(vid.filter((ll) => ll.some((f) => inv(f.web_juicio))).length, vid.length), u('0.67'), u('0.8'), u('0.9'));
+  }
+  const porVideo = Object.values(Object.groupBy(T, (f) => f.id)).map((l) => l.filter((f) => inv(f.web_juicio)).length / l.length).filter((x) => x > 0);
+  console.log(`En los vídeos en que propone alguna vez, lo hace en el ${r2(100 * media(porVideo))} % de sus fotogramas de media; en ${porVideo.filter((x) => x >= 0.5).length} vídeos, en la mitad o más.`);
 }
 
 // ---------------------------------------------------------------- seguidor
