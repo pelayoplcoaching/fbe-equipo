@@ -11,7 +11,9 @@ pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 No va a haber vídeos propios: todo lo que dependía de ellos se cubre aquí con material público, o se dice que no se puede.
 Este apartado es posterior al 0 y lo sustituye donde no coincidan. **Lo último está en 0 bis.8** (series de varias repeticiones).
 
-> **Al juntarlo con la app (sesión de la app, 23/12/2026):** nada encendido. De los cuatro ajustes del contador se ha quitado
+> **Al juntarlo con la app (sesión de la app, 23/12/2026):** encendido el modo experimental
+> del contador, en todos los ejercicios (decisión de Pelayo, 23/12 a las 16:09: mejora 45 series y no empeora ninguna; en el iPhone, sin
+> medir). De los cuatro ajustes del contador se ha quitado
 > `sinSueltas`, como recomienda este informe; los otros tres siguen apagados. Donde el texto hable de `sinSueltas`, es historia.
 
 ### 0 bis.1 Qué se ha buscado y qué ha salido

@@ -16,7 +16,13 @@ Plan, modelo de datos y fases: documento «App de atletas FBE — plan y modelo 
 1.0.13).** Con «Barra de cristal» encendida y iOS 26, la cuenta del descanso (la pastilla que flota) y el pie del modo enfoque las pinta
 el iPhone (`nativa/ios/App/App/Cristal.swift`) encima de las de la web, que siguen en su sitio sin verse (`web/src/ui/piezas-cristal.js`).
 La cuenta atrás la lleva el iPhone: mientras corre, la web no le manda nada. En la 1.0.12, en Android, en el navegador y en modo ligero,
-como estaba. Prueba: `test/e2e-cristal.mjs`; en el simulador, `nativa/pantallas/guion-sesion.json`.
+como estaba. Prueba: `test/e2e-cristal.mjs`; en el simulador, `nativa/pantallas/guion-sesion.json`. Y al
+recortar un vídeo en el móvil, ninguna espera sin límite (`ui/recorte.js`).
+
+**v0.371.4 (23/12/2026): el contador de repeticiones de la cámara, con su modo experimental encendido (sin migración, sin hoja de
+novedades).** En todos los ejercicios: en flexiones y fondos sigue el hombro, y si te tumbas o te echas al suelo cuenta dentro de esa
+postura. En 516 series reales mejora 45 y no empeora ninguna (`validacion-camara/INFORME.md`). «Contar las repeticiones» sigue apagado
+de serie, y los otros tres ajustes del contador también. Entra la tercera vuelta de la validación, sin más cambios en la app.
 
 **v0.371.3 (23/12/2026): el RPE desde el Apple Watch, en todas las series (sin migración, sin hoja de novedades; no necesita app
 nueva: vale desde la 1.0.6).** Tras «Hecha», el reloj ya preguntaba «¿Qué RPE?», pero solo si la serie llevaba RPE o RIR en la pauta.
