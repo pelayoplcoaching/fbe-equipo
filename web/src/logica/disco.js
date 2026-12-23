@@ -5,9 +5,14 @@
 // tiene que estar la barra (pista) y nunca la cabeza (evitar).
 const VUELTA = 36;   // los trozos de la circunferencia que se miran
 
+// (23/12/2026, validación con vídeos reales: validacion-camara/INFORME.md, apartado 5) minVuelta, la parte de la circunferencia
+// que tiene que verse, sube de 0,67 a 0,85. Con 0,67, en 378 fotogramas reales sin disco proponía uno en 260 (69 %): sobre la
+// cabeza, el cuerpo o una silla. Con 0,85, en 19 (5 %), y con disco a la vista acierta en 34 de 53 en vez de en 35. Lo que se
+// pierde: discos medio tapados por un brazo (en las escenas dibujadas de test/disco.test.mjs, 45 de 60 en vez de 51). Cuando
+// no lo ve claro no propone nada y se toca el disco, como siempre.
 // gris: Uint8Array de w × h (mejor pequeño: 200-320 px de lado mayor). pista: { x, y } de 0 a 1 o null. min y max: el radio, en parte
 // del lado mayor. Devuelve { x, y (0 a 1), r (en parte del lado mayor), vuelta (0 a 1) } o null si no lo ve claro
-export function buscarDisco(gris, w, h, { pista = null, evitar = null, min = 0.045, max = 0.2, minVuelta = 0.67 } = {}) {
+export function buscarDisco(gris, w, h, { pista = null, evitar = null, min = 0.045, max = 0.2, minVuelta = 0.85 } = {}) {
   const lado = Math.max(w, h), r0 = Math.max(5, Math.round(min * lado)), r1 = Math.max(r0 + 2, Math.round(max * lado)), nr = r1 - r0 + 1;
   // Un poco de desenfoque (3 × 3), que el ruido de la cámara tuerce los bordes
   { const b = new Uint8Array(gris.length); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; b[i] = (gris[i - w - 1] + gris[i - w] + gris[i - w + 1] + gris[i - 1] + gris[i] + gris[i + 1] + gris[i + w - 1] + gris[i + w] + gris[i + w + 1]) / 9; } gris = b; }

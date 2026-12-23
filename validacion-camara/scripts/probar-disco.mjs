@@ -22,7 +22,8 @@ const notas = leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {};
 const dirImg = asegurar(join(RESULTADOS, 'disco'));
 
 // Lo mismo que hace buscar-disco.js con los puntos del cuerpo (límites de tamaño, pista y cabeza)
-const UMBRALES = [0.75, 0.8, 0.85, 0.9, 0.95];
+// (23/12/2026) la app pasa de 0,67 a 0,85: el 0,67 de antes queda en el barrido para poder comparar
+const UMBRALES = [0.67, 0.75, 0.8, 0.85, 0.9, 0.95];
 function conCuerpo(gris, w, h, kp, ejercicio, minVuelta) {
   const lim = {};
   const de = (a, b) => (kp?.[a]?.[2] >= 0.4 ? kp[a] : kp?.[b]?.[2] >= 0.4 ? kp[b] : null), hom = de(11, 12), tob = de(27, 28);
@@ -95,7 +96,7 @@ function tabla(l, campo) {
   };
 }
 // El barrido: con cada umbral, cuántos discos redondos acierta y cuántos se inventa donde no hay
-const barrido = (campo) => Object.fromEntries([['0.67 (el de la app)', (f) => f[campo === 'web' ? 'web_juicio' : 'cuerpo_juicio']], ...UMBRALES.map((u) => [String(u), (f) => f.barrido?.[u]?.[campo]])].map(([u, de]) => {
+const barrido = (campo) => Object.fromEntries([['el de la app', (f) => f[campo === 'web' ? 'web_juicio' : 'cuerpo_juicio']], ...UMBRALES.map((u) => [String(u), (f) => f.barrido?.[u]?.[campo]])].map(([u, de]) => {
   const con = filas.filter((f) => de(f) != null), pos = con.filter((f) => f.disco_visible === 'circular'), neg = con.filter((f) => !f.disco_presente), raro = con.filter((f) => f.disco_presente && f.disco_visible !== 'circular');
   const vp = pos.filter((f) => de(f) === 'acierta').length, fp = neg.filter((f) => de(f).startsWith('se inventa')).length, prop = con.filter((f) => !de(f).startsWith('se calla') && de(f) !== 'no lo ve').length;
   return [u, { acierta: `${vp}/${pos.length}`, sensibilidad_pct: pct(vp, pos.length), se_inventa: `${fp}/${neg.length}`, falsos_positivos_pct: pct(fp, neg.length), propone_en_no_redondo: `${raro.filter((f) => !de(f).startsWith('se calla')).length}/${raro.length}`, precision_pct: pct(vp, prop) }];

@@ -48,11 +48,11 @@ if (D.length) {
     fila(k, `${n} (${new Set(l.map((f) => f.id)).size})`, de(w.bien || 0, n), de(mal(w), n), de(w.calla || 0, n), de(b.bien || 0, n), de(mal(b), n), lc.length ? de(c.bien || 0, lc.length) : '—', lc.length ? de(mal(c), lc.length) : '—');
   }
   console.log('\nBarrido del umbral «vuelta» (web):');
-  for (const u of ['app', '0.75', '0.8', '0.85', '0.9', '0.95']) {
+  for (const u of ['app', '0.67', '0.75', '0.8', '0.85', '0.9', '0.95']) {
     const j = (f) => tipo(u === 'app' ? f.web_juicio : f.barrido?.[u]?.web);
     const con = D.filter((f) => f.disco_presente && f.disco_visible !== 'canto'), sin = D.filter((f) => !f.disco_presente);
     const ok = con.filter((f) => j(f) === 'bien').length, fp = sin.filter((f) => j(f) === 'inventa').length, otra = D.filter((f) => f.disco_presente && j(f) === 'otra').length;
-    console.log(`- ${u === 'app' ? '0,67 (app)' : u}: disco visible marcado bien ${de(ok, con.length)} · se inventa en ${de(fp, sin.length)} sin disco · precisión ${pct(ok, ok + fp + otra)} %`);
+    console.log(`- ${u === 'app' ? 'el de la app' : u}: disco visible marcado bien ${de(ok, con.length)} · se inventa en ${de(fp, sin.length)} sin disco · precisión ${pct(ok, ok + fp + otra)} %`);
   }
   const inv = D.filter((f) => /se inventa/.test(f.web_juicio || ''));
   console.log('\nDónde cae lo inventado (web):', JSON.stringify(Object.fromEntries(Object.entries(Object.groupBy(inv, (f) => f.fuente)).map(([k, l]) => [k, cuenta(l, (f) => (f.web_juicio !== 'se inventa un disco' ? f.web_juicio.replace('se inventa: ', 'objeto anotado: ') : f.web_donde || 'sin puntos del cuerpo'))]))));

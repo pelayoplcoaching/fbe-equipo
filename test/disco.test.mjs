@@ -32,10 +32,17 @@ const N = 60; let sin = 0, con = 0, ms = 0; const t0 = performance.now();
 for (let i = 1; i <= N; i++) { const e = escena(i); if (acierta(buscarDisco(e.gris, e.w, e.h), e)) sin++; if (acierta(buscarDisco(e.gris, e.w, e.h, { pista: e.hombro, evitar: e.cabeza }), e)) con++; }
 ms = (performance.now() - t0) / (N * 2);
 console.log(`  sin los puntos del cuerpo: ${sin} de ${N}; con ellos: ${con} de ${N}; ${ms.toFixed(0)} ms por imagen`);
-check(sin >= N * 0.85, `lo encuentra en ${sin} de ${N} escenas`);
-check(con >= N * 0.9, `y con la pista del cuerpo, en ${con} de ${N}`);
+// (23/12/2026) Con vídeos reales (validacion-camara/INFORME.md), pidiendo dos tercios de la circunferencia se inventaba un disco
+// en el 69 % de los fotogramas sin disco; estas escenas dibujadas daban un 10 % y lo escondían. Ahora pide el 85 %: aquí deja de
+// encontrar los discos más tapados por el brazo (45 de 60 en vez de 51; con la pista, 46 en vez de 56) y no se inventa ninguno.
+check(sin >= N * 0.72, `lo encuentra en ${sin} de ${N} escenas`);
+check(con >= N * 0.75, `y con la pista del cuerpo, en ${con} de ${N}`);
+{
+  let antes = 0; for (let i = 1; i <= N; i++) { const e = escena(i); if (acierta(buscarDisco(e.gris, e.w, e.h, { minVuelta: 0.67 }), e)) antes++; }
+  check(antes > sin, `(pidiéndole menos círculo, como antes, encuentra ${antes}: lo que se cambia por no inventárselo)`);
+}
 let falsos = 0; for (let i = 101; i <= 140; i++) { const e = escena(i, { conDisco: false }); if (buscarDisco(e.gris, e.w, e.h, { pista: e.hombro, evitar: e.cabeza })) falsos++; }
-check(falsos <= 4, `sin disco en la imagen, no se lo inventa (${falsos} de 40)`);
+check(falsos <= 1, `sin disco en la imagen, no se lo inventa (${falsos} de 40)`);
 check(buscarDisco(new Uint8Array(180 * 320).fill(120), 180, 320) === null, 'una imagen lisa: nada');
 const kp = Array.from({ length: 33 }, () => [0.5, 0.5, 0]); kp[11] = [0.4, 0.3, 0.9]; kp[15] = [0.6, 0.55, 0.9];
 check(pistaDeLaBarra(kp, 'sentadilla').y === 0.3 && pistaDeLaBarra(kp, 'peso_muerto').y === 0.55 && pistaDeLaBarra(null, 'banca') === null, 'la pista: los hombros en la sentadilla, las manos en lo demás');

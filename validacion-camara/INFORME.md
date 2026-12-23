@@ -263,6 +263,25 @@ se pudo bajar. Queda pendiente. Lo único medible: `vistaDe` nunca confunde fren
 - Nada está confirmado en Git ni subido: los dos archivos modificados y la carpeta nueva están solo en el directorio de
   trabajo.
 
+## 10 bis. Lo decidido después del informe (23/12/2026, sesión de la app)
+
+Pelayo pasó este informe a la sesión que lleva la app («resultado y qué hay que hacer»). Lo hecho con él, en la v0.371.0:
+
+- **El banco y el modo experimental del contador, mezclados** en la rama de publicación (esta carpeta y
+  `crearContador({ experimental: true })`, que sigue apagado).
+- **Disco: `minVuelta` pasa de 0,67 a 0,85** (`web/src/logica/disco.js`), la corrección 1 de la lista. El seguimiento ya no
+  arrancaba nunca solo: «Buscarlo solo» propone el círculo y la persona lo mira antes de seguir. Las dos comprobaciones
+  sintéticas de `test/disco.test.mjs` se han bajado a lo que da ahora (45 y 46 de 60) y la de falsos positivos se ha apretado
+  (0 de 40; antes 4). **Las cifras con vídeos reales son las del barrido de este informe: no se han vuelto a medir** (el
+  banco, con sus 25 GB de vídeos, no está en la sesión de la app). En `probar-disco.mjs` y `resumen.mjs`, la fila «el de la
+  app» es ahora la de 0,85 y el 0,67 de antes queda en el barrido para comparar.
+- **Modo experimental del contador: sigue apagado.** Se enciende cuando esté probado con press de banca grabado desde antes
+  de tumbarse (los vídeos que está reuniendo Pelayo), como pide este informe.
+- **RIR: no se enseña ninguna cifra** (la app no tiene estimador de RIR; se queda así).
+- **Sin hacer, porque piden medir antes y después con el banco:** las correcciones 3 a 8 (no enseñar el número hasta que
+  haya una serie, no dar por completa una repetición cortada, que el seguidor se abstenga y recupere la barra, los
+  ejercicios alternos, el tamaño mínimo del disco).
+
 ## 11. Repetirlo
 
 `LEEME.md` tiene los pasos. Las tablas de este informe salen de `node validacion-camara/scripts/resumen.mjs` y de

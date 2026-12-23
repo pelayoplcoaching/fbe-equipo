@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.371': {
+    // (23/12/2026: la camara de tecnica tras la validacion con videos reales: «Buscarlo solo» pide un circulo mas completo.
+    // Sin hoja: es una ayuda experimental y no hay frase nueva)
+  },
   '0.370': {
     // (23/12/2026: la figura en 3D, tambien en el resumen de la sesion y en el informe del bloque. Sin hoja: no hay
     // frase nueva)
