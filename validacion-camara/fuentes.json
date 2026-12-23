@@ -1,0 +1,230 @@
+{
+ "nota": "Las fuentes del banco de pruebas de la cámara de técnica. Todo se descarga a local/originales (fuera de Git) con scripts/descargar.mjs. Licencias comprobadas el 22/12/2026 en la ficha de cada conjunto.",
+ "fuentes": {
+  "mm-fit": {
+   "nombre": "MM-Fit (vídeos RGB)",
+   "url": "https://zenodo.org/records/7607736",
+   "doi": "10.5281/zenodo.7607736",
+   "autor": "David Strömbäck, Sangxia Huang, Valentin Radu",
+   "licencia": "CC BY 4.0",
+   "contenido": "Entrenamientos enteros (30-45 min) con cámara fija: sentadilla sin barra, flexiones, press de hombros y remo con mancuernas, zancadas, abdominales, tríceps, bíceps, elevaciones laterales y jumping jacks. Sin barra con discos. Las etiquetas (fotograma de inicio y fin de cada serie y sus repeticiones) son de los autores.",
+   "uso": "Contador de repeticiones (referencia: etiquetas del conjunto) y controles negativos del detector de disco.",
+   "archivos": [
+    {
+     "url": "https://zenodo.org/api/records/7607736/files/w16_rgb.mp4/content",
+     "destino": "mm-fit/w16_rgb.mp4",
+     "bytes": 693408886,
+     "md5": "fb72897e28c1481a0ca93a0716b3e238"
+    },
+    {
+     "url": "https://zenodo.org/api/records/7607736/files/w17_rgb.mp4/content",
+     "destino": "mm-fit/w17_rgb.mp4",
+     "bytes": 742972491,
+     "md5": "97b36eff9989b797368040d1ef8d4ebb"
+    },
+    {
+     "url": "https://zenodo.org/api/records/7607736/files/w18_rgb.mp4/content",
+     "destino": "mm-fit/w18_rgb.mp4",
+     "bytes": 1298572253,
+     "md5": "9f20bdd81af23c9e5205ecb5514660ee"
+    },
+    {
+     "url": "https://zenodo.org/api/records/7607736/files/w19_rgb.mp4/content",
+     "destino": "mm-fit/w19_rgb.mp4",
+     "bytes": 415360385,
+     "md5": "5d5f8dd6434deffba8842cfefe0101db"
+    },
+    {
+     "url": "https://zenodo.org/api/records/7607736/files/w20_rgb.mp4/content",
+     "destino": "mm-fit/w20_rgb.mp4",
+     "bytes": 962022405,
+     "md5": "83ca04239fb6d6d6db90092f43776bb4"
+    },
+    {
+     "zip_remoto": "https://s3.eu-west-2.amazonaws.com/vradu.uk/mm-fit.zip",
+     "patron": "w\\d+_labels\\.csv$",
+     "destino": "mm-fit/labels",
+     "nota": "Las etiquetas no están en Zenodo: van en el .zip oficial enlazado desde mmfit.github.io. Solo se sacan los CSV de etiquetas (unos KB), sin bajar el .zip entero."
+    }
+   ],
+   "limitaciones": "Sin barra con discos. Luz baja y 720p. Una sola cámara por entrenamiento; la persona se coloca distinto en cada ejercicio. Las repeticiones son las etiquetas del conjunto (comprobadas a ojo en una muestra)."
+  },
+  "mm-cleanjerk": {
+   "nombre": "MM-CleanJerk",
+   "url": "https://zenodo.org/records/24676946",
+   "doi": "10.5281/zenodo.24676946",
+   "autor": "Thevindu Samarasekera, Janith Yapa, Praveen Rathnayaka, Roshan Godaliyadda, Parakrama Ekanayake, Chanaka Senanayake",
+   "licencia": "CC BY 4.0",
+   "contenido": "Dos tiempos (cargada y envión) con barra olímpica: 28 series grabadas a la vez de frente y de lado (56 vídeos, 1080×1920, 30 fps, caras difuminadas), 15 deportistas, 3-5 levantamientos por serie, carga en kg, y el momento de cada fase de cada levantamiento según tres anotadores.",
+   "uso": "Disco de la barra (detección y seguimiento), contador en un ejercicio con barra, clasificación de la vista y material frontal/lateral simultáneo.",
+   "archivos": [
+    {
+     "url": "https://zenodo.org/api/records/24676946/files/README.md/content",
+     "destino": "mm-cleanjerk/README.md",
+     "bytes": 13487,
+     "md5": "71dbf23daf02dd3d6c979834e402b30f"
+    },
+    {
+     "url": "https://zenodo.org/api/records/24676946/files/Dataset.zip/content",
+     "destino": "mm-cleanjerk/Dataset.zip",
+     "bytes": 162593088,
+     "md5": "c53dd81489986f4f09690c5fc2bab4ab",
+     "descomprimir": {
+      "en": "mm-cleanjerk/datos",
+      "sin": "*.h5"
+     }
+    },
+    {
+     "url": "https://zenodo.org/api/records/24676946/files/Videos.zip/content",
+     "destino": "mm-cleanjerk/Videos.zip",
+     "bytes": 7885865827,
+     "md5": "89c2d8ae1d3792e9e11e4e3b219352e4",
+     "descomprimir": {
+      "en": "mm-cleanjerk"
+     }
+    }
+   ],
+   "limitaciones": "Ejercicio fuera de los básicos de la app (dos tiempos: mucho más rápido que una sentadilla o un peso muerto). Sensores sujetos al cuerpo y cara difuminada. El vídeo empieza con la barra ya en las manos. Cargas ligeras (20-40 kg). Diámetro de los discos sin medir."
+  },
+  "landmine": {
+   "nombre": "Press landmine con vídeo y GymAware",
+   "url": "https://zenodo.org/records/18598087",
+   "doi": "10.5281/zenodo.18598087",
+   "autor": "Rui Zhao",
+   "licencia": "CC BY 4.0",
+   "contenido": "Cuatro vídeos de demostración del press landmine (3 repeticiones cada uno) y, por número de ensayo, la velocidad media y pico de cada repetición medida con un encóder lineal GymAware. Los CSV llevan nombres de participantes: aquí no se copian a ningún sitio (solo las cifras).",
+   "uso": "Disco visto de lado en diagonal y disco de fondo en el rack; velocidad relativa de cada repetición contra un encóder.",
+   "archivos": [
+    {
+     "url": "https://zenodo.org/api/records/18598087/files/LP_data.zip/content",
+     "destino": "landmine/LP_data.zip",
+     "bytes": 325314819,
+     "md5": "190e70a64971f77d67fbc87022c06ba9",
+     "descomprimir": {
+      "en": "landmine/datos",
+      "solo": [
+       "LP_data/GymAware_rawdata/*",
+       "LP_data/LP_yolo_python/demo/*"
+      ]
+     }
+    }
+   ],
+   "limitaciones": "Solo 4 vídeos de demostración de 7-10 s y 3 repeticiones, sin los momentos de antes y después. Disco girado (no se ve redondo) o barra sin disco. La correspondencia entre vídeo y ensayo del encóder se deduce del número de archivo (no está documentada)."
+  },
+  "osf-5ejcp": {
+   "nombre": "Relación entre repeticiones en reserva y velocidad (Jukic et al., 2024)",
+   "url": "https://osf.io/5ejcp/",
+   "doi": "10.14814/phy2.15955",
+   "autor": "Ivan Jukic y colaboradores (Physiological Reports, 2024)",
+   "licencia": "Repositorio público de OSF sin licencia explícita: se usa solo para análisis interno y no se redistribuye",
+   "contenido": "46 personas, sentadilla con barra libre, series hasta el fallo al 70, 80 y 90 % de 1RM en dos días; velocidad media y pico de cada repetición (GymAware) y las repeticiones que quedaban hasta el fallo. No hay vídeos.",
+   "uso": "Contraste independiente de si la velocidad permite estimar el RIR.",
+   "archivos": [
+    {
+     "url": "https://files.au-1.osf.io/v1/resources/5ejcp/providers/osfstorage/64b8ae3d465d1403d2a31c71?direct=1",
+     "destino": "osf-5ejcp/Dataset.xlsx",
+     "bytes": 269579,
+     "sha256": "262432a7d38ff314c45f7120b02d585093f7c41a19e6ec454f0a7ddd214f880e"
+    },
+    {
+     "url": "https://files.au-1.osf.io/v1/resources/5ejcp/providers/osfstorage/64b8ae1ab49dcb03ec73638e?direct=1",
+     "destino": "osf-5ejcp/Analysis code - clean.R",
+     "bytes": 17573,
+     "sha256": "9a6997abca69ac99906b9d768486639ddc740fa0f5d3dcb115ef59c29a9d2f59"
+    }
+   ]
+  },
+  "commons": {
+   "nombre": "Wikimedia Commons (demostraciones de sentadilla y press de banca con barra)",
+   "url": "https://commons.wikimedia.org/",
+   "autor": "FitnessScape (3 vídeos) y Your Move (1 vídeo)",
+   "licencia": "CC BY 3.0 (FitnessScape) y CC BY-SA 4.0 (Your Move), según la ficha de cada archivo",
+   "contenido": "Cuatro demostraciones cortas (6-14 s, 2-4 repeticiones) de sentadilla, press de banca y press inclinado con barra y discos, cámara fija, vista en diagonal.",
+   "uso": "Lo único con sentadilla y press de banca con barra y discos: contador, detector de disco y seguidor. Son demostraciones, no series completas.",
+   "limitaciones": "Demostraciones de 6-14 s con 2-4 repeticiones, no series completas; sin sacar ni dejar la barra. Rótulos sobreimpresos y cortinillas al empezar o acabar. Vista en diagonal: el disco se ve como una elipse. Peso desconocido.",
+   "nota_descarga": "Commons limita mucho las peticiones desde este entorno (HTTP 429). descargar.mjs los baja si le dejan; si no, scripts/bajar-commons.py reintenta con paciencia.",
+   "archivos": [
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Squat_-_exercise_demonstration_video.webm",
+     "destino": "commons/Squat_-_exercise_demonstration_video.webm",
+     "bytes": 564942,
+     "sha256": "2440985661c3533a4ce78472b0f4577dbdf023aff3f8f9a225bbb5ff8071b1e9",
+     "ficha": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+     "autor": "FitnessScape",
+     "licencia": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Bench_press_-_exercise_demonstration_video.webm",
+     "destino": "commons/Bench_press_-_exercise_demonstration_video.webm",
+     "bytes": 389315,
+     "sha256": "4b843d33d7b439884ed64d722edc6c7c46a3430060d4e2059f42b103e9187be7",
+     "ficha": "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm",
+     "autor": "FitnessScape",
+     "licencia": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Incline_press_-_exercise_demonstration_video.webm",
+     "destino": "commons/Incline_press_-_exercise_demonstration_video.webm",
+     "bytes": 442648,
+     "sha256": "6e2265685feab055c9661dfe0db392d95d3c028bedf30f5ef88f043203ec49f4",
+     "ficha": "https://commons.wikimedia.org/wiki/File:Incline_press_-_exercise_demonstration_video.webm",
+     "autor": "FitnessScape",
+     "licencia": "CC BY 3.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Barbell_back_squat_exercise_demonstration.webm",
+     "destino": "commons/Barbell_back_squat_exercise_demonstration.webm",
+     "bytes": 1107327,
+     "sha256": "8e905e49e1c0ce49dbf6eeabc6ad8e739897c16ac75e84b4eca818311fc9a643",
+     "ficha": "https://commons.wikimedia.org/wiki/File:Barbell_back_squat_exercise_demonstration.webm",
+     "autor": "Your Move",
+     "licencia": "CC BY-SA 4.0"
+    }
+   ]
+  }
+ },
+ "no_usadas": [
+  {
+   "nombre": "MyDeadlift",
+   "url": "https://data.mendeley.com/datasets/w5prmmxyt9/1",
+   "licencia": "CC BY 4.0",
+   "motivo": "Licencia válida, pero la descarga de archivos de Mendeley Data pasa por una comprobación antibots (Cloudflare) que desde este entorno no se puede ni se debe saltar. Además cada vídeo es UNA repetición recortada (sin lo de antes ni lo de después): serviría para el disco y la técnica, no para contar series. Se puede bajar a mano desde un navegador y dejar en local/originales/mydeadlift."
+  },
+  {
+   "nombre": "Conjunto multivista de ejercicios (frente, lado y diagonal)",
+   "url": "https://data.mendeley.com/datasets/kgbb3yn47p/3",
+   "licencia": "CC BY 4.0",
+   "motivo": "El mismo bloqueo de Mendeley Data. Sin barra con discos (mancuernas y peso corporal). Sería la fuente natural para comparar rodillas de frente y de lado en sentadilla."
+  },
+  {
+   "nombre": "BigThree100",
+   "url": null,
+   "licencia": "restricción de uso comercial",
+   "motivo": "Solo como referencia metodológica: no se ha descargado ni usado ninguna grabación."
+  },
+  {
+   "nombre": "Wikimedia Commons (resto de candidatos)",
+   "url": "https://commons.wikimedia.org",
+   "licencia": "según cada archivo",
+   "motivo": "Se pudieron bajar cuatro vídeos (ver «commons» en «fuentes»). El servidor limitó el resto de peticiones (HTTP 429, también en las descargas), tras varios reintentos espaciados. Candidatos vistos en la búsqueda (scripts/buscar-commons.py) y SIN bajar ni revisar: «Barbell bench press exercise demonstration.webm» (Your Move, CC BY-SA 4.0, 15 s), «Half rack resistance exercise workout.webm» (FitnessScape, CC BY 3.0, 174 s), «Using a Power Rack in bodybuilding, powerlifting, strength training…» (FitnessScape, CC BY 3.0, 224 s), «Goldenberg bench press world record 156kg 2020.webm» (CC BY-SA 4.0, 78 s), «Strength Training Circuit- Forward Lunge.webm» (dominio público, 68 s), «Kettlebell Lunge and Twist.webm» (Taco fleur, CC BY-SA 4.0, 21 s), «2025 Skelton Gym Powerlifting Competition (977548).webm» y «Dragoon Week 2025 Weightlifting Competition (963715).webm» (dominio público). Las búsquedas de sentadilla, peso muerto, remo, press militar, hip thrust y dominadas no llegaron a responder."
+  },
+  {
+   "nombre": "YouTube",
+   "url": null,
+   "licencia": "según cada vídeo",
+   "motivo": "Sin acceso desde este entorno (red restringida a una lista de sitios). No se ha descargado nada."
+  },
+  {
+   "nombre": "ALEX-GYM-1",
+   "url": null,
+   "licencia": "CC BY-NC-ND",
+   "motivo": "La licencia no permite el uso previsto."
+  },
+  {
+   "nombre": "Squat Dataset (Zenodo 17558630)",
+   "url": "https://zenodo.org/records/17558630",
+   "licencia": "CC BY 4.0",
+   "motivo": "Son imágenes sueltas, no vídeos."
+  }
+ ]
+}

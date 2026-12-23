@@ -1,0 +1,1788 @@
+{
+ "anotador": "Claude (anotación visual sobre fotogramas con cuadrícula, scripts/hoja-anotacion.sh), hecha ANTES de ejecutar el detector sobre esos fotogramas",
+ "metodo": "x e y: centro del disco en partes del ancho y del alto del vídeo (0 a 1). r: radio en partes del lado mayor del vídeo. visible: «circular» (se ve redondo), «eliptico» (girado: no se ve redondo), «canto» (de frente a la barra: se ve una franja) o «tapado». seguir: fotograma desde el que se prueba el seguidor. control: posición anotada más adelante para comprobar si el seguidor sigue encima. Precisión de la anotación: unos ±0,01 del lado mayor. Todo es una anotación de una sola persona a ojo: marcado para revisión donde se indica «dudosa». En MM-CleanJerk, las series de 20 kg son la barra sola (sin discos) y las de 30 y 40 kg llevan un disco por lado; se comprobó a la vista en las 56 grabaciones. De frente los discos se ven de canto. punto: donde tocaría la barra quien analiza cuando no hay disco (para probar el seguidor).",
+ "videos": {
+  "lp-001": {
+   "fotogramas": [
+    {
+     "t": 0,
+     "disco": {
+      "presente": false
+     },
+     "otros": [
+      {
+       "que": "disco tumbado en el suelo (elipse)",
+       "x": 0.77,
+       "y": 0.97,
+       "r": 0.05
+      },
+      {
+       "que": "discos de la base del landmine, tumbados",
+       "x": 0.78,
+       "y": 0.83,
+       "r": 0.045
+      }
+     ],
+     "nota": "barra sin discos (20 kg)",
+     "seguir": true,
+     "punto": {
+      "x": 0.37,
+      "y": 0.525,
+      "que": "manga de la barra, junto a la mano (ahí cuelga el cable del encóder)"
+     }
+    }
+   ]
+  },
+  "lp-002": {
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.392,
+      "y": 0.395,
+      "r": 0.048
+     },
+     "otros": [
+      {
+       "que": "disco de fondo colgado en el rack",
+       "x": 0.048,
+       "y": 0.525,
+       "r": 0.035
+      },
+      {
+       "que": "discos de la base del landmine, tumbados",
+       "x": 0.73,
+       "y": 0.83,
+       "r": 0.045
+      }
+     ],
+     "nota": "un disco en la barra, girado unos 60-70° respecto a la cámara: se ve como una elipse estrecha"
+    }
+   ]
+  },
+  "lp-003": {
+   "fotogramas": [
+    {
+     "t": 0,
+     "disco": {
+      "presente": false
+     },
+     "otros": [
+      {
+       "que": "discos amarillos tumbados en el suelo",
+       "x": 0.72,
+       "y": 0.9,
+       "r": 0.06
+      }
+     ],
+     "nota": "barra sin discos (20 kg); contraluz",
+     "dudosa": "la posición de los discos del suelo es aproximada",
+     "seguir": true,
+     "punto": {
+      "x": 0.32,
+      "y": 0.39,
+      "que": "manga de la barra, junto a la mano"
+     }
+    }
+   ]
+  },
+  "lp-050": {
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.49,
+      "y": 0.555,
+      "r": 0.042
+     },
+     "otros": [
+      {
+       "que": "disco amarillo tumbado en el suelo",
+       "x": 0.215,
+       "y": 0.775,
+       "r": 0.035
+      },
+      {
+       "que": "disco gris tumbado en el suelo",
+       "x": 0.255,
+       "y": 0.8,
+       "r": 0.035
+      }
+     ],
+     "nota": "un disco verde en la barra, casi de canto; una segunda persona sentada a la izquierda"
+    }
+   ]
+  },
+  "cj-0013-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.3,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0013-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.3,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0014-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); un disco verde tumbado en el suelo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.73,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0014-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.73,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0015-lado": {
+   "nota": "40 kg · bumper verde grande. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.543,
+      "y": 0.577,
+      "r": 0.0745
+     }
+    },
+    {
+     "t": 11.53,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.545,
+      "y": 0.584,
+      "r": 0.0745
+     }
+    },
+    {
+     "t": 28.43,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.575,
+      "y": 0.557,
+      "r": 0.076
+     }
+    },
+    {
+     "t": 45.3,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.593,
+      "y": 0.563,
+      "r": 0.076
+     }
+    },
+    {
+     "t": 60.93,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.535,
+      "y": 0.571,
+      "r": 0.076
+     }
+    }
+   ]
+  },
+  "cj-0015-frente": {
+   "nota": "40 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 11.53,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0016-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); un disco verde tumbado en el suelo, cerca de la cámara",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.4,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0016-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.4,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0018-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); un disco verde tumbado en el suelo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.53,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0018-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.53,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0019-lado": {
+   "nota": "40 kg · bumper verde grande. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.503,
+      "y": 0.56,
+      "r": 0.076
+     }
+    },
+    {
+     "t": 10.1,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.49,
+      "y": 0.566,
+      "r": 0.0745
+     }
+    },
+    {
+     "t": 23.83,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.49,
+      "y": 0.563,
+      "r": 0.076
+     }
+    },
+    {
+     "t": 37.93,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.483,
+      "y": 0.559,
+      "r": 0.075
+     }
+    },
+    {
+     "t": 49.9,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.525,
+      "y": 0.557,
+      "r": 0.074
+     }
+    }
+   ]
+  },
+  "cj-0019-frente": {
+   "nota": "40 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 10.1,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0020-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); discos pequeños tumbados en el suelo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.07,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0020-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.07,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0021-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); un disco pequeño tumbado en el suelo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.17,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0021-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.17,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0022-lado": {
+   "nota": "30 kg · disco pequeño claro (poco contraste con el suelo). Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.5,
+      "y": 0.693,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 8.33,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.5,
+      "y": 0.692,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 17.67,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.488,
+      "y": 0.7,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 26.9,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.43,
+      "y": 0.703,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 36.23,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.443,
+      "y": 0.719,
+      "r": 0.043
+     }
+    }
+   ]
+  },
+  "cj-0022-frente": {
+   "nota": "30 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 8.33,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0023-lado": {
+   "nota": "40 kg · bumper verde grande. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.48,
+      "y": 0.639,
+      "r": 0.091
+     }
+    },
+    {
+     "t": 9.63,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.47,
+      "y": 0.647,
+      "r": 0.094
+     }
+    },
+    {
+     "t": 19.6,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.42,
+      "y": 0.626,
+      "r": 0.084
+     }
+    },
+    {
+     "t": 30.57,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.29,
+      "y": 0.685,
+      "r": 0.087
+     }
+    },
+    {
+     "t": 41.97,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.26,
+      "y": 0.674,
+      "r": 0.086
+     }
+    }
+   ]
+  },
+  "cj-0023-frente": {
+   "nota": "40 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 9.63,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0025-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.2,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0025-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.2,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0026-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 3.93,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0026-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 3.93,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0030-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 10.9,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0030-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 10.9,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0031-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.7,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0031-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.7,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0032-lado": {
+   "nota": "30 kg · disco pequeño claro; cámara lejos. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.52,
+      "y": 0.506,
+      "r": 0.031
+     }
+    },
+    {
+     "t": 9.53,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.553,
+      "y": 0.506,
+      "r": 0.031
+     }
+    },
+    {
+     "t": 27.4,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.553,
+      "y": 0.523,
+      "r": 0.031
+     }
+    },
+    {
+     "t": 46.53,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.553,
+      "y": 0.52,
+      "r": 0.031
+     }
+    },
+    {
+     "t": 61.7,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.525,
+      "y": 0.505,
+      "r": 0.031
+     }
+    }
+   ]
+  },
+  "cj-0032-frente": {
+   "nota": "30 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 9.53,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0033-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.6,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0033-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.6,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0034-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.37,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0034-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.37,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0040-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.13,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0040-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.13,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0041-lado": {
+   "nota": "30 kg · disco pequeño claro. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.493,
+      "y": 0.633,
+      "r": 0.049
+     }
+    },
+    {
+     "t": 10.6,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.518,
+      "y": 0.633,
+      "r": 0.048
+     }
+    },
+    {
+     "t": 24.5,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.493,
+      "y": 0.627,
+      "r": 0.048
+     }
+    },
+    {
+     "t": 37.77,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.505,
+      "y": 0.639,
+      "r": 0.048
+     }
+    },
+    {
+     "t": 47.83,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.523,
+      "y": 0.648,
+      "r": 0.047
+     }
+    }
+   ]
+  },
+  "cj-0041-frente": {
+   "nota": "30 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 10.6,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0042-lado": {
+   "nota": "40 kg · bumper verde grande. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.533,
+      "y": 0.637,
+      "r": 0.086
+     }
+    },
+    {
+     "t": 9.47,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.528,
+      "y": 0.627,
+      "r": 0.086
+     }
+    },
+    {
+     "t": 21.8,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.613,
+      "y": 0.647,
+      "r": 0.087
+     }
+    },
+    {
+     "t": 34.43,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.618,
+      "y": 0.639,
+      "r": 0.087
+     }
+    },
+    {
+     "t": 44.8,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.615,
+      "y": 0.646,
+      "r": 0.086
+     }
+    }
+   ]
+  },
+  "cj-0042-frente": {
+   "nota": "40 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 9.47,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0043-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 15.67,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0043-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 15.67,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0045-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.13,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0045-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 11.13,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0046-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); mural con una barra pintada y discos apilados al fondo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.6,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0046-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.6,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0047-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); mural con una barra pintada y discos apilados al fondo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.4,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0047-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 8.4,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0048-lado": {
+   "nota": "30 kg · disco pequeño claro; cámara lejos; mural con una barra pintada y discos apilados al fondo. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.5,
+      "y": 0.636,
+      "r": 0.031
+     }
+    },
+    {
+     "t": 9.53,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.48,
+      "y": 0.64,
+      "r": 0.032
+     }
+    },
+    {
+     "t": 26.7,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.473,
+      "y": 0.651,
+      "r": 0.032
+     }
+    },
+    {
+     "t": 44.77,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.455,
+      "y": 0.651,
+      "r": 0.032
+     }
+    },
+    {
+     "t": 57.03,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.468,
+      "y": 0.64,
+      "r": 0.032
+     }
+    }
+   ]
+  },
+  "cj-0048-frente": {
+   "nota": "30 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 9.53,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0050-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); mural con una barra pintada y discos apilados al fondo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.07,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0050-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 7.07,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0051-lado": {
+   "nota": "30 kg · disco pequeño claro; mural con una barra pintada y discos apilados al fondo. Diámetro real desconocido (sin calibrar).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo (barra en las manos, de pie)",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.493,
+      "y": 0.59,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 7.63,
+     "control": true,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.468,
+      "y": 0.582,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 22.17,
+     "control": true,
+     "momento": "antes del levantamiento 2",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.49,
+      "y": 0.613,
+      "r": 0.045
+     }
+    },
+    {
+     "t": 35.83,
+     "control": true,
+     "momento": "antes del levantamiento 3",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.44,
+      "y": 0.634,
+      "r": 0.044
+     }
+    },
+    {
+     "t": 47.97,
+     "control": true,
+     "momento": "después del último levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.408,
+      "y": 0.609,
+      "r": 0.044
+     }
+    }
+   ]
+  },
+  "cj-0051-frente": {
+   "nota": "30 kg · los discos se ven de canto (dos franjas en los extremos de la barra): no hay círculo que señalar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    },
+    {
+     "t": 7.63,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": true,
+      "visible": "canto"
+     }
+    }
+   ]
+  },
+  "cj-0053-lado": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento); mural con una barra pintada y discos apilados al fondo",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.77,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cj-0053-frente": {
+   "nota": "20 kg · barra sin discos (comprobado a la vista al inicio y antes del primer levantamiento)",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "inicio del vídeo",
+     "disco": {
+      "presente": false
+     }
+    },
+    {
+     "t": 9.77,
+     "momento": "antes del levantamiento 1",
+     "disco": {
+      "presente": false
+     }
+    }
+   ]
+  },
+  "cm-sq-fitnessscape": {
+   "nota": "Barra con dos discos negros, vista en diagonal desde atrás: los dos se ven como elipses (el izquierdo casi redondo, ancho/alto ≈ 0,8; el derecho ≈ 0,7). «disco2» es el otro disco de la misma barra: señalar cualquiera de los dos es acertar.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "de pie, antes de la primera repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.24,
+      "y": 0.19,
+      "r": 0.061
+     },
+     "disco2": {
+      "x": 0.615,
+      "y": 0.17,
+      "r": 0.067
+     }
+    }
+   ]
+  },
+  "cm-pb-fitnessscape": {
+   "nota": "Press de banca en diagonal: disco izquierdo casi redondo (≈ 0,8), el derecho muy girado (≈ 0,5).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "barra abajo, antes de la primera subida",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.315,
+      "y": 0.29,
+      "r": 0.056
+     },
+     "disco2": {
+      "x": 0.68,
+      "y": 0.34,
+      "r": 0.066
+     }
+    }
+   ]
+  },
+  "cm-pi-fitnessscape": {
+   "nota": "Press inclinado en diagonal. El primer fotograma es un fundido desde blanco.",
+   "fotogramas": [
+    {
+     "t": 0,
+     "momento": "fundido desde blanco",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.325,
+      "y": 0.31,
+      "r": 0.06
+     },
+     "disco2": {
+      "x": 0.685,
+      "y": 0.31,
+      "r": 0.07
+     },
+     "dudosa": "fundido desde blanco: el disco apenas se distingue; posición tomada del fotograma de 1,0 s"
+    },
+    {
+     "t": 1.0,
+     "seguir": true,
+     "momento": "barra abajo, antes de la primera subida",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.325,
+      "y": 0.31,
+      "r": 0.06
+     },
+     "disco2": {
+      "x": 0.685,
+      "y": 0.31,
+      "r": 0.07
+     }
+    }
+   ]
+  },
+  "cm-sq-yourmove": {
+   "nota": "Sentadilla en diagonal desde delante, discos verdes sobre fondo blanco: el cercano (derecha) se ve como elipse (≈ 0,77).",
+   "fotogramas": [
+    {
+     "t": 0,
+     "seguir": true,
+     "momento": "de pie, antes de la primera repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.69,
+      "y": 0.146,
+      "r": 0.085
+     },
+     "disco2": {
+      "x": 0.21,
+      "y": 0.17,
+      "r": 0.062
+     }
+    },
+    {
+     "t": 5,
+     "control": true,
+     "momento": "abajo en la segunda repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.625,
+      "y": 0.435,
+      "r": 0.081
+     },
+     "disco2": {
+      "x": 0.19,
+      "y": 0.373,
+      "r": 0.059
+     }
+    }
+   ]
+  }
+ }
+}
