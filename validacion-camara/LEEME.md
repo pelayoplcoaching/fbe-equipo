@@ -66,6 +66,10 @@ Opciones útiles:
   y cada proceso deja su `disco-todo-el-video-<parte>.json`.
 - `scripts/tira.sh <vídeo> <salida.jpg> [por_segundo] [alto] [columnas]`: una tira de fotogramas con el tiempo en décimas de
   segundo, para contar repeticiones a ojo.
+- `scripts/bajar-dvids.sh`: baja los vídeos de DVIDS (dominio público) y los separa en tomas continuas; después,
+  `preparar.mjs --solo=dvids`. Sus anotaciones: `anotaciones/dvids.json`, `repeticiones-dvids.json` y `disco-dvids.json`.
+- `scripts/frenada-datos-abiertos.py`: cuánto se frena la repetición final según las que quedaban, con los datos abiertos
+  de encóder (sin vídeo y sin cifra de RIR).
 - `scripts/frenada.mjs`: con los vídeos propios emparejados, cuánto se frena la última repetición (sin cifra de RIR).
 - `probar-seguidor.mjs --conservar`: en una pasada parcial, mantiene las filas anteriores de los demás vídeos.
 - `probar-contador.mjs` da, además del recuento de la app, cuatro variantes: sin decirle el ejercicio, a 5 fotogramas por

@@ -23,7 +23,7 @@ const { crearSeguidorDeDisco, discoAlli } = await import(pathToFileURL(join(LOGI
 const AJUSTES = Object.fromEntries(String(arg.ajustes || '').split(',').filter(Boolean).map((k) => [k, true]));
 const NOMBRE = arg.ajustes ? `seguidor-${String(arg.ajustes).replace(/[^\w,-]+/g, '').replace(/,/g, '+')}` : 'seguidor';
 
-const notas = { ...(leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {}), ...(leerJson(join(ANOTACIONES, '..', 'local', 'anotaciones', 'disco.json'))?.videos || {}) };   // (local/: los vídeos propios)
+const notas = { ...(leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {}), ...(leerJson(join(ANOTACIONES, 'disco-dvids.json'))?.videos || {}), ...(leerJson(join(ANOTACIONES, '..', 'local', 'anotaciones', 'disco.json'))?.videos || {}) };   // (local/: los vídeos propios)
 const detector = Object.fromEntries((leerJson(join(RESULTADOS, 'disco.json'))?.filas || []).map((f) => [`${f.id}@${f.t}`, f]));
 
 // Lo mismo que seguirBarra() de la app, con los fotogramas leídos por ffmpeg. inicio: { t, x, y (0 a 1), r (px del vídeo) }

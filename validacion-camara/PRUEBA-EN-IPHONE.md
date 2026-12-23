@@ -2,7 +2,7 @@
 
 El banco de pruebas de esta carpeta usa el modelo de puntos del cuerpo de la web (MediaPipe) dentro de un navegador. En el
 iPhone la app usa el modelo de Apple, que solo funciona en el propio teléfono: **nada de lo que sigue se ha podido medir
-aquí**. Son cinco pruebas cortas. Cada una dice qué hacer, qué mirar y en qué columnas apuntarlo.
+aquí**. Son seis pruebas cortas. Cada una dice qué hacer, qué mirar y en qué columnas apuntarlo.
 
 Las hojas para apuntar están en `plantillas/`: una fila por serie grabada. Se pueden abrir con Numbers o Excel. Cuando
 estén rellenas, súbelas a la misma carpeta de Drive que los vídeos.
@@ -66,7 +66,7 @@ Aquí el banco dice que se pierde en los levantamientos rápidos (cargada, arran
 
 ## Prueba 4 · Series emparejadas: cuánto se frena la última (hoja `iphone-emparejadas.csv`)
 
-Es lo mismo que pide el documento de tus vídeos: el mismo día, el mismo ejercicio y **la misma carga**, una serie cómoda
+No hace falta mandar ningún vídeo: se apunta en la hoja y ya. El mismo día, el mismo ejercicio y **la misma carga**, una serie cómoda
 (RPE 6-7) y otra al límite (RPE 9-10), con cinco minutos de descanso entre las dos. Apunta el RPE nada más acabar cada una,
 antes de mirar ningún número de la app. Con sentadilla, press de banca y peso muerto basta.
 
@@ -76,7 +76,10 @@ antes de mirar ningún número de la app. Con sentadilla, press de banca y peso 
 | `kg`, `reps`, `rpe` | La carga, las repeticiones hechas y el RPE que sentiste. |
 | `velocidad_primera`, `velocidad_ultima` | Las que enseñe la app para la primera y la última repetición. |
 
-Con esos vídeos aquí se mide lo mismo con `scripts/frenada.mjs`. No sale ninguna cifra de RIR: solo cuánto se frena la última.
+No sale ninguna cifra de RIR: solo cuánto se frena la última. Para comparar: con encóder, en datos abiertos de sentadilla
+(INFORME 0 bis.5), la última repetición va un 48 % más lenta que la primera si se llega al fallo, un 37 % si quedaba una y
+un 23 % si quedaban cuatro, con mucha diferencia entre personas. Si la app da frenadas muy lejos de eso en una serie al
+límite, lo que falla es la medida de la cámara.
 
 ## Prueba 5 · Que el teléfono aguante (columna `nota` de la hoja del contador)
 
@@ -93,3 +96,13 @@ En una serie larga (más de un minuto): ¿el número va con retraso?, ¿se calie
   que la persona confirme el círculo (hoy ya lo confirma).
 - **Se pierde en más de uno de cada cinco vídeos lentos** (sentadilla, banca, peso muerto): el seguidor no está listo para
   dar velocidades, con o sin los ajustes nuevos.
+
+## Prueba 6 · Lo de antes y lo de después con barra (hoja `iphone-contador.csv`)
+
+Es lo más importante que ha salido en la última vuelta del banco: en 23 levantamientos de competición de una repetición,
+grabados desde antes de coger la barra hasta después de dejarla, el contador marcó 63. En peso muerto no acertó ninguno de 12.
+
+Con sentadilla, press de banca y peso muerto con barra: pulsa grabar **antes de acercarte a la barra**, colócate, haz la
+serie, deja la barra, aléjate y entonces para. En la columna `nota` apunta cuánto marcaba justo antes de la primera
+repetición y cuánto al dejar la barra, además del número final. En press de banca, empieza de pie junto al banco: es la
+única forma que queda de probar el modo experimental desde antes de tumbarse.

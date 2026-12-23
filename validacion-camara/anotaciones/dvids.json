@@ -1,0 +1,596 @@
+{
+ "nota": "Tomas continuas de vídeos de DVIDS (dominio público), separadas con scripts/bajar-dvids.sh. Solo entran las tomas en las que dos anotadores independientes ven el levantamiento entero y coinciden en ejercicio y recuento (o un tercer vistazo deshace el empate, y queda marcado como dudoso). Casi todas son UN intento de competición: una repetición.",
+ "descartadas": [
+  {
+   "id": "dv-1032557-0000",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-1032557-0012",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-1032557-0057",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-943123-0000",
+   "motivo": "la toma mezcla varios planos (corte no detectado)"
+  },
+  {
+   "id": "dv-943123-0072",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-943123-0088",
+   "motivo": "la toma mezcla varios planos (corte no detectado)"
+  },
+  {
+   "id": "dv-961680-0035",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0057",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0065",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0076",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0103",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0120",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-961680-0128",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0000",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0048",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0099",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0165",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0183",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0194",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0203",
+   "motivo": "la toma mezcla varios planos (corte no detectado)"
+  },
+  {
+   "id": "dv-963217-0237",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0256",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0432",
+   "motivo": "la toma mezcla varios planos (corte no detectado)"
+  },
+  {
+   "id": "dv-963217-0449",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0477",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0500",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  },
+  {
+   "id": "dv-963217-0530",
+   "motivo": "no se ve el levantamiento entero (primer plano, tapado o no es un levantamiento)"
+  }
+ ],
+ "videos": [
+  {
+   "id": "dv-1032557-0035",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "1032557",
+   "corte": [
+    35.355,
+    45.592
+   ],
+   "url": "https://www.dvidshub.net/video/1032557",
+   "autor": "Spc. Leonardo A Martinez Tovar",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: se acerca a la barra, se agacha y la agarra"
+  },
+  {
+   "id": "dv-1032557-0045",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "1032557",
+   "corte": [
+    45.832,
+    57.271
+   ],
+   "url": "https://www.dvidshub.net/video/1032557",
+   "autor": "Spc. Leonardo A Martinez Tovar",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: de pie tras la barra, se agacha y coloca"
+  },
+  {
+   "id": "dv-1032557-0080",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "1032557",
+   "corte": [
+    80.634,
+    93.774
+   ],
+   "url": "https://www.dvidshub.net/video/1032557",
+   "autor": "Spc. Leonardo A Martinez Tovar",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara dudosa (un anotador la ve fija y otro no); cuerpo entero. Antes: de pie tras la barra, se agacha y agarra"
+  },
+  {
+   "id": "dv-943123-0038",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "943123",
+   "corte": [
+    39.092,
+    51.198
+   ],
+   "url": "https://www.dvidshub.net/video/943123",
+   "autor": "Savannah Baird",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: de pie tras la barra, se agacha y agarra"
+  },
+  {
+   "id": "dv-961680-0020",
+   "carpeta": "sentadilla-con-barra",
+   "video": "961680",
+   "corte": [
+    20.741,
+    34.915
+   ],
+   "url": "https://www.dvidshub.net/video/961680",
+   "autor": "Sgt. Kylejian Francia",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara dudosa (un anotador la ve fija y otro no); cuerpo parcial. Antes: empieza ya con la barra en la espalda, de pie"
+  },
+  {
+   "id": "dv-961680-0047",
+   "carpeta": "sentadilla-con-barra",
+   "video": "961680",
+   "corte": [
+    48.068,
+    57.137
+   ],
+   "url": "https://www.dvidshub.net/video/961680",
+   "autor": "Sgt. Kylejian Francia",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "diag",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: empieza ya con la barra en la espalda, de pie"
+  },
+  {
+   "id": "dv-961680-0137",
+   "carpeta": "press-banca-con-barra",
+   "video": "961680",
+   "corte": [
+    137.557,
+    145.959
+   ],
+   "url": "https://www.dvidshub.net/video/961680",
+   "autor": "Sgt. Kylejian Francia",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo parcial. Antes: empieza ya tumbado con la barra en brazos extendidos"
+  },
+  {
+   "id": "dv-961680-0165",
+   "carpeta": "press-banca-con-barra",
+   "video": "961680",
+   "corte": [
+    165.719,
+    179.159
+   ],
+   "url": "https://www.dvidshub.net/video/961680",
+   "autor": "Sgt. Kylejian Francia",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara dudosa (un anotador la ve fija y otro no); cuerpo entero. Antes: 0-0.8 s plano desenfocado del suelo; luego ya tumbado con la barra arriba"
+  },
+  {
+   "id": "dv-963217-0009",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    10.047,
+    21.36
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: empieza ya abajo en el fondo de una sentadilla"
+  },
+  {
+   "id": "dv-963217-0021",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    21.6,
+    48.554
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: se mete bajo la barra, la saca del soporte y da pasos atrás"
+  },
+  {
+   "id": "dv-963217-0065",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    65.519,
+    82.462
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: se coloca bajo la barra, la saca y da pasos atrás"
+  },
+  {
+   "id": "dv-963217-0082",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    82.703,
+    98.979
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: saca la barra del soporte y da pasos atrás"
+  },
+  {
+   "id": "dv-963217-0118",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    118.989,
+    138.936
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: sale del soporte con la barra y da pasos atrás"
+  },
+  {
+   "id": "dv-963217-0139",
+   "carpeta": "sentadilla-con-barra",
+   "video": "963217",
+   "corte": [
+    139.176,
+    164.962
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "vista": "diag",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: se coloca bajo la barra y la saca del soporte"
+  },
+  {
+   "id": "dv-963217-0224",
+   "carpeta": "press-banca-con-barra",
+   "video": "963217",
+   "corte": [
+    224.594,
+    237.326
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: tumbado con las manos en la barra aún en el soporte"
+  },
+  {
+   "id": "dv-963217-0281",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    281.86,
+    295.342
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: agachado junto a la barra colocándose (se incorpora un momento en 2.4 s)"
+  },
+  {
+   "id": "dv-963217-0295",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    295.582,
+    309.398
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo parcial. Antes: empieza ya agachado agarrando la barra"
+  },
+  {
+   "id": "dv-963217-0309",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    309.638,
+    327.416
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: empieza agachado agarrando la barra; preparación larga"
+  },
+  {
+   "id": "dv-963217-0327",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    327.656,
+    348.854
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: agachado agarrando la barra durante mucho rato mientras un ayudante le coloca"
+  },
+  {
+   "id": "dv-963217-0348",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    349.094,
+    376.214
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: de pie mirando a cámara ~18 s, luego se acerca a la barra y la agarra"
+  },
+  {
+   "id": "dv-963217-0376",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    376.454,
+    386.099
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo parcial. Antes: empieza ya agachado agarrando la barra"
+  },
+  {
+   "id": "dv-963217-0386",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    386.339,
+    415.17
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara se mueve; cuerpo parcial. Antes: primer plano abrochándose el cinturón; luego se acerca y agarra la barra"
+  },
+  {
+   "id": "dv-963217-0415",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "963217",
+   "corte": [
+    415.41,
+    432.687
+   ],
+   "url": "https://www.dvidshub.net/video/963217",
+   "autor": "1st Sgt. Jacob Connor",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "espalda",
+   "nota": "Competición en gimnasio real, con discos, jaulas y gente alrededor. Cámara fija; cuerpo entero. Antes: de pie de espaldas tras la barra, luego se agacha"
+  }
+ ]
+}

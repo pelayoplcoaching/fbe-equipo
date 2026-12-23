@@ -8,7 +8,7 @@
 // Escribe local/manifiesto.json (lo que se sabe de cada vídeo por su fuente) y, con las anotaciones hechas a mano de
 // anotaciones/*.json, el manifiesto completo: manifiesto.json y manifiesto.csv (estos sí van al repositorio).
 //
-//   node validacion-camara/scripts/preparar.mjs [--solo=mmfit|cj|lp|commons|mydeadlift|multivista|mixkit] [--rehacer]
+//   node validacion-camara/scripts/preparar.mjs [--solo=mmfit|cj|lp|commons|mydeadlift|multivista|mixkit|dvids] [--rehacer]
 import { existsSync, readFileSync, readdirSync, copyFileSync, linkSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, basename } from 'node:path';
@@ -243,7 +243,22 @@ function propios() {
 
 const solo = arg.solo ? String(arg.solo).split(',') : null;
 const previo = leerJson(RUTA_MANIFIESTO)?.videos || [];
-const PARTES = [['mmfit', mmfit, 'mm-fit'], ['cj', cj, 'mm-cleanjerk'], ['lp', lp, 'landmine'], ['commons', commons, 'commons'], ['mydeadlift', mydeadlift, 'mydeadlift'], ['multivista', multivista, 'multivista'], ['mixkit', mixkit, 'mixkit'], ['propios', propios, 'propios']];
+// ---------------------------------------------------------------- DVIDS: competiciones de powerlifting en dominio público (anotaciones/dvids.json)
+// Cada entrada es una toma continua de un montaje (scripts/bajar-dvids.sh las separa de corte a corte, sin tocar el ritmo).
+function dvids() {
+  const lista = leerJson(join(ANOTACIONES, 'dvids.json'))?.videos || [];
+  for (const c of lista) {
+    const orig = join(ORIGINALES, 'dvids', 'tomas', `${c.id}.mp4`); if (!existsSync(orig)) { console.log(`· DVIDS: falta tomas/${c.id}.mp4`); continue; }
+    const destino = join(asegurar(join(VIDEOS, c.carpeta)), `${c.id}.mp4`);
+    if (!hecho(destino)) copiar(orig, destino);
+    videos.push({ id: c.id, archivo: `${c.carpeta}/${c.id}.mp4`, fuente: 'dvids', url: c.url, autor: c.autor, licencia: 'Dominio público (obra del Gobierno de EE. UU.)', original: `dvids/${c.video}.mp4`, recorte: { ini: c.corte[0], fin: c.corte[1], nota: 'toma continua del montaje, de corte a corte' },
+      ejercicio: c.ejercicio, ejercicio_app: c.ejercicio_app, etiqueta_fuente: null, ...datos(destino), serie: null, vista: c.vista ?? null, vista_origen: c.vista ? 'anotado mirando el vídeo' : null,
+      reps: { completas: null, incompletas: null, origen: null }, barra: true, kg: null, rpe: null, rir: null, atleta: c.id, nota: c.nota || null, velocidad_fiable: false });
+  }
+  if (lista.length) console.log(`· DVIDS: ${videos.filter((v) => v.fuente === 'dvids').length} tomas`);
+}
+
+const PARTES = [['mmfit', mmfit, 'mm-fit'], ['cj', cj, 'mm-cleanjerk'], ['lp', lp, 'landmine'], ['commons', commons, 'commons'], ['mydeadlift', mydeadlift, 'mydeadlift'], ['multivista', multivista, 'multivista'], ['mixkit', mixkit, 'mixkit'], ['dvids', dvids, 'dvids'], ['propios', propios, 'propios']];
 for (const [k, f, clave] of PARTES) {
   if (!solo || solo.includes(k)) f();
   else videos.push(...previo.filter((v) => v.fuente === clave));
@@ -255,7 +270,7 @@ escribirJson(RUTA_MANIFIESTO, { hecho: new Date().toISOString(), videos });
 // anotaciones/*.json: { anotador, metodo, videos: { <id>: { vista, reps, reps_t, preparacion, disco, limitaciones, dudosa, … } } }
 const notas = {};
 // (local/anotaciones/: las de los vídeos propios, que no van a Git)
-for (const dir of [ANOTACIONES, join(BANCO, 'local', 'anotaciones')]) if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'commons.json' && x !== 'mixkit.json').sort()) {
+for (const dir of [ANOTACIONES, join(BANCO, 'local', 'anotaciones')]) if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'commons.json' && x !== 'mixkit.json' && x !== 'dvids.json').sort()) {
   const j = leerJson(join(dir, f));
   for (const [id, a] of Object.entries(j.videos || {})) notas[id] = { ...(notas[id] || {}), ...a, anotado_en: [...(notas[id]?.anotado_en || []), f] };
 }

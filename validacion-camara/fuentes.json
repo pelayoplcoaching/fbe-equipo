@@ -1637,6 +1637,46 @@
      "autor": null
     }
    ]
+  },
+  "dvids": {
+   "nombre": "DVIDS (medios del ejército de EE. UU.): competiciones de powerlifting",
+   "url": "https://www.dvidshub.net/",
+   "autor": "Militares de EE. UU. en acto de servicio (el de cada vídeo, en anotaciones/dvids.json)",
+   "licencia": "Dominio público (cada ficha lo marca «PUBLIC DOMAIN»; obra de empleados del Gobierno de EE. UU.). Condiciones de https://www.dvidshub.net/about/copyright: no dar a entender que el ejército respalda nada, no usar sus insignias en publicidad, y las personas que salen conservan sus derechos de imagen.",
+   "contenido": "Cuatro vídeos de competiciones entre soldados en gimnasios reales (Vilseck 2025, Hawái 2026, Vicenza 2025, Fort Knox 2024): sentadilla, press de banca y peso muerto con barra y discos, con jaulas, discos sueltos, público y ayudantes alrededor. Son montajes; se usan sus tomas continuas de 8 s o más (50).",
+   "uso": "Solo pruebas internas, en local/. No se redistribuyen ni se usan en publicidad.",
+   "limitaciones": "Son intentos de competición: casi siempre UNA repetición por toma, no series de varias. La cámara es de reportero: a menudo se mueve, encuadra de cerca o tiene gente delante. No se sabe el peso ni el esfuerzo. No sirven para medir velocidad con fiabilidad (sin referencia de escala fija cuando la cámara se mueve).",
+   "nota_descarga": "scripts/bajar-dvids.sh. La red tiene que dejar salir a www.dvidshub.net y d34w7g4gy10iej.cloudfront.net. La búsqueda de la web tiene comprobación antibots y no se usa: los vídeos se localizaron con un buscador general. Se bajaron 13; 9 no se usan (planos cortos, a oscuras, pista de obstáculos, o el 605110, «Courtesy Video» sin autor militar identificado).",
+   "archivos": [
+    {
+     "video": "963217",
+     "url": "https://www.dvidshub.net/video/963217",
+     "titulo": "Dragoon Week 2025 Weightlifting Competition",
+     "autor": "1st Sgt. Jacob Connor",
+     "bytes": 567524634
+    },
+    {
+     "video": "1032557",
+     "url": "https://www.dvidshub.net/video/1032557",
+     "titulo": "TLW2026: 25th ID Tropic Lightning Soldiers compete in the Weight Lifting Competition",
+     "autor": "Spc. Leonardo A Martinez Tovar",
+     "bytes": 146737452
+    },
+    {
+     "video": "961680",
+     "url": "https://www.dvidshub.net/video/961680",
+     "titulo": "Broll: Vicenza BOSS holds weightlifting competition to build community",
+     "autor": "Sgt. Kylejian Francia",
+     "bytes": 217657012
+    },
+    {
+     "video": "943123",
+     "url": "https://www.dvidshub.net/video/943123",
+     "titulo": "Lift the Vault Competition",
+     "autor": "Savannah Baird",
+     "bytes": 127443532
+    }
+   ]
   }
  },
  "no_usadas": [

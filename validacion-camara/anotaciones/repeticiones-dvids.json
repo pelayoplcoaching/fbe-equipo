@@ -1,0 +1,690 @@
+{
+ "anotador": "Dos anotadores independientes (Claude), cada uno sin ver al otro",
+ "metodo": "recuento visual sobre tiras de 2,5 fotogramas por segundo, sin usar el contador de la app",
+ "videos": {
+  "dv-1032557-0035": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    5.2
+   ],
+   "serie": {
+    "ini": 4.4,
+    "fin": 6.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): se acerca a la barra, se agacha y la agarra · (anotador 2): Levantador de pie, se agacha y agarra la barra",
+   "dudosa": "anotador 2: Visto a traves del rack",
+   "vista": "frente"
+  },
+  "dv-1032557-0045": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.0
+   ],
+   "serie": {
+    "ini": 5.6,
+    "fin": 8.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): de pie tras la barra, se agacha y coloca · (anotador 2): Levantador de pie ante la barra, se agacha y la agarra",
+   "dudosa": "vista: un anotador dice diag y otro lado; anotador 1: persona de camuflaje en primer plano a la derecha, no tapa al levantador"
+  },
+  "dv-1032557-0080": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    5.6
+   ],
+   "serie": {
+    "ini": 4.6,
+    "fin": 8.2
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "dudosa (un anotador la ve fija y otro no)",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): de pie tras la barra, se agacha y agarra · (anotador 2): Levantador de pie ante la barra, se agacha y la agarra",
+   "dudosa": "anotador 1: gente pasa por delante en primer plano desde ~7 s; anotador 2: Mantiene el bloqueo mucho tiempo (aprox 5.6-10.0) hasta la senal",
+   "vista": "frente"
+  },
+  "dv-943123-0038": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    6.2
+   ],
+   "serie": {
+    "ini": 5.4,
+    "fin": 7.4
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): de pie tras la barra, se agacha y agarra · (anotador 2): Levantadora de pie ante la barra, se agacha y la agarra",
+   "dudosa": null,
+   "vista": "frente"
+  },
+  "dv-961680-0020": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    10.4
+   ],
+   "serie": {
+    "ini": 4.0,
+    "fin": 10.4
+   },
+   "se_ve_llegar": "no",
+   "camara": "dudosa (un anotador la ve fija y otro no)",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): empieza ya con la barra en la espalda, de pie · (anotador 2): Levantadora de pie con la barra en la espalda",
+   "dudosa": "anotador 1: solo se ve de cintura para arriba (rodillas asoman abajo en el fondo de la sentadilla); anotador 2: Contrapicado; se ve de rodillas para arriba; subida lenta",
+   "vista": "frente"
+  },
+  "dv-961680-0047": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    5.6
+   ],
+   "serie": {
+    "ini": 0.6,
+    "fin": 5.6
+   },
+   "se_ve_llegar": "no",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): empieza ya con la barra en la espalda, de pie · (anotador 2): Levantador de pie con la barra en la espalda",
+   "dudosa": "anotador 1: tapado en parte por rack y ayudante; permanece abajo de 1.2 a 4.8 s, podría haber más de una rep pero parece una lenta; anotador 2: Piernas cortadas/tapadas por el rack; esta abajo aprox 1.6-4.4",
+   "vista": "diag"
+  },
+  "dv-961680-0137": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    4.4
+   ],
+   "serie": {
+    "ini": 0.8,
+    "fin": 4.4
+   },
+   "se_ve_llegar": "no",
+   "camara": "fija",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): empieza ya tumbado con la barra en brazos extendidos · (anotador 2): Barra arriba en brazos extendidos, ayudante de pie detras",
+   "dudosa": "vista: un anotador dice diag y otro lado; anotador 1: el levantador queda en el borde inferior, solo se ven brazos y barra"
+  },
+  "dv-961680-0165": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.0
+   ],
+   "serie": {
+    "ini": 5.2,
+    "fin": 7.0
+   },
+   "se_ve_llegar": "no",
+   "camara": "dudosa (un anotador la ve fija y otro no)",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): 0-0.8 s plano desenfocado del suelo; luego ya tumbado con la barra arriba · (anotador 2): Plano borroso del suelo, luego levantador tumbado con la barra, visto desde los pies",
+   "dudosa": "anotador 1: visto desde los pies y pequeño; el descenso de la barra apenas se aprecia, conteo dudoso; anotador 2: Fotogramas pequenos; barra baja aprox 5.6-6.4; tiempos aproximados",
+   "vista": "frente"
+  },
+  "dv-963217-0009": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 1,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 1
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 1
+    }
+   },
+   "momentos_s": [
+    6.8
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 6.8
+   },
+   "se_ve_llegar": "no",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): empieza ya abajo en el fondo de una sentadilla · (anotador 2): El plano empieza con el levantador ya abajo en una sentadilla",
+   "dudosa": "anotador 1: la primera rep entra cortada (solo se ve la subida); en la segunda está abajo de 4.0 a 6.0 s; anotador 2: La primera repeticion esta cortada (solo se ve la subida, termina aprox 1.2)",
+   "vista": "frente"
+  },
+  "dv-963217-0021": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    22.0
+   ],
+   "serie": {
+    "ini": 5.8,
+    "fin": 22.0
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): se mete bajo la barra, la saca del soporte y da pasos atrás · (anotador 2): Saca la barra y camina atras, coloca los pies",
+   "dudosa": "anotador 1: aparece agachado de 12.0 a 20.8 s (muy largo); cuento 1 rep muy lenta pero podrían ser varias; anotador 2: Permanece abajo muchisimo tiempo (aprox 11.6-20.8); subida muy lenta o repeticion con ayuda; cuento 1",
+   "vista": "frente"
+  },
+  "dv-963217-0065": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    13.4
+   ],
+   "serie": {
+    "ini": 5.0,
+    "fin": 13.4
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): se coloca bajo la barra, la saca y da pasos atrás · (anotador 2): Levantadora en el rack con la barra en la espalda, la saca y camina atras",
+   "dudosa": null,
+   "vista": "frente"
+  },
+  "dv-963217-0082": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 2,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    11.2
+   ],
+   "serie": {
+    "ini": 4.2,
+    "fin": 13.0
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): saca la barra del soporte y da pasos atrás · (anotador 2): Sale del rack con la barra y se coloca",
+   "dudosa": "Un anotador contó 1 y otro 2: mirada la tira por tercera vez, es 1 (el segundo gesto, hacia 14 s, es al devolver la barra al soporte).; anotador 1: en 14.0 s parece agacharse de nuevo, creo que es al devolver la barra al soporte; anotador 2: La primera es clara; la segunda (aprox 13.6-14.8) es muy rapida y con ayudantes, puede no ser una repeticion real",
+   "vista": "frente"
+  },
+  "dv-963217-0118": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 2,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    14.0
+   ],
+   "serie": {
+    "ini": 5.8,
+    "fin": 14.2
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): sale del soporte con la barra y da pasos atrás · (anotador 2): Saca la barra y camina hacia atras",
+   "dudosa": "Un anotador contó 1 y otro 2: mirada la tira por tercera vez, es 1 (lo de 5,6-6,8 s es el paso atrás con la barra, no una bajada).; anotador 2: La primera bajada (aprox 5.6-6.8) parece menos profunda; no estoy seguro de si es repeticion completa",
+   "vista": "frente"
+  },
+  "dv-963217-0139": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    20.2
+   ],
+   "serie": {
+    "ini": 9.2,
+    "fin": 20.2
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): se coloca bajo la barra y la saca del soporte · (anotador 2): Levantador bajo la barra en el rack, la saca y espera de pie",
+   "dudosa": "anotador 1: se ve de muslos hacia arriba; anotador 2: Solo se ve de cintura para arriba; piernas no visibles",
+   "vista": "diag"
+  },
+  "dv-963217-0224": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.2
+   ],
+   "serie": {
+    "ini": 0.8,
+    "fin": 7.2
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): tumbado con las manos en la barra aún en el soporte · (anotador 2): Empieza con la barra ya arriba en brazos extendidos, con ayudante",
+   "dudosa": "anotador 1: la cámara se mueve durante la bajada",
+   "vista": "diag"
+  },
+  "dv-963217-0281": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.8
+   ],
+   "serie": {
+    "ini": 7.0,
+    "fin": 9.6
+   },
+   "se_ve_llegar": "uno de dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): agachado junto a la barra colocándose (se incorpora un momento en 2.4 s) · (anotador 2): Levantador agachado, se incorpora un momento sin barra y vuelve a agacharse",
+   "dudosa": "vista: un anotador dice diag y otro lado; anotador 2: No estoy seguro de cuanto tiempo mantiene el bloqueo (aprox 7.6-10.8)"
+  },
+  "dv-963217-0295": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    4.4
+   ],
+   "serie": {
+    "ini": 1.8,
+    "fin": 7.0
+   },
+   "se_ve_llegar": "no",
+   "camara": "fija",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): empieza ya agachado agarrando la barra · (anotador 2): Empieza ya agachado/tirando de la barra",
+   "dudosa": "vista: un anotador dice diag y otro lado; anotador 1: imagen oscura y lejana; anotador 2: Fotogramas muy pequenos; subida lenta y aguanta arriba hasta aprox 8.4; tiempos aproximados; el rack tapa parte"
+  },
+  "dv-963217-0309": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    10.0
+   ],
+   "serie": {
+    "ini": 9.4,
+    "fin": 11.0
+   },
+   "se_ve_llegar": "no",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): empieza agachado agarrando la barra; preparación larga · (anotador 2): Levantador agachado agarrando la barra unos 9 s",
+   "dudosa": "vista: un anotador dice espalda y otro diag; anotador 1: hacia 5.2-6.0 s se incorpora un poco, parece recolocación y no un intento fallido"
+  },
+  "dv-963217-0327": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    16.8
+   ],
+   "serie": {
+    "ini": 14.8,
+    "fin": 17.2
+   },
+   "se_ve_llegar": "no",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): agachado agarrando la barra durante mucho rato mientras un ayudante le coloca · (anotador 2): Levantador agachado sobre la barra mucho tiempo, vista desde arriba",
+   "dudosa": "anotador 1: vista picada; la cabeza se sale del encuadre al inicio; anotador 2: Gente en primer plano tapa; el levantamiento parece ocurrir aprox 15-17 s pero no estoy seguro de que bloquee del todo",
+   "vista": "diag"
+  },
+  "dv-963217-0348": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    23.0
+   ],
+   "serie": {
+    "ini": 22.2,
+    "fin": 24.2
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): de pie mirando a cámara ~18 s, luego se acerca a la barra y la agarra · (anotador 2): Levantador de pie de frente esperando, se acerca y se agacha a la barra",
+   "dudosa": "anotador 1: al bloquear la cabeza queda cortada arriba; anotador 2: Cabeza cortada en el bloqueo",
+   "vista": "frente"
+  },
+  "dv-963217-0376": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    8.0
+   ],
+   "serie": {
+    "ini": 7.2,
+    "fin": 8.6
+   },
+   "se_ve_llegar": "no",
+   "camara": "fija",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): empieza ya agachado agarrando la barra · (anotador 2): El levantador ya esta agachado agarrando la barra durante varios segundos",
+   "dudosa": "vista: un anotador dice espalda y otro diag; anotador 1: un soldado en primer plano tapa parte; el plano acaba en el bloqueo; anotador 2: Un soldado en primer plano tapa parte; no se ve bien cuando empieza a tirar"
+  },
+  "dv-963217-0386": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    22.8
+   ],
+   "serie": {
+    "ini": 22.0,
+    "fin": 23.8
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "se mueve",
+   "cuerpo": "parcial",
+   "preparacion": "Antes (anotador 1): primer plano abrochándose el cinturón; luego se acerca y agarra la barra · (anotador 2): Primer plano del cinturon, luego el levantador se agacha y agarra la barra varias veces",
+   "dudosa": "anotador 1: el torso queda cortado por arriba; de 11.2 a 14.0 s está de pie pero la barra parece seguir en el suelo; anotador 2: Torso y cabeza cortados al ponerse de pie; se levanta una vez sin barra aprox 11-14 s; solo cuento un levantamiento claro (discos suben aprox 22.4-24.0)",
+   "vista": "diag"
+  },
+  "dv-963217-0415": {
+   "reps": {
+    "completas": 1,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 1,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 1,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    12.4
+   ],
+   "serie": {
+    "ini": 11.6,
+    "fin": 13.0
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "preparacion": "Antes (anotador 1): de pie de espaldas tras la barra, luego se agacha · (anotador 2): El levantador esta de pie de espaldas frente a la barra, luego se agacha a agarrarla",
+   "dudosa": "anotador 2: Tiempo de bloqueo aproximado (entre 12.0 y 12.8)",
+   "vista": "espalda"
+  }
+ }
+}
