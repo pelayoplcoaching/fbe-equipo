@@ -75,8 +75,8 @@ check(fl1.fin.n === 10 && fl1.vivo === 10, `experimental: diez flexiones, echán
 const enLaSerie = fl1.vio.filter(([t]) => t <= flexiones().fin + 0.5).at(-1)?.[1] || 0;
 check(enLaSerie >= 9, `experimental: las va contando durante la serie, no al levantarse (${enLaSerie} al acabar la décima)`);
 check(fl1.fin.recorte && fl1.fin.recorte.desde >= 4 && fl1.fin.recorte.hasta <= flexiones().dur - 2, 'experimental: el recorte propuesto deja fuera el rato de pie de antes y el de después');
-let iguales = 0;
-for (const [, a, ej, o] of CASOS) { sem = 5; const x = correr(serie(a), ej, o); sem = 5; const y = correr(serie(a), ej, { ...o, experimental: true }); if (x.fin.n === y.fin.n && x.vivo === y.vivo) iguales++; }
+let iguales = 0;   // (en el peso muerto, moviendo el cuerpo entero: ahí se sigue el hombro)
+for (const [, a, ej, o] of CASOS) { sem = 5; const x = correr(serie(a), ej, o); sem = 5; const y = correr(serie(a), ej, { ...o, ...(ej === PM ? { punto: 'cadera' } : {}), experimental: true }); if (x.fin.n === y.fin.n && x.vivo === y.vivo) iguales++; }
 check(iguales === CASOS.length, `experimental: los ${CASOS.length} casos de siempre dan lo mismo (${iguales})`);
 // un doble pesado con la persona moviéndose un poco antes: no se inventa una serie donde no la hay
 const doble = serie({ n: 2, baja: 2, pausa: 0.4, sube: 2.2, arriba: 1.5, rom: 0.25, espera: 1, luego: 3 });
@@ -125,5 +125,47 @@ sem = 8; const c0 = correrCon({ dur: 36 }, CURL, {}, { kp: dosManos(true) }); se
 check(c1.fin.n === 20 && c0.fin.n < 20, `dosMunecas: diez curls alternos por brazo → ${c1.fin.n} (sin el ajuste, ${c0.fin.n})`);
 sem = 8; const c2 = correrCon({ dur: 26 }, CURL, { dosMunecas: true }, { kp: dosManos(false) }); sem = 8; const c3 = correrCon({ dur: 26 }, CURL, {}, { kp: dosManos(false) });
 check(c2.fin.n === 10 && c3.fin.n === 10, `dosMunecas: diez curls con las dos a la vez siguen siendo ${c2.fin.n}`);
+// ---------------------------------------------------------------- (23/12/2026, tarde) peso muerto, rumano, remo y brazo, con el modo experimental
+// Un cuerpo de verdad por alturas: hombros, caderas y muñecas en cada momento, con los trozos [segundos, hombro, muñeca izq., muñeca der.]
+// (se va de uno a otro sin saltos). Abajo, los discos tapan las muñecas: tiemblan
+const cuerpo = (trozos, { tiembla = false } = {}) => {
+  const fin = []; let t = 0; for (const x of trozos) { t += x[0]; fin.push(t); }
+  const en = (u, k) => { let i = fin.findIndex((f) => u < f); if (i < 0) i = trozos.length - 1; const a = trozos[Math.max(0, i - 1)][k] ?? trozos[Math.max(0, i - 1)][2], b = trozos[i][k] ?? trozos[i][2]; const q = Math.min(1, Math.max(0, (u - (fin[i] - trozos[i][0])) / trozos[i][0])); return a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * q)); };
+  return { dur: t, kp: (u) => { const k = Array.from({ length: 33 }, () => [0.5, 0.5, 0.1]); const pon = (i, x, y) => { k[i] = [x + azar() * 0.004, y + azar() * 0.004, 0.9]; }; const h = en(u, 1), iz = en(u, 2), de = en(u, 3), mal = tiembla && iz > 0.72 ? azar() * 0.16 : 0;
+    pon(11, 0.48, h); pon(12, 0.52, h); pon(15, 0.47, iz + mal); pon(16, 0.53, de + mal); pon(23, 0.48, 0.52 + (h - 0.25) * 0.3); pon(24, 0.52, 0.52 + (h - 0.25) * 0.3); pon(25, 0.48, 0.7); pon(26, 0.52, 0.7); pon(27, 0.48, 0.9); pon(28, 0.52, 0.9); return k; } };
+};
+const EXP = { experimental: true };
+const PMU = { nombre: 'Peso muerto', grupos_musculares: ['isquios'], tipo: ['multiarticular'] }, RUM = { nombre: 'Peso muerto rumano', grupos_musculares: ['isquios'], tipo: [] };
+const PIE = [0.25, 0.52], ABAJO = [0.5, 0.8];
+const tiron = [[1.2, ...PIE], [0.4, ...PIE], [1.3, ...ABAJO], [0.5, ...ABAJO]];
+const pm = (n) => [[3, ...PIE], [1.2, ...ABAJO], [2, ...ABAJO], ...Array.from({ length: n }, () => tiron).flat(), [0.8, ...ABAJO], [1.1, ...PIE], [4, ...PIE]];
+for (const [n, hz] of [[5, 9], [8, 4], [1, 9]]) {
+  const x = cuerpo(pm(n), { tiembla: true });
+  sem = 11; const y = correrCon({ dur: x.dur }, PMU, EXP, { kp: x.kp, hz }); sem = 11; const z = correrCon({ dur: x.dur }, PMU, {}, { kp: x.kp, hz });
+  check(y.fin.n === n && y.vivo === n, `peso muerto: colocarse, ${n} y levantarse al final sin la barra, a ${hz} por segundo → ${y.fin.n} (en pantalla ${y.vivo}; el contador de antes, ${z.fin.n})`);
+}
+{ const x = cuerpo(pm(5), { tiembla: true }); sem = 11; const y = correrCon({ dur: x.dur }, PMU, EXP, { kp: x.kp });
+  check(y.vio.every(([, n], i) => n === i + 1), `peso muerto: en pantalla va de uno en uno (${y.vio.map((v) => v[1]).join(' ')})`);
+  const ultima = 6.2 + 5 * 3.4;
+  check(y.fin.recorte && y.fin.recorte.hasta > ultima - 0.6 && y.fin.recorte.hasta < ultima + 2.2, `peso muerto: el recorte propuesto llega hasta dejar la barra (${y.fin.recorte?.hasta} s)`); }
+{ // se para de grabar arriba, con la barra en las manos: la única se queda
+  const x = cuerpo([[2, ...PIE], [1.2, ...ABAJO], [1.5, ...ABAJO], [1.4, ...PIE], [1, ...PIE]]); sem = 12; const y = correrCon({ dur: x.dur }, PMU, EXP, { kp: x.kp });
+  check(y.fin.n === 1, `peso muerto: un single y se para arriba → ${y.fin.n}`); }
+{ // rumano: cogerla del suelo y dejarla recorre el doble que las repeticiones
+  const MEDIO = [0.37, 0.66], r = [[1.4, ...MEDIO], [0.2, ...MEDIO], [1.1, ...PIE], [0.4, ...PIE]];
+  const x = cuerpo([[3, ...PIE], [1.2, ...ABAJO], [1.5, ...ABAJO], [1.3, ...PIE], [3, ...PIE], ...Array.from({ length: 6 }, () => r).flat(), [2, ...PIE], [1.2, ...ABAJO], [0.6, ...ABAJO], [1.1, ...PIE], [3, ...PIE]]);
+  sem = 13; const y = correrCon({ dur: x.dur }, RUM, EXP, { kp: x.kp }); sem = 13; const z = correrCon({ dur: x.dur }, RUM, {}, { kp: x.kp });
+  check(y.fin.n === 6 && z.fin.n > 6, `rumano: seis, cogiéndola del suelo y dejándola → ${y.fin.n} (el contador de antes, ${z.fin.n})`); }
+{ // brazo: agacharse a por las mancuernas, diez curls con las dos y agacharse a dejarlas
+  const c = [[0.9, 0.25, 0.32], [0.2, 0.25, 0.32], [1.1, ...PIE], [0.2, ...PIE]];
+  const de = (l) => cuerpo([[2, ...PIE], [1, ...ABAJO], [0.6, ...ABAJO], [1, ...PIE], [2, ...PIE], ...l, [1.5, ...PIE], [1, ...ABAJO], [0.6, ...ABAJO], [1, ...PIE], [2, ...PIE]]);
+  const x = de(Array.from({ length: 10 }, () => c).flat()); sem = 14; const y = correrCon({ dur: x.dur }, CURL, EXP, { kp: x.kp });
+  check(y.fin.n === 10 && y.vivo === 10, `curl: agacharse a por las mancuernas y a dejarlas no cuenta: diez → ${y.fin.n}`);
+  const a = [[0.8, 0.25, 0.32, 0.52], [0.8, ...PIE, 0.52], [0.8, 0.25, 0.52, 0.32], [0.8, ...PIE, 0.52]];
+  const w = de(Array.from({ length: 6 }, () => a).flat()); sem = 15; const v = correrCon({ dur: w.dur }, CURL, EXP, { kp: w.kp });
+  check(v.fin.n === 12, `curl alterno: seis por brazo, con las mancuernas en el suelo → ${v.fin.n}`);
+  const REMO = { nombre: 'Remo con mancuernas', grupos_musculares: ['espalda'], tipo: [] }, INC = [0.42, 0.76], T = [0.42, 0.55];
+  const q = cuerpo([[2, ...PIE], [1, ...ABAJO], [0.8, ...ABAJO], [0.8, ...INC], [0.8, ...INC], ...Array.from({ length: 8 }, () => [[0.8, ...T], [0.2, ...T], [1, ...INC], [0.3, ...INC]]).flat(), [0.8, ...ABAJO], [0.6, ...ABAJO], [1.1, ...PIE], [3, ...PIE]]);
+  sem = 16; const e = correrCon({ dur: q.dur }, REMO, EXP, { kp: q.kp }); check(e.fin.n === 8, `remo: ocho inclinado, cogiendo y dejando el peso → ${e.fin.n}`); }
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
