@@ -26,9 +26,11 @@ console.log('Una pista por pantalla, como mucho (984)');
   const todas = [...porArchivo.values()].flat().sort();
   check(todas.join() === 'checkin,deslizar-serie,menu-semana,progreso,progreso-nutricion,semana,sesion,tu-dia', `(984) las pistas de la primera vez siguen siendo ocho, una por pantalla (${todas.join(', ')})`);
   check(/guardarPreferencia\('fbe-pista-deslizar-serie', true\);/.test(leer('atleta/FilaSerie.jsx')), '(984) quien ya desliza una serie no ve la pista de deslizar, haya salido o no');
-  // Las de gesto son otra cosa (una línea pequeña junto a lo que se maneja con un gesto) y siguen siendo dos
+  // Las de gesto son otra cosa (una línea pequeña junto a lo que se maneja con un gesto). Eran dos; desde el 23/12/2026, tres:
+  // la de la figura en 3D («Gira la figura con el dedo.», aprobada por Pelayo), que solo sale a quien ha elegido «3D»
   const gesto = archivos().flatMap((f) => [...leer(f).matchAll(/<PistaGesto id="([^"]+)"/g)].map((m) => m[1])).sort();
-  check(gesto.join() === 'asomar,grafica', `(984) y las de gesto, dos (${gesto.join(', ')}): una línea pequeña junto a lo que se maneja, no una caja`);
+  check(gesto.join() === 'asomar,cuerpo3d,grafica', `(984) y las de gesto, tres (${gesto.join(', ')}): una línea pequeña junto a lo que se maneja, no una caja`);
+  check(/en3d\s*\?\s*<Cuerpo3D/.test(leer('atleta/Progreso.jsx')) && /leerPreferencia\('fbe-mapa-3d', false\) === true/.test(leer('atleta/Progreso.jsx')), '(984) la de la figura en 3D no coincide con la de Progreso el primer día: de serie sale el mapa plano');
 }
 
 console.log('\nRepaso de las etiquetas (973)');

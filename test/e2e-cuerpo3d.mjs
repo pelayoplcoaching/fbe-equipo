@@ -56,7 +56,7 @@ export async function probarCuerpo3D({ chromium, chrome, check, base = 'http://l
   let abierto = null;
   try {
     const { ctx, p, errores } = abierto = await abrirFuerza(nav, base);
-    check(await p.locator('.mmt-raiz svg').count() === 1 && await p.locator('[data-cuerpo3d]').count() === 0, 'de serie, el mapa plano');
+    check(await p.locator('.mmt-raiz .mapa-muscular svg').count() === 1 && await p.locator('[data-cuerpo3d]').count() === 0, 'de serie, el mapa plano');
     check(await p.locator('.segmentos button[data-v="3d"]').count() === 1 && await p.locator('.segmentos button[data-v="plano"][aria-pressed="true"]').count() === 1, 'debajo, «Plano» y «3D», con «Plano» marcado');
     check(await p.evaluate(() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch { return false; } }), 'este Chrome pinta WebGL');
     await tocarSeg(p, '3d');
@@ -67,7 +67,7 @@ export async function probarCuerpo3D({ chromium, chrome, check, base = 'http://l
     const f0 = await foto();
     check(pintado(f0) > 0.08, `«3D» pinta la figura (${Math.round(pintado(f0) * 100)} % del recuadro)`);
     check(/^Series por músculo (esta semana|la semana pasada): /.test(await lienzo.getAttribute('aria-label') || '') && await lienzo.getAttribute('role') === 'img', 'y dice lo mismo que el plano a quien no la ve');
-    check(await p.locator('.mmt-raiz svg').count() === 0 && await p.locator('[data-cuerpo3d] .leyenda-mapa span').count() === 5, 'en lugar del dibujo plano, con la misma leyenda');
+    check(await p.locator('.mmt-raiz .mapa-muscular svg').count() === 0 && await p.locator('[data-cuerpo3d] .leyenda-mapa span').count() === 5, 'en lugar del dibujo plano, con la misma leyenda');
     check((await p.locator('[data-cuerpo3d]').innerText()).includes('BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International'), 'debajo, la cita que pide la licencia de la figura');
     check(await p.evaluate(() => localStorage.getItem('fbe-mapa-3d')) === 'true', 'la elección se queda en el dispositivo');
     // nada se mueve solo
@@ -103,7 +103,7 @@ export async function probarCuerpo3D({ chromium, chrome, check, base = 'http://l
       check(await p.locator('.mmt-raiz').getAttribute('data-sel') === null, 'un toque fuera lo suelta');
     } else check(true, '(esta semana de la demo no trae series en el pecho, el muslo, el abdomen ni el hombro: el toque no se prueba)');
     // de vuelta al plano
-    await tocarSeg(p, 'plano'); await p.locator('.mmt-raiz svg').waitFor();
+    await tocarSeg(p, 'plano'); await p.locator('.mmt-raiz .mapa-muscular svg').waitFor();
     check(await p.locator('[data-cuerpo3d]').count() === 0 && await p.evaluate(() => localStorage.getItem('fbe-mapa-3d')) === 'false', '«Plano» devuelve el dibujo de siempre');
     check(errores.length === 0, `sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
     await ctx.close(); abierto = null;
@@ -111,7 +111,7 @@ export async function probarCuerpo3D({ chromium, chrome, check, base = 'http://l
     const otro = abierto = await abrirFuerza(nav, base, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
     await tocarSeg(otro.p, '3d');
     await otro.p.getByText('No se ha podido cargar la figura en 3D.').waitFor({ timeout: 25000 });
-    check(await otro.p.locator('.mmt-raiz svg').count() === 1 && await otro.p.locator('[data-cuerpo3d]').count() === 0 && await otro.p.locator('.segmentos button[data-v="3d"]').count() === 0, 'sin WebGL: vuelve el mapa plano, se dice y deja de ofrecerse');
+    check(await otro.p.locator('.mmt-raiz .mapa-muscular svg').count() === 1 && await otro.p.locator('[data-cuerpo3d]').count() === 0 && await otro.p.locator('.segmentos button[data-v="3d"]').count() === 0, 'sin WebGL: vuelve el mapa plano, se dice y deja de ofrecerse');
     check(otro.errores.length === 0, `sin errores${otro.errores.length ? `: ${otro.errores.slice(0, 2).join(' | ')}` : ''}`);
   } catch (e) { check(false, `tu cuerpo en 3D: ${e.message.split('\n').slice(0, 3).join(' / ')}`); } finally { await abierto?.ctx.close().catch(() => {}); await nav.close(); }
 }

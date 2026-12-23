@@ -40,9 +40,14 @@ export function Cuerpo3D({ ruta, series = {}, etiqueta = 'Series por músculo', 
   const figura = useRef(null), lienzo = useRef(null), visor = useRef(null), gesto = useRef(null);
   const [lista, setLista] = useState(false);
   const datos = useRef({}); datos.current = { series, nivel, elegido, alElegir, alFallar };
+  // (solo se vuelve a pintar si los colores han cambiado de verdad: <html> cambia de atributos por muchas cosas)
+  const puesto = useRef('');
   const pintar = () => {
     const v = visor.current; if (!v || !figura.current) return;
     const d = datos.current; const { col, luz } = coloresDe(figura.current, d.series, d.nivel, d.elegido);
+    const clave = `${col.join()}|${luz.join()}|${d.elegido || ''}`;
+    if (clave === puesto.current) return;
+    puesto.current = clave;
     v.colorear(col, luz); v.elegir(d.elegido ? GRUPOS_3D.indexOf(d.elegido) : null);
   };
   useEffect(() => {
@@ -53,7 +58,7 @@ export function Cuerpo3D({ ruta, series = {}, etiqueta = 'Series por músculo', 
       if (!v) throw new Error('figura: sin WebGL');
       visor.current = v;
       const medir = () => { const r = c.getBoundingClientRect(); if (r.width) v.medir(r.width, r.height, Math.min(2.5, window.devicePixelRatio || 1)); };
-      medir(); pintar();
+      puesto.current = ''; medir(); pintar();
       if (typeof ResizeObserver === 'function') { mira = new ResizeObserver(medir); mira.observe(c); }
       // (al cambiar de tema o de color de la app, los suyos)
       tema = new MutationObserver(pintar); tema.observe(document.documentElement, { attributes: true });
@@ -61,7 +66,8 @@ export function Cuerpo3D({ ruta, series = {}, etiqueta = 'Series por músculo', 
     }).catch(() => { if (vivo) datos.current.alFallar?.(); });
     return () => { vivo = false; mira?.disconnect(); tema?.disconnect(); visor.current?.soltar(); visor.current = null; };
   }, [ruta]);
-  useEffect(pintar, [series, elegido, nivel]);
+  // (las series llegan en un objeto nuevo cada vez que Progreso se pinta: se mira lo que dicen, no el objeto)
+  useEffect(pintar, [GRUPOS.map(([g]) => series[g] || 0).join(), elegido, nivel]);
 
   const girar = (a) => visor.current?.girar(a);
   // El dedo: a los lados gira; arriba y abajo, la página (touch-action: pan-y); un toque sin moverse elige el músculo
