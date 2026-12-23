@@ -20,8 +20,12 @@ const arg = argumentos();
 const anotado = Object.fromEntries((leerJson(join(BANCO, 'manifiesto.json'))?.videos || []).map((v) => [v.id, v]));
 
 // Una pasada del contador: lo que va marcando y lo que da al parar
+// --ajustes=sinSueltas,finCompleto…: los ajustes del contador que se encienden en TODAS las pasadas (para medir cada corrección
+// contra lo de antes: la misma orden con --base=<revisión> da el «antes»). El resultado va a contador-<ajustes>.json.
+const AJUSTES = Object.fromEntries(String(arg.ajustes || '').split(',').filter(Boolean).map((k) => [k, true]));
+const NOMBRE = arg.ajustes ? `contador-${String(arg.ajustes).replace(/[^\w,-]+/g, '').replace(/,/g, '+')}` : 'contador';
 function pasar(fotos, ejercicio, dur, { cada = 1, experimental = false } = {}) {
-  const c = crearContador({ ejercicio, experimental });
+  const c = crearContador({ ejercicio, experimental, ...AJUSTES });
   const traza = [];                       // [t, n] cada vez que cambia lo que marca
   let n = 0, baja = 0;
   fotos.forEach((f, i) => { if (i % cada) return; const r = c.poner(f.t, f.kp); if (r.n !== n) { if (r.n < n) baja++; n = r.n; traza.push([f.t, n]); } });
@@ -84,8 +88,8 @@ const porAtleta = Object.fromEntries(Object.entries(grupos(filas, (f) => f.atlet
 const total = { todos: resumen(filas), sin_decir_el_ejercicio: resumen(filas, 'error_sin_ejercicio'), a_5_por_segundo: resumen(filas, 'error_a_5') };
 const salida = { hecho: new Date().toISOString(), videos: filas.length, total, porEjercicio, porVista, porAtleta, filas };
 asegurar(RESULTADOS);
-escribirJson(join(RESULTADOS, 'contador.json'), salida);
-writeFileSync(join(RESULTADOS, 'contador.csv'), aCsv(filas.map(({ reps, recorte, ...f }) => f), Object.keys(filas[0] || { id: 1 }).filter((k) => !['reps', 'recorte'].includes(k))));
+escribirJson(join(RESULTADOS, `${NOMBRE}.json`), salida);
+writeFileSync(join(RESULTADOS, `${NOMBRE}.csv`), aCsv(filas.map(({ reps, recorte, ...f }) => f), Object.keys(filas[0] || { id: 1 }).filter((k) => !['reps', 'recorte'].includes(k))));
 
 console.log(`\nContador de repeticiones · ${filas.length} series con referencia independiente\n`);
 const linea = (k, r) => r && console.log(`${k.padEnd(62)} ${String(r.series).padStart(3)} series · exactas ${String(r.exactas_pct).padStart(5)} % · ±1: ${String(r.dentro_de_1_pct).padStart(5)} % · error medio ${String(r.error_abs_medio).padStart(5)} · sesgo ${String(r.sesgo).padStart(6)} · peor ${r.peor}`);
@@ -96,4 +100,4 @@ console.log('\nSolo con lo grabado durante la serie (sin colocarse ni soltar: cu
 for (const [k, r] of Object.entries(porEjercicio)) linea(k, r.solo_la_serie);
 console.log('\nModo experimental (apagado en la app). Entre paréntesis, solo las personas que no se miraron al ajustarlo:');
 for (const [k, r] of Object.entries(porEjercicio)) { if (!r.experimental) continue; const v = r.experimental_validacion, a = r.ahora_validacion; linea(k, r.experimental); if (v && a && v.series < r.series) console.log(`${''.padEnd(62)} (validación, ${v.series} series: exactas ${a.exactas_pct} % → ${v.exactas_pct} %, error medio ${a.error_abs_medio} → ${v.error_abs_medio})`); }
-console.log(`\n→ ${join(RESULTADOS, 'contador.json')}`);
+console.log(`\n→ ${join(RESULTADOS, `${NOMBRE}.json`)}`);

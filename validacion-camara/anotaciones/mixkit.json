@@ -1,0 +1,672 @@
+{
+ "nota": "Vídeos de archivo de Mixkit con la licencia «Stock Video Free License» (uso comercial y no comercial; https://mixkit.co/license/#videoFree), elegidos tras leer la licencia de cada ficha: los de «Restricted License» (solo uso personal) NO se bajan. Son planos de archivo: cortos, a veces de cerca o con poca luz, y PUEDEN ESTAR A CÁMARA LENTA; por eso no se usan para medir velocidad. El ejercicio, la vista y la nota están puestos mirando el vídeo.",
+ "videos": [
+  {
+   "id": "mk-735",
+   "carpeta": "dominadas",
+   "archivo_original": "735-man-doing-pull-ups.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-doing-pull-ups-735/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dominadas",
+   "ejercicio_app": {
+    "nombre": "Dominadas",
+    "grupos_musculares": [
+     "espalda",
+     "biceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-735",
+   "nota": "Cuerpo entero, de frente, en un box de crossfit. Hace dominadas con balanceo, se suelta y se va andando."
+  },
+  {
+   "id": "mk-40157",
+   "carpeta": "dominadas",
+   "archivo_original": "40157-man-doing-pull-ups-wearing-face-mask.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-doing-pull-ups-wearing-face-mask-40157/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dominadas",
+   "ejercicio_app": {
+    "nombre": "Dominadas",
+    "grupos_musculares": [
+     "espalda",
+     "biceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "45",
+   "atleta": "mk-40157",
+   "nota": "Vídeo vertical, al aire libre, desde atrás y de lado. Se le ve de cintura para arriba."
+  },
+  {
+   "id": "mk-44410",
+   "carpeta": "dominadas",
+   "archivo_original": "44410-muscular-man-doing-pull-ups-on-a-bar.mp4",
+   "url": "https://mixkit.co/free-stock-video/muscular-man-doing-pull-ups-on-a-bar-44410/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dominadas",
+   "ejercicio_app": {
+    "nombre": "Dominadas",
+    "grupos_musculares": [
+     "espalda",
+     "biceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "espalda",
+   "atleta": "mk-44410",
+   "nota": "De espaldas y muy cerca: solo torso y brazos."
+  },
+  {
+   "id": "mk-100552",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "100552-man-doing-pull-ups-in-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-doing-pull-ups-in-the-gym-100552/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "elevación de rodillas colgado",
+   "ejercicio_app": {
+    "nombre": "Elevación de rodillas colgado",
+    "grupos_musculares": [
+     "abdominales"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-100552",
+   "nota": "Plano corto de frente. NO son dominadas (así lo titula Mixkit): cuelga con los brazos estirados y sube las rodillas."
+  },
+  {
+   "id": "mk-40151",
+   "carpeta": "dominadas",
+   "archivo_original": "40151-two-young-fitness-friends-doing-pull-ups.mp4",
+   "url": "https://mixkit.co/free-stock-video/two-young-fitness-friends-doing-pull-ups-40151/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dominadas",
+   "ejercicio_app": {
+    "nombre": "Dominadas",
+    "grupos_musculares": [
+     "espalda",
+     "biceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "45",
+   "atleta": "mk-40151",
+   "nota": "Dos personas en el plano: una hace dominadas y la otra mira."
+  },
+  {
+   "id": "mk-100543",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "100543-man-doing-bench-press-at-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-doing-bench-press-at-the-gym-100543/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-100543",
+   "nota": "Blanco y negro, plano corto desde la cabeza: discos grandes y redondos en primer plano, rack y gimnasio detrás."
+  },
+  {
+   "id": "mk-100544",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "100544-man-lifting-weights-in-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-lifting-weights-in-the-gym-100544/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-100544",
+   "nota": "Blanco y negro, desde detrás de la cabeza. Discos en diagonal."
+  },
+  {
+   "id": "mk-100545",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "100545-man-in-a-weightlifting-session.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-in-a-weightlifting-session-100545/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "press inclinado con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca inclinado",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-100545",
+   "nota": "Primerísimo plano de la cara y la barra: no se ve el cuerpo ni los discos."
+  },
+  {
+   "id": "mk-40235",
+   "carpeta": "peso-muerto-con-barra",
+   "archivo_original": "40235-woman-lifting-weights-at-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/woman-lifting-weights-at-the-gym-40235/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "peso muerto con barra",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo",
+     "espalda"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "frente",
+   "atleta": "mk-40235",
+   "nota": "Solo se ven las piernas y la barra, de frente, con luz azul. Un único levantamiento: la barra sale del plano por arriba y no se ve la bajada. Discos casi de canto."
+  },
+  {
+   "id": "mk-733",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "733-shirtless-man-lifting-weights-at-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/shirtless-man-lifting-weights-at-the-gym-733/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dos tiempos (cargada y envión) con barra olímpica",
+   "ejercicio_app": {
+    "nombre": "Dos tiempos",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-733",
+   "nota": "Bumpers verdes; discos apilados y colgados al fondo. Un levantamiento."
+  },
+  {
+   "id": "mk-52094",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "52094-a-shirtless-young-man-does-repetitions-lifting-the-heavy-bar.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-shirtless-young-man-does-repetitions-lifting-the-heavy-barbell-52094/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cargada y press con barra",
+   "ejercicio_app": {
+    "nombre": "Cargada y press",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-52094",
+   "nota": "Plano general en una nave: barra con discos vista en diagonal."
+  },
+  {
+   "id": "mk-44414",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "44414-strong-woman-training-weightlifting-in-a-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/strong-woman-training-weightlifting-in-a-gym-44414/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cargada y empuje con barra (thruster)",
+   "ejercicio_app": {
+    "nombre": "Thruster",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-44414",
+   "nota": "Plano general, en diagonal. Estanterías de balones medicinales (objetos redondos) al fondo."
+  },
+  {
+   "id": "mk-44433",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "44433-strong-woman-training-lifting-weights.mp4",
+   "url": "https://mixkit.co/free-stock-video/strong-woman-training-lifting-weights-44433/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cargada y empuje con barra",
+   "ejercicio_app": {
+    "nombre": "Cargada y empuje",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "frente",
+   "atleta": "mk-44433",
+   "nota": "De frente y cerca: los discos se ven de canto. Balones medicinales al fondo."
+  },
+  {
+   "id": "mk-44434",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "44434-strong-woman-doing-weightlifting-in-a-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/strong-woman-doing-weightlifting-in-a-gym-44434/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cargada y empuje con barra",
+   "ejercicio_app": {
+    "nombre": "Cargada y empuje",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-44434",
+   "nota": "Plano corto; un disco en diagonal en primer plano."
+  },
+  {
+   "id": "mk-44442",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "44442-strong-man-exercising-with-a-barbell.mp4",
+   "url": "https://mixkit.co/free-stock-video/strong-man-exercising-with-a-barbell-44442/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "arrancada con barra",
+   "ejercicio_app": {
+    "nombre": "Arrancada",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "frente",
+   "atleta": "mk-44442",
+   "nota": "De frente, cámara baja. Discos de canto o en diagonal; balones medicinales al fondo."
+  },
+  {
+   "id": "mk-40250",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "40250-man-throwing-barbells-to-the-floor.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-throwing-barbells-to-the-floor-40250/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "barra que cae al suelo (sin ejercicio)",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [
+     "isquiotibiales"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "frente",
+   "atleta": "mk-40250",
+   "nota": "No hay ejercicio: sueltan la barra y rebota. Luz azul, discos casi de canto."
+  },
+  {
+   "id": "mk-52090",
+   "carpeta": "press-landmine",
+   "archivo_original": "52090-a-young-shirtless-muscular-man-lifting-with-just-one-hand.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-young-shirtless-muscular-man-lifting-with-just-one-hand-52090/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "press landmine a una mano",
+   "ejercicio_app": {
+    "nombre": "Press landmine",
+    "grupos_musculares": [
+     "deltoides",
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "45",
+   "atleta": "mk-52090",
+   "nota": "Barra apoyada en el suelo con un disco junto a la mano."
+  },
+  {
+   "id": "mk-52100",
+   "carpeta": "sin-ejercicio",
+   "archivo_original": "52100-a-shirtless-young-strong-man-prepares-for-his-weight-lifting.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-shirtless-young-strong-man-prepares-for-his-weight-lifting-52100/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "calentamiento de brazos (sin ejercicio de fuerza)",
+   "ejercicio_app": {
+    "nombre": "Sentadilla",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-52100",
+   "nota": "Mueve los brazos para calentar: no hay ninguna serie. Sirve para ver si el contador cuenta donde no hay nada."
+  },
+  {
+   "id": "mk-44438",
+   "carpeta": "sentadilla-sin-barra",
+   "archivo_original": "44438-woman-and-man-doing-squats-together-in-a-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/woman-and-man-doing-squats-together-in-a-gym-44438/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "sentadilla (peso corporal, sin barra)",
+   "ejercicio_app": {
+    "nombre": "Sentadilla",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "lado",
+   "atleta": "mk-44438",
+   "nota": "Dos personas haciendo sentadillas a la vez."
+  },
+  {
+   "id": "mk-52116",
+   "carpeta": "sentadilla-sin-barra",
+   "archivo_original": "52116-a-young-toned-woman-wearing-snugly-sportsware-doing-squats-a.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-young-toned-woman-wearing-snugly-sportsware-doing-squats-at-52116/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "sentadilla (peso corporal, sin barra)",
+   "ejercicio_app": {
+    "nombre": "Sentadilla",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-52116",
+   "nota": "De frente, cámara baja. Muy corto."
+  },
+  {
+   "id": "mk-752",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "752-woman-doing-squats.mp4",
+   "url": "https://mixkit.co/free-stock-video/woman-doing-squats-752/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "lanzamiento de balón a la pared (wall ball)",
+   "ejercicio_app": {
+    "nombre": "Wall ball",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "45",
+   "atleta": "mk-752",
+   "nota": "Sentadilla y empuje con un balón medicinal (no llega a soltarlo): un objeto redondo que no es un disco."
+  },
+  {
+   "id": "mk-52104",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "52104-a-young-woman-wearing-black-leggins-exercises-by-launching-a.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-young-woman-wearing-black-leggins-exercises-by-launching-a-52104/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "lanzamiento de balón a la pared (wall ball)",
+   "ejercicio_app": {
+    "nombre": "Wall ball",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "espalda",
+   "atleta": "mk-52104",
+   "nota": "De espaldas. Balón medicinal: objeto redondo que no es un disco."
+  },
+  {
+   "id": "mk-52106",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "52106-a-young-woman-wearing-a-black-sportswear-outfit-performs-squ.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-young-woman-wearing-a-black-sportswear-outfit-performs-squats-52106/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "sentadilla goblet con pesa rusa",
+   "ejercicio_app": {
+    "nombre": "Sentadilla goblet",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-52106",
+   "nota": "Con pesa rusa; al final la deja en el suelo."
+  },
+  {
+   "id": "mk-52082",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "52082-a-muscular-shirtless-young-man-doing-squats-and-lifting-dumb.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-muscular-shirtless-young-man-doing-squats-and-lifting-dumbbells-52082/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cargada, sentadilla y press con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Thruster con mancuernas",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-52082",
+   "nota": "Vídeo vertical, plano corto. No es un press aislado: cargada, sentadilla y empuje con mancuernas."
+  },
+  {
+   "id": "mk-44431",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "44431-woman-exercising-in-a-gym-with-a-dumbbell.mp4",
+   "url": "https://mixkit.co/free-stock-video/woman-exercising-in-a-gym-with-a-dumbbell-44431/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "balanceo con pesa rusa",
+   "ejercicio_app": {
+    "nombre": "Swing con pesa rusa",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "espalda",
+   "atleta": "mk-44431",
+   "nota": "De espaldas y cerca."
+  },
+  {
+   "id": "mk-44421",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "44421-strong-man-doing-sit-ups-with-a-barbell.mp4",
+   "url": "https://mixkit.co/free-stock-video/strong-man-doing-sit-ups-with-a-barbell-44421/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "pies a la barra (colgado)",
+   "ejercicio_app": {
+    "nombre": "Pies a la barra",
+    "grupos_musculares": [
+     "abdominales"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-44421",
+   "nota": "Colgado de la barra, sube los pies."
+  },
+  {
+   "id": "mk-100551",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "100551-toned-man-performing-pull-ups.mp4",
+   "url": "https://mixkit.co/free-stock-video/toned-man-performing-pull-ups-100551/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "elevación de rodillas colgado",
+   "ejercicio_app": {
+    "nombre": "Elevación de rodillas colgado",
+    "grupos_musculares": [
+     "abdominales"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-100551",
+   "nota": "Colgado, sube las rodillas; al final se suelta."
+  },
+  {
+   "id": "mk-100540",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "100540-man-exercising-on-gym-equipment.mp4",
+   "url": "https://mixkit.co/free-stock-video/man-exercising-on-gym-equipment-100540/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "máquina, de espaldas",
+   "ejercicio_app": {
+    "nombre": "Remo en máquina",
+    "grupos_musculares": [
+     "espalda"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "espalda",
+   "atleta": "mk-100540",
+   "nota": "De espaldas, en una máquina. Fondo de gimnasio real desenfocado."
+  },
+  {
+   "id": "mk-40245",
+   "carpeta": "otros-con-barra",
+   "archivo_original": "40245-athlete-lifting-weights-in-a-crossfit-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/athlete-lifting-weights-in-a-crossfit-gym-40245/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "barra, primer plano borroso",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": true,
+   "vista": "frente",
+   "atleta": "mk-40245",
+   "nota": "Primer plano con luz azul, casi todo desenfocado."
+  },
+  {
+   "id": "mk-40238",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "40238-couple-exercising-with-dumbbells-in-the-gym.mp4",
+   "url": "https://mixkit.co/free-stock-video/couple-exercising-with-dumbbells-in-the-gym-40238/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "dos personas con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Press militar con mancuernas",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-40238",
+   "nota": "Dos personas, luz azul, plano corto."
+  },
+  {
+   "id": "mk-52079",
+   "carpeta": "otros-sin-barra",
+   "archivo_original": "52079-a-young-muscular-man-training-at-the-gym-with-the.mp4",
+   "url": "https://mixkit.co/free-stock-video/a-young-muscular-man-training-at-the-gym-with-the-52079/",
+   "autor": null,
+   "licencia": "Mixkit Stock Video Free License",
+   "ejercicio": "cuerdas de batida",
+   "ejercicio_app": {
+    "nombre": "Cuerdas",
+    "grupos_musculares": [],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "barra": false,
+   "vista": "frente",
+   "atleta": "mk-52079",
+   "nota": "Vídeo vertical."
+  }
+ ]
+}

@@ -83,5 +83,54 @@ const doble = serie({ n: 2, baja: 2, pausa: 0.4, sube: 2.2, arriba: 1.5, rom: 0.
 const inquieto = { dur: doble.dur + 9, en: (x) => (x < 9 ? 0.45 + 0.012 * Math.sin(x * 4) : doble.en(x - 9)) };
 sem = 3; const d0 = correr(inquieto, SQ, {}); sem = 3; const d1 = correr(inquieto, SQ, { experimental: true });
 check(d0.fin.n === 2 && d1.fin.n === 2, `experimental: un doble pesado, moviéndose un poco antes, sigue siendo ${d1.fin.n}`);
+// ---------------------------------------------------------------- (23/12/2026) ajustes de las correcciones 3, 6 y 7 (apagados si no se piden)
+const AJUSTES = ['sinSueltas', 'esperarSerie', 'finCompleto', 'dosMunecas'];
+function correrCon(s, ej, ajustes, { hz = 9, punto, kp = null, hasta = s.dur } = {}) {
+  const c = crearContador({ ejercicio: ej, ...ajustes }); const vio = []; let ultimo = 0;
+  for (let t = 0; t < hasta; t += 1 / hz + azar() * 0.02) { const r = c.poner(t, kp ? kp(t) : kpDe(s.en(t), { punto })); if (r.n !== ultimo) { vio.push([t, r.n]); ultimo = r.n; } }
+  return { vivo: ultimo, vio, fin: c.acabar(hasta) };
+}
+// (los casos de siempre: cada ajuste, solo, da el mismo recuento al parar; esperarSerie no cambia tampoco el de la pantalla salvo en el single)
+for (const a of AJUSTES) {
+  let iguales = 0, pantalla = 0;
+  for (const [nombre, arg, ej, o] of CASOS) { sem = 5; const x = correr(serie(arg), ej, o); sem = 5; const c = crearContador({ ejercicio: ej, [a]: true }); let n = 0; const s = serie(arg);
+    for (let t = 0; t < s.dur; t += 1 / (o.hz || 9) + azar() * 0.02) n = c.poner(t, kpDe(s.en(t), { punto: o.punto, ruido: o.ruido, ve: azar() + 0.5 >= (o.falta || 0) })).n;
+    if (c.acabar(s.dur).n === x.fin.n) iguales++; if (n === x.vivo || (a === 'esperarSerie' && nombre === 'un single')) pantalla++; }
+  check(iguales === CASOS.length && pantalla === CASOS.length, `${a}: los ${CASOS.length} casos de siempre dan lo mismo al parar (${iguales}) y en pantalla (${pantalla})`);
+}
+// sinSueltas: agacharse a por las mancuernas 14 s antes (recorre el doble) no es una repetición; una igual que las demás tras una pausa, sí
+const ocho = serie({ n: 8, espera: 2 });
+const conAgachada = { dur: ocho.dur + 14 };
+conAgachada.en = (x) => { if (x >= 14) return ocho.en(x - 14); if (x < 2 || x > 4) return 0.45; const k = (x - 2) / 2; return 0.45 + 0.4 * Math.sin(Math.PI * k); };
+sem = 9; const s0 = correrCon(conAgachada, SQ, {}); sem = 9; const s1 = correrCon(conAgachada, SQ, { sinSueltas: true });
+check(s0.fin.n === 9 && s1.fin.n === 8, `sinSueltas: agacharse a coger el peso 10 s antes de 8 sentadillas → ${s1.fin.n} (sin el ajuste, ${s0.fin.n})`);
+const pausa = serie({ n: 7, espera: 2 }), una = serie({ n: 1, espera: 12, luego: 3 });
+const restPause = { dur: pausa.dur + una.dur, en: (x) => (x < pausa.dur ? pausa.en(x) : una.en(x - pausa.dur)) };
+sem = 9; const p1 = correrCon(restPause, SQ, { sinSueltas: true });
+check(p1.fin.n === 8, `sinSueltas: siete, una pausa de 15 s y una más igual que las otras → ${p1.fin.n} (se queda)`);
+// esperarSerie: nada en pantalla con la primera; con la segunda, 2
+sem = 4; const e1 = correrCon(serie({ n: 6 }), SQ, { esperarSerie: true });
+check(e1.vio[0]?.[1] === 2 && e1.vivo === 6 && e1.fin.n === 6, `esperarSerie: el primer número que enseña es ${e1.vio[0]?.[1]} y acaba en ${e1.vivo}`);
+sem = 4; const e2 = correrCon(serie({ n: 1 }), SQ, { esperarSerie: true });
+check(e2.vivo === 0 && e2.fin.n === 1, `esperarSerie: un single no sale en pantalla mientras se graba (${e2.vivo}), pero al parar cuenta ${e2.fin.n}`);
+// finCompleto: se para de grabar a media subida de la sexta
+const seis = serie({ n: 6, luego: 3 }), corte = seis.fines[5] - 0.3;
+sem = 6; const f0 = correrCon(seis, SQ, {}, { hasta: corte }); sem = 6; const f1 = correrCon(seis, SQ, { finCompleto: true }, { hasta: corte });
+check(f0.fin.n === 6 && f1.fin.n === 5, `finCompleto: parar a media subida de la sexta → ${f1.fin.n} (sin el ajuste, ${f0.fin.n})`);
+sem = 6; const f2 = correrCon(seis, SQ, { finCompleto: true });
+check(f2.fin.n === 6, `finCompleto: parando después de acabar la sexta → ${f2.fin.n}`);
+// dosMunecas: curl alterno (una muñeca y luego la otra) y curl con las dos a la vez
+const CURL = { nombre: 'Curl de bíceps con mancuernas' };
+const dosManos = (alterno) => (t) => {
+  const kp = Array.from({ length: 33 }, () => [0.5, 0.5, 0.1]); const pon = (i, x, y) => { kp[i] = [x + azar() * 0.004, y + azar() * 0.004, 0.9]; };
+  pon(11, 0.45, 0.3); pon(12, 0.55, 0.3); pon(23, 0.46, 0.55); pon(24, 0.54, 0.55); pon(25, 0.46, 0.72); pon(27, 0.46, 0.9);
+  const ciclo = alterno ? 3 : 2, u = t - 3, k = u < 0 || u > 10 * ciclo ? -1 : (u % ciclo), sube = (x) => (x < 0 || x > 1.4 ? 0 : Math.sin((Math.PI * x) / 1.4));
+  pon(15, 0.4, 0.6 - 0.25 * (k < 0 ? 0 : sube(k))); pon(16, 0.6, 0.6 - 0.25 * (k < 0 ? 0 : sube(alterno ? k - 1.5 : k)));
+  return kp;
+};
+sem = 8; const c0 = correrCon({ dur: 36 }, CURL, {}, { kp: dosManos(true) }); sem = 8; const c1 = correrCon({ dur: 36 }, CURL, { dosMunecas: true }, { kp: dosManos(true) });
+check(c1.fin.n === 20 && c0.fin.n < 20, `dosMunecas: diez curls alternos por brazo → ${c1.fin.n} (sin el ajuste, ${c0.fin.n})`);
+sem = 8; const c2 = correrCon({ dur: 26 }, CURL, { dosMunecas: true }, { kp: dosManos(false) }); sem = 8; const c3 = correrCon({ dur: 26 }, CURL, {}, { kp: dosManos(false) });
+check(c2.fin.n === 10 && c3.fin.n === 10, `dosMunecas: diez curls con las dos a la vez siguen siendo ${c2.fin.n}`);
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

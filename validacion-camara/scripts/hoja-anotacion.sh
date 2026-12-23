@@ -12,4 +12,4 @@ for i in 1 2 3 4 5 6 7 8 9; do
   lx=$(awk "BEGIN{printf \"%.3f\", $x0+($x1-$x0)*$i/10}"); ly=$(awk "BEGIN{printf \"%.3f\", $y0+($y1-$y0)*$i/10}")
   g="$g,drawtext=text='$lx':x=w*$i/10+2:y=2:fontsize=13:fontcolor=yellow:box=1:boxcolor=black@0.6,drawtext=text='$ly':x=2:y=h*$i/10+2:fontsize=13:fontcolor=yellow:box=1:boxcolor=black@0.6"
 done
-ffmpeg -v error -y -ss "$t" -i "$v" -frames:v 1 -vf "$f,$g" -q:v 3 "$out"
+ffmpeg -nostdin -v error -y -ss "$t" -i "$v" -frames:v 1 -vf "$f,$g" -q:v 3 "$out"

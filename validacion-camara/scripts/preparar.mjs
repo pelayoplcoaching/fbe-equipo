@@ -8,7 +8,7 @@
 // Escribe local/manifiesto.json (lo que se sabe de cada vídeo por su fuente) y, con las anotaciones hechas a mano de
 // anotaciones/*.json, el manifiesto completo: manifiesto.json y manifiesto.csv (estos sí van al repositorio).
 //
-//   node validacion-camara/scripts/preparar.mjs [--solo=mmfit|cj|lp|commons] [--rehacer]
+//   node validacion-camara/scripts/preparar.mjs [--solo=mmfit|cj|lp|commons|mydeadlift|multivista|mixkit] [--rehacer]
 import { existsSync, readFileSync, readdirSync, copyFileSync, linkSync, rmSync, writeFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, basename } from 'node:path';
@@ -146,11 +146,107 @@ function commons() {
   if (lista.length) console.log(`· Commons: ${videos.filter((v) => v.fuente === 'commons').length} vídeos`);
 }
 
+// ---------------------------------------------------------------- Mixkit: planos de archivo con licencia libre (anotaciones/mixkit.json)
+function mixkit() {
+  const lista = leerJson(join(ANOTACIONES, 'mixkit.json'))?.videos || [];
+  for (const c of lista) {
+    const orig = join(ORIGINALES, 'mixkit', c.archivo_original); if (!existsSync(orig)) { console.log(`· Mixkit: falta ${c.archivo_original}`); continue; }
+    const destino = join(asegurar(join(VIDEOS, c.carpeta)), `${c.id}.mp4`);
+    if (!hecho(destino)) copiar(orig, destino);          // ya son MP4 H.264: se usan tal cual
+    videos.push({ id: c.id, archivo: `${c.carpeta}/${c.id}.mp4`, fuente: 'mixkit', url: c.url, autor: c.autor, licencia: c.licencia, original: `mixkit/${c.archivo_original}`, recorte: null,
+      ejercicio: c.ejercicio, ejercicio_app: c.ejercicio_app, etiqueta_fuente: null, ...datos(destino), serie: null, vista: c.vista ?? null, vista_origen: c.vista ? 'anotado mirando el vídeo' : null,
+      reps: { completas: null, incompletas: null, origen: null }, barra: c.barra ?? null, kg: null, rpe: null, rir: null, atleta: c.atleta || c.id, nota: c.nota || null, velocidad_fiable: false });
+  }
+  if (lista.length) console.log(`· Mixkit: ${videos.filter((v) => v.fuente === 'mixkit').length} vídeos`);
+}
+
+// ---------------------------------------------------------------- MyDeadlift: cada vídeo, una repetición de peso muerto vista de lado
+const MD_CLASES = { 'Gerakan Benar': ['gb', 'bien hecha'], 'Punggung Bungkuk': ['pb', 'espalda redondeada'], 'Lutut Lebih Jari Kaki': ['llk', 'rodillas por delante de los pies'] };
+function mydeadlift() {
+  const dir = join(ORIGINALES, 'mydeadlift');
+  if (!existsSync(dir)) return;
+  const carpeta = 'peso-muerto-con-barra';
+  for (const [clase, [corto, texto]] of Object.entries(MD_CLASES)) {
+    if (!existsSync(join(dir, clase))) continue;
+    for (const f of readdirSync(join(dir, clase)).filter((x) => /\.mp4$/i.test(x)).sort()) {
+      const m = /_S(\d+)_R(\d+)\.mp4$/i.exec(f); if (!m) continue;
+      const id = `md-${corto}-s${m[1]}-r${m[2]}`, destino = join(asegurar(join(VIDEOS, carpeta)), `${id}.mp4`);
+      if (!hecho(destino)) copiar(join(dir, clase, f), destino);
+      videos.push({
+        id, archivo: `${carpeta}/${id}.mp4`, ...fuente('mydeadlift'), original: `mydeadlift/${clase}/${f}`, recorte: null,
+        ejercicio: 'peso muerto con barra', ejercicio_app: { nombre: 'Peso muerto', grupos_musculares: ['isquiotibiales', 'gluteo', 'espalda'], tipo: ['multiarticular'] }, etiqueta_fuente: `${clase} (${texto})`,
+        ...datos(destino), serie: null, vista: 'lado', vista_origen: 'descripción del conjunto (cámara fija de lado)',
+        reps: { completas: 1, incompletas: 0, origen: 'descripción del conjunto: cada vídeo es una repetición completa' },
+        barra: true, kg: null, rpe: null, rir: null, atleta: `md-s${m[1]}`,
+      });
+    }
+  }
+  console.log(`· MyDeadlift: ${videos.filter((v) => v.fuente === 'mydeadlift').length} vídeos`);
+}
+
+// ---------------------------------------------------------------- Multivista: siete ejercicios sin barra en un gimnasio real, de frente, de lado y en diagonal
+// Solo los «bien hechos» (521 de 1042): cada serie dura unos 30 s. Las repeticiones no vienen etiquetadas: se cuentan a ojo en
+// los que se usan para el contador (anotaciones/repeticiones.json); todos sirven de control negativo del disco.
+const MV = {
+  squat: { carpeta: 'sentadilla-sin-barra', ejercicio: 'sentadilla (peso corporal, sin barra)', app: EJ.squats.app },
+  push_up: { carpeta: 'flexiones', ejercicio: 'flexiones', app: EJ.pushups.app },
+  shoulder: { carpeta: 'press-hombros-mancuernas', ejercicio: 'press de hombros con mancuernas', app: EJ.dumbbell_shoulder_press.app },
+  back: { carpeta: 'remo-mancuernas', ejercicio: 'remo inclinado con mancuernas', app: EJ.dumbbell_rows.app },
+  bicep_curl: { carpeta: 'otros-sin-barra', ejercicio: 'curl de bíceps alterno con mancuernas', app: { nombre: 'Curl de bíceps alterno con mancuernas', grupos_musculares: ['biceps'], tipo: ['aislamiento'] } },
+  tricep: { carpeta: 'otros-sin-barra', ejercicio: 'extensión de tríceps con mancuerna', app: EJ.tricep_extensions.app },
+  abs: { carpeta: 'otros-sin-barra', ejercicio: 'inclinaciones laterales con mancuerna', app: { nombre: 'Inclinaciones laterales con mancuerna', grupos_musculares: ['abdominales'], tipo: ['aislamiento'] } },
+};
+const MV_VISTA = { front: 'frente', side: 'lado', diagonal: '45' };
+function multivista() {
+  const dir = join(ORIGINALES, 'multivista/videos');
+  if (!existsSync(dir)) return;
+  for (const f of readdirSync(dir).sort()) {
+    const m = /^subject_(\d+)_(squat|push_up|shoulder|back|bicep(?:_curl)?|tricep|abs)_good_(front|side|diagonal)\.mp4$/.exec(f); if (!m) continue;
+    const clave = m[2] === 'bicep' ? 'bicep_curl' : m[2], e = MV[clave];
+    const id = `mv-${m[1]}-${clave.replace('_', '')}-${MV_VISTA[m[3]] === '45' ? 'diag' : MV_VISTA[m[3]]}`, destino = join(asegurar(join(VIDEOS, e.carpeta)), `${id}.mp4`);
+    if (!hecho(destino)) copiar(join(dir, f), destino);
+    videos.push({
+      id, archivo: `${e.carpeta}/${id}.mp4`, ...fuente('multivista'), original: `multivista/videos/${f}`, recorte: null,
+      ejercicio: e.ejercicio, ejercicio_app: e.app, etiqueta_fuente: `${m[2]} · good · ${m[3]}`,
+      ...datos(destino), serie: null, vista: MV_VISTA[m[3]], vista_origen: 'nombre del archivo del conjunto',
+      reps: { completas: null, incompletas: null, origen: null }, barra: false, kg: null, rpe: null, rir: null, atleta: `mv-${m[1]}`,
+    });
+  }
+  console.log(`· Multivista: ${videos.filter((v) => v.fuente === 'multivista').length} vídeos`);
+}
+
+// ---------------------------------------------------------------- vídeos propios de quien lleva el proyecto (NO van al repositorio)
+// Se dejan en local/originales/propios/ con un etiquetas.csv al lado (columnas: archivo, ejercicio, kg, reps, rpe, rir, vista,
+// pareja, nota; «pareja» es el mismo texto en las series que se comparan entre sí: misma persona, ejercicio y carga a distinto
+// esfuerzo). Salen en local/manifiesto.json con fuente «propios», pero NO en manifiesto.json ni manifiesto.csv, que van a Git.
+// Sus anotaciones hechas a ojo (disco, repeticiones) van en local/anotaciones/*.json, con el mismo formato que anotaciones/.
+function propios() {
+  const dir = join(ORIGINALES, 'propios'); if (!existsSync(dir)) return;
+  // (con comas o, si viene de una hoja de cálculo en español, con punto y coma)
+  const texto = existsSync(join(dir, 'etiquetas.csv')) ? readFileSync(join(dir, 'etiquetas.csv'), 'utf8') : '';
+  const tabla = (texto.split('\n')[0] || '').includes(';') ? texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim()).map((l) => l.split(';')) : leerCsv(texto);
+  const cab = (tabla[0] || []).map((c) => String(c).trim().toLowerCase()), etiquetas = tabla.slice(1).map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i] ?? ''])));
+  const de = Object.fromEntries(etiquetas.map((e) => [String(e.archivo || '').trim().toLowerCase(), e]));
+  const num = (x) => { const n = Number(String(x ?? '').replace(',', '.')); return String(x ?? '').trim() !== '' && Number.isFinite(n) ? n : null; };
+  for (const f of readdirSync(dir).filter((x) => /\.(mp4|mov|m4v|webm)$/i.test(x)).sort()) {
+    const e = de[f.toLowerCase()] || {}, id = `pp-${f.replace(/\.[^.]+$/, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+    const destino = join(asegurar(join(VIDEOS, 'propios')), `${id}.mp4`);
+    // (a H.264 sin tocar el tamaño, la duración ni el momento de cada fotograma; ffmpeg lo endereza si el móvil lo guardó girado)
+    if (!hecho(destino)) ffmpeg(['-i', join(dir, f), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-movflags', '+faststart', destino]);
+    const nombre = String(e.ejercicio || '').trim() || null, reps = num(e.reps);
+    videos.push({ id, archivo: `propios/${id}.mp4`, fuente: 'propios', url: null, autor: 'vídeo propio', licencia: 'propio: no se redistribuye', original: `propios/${f}`, recorte: null,
+      ejercicio: nombre, ejercicio_app: nombre ? { nombre, grupos_musculares: [], tipo: [] } : null, etiqueta_fuente: null, ...datos(destino), serie: null, vista: String(e.vista || '').trim() || null, vista_origen: e.vista ? 'etiqueta de quien lo grabó' : null,
+      reps: { completas: reps, incompletas: null, origen: reps != null ? 'etiqueta de quien lo grabó' : null }, barra: null, kg: num(e.kg), rpe: num(e.rpe), rir: num(e.rir), atleta: 'propio', pareja: String(e.pareja || '').trim() || null, nota: String(e.nota || '').trim() || null, velocidad_fiable: true });
+  }
+  console.log(`· Propios: ${videos.filter((v) => v.fuente === 'propios').length} vídeos (solo en local/)`);
+}
+
 const solo = arg.solo ? String(arg.solo).split(',') : null;
 const previo = leerJson(RUTA_MANIFIESTO)?.videos || [];
-for (const [k, f] of [['mmfit', mmfit], ['cj', cj], ['lp', lp], ['commons', commons]]) {
+const PARTES = [['mmfit', mmfit, 'mm-fit'], ['cj', cj, 'mm-cleanjerk'], ['lp', lp, 'landmine'], ['commons', commons, 'commons'], ['mydeadlift', mydeadlift, 'mydeadlift'], ['multivista', multivista, 'multivista'], ['mixkit', mixkit, 'mixkit'], ['propios', propios, 'propios']];
+for (const [k, f, clave] of PARTES) {
   if (!solo || solo.includes(k)) f();
-  else videos.push(...previo.filter((v) => ({ mmfit: 'mm-fit', cj: 'mm-cleanjerk', lp: 'landmine', commons: 'commons' })[k] === v.fuente));
+  else videos.push(...previo.filter((v) => v.fuente === clave));
 }
 videos.sort((a, b) => a.id.localeCompare(b.id));
 escribirJson(RUTA_MANIFIESTO, { hecho: new Date().toISOString(), videos });
@@ -158,12 +254,17 @@ escribirJson(RUTA_MANIFIESTO, { hecho: new Date().toISOString(), videos });
 // ---------------------------------------------------------------- el manifiesto completo, con las anotaciones a mano
 // anotaciones/*.json: { anotador, metodo, videos: { <id>: { vista, reps, reps_t, preparacion, disco, limitaciones, dudosa, … } } }
 const notas = {};
-if (existsSync(ANOTACIONES)) for (const f of readdirSync(ANOTACIONES).filter((x) => x.endsWith('.json') && x !== 'commons.json').sort()) {
-  const j = leerJson(join(ANOTACIONES, f));
+// (local/anotaciones/: las de los vídeos propios, que no van a Git)
+for (const dir of [ANOTACIONES, join(BANCO, 'local', 'anotaciones')]) if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'commons.json' && x !== 'mixkit.json').sort()) {
+  const j = leerJson(join(dir, f));
   for (const [id, a] of Object.entries(j.videos || {})) notas[id] = { ...(notas[id] || {}), ...a, anotado_en: [...(notas[id]?.anotado_en || []), f] };
 }
 const esNum = (x) => typeof x === 'number' && Number.isFinite(x);
-const completo = videos.map((v) => {
+// dónde empieza y acaba la serie, cuando no lo dice la fuente y está anotado a ojo (para saber qué se cuenta antes y después)
+let conSerie = 0;
+for (const v of videos) { const z = notas[v.id]?.serie; if (!v.serie && z && esNum(z.ini) && esNum(z.fin)) { v.serie = { ini: z.ini, fin: z.fin, origen: 'anotación visual' }; conSerie++; } }
+if (conSerie) escribirJson(RUTA_MANIFIESTO, { hecho: new Date().toISOString(), videos });
+const completo = videos.filter((v) => v.fuente !== 'propios').map((v) => {
   const a = notas[v.id] || {};
   // el disco, fotograma a fotograma (anotaciones/disco.json): si lo lleva la barra, cómo se ve y dónde está en cada momento anotado
   const fts = a.fotogramas || null, conDisco = fts ? fts.filter((p) => p.disco?.presente) : [];

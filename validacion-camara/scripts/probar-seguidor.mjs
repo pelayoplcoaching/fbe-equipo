@@ -17,7 +17,13 @@ import { fotogramas } from './lib/video.mjs';
 
 const A = await import(pathToFileURL(join(LOGICA, 'analisis.js')));
 const arg = argumentos();
-const notas = leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {};
+// --ajustes=abstenerse,recuperar: los ajustes del seguidor (logica/seguir-disco.js) que se encienden; el resultado va a
+// seguidor-<ajustes>.json. Sin ellos es el seguidor de siempre (el «antes» de cada corrección).
+const { crearSeguidorDeDisco, discoAlli } = await import(pathToFileURL(join(LOGICA, 'seguir-disco.js')));
+const AJUSTES = Object.fromEntries(String(arg.ajustes || '').split(',').filter(Boolean).map((k) => [k, true]));
+const NOMBRE = arg.ajustes ? `seguidor-${String(arg.ajustes).replace(/[^\w,-]+/g, '').replace(/,/g, '+')}` : 'seguidor';
+
+const notas = { ...(leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {}), ...(leerJson(join(ANOTACIONES, '..', 'local', 'anotaciones', 'disco.json'))?.videos || {}) };   // (local/: los vídeos propios)
 const detector = Object.fromEntries((leerJson(join(RESULTADOS, 'disco.json'))?.filas || []).map((f) => [`${f.id}@${f.t}`, f]));
 
 // Lo mismo que seguirBarra() de la app, con los fotogramas leídos por ffmpeg. inicio: { t, x, y (0 a 1), r (px del vídeo) }
@@ -26,19 +32,21 @@ async function seguir(v, inicio) {
   const ts = A.momentosDe(tr.t0, tr.t1);
   const { w: W, h: H, k } = A.tamProceso(v.w, v.h, inicio.r);
   const c = { x: inicio.x * W, y: inicio.y * H, r: Math.max(4, inicio.r * k) };
-  let seg = null, i = 0, perdida = null, dudosos = [], nDudosos = 0; const puntos = [];
+  let seg = null, i = 0, perdida = null, dudosos = [], nDudosos = 0, esDisco = null, motivo = null; const puntos = [], recuperada = [];
   for await (const f of fotogramas(join(VIDEOS, v.archivo), { fps: 30, w: W, h: H, t0: tr.t0, t1: tr.t1 + 0.05 })) {
     if (i >= ts.length) break;
     const g = A.aGris(f.datos, W, H);
-    if (i === 0) { seg = A.crearSeguidor(g, W, H, c); if (!seg) return { error: 'no se puede empezar ahí (plantilla)', W, H }; puntos.push([ts[0], inicio.x, inicio.y, 1]); i++; continue; }
+    if (i === 0) { seg = crearSeguidorDeDisco(g, W, H, c, AJUSTES); if (!seg) return { error: 'no se puede empezar ahí (plantilla)', W, H }; esDisco = !!discoAlli(g, W, H, c); puntos.push([ts[0], inicio.x, inicio.y, 1]); i++; continue; }
     const r = seg.paso(g);
+    if (r.recuperado) recuperada.push(ts[i]);
+    if (r.motivo) motivo = r.motivo;
     if (r.estado === 'ok') { dudosos = []; puntos.push([ts[i], Math.min(1, Math.max(0, r.x / W)), Math.min(1, Math.max(0, r.y / H)), Math.round(r.conf * 100) / 100]); }
     else if (r.estado === 'dudoso') { dudosos.push(ts[i]); nDudosos++; }
     else { perdida = dudosos[0] ?? ts[i]; break; }
     i++;
   }
   if (perdida == null && dudosos.length >= A.DUDOSOS_MAX) perdida = dudosos[0];
-  return { puntos, perdida, W, H, k, t0: tr.t0, t1: tr.t1, recortado: tr.recortado, visitados: i, dudosos: nDudosos };
+  return { puntos, perdida, W, H, k, t0: tr.t0, t1: tr.t1, recortado: tr.recortado, visitados: i, dudosos: nDudosos, esDisco, motivo, recuperada };
 }
 const posEn = (puntos, t) => { let m = null; for (const p of puntos) if (!m || Math.abs(p[0] - t) < Math.abs(m[0] - t)) m = p; return m && Math.abs(m[0] - t) <= 0.25 ? m : null; };
 
@@ -89,7 +97,7 @@ for (const v of leerManifiesto({ filtro: arg.filtro })) {
     filas.push({
       id: v.id, fuente: v.fuente, ejercicio: v.ejercicio, vista: v.vista ?? null, modo: ini.modo, sobre: ini.sobre ?? null, detector: ini.juicio ?? null, t_inicio: ini.t, radio_px: Math.round(ini.r), proceso: `${s.W}x${s.H}`,
       previsto_s: r2(previsto), seguido_s: r2(seguido), seguido_pct: pct(seguido, previsto), perdida_en: s.perdida, dudosos: s.dudosos, puntos: s.puntos.length, conf_media: r2(media(s.puntos.map((p) => p[3]))),
-      controles, sigue_encima: controles.length ? controles.every((c) => c.encima) : null,
+      controles, sigue_encima: controles.length ? controles.every((c) => c.encima) : null, parece_disco_al_empezar: s.esDisco, parada_por: s.motivo, recuperada_en: s.recuperada,
       reps: reps.length, reps_verdad: anotado[v.id]?.reps_completas ?? v.reps?.completas ?? null, reps_por_levantamiento: porLev, despegue_error_s: despegues,
       dc: reps.map((r) => r.dc), vm_nominal: reps.map((r) => r.vm), perdida_velocidad: serie ? { mejor: serie.perdidaMejor, primera: serie.perdidaPrimera } : null, calibrado: !!ini.cm, gymaware: gym,
       trayectoria: s.puntos.filter((_, j) => j % 3 === 0).map((p) => [p[0], r3(p[1]), r3(p[2])]),
@@ -113,6 +121,6 @@ const salida = { hecho: new Date().toISOString(),
   despegue: errores.length ? { n: errores.length, error_medio_s: r3(media(errores)), error_abs_medio_s: r3(media(errores.map(Math.abs))), dentro_de_0_2_s_pct: pct(errores.filter((e) => Math.abs(e) <= 0.2).length, errores.length), sin_emparejar: tocado.flatMap((f) => f.despegue_error_s || []).filter((x) => x == null).length } : null,
   filas };
 asegurar(RESULTADOS);
-escribirJson(join(RESULTADOS, 'seguidor.json'), salida);
-writeFileSync(join(RESULTADOS, 'seguidor.csv'), aCsv(filas.map(({ trayectoria, ...f }) => f), Object.keys(filas[0] || { id: 1 }).filter((k) => k !== 'trayectoria')));
+escribirJson(join(RESULTADOS, `${NOMBRE}.json`), salida);
+writeFileSync(join(RESULTADOS, `${NOMBRE}.csv`), aCsv(filas.map(({ trayectoria, ...f }) => f), Object.keys(filas[0] || { id: 1 }).filter((k) => k !== 'trayectoria')));
 console.log('\nSeguidor:', JSON.stringify({ tocado: salida.tocado, auto_ok: salida.auto_con_disco_bien_detectado, auto_inventado: salida.auto_desde_un_disco_inventado, despegue: salida.despegue }, null, 1));
