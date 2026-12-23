@@ -21,7 +21,8 @@ const { reglaDe } = await import(pathToFileURL(join(LOGICA, 'tecnica-auto.js')))
 const arg = argumentos();
 const notas = { ...(leerJson(join(ANOTACIONES, 'disco.json'))?.videos || {}), ...(leerJson(join(ANOTACIONES, '..', 'local', 'anotaciones', 'disco.json'))?.videos || {}) };   // (local/: los vídeos propios)
 const dirImg = asegurar(join(RESULTADOS, 'disco'));
-const NOMBRE = arg.cada ? 'disco-todo-el-video' : 'disco';
+// --parte=<nombre>: para repartir una pasada larga en varios procesos (cada uno con su --filtro) sin que se pisen la salida
+const NOMBRE = (arg.cada ? 'disco-todo-el-video' : 'disco') + (arg.parte ? `-${arg.parte}` : '');
 
 // Lo mismo que hace buscar-disco.js con los puntos del cuerpo (límites de tamaño, pista y cabeza)
 // (23/12/2026) la app pasa de 0,67 a 0,85: el 0,67 de antes queda en el barrido para poder comparar

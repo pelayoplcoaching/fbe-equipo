@@ -62,6 +62,8 @@ Opciones útiles:
   el resultado va a `seguidor-<ajustes>.json`.
 - `probar-disco.mjs --reintentos`: además, si en un fotograma no sale nada, mira 0,2, 0,4 y 0,6 s después.
   `probar-disco.mjs --cada=3`: en los vídeos sin barra, un fotograma cada 3 s de todo el vídeo (va a `disco-todo-el-video.json`).
+  Es larga (más de una hora en un solo proceso): se puede repartir con `--parte=a --filtro='^mmfit-'`, `--parte=b --filtro=…`,
+  y cada proceso deja su `disco-todo-el-video-<parte>.json`.
 - `scripts/tira.sh <vídeo> <salida.jpg> [por_segundo] [alto] [columnas]`: una tira de fotogramas con el tiempo en décimas de
   segundo, para contar repeticiones a ojo.
 - `scripts/frenada.mjs`: con los vídeos propios emparejados, cuánto se frena la última repetición (sin cifra de RIR).
