@@ -440,5 +440,18 @@ console.log('\nEn la app');
   check(/'protocolos'/.test(sql.slice(sql.indexOf('notificaciones_validas'))) && sql.includes("'protocolos_atleta', coalesce("), 'la 115 conoce el aviso «protocolos» y mete sus tablas en la copia privada');
 }
 
+console.log('\nLa cafeína, sin consejos que choquen (0.371.1)');
+{
+  // (23/12/2026, revisando la cita de la EFSA) «Café con hora de cierre» decía «200 de una vez» y, más abajo, «3-6 mg por kilo»:
+  // con 80 kg, de 240 a 480. Y faltaba la lactancia. Los consejos van a unos 3 mg por kilo (los 200 mg de una vez de la EFSA);
+  // las líneas de la fuente siguen diciendo lo que dice cada estudio.
+  const cafe = P.protocoloPorId('cafe-cierre');
+  const consejos = P.PROTOCOLOS.flatMap((p) => [...(p.pasos || []), ...(p.preguntas || []).map((q) => q[1])]).filter((x) => /cafe[ií]na|caf[eé]s/i.test(x));
+  check(consejos.length > 5 && !consejos.some((x) => /3-6 mg/.test(x)) && consejos.filter((x) => /unos 3 mg por kilo/.test(x)).length === 2, 'ningún consejo pasa de unos 3 mg por kilo de una vez');
+  check(cafe.pasos.some((x) => x === 'Como mucho, unos 400 mg al día (unos 4 cafés) y 200 de una vez; si estás embarazada o das el pecho, 200 al día.'), 'el tope del embarazo vale también para la lactancia');
+  const f = (d) => cafe.fuentes.find((x) => x[2] === d)?.[1] || '';
+  check(/en el embarazo y la lactancia/.test(f('10.2903/j.efsa.2015.4102')) && /3-6 mg por kilo/.test(f('10.1186/s12970-020-00383-4')), 'y cada fuente dice lo que dice su estudio');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

@@ -1,0 +1,16 @@
+Tres alimentos basicos del buscador de comida (web/src/datos/alimentos-basicos.js)
+
+Los valores por 100 g del jamon serrano (28845), la merluza en crudo (26044) y el queso fresco batido desnatado (19644) son de
+la tabla francesa de composicion de alimentos:
+
+  Anses. 2025. Ciqual French food composition table 2025. doi:10.5281/zenodo.17550133
+  Forma corta: Anses. 2025. Ciqual French food composition table
+  https://ciqual.anses.fr/
+
+Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Cambios hechos para esta app: se han elegido esos tres alimentos y solo su energia, proteina, hidratos, grasa y fibra; los nombres
+estan puestos en espanol. Como se hizo: scripts/alimentos-basicos.py en el codigo de la app.
+
+La Anses no avala esta app ni el uso que hace de sus datos.
