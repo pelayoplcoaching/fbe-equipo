@@ -50,6 +50,8 @@ if (!demo) {
   // licencia. Va en modelos/: no se guarda al instalar, sino la primera vez que alguien pide el 3D (ui/cuerpo3d.js)
   copyFileSync(join(raiz, 'web/modelos/cuerpo3d-1.bin'), join(salida, 'modelos/cuerpo3d-1.bin'));
   copyFileSync(join(raiz, 'web/licencias/bodyparts3d.txt'), join(salida, 'licencias/bodyparts3d.txt'));
+  // (0.371.1) la de la tabla francesa de alimentos (Ciqual, CC BY 4.0), de la que salen tres alimentos básicos
+  copyFileSync(join(raiz, 'web/licencias/ciqual.txt'), join(salida, 'licencias/ciqual.txt'));
 }
 
 const comun = opcionesApp(raiz, { demo, rutaWorker, poseDir: POSE_DIR });

@@ -30,6 +30,10 @@ console.log('La lista');
     && FF.usda === F && FF.ciqual.cita === 'Anses. 2025. Ciqual French food composition table' && FF.ciqual.licencia === 'CC BY 4.0' && /zenodo\.17550133$/.test(FF.ciqual.doi)
     && /zenodo\.17550133/.test(guion) && /def cifra_ciqual/.test(guion),
     `${fr.length} alimentos que la USDA no tiene salen de la tabla Ciqual (${fr.map((f) => f[2]).join(', ')}), sin ración y con su cita`);
+  // (0.371.1) y su licencia, en licencias/ como las demás: la cita, el enlace a la licencia y lo que se ha cambiado
+  const licFr = lee('web/licencias/ciqual.txt');
+  check(licFr.includes(FF.ciqual.cita) && licFr.includes('10.5281/zenodo.17550133') && licFr.includes('https://creativecommons.org/licenses/by/4.0/') && /Cambios hechos/.test(licFr) && fr.every((f) => licFr.includes(String(f[0])))
+    && /licencias\/ciqual\.txt/.test(lee('scripts/build.mjs')), 'la licencia de la tabla francesa va con la app');
   // (v0.317; Pelayo, 10/12: «los ponemos») el manchego y el de Burgos, que no están en ninguna de esas dos, de la tabla española: solo esos, y citada
   const es = L.filter((f) => f[11] === 'bedca');
   check(es.map((f) => f[2]).sort().join() === 'Queso fresco de Burgos,Queso manchego' && es.every((f) => f[8] === null && f[9] === null && f[1] === 'lacteos')
