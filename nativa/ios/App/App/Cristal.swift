@@ -35,6 +35,7 @@ private func color(_ o: [String: Any], _ k: String) -> UIColor? {
     return UIColor(red: CGFloat((n >> 16) & 255) / 255, green: CGFloat((n >> 8) & 255) / 255, blue: CGFloat(n & 255) / 255, alpha: 1)
 }
 /// La letra del iPhone con las cifras del mismo ancho (la cuenta no baila) y, si se pide, estrecha, como la de los marcadores de la app
+@available(iOS 26.0, *)
 private func letraDeCifras(_ cuerpo: CGFloat, estrecha: Bool) -> UIFont {
     let f = UIFont.systemFont(ofSize: cuerpo, weight: .bold, width: estrecha ? .condensed : .standard)
     let d = f.fontDescriptor.addingAttributes([.featureSettings: [[UIFontDescriptor.FeatureKey.type: kNumberSpacingType, UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector]]])
