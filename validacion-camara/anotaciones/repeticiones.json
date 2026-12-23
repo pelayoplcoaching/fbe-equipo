@@ -2385,6 +2385,25 @@
    "preparacion": "Antes: 1,5 s con la barra arriba y los brazos estirados (ya está tumbado; no se ve cómo coge la barra). Después: nada, el vídeo acaba al llegar arriba la tercera.",
    "limitaciones": "Demostración en estudio con fondo blanco, discos vistos en oblicuo (elipses). No es un gimnasio real.",
    "dudosa": "la tercera llega arriba en los dos últimos fotogramas (14,4-14,6 s de 14,84): 3, o 2 completas y 1 cortada"
+  },
+  "cm-remo-fitnessscape": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 1,
+    "origen": "contadas a ojo en una tira de 6 fotogramas por segundo (scripts/tira.sh), sin usar el contador"
+   },
+   "momentos_s": [
+    2.2,
+    4.2
+   ],
+   "serie": {
+    "ini": 0.0,
+    "fin": 5.1
+   },
+   "vista": "diag",
+   "preparacion": "Antes: nada, el vídeo empieza con la barra ya arriba (el final de una repetición anterior). Después: nada, acaba con la barra abajo.",
+   "limitaciones": "Demostración de 5 s en estudio. Desde 1,3 s un rótulo tapa la parte baja derecha de la imagen. Discos vistos en oblicuo.",
+   "dudosa": "2 tirones completos (suben a 2,2 y 4,2 s); el vídeo empieza a mitad de otro, del que solo se ve la bajada: 2, o 3 para quien cuente bajadas"
   }
  }
 }

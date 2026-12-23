@@ -188,6 +188,15 @@
      "ficha": "https://commons.wikimedia.org/wiki/File:Barbell_bench_press_exercise_demonstration.webm",
      "autor": "Your Move",
      "licencia": "CC BY-SA 4.0"
+    },
+    {
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Bent-over_row_-_exercise_demonstration_video.webm",
+     "destino": "commons/Bent-over_row_-_exercise_demonstration_video.webm",
+     "bytes": 376097,
+     "sha256": "f6b90f2f72e9020dcc261fadb09725913fa31719a8614de26fab372826987f62",
+     "ficha": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+     "autor": "FitnessScape",
+     "licencia": "CC BY 3.0"
     }
    ]
   },

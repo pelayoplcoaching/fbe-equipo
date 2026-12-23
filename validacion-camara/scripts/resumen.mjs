@@ -39,7 +39,7 @@ if (C.length) {
 const D = leerJson(join(RESULTADOS, 'disco.json'))?.filas || [];
 if (D.length) {
   console.log(`\n## Detector de disco · ${D.length} fotogramas de ${new Set(D.map((f) => f.id)).size} vídeos\n`);
-  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : 'D · barra sin discos') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
+  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : f.fuente === 'multivista' ? 'F · gimnasio real sin barra (multivista)' : f.fuente === 'mixkit' ? 'G · clips de gimnasio sin disco a la vista (Mixkit)' : 'D · barra sin discos a la vista') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
   const tipo = (j) => (j == null ? null : /^acierta|lo señala/.test(j) ? 'bien' : /se calla|no lo ve/.test(j) ? 'calla' : /se inventa/.test(j) ? 'inventa' : 'otra');
   fila('Caso', 'Fotogramas (vídeos)', 'Web: lo marca bien', 'Web: marca otra cosa / se inventa', 'Web: no dice nada', 'Con «vuelta» ≥ 0,85: bien', '≥ 0,85: otra cosa / inventa', 'Con cuerpo: bien', 'Con cuerpo: otra / inventa');
   for (const [k, l] of Object.entries(Object.groupBy(D, clase)).sort()) {
@@ -65,7 +65,7 @@ const S = (leerJson(join(RESULTADOS, 'seguidor.json'))?.filas || []).filter((f) 
 if (S.length) {
   console.log(`\n## Seguidor · ${S.length} trayectorias de ${new Set(S.map((f) => f.id)).size} vídeos\n`);
   const grupo = (f) => {
-    const src = f.fuente === 'mm-cleanjerk' ? `dos tiempos, ${f.vista}` : f.fuente === 'commons' ? 'sentadilla y banca (Commons)' : f.fuente === 'landmine' ? 'press landmine' : 'sin barra (MM-Fit)';
+    const src = f.fuente === 'mm-cleanjerk' ? `dos tiempos, ${f.vista}` : f.fuente === 'commons' ? 'sentadilla y banca (Commons)' : f.fuente === 'landmine' ? 'press landmine' : f.fuente === 'mydeadlift' ? 'peso muerto en gimnasio real (MyDeadlift)' : f.fuente === 'multivista' ? 'gimnasio real sin barra (multivista)' : f.fuente === 'mixkit' ? 'clips de gimnasio (Mixkit)' : f.fuente === 'propios' ? 'vídeos propios' : 'sin barra (MM-Fit)';
     if (f.modo === 'tocado') return `tocado · ${src}${f.sobre === 'barra' ? ' · sobre la barra (sin disco)' : ''}`;
     return `auto · ${src} · detector: ${/^acierta|lo señala/.test(f.detector || '') ? 'disco real' : 'disco inventado u otra cosa'}`;
   };

@@ -53,6 +53,18 @@ Opciones útiles:
 - `--filtro=<regex>` (todos los `probar-*` y `pose.mjs`): solo los vídeos cuyo identificador encaje.
 - `--base=<revisión de Git>` (p. ej. `--base=HEAD`): prueba la lógica de la app **de esa revisión** en vez de la del directorio
   de trabajo y deja los resultados en `local/resultados/base-<revisión>/`. Sirve para comparar el antes y el después de un cambio.
+- `probar-contador.mjs --ajustes=sinSueltas,esperarSerie,finCompleto,dosMunecas` (uno o varios): enciende esos ajustes del
+  contador (apagados en la app) y deja el resultado en `contador-<ajustes>.json`. El antes y el después, serie a serie:
+  `node scripts/comparar.mjs local/resultados/base-HEAD/contador.json local/resultados/contador-finCompleto.json` (lista las
+  series que empeoran con sus números; `--todo` lista también las que mejoran; `--campo=marcaba_al_acabar_serie` mira el
+  número de la pantalla en vez del recuento al parar).
+- `probar-seguidor.mjs --ajustes=abstenerse,recuperar`: lo mismo con los dos ajustes del seguidor (`logica/seguir-disco.js`);
+  el resultado va a `seguidor-<ajustes>.json`.
+- `probar-disco.mjs --reintentos`: además, si en un fotograma no sale nada, mira 0,2, 0,4 y 0,6 s después.
+  `probar-disco.mjs --cada=3`: en los vídeos sin barra, un fotograma cada 3 s de todo el vídeo (va a `disco-todo-el-video.json`).
+- `scripts/tira.sh <vídeo> <salida.jpg> [por_segundo] [alto] [columnas]`: una tira de fotogramas con el tiempo en décimas de
+  segundo, para contar repeticiones a ojo.
+- `scripts/frenada.mjs`: con los vídeos propios emparejados, cuánto se frena la última repetición (sin cifra de RIR).
 - `probar-seguidor.mjs --conservar`: en una pasada parcial, mantiene las filas anteriores de los demás vídeos.
 - `probar-contador.mjs` da, además del recuento de la app, cuatro variantes: sin decirle el ejercicio, a 5 fotogramas por
   segundo, solo con lo grabado durante la serie (para saber cuánto del error viene de colocarse y de soltar) y el modo
@@ -61,6 +73,15 @@ Opciones útiles:
 
 Los resultados quedan en `local/resultados/` (`contador.json`, `disco.json` y sus imágenes, `seguidor.json`, `rir.json`,
 y un `.csv` de cada uno). Todos los scripts aceptan `--filtro=<expresión regular>` sobre el identificador del vídeo.
+
+## Vídeos propios (no van al repositorio)
+
+Se dejan en `local/originales/propios/` con un `etiquetas.csv` al lado (la plantilla está en
+`plantillas/etiquetas-videos-propios.csv`: archivo, ejercicio, kg, reps, rpe, rir, vista, pareja, nota). «pareja» es el mismo
+texto en las series que se comparan entre sí (mismo ejercicio y misma carga a distinto esfuerzo). `preparar.mjs --solo=propios`
+los pasa a `local/videos/propios/` y los apunta en `local/manifiesto.json` con fuente «propios»; **no** salen en
+`manifiesto.json` ni en `manifiesto.csv`. Lo que se anote a ojo sobre ellos va en `local/anotaciones/*.json`, con el mismo
+formato que `anotaciones/`. Qué probar en el iPhone y cómo apuntarlo: [PRUEBA-EN-IPHONE.md](PRUEBA-EN-IPHONE.md).
 
 ## Cómo se preparan los vídeos
 

@@ -85,6 +85,23 @@
    },
    "barra": true,
    "atleta": "cm-ym-hombre"
+  },
+  {
+   "id": "cm-remo-fitnessscape",
+   "carpeta": "remo-con-barra",
+   "archivo_original": "Bent-over_row_-_exercise_demonstration_video.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+   "autor": "FitnessScape",
+   "licencia": "CC BY 3.0",
+   "ejercicio": "remo con barra",
+   "ejercicio_app": {
+    "nombre": "Remo con barra",
+    "grupos_musculares": [
+     "dorsales"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-fs-mujer"
   }
  ]
 }
