@@ -9,7 +9,7 @@ pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 ## 0. Segunda vuelta (v0.371.0): lo conseguido, lo medido y lo que recomiendo
 
 Lo de este apartado es posterior al resto del informe y lo sustituye donde no coincidan. Se ha hecho sobre la v0.371.0, en la
-rama `claude/validacion-camara-lo-que-falta`, con 959 vídeos (antes 214). Nada está encendido: todo lo nuevo es una opción
+rama `claude/validacion-camara-lo-que-falta` (que ya lleva dentro `main` hasta la v0.371.1), con 959 vídeos (antes 214). Nada está encendido: todo lo nuevo es una opción
 apagada, y sin las opciones la app hace exactamente lo de antes (comprobado serie a serie, ver 0.6).
 
 ### 0.1 Lo conseguido frente a lo que pedías
@@ -206,7 +206,9 @@ puede que alguno no sirva.
 - La corrección 8 (disco) se ha medido en el banco (`probar-disco.mjs --reintentos` y los radios mínimos) y no se ha llevado a
   la app, porque las dos variantes empeoran. La interfaz (`web/src/ui/`) no se ha tocado.
 - Pruebas: 12 comprobaciones nuevas en `test/contar-vivo.test.mjs` (38 en total) y un archivo nuevo, `test/seguir-disco.test.mjs`
-  (11), añadido a `npm test`.
+  (11), añadido a `npm test`. Los 365 archivos de prueba del repositorio pasan en la rama, ya con `main` (v0.371.1) dentro.
+  Para añadir la prueba nueva se ha tocado la línea `test` de `package.json`: si la sesión de la app la cambia a la vez, habrá
+  que juntar las dos.
 - Para encender algo: el modo experimental y los ajustes del contador se pasan en
   `web/src/ui/tecnica/analisis/contar-camara.js:12`; «abstenerse», cambiando `crearSeguidor` por `crearSeguidorDeDisco` en
   `web/src/ui/tecnica/analisis/procesar.js:109`.
