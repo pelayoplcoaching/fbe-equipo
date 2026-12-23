@@ -1218,12 +1218,18 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.recorte').waitFor();
   await revisar('subir-video');
   check(await p.getByRole('button', { name: 'Enviar a tu coach' }).count() === 1, 'sin recortar, se envía tal cual (un vídeo ligero no se toca)');
-  await p.evaluate(() => { window.__grabado = 0; const ini = MediaRecorder.prototype.start; MediaRecorder.prototype.start = function (...x) { window.__grabado++; return ini.apply(this, x); }; });
+  await p.evaluate(() => { window.__grabado = 0; const ini = MediaRecorder.prototype.start; MediaRecorder.prototype.start = function (...x) { window.__grabado++; return ini.apply(this, x); };
+    // (y un móvil que no contesta a «no apagues la pantalla»: no puede parar el envío)
+    try { Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: () => new Promise(() => {}) } }); } catch { /* */ } });
   await p.getByLabel(/Empieza en/).fill('1');
   await p.locator('.hoja-dialogo .mini', { hasText: 'Se enviarán 2 s de vídeo' }).waitFor();
   check(true, 'al mover el inicio, dice cuánto vídeo se enviará (y cuánto pesará, si pesa menos que el original)');
   await p.getByRole('button', { name: 'Recortar y enviar' }).click();
-  await p.locator('.toast', { hasText: 'Vídeo enviado a tu coach' }).waitFor({ timeout: 20000 });
+  // (en alguna máquina se ha quedado parado sin acabar nunca: si vuelve a pasar, que diga en qué punto)
+  await p.locator('.toast', { hasText: 'Vídeo enviado a tu coach' }).waitFor({ timeout: 20000 }).catch(async (e) => {
+    console.log('    parado en:', await p.evaluate(() => JSON.stringify({ grabado: window.__grabado, hoja: document.querySelector('.hoja-dialogo')?.innerText.replace(/\s+/g, ' ').slice(0, 300), videos: [...document.querySelectorAll('video')].map((v) => ({ t: v.currentTime, d: v.duration, listo: v.readyState, parado: v.paused, error: v.error?.message })), ve: document.visibilityState })).catch((x) => x.message));
+    throw e;
+  });
   check(await p.evaluate(() => window.__grabado) === 1, 'recorta el vídeo en el móvil (del segundo 1 al 3) y lo envía');
   // v0.41: el ejercicio dice que ya tiene vídeo (también plegado), y el botón pasa a «Enviar otro vídeo»
   await primero.locator('.ejercicio-cab .video-aviso', { hasText: 'Vídeo enviado' }).waitFor();

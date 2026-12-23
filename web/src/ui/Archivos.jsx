@@ -217,12 +217,13 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
         cancelar.current = () => { control.aborted = true; };
         controlRecorte.current = control;
         // Pantalla encendida mientras se prepara (al salir de la app el móvil la suelta: se vuelve a pedir al volver)
-        let bloqueo = null;
-        const pedirPantalla = async () => { try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* puede apagarse: se pausa y sigue */ } };
+        let bloqueo = null, hecho = false;
+        const pedirPantalla = async () => { try { const b = await navigator.wakeLock?.request('screen'); if (hecho) b?.release?.(); else bloqueo = b; } catch { /* puede apagarse: se pausa y sigue */ } };
         const alVolver = () => { if (document.visibilityState === 'visible') pedirPantalla(); };
         document.addEventListener('visibilitychange', alVolver);
-        await pedirPantalla();
-        await new Promise((r) => requestAnimationFrame(() => r())); // que esté pintado el hueco donde se ve el vídeo
+        // (23/12/2026) sin esperar más de un segundo: si el móvil no contesta, se recorta igual (antes se quedaba ahí parado)
+        await Promise.race([pedirPantalla(), new Promise((r) => setTimeout(r, 1000))]);
+        await new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 500); }); // que esté pintado el hueco donde se ve el vídeo
         try {
           const nuevo = await recortarVideo(archivo, { inicio: corte.inicio, fin: corte.fin, alProgreso: setPreparando, senal: control, contenedor: contenedor.current, preparado, alPausa: setEnPausa });
           // Si no se ha recortado y aligerado no gana nada, va el original (mejor calidad)
@@ -232,7 +233,7 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
           setFallo(err.message || 'No se ha podido recortar');
           setPreparando(null);
           return;
-        } finally { document.removeEventListener('visibilitychange', alVolver); bloqueo?.release?.().catch?.(() => {}); cancelar.current = null; controlRecorte.current = null; setEnPausa(false); }
+        } finally { document.removeEventListener('visibilitychange', alVolver); hecho = true; bloqueo?.release?.().catch?.(() => {}); cancelar.current = null; controlRecorte.current = null; setEnPausa(false); }
         setPreparando(null);
       }
       if (f.size > LIMITE_ARCHIVO_MB * MB) throw new Error(`Pesa más de ${LIMITE_ARCHIVO_MB} MB. Recórtalo para enviar solo la serie.`);
