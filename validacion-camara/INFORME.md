@@ -6,6 +6,58 @@ Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos rea
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
+## 0 ter. El contador, arreglado con los puntos del cuerpo (sesión de la app, 23/12/2026 por la tarde)
+
+Sin vídeos: con los puntos del cuerpo de las 516 series (rama `puntos-camara`), metidos con `meter-puntos.mjs`. Antes de tocar nada se
+comprobó que el contador da lo mismo que `contador-referencia.json`: **516 de 516, en todos los campos**.
+
+| Contador | Exactas | Dentro de ±1 |
+|---|---|---|
+| El de la primera vuelta (sin modo experimental) | 269 | 361 |
+| Modo experimental, v0.371.4 | 292 | 396 |
+| **Modo experimental, v0.371.5** | **336** | **424** |
+
+Frente a la v0.371.4 mejora 66 series y empeora 9. Sin el modo experimental, las 516 dan lo mismo que antes.
+
+| Grupo | Series | Exactas antes → ahora | Dentro de ±1 |
+|---|---|---|---|
+| Peso muerto suelto, gimnasio real (MyDeadlift) | 191 | 175 → 188 | 187 → 191 |
+| Peso muerto y rumano de demostración, cámara fija | 3 | 0 → 3 (8, 5 y 5 → 5, 3 y 3) | 0 → 3 |
+| Peso muerto, competición, una repetición | 12 | 0 → 4 | 4 → 7 |
+| Peso muerto con barra hexagonal, cámara en mano | 14 | 2 → 6 | 8 → 8 |
+| Curl de bíceps (MM-Fit) | 16 | 0 → 6 | 0 → 11 |
+| Remo con mancuernas | 15 | 0 → 6 | 10 → 14 |
+| Elevaciones laterales | 13 | 1 → 8 | 11 → 12 |
+| Extensión de tríceps | 15 | 4 → 5 | 11 → 13 |
+
+**Qué se ha hecho, y por qué:**
+
+- **Peso muerto y rumano: se sigue el hombro, no la muñeca.** Abajo, los discos tapan las muñecas, el modelo las adivina y tiemblan: de
+  ahí salían las repeticiones de más «dentro de la serie». El hombro hace el mismo recorrido y se ve siempre.
+- **Una repetición lo es si después la barra vuelve a bajar.** En las tomas bien grabadas sobraba siempre una, la misma: levantarse al
+  final, ya sin la barra. Para la cámara es igual que un tirón, pero nadie vuelve a bajar. En pantalla, el número sale al bajar.
+- **Rumano:** coger la barra del suelo y dejarla recorren el doble que las repeticiones; eso no cuenta.
+- **Brazo y remo: la muñeca respecto al hombro.** Al agacharse a por las mancuernas bajan los dos. En press de hombros, press de banca y
+  push press no se hace: ahí empeoraba.
+- **Brazo: cada mano por su lado** (`dosMunecas`), para el curl alterno. Solo ahí: en lo demás no aporta y estropeaba dos clips.
+
+**No están ajustadas a dedo:** moviendo cada umbral (bajar entre 0,2 y 0,7; juntas entre 0,3 y 0,6; del suelo entre 1,3 y 1,6) las exactas
+del banco se quedan entre 312 y 316 con solo lo del peso muerto. A 5 y a 3,3 fotogramas por segundo, el peso muerto da lo mismo (203 y 204 de 221). En las
+personas de MM-Fit que no se habían usado para ajustar nada (w18 a w20) mejoran igual: remo 0 → 5 de 9, curl 0 → 4 de 10, laterales 1 → 5 de 7.
+Pero las reglas se han pensado mirando estas mismas series: la prueba de verdad es con grabaciones nuevas.
+
+**Las 9 que empeoran:** cuatro pesos muertos en los que los puntos no son del levantador, sino de alguien de alrededor
+(dv-892958-0000, -0302 y -0512, dv-963217-0376); un remo en pantalla partida (dv-639914, 3 · 7 → 10); y cuatro de MM-Fit por una o dos
+repeticiones (w16-s15 remo, 10 · 11 → 12; w16-s23 tríceps, 10 · 10 → 8; w17-s29 laterales, 10 · 12 → 13; w20-s18 tríceps, 10 · 10 → 11).
+
+**Lo que sigue mal:**
+
+- Con gente alrededor, el modelo coge a otra persona: no lo arregla el contador.
+- En el peso muerto, si te agachas a la barra y te vuelves a levantar antes de empezar, eso cuenta.
+- Sentadilla y press de banca no se han tocado. En press de banca desde antes de tumbarse no hay ninguna toma válida.
+- El modelo del iPhone no se ha probado: prueba 6 de `PRUEBA-EN-IPHONE.md`.
+- El análisis automático del vídeo (`tecnica-auto.js`) sigue la muñeca en el peso muerto por su cuenta y no se ha tocado.
+
 ## 0 bis. Tercera vuelta: sin vídeos propios (23/12/2026)
 
 No va a haber vídeos propios: todo lo que dependía de ellos se cubre aquí con material público, o se dice que no se puede.

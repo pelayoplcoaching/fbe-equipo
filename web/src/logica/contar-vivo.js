@@ -18,6 +18,13 @@ const CANDIDATOS = ['cadera', 'muneca', 'hombro'];
 const MANOS_QUIETAS = /\b(flexiones|flexion de brazos|push-?ups?|lagartijas?|fondos|dips?)\b/;
 const sinTildes = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const POSTURA_MIN_S = 3, POSTURA_REPS = 4, POSTURA_ROM = 0.05;
+// (23/12/2026, tarde: medido con los puntos del cuerpo de las 516 series) Y tres más, que son lo que hace el cuerpo en cada caso:
+// · PESO MUERTO Y RUMANO: se sigue el hombro (las muñecas quedan tapadas por los discos abajo y daban repeticiones fantasma). Una
+//   repetición lo es cuando después la barra vuelve a bajar: levantarse al final, ya sin ella, se ve igual pero no baja. En pantalla,
+//   el número sale al bajar. Dos seguidas demasiado juntas son una con un temblor; y en el rumano, cogerla del suelo no cuenta.
+// · BRAZO Y REMO: la muñeca respecto al hombro. Al agacharse a por las mancuernas bajan los dos: eso ya no parece una repetición.
+// · BRAZO: cada mano por su lado (dosMunecas), para el curl alterno.
+const VUELVE = 0.6, JUNTAS = 0.45, DEL_SUELO = 1.45, VISTO = 0.5;
 // Los trozos seguidos de al menos 3 s a un mismo lado de la altura media entre lo más alto y lo más bajo de lo grabado
 function posturas(t) {
   let lo = Infinity, hi = -Infinity;
@@ -38,14 +45,17 @@ function posturas(t) {
 // · finCompleto: al parar, la última repetición solo cuenta si había llegado arriba (como ya se hace mientras se graba).
 // · dosMunecas: cada muñeca por su lado; si las repeticiones de una y otra se alternan (curl alterno), se suman.
 // (Hubo un cuarto, sinSueltas, que quitaba las repeticiones sueltas: mejoraba 26 series y estropeaba 10 de 516. Quitado el 23/12.)
-const SEGUIDAS_ROM = 0.6, ALTERNO_MIN = 0.6, ALTERNO_VISTA = 0.7, ALTERNO_TURNOS = 0.7, ALTERNO_ROM = 0.6;
+const SERIE_MIN = 4, SEGUIDAS_ROM = 0.6, ALTERNO_MIN = 0.6, ALTERNO_VISTA = 0.7, ALTERNO_TURNOS = 0.7, ALTERNO_ROM = 0.6;
 const solapan = (a, b) => Math.min(a.t[2], b.t[2]) - Math.max(a.t[1], b.t[1]) > 0.5 * Math.min(a.t[2] - a.t[1], b.t[2] - b.t[1]);
 
 // Un contador: poner(t, kp) con cada fotograma (t en s desde que empieza a grabar; kp, los 33 puntos o null) → { n, listo }
 export function crearContador({ ejercicio = null, experimental = false, esperarSerie = false, finCompleto = false, dosMunecas = false } = {}) {
   const regla = reglaDe(ejercicio);
   const manosQuietas = experimental && MANOS_QUIETAS.test(sinTildes(ejercicio?.nombre));
-  const tr = { cadera: [], muneca: [], hombro: [] };
+  const suelo = experimental && !manosQuietas && (regla.clave === 'peso_muerto' || regla.clave === 'rumano');
+  const deBrazo = experimental && !manosQuietas && regla.punto === 'muneca' && (regla.patron === 'brazo' || regla.patron === 'tiron_h');
+  const porManos = dosMunecas || (deBrazo && regla.patron === 'brazo');
+  const tr = { cadera: [], muneca: [], hombro: [], brazo: [] };   // (brazo: la muñeca respecto al hombro)
   const lados = [[], []];                // (dosMunecas) la muñeca izquierda y la derecha, cada una por su lado
   let iz = 0, de = 0, ultimo = { n: 0, listo: false }, vistos = 0, total = 0, ensenando = false, tFin = 0;
   const punto = (kp, n) => {
@@ -57,7 +67,8 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
     return (de > iz ? pb || pa : pa || pb) || null;
   };
   const elegido = () => {
-    if (manosQuietas) return 'hombro';
+    if (manosQuietas || suelo) return 'hombro';
+    if (deBrazo && tr.brazo.length >= VISTO * tr.muneca.length) return 'brazo';
     if (regla.punto) return regla.punto;
     let mejor = null, rango = 0;
     for (const c of CANDIDATOS) { const ys = tr[c].map((p) => p[2]); if (ys.length < total * 0.5) continue; const r = Math.max(...ys) - Math.min(...ys); if (r > rango) { rango = r; mejor = c; } }
@@ -67,9 +78,16 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
   // (tt: el trozo en el que se buscan; de: la trayectoria entera a la que pertenece)
   const medir = (tt, de = tt) => {
     const yEn = (s) => { let m = de[0]; for (const x of de) if (Math.abs(x[0] - s) < Math.abs(m[0] - s)) m = x; return m[2]; };
-    const x = repeticiones(tt, { sigma: 1 }).map((r) => ({ t: r.t, rom: yEn(r.t[1]) - yEn(r.t[2]), de })).filter((r) => r.rom > 0);
+    const x = repeticiones(tt, { sigma: 1 }).map((r) => ({ t: r.t, rom: yEn(r.t[1]) - yEn(r.t[2]), arriba: yEn(r.t[2]), de })).filter((r) => r.rom > 0);
     const med = mediana(x.map((r) => r.rom));
     return x.filter((r) => r.rom >= 0.5 * med);
+  };
+  // ¿ha vuelto a bajar después? El momento en que ya está abajo (casi todo lo que baja), o null
+  const bajada = (r) => {
+    let m = r.arriba;
+    for (const x of r.de) if (x[0] > r.t[2] && x[2] > m) m = x[2];
+    if (m - r.arriba < VUELVE * r.rom) return null;
+    return r.de.find((x) => x[0] > r.t[2] && x[2] >= r.arriba + 0.9 * (m - r.arriba))?.[0] ?? null;
   };
   // ¿ha llegado arriba la última? Ha recorrido casi lo de las demás o se ha parado
   const arriba = (l) => {
@@ -85,7 +103,7 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
     const t = tr[p];
     if (t.length < 6) return [];
     let l = medir(t);
-    if (dosMunecas && p === 'muneca') {
+    if (porManos && (p === 'muneca' || p === 'brazo')) {
       // cada muñeca por su lado: si lo que hace una no coincide en el tiempo con lo que hace la otra, es un ejercicio alterno
       // (las dos se tienen que ver casi todo el rato, hacer más o menos las mismas, con un recorrido parecido, y turnarse)
       const [a, b] = lados.map((x) => (x.length >= 6 && x.length >= ALTERNO_VISTA * total ? medir(x).map((r) => ({ ...r, lado: x })) : []));
@@ -108,6 +126,14 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
       }
       if (mejor) l = mejor;
     }
+    if (suelo && l.length >= SERIE_MIN) {
+      const paso = mediana(l.slice(1).map((r, i) => r.t[2] - l[i].t[2])), q = [];
+      for (const r of l) { const z = q.at(-1); if (!z || r.t[2] - z.t[2] >= JUNTAS * paso) q.push(r); else if (r.rom > z.rom) q[q.length - 1] = r; }
+      l = q;
+      if (regla.clave === 'rumano' && l.length >= SERIE_MIN) { const med = mediana(l.map((r) => r.rom)); l = l.filter((r) => r.rom <= DEL_SUELO * med); }
+    }
+    // (al parar, si solo hay una se queda: quien suelta la barra desde arriba no la baja)
+    if (suelo) return l.length && (enVivo || l.length > 1) && !bajada(l.at(-1)) ? l.slice(0, -1) : l;
     // la última, solo cuando ha llegado arriba (mientras se graba; con finCompleto, también al parar)
     // (al parar, solo si la grabación acaba ahí de verdad: si lo que pasa es que el punto dejó de verse, no se sabe y se queda)
     if ((enVivo || (finCompleto && tFin - l.at(-1)?.de.at(-1)[0] < 0.25)) && l.length && !arriba(l)) l = l.slice(0, -1);
@@ -119,8 +145,11 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
       if (Array.isArray(kp) && kp.length >= 33) {
         vistos++;
         for (const n of ['hombro', 'cadera', 'rodilla']) { iz += kp[IDX[n][0]]?.[2] || 0; de += kp[IDX[n][1]]?.[2] || 0; }
-        for (const c of CANDIDATOS) { const p = punto(kp, c); if (p) tr[c].push([t, p[0], p[1]]); }
-        if (dosMunecas) IDX.muneca.forEach((j, k) => { const q = kp[j]; if (q && esNum(q[0]) && esNum(q[1]) && (q[2] == null || q[2] >= VISIBLE_MIN)) lados[k].push([t, q[0], q[1]]); });
+        const v = {};
+        for (const c of CANDIDATOS) { const p = v[c] = punto(kp, c); if (p) tr[c].push([t, p[0], p[1]]); }
+        const h = deBrazo ? v.hombro : null;
+        if (h && v.muneca) tr.brazo.push([t, v.muneca[0], 0.5 + v.muneca[1] - h[1]]);
+        if (porManos && (h || !deBrazo)) IDX.muneca.forEach((j, k) => { const q = kp[j]; if (q && esNum(q[0]) && esNum(q[1]) && (q[2] == null || q[2] >= VISIBLE_MIN)) lados[k].push([t, q[0], h ? 0.5 + q[1] - h[1] : q[1]]); });
       }
       // (no baja a la vista por un fotograma malo: solo si el detector lo dice dos veces seguidas)
       const l = reps(true);
@@ -140,7 +169,7 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
       const l = reps(false);
       if (!l.length) return { n: 0, reps: [], recorte: null };
       const fin = esNum(duracion) ? duracion : Infinity;
-      const desde = Math.max(0, Math.min(l[0].t[0], l[0].t[1] - 0.3) - 1.5), hasta = Math.min(fin, l.at(-1).t[2] + 1.5);
+      const desde = Math.max(0, Math.min(l[0].t[0], l[0].t[1] - 0.3) - 1.5), hasta = Math.min(fin, Math.max(l.at(-1).t[2], (suelo && bajada(l.at(-1))) || 0) + 1.5);
       // (si solo se quitaría un par de segundos, no merece la pena recortar)
       const quita = desde + (esNum(duracion) ? duracion - hasta : 0);
       return { n: l.length, reps: l.map((r) => r.t.map((x) => Math.round(x * 100) / 100)), recorte: quita >= 2 && hasta - desde >= 2 ? { desde: Math.round(desde * 10) / 10, hasta: Math.round(hasta * 10) / 10 } : null };
