@@ -19,6 +19,8 @@ La cuenta atrás la lleva el iPhone: mientras corre, la web no le manda nada. En
 como estaba. Prueba: `test/e2e-cristal.mjs`; en el simulador, `nativa/pantallas/guion-sesion.json`. Y al
 recortar un vídeo en el móvil, ninguna espera sin límite (`ui/recorte.js`).
 
+**v0.371.6 (23/12/2026): el contador de la cámara ya no cuenta coger y dejar el peso (sin migración, sin hoja de novedades).** Con las 19 tomas nuevas de la sesión de validación (rama `validacion-contador-nuevo`, fusionada). Las repeticiones del principio y del final en las que las manos bajan por debajo de la rodilla, y bastante más que en las demás, no cuentan: en sentadilla, zancada, rumano, peso muerto a una pierna, buenos días, remo y brazo. El rumano ya no pierde la última, y el peso muerto a una pierna sigue el hombro. En las 535 series: exactas 341 → 365, a ±1 435 → 445, mejoran 32 y empeoran 5. Hip thrust y puentes, fuera (y con prueba). Detalle: `validacion-camara/INFORME.md`, «0 quinquies».
+
 **v0.371.5 (23/12/2026): el contador de la cámara, con peso muerto, remo y brazo (sin migración, sin hoja de novedades).** Medido con los
 puntos del cuerpo de las 516 series del banco: de 292 exactas a 336 (dentro de una, de 396 a 424); mejora 66 y empeora 9. En el peso
 muerto y el rumano se sigue el hombro y no cuenta levantarse al final sin la barra (exactas, de 178 a 202 de 221); en brazo y remo, la

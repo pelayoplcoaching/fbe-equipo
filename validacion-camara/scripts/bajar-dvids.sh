@@ -14,7 +14,7 @@ AGENTE="validacion-interna/1.0"
 # sin autor militar identificado: aunque la ficha dice dominio público, puede tener derechos de terceros y se deja fuera.
 USADOS="963217 1032557 961680 943123 892958"
 # demostraciones de un ejercicio con barra, de una sola toma y cámara fija (Marine Corps TECOM): se usan enteras, tal cual
-ENTEROS="548423 548426 548428 548431 548433 548435 548436 548437 639911 639914 639920 639922 639925 639927 639930 639931"
+ENTEROS="548423 548426 548428 548431 548433 548435 548436 548437 639911 639914 639920 639922 639925 639927 639930 639931 548459 639938 548726 548720 639941 636921 636923 636924 679650 636929 636941 636933 636919 548441 549336 548733 636920 636927 679638 548443"
 bajar() { id=$1; [ -s "$D/$id.mp4" ] && return 0
   url=$(curl -sL -m 60 -A "$AGENTE" "https://www.dvidshub.net/video/$id" | grep -oE "https://d34w7g4gy10iej.cloudfront.net/[^\"' ]+\.mp4" | head -1)
   [ -n "$url" ] || { echo "· $id: no encuentro el archivo en la ficha"; return 1; }

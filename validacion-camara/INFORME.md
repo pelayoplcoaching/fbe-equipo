@@ -6,6 +6,108 @@ Todo lo que sigue sale de ejecutar el código actual de la app sobre vídeos rea
 referencias que no vienen del algoritmo evaluado (etiquetas de los conjuntos de datos, anotaciones hechas a ojo antes de
 pasar cada prueba y un encóder). Nada se ha activado, publicado ni desplegado.
 
+## 0 quinquies. Coger y dejar el peso ya no cuenta (sesión de la app, 23/12/2026 por la noche, v0.371.6)
+
+Con lo que ha encontrado 0 quater. Los puntos nuevos dan, antes de tocar nada, los mismos números que esa sesión en las 19.
+
+| | Series | Exactas, v0.371.5 → v0.371.6 | Dentro de ±1 | Mejoran | Empeoran |
+|---|---|---|---|---|---|
+| Las 516 de antes | 516 | 336 → **352** | 424 → **430** | 24 | 5 |
+| Las 19 nuevas | 19 | 5 → **13** | 11 → **15** | 8 | 0 |
+| Todas | 535 | 341 → **365** | 435 → **445** | 32 | 5 |
+
+**Ojo con las 19:** la regla se ha pensado mirándolas, así que ya **no son una prueba independiente**. Lo que la sostiene es que
+también mejora las 516, que no se miraron para pensarla (sí para decidir en qué ejercicios se aplica).
+
+**Qué se ha hecho:**
+
+- **Coger y dejar el peso.** Se ve igual que una repetición, pero las manos bajan por debajo de la rodilla y bastante más que en las
+  demás de la serie (0,3 veces el tronco). Las del principio y las del final que son así no cuentan. Con esto sobra la regla que solo
+  valía para el rumano. Se aplica en sentadilla, zancada, rumano, peso muerto a una pierna, buenos días, remo y brazo. No en flexiones,
+  press, olímpicos ni peso muerto: ahí las manos bajan como parte del gesto, y medido, empeoraba.
+- **Rumano: la última vale aunque no se vuelva a bajar** (se acaba de pie). Era la repetición que se perdía en dv-548459.
+- **Peso muerto a una pierna y buenos días: se sigue el hombro.** La cadera casi no se mueve.
+
+Con el umbral entre 0,25 y 0,35 las exactas se quedan entre 363 y 365. A 5 y a 3,3 fotogramas por segundo, 364 y 359.
+En pantalla no hay más saltos que antes, y el último número que se ve queda a ±1 en 132 de las 148 series en que se aplica (antes 123).
+
+**Las 5 que empeoran**, todas de una o dos repeticiones: mmfit w16-s22 (10 · 9 → 8), w16-s23 (10 · 8 → 7) y w16-s26 (10 · 10 → 8), de brazo;
+w17-s14 zancadas (14 · 14 → 13); y mv-001 sentadilla sin peso (17 · 13 → 11).
+
+**Los nombres de ejercicio (la duda de 0 quater):** la biblioteca de la app no tiene ni press Arnold ni patada de tríceps, y llama a los
+otros «Curl martillo con mancuernas», «Press banca agarre cerrado» y «Peso muerto unilateral con mancuerna». Con esos nombres se aplica la
+misma regla que con los de la anotación. Al revisarlos salió algo que el banco no podía enseñar: «bisagra» incluye también hip thrust y
+puentes, donde los hombros no se mueven. Quedan fuera de todo lo de este apartado, con su prueba.
+
+**Sigue mal:** press Arnold (3 · 6), press de banca con mancuernas (4 · 11) y agarre cerrado desde los pies (5 · 1), curl martillo (3 · 2),
+extensión de tríceps (3 · 1); de hip thrust no hay ni un vídeo; y el modelo del iPhone sigue sin medirse.
+
+## 0 quater. El contador v0.371.5 con tomas que no había visto (23/12/2026, sesión de validación)
+
+Rama `validacion-contador-nuevo`, salida de `contador-barra` (e153f21). No se ha tocado ninguna regla del contador.
+
+**En las 516 de antes** se reproduce lo de 0 ter: exactas 292 → 336, dentro de ±1 396 → 424, mejoran 66 y empeoran 9 (las mismas 9).
+
+**Tomas nuevas: 19**, todas de DVIDS (dominio público, demostraciones de los Marines, Capt. Matthew Holfinger), que no
+estaban en el banco. Contadas a ojo por dos anotadores independientes **antes** de pasar el contador; coincidieron en las 19.
+Solo 7 valen como prueba justa (pantalla completa, cámara fija, cuerpo entero, una persona). Las otras 12 van aparte: 11 en
+pantalla partida (dos vistas, persona pequeña) y 1 de press de banca vista desde los pies, con el cuerpo cortado.
+
+| Prueba justa | Real | v0.371.4 | v0.371.5 | |
+|---|---|---|---|---|
+| Peso muerto con barra hexagonal, 5 reps, la coge y la deja | 5 | 6 | **5** | mejora |
+| Peso muerto rumano con mancuernas, las coge del suelo | 3 | 4 | 2 | igual de lejos, al otro lado |
+| Peso muerto a una pierna con mancuernas, las coge del suelo | 3 | 1 | 1 | igual |
+| Sentadilla con mancuernas, las coge del suelo | 4 | 5 | 5 | igual |
+| Sentadilla goblet con pesa rusa, la coge y la deja | 7 | 9 | 9 | igual |
+| Sentadilla sin peso | 5 | 5 | 5 | igual |
+| Zancada estática con barra | 5 | 5 | 5 | igual |
+
+| Aparte (pantalla partida, salvo la última) | Real | v0.371.4 | v0.371.5 | |
+|---|---|---|---|---|
+| Remo con mancuernas, las coge del suelo | 3 | 6 | **3** | mejora |
+| Peso muerto rumano con mancuernas, coge y deja | 3 | 5 | 4 | mejora |
+| Patada de tríceps con mancuerna | 3 | 7 | 6 | mejora |
+| **Curl de bíceps con mancuernas, las deja en el suelo** | 3 | 3 | **4** | **empeora** |
+| Curl martillo | 3 | 2 | 2 | igual |
+| Extensión de tríceps | 3 | 1 | 1 | igual |
+| Press de hombros | 3 | 3 | 3 | igual |
+| Press Arnold | 3 | 6 | 6 | igual |
+| Press de banca con mancuernas | 4 | 11 | 11 | igual |
+| Press inclinado con mancuernas | 3 | 4 | 4 | igual |
+| Peso muerto a una pierna con mancuernas | 3 | 5 | 5 | igual |
+| Press de banca con barra, agarre cerrado (vista desde los pies) | 5 | 1 | 1 | igual |
+
+Total en las 19 nuevas: exactas 4 → 5; mejoran 4, empeora 1, cambia sin acercarse 1.
+
+**Lo que dice y lo que no:**
+
+- Las reglas nuevas no rompen nada en lo que no habían visto y aciertan el único peso muerto con barra nuevo. Pero la
+  prueba es corta: **un** peso muerto con barra y **un** rumano en prueba justa.
+- El rumano con mancuernas pasa de contar una de más a una de menos: coger las mancuernas del suelo ya no cuenta, pero se
+  pierde una repetición de verdad.
+- La que empeora (curl, 3 → 4): la repetición de más llega después de la serie, al dejar las mancuernas en el suelo. En esa
+  toma además el curl es uno con cada brazo y uno con los dos. Es pantalla partida.
+- Coger o dejar el peso en el suelo sigue contando en sentadilla con mancuernas y goblet (una de más antes, y otra después
+  en la goblet): ahí no se ha tocado nada.
+- Los nombres de ejercicio de la app para curl martillo, patada de tríceps, peso muerto a una pierna, press Arnold y agarre
+  cerrado los he puesto yo en la anotación; si la app los llama de otra forma, la regla aplicada puede no ser la suya.
+
+**Las cuatro que empeoraban «porque los puntos son de otra persona»**, vistas en el vídeo con los puntos pintados encima:
+
+- dv-892958-0302: **cierto.** Los puntos están toda la toma en un soldado que mira de pie a la izquierda.
+- dv-892958-0512: **cierto.** Están en un espectador a la izquierda; el levantador, de espaldas en el centro, no los tiene nunca.
+- dv-892958-0000: **cierto en la serie.** Saltan entre el instructor y un soldado de pie a la derecha; durante las cuatro
+  repeticiones (110 a 134 s) están en el soldado de la derecha.
+- dv-963217-0376: **no.** Los puntos están sobre el levantador, pero mal puestos: de espaldas, doblado y medio tapado por un
+  hombre en primer plano, el modelo coloca los tobillos en la espalda y los hombros en la cadera. No es otra persona; es el
+  esqueleto del levantador descolocado.
+
+**No encontrado:** peso muerto y rumano **con barra** de varias repeticiones más allá de lo que ya había; curl, remo y
+elevaciones con mancuernas a pantalla completa (solo en pantalla partida; elevaciones, ninguna válida: la única es un vídeo
+de tres paneles con tres ejercicios a la vez); sentadilla y press de banca con barra de varias repeticiones nuevas. Otra
+serie pública de DVIDS («Fitness Workout», 2020) es con gomas, no con mancuernas, y no se ha usado.
+
 ## 0 ter. El contador, arreglado con los puntos del cuerpo (sesión de la app, 23/12/2026 por la tarde)
 
 Sin vídeos: con los puntos del cuerpo de las 516 series (rama `puntos-camara`), metidos con `meter-puntos.mjs`. Antes de tocar nada se
@@ -46,8 +148,9 @@ del banco se quedan entre 312 y 316 con solo lo del peso muerto. A 5 y a 3,3 fot
 personas de MM-Fit que no se habían usado para ajustar nada (w18 a w20) mejoran igual: remo 0 → 5 de 9, curl 0 → 4 de 10, laterales 1 → 5 de 7.
 Pero las reglas se han pensado mirando estas mismas series: la prueba de verdad es con grabaciones nuevas.
 
-**Las 9 que empeoran:** cuatro pesos muertos en los que los puntos no son del levantador, sino de alguien de alrededor
-(dv-892958-0000, -0302 y -0512, dv-963217-0376); un remo en pantalla partida (dv-639914, 3 · 7 → 10); y cuatro de MM-Fit por una o dos
+**Las 9 que empeoran:** tres pesos muertos en los que los puntos no son del levantador, sino de alguien de alrededor
+(dv-892958-0000, -0302 y -0512, comprobado en el vídeo); uno en el que son suyos pero están descolocados (dv-963217-0376: de espaldas,
+doblado y medio tapado; ver 0 quater); un remo en pantalla partida (dv-639914, 3 · 7 → 10); y cuatro de MM-Fit por una o dos
 repeticiones (w16-s15 remo, 10 · 11 → 12; w16-s23 tríceps, 10 · 10 → 8; w17-s29 laterales, 10 · 12 → 13; w20-s18 tríceps, 10 · 10 → 11).
 
 **Lo que sigue mal:**

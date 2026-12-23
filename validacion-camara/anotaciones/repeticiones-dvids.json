@@ -1595,6 +1595,704 @@
    "cuerpo": "entero",
    "preparacion": null,
    "dudosa": "anotador 1: A contraluz.; anotador 2: contraluz; empieza ya agarrado a la barra"
+  },
+  "dv-548441-0000": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 5,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 5,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    28.8,
+    32.0,
+    35.0,
+    37.6,
+    40.4
+   ],
+   "serie": {
+    "ini": 26.5,
+    "fin": 40.5
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie junto al rack sin hacer nada (~5 s); se mete bajo la barra, la saca del rack (flexiona un poco las rodillas al sacarla, 8-11 s), espera de pie con la barra en la espalda y da un paso a zancada (19 s); aguanta en zancada alta hasta 26 s. Después: Queda en zancada alta con la barra en la espalda; hay un corte y aparece de pie con los pies juntos, barra aun en la espalda; fundido a negro. No se ve devolverla al rack.",
+   "dudosa": "anotador 1: Todas las reps con la misma pierna adelantada. El desracke (8-11 s) parece una mini-sentadilla y no es rep. Al fondo se ve a ratos una figura lejana muy pequena (posible segunda persona).; anotador 2: Todas con la misma pierna adelantada. Puede haber alguna persona lejana al fondo del gimnasio en algunos fotogramas; no estoy seguro."
+  },
+  "dv-548443-0000": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 5,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 5,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    19.0,
+    22.0,
+    25.0,
+    27.8,
+    31.0
+   ],
+   "serie": {
+    "ini": 17.0,
+    "fin": 31.1
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie quieto sin hacer nada unos 17 s. Después: Queda de pie quieto; fundido a negro.",
+   "dudosa": null
+  },
+  "dv-548459-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    24.4,
+    29.4,
+    34.4
+   ],
+   "serie": {
+    "ini": 19.8,
+    "fin": 34.4
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie con las mancuernas en el suelo junto a los pies; se agacha en sentadilla y las coge del suelo (5.2-8.4 s); luego de pie quieta con ellas hasta ~19.6 s. Después: Queda de pie con las mancuernas en las manos; fundido a negro.",
+   "dudosa": "anotador 1: La recogida inicial del suelo (agacharse y levantarse) no la cuento como rep."
+  },
+  "dv-548720-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    26.8,
+    33.2,
+    38.8
+   ],
+   "serie": {
+    "ini": 22.0,
+    "fin": 38.9
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie quieta ~13 s con las mancuernas en el suelo; se agacha y las coge del suelo (13.2-16.4 s); de pie con ellas hasta 22 s. Después: Queda de pie con las mancuernas en las manos; fundido a negro.",
+   "dudosa": "anotador 1: Las 3 reps sobre la misma pierna de apoyo. La recogida del suelo no es rep.; anotador 2: Las 3 con la misma pierna de apoyo."
+  },
+  "dv-548726-0000": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 5,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 5,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    22.0,
+    24.4,
+    26.8,
+    29.2,
+    31.6
+   ],
+   "serie": {
+    "ini": 19.4,
+    "fin": 31.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "los dos",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie junto a la barra hexagonal (~4.5 s); entra dentro (4.8-6.4 s), se agacha y agarra (9.6-10.8 s) y se queda mucho rato abajo en posicion de salida (hasta ~19.2 s). Después: Deja la barra en el suelo tras la ultima rep, suelta y se pone de pie (32.4 s); fundido a negro.",
+   "dudosa": "anotador 1: Cada rep sale del suelo y vuelve al suelo (toca/apoya). Larga pausa agachado antes de la primera. Fin de rep = barra otra vez abajo; arriba queda en 20.0-20.8, 22.4-23.2, 24.8-25.6, 27.2-27.6, 29.6-30.4 s.; anotador 2: Repeticiones seguidas tocando el suelo; cuento 5 subidas (arriba hacia 20.4, 22.8, 25.2, 27.6, 30.0 s)."
+  },
+  "dv-548733-0000": {
+   "reps": {
+    "completas": 7,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 7,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 7,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    23.8,
+    26.8,
+    29.6,
+    32.8,
+    36.0,
+    39.2,
+    42.8
+   ],
+   "serie": {
+    "ini": 21.3,
+    "fin": 42.8
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "los dos",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie quieto con la pesa rusa en el suelo entre los pies; se agacha y la coge (8.0-11.6 s), la sube al pecho (12 s) y espera de pie hasta ~21 s. Después: Baja la pesa del pecho y la deja en el suelo agachandose (44.8-46.4 s); se pone de pie; fundido.",
+   "dudosa": "anotador 1: La recogida y la dejada en el suelo parecen sentadillas/bisagras pero no son reps."
+  },
+  "dv-549336-0000": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    29.0,
+    32.2,
+    35.8,
+    39.0
+   ],
+   "serie": {
+    "ini": 26.9,
+    "fin": 39.1
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": false,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": true,
+   "preparacion": "Antes: De pie quieto con las mancuernas en el suelo; se agacha y las coge (7.2-10.4 s), de pie con ellas a los lados, las sube a los hombros (12.4-12.8 s) y espera hasta ~27 s. Después: Queda de pie con las mancuernas en los hombros; fundido a negro.",
+   "dudosa": null
+  },
+  "dv-636919-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    12.0,
+    16.4,
+    21.2
+   ],
+   "serie": {
+    "ini": 7.7,
+    "fin": 21.0
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Sentado en banco con respaldo, mancuernas ya en las manos apoyadas en los muslos (~5 s); las sube delante de los hombros (5.6-7.2 s). Después: Baja las mancuernas a los muslos (22.4 s) y sigue sentado con ellas.",
+   "dudosa": "anotador 1: Dos paneles (arriba frente, abajo diagonal) de la misma serie; persona pequena. Recuento 3 bastante seguro (arriba del todo en ~9.6-10.4, 14.0-14.8, 18.8-19.6 s); tiempos aproximados."
+  },
+  "dv-636920-0000": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 4,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 4,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    12.2,
+    14.6,
+    17.0,
+    19.6
+   ],
+   "serie": {
+    "ini": 9.2,
+    "fin": 19.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Sentado en el extremo del banco con las mancuernas en los muslos (~5 s); se tumba (5.6-6.4 s) y aguanta con ellas en el pecho hasta ~9 s. Después: Se incorpora y queda sentado con las mancuernas en los muslos (20-21 s).",
+   "dudosa": "anotador 1: Dos paneles (frente desde los pies y diagonal); tumbado y pequeno. 4 empujes vistos (arriba en ~9.6-10.8, 12.8-13.6, 15.2-16.0, 17.6-18.4 s); posible error de +-1 por el tamano."
+  },
+  "dv-636921-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    8.2,
+    10.2,
+    12.0
+   ],
+   "serie": {
+    "ini": 6.8,
+    "fin": 11.9
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: De pie; se agacha y coge las mancuernas del suelo (0.8-2.8 s), de pie con ellas (3.2-5.2 s) y se inclina hacia delante (5.6-6.4 s). Después: Se endereza y queda de pie con las mancuernas en las manos (12.8 s en adelante).",
+   "dudosa": "anotador 1: Dos paneles (frente y diagonal), persona pequena. Codos arriba en ~7.6, 9.4, 11.0 s. La recogida inicial del suelo y la inclinacion no son reps.; anotador 2: Recorrido del remo corto y persona pequeña; 3 tirones (codos atrás hacia 7.4, 9.4 y 11.0 s), seguro a ±1."
+  },
+  "dv-636923-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    4.4,
+    7.2,
+    10.8
+   ],
+   "serie": {
+    "ini": 2.6,
+    "fin": 10.7
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "los dos",
+   "alterno": true,
+   "prueba_justa": false,
+   "preparacion": "Antes: De pie quieto con las mancuernas ya en las manos (~2.5 s). Después: Se agacha y deja las mancuernas en el suelo (12.4-14.0 s); se pone de pie sin ellas.",
+   "dudosa": "anotador 1: Demo de 3 curls: 1 con el brazo derecho (2.8-4.4 s), 1 con el izquierdo (5.6-7.2 s) y 1 con los dos a la vez (8.8-10.6 s). Cuento cada subida-bajada como 1 rep = 3. La dejada en el suelo no es rep.; anotador 2: Demostración: 1 curl con un brazo, 1 con el otro y 1 con los dos a la vez; cuento 3 movimientos."
+  },
+  "dv-636924-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    4.6,
+    7.0,
+    9.4
+   ],
+   "serie": {
+    "ini": 3.0,
+    "fin": 9.5
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": true,
+   "prueba_justa": false,
+   "preparacion": "Antes: De pie quieto con las mancuernas ya en las manos (~3 s). Después: Sigue de pie con las mancuernas en las manos hasta el final (13.2 s); ultimo fotograma negro.",
+   "dudosa": "anotador 1: Igual que el curl: 1 con el brazo derecho (3.2-4.6 s), 1 con el izquierdo (5.6-7.0 s) y 1 con los dos a la vez (8.4-9.6 s) = 3.; anotador 2: Demostración: 1 curl con un brazo, 1 con el otro y 1 con los dos a la vez; cuento 3 movimientos (cada uno un ciclo). En el segundo no veo bien qué brazo sube."
+  },
+  "dv-636927-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.8,
+    10.2,
+    12.8
+   ],
+   "serie": {
+    "ini": 5.4,
+    "fin": 12.9
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Sentado en banco inclinado con las mancuernas en los muslos (~3 s); se recuesta y las lleva a los hombros (3.2-5.2 s). Después: Se incorpora y baja las mancuernas a los muslos (13.6-14.8 s); sigue sentado con ellas.",
+   "dudosa": "anotador 1: Dos paneles (frente y diagonal). Arriba en ~6.0-6.8, 8.4-9.2, 11.2-12.0 s."
+  },
+  "dv-636929-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    11.8,
+    14.2,
+    16.2
+   ],
+   "serie": {
+    "ini": 10.3,
+    "fin": 16.2
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: De pie junto al banco con una mancuerna en una mano (~5 s); se inclina y apoya la otra mano en el banco (5.2-7.2 s); sube el codo (hasta ~10 s). Después: Baja el brazo (16.8-18.0 s) y se endereza con la mancuerna en la mano.",
+   "dudosa": "anotador 1: Un solo brazo (el mismo las 3 reps), no alterna. Brazo extendido atras en ~10.8-11.2, 13.2-13.6, 15.2-15.6 s. Dos paneles; persona pequena.; anotador 2: Un solo brazo. Movimiento pequeño y persona pequeña; al principio no se distingue bien si ya lleva la mancuerna en la mano."
+  },
+  "dv-636933-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    6.6,
+    9.4,
+    12.4
+   ],
+   "serie": {
+    "ini": 4.4,
+    "fin": 12.4
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Sentado en banco con respaldo, mancuernas en los muslos; las sube a los hombros (2.4-4.4 s). Después: Baja las mancuernas a los muslos (12.8-13.6 s) y sigue sentado.",
+   "dudosa": "anotador 1: Dos paneles (frente y diagonal). Arriba en ~4.8-5.6, 7.6-8.4, 10.4-11.6 s."
+  },
+  "dv-636941-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    7.8,
+    10.2,
+    12.6
+   ],
+   "serie": {
+    "ini": 5.4,
+    "fin": 13.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "uno de dos",
+   "deja_en_el_suelo": "uno de dos",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Sentado en banco plano con una mancuerna en una mano sobre el muslo (~3.5 s); la sube por encima y la baja detras de la cabeza (4.0-5.2 s); aguanta ahi hasta ~6.8 s. Después: Tras la tercera extension baja la mancuerna directamente al muslo (14.0-15.0 s) y sigue sentado.",
+   "dudosa": "anotador 1: Un solo brazo (mismo en las 3), no alterna. Extensiones arriba en ~7.6-8.4, 10.0-10.8, 12.4-13.6 s. La tercera no vuelve a quedarse detras de la cabeza: pasa por ahi y baja al muslo; la cuento como completa (3), alguien podria contar 2+1. La subida inicial desde el muslo no es rep.; anotador 2: Un solo brazo, sentado. Cuento 3 extensiones hasta arriba; la primera sale tras una pausa larga con la mancuerna detrás de la cabeza."
+  },
+  "dv-639938-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    9.8,
+    14.4,
+    19.0
+   ],
+   "serie": {
+    "ini": 6.9,
+    "fin": 18.9
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "los dos",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: Empieza ya inclinandose: coge las mancuernas del suelo (0.4-2.8 s) y queda de pie con ellas (3.2-6.4 s). Después: Se agacha y deja las mancuernas en el suelo (20.8-22.0 s); queda de pie sin ellas.",
+   "dudosa": "anotador 1: Dos paneles (lado arriba, frente abajo). La recogida y la dejada en el suelo se parecen mucho a una rep de rumano pero no las cuento. Abajo en ~8.4-8.8, 12.8-13.6, 17.2-17.6 s."
+  },
+  "dv-639941-0000": {
+   "reps": {
+    "completas": 3,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 3,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 3,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    9.8,
+    14.4,
+    19.6
+   ],
+   "serie": {
+    "ini": 7.0,
+    "fin": 19.6
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "entero",
+   "pantalla_partida": true,
+   "coge_del_suelo": "los dos",
+   "deja_en_el_suelo": "los dos",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: De pie; se agacha y coge la mancuerna del suelo (2.0-3.2 s); de pie con ella hasta ~7 s. Después: Se agacha y la deja en el suelo (21.2-22.0 s); queda de pie sin ella.",
+   "dudosa": "anotador 1: Dos paneles (lado y frente). Misma pierna de apoyo en las 3. Abajo en ~8.0-8.8, 12.4-13.6, 17.2-18.8 s. Recogida y dejada no son reps. No distingo bien si lleva una o dos mancuernas.; anotador 2: Las 3 repeticiones parecen con la misma pierna de apoyo. Dos paneles (arriba diagonal/lado, abajo frente) de la misma serie."
+  },
+  "dv-679638-0000": {
+   "reps": {
+    "completas": 5,
+    "incompletas": 0,
+    "origen": "contadas a ojo por dos anotadores independientes en tiras de 2,5 fotogramas por segundo (scripts/tira.sh), ANTES de pasar el contador"
+   },
+   "recuentos": {
+    "anotador_1": {
+     "completas": 5,
+     "incompletas": 0
+    },
+    "anotador_2": {
+     "completas": 5,
+     "incompletas": 0
+    }
+   },
+   "momentos_s": [
+    3.2,
+    4.8,
+    6.8,
+    8.4,
+    10.0
+   ],
+   "serie": {
+    "ini": 1.8,
+    "fin": 10.0
+   },
+   "se_ve_llegar": "los dos",
+   "camara": "fija",
+   "cuerpo": "parcial",
+   "pantalla_partida": false,
+   "coge_del_suelo": "no",
+   "deja_en_el_suelo": "no",
+   "alterno": false,
+   "prueba_justa": false,
+   "preparacion": "Antes: El video empieza ya tumbado en el banco con la barra sostenida arriba con los brazos estirados (no se ve sacarla del soporte). Después: Termina con la barra arriba, brazos estirados; el video acaba ahi (no se ve dejarla).",
+   "dudosa": "anotador 1: Vista desde los pies del banco: se ven brazos, hombros y piernas, el tronco queda tapado/escorzado. Abajo en ~2.4-2.8, 4.0-4.4, 5.6-6.0, 7.6-8.0, 9.2-9.6 s. La ultima rep acaba justo en el ultimo fotograma.; anotador 2: Cámara desde la cabeza del banco: el tronco tapa las piernas. La última repetición termina justo en el último fotograma (10.0 s), podría considerarse cortada. En la 3ª la barra baja inclinada."
   }
  }
 }

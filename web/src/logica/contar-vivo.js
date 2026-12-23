@@ -21,10 +21,17 @@ const POSTURA_MIN_S = 3, POSTURA_REPS = 4, POSTURA_ROM = 0.05;
 // (23/12/2026, tarde: medido con los puntos del cuerpo de las 516 series) Y tres más, que son lo que hace el cuerpo en cada caso:
 // · PESO MUERTO Y RUMANO: se sigue el hombro (las muñecas quedan tapadas por los discos abajo y daban repeticiones fantasma). Una
 //   repetición lo es cuando después la barra vuelve a bajar: levantarse al final, ya sin ella, se ve igual pero no baja. En pantalla,
-//   el número sale al bajar. Dos seguidas demasiado juntas son una con un temblor; y en el rumano, cogerla del suelo no cuenta.
+//   el número sale al bajar (el rumano acaba de pie: ahí vale sin bajar). Dos seguidas demasiado juntas son una con un temblor.
 // · BRAZO Y REMO: la muñeca respecto al hombro. Al agacharse a por las mancuernas bajan los dos: eso ya no parece una repetición.
 // · BRAZO: cada mano por su lado (dosMunecas), para el curl alterno.
-const VUELVE = 0.6, JUNTAS = 0.45, DEL_SUELO = 1.45, VISTO = 0.5;
+// · OTROS PESOS MUERTOS Y BUENOS DÍAS: también el hombro; la cadera casi no se mueve. (Hip thrust y puentes también son bisagras,
+//   pero ahí lo que se mueve es la cadera y los hombros están quietos: se quedan como estaban, y sin lo de abajo.)
+// · COGER Y DEJAR EL PESO (sentadilla, zancada, rumano y los de arriba, remo y brazo): se ve igual que una repetición, pero
+//   las manos bajan por debajo de la rodilla y bastante más que en las demás. Las del principio y las del final que son así no
+//   cuentan. En los demás no se aplica: en flexiones, press u olímpicos las manos bajan como parte del propio gesto.
+const VUELVE = 0.6, JUNTAS = 0.45, VISTO = 0.5;
+const DE_PIE = /\b(peso muerto|buenos dias|good mornings?)\b/;
+const COGE = new Set(['sentadilla', 'unilateral', 'tiron_h', 'brazo']), COGE_MANOS = 0.3, COGE_MIN = 3;
 // Los trozos seguidos de al menos 3 s a un mismo lado de la altura media entre lo más alto y lo más bajo de lo grabado
 function posturas(t) {
   let lo = Infinity, hi = -Infinity;
@@ -53,6 +60,9 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
   const regla = reglaDe(ejercicio);
   const manosQuietas = experimental && MANOS_QUIETAS.test(sinTildes(ejercicio?.nombre));
   const suelo = experimental && !manosQuietas && (regla.clave === 'peso_muerto' || regla.clave === 'rumano');
+  const bisagra = experimental && !manosQuietas && !suelo && regla.patron === 'bisagra' && DE_PIE.test(sinTildes(ejercicio?.nombre));
+  const coge = experimental && !manosQuietas && (bisagra || regla.clave === 'rumano' || regla.clave === 'sentadilla' || COGE.has(regla.patron));
+  const manos = [], troncos = [];         // (coge) [t, la mano más baja, la rodilla más baja] y [lo alto, lo largo] del tronco
   const deBrazo = experimental && !manosQuietas && regla.punto === 'muneca' && (regla.patron === 'brazo' || regla.patron === 'tiron_h');
   const porManos = dosMunecas || (deBrazo && regla.patron === 'brazo');
   const tr = { cadera: [], muneca: [], hombro: [], brazo: [] };   // (brazo: la muñeca respecto al hombro)
@@ -67,7 +77,7 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
     return (de > iz ? pb || pa : pa || pb) || null;
   };
   const elegido = () => {
-    if (manosQuietas || suelo) return 'hombro';
+    if (manosQuietas || suelo || bisagra) return 'hombro';
     if (deBrazo && tr.brazo.length >= VISTO * tr.muneca.length) return 'brazo';
     if (regla.punto) return regla.punto;
     let mejor = null, rango = 0;
@@ -96,6 +106,19 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
     const antes = mediana(l.slice(0, -1).map((r) => r.rom));
     const k = t.length - 1, v = k >= 2 ? Math.abs(t[k][2] - t[k - 2][2]) / Math.max(0.01, t[k][0] - t[k - 2][0]) : 1;
     return antes ? z.rom >= 0.82 * antes : v < 0.35 * (z.rom / Math.max(0.2, z.t[2] - z.t[1]));
+  };
+  // sin las del principio y las del final en las que las manos van al suelo (coger y dejar el peso)
+  const sinCoger = (l) => {
+    if (!coge || l.length < COGE_MIN || !troncos.length) return l;
+    // (lo que mide de pie: al doblarse se ve más bajo; y tumbado, que no tiene altura, lo que mide de largo)
+    const tronco = Math.max(troncos.map((x) => x[0]).sort((x, y) => x - y)[Math.floor(troncos.length * 0.9)], mediana(troncos.map((x) => x[1])));
+    const m = l.map((r) => manos.reduce((z, x) => (x[0] >= r.t[0] - 0.2 && x[0] <= r.t[2] && (!z || x[1] > z[1]) ? x : z), null));
+    const med = mediana(m.map((x) => x?.[1]));
+    const suelta = m.map((x) => !!x && x[2] != null && x[1] >= x[2] && x[1] - med > COGE_MANOS * tronco);
+    let a = 0, b = l.length;
+    while (a < b && suelta[a]) a++;
+    while (b > a && suelta[b - 1]) b--;
+    return l.slice(a, b);
   };
   const reps = (enVivo) => {
     const p = elegido();
@@ -130,10 +153,10 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
       const paso = mediana(l.slice(1).map((r, i) => r.t[2] - l[i].t[2])), q = [];
       for (const r of l) { const z = q.at(-1); if (!z || r.t[2] - z.t[2] >= JUNTAS * paso) q.push(r); else if (r.rom > z.rom) q[q.length - 1] = r; }
       l = q;
-      if (regla.clave === 'rumano' && l.length >= SERIE_MIN) { const med = mediana(l.map((r) => r.rom)); l = l.filter((r) => r.rom <= DEL_SUELO * med); }
     }
+    l = sinCoger(l);
     // (al parar, si solo hay una se queda: quien suelta la barra desde arriba no la baja)
-    if (suelo) return l.length && (enVivo || l.length > 1) && !bajada(l.at(-1)) ? l.slice(0, -1) : l;
+    if (suelo && regla.clave !== 'rumano') return l.length && (enVivo || l.length > 1) && !bajada(l.at(-1)) ? l.slice(0, -1) : l;
     // la última, solo cuando ha llegado arriba (mientras se graba; con finCompleto, también al parar)
     // (al parar, solo si la grabación acaba ahí de verdad: si lo que pasa es que el punto dejó de verse, no se sabe y se queda)
     if ((enVivo || (finCompleto && tFin - l.at(-1)?.de.at(-1)[0] < 0.25)) && l.length && !arriba(l)) l = l.slice(0, -1);
@@ -145,6 +168,12 @@ export function crearContador({ ejercicio = null, experimental = false, esperarS
       if (Array.isArray(kp) && kp.length >= 33) {
         vistos++;
         for (const n of ['hombro', 'cadera', 'rodilla']) { iz += kp[IDX[n][0]]?.[2] || 0; de += kp[IDX[n][1]]?.[2] || 0; }
+        if (coge) {
+          const ve = (n, k) => IDX[n].map((j) => (kp[j] && (kp[j][2] == null || kp[j][2] >= VISIBLE_MIN) ? kp[j][k] : null)).filter(esNum);
+          const mu = ve('muneca', 1), ro = ve('rodilla', 1), al = [0, 1].map((k) => { const a = mediana(ve('hombro', k)), b = mediana(ve('cadera', k)); return a == null || b == null ? null : Math.abs(a - b); });
+          if (mu.length) manos.push([t, Math.max(...mu), ro.length ? Math.max(...ro) : null]);
+          if (al[0] != null && al[1] != null) troncos.push([al[1], Math.hypot(...al)]);
+        }
         const v = {};
         for (const c of CANDIDATOS) { const p = v[c] = punto(kp, c); if (p) tr[c].push([t, p[0], p[1]]); }
         const h = deBrazo ? v.hombro : null;

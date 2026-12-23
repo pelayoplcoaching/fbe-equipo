@@ -168,6 +168,10 @@
   {
    "id": "dv-892958-0702",
    "motivo": "Primer plano contrapicado del torso, no se ven piernas ni suelo"
+  },
+  {
+   "id": "dv-679650-0000",
+   "motivo": "tres paneles con tres ejercicios distintos a la vez: no hay un recuento único"
   }
  ],
  "videos": [
@@ -1322,6 +1326,476 @@
     646,
     659.3
    ]
+  },
+  {
+   "id": "dv-548441-0000",
+   "carpeta": "otros-con-barra",
+   "video": "548441",
+   "url": "https://www.dvidshub.net/video/548441",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "zancada estática con barra",
+   "ejercicio_app": {
+    "nombre": "Zancadas",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": true,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie junto al rack sin hacer nada (~5 s); se mete bajo la barra, la saca del rack (flexiona un poco las rodillas al sacarla, 8-11 s), espera de pie con la barra en la espalda y da un paso a zancada (19 s); aguanta en zancada alta hasta 26 s. Después: Queda en zancada alta con la barra en la espalda; hay un corte y aparece de pie con los pies juntos, barra aun en la espalda; fundido a negro. No se ve devolverla al rack."
+  },
+  {
+   "id": "dv-548443-0000",
+   "carpeta": "otros-sin-barra",
+   "video": "548443",
+   "url": "https://www.dvidshub.net/video/548443",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "sentadilla (peso corporal, sin barra)",
+   "ejercicio_app": {
+    "nombre": "Sentadilla",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieto sin hacer nada unos 17 s. Después: Queda de pie quieto; fundido a negro."
+  },
+  {
+   "id": "dv-548459-0000",
+   "carpeta": "mancuernas",
+   "video": "548459",
+   "url": "https://www.dvidshub.net/video/548459",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "peso muerto rumano con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Peso muerto rumano",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "lado",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie con las mancuernas en el suelo junto a los pies; se agacha en sentadilla y las coge del suelo (5.2-8.4 s); luego de pie quieta con ellas hasta ~19.6 s. Después: Queda de pie con las mancuernas en las manos; fundido a negro."
+  },
+  {
+   "id": "dv-548720-0000",
+   "carpeta": "mancuernas",
+   "video": "548720",
+   "url": "https://www.dvidshub.net/video/548720",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "peso muerto a una pierna con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Peso muerto a una pierna",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "lado",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieta ~13 s con las mancuernas en el suelo; se agacha y las coge del suelo (13.2-16.4 s); de pie con ellas hasta 22 s. Después: Queda de pie con las mancuernas en las manos; fundido a negro."
+  },
+  {
+   "id": "dv-548726-0000",
+   "carpeta": "peso-muerto-con-barra",
+   "video": "548726",
+   "url": "https://www.dvidshub.net/video/548726",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "peso muerto con barra hexagonal",
+   "ejercicio_app": {
+    "nombre": "Peso muerto",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo",
+     "espalda"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": true,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie junto a la barra hexagonal (~4.5 s); entra dentro (4.8-6.4 s), se agacha y agarra (9.6-10.8 s) y se queda mucho rato abajo en posicion de salida (hasta ~19.2 s). Después: Deja la barra en el suelo tras la ultima rep, suelta y se pone de pie (32.4 s); fundido a negro."
+  },
+  {
+   "id": "dv-548733-0000",
+   "carpeta": "otros-sin-barra",
+   "video": "548733",
+   "url": "https://www.dvidshub.net/video/548733",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "sentadilla goblet con pesa rusa",
+   "ejercicio_app": {
+    "nombre": "Sentadilla goblet",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-548",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieto con la pesa rusa en el suelo entre los pies; se agacha y la coge (8.0-11.6 s), la sube al pecho (12 s) y espera de pie hasta ~21 s. Después: Baja la pesa del pecho y la deja en el suelo agachandose (44.8-46.4 s); se pone de pie; fundido."
+  },
+  {
+   "id": "dv-549336-0000",
+   "carpeta": "mancuernas",
+   "video": "549336",
+   "url": "https://www.dvidshub.net/video/549336",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "sentadilla con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Sentadilla",
+    "grupos_musculares": [
+     "cuadriceps",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "diag",
+   "barra": false,
+   "atleta": "dv-tecom-549",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": true,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: De pie quieto con las mancuernas en el suelo; se agacha y las coge (7.2-10.4 s), de pie con ellas a los lados, las sube a los hombros (12.4-12.8 s) y espera hasta ~27 s. Después: Queda de pie con las mancuernas en los hombros; fundido a negro."
+  },
+  {
+   "id": "dv-636919-0000",
+   "carpeta": "mancuernas",
+   "video": "636919",
+   "url": "https://www.dvidshub.net/video/636919",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "press Arnold con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Press militar con mancuernas",
+    "grupos_musculares": [
+     "deltoides",
+     "triceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Sentado en banco con respaldo, mancuernas ya en las manos apoyadas en los muslos (~5 s); las sube delante de los hombros (5.6-7.2 s). Después: Baja las mancuernas a los muslos (22.4 s) y sigue sentado con ellas."
+  },
+  {
+   "id": "dv-636920-0000",
+   "carpeta": "mancuernas",
+   "video": "636920",
+   "url": "https://www.dvidshub.net/video/636920",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "press de banca con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Press banca con mancuernas",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Sentado en el extremo del banco con las mancuernas en los muslos (~5 s); se tumba (5.6-6.4 s) y aguanta con ellas en el pecho hasta ~9 s. Después: Se incorpora y queda sentado con las mancuernas en los muslos (20-21 s)."
+  },
+  {
+   "id": "dv-636921-0000",
+   "carpeta": "mancuernas",
+   "video": "636921",
+   "url": "https://www.dvidshub.net/video/636921",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "remo con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Remo con mancuernas",
+    "grupos_musculares": [
+     "espalda",
+     "biceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: De pie; se agacha y coge las mancuernas del suelo (0.8-2.8 s), de pie con ellas (3.2-5.2 s) y se inclina hacia delante (5.6-6.4 s). Después: Se endereza y queda de pie con las mancuernas en las manos (12.8 s en adelante)."
+  },
+  {
+   "id": "dv-636923-0000",
+   "carpeta": "mancuernas",
+   "video": "636923",
+   "url": "https://www.dvidshub.net/video/636923",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "curl de bíceps con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Curl de bíceps con mancuernas",
+    "grupos_musculares": [
+     "biceps"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: De pie quieto con las mancuernas ya en las manos (~2.5 s). Después: Se agacha y deja las mancuernas en el suelo (12.4-14.0 s); se pone de pie sin ellas."
+  },
+  {
+   "id": "dv-636924-0000",
+   "carpeta": "mancuernas",
+   "video": "636924",
+   "url": "https://www.dvidshub.net/video/636924",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "curl martillo con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Curl martillo",
+    "grupos_musculares": [
+     "biceps"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: De pie quieto con las mancuernas ya en las manos (~3 s). Después: Sigue de pie con las mancuernas en las manos hasta el final (13.2 s); ultimo fotograma negro."
+  },
+  {
+   "id": "dv-636927-0000",
+   "carpeta": "mancuernas",
+   "video": "636927",
+   "url": "https://www.dvidshub.net/video/636927",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "press inclinado con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Press inclinado con mancuernas",
+    "grupos_musculares": [
+     "pectoral"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Sentado en banco inclinado con las mancuernas en los muslos (~3 s); se recuesta y las lleva a los hombros (3.2-5.2 s). Después: Se incorpora y baja las mancuernas a los muslos (13.6-14.8 s); sigue sentado con ellas."
+  },
+  {
+   "id": "dv-636929-0000",
+   "carpeta": "mancuernas",
+   "video": "636929",
+   "url": "https://www.dvidshub.net/video/636929",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "patada de tríceps con mancuerna",
+   "ejercicio_app": {
+    "nombre": "Patada de tríceps",
+    "grupos_musculares": [
+     "triceps"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: De pie junto al banco con una mancuerna en una mano (~5 s); se inclina y apoya la otra mano en el banco (5.2-7.2 s); sube el codo (hasta ~10 s). Después: Baja el brazo (16.8-18.0 s) y se endereza con la mancuerna en la mano."
+  },
+  {
+   "id": "dv-636933-0000",
+   "carpeta": "mancuernas",
+   "video": "636933",
+   "url": "https://www.dvidshub.net/video/636933",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "press de hombros con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Press militar con mancuernas",
+    "grupos_musculares": [
+     "deltoides",
+     "triceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Sentado en banco con respaldo, mancuernas en los muslos; las sube a los hombros (2.4-4.4 s). Después: Baja las mancuernas a los muslos (12.8-13.6 s) y sigue sentado."
+  },
+  {
+   "id": "dv-636941-0000",
+   "carpeta": "mancuernas",
+   "video": "636941",
+   "url": "https://www.dvidshub.net/video/636941",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "extensión de tríceps con mancuerna",
+   "ejercicio_app": {
+    "nombre": "Extensión de tríceps con mancuerna",
+    "grupos_musculares": [
+     "triceps"
+    ],
+    "tipo": [
+     "aislamiento"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-636",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Sentado en banco plano con una mancuerna en una mano sobre el muslo (~3.5 s); la sube por encima y la baja detras de la cabeza (4.0-5.2 s); aguanta ahi hasta ~6.8 s. Después: Tras la tercera extension baja la mancuerna directamente al muslo (14.0-15.0 s) y sigue sentado."
+  },
+  {
+   "id": "dv-639938-0000",
+   "carpeta": "mancuernas",
+   "video": "639938",
+   "url": "https://www.dvidshub.net/video/639938",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "peso muerto rumano con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Peso muerto rumano",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-639",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: Empieza ya inclinandose: coge las mancuernas del suelo (0.4-2.8 s) y queda de pie con ellas (3.2-6.4 s). Después: Se agacha y deja las mancuernas en el suelo (20.8-22.0 s); queda de pie sin ellas."
+  },
+  {
+   "id": "dv-639941-0000",
+   "carpeta": "mancuernas",
+   "video": "639941",
+   "url": "https://www.dvidshub.net/video/639941",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "peso muerto a una pierna con mancuernas",
+   "ejercicio_app": {
+    "nombre": "Peso muerto a una pierna",
+    "grupos_musculares": [
+     "isquiotibiales",
+     "gluteo"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": null,
+   "barra": false,
+   "atleta": "dv-tecom-639",
+   "pantalla_partida": true,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "PANTALLA PARTIDA: dos vistas de la misma serie, la persona se ve pequeña. Demostración de una sola toma, cámara fija. Antes: De pie; se agacha y coge la mancuerna del suelo (2.0-3.2 s); de pie con ella hasta ~7 s. Después: Se agacha y la deja en el suelo (21.2-22.0 s); queda de pie sin ella."
+  },
+  {
+   "id": "dv-679638-0000",
+   "carpeta": "press-banca-con-barra",
+   "video": "679638",
+   "url": "https://www.dvidshub.net/video/679638",
+   "autor": "Capt. Matthew Holfinger",
+   "ejercicio": "press de banca con barra, agarre cerrado",
+   "ejercicio_app": {
+    "nombre": "Press banca agarre cerrado",
+    "grupos_musculares": [
+     "pectoral",
+     "triceps"
+    ],
+    "tipo": [
+     "multiarticular"
+    ]
+   },
+   "vista": "frente",
+   "barra": true,
+   "atleta": "dv-tecom-679",
+   "pantalla_partida": false,
+   "tanda": "cuarta vuelta (no vista al pensar las reglas de v0.371.5)",
+   "prueba_justa": false,
+   "nota": "Demostración de una sola toma, cámara fija. Antes: El video empieza ya tumbado en el banco con la barra sostenida arriba con los brazos estirados (no se ve sacarla del soporte). Después: Termina con la barra arriba, brazos estirados; el video acaba ahi (no se ve dejarla)."
   }
  ]
 }
