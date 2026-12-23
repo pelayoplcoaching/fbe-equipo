@@ -1,0 +1,1806 @@
+{
+ "anotador": "Claude (anotador independiente, anotación visual sobre fotogramas con cuadrícula), hecha ANTES de ejecutar el detector sobre esos fotogramas",
+ "metodo": "scripts/hoja-anotacion.sh, dos fotogramas por toma",
+ "videos": {
+  "dv-1032557-0035": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 4.0,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.335,
+      "y": 0.89,
+      "r": 0.07
+     },
+     "disco2": {
+      "x": 0.752,
+      "y": 0.885,
+      "r": 0.072,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "ventilador o rueda al fondo a la derecha",
+       "x": 0.89,
+       "y": 0.5,
+       "r": 0.05
+      }
+     ],
+     "dudosa": "discos cortados por el borde inferior; pila derecha parcialmente tras el poste del rack; el 'otro' redondo del fondo no se distingue bien"
+    },
+    {
+     "t": 5.2,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.325,
+      "y": 0.68,
+      "r": 0.07
+     },
+     "disco2": {
+      "x": 0.765,
+      "y": 0.665,
+      "r": 0.073,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "ventilador o rueda al fondo a la derecha",
+       "x": 0.905,
+       "y": 0.5,
+       "r": 0.05
+      }
+     ],
+     "dudosa": "pila derecha parcialmente tras el poste del rack"
+    }
+   ]
+  },
+  "dv-1032557-0045": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 5.2,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.493,
+      "y": 0.803,
+      "r": 0.095
+     },
+     "disco2": {
+      "x": 0.59,
+      "y": 0.75,
+      "r": 0.049,
+      "visible": "tapado"
+     },
+     "otros": [
+      {
+       "que": "disco verde en el rack izquierdo",
+       "x": 0.035,
+       "y": 0.25,
+       "r": 0.035
+      },
+      {
+       "que": "disco amarillo en el rack izquierdo",
+       "x": 0.02,
+       "y": 0.39,
+       "r": 0.03
+      },
+      {
+       "que": "discos rojos en el rack izquierdo",
+       "x": 0.025,
+       "y": 0.7,
+       "r": 0.035
+      },
+      {
+       "que": "disco naranja/plateado en el rack",
+       "x": 0.075,
+       "y": 0.66,
+       "r": 0.04
+      }
+     ],
+     "dudosa": "disco2 (extremo lejano) casi todo tapado por el disco cercano"
+    },
+    {
+     "t": 7.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.488,
+      "y": 0.56,
+      "r": 0.09
+     },
+     "disco2": {
+      "x": 0.585,
+      "y": 0.61,
+      "r": 0.048,
+      "visible": "tapado"
+     },
+     "otros": [
+      {
+       "que": "disco verde en el rack izquierdo",
+       "x": 0.035,
+       "y": 0.25,
+       "r": 0.035
+      },
+      {
+       "que": "disco amarillo en el rack izquierdo",
+       "x": 0.02,
+       "y": 0.39,
+       "r": 0.03
+      },
+      {
+       "que": "discos rojos en el rack izquierdo",
+       "x": 0.025,
+       "y": 0.7,
+       "r": 0.035
+      },
+      {
+       "que": "disco naranja/plateado en el rack",
+       "x": 0.075,
+       "y": 0.66,
+       "r": 0.04
+      }
+     ],
+     "dudosa": "disco2 (extremo lejano) casi todo tapado por el disco cercano"
+    }
+   ]
+  },
+  "dv-1032557-0080": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 4.2,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.328,
+      "y": 0.8,
+      "r": 0.066
+     },
+     "disco2": {
+      "x": 0.737,
+      "y": 0.79,
+      "r": 0.064,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos rojos apilados en el suelo (izq.)",
+       "x": 0.34,
+       "y": 0.645,
+       "r": 0.038
+      },
+      {
+       "que": "discos rojos en el suelo (dcha.)",
+       "x": 0.73,
+       "y": 0.66,
+       "r": 0.04
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 5.6,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.322,
+      "y": 0.685,
+      "r": 0.065
+     },
+     "disco2": {
+      "x": 0.728,
+      "y": 0.672,
+      "r": 0.066,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos rojos en el suelo (izq.)",
+       "x": 0.355,
+       "y": 0.66,
+       "r": 0.035
+      },
+      {
+       "que": "disco negro pequeño en el suelo",
+       "x": 0.813,
+       "y": 0.855,
+       "r": 0.02
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    }
+   ]
+  },
+  "dv-943123-0038": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 5.0,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.255,
+      "y": 0.84,
+      "r": 0.083
+     },
+     "disco2": {
+      "x": 0.78,
+      "y": 0.84,
+      "r": 0.083,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos azules de otra barra al fondo",
+       "x": 0.33,
+       "y": 0.935,
+       "r": 0.017
+      },
+      {
+       "que": "disco amarillo al fondo",
+       "x": 0.14,
+       "y": 0.87,
+       "r": 0.01
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 6.2,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.262,
+      "y": 0.605,
+      "r": 0.076
+     },
+     "disco2": {
+      "x": 0.745,
+      "y": 0.595,
+      "r": 0.072,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos azules de otra barra al fondo",
+       "x": 0.33,
+       "y": 0.935,
+       "r": 0.017
+      },
+      {
+       "que": "disco amarillo al fondo",
+       "x": 0.14,
+       "y": 0.87,
+       "r": 0.01
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    }
+   ]
+  },
+  "dv-961680-0020": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 3.6,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.215,
+      "y": 0.755,
+      "r": 0.137
+     },
+     "dudosa": "disco poligonal (12 lados) cortado por el borde inferior; solo se ve un extremo de la barra"
+    },
+    {
+     "t": 10.4,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.22,
+      "y": 0.47,
+      "r": 0.133
+     },
+     "dudosa": "disco poligonal (12 lados); solo se ve un extremo de la barra"
+    }
+   ]
+  },
+  "dv-961680-0047": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 0.2,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.31,
+      "y": 0.405,
+      "r": 0.126
+     },
+     "disco2": {
+      "x": 0.87,
+      "y": 0.425,
+      "r": 0.085,
+      "visible": "circular"
+     },
+     "dudosa": "disco cercano muy oblicuo (casi de canto); disco2 poligonal, parcialmente tras el poste derecho"
+    },
+    {
+     "t": 5.6,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.29,
+      "y": 0.3,
+      "r": 0.128
+     },
+     "disco2": {
+      "x": 0.828,
+      "y": 0.305,
+      "r": 0.079,
+      "visible": "circular"
+     },
+     "dudosa": "disco cercano muy oblicuo (casi de canto); disco2 poligonal, parcialmente tras el poste derecho"
+    }
+   ]
+  },
+  "dv-961680-0137": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 0.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.755,
+      "y": 0.43,
+      "r": 0.14
+     },
+     "disco2": {
+      "x": 0.18,
+      "y": 0.4,
+      "r": 0.08,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo abajo a la izquierda",
+       "x": 0.035,
+       "y": 0.81,
+       "r": 0.045
+      },
+      {
+       "que": "disco negro tumbado (Hammer Strength) a la derecha",
+       "x": 0.91,
+       "y": 0.53,
+       "r": 0.085
+      },
+      {
+       "que": "disco verde guardado a la izquierda",
+       "x": 0.14,
+       "y": 0.6,
+       "r": 0.04
+      },
+      {
+       "que": "disco azul guardado de canto a la derecha",
+       "x": 0.82,
+       "y": 0.8,
+       "r": 0.085
+      }
+     ],
+     "dudosa": "disco cercano poligonal muy oblicuo, parcialmente tras el poste; disco2 parcialmente tras el poste izquierdo; hay muchos más discos guardados alrededor"
+    },
+    {
+     "t": 4.4,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.76,
+      "y": 0.425,
+      "r": 0.14
+     },
+     "disco2": {
+      "x": 0.19,
+      "y": 0.39,
+      "r": 0.078,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo abajo a la izquierda",
+       "x": 0.035,
+       "y": 0.81,
+       "r": 0.045
+      },
+      {
+       "que": "disco negro tumbado (Hammer Strength) a la derecha",
+       "x": 0.91,
+       "y": 0.53,
+       "r": 0.085
+      },
+      {
+       "que": "disco verde guardado a la izquierda",
+       "x": 0.14,
+       "y": 0.6,
+       "r": 0.04
+      },
+      {
+       "que": "disco azul guardado de canto a la derecha",
+       "x": 0.82,
+       "y": 0.8,
+       "r": 0.085
+      }
+     ],
+     "dudosa": "igual que A"
+    }
+   ]
+  },
+  "dv-961680-0165": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 4.8,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.3,
+      "y": 0.303,
+      "r": 0.06
+     },
+     "disco2": {
+      "x": 0.755,
+      "y": 0.325,
+      "r": 0.065,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo (izq.)",
+       "x": 0.062,
+       "y": 0.78,
+       "r": 0.07
+      },
+      {
+       "que": "disco azul en el suelo (abajo dcha.)",
+       "x": 0.885,
+       "y": 0.955,
+       "r": 0.07
+      },
+      {
+       "que": "disco verde en el rack izquierdo",
+       "x": 0.055,
+       "y": 0.36,
+       "r": 0.045
+      },
+      {
+       "que": "discos de colores guardados a la derecha",
+       "x": 0.955,
+       "y": 0.34,
+       "r": 0.05
+      }
+     ],
+     "dudosa": "cámara casi alineada con la barra: los discos se ven casi de canto; clasificación canto/elíptico dudosa"
+    },
+    {
+     "t": 7.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.31,
+      "y": 0.285,
+      "r": 0.059
+     },
+     "disco2": {
+      "x": 0.747,
+      "y": 0.3,
+      "r": 0.059,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo (izq.)",
+       "x": 0.065,
+       "y": 0.8,
+       "r": 0.07
+      },
+      {
+       "que": "disco azul en el suelo (abajo dcha.)",
+       "x": 0.885,
+       "y": 0.955,
+       "r": 0.07
+      },
+      {
+       "que": "disco verde en el rack izquierdo",
+       "x": 0.07,
+       "y": 0.41,
+       "r": 0.045
+      },
+      {
+       "que": "discos de colores guardados a la derecha",
+       "x": 0.955,
+       "y": 0.34,
+       "r": 0.05
+      }
+     ],
+     "dudosa": "discos casi de canto; clasificación canto/elíptico dudosa"
+    }
+   ]
+  },
+  "dv-963217-0009": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 0.2,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.263,
+      "y": 0.293,
+      "r": 0.063
+     },
+     "disco2": {
+      "x": 0.705,
+      "y": 0.295,
+      "r": 0.062,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "balones medicinales en la estantería",
+       "x": 0.04,
+       "y": 0.46,
+       "r": 0.03
+      },
+      {
+       "que": "fila de discos negros guardados abajo a la izquierda",
+       "x": 0.17,
+       "y": 0.87,
+       "r": 0.045
+      },
+      {
+       "que": "balón rojo a la derecha",
+       "x": 0.945,
+       "y": 0.8,
+       "r": 0.02
+      }
+     ],
+     "dudosa": "vista frontal: discos de canto; el derecho deja ver una franja de la cara"
+    },
+    {
+     "t": 6.8,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.283,
+      "y": 0.34,
+      "r": 0.056
+     },
+     "disco2": {
+      "x": 0.688,
+      "y": 0.338,
+      "r": 0.055,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "balones medicinales en la estantería",
+       "x": 0.05,
+       "y": 0.52,
+       "r": 0.03
+      },
+      {
+       "que": "fila de discos negros guardados abajo a la izquierda",
+       "x": 0.19,
+       "y": 0.92,
+       "r": 0.045
+      }
+     ],
+     "dudosa": "discos de canto, parcialmente tras los postes del rack"
+    }
+   ]
+  },
+  "dv-963217-0021": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 5.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.255,
+      "y": 0.17,
+      "r": 0.076
+     },
+     "disco2": {
+      "x": 0.728,
+      "y": 0.175,
+      "r": 0.076,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo en el suelo",
+       "x": 0.365,
+       "y": 0.72,
+       "r": 0.04
+      },
+      {
+       "que": "disco verde en el suelo",
+       "x": 0.635,
+       "y": 0.74,
+       "r": 0.04
+      },
+      {
+       "que": "disco amarillo en el suelo (dcha.)",
+       "x": 0.59,
+       "y": 0.705,
+       "r": 0.035
+      },
+      {
+       "que": "disco negro en el suelo",
+       "x": 0.26,
+       "y": 0.75,
+       "r": 0.03
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 22.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.25,
+      "y": 0.17,
+      "r": 0.066
+     },
+     "disco2": {
+      "x": 0.74,
+      "y": 0.182,
+      "r": 0.063,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo en el suelo",
+       "x": 0.365,
+       "y": 0.72,
+       "r": 0.04
+      },
+      {
+       "que": "disco verde en el suelo",
+       "x": 0.635,
+       "y": 0.74,
+       "r": 0.04
+      },
+      {
+       "que": "disco amarillo en el suelo (dcha.)",
+       "x": 0.59,
+       "y": 0.705,
+       "r": 0.035
+      },
+      {
+       "que": "disco negro en el suelo",
+       "x": 0.26,
+       "y": 0.75,
+       "r": 0.03
+      }
+     ],
+     "dudosa": "discos de canto, parcialmente tras los postes"
+    }
+   ]
+  },
+  "dv-963217-0065": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 4.6,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.28,
+      "y": 0.205,
+      "r": 0.074
+     },
+     "disco2": {
+      "x": 0.712,
+      "y": 0.2,
+      "r": 0.073,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "disco negro apoyado en el rack",
+       "x": 0.365,
+       "y": 0.77,
+       "r": 0.048
+      },
+      {
+       "que": "disco negro en el suelo (dcha.)",
+       "x": 0.7,
+       "y": 0.84,
+       "r": 0.05
+      },
+      {
+       "que": "disco verde en el suelo",
+       "x": 0.425,
+       "y": 0.785,
+       "r": 0.02
+      },
+      {
+       "que": "balón rojo al fondo",
+       "x": 0.43,
+       "y": 0.605,
+       "r": 0.015
+      }
+     ],
+     "dudosa": "pilas casi de canto con una franja de cara interior; x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 13.4,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.325,
+      "y": 0.272,
+      "r": 0.06
+     },
+     "disco2": {
+      "x": 0.7,
+      "y": 0.255,
+      "r": 0.059,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "disco negro apoyado en el rack",
+       "x": 0.36,
+       "y": 0.775,
+       "r": 0.047
+      },
+      {
+       "que": "disco negro en el suelo (dcha.)",
+       "x": 0.685,
+       "y": 0.83,
+       "r": 0.05
+      },
+      {
+       "que": "discos verdes guardados a la izquierda",
+       "x": 0.035,
+       "y": 0.69,
+       "r": 0.03
+      },
+      {
+       "que": "balones rojos al fondo",
+       "x": 0.425,
+       "y": 0.615,
+       "r": 0.015
+      }
+     ],
+     "dudosa": "pilas de canto, parcialmente tras los postes"
+    }
+   ]
+  },
+  "dv-963217-0082": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 3.8,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.312,
+      "y": 0.187,
+      "r": 0.056
+     },
+     "disco2": {
+      "x": 0.745,
+      "y": 0.185,
+      "r": 0.056,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "discos negros en el suelo (izq.)",
+       "x": 0.09,
+       "y": 0.83,
+       "r": 0.085
+      },
+      {
+       "que": "discos negros guardados tras los soldados",
+       "x": 0.26,
+       "y": 0.72,
+       "r": 0.045
+      },
+      {
+       "que": "balones rojos a la derecha",
+       "x": 0.945,
+       "y": 0.66,
+       "r": 0.014
+      }
+     ],
+     "dudosa": "discos de canto"
+    },
+    {
+     "t": 11.2,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.306,
+      "y": 0.298,
+      "r": 0.052
+     },
+     "disco2": {
+      "x": 0.718,
+      "y": 0.275,
+      "r": 0.053,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "discos negros en el suelo (izq.)",
+       "x": 0.085,
+       "y": 0.86,
+       "r": 0.085
+      },
+      {
+       "que": "discos negros guardados tras los soldados",
+       "x": 0.27,
+       "y": 0.75,
+       "r": 0.045
+      },
+      {
+       "que": "balones rojos a la derecha",
+       "x": 0.94,
+       "y": 0.7,
+       "r": 0.014
+      }
+     ],
+     "dudosa": "discos de canto; la barra está inclinada (extremo derecho más alto)"
+    }
+   ]
+  },
+  "dv-963217-0118": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 5.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.282,
+      "y": 0.275,
+      "r": 0.07
+     },
+     "disco2": {
+      "x": 0.72,
+      "y": 0.272,
+      "r": 0.069,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo en el suelo (izq.)",
+       "x": 0.365,
+       "y": 0.665,
+       "r": 0.03
+      },
+      {
+       "que": "disco amarillo en el suelo (dcha.)",
+       "x": 0.595,
+       "y": 0.675,
+       "r": 0.03
+      },
+      {
+       "que": "disco azul en el suelo a la derecha",
+       "x": 0.955,
+       "y": 0.74,
+       "r": 0.045
+      },
+      {
+       "que": "disco negro en el suelo",
+       "x": 0.275,
+       "y": 0.75,
+       "r": 0.035
+      }
+     ],
+     "dudosa": "pilas casi de canto con franja de cara; x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 14.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "canto",
+      "x": 0.325,
+      "y": 0.3,
+      "r": 0.055
+     },
+     "disco2": {
+      "x": 0.7,
+      "y": 0.33,
+      "r": 0.058,
+      "visible": "canto"
+     },
+     "otros": [
+      {
+       "que": "disco amarillo en el suelo (izq.)",
+       "x": 0.352,
+       "y": 0.622,
+       "r": 0.028
+      },
+      {
+       "que": "disco amarillo en el suelo (dcha.)",
+       "x": 0.573,
+       "y": 0.638,
+       "r": 0.028
+      },
+      {
+       "que": "disco azul en el suelo a la derecha",
+       "x": 0.915,
+       "y": 0.715,
+       "r": 0.045
+      },
+      {
+       "que": "disco verde pequeño abajo a la izquierda",
+       "x": 0.083,
+       "y": 0.96,
+       "r": 0.027
+      }
+     ],
+     "dudosa": "pilas de canto, parcialmente tras los postes; barra algo inclinada"
+    }
+   ]
+  },
+  "dv-963217-0139": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 8.8,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.035,
+      "y": 0.315,
+      "r": 0.155
+     },
+     "disco2": {
+      "x": 0.735,
+      "y": 0.48,
+      "r": 0.089,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "balón rojo abajo a la izquierda",
+       "x": 0.015,
+       "y": 0.95,
+       "r": 0.02
+      },
+      {
+       "que": "balón oscuro abajo a la izquierda",
+       "x": 0.11,
+       "y": 0.94,
+       "r": 0.02
+      }
+     ],
+     "dudosa": "disco cercano cortado por el borde izquierdo (centro incierto); disco2 parcialmente tras el poste, entre circular y elíptico"
+    },
+    {
+     "t": 20.2,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.02,
+      "y": 0.31,
+      "r": 0.139
+     },
+     "disco2": {
+      "x": 0.705,
+      "y": 0.52,
+      "r": 0.078,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "balón rojo abajo a la izquierda",
+       "x": 0.03,
+       "y": 0.9,
+       "r": 0.022
+      },
+      {
+       "que": "balones oscuros abajo a la izquierda",
+       "x": 0.125,
+       "y": 0.88,
+       "r": 0.02
+      },
+      {
+       "que": "disco de otra barra al fondo",
+       "x": 0.165,
+       "y": 0.615,
+       "r": 0.015
+      }
+     ],
+     "dudosa": "disco cercano cortado por el borde izquierdo (centro incierto); disco2 parcialmente tras el poste"
+    }
+   ]
+  },
+  "dv-963217-0224": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 0.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.215,
+      "y": 0.25,
+      "r": 0.146
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo",
+       "x": 0.31,
+       "y": 0.87,
+       "r": 0.1
+      },
+      {
+       "que": "discos grises en el suelo",
+       "x": 0.285,
+       "y": 0.655,
+       "r": 0.06
+      },
+      {
+       "que": "fila de discos negros guardados arriba",
+       "x": 0.47,
+       "y": 0.12,
+       "r": 0.085
+      },
+      {
+       "que": "disco verde pequeño en el suelo",
+       "x": 0.085,
+       "y": 0.83,
+       "r": 0.038
+      }
+     ],
+     "dudosa": "disco cortado por el borde superior; solo se ve un extremo de la barra"
+    },
+    {
+     "t": 7.2,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.275,
+      "y": 0.105,
+      "r": 0.115
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo",
+       "x": 0.355,
+       "y": 0.715,
+       "r": 0.08
+      },
+      {
+       "que": "discos grises en el suelo",
+       "x": 0.34,
+       "y": 0.56,
+       "r": 0.065
+      },
+      {
+       "que": "disco amarillo en el suelo (dcha.)",
+       "x": 0.895,
+       "y": 0.685,
+       "r": 0.06
+      },
+      {
+       "que": "disco azul pequeño en el suelo",
+       "x": 0.25,
+       "y": 0.655,
+       "r": 0.033
+      }
+     ],
+     "dudosa": "disco muy cortado por el borde superior: centro y radio aproximados"
+    }
+   ]
+  },
+  "dv-963217-0281": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 6.6,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.29,
+      "y": 0.655,
+      "r": 0.09
+     },
+     "disco2": {
+      "x": 0.5,
+      "y": 0.53,
+      "r": 0.052,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "discos negros en el suelo",
+       "x": 0.14,
+       "y": 0.745,
+       "r": 0.08
+      }
+     ],
+     "dudosa": "disco2 parcialmente tapado por el brazo/pierna"
+    },
+    {
+     "t": 7.8,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.285,
+      "y": 0.545,
+      "r": 0.09
+     },
+     "disco2": {
+      "x": 0.525,
+      "y": 0.505,
+      "r": 0.05,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "discos negros en el suelo",
+       "x": 0.165,
+       "y": 0.775,
+       "r": 0.08
+      },
+      {
+       "que": "disco negro en el suelo (debajo)",
+       "x": 0.16,
+       "y": 0.84,
+       "r": 0.09
+      }
+     ],
+     "dudosa": "disco2 parcialmente tapado por el levantador"
+    }
+   ]
+  },
+  "dv-963217-0295": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 1.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.38,
+      "y": 0.77,
+      "r": 0.073
+     },
+     "disco2": {
+      "x": 0.705,
+      "y": 0.69,
+      "r": 0.045,
+      "visible": "tapado"
+     },
+     "dudosa": "cara cercana entre circular y elíptica; disco2 parcialmente tapado por las piernas"
+    },
+    {
+     "t": 4.4,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.375,
+      "y": 0.68,
+      "r": 0.074
+     },
+     "disco2": {
+      "x": 0.715,
+      "y": 0.625,
+      "r": 0.044,
+      "visible": "tapado"
+     },
+     "otros": [
+      {
+       "que": "objeto redondo oscuro entre las piernas (¿disco de rack al fondo?)",
+       "x": 0.525,
+       "y": 0.555,
+       "r": 0.03
+      }
+     ],
+     "dudosa": "cara cercana entre circular y elíptica; disco2 parcialmente tapado"
+    }
+   ]
+  },
+  "dv-963217-0309": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 9.0,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.675,
+      "y": 0.745,
+      "r": 0.08
+     },
+     "disco2": {
+      "x": 0.315,
+      "y": 0.668,
+      "r": 0.052,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos azules de otra barra en primer plano (borde dcho.)",
+       "x": 1.0,
+       "y": 0.83,
+       "r": 0.11
+      },
+      {
+       "que": "discos negros en el suelo abajo a la izquierda",
+       "x": 0.06,
+       "y": 0.93,
+       "r": 0.06
+      },
+      {
+       "que": "disco negro en el suelo (izq.)",
+       "x": 0.085,
+       "y": 0.705,
+       "r": 0.04
+      },
+      {
+       "que": "disco amarillo en el suelo (izq.)",
+       "x": 0.02,
+       "y": 0.74,
+       "r": 0.025
+      }
+     ],
+     "dudosa": "disco2 parcialmente tapado por la pierna"
+    },
+    {
+     "t": 10.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.655,
+      "y": 0.54,
+      "r": 0.076
+     },
+     "disco2": {
+      "x": 0.295,
+      "y": 0.52,
+      "r": 0.053,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "discos azules de otra barra en primer plano (borde dcho.)",
+       "x": 1.0,
+       "y": 0.83,
+       "r": 0.11
+      },
+      {
+       "que": "discos negros en el suelo abajo a la izquierda",
+       "x": 0.06,
+       "y": 0.93,
+       "r": 0.06
+      },
+      {
+       "que": "disco negro en el suelo (izq.)",
+       "x": 0.085,
+       "y": 0.705,
+       "r": 0.04
+      },
+      {
+       "que": "disco amarillo en el suelo (izq.)",
+       "x": 0.02,
+       "y": 0.74,
+       "r": 0.025
+      }
+     ],
+     "dudosa": "disco2 parcialmente tapado por el levantador"
+    }
+   ]
+  },
+  "dv-963217-0327": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 14.4,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.405,
+      "y": 0.69,
+      "r": 0.095
+     },
+     "disco2": {
+      "x": 0.565,
+      "y": 0.365,
+      "r": 0.078,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco verde en el suelo",
+       "x": 0.11,
+       "y": 0.515,
+       "r": 0.065
+      },
+      {
+       "que": "disco negro en el suelo",
+       "x": 0.065,
+       "y": 0.565,
+       "r": 0.065
+      },
+      {
+       "que": "disco negro en el suelo (2)",
+       "x": 0.16,
+       "y": 0.6,
+       "r": 0.065
+      },
+      {
+       "que": "disco verde abajo a la izquierda",
+       "x": 0.02,
+       "y": 0.81,
+       "r": 0.035
+      }
+     ],
+     "dudosa": "cámara en alto: disco cercano parcialmente tapado por la cabeza de una espectadora, radio incierto; disco2 parcialmente tapado por el brazo"
+    },
+    {
+     "t": 16.8,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.42,
+      "y": 0.775,
+      "r": 0.09
+     },
+     "disco2": {
+      "x": 0.585,
+      "y": 0.51,
+      "r": 0.069,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco verde en el suelo",
+       "x": 0.12,
+       "y": 0.735,
+       "r": 0.065
+      },
+      {
+       "que": "disco negro en el suelo",
+       "x": 0.065,
+       "y": 0.79,
+       "r": 0.065
+      },
+      {
+       "que": "disco negro en el suelo (2)",
+       "x": 0.16,
+       "y": 0.82,
+       "r": 0.065
+      },
+      {
+       "que": "disco negro pequeño en el suelo",
+       "x": 0.26,
+       "y": 0.815,
+       "r": 0.027
+      }
+     ],
+     "dudosa": "disco2 parcialmente tapado por el levantador"
+    }
+   ]
+  },
+  "dv-963217-0348": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 21.8,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.258,
+      "y": 0.71,
+      "r": 0.087
+     },
+     "disco2": {
+      "x": 0.852,
+      "y": 0.685,
+      "r": 0.09,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco verde al fondo",
+       "x": 0.255,
+       "y": 0.48,
+       "r": 0.02
+      }
+     ],
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    },
+    {
+     "t": 23.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.262,
+      "y": 0.455,
+      "r": 0.083
+     },
+     "disco2": {
+      "x": 0.827,
+      "y": 0.475,
+      "r": 0.084,
+      "visible": "eliptico"
+     },
+     "dudosa": "x,y = centro de la cara interior visible de la pila; la pila se extiende en pila_x"
+    }
+   ]
+  },
+  "dv-963217-0376": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 6.8,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.39,
+      "y": 0.885,
+      "r": 0.075
+     },
+     "disco2": {
+      "x": 0.75,
+      "y": 0.665,
+      "r": 0.053,
+      "visible": "tapado"
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo",
+       "x": 0.185,
+       "y": 0.94,
+       "r": 0.075
+      },
+      {
+       "que": "disco verde en un rack al fondo",
+       "x": 0.385,
+       "y": 0.155,
+       "r": 0.015
+      }
+     ],
+     "dudosa": "disco cercano rozando el borde inferior; disco2 casi todo tapado por el levantador y un soldado"
+    },
+    {
+     "t": 8.0,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.42,
+      "y": 0.72,
+      "r": 0.076
+     },
+     "disco2": {
+      "x": 0.765,
+      "y": 0.6,
+      "r": 0.05,
+      "visible": "tapado"
+     },
+     "otros": [
+      {
+       "que": "disco azul en el suelo",
+       "x": 0.185,
+       "y": 0.955,
+       "r": 0.075
+      },
+      {
+       "que": "disco verde en un rack al fondo",
+       "x": 0.385,
+       "y": 0.165,
+       "r": 0.015
+      }
+     ],
+     "dudosa": "disco2 casi todo tapado: centro y radio muy inciertos"
+    }
+   ]
+  },
+  "dv-963217-0386": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 21.6,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.825,
+      "y": 0.675,
+      "r": 0.104
+     },
+     "disco2": {
+      "x": 0.395,
+      "y": 0.6,
+      "r": 0.068,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco azul de otra barra (izq.)",
+       "x": 0.195,
+       "y": 0.525,
+       "r": 0.04
+      },
+      {
+       "que": "disco azul de otra barra, detrás del disco2",
+       "x": 0.31,
+       "y": 0.53,
+       "r": 0.04
+      },
+      {
+       "que": "discos negros guardados al fondo",
+       "x": 0.745,
+       "y": 0.43,
+       "r": 0.025
+      }
+     ],
+     "dudosa": "hay otra barra cargada detrás (discos azules más pequeños a la izquierda) que no es la del levantador"
+    },
+    {
+     "t": 22.8,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.86,
+      "y": 0.32,
+      "r": 0.101
+     },
+     "disco2": {
+      "x": 0.425,
+      "y": 0.365,
+      "r": 0.067,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "disco azul de otra barra (izq.)",
+       "x": 0.195,
+       "y": 0.54,
+       "r": 0.04
+      },
+      {
+       "que": "disco azul de otra barra (centro-izq.)",
+       "x": 0.33,
+       "y": 0.56,
+       "r": 0.046
+      },
+      {
+       "que": "discos azul/verde en el suelo al fondo",
+       "x": 0.52,
+       "y": 0.53,
+       "r": 0.035
+      },
+      {
+       "que": "disco negro tumbado en el suelo",
+       "x": 0.65,
+       "y": 0.62,
+       "r": 0.05
+      }
+     ],
+     "dudosa": "hay otra barra cargada en el suelo detrás que no es la del levantador; disco cercano entre elíptico y circular"
+    }
+   ]
+  },
+  "dv-963217-0415": {
+   "nota": "DVIDS: competición en gimnasio real, con discos de colores, jaulas, discos sueltos y gente alrededor. Anotado a ojo sobre el fotograma con cuadrícula (scripts/hoja-anotacion.sh) por un anotador que no vio el detector.",
+   "fotogramas": [
+    {
+     "t": 11.2,
+     "seguir": true,
+     "momento": "antes de empezar el levantamiento",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.265,
+      "y": 0.865,
+      "r": 0.084
+     },
+     "disco2": {
+      "x": 0.905,
+      "y": 0.875,
+      "r": 0.09,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco azul de otra barra en el borde izquierdo",
+       "x": 0.025,
+       "y": 0.8,
+       "r": 0.055
+      }
+     ],
+     "dudosa": "ambas pilas cortadas por el borde inferior; la derecha también por el borde derecho"
+    },
+    {
+     "t": 12.4,
+     "control": true,
+     "momento": "arriba, al acabar la repetición",
+     "disco": {
+      "presente": true,
+      "visible": "eliptico",
+      "x": 0.265,
+      "y": 0.535,
+      "r": 0.09
+     },
+     "disco2": {
+      "x": 0.897,
+      "y": 0.48,
+      "r": 0.094,
+      "visible": "eliptico"
+     },
+     "otros": [
+      {
+       "que": "disco azul de otra barra en el borde izquierdo",
+       "x": 0.025,
+       "y": 0.79,
+       "r": 0.055
+      }
+     ],
+     "dudosa": "pila derecha cortada por el borde derecho"
+    }
+   ]
+  },
+  "dv-548431-0000": {
+   "nota": "DVIDS: demostración de peso muerto en gimnasio real, cámara fija, vista de lado, discos negros vistos redondos. Anotado a ojo sobre dos fotogramas con cuadrícula, antes de pasar el detector.",
+   "fotogramas": [
+    {
+     "t": 10.0,
+     "seguir": true,
+     "momento": "agachado con la barra en el suelo, antes de la serie",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.544,
+      "y": 0.85,
+      "r": 0.066
+     },
+     "disco2": {
+      "x": 0.635,
+      "y": 0.686,
+      "r": 0.044,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "aro de baloncesto al fondo",
+       "x": 0.56,
+       "y": 0.07,
+       "r": 0.02
+      }
+     ],
+     "dudosa": null
+    },
+    {
+     "t": 22.5,
+     "control": true,
+     "momento": "arriba, barra bloqueada",
+     "disco": {
+      "presente": true,
+      "visible": "circular",
+      "x": 0.543,
+      "y": 0.556,
+      "r": 0.065
+     },
+     "disco2": {
+      "x": 0.64,
+      "y": 0.48,
+      "r": 0.04,
+      "visible": "circular"
+     },
+     "otros": [
+      {
+       "que": "aro de baloncesto al fondo",
+       "x": 0.56,
+       "y": 0.07,
+       "r": 0.02
+      }
+     ],
+     "dudosa": null
+    }
+   ]
+  }
+ }
+}

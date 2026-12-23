@@ -1,9 +1,107 @@
 {
  "nota": "Vídeos de Wikimedia Commons elegidos a mano tras ver su ficha (autor y licencia) y el propio vídeo. Se bajan con scripts/bajar-commons.py a local/originales/commons/ y preparar.mjs los pasa a MP4 sin cambiar fotogramas ni tiempos. Son demostraciones cortas (1-3 repeticiones), no series completas.",
  "videos": [
-  { "id": "cm-sq-fitnessscape", "carpeta": "sentadilla-con-barra", "archivo_original": "Squat_-_exercise_demonstration_video.webm", "url": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm", "autor": "FitnessScape", "licencia": "CC BY 3.0", "ejercicio": "sentadilla con barra", "ejercicio_app": { "nombre": "Sentadilla trasera", "grupos_musculares": ["cuadriceps"] }, "barra": true, "atleta": "cm-fs-hombre" },
-  { "id": "cm-sq-yourmove", "carpeta": "sentadilla-con-barra", "archivo_original": "Barbell_back_squat_exercise_demonstration.webm", "url": "https://commons.wikimedia.org/wiki/File:Barbell_back_squat_exercise_demonstration.webm", "autor": "Your Move", "licencia": "CC BY-SA 4.0", "ejercicio": "sentadilla con barra", "ejercicio_app": { "nombre": "Sentadilla trasera", "grupos_musculares": ["cuadriceps"] }, "barra": true, "atleta": "cm-ym-hombre" },
-  { "id": "cm-pb-fitnessscape", "carpeta": "press-banca-con-barra", "archivo_original": "Bench_press_-_exercise_demonstration_video.webm", "url": "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm", "autor": "FitnessScape", "licencia": "CC BY 3.0", "ejercicio": "press de banca con barra", "ejercicio_app": { "nombre": "Press banca", "grupos_musculares": ["pectoral"] }, "barra": true, "atleta": "cm-fs-mujer" },
-  { "id": "cm-pi-fitnessscape", "carpeta": "press-banca-con-barra", "archivo_original": "Incline_press_-_exercise_demonstration_video.webm", "url": "https://commons.wikimedia.org/wiki/File:Incline_press_-_exercise_demonstration_video.webm", "autor": "FitnessScape", "licencia": "CC BY 3.0", "ejercicio": "press inclinado con barra", "ejercicio_app": { "nombre": "Press inclinado con barra", "grupos_musculares": ["pectoral"] }, "barra": true, "atleta": "cm-fs-mujer" }
+  {
+   "id": "cm-sq-fitnessscape",
+   "carpeta": "sentadilla-con-barra",
+   "archivo_original": "Squat_-_exercise_demonstration_video.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+   "autor": "FitnessScape",
+   "licencia": "CC BY 3.0",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-fs-hombre"
+  },
+  {
+   "id": "cm-sq-yourmove",
+   "carpeta": "sentadilla-con-barra",
+   "archivo_original": "Barbell_back_squat_exercise_demonstration.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Barbell_back_squat_exercise_demonstration.webm",
+   "autor": "Your Move",
+   "licencia": "CC BY-SA 4.0",
+   "ejercicio": "sentadilla con barra",
+   "ejercicio_app": {
+    "nombre": "Sentadilla trasera",
+    "grupos_musculares": [
+     "cuadriceps"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-ym-hombre"
+  },
+  {
+   "id": "cm-pb-fitnessscape",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "Bench_press_-_exercise_demonstration_video.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm",
+   "autor": "FitnessScape",
+   "licencia": "CC BY 3.0",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-fs-mujer"
+  },
+  {
+   "id": "cm-pi-fitnessscape",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "Incline_press_-_exercise_demonstration_video.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Incline_press_-_exercise_demonstration_video.webm",
+   "autor": "FitnessScape",
+   "licencia": "CC BY 3.0",
+   "ejercicio": "press inclinado con barra",
+   "ejercicio_app": {
+    "nombre": "Press inclinado con barra",
+    "grupos_musculares": [
+     "pectoral"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-fs-mujer"
+  },
+  {
+   "id": "cm-pb-yourmove",
+   "carpeta": "press-banca-con-barra",
+   "archivo_original": "Barbell_bench_press_exercise_demonstration.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Barbell_bench_press_exercise_demonstration.webm",
+   "autor": "Your Move",
+   "licencia": "CC BY-SA 4.0",
+   "ejercicio": "press de banca con barra",
+   "ejercicio_app": {
+    "nombre": "Press banca",
+    "grupos_musculares": [
+     "pectoral"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-ym-hombre"
+  },
+  {
+   "id": "cm-remo-fitnessscape",
+   "carpeta": "remo-con-barra",
+   "archivo_original": "Bent-over_row_-_exercise_demonstration_video.webm",
+   "url": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+   "autor": "FitnessScape",
+   "licencia": "CC BY 3.0",
+   "ejercicio": "remo con barra",
+   "ejercicio_app": {
+    "nombre": "Remo con barra",
+    "grupos_musculares": [
+     "dorsales"
+    ]
+   },
+   "barra": true,
+   "atleta": "cm-fs-mujer"
+  }
  ]
 }

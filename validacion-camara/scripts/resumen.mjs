@@ -2,8 +2,12 @@
 // Las tablas del informe, sacadas de local/resultados/*.json (lo que dejan probar-contador, probar-disco y probar-seguidor).
 //   node validacion-camara/scripts/resumen.mjs
 import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 import { RESULTADOS, leerJson, pct, r2, media } from './lib/comun.mjs';
 
+// En el multivista, las personas 023 a 025 están grabadas en una casa contra una pared lisa; el resto, en un gimnasio (ver fuentes.json)
+const EN_CASA = new Set(['023', '024', '025']);
+const sitio = (f) => (f.fuente !== 'multivista' ? f.fuente : EN_CASA.has(f.id.slice(3, 6)) ? 'multivista · en una casa' : 'multivista · en gimnasio');
 const cuenta = (l, f) => { const c = {}; for (const x of l) { const k = f(x); c[k] = (c[k] || 0) + 1; } return c; };
 const fila = (...c) => console.log(`| ${c.join(' | ')} |`);
 const de = (n, t) => `${n}/${t}${t ? ` (${pct(n, t)} %)` : ''}`;
@@ -39,7 +43,7 @@ if (C.length) {
 const D = leerJson(join(RESULTADOS, 'disco.json'))?.filas || [];
 if (D.length) {
   console.log(`\n## Detector de disco · ${D.length} fotogramas de ${new Set(D.map((f) => f.id)).size} vídeos\n`);
-  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : 'D · barra sin discos') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
+  const clase = (f) => (!f.disco_presente ? (f.fuente === 'mm-fit' ? 'E · sin barra (MM-Fit)' : f.fuente === 'multivista' ? (EN_CASA.has(f.id.slice(3, 6)) ? 'F2 · en una casa, sin barra (multivista)' : 'F1 · gimnasio real sin barra (multivista)') : f.fuente === 'mixkit' ? 'G · clips de gimnasio sin disco a la vista (Mixkit)' : 'D · barra sin discos a la vista') : f.disco_visible === 'circular' ? 'A · disco de la barra, redondo' : f.disco_visible === 'canto' ? 'C · disco de canto (vista frontal)' : 'B · disco girado u oblicuo');
   const tipo = (j) => (j == null ? null : /^acierta|lo señala/.test(j) ? 'bien' : /se calla|no lo ve/.test(j) ? 'calla' : /se inventa/.test(j) ? 'inventa' : 'otra');
   fila('Caso', 'Fotogramas (vídeos)', 'Web: lo marca bien', 'Web: marca otra cosa / se inventa', 'Web: no dice nada', 'Con «vuelta» ≥ 0,85: bien', '≥ 0,85: otra cosa / inventa', 'Con cuerpo: bien', 'Con cuerpo: otra / inventa');
   for (const [k, l] of Object.entries(Object.groupBy(D, clase)).sort()) {
@@ -60,12 +64,27 @@ if (D.length) {
   console.log('Por vídeo, en el primer fotograma útil (lo que haría la app al abrir el análisis):', JSON.stringify(cuenta(v0, (f) => f.web_juicio)));
 }
 
+// ---------------------------------------------------------------- disco, en todos los fotogramas de lo que no tiene barra
+// Lo que deja «probar-disco.mjs --cada=<s>» (entero o repartido con --parte): ahí cualquier círculo que proponga es inventado.
+const T = readdirSync(RESULTADOS).filter((n) => /^disco-todo-el-video(-.+)?\.json$/.test(n)).flatMap((n) => leerJson(join(RESULTADOS, n))?.filas || []);
+if (T.length) {
+  const inv = (j) => /se inventa/.test(j || '');
+  console.log(`\n## Disco en todo el vídeo, donde no hay barra · ${T.length} fotogramas de ${new Set(T.map((f) => f.id)).size} vídeos\n`);
+  fila('Fuente', 'Vídeos', 'Fotogramas', 'Propone un círculo (el de la app)', 'Vídeos en los que propone alguna vez', 'Con «vuelta» ≥ 0,67', '≥ 0,8', '≥ 0,9');
+  for (const [k, l] of [...Object.entries(Object.groupBy(T, sitio)).sort(), ['TODO', T]]) {
+    const vid = Object.values(Object.groupBy(l, (f) => f.id)), u = (x) => de(l.filter((f) => inv(f.barrido?.[x]?.web)).length, l.length);
+    fila(k, vid.length, l.length, de(l.filter((f) => inv(f.web_juicio)).length, l.length), de(vid.filter((ll) => ll.some((f) => inv(f.web_juicio))).length, vid.length), u('0.67'), u('0.8'), u('0.9'));
+  }
+  const porVideo = Object.values(Object.groupBy(T, (f) => f.id)).map((l) => l.filter((f) => inv(f.web_juicio)).length / l.length).filter((x) => x > 0);
+  console.log(`En los vídeos en que propone alguna vez, lo hace en el ${r2(100 * media(porVideo))} % de sus fotogramas de media; en ${porVideo.filter((x) => x >= 0.5).length} vídeos, en la mitad o más.`);
+}
+
 // ---------------------------------------------------------------- seguidor
 const S = (leerJson(join(RESULTADOS, 'seguidor.json'))?.filas || []).filter((f) => !f.error);
 if (S.length) {
   console.log(`\n## Seguidor · ${S.length} trayectorias de ${new Set(S.map((f) => f.id)).size} vídeos\n`);
   const grupo = (f) => {
-    const src = f.fuente === 'mm-cleanjerk' ? `dos tiempos, ${f.vista}` : f.fuente === 'commons' ? 'sentadilla y banca (Commons)' : f.fuente === 'landmine' ? 'press landmine' : 'sin barra (MM-Fit)';
+    const src = f.fuente === 'mm-cleanjerk' ? `dos tiempos, ${f.vista}` : f.fuente === 'commons' ? 'sentadilla y banca (Commons)' : f.fuente === 'landmine' ? 'press landmine' : f.fuente === 'mydeadlift' ? 'peso muerto en gimnasio real (MyDeadlift)' : f.fuente === 'multivista' ? 'gimnasio real sin barra (multivista)' : f.fuente === 'mixkit' ? 'clips de gimnasio (Mixkit)' : f.fuente === 'propios' ? 'vídeos propios' : 'sin barra (MM-Fit)';
     if (f.modo === 'tocado') return `tocado · ${src}${f.sobre === 'barra' ? ' · sobre la barra (sin disco)' : ''}`;
     return `auto · ${src} · detector: ${/^acierta|lo señala/.test(f.detector || '') ? 'disco real' : 'disco inventado u otra cosa'}`;
   };
