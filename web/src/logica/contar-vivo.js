@@ -10,9 +10,32 @@ const mediana = (xs) => { const v = xs.filter(esNum).sort((a, b) => a - b); retu
 const IDX = { ...PUNTOS_POSE };
 const CANDIDATOS = ['cadera', 'muneca', 'hombro'];
 
+// (23/12/2026, validación con vídeos reales: validacion-camara/INFORME.md) EXPERIMENTAL, apagado si no se pide
+// (crearContador({ experimental: true })). Dos cosas que hacían que las flexiones se quedaran en 1:
+// · con las manos quietas (flexiones, fondos) las muñecas no se mueven: se sigue el hombro;
+// · quien se echa al suelo o se tumba recorre mucho más que una repetición, y el detector (que pide un 30 % del recorrido de
+//   todo lo grabado) deja de verlas: se cuenta dentro de la postura en la que se queda.
+const MANOS_QUIETAS = /\b(flexiones|flexion de brazos|push-?ups?|lagartijas?|fondos|dips?)\b/;
+const sinTildes = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const POSTURA_MIN_S = 3, POSTURA_REPS = 4, POSTURA_ROM = 0.05;
+// Los trozos seguidos de al menos 3 s a un mismo lado de la altura media entre lo más alto y lo más bajo de lo grabado
+function posturas(t) {
+  let lo = Infinity, hi = -Infinity;
+  for (const p of t) { if (p[2] < lo) lo = p[2]; if (p[2] > hi) hi = p[2]; }
+  const medio = (lo + hi) / 2, out = [];
+  let a = 0;
+  for (let i = 1; i <= t.length; i++) {
+    if (i < t.length && (t[i][2] > medio) === (t[a][2] > medio)) continue;
+    if (t[i - 1][0] - t[a][0] >= POSTURA_MIN_S) out.push(t.slice(a, i));
+    a = i;
+  }
+  return out;
+}
+
 // Un contador: poner(t, kp) con cada fotograma (t en s desde que empieza a grabar; kp, los 33 puntos o null) → { n, listo }
-export function crearContador({ ejercicio = null } = {}) {
+export function crearContador({ ejercicio = null, experimental = false } = {}) {
   const regla = reglaDe(ejercicio);
+  const manosQuietas = experimental && MANOS_QUIETAS.test(sinTildes(ejercicio?.nombre));
   const tr = { cadera: [], muneca: [], hombro: [] };
   let iz = 0, de = 0, ultimo = { n: 0, listo: false }, vistos = 0, total = 0;
   const punto = (kp, n) => {
@@ -24,6 +47,7 @@ export function crearContador({ ejercicio = null } = {}) {
     return (de > iz ? pb || pa : pa || pb) || null;
   };
   const elegido = () => {
+    if (manosQuietas) return 'hombro';
     if (regla.punto) return regla.punto;
     let mejor = null, rango = 0;
     for (const c of CANDIDATOS) { const ys = tr[c].map((p) => p[2]); if (ys.length < total * 0.5) continue; const r = Math.max(...ys) - Math.min(...ys); if (r > rango) { rango = r; mejor = c; } }
@@ -36,9 +60,22 @@ export function crearContador({ ejercicio = null } = {}) {
     const t = tr[p];
     if (t.length < 6) return [];
     const yEn = (s) => { let m = t[0]; for (const x of t) if (Math.abs(x[0] - s) < Math.abs(m[0] - s)) m = x; return m[2]; };
-    let l = repeticiones(t, { sigma: 1 }).map((r) => ({ t: r.t, rom: yEn(r.t[1]) - yEn(r.t[2]) })).filter((r) => r.rom > 0);
-    const med = mediana(l.map((r) => r.rom));
-    l = l.filter((r) => r.rom >= 0.5 * med);
+    const medir = (tt) => {
+      const x = repeticiones(tt, { sigma: 1 }).map((r) => ({ t: r.t, rom: yEn(r.t[1]) - yEn(r.t[2]) })).filter((r) => r.rom > 0);
+      const med = mediana(x.map((r) => r.rom));
+      return x.filter((r) => r.rom >= 0.5 * med);
+    };
+    let l = medir(t);
+    if (experimental && l.length <= 2) {
+      // casi nada en todo lo grabado: ¿hay una serie dentro de una postura? (sin lo que recorre mucho más que las demás: levantarse)
+      let mejor = null;
+      for (const z of posturas(t)) {
+        const x = medir(z), med = mediana(x.map((r) => r.rom));
+        const y = x.filter((r) => r.rom <= 1.6 * med);
+        if (y.length >= POSTURA_REPS && med >= POSTURA_ROM && (!mejor || y.length > mejor.length)) mejor = y;
+      }
+      if (mejor) l = mejor;
+    }
     if (enVivo && l.length) {
       // la última, solo cuando ha llegado arriba: ha recorrido casi lo de las demás o se ha parado
       const z = l.at(-1), ahora = t.at(-1);

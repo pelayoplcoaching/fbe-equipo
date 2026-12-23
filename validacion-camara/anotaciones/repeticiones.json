@@ -1,0 +1,144 @@
+{
+ "anotador": "Claude (recuento visual sobre tiras de fotogramas a 4 por segundo, sin usar el contador de la app)",
+ "metodo": "Las repeticiones de cada serie de MM-Fit son las etiquetas de los autores del conjunto (fotograma de inicio y fin, y número de repeticiones). Aquí se comprueba una muestra contando a ojo los ciclos en una tira de fotogramas (4 por segundo, desde 1,5 s antes del inicio etiquetado hasta el final del clip). Los momentos son aproximados (±0,25 s). En MM-CleanJerk el número de levantamientos y sus fases los dan tres anotadores del propio conjunto.",
+ "videos": {
+  "mmfit-w19-s01-squats": {
+   "reps_comprobadas": {
+    "a_ojo": 10,
+    "etiqueta": 10,
+    "coincide": true,
+    "momentos_s": [
+     8.6,
+     10.4,
+     12.1,
+     13.6,
+     15.25,
+     16.9,
+     18.5,
+     20.1,
+     21.75,
+     23.4
+    ],
+    "que": "punto más bajo de cada sentadilla"
+   },
+   "preparacion": "De pie y quieta antes (0-8 s) y después (24,5 s en adelante); al final se lleva la mano a la cara."
+  },
+  "mmfit-w16-s10-dumbbell-shoulder-press": {
+   "reps_comprobadas": {
+    "a_ojo": 10,
+    "etiqueta": 10,
+    "coincide": true,
+    "momentos_s": [
+     7.6,
+     10.0,
+     12.4,
+     14.9,
+     17.6,
+     19.9,
+     22.25,
+     24.9,
+     27.5,
+     30.1
+    ],
+    "que": "brazos estirados arriba"
+   },
+   "preparacion": "Sentado; coge las mancuernas del suelo y las sube a los hombros antes del inicio etiquetado; al acabar (31-34 s) las baja y las deja en el suelo."
+  },
+  "mmfit-w16-s11-lunges": {
+   "reps_comprobadas": {
+    "a_ojo": 10,
+    "etiqueta": 10,
+    "coincide": true,
+    "momentos_s": [
+     8.0,
+     11.4,
+     14.6,
+     17.6,
+     20.9,
+     24.0,
+     27.1,
+     30.1,
+     33.1,
+     36.1
+    ],
+    "que": "punto más bajo de cada zancada"
+   },
+   "preparacion": "Zancadas con mancuernas en las manos, alternando; al acabar (37,5-40 s) se agacha a dejar las mancuernas en el suelo."
+  },
+  "mmfit-w16-s14-dumbbell-rows": {
+   "reps_comprobadas": {
+    "a_ojo": 12,
+    "etiqueta": 12,
+    "coincide": true
+   },
+   "dudosa": "recuento a ojo poco seguro: el recorrido del remo es corto a esta resolución",
+   "preparacion": "Inclinado desde antes del inicio etiquetado; al acabar deja las mancuernas en el suelo y se incorpora."
+  },
+  "cm-sq-fitnessscape": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 0,
+    "origen": "contadas a ojo en una tira de fotogramas (3 por segundo), sin usar el contador"
+   },
+   "reps_t": [
+    [
+     1.2,
+     3.4
+    ],
+    [
+     4.2,
+     6.4
+    ]
+   ],
+   "preparacion": "Empieza ya de pie con la barra en la espalda; no se ve sacar ni dejar la barra. Rótulo «SQUAT» sobreimpreso de 1,3 a 5,5 s y una cortinilla roja en la esquina al empezar.",
+   "limitaciones": "Demostración de 7 s con 2 repeticiones (no es una serie completa). Rótulo sobreimpreso. Vista en diagonal desde atrás."
+  },
+  "cm-sq-yourmove": {
+   "reps": {
+    "completas": 4,
+    "incompletas": 0,
+    "origen": "contadas a ojo en una tira de fotogramas (2,5 por segundo), sin usar el contador"
+   },
+   "reps_t": [
+    [
+     0.4,
+     2.4
+    ],
+    [
+     4.4,
+     6.4
+    ],
+    [
+     7.6,
+     9.6
+    ],
+    [
+     11.4,
+     13.4
+    ]
+   ],
+   "preparacion": "Empieza de pie con la barra en la espalda. Dos pares de repeticiones muy parecidos: parece el mismo plano de 7 s montado dos veces, pero la comparación de fotogramas no lo confirma.",
+   "limitaciones": "Demostración de estudio sobre fondo blanco, en vertical. Vista en diagonal desde delante. Origen comprobado solo por la ficha de Commons."
+  },
+  "cm-pb-fitnessscape": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 1,
+    "origen": "contadas a ojo en una tira de fotogramas (3 por segundo), sin usar el contador"
+   },
+   "preparacion": "Empieza con la barra abajo, sube (≈1,3 s), baja, sube (≈4,7 s), baja y empieza una tercera subida (≈6,7 s) que el final del vídeo corta a medias. Rótulo «BENCH PRESS» sobreimpreso de 1,3 a 5,5 s.",
+   "dudosa": "momentos aproximados; la tercera subida, cortada por el final, se comprobó aparte con fotogramas a 5 por segundo",
+   "limitaciones": "Demostración de 7 s con 2 repeticiones. Rótulo sobreimpreso. Vista en diagonal."
+  },
+  "cm-pi-fitnessscape": {
+   "reps": {
+    "completas": 2,
+    "incompletas": 0,
+    "origen": "contadas a ojo en una tira de fotogramas (3 por segundo), sin usar el contador"
+   },
+   "preparacion": "Fundido desde blanco al empezar (0-0,4 s). Sube (≈1,5 s), baja, sube (≈4,5 s) y baja. Rótulo «INCLINE PRESS» sobreimpreso.",
+   "dudosa": "repeticiones contadas en una tira pequeña; momentos aproximados",
+   "limitaciones": "Demostración de 6 s con 2 repeticiones. Empieza con un fundido desde blanco. Rótulo sobreimpreso. Vista en diagonal."
+  }
+ }
+}

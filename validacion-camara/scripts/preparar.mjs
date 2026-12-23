@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+// Prepara los vídeos de prueba a partir de los originales descargados (local/originales, ver descargar.mjs):
+//  · los originales no se tocan;
+//  · cada serie queda como un MP4 en local/videos/<ejercicio>/, que es lo que leen las pruebas (como un vídeo de la app);
+//  · no se interpola ni se cambia la velocidad: de una grabación larga (MM-Fit: un entrenamiento entero de 30-45 min) se
+//    saca cada serie con lo de antes y lo de después (hasta MARGEN s, sin pisar la serie vecina), con los mismos
+//    fotogramas, tamaño y ritmo; lo que ya es una serie por archivo se copia tal cual.
+// Escribe local/manifiesto.json (lo que se sabe de cada vídeo por su fuente) y, con las anotaciones hechas a mano de
+// anotaciones/*.json, el manifiesto completo: manifiesto.json y manifiesto.csv (estos sí van al repositorio).
+//
+//   node validacion-camara/scripts/preparar.mjs [--solo=mmfit|cj|lp|commons] [--rehacer]
+import { existsSync, readFileSync, readdirSync, copyFileSync, linkSync, rmSync, writeFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join, basename } from 'node:path';
+import { BANCO, ORIGINALES, VIDEOS, ANOTACIONES, RUTA_MANIFIESTO, asegurar, leerJson, escribirJson, leerCsv, aCsv, argumentos, r2, r3 } from './lib/comun.mjs';
+import { sondear } from './lib/video.mjs';
+
+const arg = argumentos();
+const MARGEN = 8;       // s de antes y de después de cada serie en las grabaciones largas
+const FUENTES = leerJson(join(BANCO, 'fuentes.json'))?.fuentes || {};
+const fuente = (k) => { const f = FUENTES[k] || {}; return { fuente: k, url: f.url || null, autor: f.autor || null, licencia: f.licencia || null }; };
+
+// Cómo llama la app a cada ejercicio (nombre, grupos y tipo, como en su biblioteca): de ahí saca qué punto del cuerpo sigue
+const EJ = {
+  squats: { carpeta: 'sentadilla-sin-barra', ejercicio: 'sentadilla (peso corporal, sin barra)', app: { nombre: 'Sentadilla', grupos_musculares: ['cuadriceps', 'gluteo'], tipo: ['multiarticular'] } },
+  lunges: { carpeta: 'zancadas', ejercicio: 'zancadas (peso corporal)', app: { nombre: 'Zancadas', grupos_musculares: ['cuadriceps', 'gluteo'], tipo: ['multiarticular'] } },
+  dumbbell_shoulder_press: { carpeta: 'press-hombros-mancuernas', ejercicio: 'press de hombros con mancuernas', app: { nombre: 'Press militar con mancuernas', grupos_musculares: ['deltoides', 'triceps'], tipo: ['multiarticular'] } },
+  dumbbell_rows: { carpeta: 'remo-mancuernas', ejercicio: 'remo con mancuernas', app: { nombre: 'Remo con mancuernas', grupos_musculares: ['espalda', 'biceps'], tipo: ['multiarticular'] } },
+  pushups: { carpeta: 'flexiones', ejercicio: 'flexiones', app: { nombre: 'Flexiones', grupos_musculares: ['pectoral', 'triceps'], tipo: ['multiarticular'] } },
+  situps: { carpeta: 'otros-sin-barra', ejercicio: 'abdominales (sit-up)', app: { nombre: 'Abdominales', grupos_musculares: ['abdominales'], tipo: ['aislamiento'] } },
+  tricep_extensions: { carpeta: 'otros-sin-barra', ejercicio: 'extensión de tríceps con mancuerna', app: { nombre: 'Extensión de tríceps con mancuerna', grupos_musculares: ['triceps'], tipo: ['aislamiento'] } },
+  bicep_curls: { carpeta: 'otros-sin-barra', ejercicio: 'curl de bíceps con mancuernas', app: { nombre: 'Curl de bíceps con mancuernas', grupos_musculares: ['biceps'], tipo: ['aislamiento'] } },
+  lateral_shoulder_raises: { carpeta: 'otros-sin-barra', ejercicio: 'elevaciones laterales con mancuernas', app: { nombre: 'Elevaciones laterales', grupos_musculares: ['deltoides'], tipo: ['aislamiento'] } },
+  jumping_jacks: { carpeta: 'otros-sin-barra', ejercicio: 'jumping jacks', app: { nombre: 'Jumping jacks', grupos_musculares: [], tipo: [] } },
+};
+
+const videos = [];
+// (ya está hecho si existe y se puede leer: un corte a medias no cuenta)
+const hecho = (f) => { if (arg.rehacer || !existsSync(f) || statSync(f).size < 1000) return false; try { return sondear(f).dur > 0; } catch { return false; } };
+// (lo que se usa tal cual no ocupa dos veces: un enlace duro al original; si no se puede, una copia)
+function copiar(a, b) { rmSync(b, { force: true }); try { linkSync(a, b); } catch { copyFileSync(a, b); } }
+function ffmpeg(args) { const r = spawnSync('ffmpeg', ['-v', 'error', '-nostdin', '-y', ...args], { encoding: 'utf8' }); if (r.status !== 0) throw new Error(`ffmpeg: ${String(r.stderr).trim().split('\n').pop()}`); }
+function datos(f) { const s = sondear(f); return { w: s.w, h: s.h, fps: s.fps, dur: s.dur, codec: s.codec }; }
+
+// ---------------------------------------------------------------- MM-Fit: una serie por etiqueta del propio conjunto
+function mmfit() {
+  const dir = join(ORIGINALES, 'mm-fit');
+  if (!existsSync(dir)) return;
+  for (const f of readdirSync(dir).filter((x) => /^w\d+_rgb\.mp4$/.test(x)).sort()) {
+    const w = f.slice(0, 3), etiquetas = join(dir, 'labels', `${w}_labels.csv`);
+    if (!existsSync(etiquetas)) { console.log(`· ${f}: sin etiquetas, no se usa`); continue; }
+    const orig = join(dir, f); let o;
+    try { o = sondear(orig); } catch (e) { console.log(`· ${f}: ${e.message}`); continue; }
+    const filas = leerCsv(readFileSync(etiquetas, 'utf8')).filter((r) => r.length >= 4).map((r) => ({ a: Number(r[0]), b: Number(r[1]), reps: Number(r[2]), ej: r[3].trim() }));
+    filas.forEach((s, i) => {
+      const cfg = EJ[s.ej]; if (!cfg) return;
+      const ini = s.a / o.fps, fin = (s.b + 1) / o.fps;
+      const antes = i > 0 ? (filas[i - 1].b + 1) / o.fps : 0, despues = i + 1 < filas.length ? filas[i + 1].a / o.fps : o.dur;
+      if (fin > o.dur + 0.5) { console.log(`· ${w} serie ${i + 1}: la etiqueta acaba después del vídeo, no se usa`); return; }
+      const t0 = r3(Math.max(ini - MARGEN, (antes + ini) / 2, 0)), t1 = r3(Math.min(fin + MARGEN, (fin + despues) / 2, o.dur));
+      const id = `mmfit-${w}-s${String(i + 1).padStart(2, '0')}-${s.ej.replace(/_/g, '-')}`;
+      const destino = join(asegurar(join(VIDEOS, cfg.carpeta)), `${id}.mp4`);
+      if (!hecho(destino)) ffmpeg(['-ss', String(t0), '-i', orig, '-t', String(r3(t1 - t0)), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', '-movflags', '+faststart', destino]);
+      videos.push({
+        id, archivo: `${cfg.carpeta}/${id}.mp4`, ...fuente('mm-fit'), original: `mm-fit/${f}`, recorte: { t0, t1 },
+        ejercicio: cfg.ejercicio, ejercicio_app: cfg.app, etiqueta_fuente: s.ej, ...datos(destino),
+        serie: { ini: r2(ini - t0), fin: r2(fin - t0) },
+        reps: { completas: s.reps, incompletas: null, origen: 'etiqueta del conjunto MM-Fit (anotada por sus autores)' },
+        barra: false, kg: null, rpe: null, rir: null, atleta: `mmfit-${w}`,
+      });
+    });
+    console.log(`· MM-Fit ${w}: ${filas.length} series`);
+  }
+}
+
+// ---------------------------------------------------------------- MM-CleanJerk: una serie por archivo, de frente y de lado
+function cj() {
+  const dir = join(ORIGINALES, 'mm-cleanjerk'), zip = join(dir, 'Videos.zip'), fuera = join(dir, 'videos');
+  if (!existsSync(join(dir, 'datos/sets_summary.csv'))) return;
+  if (existsSync(zip) && !existsSync(fuera)) { const r = spawnSync('unzip', ['-q', '-o', zip, '-d', dir]); if (r.status !== 0) console.log('· MM-CleanJerk: Videos.zip no se puede abrir (¿descarga a medias?)'); }
+  if (!existsSync(fuera)) return;
+  const tabla = (f) => { const [cab, ...filas] = leerCsv(readFileSync(join(dir, 'datos', f), 'utf8')); return filas.filter((r) => r.length === cab.length).map((r) => Object.fromEntries(cab.map((c, i) => [c, r[i]]))); };
+  const series = Object.fromEntries(tabla('sets_summary.csv').map((s) => [s.set_id, s]));
+  const marcas = tabla('phase_markers_summary.csv');
+  const carpeta = 'dos-tiempos-con-barra';
+  for (const f of readdirSync(fuera).filter((x) => /^set_\d+_(front|side)\.mp4$/.test(x)).sort()) {
+    const set = f.slice(0, 8), vista = /front/.test(f) ? 'frente' : 'lado', s = series[set]; if (!s) continue;
+    const id = `cj-${set.slice(4)}-${vista}`, destino = join(asegurar(join(VIDEOS, carpeta)), `${id}.mp4`);
+    if (!hecho(destino)) copiar(join(fuera, f), destino);
+    // cada levantamiento, con las marcas de consenso de los tres anotadores del conjunto (s desde el principio del vídeo)
+    const lev = {};
+    for (const m of marcas) if (m.set_id === set) (lev[m.lift_id] ||= {})[m.marker_name] = r3(Number(m.frame) / 30);
+    const levantamientos = Object.keys(lev).sort((a, b) => a - b).map((k) => lev[k]);
+    videos.push({
+      id, archivo: `${carpeta}/${id}.mp4`, ...fuente('mm-cleanjerk'), original: `mm-cleanjerk/videos/${f}`, recorte: null,
+      ejercicio: 'dos tiempos (cargada y envión) con barra olímpica', ejercicio_app: { nombre: 'Dos tiempos', grupos_musculares: [], tipo: ['multiarticular'] }, etiqueta_fuente: 'clean_and_jerk',
+      ...datos(destino), vista, vista_origen: 'nombre del archivo en el conjunto (front/side)', pareja: `cj-${set.slice(4)}-${vista === 'lado' ? 'frente' : 'lado'}`,
+      serie: levantamientos.length ? { ini: levantamientos[0].setup ?? levantamientos[0].start, fin: levantamientos.at(-1).post_rest ?? levantamientos.at(-1).end } : null,
+      reps: { completas: Number(s.lifts_total), incompletas: null, origen: 'lifts_total y marcas de fase de tres anotadores del conjunto MM-CleanJerk' },
+      levantamientos, barra: true, kg: Number(s.load_kg), rpe: null, rir: null, atleta: `cj-${s.participant_id}`,
+    });
+  }
+  console.log(`· MM-CleanJerk: ${videos.filter((v) => v.fuente === 'mm-cleanjerk').length} vídeos`);
+}
+
+// ---------------------------------------------------------------- Press landmine con GymAware (vídeos de demostración del conjunto)
+function lp() {
+  const dir = join(ORIGINALES, 'landmine/datos/LP_data');
+  if (!existsSync(dir)) return;
+  const carpeta = 'press-landmine-con-barra';
+  for (const n of ['001', '002', '003', '050']) {
+    const orig = ['MP4', 'MTS'].map((e) => join(dir, 'LP_yolo_python/demo', `${n}.${e}`)).find((x) => existsSync(x)); if (!orig) continue;
+    const id = `lp-${n}`, destino = join(asegurar(join(VIDEOS, carpeta)), `${id}.mp4`);
+    // (el .MTS de la cámara se cambia de contenedor, sin volver a comprimir; los .MP4 se copian)
+    if (!hecho(destino)) { if (/\.MTS$/.test(orig)) ffmpeg(['-i', orig, '-an', '-c:v', 'copy', '-movflags', '+faststart', destino]); else copiar(orig, destino); }
+    // GymAware (encóder lineal): velocidad media y pico de la fase concéntrica de cada repetición. Sin nombres: solo las cifras
+    let gym = null; const csv = join(dir, 'GymAware_rawdata', `${n}.csv`);
+    if (existsSync(csv)) {
+      const filas = leerCsv(readFileSync(csv, 'utf8')), cab = filas.find((r) => r[0] === 'Row Type') || [];
+      const iM = cab.findIndex((c) => /Conc Mean Velocity/.test(c)), iP = cab.findIndex((c) => /Conc Peak Velocity/.test(c));
+      const kg = Number((/total weight \(kg\): ([\d.]+)/.exec(filas[0].join(',')) || [])[1]);
+      gym = { kg: Number.isFinite(kg) ? kg : null, reps: filas.filter((r) => r[0] === 'Rep').map((r) => ({ vm: Number(r[iM]), vp: Number(r[iP]) })) };
+    }
+    videos.push({
+      id, archivo: `${carpeta}/${id}.mp4`, ...fuente('landmine'), original: `landmine/datos/LP_data/LP_yolo_python/demo/${basename(orig)}`, recorte: null,
+      ejercicio: 'press landmine a una mano', ejercicio_app: { nombre: 'Press landmine', grupos_musculares: ['deltoides', 'pectoral'], tipo: ['multiarticular'] }, etiqueta_fuente: 'Landmine Throw (Right)',
+      ...datos(destino), serie: null,
+      reps: { completas: gym ? gym.reps.length : null, incompletas: null, origen: 'repeticiones registradas por el encóder GymAware del mismo ensayo (por número de ensayo)' },
+      gymaware: gym, barra: true, kg: gym?.kg ?? null, rpe: null, rir: null, atleta: `lp-${n}`,
+    });
+  }
+  console.log(`· Landmine: ${videos.filter((v) => v.fuente === 'landmine').length} vídeos`);
+}
+
+// ---------------------------------------------------------------- Wikimedia Commons: lo que diga anotaciones/commons.json
+function commons() {
+  const lista = leerJson(join(ANOTACIONES, 'commons.json'))?.videos || [];
+  for (const c of lista) {
+    const orig = join(ORIGINALES, 'commons', c.archivo_original); if (!existsSync(orig)) { console.log(`· Commons: falta ${c.archivo_original}`); continue; }
+    const destino = join(asegurar(join(VIDEOS, c.carpeta)), `${c.id}.mp4`);
+    // (WebM/Ogg → MP4 H.264 con los mismos fotogramas y tiempos; sin interpolar)
+    if (!hecho(destino)) ffmpeg(['-i', orig, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-movflags', '+faststart', destino]);
+    videos.push({ id: c.id, archivo: `${c.carpeta}/${c.id}.mp4`, fuente: 'commons', url: c.url, autor: c.autor, licencia: c.licencia, original: `commons/${c.archivo_original}`, recorte: null,
+      ejercicio: c.ejercicio, ejercicio_app: c.ejercicio_app, etiqueta_fuente: null, ...datos(destino), serie: null, reps: { completas: null, incompletas: null, origen: null }, barra: c.barra ?? null, kg: null, rpe: null, rir: null, atleta: c.atleta || c.id });
+  }
+  if (lista.length) console.log(`· Commons: ${videos.filter((v) => v.fuente === 'commons').length} vídeos`);
+}
+
+const solo = arg.solo ? String(arg.solo).split(',') : null;
+const previo = leerJson(RUTA_MANIFIESTO)?.videos || [];
+for (const [k, f] of [['mmfit', mmfit], ['cj', cj], ['lp', lp], ['commons', commons]]) {
+  if (!solo || solo.includes(k)) f();
+  else videos.push(...previo.filter((v) => ({ mmfit: 'mm-fit', cj: 'mm-cleanjerk', lp: 'landmine', commons: 'commons' })[k] === v.fuente));
+}
+videos.sort((a, b) => a.id.localeCompare(b.id));
+escribirJson(RUTA_MANIFIESTO, { hecho: new Date().toISOString(), videos });
+
+// ---------------------------------------------------------------- el manifiesto completo, con las anotaciones a mano
+// anotaciones/*.json: { anotador, metodo, videos: { <id>: { vista, reps, reps_t, preparacion, disco, limitaciones, dudosa, … } } }
+const notas = {};
+if (existsSync(ANOTACIONES)) for (const f of readdirSync(ANOTACIONES).filter((x) => x.endsWith('.json') && x !== 'commons.json').sort()) {
+  const j = leerJson(join(ANOTACIONES, f));
+  for (const [id, a] of Object.entries(j.videos || {})) notas[id] = { ...(notas[id] || {}), ...a, anotado_en: [...(notas[id]?.anotado_en || []), f] };
+}
+const esNum = (x) => typeof x === 'number' && Number.isFinite(x);
+const completo = videos.map((v) => {
+  const a = notas[v.id] || {};
+  // el disco, fotograma a fotograma (anotaciones/disco.json): si lo lleva la barra, cómo se ve y dónde está en cada momento anotado
+  const fts = a.fotogramas || null, conDisco = fts ? fts.filter((p) => p.disco?.presente) : [];
+  const disco = fts ? { visible: conDisco[0]?.disco.visible ?? null, posiciones: conDisco.filter((p) => esNum(p.disco.x)).map((p) => ({ t: p.t, x: p.disco.x, y: p.disco.y, r: p.disco.r })), otros_objetos_redondos: [...new Set(fts.flatMap((p) => (p.otros || []).map((o) => o.que)))], nota: a.nota ?? null } : null;
+  return {
+    id: v.id, archivo: `local/videos/${v.archivo}`, fuente: v.fuente, url: v.url, autor: v.autor, licencia: v.licencia, original: v.original, recorte_del_original: v.recorte,
+    ejercicio: v.ejercicio, vista: a.vista ?? v.vista ?? null, vista_origen: a.vista ? 'anotación visual' : v.vista_origen ?? null, resolucion: `${v.w}x${v.h}`, fps: v.fps, duracion_s: v.dur,
+    reps_completas: a.reps?.completas ?? v.reps.completas, reps_incompletas: a.reps?.incompletas ?? v.reps.incompletas, reps_origen: a.reps?.origen ?? v.reps.origen,
+    serie_ini_s: v.serie?.ini ?? null, serie_fin_s: v.serie?.fin ?? null,
+    reps_t: a.reps_t ?? (v.levantamientos ? v.levantamientos.map((l) => [l.first_pull, l.descend]) : null), reps_t_origen: a.reps_t ? 'anotación visual' : v.levantamientos ? 'marcas del conjunto: del despegue (first_pull) a empezar a bajar la barra (descend)' : null,
+    preparacion: a.preparacion ?? null,
+    barra_con_discos: fts ? conDisco.length > 0 : v.barra === false ? false : null, barra_origen: fts ? 'anotación visual' : v.barra === false ? 'descripción del conjunto (sin barra)' : null, disco,
+    repeticiones_comprobadas_a_ojo: a.reps_comprobadas ?? null,
+    kg: v.kg, rpe: v.rpe, rir: v.rir, atleta: v.atleta, pareja: v.pareja ?? null,
+    limitaciones: a.limitaciones ?? FUENTES[v.fuente]?.limitaciones ?? null,
+    dudosa: [a.dudosa, a.vista_dudosa && `vista: ${a.vista_dudosa}`, ...(fts || []).map((p) => p.dudosa)].filter(Boolean).join('; ') || null, anotado_en: a.anotado_en ?? null,
+  };
+});
+escribirJson(join(BANCO, 'manifiesto.json'), { nota: 'Lo escribe scripts/preparar.mjs con lo que dice cada fuente y las anotaciones de anotaciones/*.json. Los vídeos están en local/ (no se suben).', videos: completo });
+writeFileSync(join(BANCO, 'manifiesto.csv'), aCsv(completo, Object.keys(completo[0] || { id: 1 })));
+console.log(`${videos.length} vídeos en local/manifiesto.json · manifiesto.json y manifiesto.csv actualizados`);

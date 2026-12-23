@@ -1,0 +1,498 @@
+{
+ "anotador": "Claude (anotación visual)",
+ "metodo": "MM-Fit: la vista (frente, lado o 45, en diagonal) se anotó mirando UN fotograma de cada ejercicio de cada entrenamiento; se da por hecho que todas las series de ese ejercicio en ese entrenamiento se grabaron igual. Es una clasificación gruesa: marcadas como dudosas las que quedan entre dos vistas. En MM-CleanJerk la vista (frente o lado) la da el propio conjunto, con dos cámaras a la vez.",
+ "videos": {
+  "mmfit-w16-s01-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s02-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s03-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s04-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s05-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s06-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s07-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s08-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s09-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s10-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s11-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s12-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s13-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s14-dumbbell-rows": {
+   "vista": "45"
+  },
+  "mmfit-w16-s15-dumbbell-rows": {
+   "vista": "45"
+  },
+  "mmfit-w16-s16-dumbbell-rows": {
+   "vista": "45"
+  },
+  "mmfit-w16-s17-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s18-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s19-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s20-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w16-s21-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s22-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s23-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s24-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s25-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s26-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s27-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s28-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s29-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s30-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s31-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s32-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w16-s33-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s01-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s02-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s03-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s04-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s05-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s06-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s07-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s08-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s09-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s10-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s11-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s12-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s13-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s14-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s15-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w17-s16-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w17-s17-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w17-s18-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s19-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s20-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s21-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w17-s22-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s23-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s24-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s25-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s26-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s27-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s28-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s29-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s30-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s31-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s32-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s33-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w17-s34-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s01-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s02-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s03-squats": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s04-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s05-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s06-pushups": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s07-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s08-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s09-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s10-lunges": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s11-lunges": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s12-lunges": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s13-dumbbell-rows": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s14-dumbbell-rows": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s15-dumbbell-rows": {
+   "vista": "lado"
+  },
+  "mmfit-w18-s16-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w18-s17-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w18-s18-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w18-s19-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s20-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s21-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s22-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s23-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s24-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s25-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s26-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s27-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s28-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s29-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w18-s30-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s01-squats": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s02-squats": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s03-squats": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s04-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s05-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s06-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s07-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s08-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s09-dumbbell-shoulder-press": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s10-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w19-s11-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w19-s12-lunges": {
+   "vista": "lado"
+  },
+  "mmfit-w19-s13-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s14-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s15-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s16-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s17-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s18-situps": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w19-s19-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s20-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s21-tricep-extensions": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s22-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s23-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s24-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s25-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w19-s26-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s01-squats": {
+   "vista": "45"
+  },
+  "mmfit-w20-s02-squats": {
+   "vista": "45"
+  },
+  "mmfit-w20-s03-squats": {
+   "vista": "45"
+  },
+  "mmfit-w20-s04-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s05-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s06-pushups": {
+   "vista": "lado",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s07-lunges": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s08-lunges": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s09-lunges": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s10-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s11-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s12-dumbbell-rows": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s13-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w20-s14-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w20-s15-situps": {
+   "vista": "lado"
+  },
+  "mmfit-w20-s16-tricep-extensions": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s17-tricep-extensions": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s18-tricep-extensions": {
+   "vista": "45",
+   "vista_dudosa": "entre dos vistas (en diagonal)"
+  },
+  "mmfit-w20-s19-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s20-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s21-bicep-curls": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s22-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s23-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s24-lateral-shoulder-raises": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s25-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s26-jumping-jacks": {
+   "vista": "frente"
+  },
+  "mmfit-w20-s27-jumping-jacks": {
+   "vista": "frente"
+  },
+  "cm-sq-fitnessscape": {
+   "vista": "45"
+  },
+  "cm-sq-yourmove": {
+   "vista": "45"
+  },
+  "cm-pb-fitnessscape": {
+   "vista": "45"
+  },
+  "cm-pi-fitnessscape": {
+   "vista": "45"
+  }
+ }
+}

@@ -27,8 +27,8 @@ const kpDe = (y, { punto = 'cadera', ruido = 0.004, ve = true }) => {
   if (punto === 'cadera') { pon(23, 0.5, y); pon(11, 0.5, y - 0.2); pon(15, 0.5, y - 0.18); } else if (punto === 'muneca') pon(15, 0.5, y); else pon(11, 0.5, y);
   return kp;
 };
-function correr(s, ej, { hz = 9, ruido, falta = 0, punto } = {}) {
-  const c = crearContador({ ejercicio: ej }); const vio = []; let ultimo = 0;
+function correr(s, ej, { hz = 9, ruido, falta = 0, punto, experimental } = {}) {
+  const c = crearContador({ ejercicio: ej, experimental }); const vio = []; let ultimo = 0;
   for (let t = 0; t < s.dur; t += 1 / hz + azar() * 0.02) { const r = c.poner(t, kpDe(s.en(t), { punto, ruido, ve: azar() + 0.5 >= falta })); if (r.n !== ultimo) { vio.push([t, r.n]); ultimo = r.n; } }
   return { vivo: ultimo, vio, fin: c.acabar(s.dur) };
 }
@@ -57,5 +57,31 @@ check(nadie.acabar(4).n === 0 && nadie.poner(5, null).listo === false, 'sin nadi
 check(correr(serie({ n: 5, rom: 0.15 }), { nombre: 'Prensa' }, { punto: 'cadera' }).vivo >= 4, 'un ejercicio que no es un básico: sigue lo que más se mueve');
 const t0 = performance.now(); correr(serie({ n: 25, espera: 3 }), SQ, { punto: 'cadera', hz: 10 }); const ms = performance.now() - t0;
 check(ms < 6000, `una serie de 25 (90 s) se calcula en ${Math.round(ms)} ms en total`);
+
+// ---------------------------------------------------------------- (23/12/2026) modo experimental: manos quietas y cambios de postura
+// De pie, se echa al suelo, hace la serie y se levanta: el hombro recorre mucho más al colocarse que en cada repetición
+function conPostura(s, { de = 0.3, antes = 4, baja = 1.5, sube = 1.5, luego = 3 } = {}) {
+  const y0 = s.en(0), y1 = s.en(s.dur), T = antes + baja;
+  const suave = (a, b, k) => a + (b - a) * (0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, k))) / 2);
+  const en = (x) => (x < antes ? de : x < T ? suave(de, y0, (x - antes) / baja) : x < T + s.dur ? s.en(x - T) : x < T + s.dur + sube ? suave(y1, de, (x - T - s.dur) / sube) : de);
+  return { en, dur: T + s.dur + sube + luego, fin: T + s.dur };
+}
+const FLEX = { nombre: 'Flexiones' };
+const flexiones = () => conPostura(serie({ n: 10, alto: 0.8, rom: 0.13, baja: 0.9, pausa: 0.1, sube: 0.8, arriba: 0.3, espera: 1, luego: 1 }));
+sem = 11; const fl0 = correr(flexiones(), FLEX, { punto: 'hombro' });
+sem = 11; const fl1 = correr(flexiones(), FLEX, { punto: 'hombro', experimental: true });
+check(fl0.fin.n <= 1, `sin pedirlo, todo sigue como estaba: las flexiones se quedan en ${fl0.fin.n} (lo que se ha visto con vídeos reales)`);
+check(fl1.fin.n === 10 && fl1.vivo === 10, `experimental: diez flexiones, echándose al suelo y levantándose después → ${fl1.fin.n} (${fl1.vivo} en pantalla)`);
+const enLaSerie = fl1.vio.filter(([t]) => t <= flexiones().fin + 0.5).at(-1)?.[1] || 0;
+check(enLaSerie >= 9, `experimental: las va contando durante la serie, no al levantarse (${enLaSerie} al acabar la décima)`);
+check(fl1.fin.recorte && fl1.fin.recorte.desde >= 4 && fl1.fin.recorte.hasta <= flexiones().dur - 2, 'experimental: el recorte propuesto deja fuera el rato de pie de antes y el de después');
+let iguales = 0;
+for (const [, a, ej, o] of CASOS) { sem = 5; const x = correr(serie(a), ej, o); sem = 5; const y = correr(serie(a), ej, { ...o, experimental: true }); if (x.fin.n === y.fin.n && x.vivo === y.vivo) iguales++; }
+check(iguales === CASOS.length, `experimental: los ${CASOS.length} casos de siempre dan lo mismo (${iguales})`);
+// un doble pesado con la persona moviéndose un poco antes: no se inventa una serie donde no la hay
+const doble = serie({ n: 2, baja: 2, pausa: 0.4, sube: 2.2, arriba: 1.5, rom: 0.25, espera: 1, luego: 3 });
+const inquieto = { dur: doble.dur + 9, en: (x) => (x < 9 ? 0.45 + 0.012 * Math.sin(x * 4) : doble.en(x - 9)) };
+sem = 3; const d0 = correr(inquieto, SQ, {}); sem = 3; const d1 = correr(inquieto, SQ, { experimental: true });
+check(d0.fin.n === 2 && d1.fin.n === 2, `experimental: un doble pesado, moviéndose un poco antes, sigue siendo ${d1.fin.n}`);
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
