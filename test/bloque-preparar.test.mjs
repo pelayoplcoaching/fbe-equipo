@@ -87,7 +87,7 @@ console.log('El bloque');
 }
 {
   const r = prepararBloque({ ...base, respuestas: resp({ enviado: null }) });
-  check(r.plantilla.id === 'suya' && !r.contesta && r.avisos[0].clave === 'sin_responder' && r.total.antes === r.total.despues, 'sin contestar: su bloque de ahora, avisado');
+  check(r.plantilla.id === 'suya' && !r.contesta && /^No ha contestado/.test(r.porque[0]) && r.total.antes === r.total.despues, 'sin contestar: su bloque de ahora, avisado');
   const n = prepararBloque({ ...base, respuestas: null, semanas: [] });
   check(n && n.plantilla.id !== 'suya' && n.avisos.some((a) => a.clave === 'sin_historial'), 'ni contesta ni tiene semanas: una plantilla tal cual, avisado');
   check(prepararBloque({ ejercicios: E }) === null, 'sin plantillas ni semanas, nada');

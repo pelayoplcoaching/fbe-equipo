@@ -20,6 +20,23 @@ export async function guardarMarcas(b, atletaId, grupo, marcas, ids) {
   if (!(await guardarArbol(b, atletaId, claveEjercicios(grupo), paraGuardarMarcas(marcas, ids)))) throw new Error('No se ha podido guardar. Prueba otra vez en un momento.');
 }
 
+// Su bloque nuevo, ya publicado y aún sin empezar (o null) → { id, nombre, semana }
+export async function bloqueListo(b, atletaId, hoy) {
+  if (hoy >= BLOQUE.inicio) return null;
+  const xs = await b.select('bloques', { eq: { atleta_id: atletaId, es_plantilla: false, estado: 'planificado', fecha_inicio: BLOQUE.inicio }, cols: 'id,nombre' });
+  if (!xs.length) return null;
+  const [w] = await b.select('semanas', { in: { bloque_id: xs.map((x) => x.id) }, eq: { numero: 1, programacion: 'programada' }, cols: 'id,bloque_id,nota_coach' });
+  return w ? { ...xs.find((x) => x.id === w.bloque_id), semana: w } : null;
+}
+// Sus sesiones, con los ejercicios: [{ id, nombre, ejercicios: [{ nombre, series, reps_min, reps_max, rpe }] }]
+export async function sesionesDelNuevo(b, semanaId) {
+  const ss = await b.select('sesiones', { eq: { semana_id: semanaId }, order: [['orden', 'asc']], cols: 'id,nombre,orden,dia_previsto' });
+  const ps = ss.length ? await b.select('sesion_ejercicios', { in: { sesion_id: ss.map((s) => s.id) }, order: [['orden', 'asc']], cols: 'id,sesion_id,ejercicio_id,orden,series,reps_min,reps_max,rpe_objetivo' }) : [];
+  const ids = [...new Set(ps.map((p) => p.ejercicio_id))];
+  const E = Object.fromEntries((ids.length ? await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre' }) : []).map((e) => [e.id, e.nombre]));
+  return ss.map((s) => ({ ...s, ejercicios: ps.filter((p) => p.sesion_id === s.id).map((p) => ({ ...p, nombre: E[p.ejercicio_id] || 'Ejercicio' })) }));
+}
+
 // Los ejercicios que hace ahora y cuántos días entrena: lo pautado en sus últimas semanas publicadas (seis semanas hacia atrás)
 export async function loQueHaceAhora(b, atletaId, hoy) {
   const bloques = await b.select('bloques', { eq: { atleta_id: atletaId, es_plantilla: false }, cols: 'id,estado' });

@@ -1,0 +1,20 @@
+/* (23/12/2026) «Bloques nuevos», la app del coach (ui/coach/BloquesNuevos.jsx). (:not(#n): que viaje con su trozo) */
+.bqc-tarjeta:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); }
+.bqc-tarjeta:not(#n) > svg { color: var(--morado); }
+.bqc-lista:not(#n) > li { border-top: var(--filo-fino) solid var(--linea); }
+.bqc-lista:not(#n) > li:first-child { border-top: 0; }
+.bqc-fila:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-10) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.bqc-fila:not(#n) > svg { color: var(--tinta-3); }
+.bqc-porque:not(#n) { margin: var(--esp-8) 0 0; padding-inline-start: var(--esp-18); }
+.bqc-avisos:not(#n) > strong { display: flex; align-items: center; gap: var(--esp-8); }
+.bqc-avisos:not(#n) > ul { margin: 0; padding-inline-start: var(--esp-18); }
+.bqc-dias:not(#n) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: var(--esp-12); align-items: start; }
+.bqc-ejs:not(#n) { display: grid; gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+.bqc-ejs:not(#n) > li { display: grid; gap: var(--esp-2); }
+.bqc-marca:not(#n) { margin-inline-start: var(--esp-8); }
+.bqc-letra:not(#n) { margin-inline-end: var(--esp-6); color: var(--morado); font-weight: 700; }
+.bqc-tabla:not(#n) { width: 100%; max-width: 460px; border-collapse: collapse; }
+.bqc-tabla:not(#n) th { font-weight: 500; text-align: start; }
+.bqc-tabla:not(#n) td, .bqc-tabla:not(#n) thead th:not(:first-child) { text-align: end; }
+.bqc-tabla:not(#n) tr > * { padding: var(--esp-6) 0; border-bottom: var(--filo-fino) solid var(--linea); }
+.bqc-tabla:not(#n) [data-cambia] > *, .bqc-tabla:not(#n) tfoot > tr > * { font-weight: 700; }

@@ -12,6 +12,8 @@ import { NOMBRE_GUARDADAS } from './api.js';
 const agrupar = (xs, k) => { const o = {}; for (const x of xs || []) (o[x[k]] ||= []).push(x); return o; };
 const COLS_PAUTA = 'sesion_id,ejercicio_id,orden,series,reps_min,reps_max,prioridad,superserie,descanso_seg,tempo,variante,notas_coach';
 export const NOTA_SEMANA_1 = 'Primera semana del bloque: los básicos, a RPE 6-7; los accesorios, a RPE 8. Elige tú los kilos y apunta lo que haces: con eso se programa la segunda.';
+// (los que llevan seguimiento de entrenamiento: ni quien va por su cuenta, ni solo nutrición, ni la ficha del propio coach)
+const llevaSeguimiento = (a, yo) => a.modalidad !== 'por_su_cuenta' && a.servicio !== 'nutricion' && (!a.perfil_id || a.perfil_id !== yo);
 const vivo = (x) => x.estado !== 'cancelado';
 const esDelBloque = (x, B = BLOQUE) => vivo(x) && !!x.fecha_inicio && lunesDe(x.fecha_inicio) === B.inicio;
 
@@ -24,8 +26,7 @@ export async function leerParaPreparar(api, b, hoy, { soloAtleta = null } = {}) 
     b.select('atletas', { eq: { estado: 'activo', ...(soloAtleta ? { id: soloAtleta } : {}) }, order: [['nombre', 'asc']] }),
     api.biblioteca(), api.plantillas(), api.personalAtletas().catch(() => []),
   ]);
-  // (los que llevan seguimiento de entrenamiento: ni quien va por su cuenta, ni solo nutrición, ni la ficha del propio coach)
-  const atletas = todos.filter((a) => a.modalidad !== 'por_su_cuenta' && a.servicio !== 'nutricion' && (!a.perfil_id || a.perfil_id !== yo));
+  const atletas = todos.filter((a) => llevaSeguimiento(a, yo));
   const ids = atletas.map((a) => a.id);
   const ejercicios = Object.fromEntries(biblioteca.map((e) => [e.id, e]));
   if (!ids.length) return { atletas: [], ejercicios, plantillas: [] };
@@ -74,6 +75,19 @@ export async function leerParaPreparar(api, b, hoy, { soloAtleta = null } = {}) 
       };
     }),
   };
+}
+
+// Para la tarjeta de Atletas: cuántos han contestado y cuántos bloques hay en borrador y publicados
+export async function cuentaBloques(b) {
+  const yo = b.auth?.sesion?.()?.user?.id || null;
+  const ids = new Set((await b.select('atletas', { eq: { estado: 'activo' } })).filter((a) => llevaSeguimiento(a, yo)).map((a) => a.id));
+  const [resp, bloques] = await Promise.all([
+    b.select('esencial_arbol', { eq: { clave: claveBloque() }, cols: 'atleta_id,clave,valor' }).catch(() => []),
+    b.select('bloques', { eq: { es_plantilla: false, fecha_inicio: BLOQUE.inicio }, cols: 'id,atleta_id,estado' }),
+  ]);
+  const nuevos = bloques.filter((x) => vivo(x) && ids.has(x.atleta_id));
+  const listas = nuevos.length ? await b.select('semanas', { in: { bloque_id: nuevos.map((x) => x.id) }, eq: { numero: 1, programacion: 'programada' }, cols: 'bloque_id' }) : [];
+  return { total: ids.size, contestan: resp.filter((x) => ids.has(x.atleta_id) && x.valor?.enviado).length, borradores: nuevos.length - listas.length, publicados: listas.length };
 }
 
 // Guarda el bloque preparado como borrador: sus semanas (la primera, con sus sesiones; las demás, vacías). Si algo falla a medias,
@@ -134,13 +148,19 @@ export async function borrarBorrador(b, bloqueId) {
   if (ws.length) throw new Error('Está publicado: quítale antes la publicación.');
   await b.delete('bloques', { eq: { id: bloqueId } });
 }
-// Llegado su lunes, los publicados pasan a ser el bloque activo (y el de antes, a finalizado) → cuántos
-export async function activarLosQueEmpiezan(api, b, hoy) {
-  if (hoy < BLOQUE.inicio) return 0;
-  const xs = (await b.select('bloques', { eq: { es_plantilla: false, estado: 'planificado', fecha_inicio: BLOQUE.inicio }, cols: 'id,atleta_id' }));
+// Llegado su lunes, los publicados pasan a ser el bloque activo (y el de antes, a finalizado) → cuántos. Para cualquier bloque que
+// empiece desde el 4/1/2027 (como api.programa, que ya se lo enseña al atleta ese día)
+export const DESDE_ENTRA_SOLO = '2027-01-04';
+export async function activarLosQueEmpiezan(api, b, hoy, desde = DESDE_ENTRA_SOLO) {
+  if (hoy < desde) return 0;
+  const xs = (await b.select('bloques', { eq: { es_plantilla: false, estado: 'planificado' }, gte: { fecha_inicio: desde }, cols: 'id,atleta_id,fecha_inicio' })).filter((x) => x.fecha_inicio <= hoy);
   if (!xs.length) return 0;
-  const listas = new Set((await b.select('semanas', { in: { bloque_id: xs.map((x) => x.id) }, eq: { numero: 1, programacion: 'programada' }, cols: 'bloque_id' })).map((w) => w.bloque_id));
+  const [ws, activos] = await Promise.all([
+    b.select('semanas', { in: { bloque_id: xs.map((x) => x.id) }, eq: { programacion: 'programada' }, cols: 'bloque_id' }),
+    b.select('bloques', { in: { atleta_id: xs.map((x) => x.atleta_id), estado: ['activo', 'ajustado'] }, eq: { es_plantilla: false }, cols: 'atleta_id,fecha_inicio' }),
+  ]);
+  const listas = new Set(ws.map((w) => w.bloque_id));
   let n = 0;
-  for (const x of xs) if (listas.has(x.id)) { await api.activarBloque(x.id, x.atleta_id); n += 1; }
+  for (const x of xs) if (listas.has(x.id) && !activos.some((y) => y.atleta_id === x.atleta_id && (y.fecha_inicio || '') >= x.fecha_inicio)) { await api.activarBloque(x.id, x.atleta_id); n += 1; }
   return n;
 }

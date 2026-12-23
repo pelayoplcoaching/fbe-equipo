@@ -4,7 +4,7 @@ import { VideosVistosAtleta } from '../Videos.jsx';
 import { cacheChat } from '../../datos/cacheChat.js';
 import { VERSION_LEGAL } from '../../legal-version.js';
 import { textoPrivacidadVista } from '../../logica/privacidad.js';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CumplimientoYBloques } from './Cumplimiento.jsx';
 import { PlanAnual } from './PlanAnual.jsx';   // (capítulo de periodización, entrega 3: el plan del año, con la 126)
 import { Actividad } from './Actividad.jsx';
@@ -177,8 +177,12 @@ function Programa({ atleta }) {
   const bloques = useCarga(() => api.bloquesDe(atleta.id), [atleta.id], { recuerdo: `bloques:${api.uid()}:${atleta.id}` });
   const [bloqueId, setBloqueId] = useState(null);
   const [nuevo, setNuevo] = useState(false);
+  // (23/12/2026) desde «Bloques nuevos»: el que se ha pedido abrir (puede no estar aún en la lista recordada)
+  const pedido = useRef(null);
+  useEffect(() => { try { pedido.current = sessionStorage.getItem('fbe-ver-bloque'); sessionStorage.removeItem('fbe-ver-bloque'); } catch { /* */ } }, []);
   useEffect(() => {
     if (!bloques.datos) return;
+    if (pedido.current && bloques.datos.some((b) => b.id === pedido.current)) { setBloqueId(pedido.current); pedido.current = null; return; }
     if (!bloqueId || !bloques.datos.some((b) => b.id === bloqueId)) {
       const activo = bloques.datos.find((b) => ['activo', 'ajustado'].includes(b.estado)) || bloques.datos[0];
       setBloqueId(activo?.id || null);

@@ -28,6 +28,7 @@ import './travesia.css';
 import './sonido.css';
 import './apuntes.css';
 import './bloque-nuevo.css';
+import './bloques-coach.css';
 import './visual.css';
 import './revision.css';
 import './atletas-lista.css';

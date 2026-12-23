@@ -449,6 +449,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     estructura(async () => { const r = await api.publicarSemana(w.id, true); celebrarPublicada(); return r; }, `Semana ${w.numero} publicada`).then((ok) => { if (ok) faltan.recargar(true); });
   }
   const ultimo = pila[pila.length - 1];
+  const entraSolo = bloque.fecha_inicio >= '2027-01-04' && bloque.fecha_inicio > hoyGuias();
 
   return (
     <div class="pila" onKeyDown={(e) => {
@@ -742,7 +743,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       {vistaAtleta && semana && <VistaAtleta semana={semana} sesiones={sesiones} pautas={d.pautas} ejercicios={ejercicios} alCerrar={() => setVistaAtleta(false)} />}
       {publicarEn && (
         <Hoja titulo="Este bloque aún no es el activo" alCerrar={() => setPublicarEn(null)}>
-          <p class="peq secundario">El atleta solo ve las semanas publicadas de su bloque activo. Si lo activas ahora, el bloque que tenía activo pasa a finalizado y en su programa verá este.</p>
+          {/* (23/12/2026) desde el 4/1/2027, el que aún no ha empezado entra solo ese día: no hace falta activarlo */}
+          <p class="peq secundario">{entraSolo ? `Empieza el ${fmtCorta(bloque.fecha_inicio)}. Si solo la publicas, sigue con el bloque de ahora hasta ese día y entonces le entra este.` : 'El atleta solo ve las semanas publicadas de su bloque activo. Si lo activas ahora, el bloque que tenía activo pasa a finalizado y en su programa verá este.'}</p>
           <div class="pila-s">
             <button class="btn btn-primario btn-grande" onClick={async () => {
               const w = publicarEn; setPublicarEn(null);
@@ -750,7 +752,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
             }}><Icono n="enviar" /> Publicar y activar este bloque</button>
             <button class="btn" onClick={async () => {
               const w = publicarEn; setPublicarEn(null);
-              await estructura(async () => { const r = await api.publicarSemana(w.id, true); celebrarPublicada(); return r; }, `Semana ${w.numero} publicada (el atleta la verá cuando actives el bloque)`);
+              await estructura(async () => { const r = await api.publicarSemana(w.id, true); celebrarPublicada(); return r; }, entraSolo ? `Semana ${w.numero} publicada: la verá el ${fmtCorta(bloque.fecha_inicio)}` : `Semana ${w.numero} publicada (el atleta la verá cuando actives el bloque)`);
             }}>Solo publicar</button>
           </div>
         </Hoja>

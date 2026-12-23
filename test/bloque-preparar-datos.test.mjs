@@ -7,14 +7,15 @@ import { guardarBloqueNuevo, guardarMarcas } from '../web/src/datos/api-bloque-n
 import { leerParaPreparar, guardarBorrador, publicarBloque, despublicarBloque, borrarBorrador, activarLosQueEmpiezan, nombreBloque, NOTA_SEMANA_1 } from '../web/src/datos/api-bloque-preparar.js';
 import { prepararBloque } from '../web/src/logica/bloque-preparar.js';
 import { BLOQUE } from '../web/src/logica/bloque-nuevo.js';
-import { hoyISO, sumarDias, lunesDe } from '../web/src/logica/fechas.js';
+import { hoyISO, sumarDias } from '../web/src/logica/fechas.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 const falla = async (f) => { try { await f(); return null; } catch (e) { return e.message; } };
-// (la demo vive en el día de hoy: el bloque de esta prueba, el lunes que viene)
+// (el reloj de la prueba, en el 29 de diciembre: el lunes que viene es el 4 de enero)
+const D0 = Date, corre = D0.parse('2026-12-29T10:00:00+01:00') - D0.now();
+globalThis.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(D0.now() + corre); } static now() { return D0.now() + corre; } };
 const hoy = hoyISO();
-Object.assign(BLOQUE, { inicio: sumarDias(lunesDe(hoy), 7), abre: sumarDias(hoy, -1), cambia: sumarDias(hoy, 2), cierra: sumarDias(hoy, 5) });
 const bd = crearBackendMemoria({ semilla: () => semillaDemo(hoyISO()), persistir: false }), api = crearApi(bd);
 
 await bd.auth.entrar('ana@fbe.demo', 'demo');
@@ -29,6 +30,7 @@ await bd.auth.entrar('pelayo@fbe.demo', 'demo');
 const t = await leerParaPreparar(api, bd, hoy);
 console.log('Lo de todos');
 {
+  check(hoy === '2026-12-29' && BLOQUE.inicio === '2027-01-04', 'es 29 de diciembre y el bloque empieza el lunes 4');
   const nombres = t.atletas.map((a) => a.nombre);
   check(nombres.includes('Ana López') && !nombres.includes('Marta Gil') && t.atletas.length >= 2, `los activos con seguimiento de entrenamiento [${nombres.join(', ')}]`);
   const a = t.atletas.find((x) => x.id === ana.id);

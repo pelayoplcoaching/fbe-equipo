@@ -33,6 +33,7 @@ import { mensajeInvitacion } from '../../logica/esencial-altas.js';
 import { perezoso } from '../perezoso.jsx';
 
 // (nutrición, tanda 5) «Nutrición del equipo», en su propio trozo: se pide al abrirla
+const TarjetaBloques = perezoso(() => import('./BloquesNuevos.jsx'), 'TarjetaBloques', { mientras: null });
 const HojaNutricionEquipo = perezoso(() => import('./NutricionEquipo.jsx'), 'HojaNutricionEquipo', { mientras: null });
 // (1.0.5, punto 9; migración 136) los que te piden un plan de carrera (sin la 136 o sin ninguna, nada)
 const PeticionesCarrera = perezoso(() => import('./CarreraPeticiones.jsx'), 'PeticionesCarrera', { mientras: null });
@@ -315,6 +316,8 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
       {/* (19/12/2026) «Tu año como coach», en diciembre y enero */}
       {/* (con su sitio guardado: llega después de la lista y, si no, empujaba la página) */}
       <Reserva id="panel-anio-coach" cargando={cargando}>{!cargando && <TarjetaAnioCoach />}</Reserva>
+      {/* (23/12/2026) los bloques nuevos de todos, a la vez */}
+      {!cargando && <TarjetaBloques />}
       {/* (personalización 3, tanda 9) los hitos que merecen algo de verdad (un año, el día de su meta) */}
       {!cargando && <EnviosPendientes lista={lista} abrir={abrir} />}
       <ErrorCaja error={res.error} reintentar={res.recargar} />

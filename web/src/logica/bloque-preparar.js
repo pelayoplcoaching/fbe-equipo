@@ -19,6 +19,7 @@ import { sumarDias } from './fechas.js';
 
 export const RPE_BASICO = 6.5;     // «RPE 6-7»: el punto medio (la app compara con medio punto de margen)
 export const RPE_ACCESORIO = 8;
+export const textoRpe = (r) => (Number(r) === RPE_BASICO ? '6-7' : String(r).replace('.', ','));
 export const SUBE_PRIORIDAD = 0.2;
 export const SEMANAS_VOLUMEN = 4;
 export const SEMANAS_ATRAS = 12;   // hasta dónde se buscan sus semanas normales
@@ -34,7 +35,7 @@ const nombreG = (g) => NOMBRE_GRUPO[g] || g;
 const minus = (g) => nombreG(g).toLocaleLowerCase('es');
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const deTiempo = (p, e) => esPorTiempo(e) || /\b(segundos|metros|pasos)\b/i.test(p?.variante || '');
-const HABLA_DE_ESFUERZO = /\b(rpe|rir|fallo|rec[aá]mara|[uú]ltima serie|t[eé]cnica|velocidad|series de aproximaci[oó]n)\b/i;
+const HABLA_DE_ESFUERZO = /\b(rpe|rir|fallo|rec[a\u00e1]mara|[u\u00fa]ltima serie|t[e\u00e9]cnica|velocidad|series de aproximaci[o\u00f3]n)\b/i;
 
 // (qué es cada ejercicio, mirado una sola vez: se compara miles de veces por atleta)
 const vistos = new WeakMap();
@@ -130,7 +131,9 @@ function repartir(T, sesiones, g, { dias2 = false, porDia = 0 } = {}) {
   // (el día que ya va cargado se lleva algo menos)
   const holgura = (x) => (porDia ? Math.min(1.4, Math.max(0.4, (1.25 * porDia - x.total) / porDia)) : 1);
   const w = elegidas.map((x) => (x.p || Math.max(1, ...elegidas.map((y) => y.p)) * 0.8) * holgura(x)), W = w.reduce((a, b) => a + b, 0);
-  const out = elegidas.map((x, k) => ({ i: x.i, n: 2, ideal: (n * w[k]) / W }));
+  // (a igualdad, la serie de más, para el día que lleva su ejercicio grande)
+  const grande = (x) => sesiones[x.i].huecos.some((h) => h.g === g && tipoDe(h.ref) === 'basico');
+  const out = elegidas.map((x, k) => ({ i: x.i, n: 2, ideal: (n * w[k]) / W + (grande(x) ? 0.4 : 0) }));
   // (sin pasar del tope del día mientras quede otro por debajo)
   const tope = topeSesion(elegidas.length);
   for (let q = n - 2 * elegidas.length; q > 0; q--) out.sort((a, b) => (a.n >= tope) - (b.n >= tope) || (b.ideal - b.n) - (a.ideal - a.n) || a.i - b.i)[0].n += 1;
@@ -180,7 +183,7 @@ function pauta(e, hueco, series, suya) {
   const tipo = tipoDe(e) || 'multiarticular', ref = hueco?.ref || null;
   const mismo = !!ref && ref.id === e.id;
   const tiempo = deTiempo(suya, e) || (mismo && deTiempo(hueco.p, e));
-  const valenLasDeLaPlantilla = ref && !HABLA_DE_ESFUERZO.test(/velocidad/i.test(hueco.p?.notas_coach || '') ? 'velocidad' : '')
+  const valenLasDeLaPlantilla = ref && !/velocidad/i.test(hueco.p?.notas_coach || '')
     && (mismo || (tipoDe(ref) === tipoDe(e) && !deTiempo(hueco.p, ref) && !tiempo));
   let reps = RANGO[tipo];
   if (valenLasDeLaPlantilla && hueco.p?.reps_min != null) reps = [hueco.p.reps_min, hueco.p.reps_max ?? hueco.p.reps_min];
@@ -235,7 +238,7 @@ export function ajustar(plantilla, c) {
       if (!elegidos.length) { sinSitio.push(g); continue; }
       // las series, según las de la plantilla (los de más, tres) y sin pasar del tope de cada tipo
       const w = elegidos.map((x) => x.h?.series || 3), W = w.reduce((a, b) => a + b, 0);
-      const cuantas = elegidos.map((x, q) => ({ q, n: Math.min(2, n), ideal: (n * w[q]) / W, max: MAX_SERIES[tipoDe(x.e)] || 4 }));
+      const cuantas = elegidos.map((x, q) => ({ q, n: Math.min(2, n), ideal: (n * w[q]) / W + (tipoDe(x.e) === 'basico' ? 0.6 : 0), max: MAX_SERIES[tipoDe(x.e)] || 4 }));
       for (let r = n - cuantas.reduce((t, x) => t + x.n, 0); r > 0; r--) {
         const libre = cuantas.filter((x) => x.n < x.max).sort((a, b) => (b.ideal - b.n) - (a.ideal - a.n) || a.q - b.q)[0];
         if (!libre) break;
@@ -374,7 +377,7 @@ function avisos(r, c) {
   const { ejercicios, respuestas: d, lleva, objetivo, lesiones, sinResponder } = c, out = [];
   const pon = (clave, texto) => out.push({ clave, texto });
   const de = (id) => ejercicios[id]?.nombre || 'Un ejercicio';
-  if (sinResponder) pon('sin_responder', 'No ha contestado: está hecho con lo que viene haciendo.');
+  if (sinResponder && r.plantilla.id !== 'suya') pon('sin_responder', 'No ha contestado: los días y los ejercicios son los que viene haciendo.');
   if (!lleva.semanas) pon('sin_historial', 'No tiene semanas anteriores: las series son las de la plantilla.');
   else if (lleva.semanas < 3) pon('pocas_semanas', `Su volumen sale de ${plural(lleva.semanas, 'semana', 'semanas')}: no hay más normales en los últimos tres meses.`);
   if (lleva.cumple != null && lleva.semanas && lleva.cumple < 0.75) pon('cumple', `En esas semanas hizo el ${Math.round(lleva.cumple * 100)} % de las sesiones: el volumen es el que tenía puesto, no el que hizo.`);
@@ -427,7 +430,7 @@ export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}
   const antes = lleva.volumen;
   const volumen = GRUPOS.map(([g, nombre]) => ({ grupo: g, nombre, antes: antes[g] || 0, despues: r.volumen[g] || 0 })).filter((x) => x.antes || x.despues);
   return {
-    ...r, porque: d ? porque : ['No ha contestado: se queda con el reparto y los ejercicios de ahora.'], puntos, volumen, objetivo: c.objetivo,
+    ...r, porque: r.plantilla.id === 'suya' ? [d ? 'Se queda con el reparto de ahora' : 'No ha contestado: se queda con el reparto y los ejercicios de ahora.'] : porque, puntos, volumen, objetivo: c.objetivo,
     total: { antes: suma(antes), despues: suma(r.volumen) }, avisos: avisos(r, c), otras: hechos.slice(1, 6).map((x) => ({ id: x.pl.id, nombre: x.pl.nombre, puntos: x.puntos })),
     contesta: !!d, semanasContadas: lleva.semanas, dias: r.sesiones.length, sueltas: lleva.sueltas,
   };

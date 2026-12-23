@@ -14,7 +14,7 @@ import { OBJETIVOS, LUGARES, MINUTOS, ZONAS_LESION, LIMITA } from '../../logica/
 import { DIAS } from '../../logica/cuestionario-inicial.js';
 import { MATERIAL_PERFIL } from '../../logica/material.js';
 import { BLOQUE, PASOS, DIAS_SEMANA, VOLUMEN, MARCAS, MUSCULOS, MAX_PRIORIDAD, LARGO, estado, empezado, falta, deLoQueSabe, conTodo, porMusculo, cuentaMarcas, textoMarcas } from '../../logica/bloque-nuevo.js';
-import { leerBloqueNuevo, guardarBloqueNuevo, guardarMarcas, loQueHaceAhora } from '../../datos/api-bloque-nuevo.js';
+import { leerBloqueNuevo, guardarBloqueNuevo, guardarMarcas, loQueHaceAhora, bloqueListo, sesionesDelNuevo } from '../../datos/api-bloque-nuevo.js';
 
 anadirImagenes(LISTA_CUESTIONARIO);
 const NOMBRES_COMUNES = COMUNES.map((e) => e.nombre);
@@ -27,11 +27,29 @@ const EMPIEZA = `${desdeISO(BLOQUE.inicio).getDate()} de enero`;
 export function TarjetaBloqueNuevo({ salud }) {
   const { backend, atleta } = useApp();
   const r = useCarga(() => leerBloqueNuevo(backend, atleta.id).catch(() => null), [atleta.id]);
+  const listo = useCarga(() => bloqueListo(backend, atleta.id, hoyISO()).catch(() => null), [atleta.id]);
+  const [viendo, setViendo] = useState(false);
   const [abierta, setAbierta] = useState(false);
   const d = r.datos;
   // (en la demo solo sale con «&bloque» en la dirección, y entonces a cualquier fecha: para verlo antes de que llegue el día)
   const demo = backend.modo === 'demo';
   const como = d && (!demo || new URLSearchParams(location.search).has('bloque')) ? estado(d.datos, demo ? BLOQUE.abre : hoyISO()) : null;
+  // Ya publicado: que lo vea antes de empezarlo (hasta ese lunes, en Hoy sigue el de ahora)
+  if (listo.datos && !abierta) {
+    return (
+      <>
+        <section class="nota-coach tarjeta-cuestionario" aria-label="Tu bloque nuevo" data-bloque-nuevo="listo">
+          <Icono n="hecho" />
+          <div class="pila-s">
+            <strong>Tu bloque nuevo está listo</strong>
+            <span class="peq">Empieza el lunes {EMPIEZA}. Hasta entonces, sigue con el de ahora.</span>
+            <button class="btn btn-peq btn-primario" style="justify-self:start" onClick={() => setViendo(true)}>Verlo</button>
+          </div>
+        </section>
+        {viendo && <HojaNuevo bloque={listo.datos} alCerrar={() => setViendo(false)} />}
+      </>
+    );
+  }
   if (!como && !abierta) return null;
   const enviado = como === 'enviado';
   return (
@@ -47,6 +65,25 @@ export function TarjetaBloqueNuevo({ salud }) {
       </section>
       {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} salud={salud} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
     </>
+  );
+}
+
+// Su primera semana, para leerla antes de que empiece
+function HojaNuevo({ bloque, alCerrar }) {
+  const { backend } = useApp();
+  const s = useCarga(() => sesionesDelNuevo(backend, bloque.semana.id), [bloque.semana.id]);
+  return (
+    <Hoja titulo={bloque.nombre} alCerrar={alCerrar}>
+      <div class="pila">
+        {bloque.semana.nota_coach && <p class="peq secundario">{bloque.semana.nota_coach}</p>}
+        {s.error ? <div class="error" role="alert">{s.error.message}</div> : !s.datos ? <Cargando /> : s.datos.map((x) => (
+          <section key={x.id} class="panel panel-pad pila-s" aria-label={x.nombre}>
+            <div class="separa"><strong>{x.nombre}</strong>{x.dia_previsto && <span class="mini secundario">{conDia(x.dia_previsto)}</span>}</div>
+            <ul class="lista">{x.ejercicios.map((e) => <li key={e.id} class="separa bqn-linea"><span>{e.nombre}</span><span class="mini secundario num">{e.series} × {e.reps_min === e.reps_max ? e.reps_min : `${e.reps_min}-${e.reps_max}`}</span></li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </Hoja>
   );
 }
 

@@ -14,6 +14,7 @@ export const BLOQUE = { inicio: '2027-01-04', semanas: 16, abre: '2026-12-27', c
 export const claveBloque = (b = BLOQUE) => `bloque:${b.inicio.replace(/-/g, '')}`;
 export const claveEjercicios = (grupo, b = BLOQUE) => `bloque_ej:${b.inicio.replace(/-/g, '')}_${grupo}`;
 
+export const OBJETIVOS_NOMBRE = Object.fromEntries(OBJETIVOS);
 export const DIAS_SEMANA = [2, 3, 4, 5, 6];
 export const VOLUMEN = [['menos', 'Me sobra'], ['bien', 'Bien'], ['mas', 'Haría más']];
 export const MARCAS = [['q', 'Quiero'], ['n', 'No quiero'], ['s', 'Sin material']];

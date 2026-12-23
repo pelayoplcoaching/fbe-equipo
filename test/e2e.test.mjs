@@ -7967,6 +7967,14 @@ if (parte('Mensajes con la app oficial (web)')) try {
   fallos++;
   console.log('  ✗ mensajes con la app oficial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (23/12/2026) El bloque nuevo de todos: el cuestionario, el bloque preparado y publicarlo
+if (parte('Los bloques nuevos de todos')) try {
+  const { probarBloquesNuevos } = await import('./e2e-bloques-nuevos.mjs');
+  await probarBloquesNuevos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los bloques nuevos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();
