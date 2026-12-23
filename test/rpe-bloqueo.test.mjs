@@ -142,7 +142,7 @@ console.log('\nEl RPE, siempre (Pelayo, 18/12/2026, 22:16: «Sí, siempre»)');
   check(PB.rpeParaBloqueo(null, {}, 1) === 8 && PB.rpeParaBloqueo(null, { 1: { rpe: null } }, 2) === 8 && PB.rpeParaBloqueo(null, { 1: { rpe: 11 } }, 2) === 10, 'si no hay ninguno, alrededor de 8 (y nunca fuera de 6 a 10)');
   check(PB.siguienteBloqueo({ marca: 'a:2', reps: 8, rpeBloqueo: 8 }).rpe === 8 && PB.siguienteBloqueo({ marca: 'a:2', reps: 8, rpe: 9, rpeBloqueo: 9 }).rpe === 9, 'el descanso lleva el de la pantalla bloqueada, también sin pautado');
   const ses2 = leer('web/src/ui/atleta/Sesion.jsx');
-  check(/paraHecha\.rpeBloqueo = rpeParaBloqueo\(rr, hechas\[pe\.id\], prox\.numero\)/.test(ses2) && /if \(rr != null\) paraHecha\.rpe = rr;/.test(ses2), 'la sesión lo calcula para cada serie; el del reloj (rpe) sigue siendo solo el pautado');
+  check(/paraHecha\.rpe = paraHecha\.rpeBloqueo = rpeParaBloqueo\(rpeReloj\(pe, prop\), hechas\[pe\.id\], prox\.numero\)/.test(ses2), 'la sesión lo calcula para cada serie, y el del reloj (rpe) es el mismo');
   check(/e\.rpeBloqueo = x\.rpeBloqueo/.test(leer('web/src/ui/widgets-app.js')), 'y se lo manda al iPhone');
   const d3 = leer('nativa/ios/App/Compartido/Descanso.swift');
   check(/e\.rpe = RPEBloqueo\.centro\(p\.rpe \?\? \(mismo \? rpe : nil\) \?\? 8\)/.test(d3), 'al encadenar series en el iPhone: el pautado, o el que se acaba de tocar en ese ejercicio, o 8 (nunca «Hecha» sola)');

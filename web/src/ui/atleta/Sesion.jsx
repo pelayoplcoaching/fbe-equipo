@@ -796,14 +796,13 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // (nativas 4 y 5) el tempo (el reloj lo marca en la muñeca) y las series que vienen (para seguir sin el iPhone)
           const tp = tempoDe(pe);
           if (tp) paraHecha.tempo = tp.texto;
-          // (16/12/2026) si la serie pide RPE, el reloj lo pregunta tras «Hecha» (empieza en este)
-          const rr = rpeReloj(pe, prop);
-          if (rr != null) paraHecha.rpe = rr;
           // (18/12/2026, Pelayo: «Sí, siempre») en la pantalla bloqueada y la isla, los cinco RPE en todas las series: sin
-          // pautado, alrededor del de la serie anterior de este ejercicio (o de 8). El reloj sigue preguntándolo solo si lo pide
-          paraHecha.rpeBloqueo = rpeParaBloqueo(rr, hechas[pe.id], prox.numero);
+          // pautado, alrededor del de la serie anterior de este ejercicio (o de 8)
+          // (23/12/2026, Pelayo: «es algo básico, para no tener que coger el móvil») y el Apple Watch, igual: lo pregunta tras
+          // «Hecha» en todas (rpe), con «Saltar» para quien no lo quiera. Antes, solo si la serie lo llevaba en la pauta
+          paraHecha.rpe = paraHecha.rpeBloqueo = rpeParaBloqueo(rpeReloj(pe, prop), hechas[pe.id], prox.numero);
           if (planRelojM) paraHecha.plan = planRelojM.planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
-            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k), rpeDe: (x, k, pr) => rpeReloj(x, pr) });
+            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k), rpeDe: (x, k, pr) => rpeReloj(x, pr), rpeSin: (x, k) => rpeParaBloqueo(null, hechas[x.id], k) });
         }
       } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }
     }

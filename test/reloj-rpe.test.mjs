@@ -27,7 +27,7 @@ globalThis.window = new EventTarget();
 
 console.log('\n1 · El RPE con el que empieza la corona');
 {
-  check(rpeReloj({}, { reps: 8 }) === null && rpeReloj(null) === null, 'si la serie no pide RPE (ni RPE ni RIR en la pauta), el reloj no lo pregunta');
+  check(rpeReloj({}, { reps: 8 }) === null && rpeReloj(null) === null, 'si la serie no pide RPE (ni RPE ni RIR en la pauta), no hay pautado');
   check(rpeReloj({ rpe_objetivo: 8 }) === 8 && rpeReloj({ rpe_objetivo: '7.5' }) === 7.5, 'con RPE objetivo, empieza en ese');
   check(rpeReloj({ rir_objetivo: 2 }) === 8 && rpeReloj({ rir_objetivo: 1 }) === 9, 'con RIR objetivo, en 10 menos el RIR');
   check(rpeReloj({ rpe_objetivo: 7 }, { rpe: 8.5 }) === 8.5 && rpeReloj({}, { rpe: 9 }) === 9, 'el de lo propuesto para esa serie manda (y con él también lo pide)');
@@ -41,6 +41,14 @@ console.log('\n2 · Las series que se lleva el reloj, con su RPE');
   const ejs = [{ id: 'a', nombre: 'Sentadilla', series: 2, rpe_objetivo: 8 }, { id: 'b', nombre: 'Curl', series: 1 }];
   const plan = planReloj({ ejercicios: ejs, hechas: {}, prox: { id: 'a', numero: 1 }, propuestaDe: () => ({ kg: 80, reps: 6 }), descansoDe: () => 120, rpeDe: (x, k, pr) => rpeReloj(x, pr) });
   check(plan.length === 3 && plan[0].r === 8 && plan[1].r === 8 && !('r' in plan[2]), 'cada serie lleva el RPE si lo pide (la del curl, sin él)');
+  // (23/12/2026, Pelayo) el reloj lo pregunta en todas: sin pautado, empieza en el de la serie anterior de ese ejercicio o en 8
+  const { rpeParaBloqueo, pasosBloqueo } = await import('../web/src/logica/plan-bloqueo.js');
+  const hechasB = { b: { 1: { rpe: 9 } } }, ejs2 = [ejs[0], { ...ejs[1], series: 3 }];
+  const todas = planReloj({ ejercicios: ejs2, hechas: hechasB, prox: { id: 'a', numero: 1 }, propuestaDe: () => ({ kg: 80, reps: 6 }), descansoDe: () => 120, rpeDe: (x, k, pr) => rpeReloj(x, pr), rpeSin: (x, k) => rpeParaBloqueo(null, hechasB[x.id], k) });
+  check(todas.length === 4 && todas.every((x) => x.r >= 6 && x.r <= 10) && todas[0].r === 8 && !todas[0].l && todas[2].r === 9 && todas[2].l === 1, 'en todas las series: las que no lo piden, desde el de la serie anterior de ese ejercicio');
+  check(planReloj({ ejercicios: ejs2, hechas: {}, prox: { id: 'b', numero: 1 }, propuestaDe: () => ({ reps: 6 }), descansoDe: () => 60, rpeSin: (x, k) => rpeParaBloqueo(null, {}, k) })[0].r === 8, 'y en 8 si es la primera');
+  const pb = pasosBloqueo(todas);
+  check(pb[0].r === 8 && !('r' in pb[2]), 'la pantalla bloqueada sigue como estaba: sin pautado, sus botones van alrededor del último que se tocó');
   check(!('r' in planReloj({ ejercicios: ejs, hechas: {}, prox: { id: 'a', numero: 1 }, propuestaDe: () => ({ reps: 6 }), descansoDe: () => 60 })[0]), 'sin rpeDe (como antes), sin RPE');
   check(planReloj({ ejercicios: ejs, hechas: {}, prox: { id: 'a', numero: 1 }, propuestaDe: () => ({ reps: 6 }), descansoDe: () => 60, rpeDe: () => { throw new Error('x'); } }).length === 3, 'si falla, el plan sigue igual');
 }
@@ -97,7 +105,7 @@ console.log('\n4 · La sesión de la app');
   const ses = leer('web/src/ui/atleta/Sesion.jsx');
   check(ses.includes("(todas.length > 0 || (empezada && esApp()))") && ses.includes('if (todas.length > 0) enCurso.current = x; else empezadaReloj.current = x;'), 'desde «Empezar» (solo en la app) se prepara lo del reloj; la píldora, desde la primera serie');
   check(ses.includes('m.sesionEmpezada(atleta.id, r, id)') && ses.includes('det.datos.sesion?.completada'), 'se lo pasa al reloj y lo quita al terminarla');
-  check(ses.includes('const rr = rpeReloj(pe, prop);') && ses.includes('rpeDe: (x, k, pr) => rpeReloj(x, pr)'), 'la serie que toca y las que vienen, con su RPE si lo piden');
+  check(ses.includes('paraHecha.rpe = paraHecha.rpeBloqueo = rpeParaBloqueo(rpeReloj(pe, prop), hechas[pe.id], prox.numero);') && ses.includes('rpeDe: (x, k, pr) => rpeReloj(x, pr), rpeSin: (x, k) => rpeParaBloqueo(null, hechas[x.id], k)'), 'la serie que toca y las que vienen, siempre con su RPE (el pautado, el de la anterior o 8)');
   check(ses.includes('guardar(x, numero, { kg, reps, rpe: rpeDeFuera(h.rpe) }, { desde: Number(h.t) });'), 'la serie marcada en el reloj se apunta con el RPE elegido');
 }
 
@@ -109,7 +117,7 @@ console.log('\n5 · El iPhone y el reloj (compilación nueva)');
   check(/rpe: m\["rpe"\] as\? Double\)/.test(pu) && /rpe: userInfo\["rpe"\] as\? Double\)/.test(pu) && /if let rpe, rpe >= 6, rpe <= 10 \{ x\["rpe"\] = rpe \}/.test(de), 'y guarda el que llega del reloj (con o sin el iPhone a mano)');
   check(/var rpe: Double\?/.test(rc) && /v\.rpe = p\.r/.test(rc) && /func mandarHecha\(marca: String, kg: Double\?, reps: Int, rpe: Double\? = nil\)/.test(rc) && /if let rpe \{ m\["rpe"\] = rpe \}/.test(rc), 'el reloj lo lee, lo sigue en las series de después y lo manda con «Hecha»');
   check(rv.includes('Text("¿Qué RPE?")') && rv.includes('Text("Saltar")') && /\.digitalCrownRotation\(\$rpe, from: 6, through: 10, by: 0\.5/.test(rv), '«¿Qué RPE?» con la corona, de 6 a 10 de medio en medio, y «Saltar» (textos aprobados)');
-  check(/if let r = vivo\.rpe \{/.test(rv) && rv.includes('mandar(m, rpe: rpe)') && rv.includes('mandar(m, rpe: nil)') && rv.includes('.accessibilityLabel("Hecha")'), 'solo si la serie lo pide; el check la apunta con él y «Saltar», sin él');
+  check(/if let r = vivo\.rpe \{/.test(rv) && rv.includes('mandar(m, rpe: rpe)') && rv.includes('mandar(m, rpe: nil)') && rv.includes('.accessibilityLabel("Hecha")'), 'si le llega un RPE (desde el 23/12, en todas); el check la apunta con él y «Saltar», sin él');
   check(rv.includes('import WatchKit') && rv.includes('.accessibilityAdjustableAction'), 'con VoiceOver, también se cambia (arriba y abajo)');
   check(rv.includes('lector.scrollTo(SerieHechaReloj.idRpe, anchor: .bottom)') && rv.includes('.id(Self.idRpe)'), 'al abrirse, la pantalla baja hasta tenerla entera a la vista (con el check y «Saltar»)');
   check(leer('.github/workflows/ios-capturas-reloj.yml').includes('for escena in hoy descanso serie hecha vacio rpe lista pulso; do') && rc.includes('case "rpe":'), 'una captura de repaso con la pregunta abierta');
