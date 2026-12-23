@@ -173,7 +173,7 @@ export const BENEFICIOS = [
     texto: 'Cada sesión, de cardio o de fuerza, ayuda a tus músculos a usar el azúcar de la sangre. Con constancia, mejora su control.',
     fuentes: [['Colberg y cols., Diabetes Care 2016', 'El cardio y la fuerza mejoran el control de la glucosa en la diabetes tipo 2 (posicionamiento de la ADA)', '10.2337/dc16-1728']] },
   { id: 'tarde', titulo: 'Nunca es tarde', img: 'beneficio-tarde', icono: 'reloj', sello: 'solida',
-    texto: 'Empezar a los 50 o a los 60 también cuenta: quienes empezaron a moverse a esa edad acabaron viviendo como los que siempre lo habían hecho. Y la fuerza mejora incluso pasados los 85.',
+    texto: 'Empezar a los 50 o a los 60 también cuenta: en Suecia, los hombres que empezaron a moverse entre los 50 y los 60 tenían, diez años después, el mismo riesgo de morir que los que siempre lo habían hecho. Y la fuerza mejora incluso pasados los 85.',
     fuentes: [['Byberg y cols., BMJ 2009', 'Quienes empezaron a moverse entre los 50 y los 60 acabaron con la mortalidad de los siempre activos', '10.1136/bmj.b688'],
       ['Fiatarone y cols., N Engl J Med 1994', 'Con 87 años de media, la fuerza mejoró en 10 semanas (100 personas)', 'pmid:8190152'],
       ['Reimers y cols., J Aging Res 2012', 'Ser activo se asocia con entre 0,4 y 6,9 años más de vida (revisión)', '10.1155/2012/243958']] },

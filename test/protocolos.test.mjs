@@ -147,8 +147,8 @@ console.log('\nEl cuarto: horario fijo para dormir');
   check(p.corto.length <= 60 && p.titulo.length <= 60 && p.frase.length <= 210, 'textos que caben');
   check(!/huberman|andrew|20:30|21:00|tercio|33 ?%|hormona del crecimiento|ATP|PGO|bizco|glinf|ni[nñ]os|adolescent|cortisol/i.test(JSON.stringify(p)),
     'sin el nombre del autor ni lo que se descartó (acostarse a las 20:30, los tres tercios, la hormona del crecimiento, las fases, el truco de los ojos, niños)');
-  check(/al menos 7 horas/.test(p.pasos[1]) && /media hora de margen/.test(p.pasos[2]) && /dos semanas/.test(p.pasos[3]) && /No mires la hora/.test(p.preguntas[4][1]) && /contar ovejas/.test(p.preguntas[6][1]),
-    'al menos siete horas, media hora de margen, probarlo dos semanas, no mirar la hora y mejor imaginar que contar ovejas');
+  check(/al menos 7 horas/.test(p.pasos[1]) && /media hora de margen/.test(p.pasos[2]) && /dos semanas/.test(p.pasos[3]) && /No mires la hora/.test(p.preguntas[4][1]) && /Imaginar con detalle algo agradable/.test(p.preguntas[6][1]),
+    'al menos siete horas, media hora de margen, probarlo dos semanas, no mirar la hora e imaginar algo agradable');
   const r = p.recordatorio;
   check(r.pregunta === '¿A qué hora quieres acostarte?' && r.defecto === '23:00' && r.minutos === -30 && r.comparte === 'luz-baja' && P.protocoloPorId('luz-baja').recordatorio.comparte === 'horario-sueno',
     'su recordatorio: media hora antes de acostarte (23:00 de entrada), y comparte la hora de acostarse con la luz baja');
@@ -451,6 +451,25 @@ console.log('\nLa cafeína, sin consejos que choquen (0.371.1)');
   check(cafe.pasos.some((x) => x === 'Como mucho, unos 400 mg al día (unos 4 cafés) y 200 de una vez; si estás embarazada o das el pecho, 200 al día.'), 'el tope del embarazo vale también para la lactancia');
   const f = (d) => cafe.fuentes.find((x) => x[2] === d)?.[1] || '';
   check(/en el embarazo y la lactancia/.test(f('10.2903/j.efsa.2015.4102')) && /3-6 mg por kilo/.test(f('10.1186/s12970-020-00383-4')), 'y cada fuente dice lo que dice su estudio');
+}
+
+console.log('\nCada frase, lo que dice su estudio (0.371.2)');
+{
+  // (23/12/2026) Los 241 estudios con DOI, comparados uno a uno con la frase que los cita (claude/fuentes-doi-comprobadas.md del
+  // proyecto). 33 frases no cuadraban del todo; Pelayo aprobó las nuevas el 23/12 a las 14:43. Aquí, que las viejas no vuelvan.
+  const L = await import('../web/src/logica/luz.js'), E = await import('../web/src/logica/estres.js'), S = await import('../web/src/logica/semana-base.js');
+  const todo = JSON.stringify([P, L, E, S].map((m) => Object.values(m).filter((v) => typeof v !== 'function')));
+  const viejas = ['mejora poco o nada', 'comes menos sin propon', 'en dosis altas, suben', 'un café muy cargado', 'preentreno o bebidas energéticas, cuenta', 'Con poca luz durante el día, la misma', 'bajó un 24 %',
+    'inflamación en la sangre (36 personas)', '9 de cada 10 personas a un nivel', '151 personas', 'una luz tenue de techo', 'contar ovejas', 'baja el pulso', 'mezclar ritmo suave', 'sin igualar el trabajo', '10 minutos al día con una aplicación',
+    'metaanálisis de 57 estudios', 'Ding 2025, 57', 'luz intensa por la mañana mejor', 'un entreno o un examen', 'Lo que pasa factura es que esté alto', 'acabaron viviendo como', 'el suspiro mejoró algo más', 'no mejoraron el sueño frente',
+    'quien usa crema mantiene', 'Quien usa crema mantiene', 'la misma comida sin procesar', 'mejor si es pronto', 'calcetines finos', 'Que la proteína repartida', 'más luz de día, con menos.', 'Con 2 días a la semana cumples'];
+  const vuelven = viejas.filter((x) => todo.includes(x));
+  check(vuelven.length === 0, `ninguna de las frases que no cuadraban con su estudio${vuelven.length ? `: ${vuelven.join(' | ')}` : ''}`);
+  const cifra = (id) => P.protocoloPorId(id).cifra;
+  check(cifra('alcohol-sueno')[0] === '24 puntos' && /con poco, 9 puntos/.test(cifra('alcohol-sueno')[1]), 'el alcohol quita puntos de un porcentaje, no un tanto por ciento');
+  check(/piel clara/.test(cifra('sol-piel')[1]) && /piel clara/.test(L.SABEMOS_LUZ.find((x) => x.id === 'vitamina-d').texto), 'los 13 minutos de sol, para quien se midieron');
+  check(/hasta unas seis raciones/.test(cifra('fermentados')[1]) && /usó más cantidad que la de aquí/.test(P.protocoloPorId('fermentados').porque), 'los fermentados dicen cuánto se comió en el ensayo');
+  check(/más cuanta más dosis/.test(P.protocoloPorId('pescado').porque), 'el riesgo de fibrilación del omega-3 no es solo de las dosis altas');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

@@ -113,10 +113,10 @@ export const PROTOCOLOS = [
       'La cara y el cuello ya reciben sol todo el año: para ellos, gorra o crema.',
       'Para un día largo al sol (playa, monte, un entreno largo): crema de protección alta en cantidad generosa, renovada cada dos horas y después del agua o del sudor, gafas de sol y sombra de 12 a 16 h.',
     ],
-    porque: 'La luz del sol que llega a la piel, en concreto los rayos UVB, fabrica la vitamina D que necesitan tus huesos y tus músculos; con la comida sola cuesta llegar. Basta con poco: en el Reino Unido, con menos sol que en España, lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana y en camiseta y pantalón corto, llevó a 9 de cada 10 personas a un nivel suficiente. Ese mismo sol, de más, quema, envejece la piel y sube el riesgo de cáncer de piel, y el daño empieza antes de ponerte rojo. Por eso: poco rato y a menudo.',
+    porque: 'La luz del sol que llega a la piel, en concreto los rayos UVB, fabrica la vitamina D que necesitan tus huesos y tus músculos; con la comida sola cuesta llegar. Basta con poco: en el Reino Unido, con menos sol que en España, lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana y en camiseta y pantalón corto, llevó a 9 de cada 10 personas de piel clara a un nivel suficiente. Ese mismo sol, de más, quema, envejece la piel y sube el riesgo de cáncer de piel, y el daño empieza antes de ponerte rojo. Por eso: poco rato y a menudo.',
     preguntas: [
       ['¿Cuántos minutos, exactamente?', 'Depende de tu piel, de la estación y de la hora. En verano a mediodía y con piel clara, pocos minutos; con piel oscura, bastante más. La regla: menos de lo que tardas en ponerte rojo.'],
-      ['¿La crema me quita la vitamina D?', 'En la vida real, no: quien usa crema mantiene su vitamina D. Póntela cuando vayas a estar al sol más que unos minutos.'],
+      ['¿La crema me quita la vitamina D?', 'En la vida real, apenas: quien usa crema suele mantener su vitamina D (con las de protección muy alta está menos estudiado). Póntela cuando vayas a estar al sol más que unos minutos.'],
       ['¿Vale tras el cristal de la ventana?', 'Para la vitamina D, no: el cristal frena casi todo el UVB. Sí deja pasar parte del UVA, que envejece la piel.'],
       ['¿Y en invierno?', 'El sol de invierno es más débil y fabrica mucha menos vitamina D, sobre todo por la mañana y por la tarde. Sal igual, por la luz y el movimiento. Si te han visto la vitamina D baja, el suplemento lo decide tu médico.'],
       ['Tengo la piel oscura: ¿necesito más rato?', 'Sí: con el mismo sol, la piel oscura fabrica bastante menos vitamina D. Se quema menos, pero también se quema.'],
@@ -179,7 +179,7 @@ export const PROTOCOLOS = [
     fuentes: [
       ['Hébert y cols., J Pineal Res 2002', 'Una semana con más luz de día y la luz de la noche frena menos la melatonina (12 personas)', '10.1034/j.1600-079x.2002.01885.x'],
       ['Smith y cols., J Clin Endocrinol Metab 2004', 'Tres días con muy poca luz de día y la de la noche la frena más (8 personas)', '10.1210/jc.2003-032100'],
-      ['Chang y cols., J Physiol 2011', 'Con poca luz previa, la misma luz mueve el reloj un 60-70 % más', '10.1113/jphysiol.2010.201194'],
+      ['Chang y cols., J Physiol 2011', 'Tras tres días casi a oscuras, la misma luz mueve el reloj un 60-70 % más que con luz normal de casa (13 personas)', '10.1113/jphysiol.2010.201194'],
       ['Kozaki y cols., J Physiol Anthropol 2015', 'Tres horas de luz intensa por la mañana y la luz de la noche ya no frena la melatonina (12 hombres)', '10.1186/s40101-015-0067-1'],
       ['Brown y cols., PLoS Biol 2022', 'Recomendaciones de luz de día, tarde y noche (consenso de expertos)', '10.1371/journal.pbio.3001571'],
     ],
@@ -265,7 +265,7 @@ export const PROTOCOLOS = [
       ['Soy muy de noche, ¿me puedo adelantar?', 'Sí, poco a poco. En un estudio, personas muy de noche adelantaron su horario unas dos horas levantándose antes, saliendo a la luz por la mañana, comiendo a horas fijas y cuidando el café de la tarde. Además, tenían menos estrés y mejor ánimo.'],
       ['¿Y si me despierto por la noche?', 'Es normal despertarse alguna vez, por ejemplo para ir al baño. No mires la hora: mirar el reloj da más vueltas a la cabeza y cuesta más volver a dormirse. Y mejor una luz pequeña que la del techo.'],
       ['¿Por qué me espabilo justo antes de mi hora de dormir?', 'Es normal: en las horas antes de tu hora habitual hay una franja en la que cuesta más dormirse. Pasa sola. Luces bajas, algo tranquilo y a la cama a tu hora.'],
-      ['Me acuesto y no me duermo, ¿qué hago?', 'Si llevas un buen rato dándole vueltas, levántate, haz algo tranquilo con poca luz y vuelve a la cama cuando te entre el sueño. Imaginar con detalle algo agradable, como un paseo que conoces bien, ayuda más que contar ovejas.'],
+      ['Me acuesto y no me duermo, ¿qué hago?', 'Si llevas un buen rato dándole vueltas, levántate, haz algo tranquilo con poca luz y vuelve a la cama cuando te entre el sueño. Imaginar con detalle algo agradable, como un paseo que conoces bien, ayudó a dormirse antes en un estudio pequeño con personas con insomnio.'],
       ['¿Con los años se duerme menos?', 'Un poco: el sueño se hace algo más corto y más ligero, con más despertares. Lo importante sigue siendo la regularidad y levantarte descansado.'],
     ],
     consulta: 'Consulta antes si trabajas a turnos o de noche, roncas fuerte o te dicen que dejas de respirar dormido, tienes mucho sueño de día aunque duermas tus horas, o llevas tiempo durmiendo mal casi todas las noches: puede haber un trastorno del sueño con tratamiento. Si tomas algo para dormir, no lo cambies sin hablar con tu médico.',
@@ -305,7 +305,7 @@ export const PROTOCOLOS = [
       'Una o dos horas antes de acostarte, ducha o baño calientes (a gusto, sin quemarte), aunque sean 10 minutos.',
       'El dormitorio, fresco y ventilado. Muchas guías hablan de 18-20 °C; lo que cuenta es no pasar calor con tu ropa de cama.',
       'Ropa de cama que abrigue sin agobiar, de la que puedas sacar un pie o una mano si te da calor.',
-      'Si tienes los pies fríos, unos calcetines finos te ayudan a dormirte antes.',
+      'Si tienes los pies fríos, unos calcetines suaves y sin apretar te ayudan a dormirte antes.',
       'Si te despiertas con frío de madrugada, ten a mano una sudadera o unos calcetines para volver a dormirte.',
     ],
     porque: 'Para dormirte, la temperatura de dentro de tu cuerpo tiene que bajar un poco, y lo hace soltando calor por las manos y los pies. Una ducha caliente lleva la sangre hacia la piel y, al salir, el cuerpo se enfría más deprisa: te entra antes el sueño. Un cuarto con calor hace lo contrario: te despiertas más y duermes menos profundo.',
@@ -365,7 +365,7 @@ export const PROTOCOLOS = [
     escuchar: [ESCUCHA_SUENO],
     fuentes: [
       ['Brooks y Lack, Sleep 2006', 'Tras dormir 5 horas, la siesta de 10-20 minutos despejó sin aturdir; la de 30, aturdidos al despertar (24 adultos)', '10.1093/sleep/29.6.831'],
-      ['Dutheil y cols., Int J Environ Res Public Health 2021', 'La siesta mejora la atención, mejor si es pronto (metaanálisis, 381 personas)', '10.3390/ijerph181910212'],
+      ['Dutheil y cols., Int J Environ Res Public Health 2021', 'La siesta mejora la atención (metaanálisis, 381 personas)', '10.3390/ijerph181910212'],
       ['Souabni y cols., Sports Med 2021', 'En deportistas, la siesta mejora el rendimiento, sobre todo si han dormido poco (revisión sistemática)', '10.1007/s40279-021-01482-1'],
       ['Yamada y cols., Sci Rep 2016', 'Siestas de una hora o más y diabetes; hasta unos 40 minutos, sin efecto (metaanálisis, 288.883 personas)', '10.1038/srep38075'],
       ['Edinger y cols., J Clin Sleep Med 2021', 'Tratamientos del insomnio sin fármacos (guía de la AASM)', '10.5664/jcsm.8986'],
@@ -388,7 +388,7 @@ export const PROTOCOLOS = [
       'Si te vienen pensamientos, déjalos pasar y vuelve a la respiración. Si te duermes, no pasa nada.',
       'Úsalo cuando te venga bien: tras una mala noche, a media tarde en vez de una siesta larga, antes de dormir o si te desvelas de madrugada.',
     ],
-    porque: 'Soltar el aire despacio y relajar el cuerpo parte a parte pone el sistema nervioso en modo «descanso»: baja el pulso y la cabeza se calma. Las técnicas de relajación y de atención plena forman parte del tratamiento del insomnio y en ensayos mejoran la calidad del sueño. No sustituye a dormir, pero es una forma de descansar que no te quita el sueño de la noche.',
+    porque: 'Soltar el aire despacio y relajar el cuerpo parte a parte pone el sistema nervioso en modo «descanso» y la cabeza se calma. Las técnicas de relajación y de atención plena forman parte del tratamiento del insomnio y en ensayos mejoran la calidad del sueño. No sustituye a dormir, pero es una forma de descansar que no te quita el sueño de la noche.',
     preguntas: [
       ['¿Es lo mismo que meditar?', 'Se parece, pero no tienes que concentrarte en nada difícil: solo respirar despacio y soltar el cuerpo. Se inspira en el yoga nidra, sin la parte espiritual.'],
       ['¿Y si me duermo?', 'No pasa nada. Si es de día y no quieres dormirte, hazlo sentado o pon la alarma.'],
@@ -396,7 +396,7 @@ export const PROTOCOLOS = [
       ['¿Cuánto tiempo?', 'Diez minutos ya sirven; veinte es una buena medida. Si te apetece, más.'],
       ['¿Puedo usar una grabación?', 'Sí, cualquier relajación guiada o escáner corporal en español que te guste. Lo que cuenta es la respiración lenta y soltar el cuerpo.'],
       ['¿Sustituye a la siesta?', 'Es una alternativa: descansas sin aturdirte y sin quitarte sueño de la noche. Muy útil si por la noche te cuesta dormirte.'],
-      ['¿Sirve para el estrés?', 'Sí, para bajar revoluciones en épocas de mucho lío: tumbarte 10-20 minutos soltando el aire despacio baja el pulso. Los ensayos de yoga nidra son pequeños, así que no se promete más.'],
+      ['¿Sirve para el estrés?', 'Sí, para bajar revoluciones en épocas de mucho lío: tumbarte 10-20 minutos soltando el aire despacio te ayuda a calmarte. Los ensayos de yoga nidra son pequeños, así que no se promete más.'],
       ['¿Cuándo se nota?', 'Muchas personas lo notan la primera vez; como cualquier habilidad, sale mejor con práctica.'],
     ],
     consulta: 'Consulta antes si relajarte con los ojos cerrados te trae recuerdos o sensaciones difíciles (por ejemplo, si has tenido ataques de pánico o un trauma): hazlo con los ojos abiertos o déjalo. Y si llevas tiempo durmiendo mal casi todas las noches, consúltalo: el insomnio tiene tratamiento.',
@@ -429,7 +429,7 @@ export const PROTOCOLOS = [
       ['¿Cuál tiene más pruebas?', 'La melatonina, pero para mover el reloj (jet lag, si eres muy de noche), no tanto para dormir más: para dormirte, ayuda poco, unos 7 minutos. El magnesio, la valeriana, la teanina o la glicina tienen estudios pequeños y resultados modestos o dudosos.'],
       ['¿Cuánta melatonina?', 'Poca. Para el jet lag, entre 0,5 y 5 mg a la hora de acostarte en el destino, unos días. Si te duermes muy tarde, importa más la hora que la dosis: consúltalo, porque a mala hora te puede retrasar aún más.'],
       ['¿Y si la tomo mucho tiempo?', 'En los ensayos su efecto no se perdía con el uso. De su uso durante años se sabe poco: mejor por temporadas, y con tu médico si va a ser para mucho tiempo.'],
-      ['¿Y el magnesio?', 'Puede ayudar algo si comes poco magnesio (pocas legumbres, frutos secos, verduras o integrales). En los pocos ensayos que hay, en mayores, se dormían unos 17 minutos antes, con estudios de poca calidad. Si tienes enfermedad del riñón, nada sin tu médico.'],
+      ['¿Y el magnesio?', 'Puede ayudar algo si comes poco magnesio (pocas legumbres, frutos secos, verduras o integrales). En dos ensayos pequeños, con 55 mayores con insomnio, se dormían unos 17 minutos antes, pero son de poca calidad. Si tienes enfermedad del riñón, nada sin tu médico.'],
       ['¿Y el kiwi o el zumo de cereza?', 'Como alimentos, sin problema. En estudios pequeños, dos kiwis una hora antes de dormir durante un mes, o zumo de cereza ácida durante una semana, mejoraron algo el sueño. Si te apetece, prueba.'],
       ['¿Puedo mezclar varios?', 'Mejor no: si mezclas, no sabes cuál te funciona, y se suman los efectos y las interacciones.'],
       ['¿Las pastillas para dormir son malas?', 'Tienen su papel, unas semanas y con tu médico. Pero el efecto es pequeño (en mayores, unos 25 minutos más de sueño) y dan somnolencia al día siguiente, confusión y caídas, sobre todo con la edad. Nunca con alcohol, y no conduzcas si te notas dormido.'],
@@ -445,7 +445,7 @@ export const PROTOCOLOS = [
       ['Qaseem y cols., Ann Intern Med 2016', 'La terapia cognitivo-conductual, primer tratamiento del insomnio crónico (guía del ACP)', '10.7326/M15-2175'],
       ['Ferracioli-Oda y cols., PLoS One 2013', 'Melatonina: unos 7 minutos antes dormido y 8 más de sueño (metaanálisis, 1.683 personas)', '10.1371/journal.pone.0063773'],
       ['Auger y cols., J Clin Sleep Med 2015', 'La melatonina a su hora, para quien se duerme muy tarde (guía de la AASM)', '10.5664/jcsm.5100'],
-      ['Mah y Pitre, BMC Complement Med Ther 2021', 'Magnesio en mayores: unos 17 minutos antes dormidos, con estudios de poca calidad (metaanálisis, 151 personas)', '10.1186/s12906-021-03297-z'],
+      ['Mah y Pitre, BMC Complement Med Ther 2021', 'Magnesio en mayores con insomnio: unos 17 minutos antes dormidos en dos ensayos (55 personas), de poca calidad (metaanálisis)', '10.1186/s12906-021-03297-z'],
       ['Fernández-San-Martín y cols., Sleep Med 2010', 'Valeriana: mejora como la cuentan, pero no en lo medido (metaanálisis)', '10.1016/j.sleep.2009.12.009'],
       ['Lin y cols., Asia Pac J Clin Nutr 2011', 'Dos kiwis una hora antes de dormir, durante 4 semanas (24 adultos, sin grupo de comparación)', 'pmid:21669584'],
       ['Howatson y cols., Eur J Nutr 2012', 'Zumo de cereza ácida una semana, frente a placebo (20 personas)', '10.1007/s00394-011-0263-7'],
@@ -465,11 +465,11 @@ export const PROTOCOLOS = [
     pasos: [
       'Cuenta 9 horas hacia atrás desde tu hora de acostarte: esa es tu hora de cierre (si te acuestas a las 23:00, las 14:00).',
       'Vale para todo lo que lleva cafeína: café, té, mate, refrescos de cola, bebidas energéticas y preentrenos.',
-      'Si tomas preentreno o bebidas energéticas, cuenta 13 horas: llevan más cafeína. Si entrenas por la tarde, esos días elige uno sin cafeína.',
+      'Si tomas preentreno, cuenta 13 horas: suele llevar el doble de cafeína que un café. Si entrenas por la tarde, esos días elige uno sin cafeína.',
       'Después de tu hora de cierre, descafeinado o infusiones sin teína.',
       'Como mucho, unos 400 mg al día (unos 4 cafés) y 200 de una vez; si estás embarazada o das el pecho, 200 al día.',
     ],
-    porque: 'La cafeína tapa la señal de cansancio que se va acumulando en el cerebro durante el día. Por eso te despeja, y por eso también te quita sueño: tarda muchas horas en irse del cuerpo. En un estudio, un café muy cargado seis horas antes de acostarse todavía quitaba sueño. Juntando 24 estudios, la cafeína restaba unos 45 minutos de sueño y lo hacía más ligero, aunque la persona no lo notara.',
+    porque: 'La cafeína tapa la señal de cansancio que se va acumulando en el cerebro durante el día. Por eso te despeja, y por eso también te quita sueño: tarda muchas horas en irse del cuerpo. En un estudio con 12 personas, la cafeína de unos cuatro cafés, seis horas antes de acostarse, todavía quitó más de una hora de sueño sin que ellas lo notaran. Juntando 24 estudios, la cafeína restaba unos 45 minutos de sueño y lo hacía más ligero.',
     preguntas: [
       ['Yo me duermo bien aunque tome café por la tarde, ¿me afecta?', 'Puede ser que no lo notes, pero el sueño suele ser más ligero. Prueba dos semanas con tu hora de cierre y mira en «¿Me sirve?» si duermes mejor.'],
       ['¿El descafeinado cuenta?', 'Lleva muy poca cafeína: puedes tomarlo por la tarde.'],
@@ -492,7 +492,7 @@ export const PROTOCOLOS = [
   {
     id: 'alcohol-sueno', seccion: 'sueno', titulo: 'Sin alcohol ni cannabis para dormir', img: 'protocolo-alcohol',
     corto: 'Si bebes, poco y pronto; nunca para dormirte',
-    frase: 'No uses alcohol ni cannabis para dormirte: te duermes antes, pero duermes peor y recuperas menos. Si bebes, que sea poco y lo más lejos posible de la hora de acostarte.',
+    frase: 'No uses alcohol ni cannabis para dormirte: con alcohol te duermes antes, pero duermes peor y recuperas menos; del cannabis no hay pruebas suficientes. Si bebes, que sea poco y lo más lejos posible de la hora de acostarte.',
     sello: 'solida', selloPor: 'El alcohol empeora el sueño en el laboratorio y en miles de personas, ya en poca cantidad; del cannabis hay menos estudios.',
     recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -360, nota: 'seis horas antes de acostarte', comparte: ['horario-sueno', 'luz-baja'] },
     // Sus ilustraciones (de Pelayo, 2/12/2026): el agua en la mesa (paso 3) y la pareja tranquila y revuelta (en «Por qué
@@ -508,14 +508,14 @@ export const PROTOCOLOS = [
       'Una cena o una celebración de vez en cuando, disfrútala: lo que cuenta es lo habitual. Al día siguiente, vuelve a tu horario.',
       'Si fumas cannabis a menudo y lo dejas, es normal dormir peor las primeras noches: no es una señal de que lo necesites. Si te cuesta dejarlo, pide ayuda.',
     ],
-    porque: 'El alcohol es un sedante: te ayuda a dormirte, pero según se va, el sueño de la segunda mitad de la noche se rompe y hay menos sueño REM, el que más cuenta para la memoria y el ánimo. Pasa ya con unas dos consumiciones, y empeora cuanto más bebes y más tarde. En miles de trabajadores con pulsómetro, el cuerpo recuperaba menos esa noche incluso con poco alcohol, también en los que hacían deporte. Con el cannabis hay menos estudios, pero tampoco ayuda: el sueño mejora poco o nada y, al dejarlo, cuesta dormir.',
+    porque: 'El alcohol es un sedante: te ayuda a dormirte, pero según se va, el sueño de la segunda mitad de la noche se rompe y hay menos sueño REM, el que más cuenta para la memoria y el ánimo. Pasa ya con unas dos consumiciones, y empeora cuanto más bebes y más tarde. En miles de trabajadores con pulsómetro, el cuerpo recuperaba menos esa noche incluso con poco alcohol, también en los que hacían deporte. Con el cannabis los estudios son pocos, pequeños y casi todos en personas con otra enfermedad: bastantes ven mejoría, pero no bastan para recomendarlo, y al dejarlo se duerme peor.',
     preguntas: [
       ['¿Una copa de vino con la cena también?', 'Es poco, pero cuenta: incluso con poco alcohol el cuerpo recupera algo menos esa noche. Si te apetece, mejor con la comida que con la cena.'],
       ['¿Cuántas horas antes de acostarme?', 'Cuantas más, mejor. En un estudio, una cantidad moderada seis horas antes, con el alcohol ya fuera del aliento al acostarse, todavía empeoró el sueño.'],
       ['¿Importa qué bebida?', 'No: lo que cuenta es la cantidad de alcohol. El vino tinto no tiene beneficios demostrados que lo compensen.'],
       ['Solo bebo cuando salgo por la noche, ¿qué hago?', 'Algo de vez en cuando no es un problema. Esa noche, cena, alterna con agua y bebe agua antes de acostarte; al día siguiente, a tu hora y luz por la mañana. Y nunca conduzcas.'],
-      ['¿Y el CBD?', 'Las pruebas son flojas: en un ensayo de 2024 con personas con insomnio, 150 mg cada noche no mejoraron el sueño frente a placebo, aunque se sentían algo mejor. Si compites, ojo: muchos productos llevan restos de THC, que está prohibido en competición.'],
-      ['¿Y si el cannabis me ayuda a dormir?', 'Puede que te duermas antes, pero el sueño no es mejor y acabas necesitándolo para dormir. Al dejarlo, las primeras noches cuestan más: es pasajero.'],
+      ['¿Y el CBD?', 'Las pruebas son flojas: en un ensayo de 2024 con personas con insomnio, 150 mg cada noche dieron casi lo mismo que el placebo en el sueño, aunque se sentían algo mejor. Si compites, ojo: muchos productos llevan restos de THC, que está prohibido en competición.'],
+      ['¿Y si el cannabis me ayuda a dormir?', 'Puede que te duermas antes: en varios estudios pasa. Pero son pequeños, en personas con otras enfermedades, y no se sabe qué ocurre a la larga. Y si lo tomas a menudo, al dejarlo las primeras noches cuestan más.'],
       ['¿Y el día después de beber, entreno?', 'Puedes, pero no esperes tu mejor sesión: has recuperado menos. Bebe agua y baja la intensidad si te notas mal.'],
     ],
     consulta: 'Consulta antes si bebes a diario o te cuesta parar cuando empiezas; necesitas alcohol o cannabis para dormir casi todas las noches; has tenido una psicosis o la ha tenido alguien de tu familia (el THC puede desencadenarla); o tomas medicación para dormir, para la ansiedad o para el dolor (con alcohol, es peligroso). Si quieres dejarlo y te cuesta, tu médico puede ayudarte.',
@@ -524,7 +524,7 @@ export const PROTOCOLOS = [
       ['Ebrahim y cols., Alcohol Clin Exp Res 2013', 'Con alcohol te duermes antes, pero la segunda mitad de la noche se interrumpe más (revisión)', '10.1111/acer.12006'],
       ['Gardiner y cols., Sleep Med Rev 2025', 'Con unas dos consumiciones ya baja el sueño REM, y empeora con más (metaanálisis, 27 estudios)', '10.1016/j.smrv.2024.102030'],
       ['Landolt y cols., J Clin Psychopharmacol 1996', 'Alcohol seis horas antes de acostarse, ya a cero al dormir: todavía empeoró el sueño (10 hombres)', '10.1097/00004714-199612000-00004'],
-      ['Pietilä y cols., JMIR Ment Health 2018', 'La recuperación de las primeras horas de sueño bajó un 9, un 24 y un 39 % con poco, moderado y mucho alcohol (4.098 trabajadores)', '10.2196/mental.9519'],
+      ['Pietilä y cols., JMIR Ment Health 2018', 'La recuperación de las primeras horas de sueño bajó 9, 24 y 39 puntos con poco, moderado y mucho alcohol (4.098 trabajadores)', '10.2196/mental.9519'],
       ['Kuhathasan y cols., Exp Clin Psychopharmacol 2019', 'Cannabinoides y sueño: estudios pequeños y con el sueño como objetivo secundario (revisión)', '10.1037/pha0000285'],
       ['Bolla y cols., Sleep 2008', 'Al dejar el cannabis, menos sueño y menos profundo (17 consumidores)', '10.1093/sleep/31.6.901'],
       ['Narayan y cols., J Clin Sleep Med 2024', '150 mg de CBD cada noche, igual que placebo en el insomnio (ensayo, 30 personas)', '10.5664/jcsm.10998'],
@@ -649,7 +649,7 @@ export const PROTOCOLOS = [
     ],
     fuentes: [
       ['Paluch y cols., Lancet Public Health 2022', 'En 15 estudios (47.471 adultos), el riesgo de morir baja hasta unos 6.000-8.000 pasos con 60 o más y 8.000-10.000 con menos; después, se aplana (metaanálisis)', '10.1016/S2468-2667(21)00302-9'],
-      ['Ding y cols., Lancet Public Health 2025', '7.000 pasos frente a 2.000: un 47 % menos de mortalidad, un 38 % menos de demencia y un 22 % menos de síntomas depresivos (metaanálisis de 57 estudios)', '10.1016/S2468-2667(25)00164-1'],
+      ['Ding y cols., Lancet Public Health 2025', '7.000 pasos frente a 2.000: un 47 % menos de mortalidad, un 38 % menos de demencia y un 22 % menos de síntomas depresivos (revisión de 57 estudios; la mortalidad sale de 14)', '10.1016/S2468-2667(25)00164-1'],
       ['Paluch y cols., JAMA Netw Open 2021', 'Con 7.000 pasos o más, entre un 50 y un 70 % menos de mortalidad en 11 años (2.110 adultos de 38-50 años)', '10.1001/jamanetworkopen.2021.24516'],
       ['Inoue y cols., JAMA Netw Open 2023', 'Llegar a 8.000 pasos uno o dos días por semana ya se asoció con menos mortalidad (3.101 adultos)', '10.1001/jamanetworkopen.2023.5174'],
       ['Del Pozo Cruz y cols., JAMA Neurol 2022', 'Unos 9.800 pasos al día, la mitad de riesgo de demencia; con 3.800, un 25 % menos (78.430 adultos)', '10.1001/jamaneurol.2022.2672'],
@@ -704,7 +704,7 @@ export const PROTOCOLOS = [
     fuentes: [
       ['Momma y cols., Br J Sports Med 2022', '30-60 minutos de fuerza a la semana se asociaron con un 10-20 % menos de mortalidad, enfermedad del corazón y cáncer (metaanálisis de 16 estudios de seguimiento)', '10.1136/bjsports-2021-105061'],
       ['Schoenfeld y cols., J Sports Sci 2019', 'Con el mismo trabajo semanal, entrenar un músculo una, dos o tres veces da un crecimiento parecido (metaanálisis)', '10.1080/02640414.2018.1555906'],
-      ['Schoenfeld y cols., Sports Med 2016', 'Dos días por músculo, más crecimiento que uno, sin igualar el trabajo (metaanálisis)', '10.1007/s40279-016-0543-8'],
+      ['Schoenfeld y cols., Sports Med 2016', 'Dos días por músculo, más crecimiento que uno (metaanálisis de 10 estudios; el de 2019, con 25, ya no ve diferencia con el mismo trabajo)', '10.1007/s40279-016-0543-8'],
       ['Refalo y cols., Sports Med 2023', 'Al fallo o cerca, músculo parecido (metaanálisis)', '10.1007/s40279-022-01784-y'],
       ['Refalo y cols., J Sports Sci 2024', 'Al fallo o con repeticiones en la recámara, el mismo músculo en entrenados', '10.1080/02640414.2024.2321021'],
       ['Robinson y cols., Sports Med 2024', 'Cuanto más cerca del fallo, algo más de músculo; la fuerza apenas cambia (metarregresiones)', '10.1007/s40279-024-02069-2'],
@@ -724,7 +724,7 @@ export const PROTOCOLOS = [
     id: 'cardio', seccion: 'movimiento', titulo: 'Cardio en tres tiempos', img: 'protocolo-cardio', semanal: 3,
     corto: 'Cardio: suave, media o intensa',
     frase: 'Tres sesiones a la semana: una larga y suave, una media y una corta e intensa. Juntas cumplen de sobra lo que recomienda la OMS y te ponen en forma, que es de lo que más se asocia con vivir más.',
-    sello: 'solida', selloPor: 'Que estar en forma se asocia con vivir más, y que mezclar ritmo suave e intervalos es lo que más la mejora, está muy estudiado.',
+    sello: 'solida', selloPor: 'Que estar en forma se asocia con vivir más, y que los intervalos la suben algo más que el ritmo suave, está muy estudiado.',
     recordatorio: { pregunta: '¿A qué hora sueles hacer cardio?', defecto: '19:00', minutos: 0, nota: 'tu cardio de hoy', dias: [2, 4, 6] },
     // Sus ilustraciones: las tres sesiones en tira, con cómo hablas en cada una (paso 5), los dos corredores que hablan (en la
     // de la intensidad sin pulsómetro) y el reloj (en la de 220 menos la edad)
@@ -784,7 +784,7 @@ export const PROTOCOLOS = [
       'Delante de la cadera: rodilla de atrás en el suelo y el otro pie delante. Aprieta el glúteo de la pierna de atrás y lleva la cadera hacia delante hasta notar el estiramiento delante del muslo. 30 segundos, 2 por lado.',
       'Hombros y pecho: sentado en el suelo, con las manos detrás y los dedos hacia fuera, sube la cadera y abre el pecho. 10 segundos, 3 veces. Si te molesta la muñeca, con las manos en un banco.',
       'Bisagra de cadera sostenida: de pie, con las rodillas un poco dobladas, lleva la cadera atrás con la espalda recta y los brazos estirados al frente, hasta notar la parte de atrás de los muslos. 20-30 segundos, 3 veces.',
-      'Hazlo cuando te venga bien: al terminar tu sesión, en un descanso o por la noche. Con 2 días a la semana cumples; con 4, ganas más.',
+      'Hazlo cuando te venga bien: al terminar tu sesión, en un descanso o por la noche. Con 2 días a la semana empiezas bien; con 4 o más, ganas más recorrido.',
     ],
     porque: 'Aguantar un estiramiento unos segundos hace que el músculo tolere más recorrido y, con las semanas, el rango de movimiento aumenta. Cuanto más tiempo a la semana, más se nota. La fuerza en todo el recorrido consigue algo parecido, así que tu plan ya suma; estos diez minutos van a las zonas que más se acortan de estar sentado: la cadera, la espalda alta y los hombros.',
     preguntas: [
@@ -836,7 +836,7 @@ export const PROTOCOLOS = [
     porque: 'Al coger aire, el corazón se acelera un poco; al soltarlo, frena. Una espiración larga inclina el balancín hacia la calma. La segunda inspiración abre los alvéolos que se habían quedado cerrados, para que la espiración siguiente sea larga y suelte el dióxido de carbono que sobra. Tu cuerpo ya lo hace solo: suspiras cada pocos minutos sin darte cuenta, y más cuando estás tenso.',
     preguntas: [
       ['¿Por qué no «respira hondo»?', 'Coger aire acelera; lo que frena es soltarlo despacio.'],
-      ['¿Y la respiración en caja (cuatro tiempos iguales)?', 'También vale. En un ensayo de un mes, el suspiro mejoró algo más el ánimo. Si te va mejor la caja, úsala.'],
+      ['¿Y la respiración en caja (cuatro tiempos iguales)?', 'También vale: en un ensayo de un mes mejoró el ánimo casi lo mismo que el suspiro. Si te va mejor la caja, úsala.'],
       ['¿Por la nariz o por la boca?', 'Coges por la nariz, que llena mejor, y sueltas por la boca, que deja vaciar despacio. Con la nariz tapada, por la boca también sirve.'],
       ['¿Lo puedo hacer delante de gente?', 'Sí: con la boca casi cerrada, nadie lo nota.'],
       ['¿Me sirve si tengo asma o EPOC?', 'Sin forzar, suele ir bien. Si te falta el aire de verdad, usa tu inhalador de rescate y no esperes.'],
@@ -927,7 +927,7 @@ export const PROTOCOLOS = [
       ['¿Tengo que dejar la mente en blanco?', 'No: nadie lo consigue. Se trata de darte cuenta de que te has ido y volver.'],
       ['¿Por qué al despertar?', 'Porque así no tienes que buscar el rato luego. Pero cualquier hora vale: lo que cuenta es hacerlo cada día.'],
       ['¿Y si me duermo?', 'Siéntate en la cama o en una silla, con la espalda recta.'],
-      ['¿Cinco minutos sirven?', 'Son un buen comienzo. Los estudios usan 10-13 minutos y ven el efecto a las ocho semanas: si cinco te van bien, alarga poco a poco.'],
+      ['¿Cinco minutos sirven?', 'Son un buen comienzo: en un ensayo, unos 38 minutos a la semana, algo más de cinco al día, ya bajaron el estrés en ocho semanas. Si te van bien, alarga poco a poco.'],
       ['¿Es lo mismo que el suspiro o el descanso guiado?', 'No. El suspiro es para calmarte en el momento; el descanso guiado, para recargar tumbado; esto entrena la atención. Se pueden combinar.'],
       ['¿Y si me pone más nervioso?', 'A una minoría le pasa, sobre todo al principio. Prueba con los ojos abiertos, más corto o empieza con unos suspiros. Si no mejora, déjalo y coméntalo con tu médico o tu psicólogo.'],
       ['¿Con una aplicación o una grabación?', 'Sí, la que te guste, o con «Hazlo conmigo» de aquí.'],
@@ -936,7 +936,7 @@ export const PROTOCOLOS = [
     consulta: 'Consulta antes si tienes un trastorno de ansiedad o depresión que te cuesta llevar, has vivido un trauma reciente o has tenido alguna vez episodios psicóticos: meditar puede remover cosas, y conviene hacerlo acompañado.',
     fuentes: [
       ['Basso y cols., Behav Brain Res 2019', '13 minutos al día de meditación guiada mejoraron el ánimo, la atención y la memoria a las 8 semanas, no a las 4, frente a escuchar un pódcast (ensayo)', '10.1016/j.bbr.2018.08.023'],
-      ['Huberty y cols., JMIR Mhealth Uhealth 2019', '10 minutos al día con una aplicación de meditación durante 8 semanas bajaron el estrés (ensayo, 88 universitarios)', '10.2196/14273'],
+      ['Huberty y cols., JMIR Mhealth Uhealth 2019', 'Unos 38 minutos a la semana con una aplicación de meditación, durante 8 semanas, bajaron el estrés (ensayo, 88 universitarios)', '10.2196/14273'],
       ['Goyal y cols., JAMA Intern Med 2014', 'Meditación y estrés: menos ansiedad, depresión y dolor (metaanálisis, 47 ensayos)', '10.1001/jamainternmed.2013.13018'],
       ['Hoge y cols., JAMA Psychiatry 2023', 'Ocho semanas de atención plena igualaron al escitalopram en trastornos de ansiedad (ensayo, 276 personas)', '10.1001/jamapsychiatry.2022.3679'],
       ['Farias y cols., Acta Psychiatr Scand 2020', 'Efectos no deseados de la meditación, sobre todo ansiedad: alrededor del 4 % en ensayos (revisión de 83 estudios)', '10.1111/acps.13225'],
@@ -977,7 +977,7 @@ export const PROTOCOLOS = [
     ],
     consulta: 'Consulta antes si tienes o has tenido un trastorno de la conducta alimentaria: dividir la comida en «buena» y «mala» puede no ayudarte; hazlo con tu equipo.',
     fuentes: [
-      ['Hall y cols., Cell Metab 2019', 'Con comida ultraprocesada se comieron unas 500 kcal más al día que con la misma comida sin procesar (ensayo, 20 personas)', '10.1016/j.cmet.2019.05.008'],
+      ['Hall y cols., Cell Metab 2019', 'Con comida ultraprocesada se comieron unas 500 kcal más al día que con comida sin procesar que ofrecía las mismas calorías y nutrientes (ensayo, 20 personas)', '10.1016/j.cmet.2019.05.008'],
       ['Lane y cols., BMJ 2024', 'Ultraprocesados y salud: corazón, diabetes tipo 2, ansiedad, sueño (revisión de metaanálisis)', '10.1136/bmj-2023-077310'],
       ['Monteiro y cols., Public Health Nutr 2019', 'Qué son los ultraprocesados y cómo reconocerlos (los grupos NOVA)', '10.1017/S1368980018003762'],
       ['OMS 2015', 'Ingesta de azúcares en adultos y niños: los libres, menos del 10 % de las calorías y mejor del 5 % (guía)', 'https://www.who.int/publications/i/item/9789241549028'],
@@ -1029,7 +1029,7 @@ export const PROTOCOLOS = [
     id: 'proteina', seccion: 'alimentacion', titulo: 'Proteína en cada comida', img: 'protocolo-proteina', habito: 'proteina',
     corto: 'Tu ración en cada comida',
     frase: 'Una buena ración de proteína en cada comida principal, de la que llena sin cargar de calorías. Con tu ración en cuatro comidas, llegas a lo que necesitas.',
-    sello: 'solida', selloPor: 'Que la proteína repartida, junto a la fuerza, da más músculo y sacia más tiene metaanálisis y ensayos detrás.',
+    sello: 'solida', selloPor: 'Que más proteína, junto a la fuerza, da más músculo y sacia más tiene metaanálisis y ensayos detrás; repartirla en varias comidas se ha probado menos.',
     recordatorio: { pregunta: '¿A qué hora desayunas?', defecto: '08:00', minutos: 0, nota: 'en el desayuno: tu proteína' },
     // La pareja (te llena, parece proteína) en el paso 2, el orden en el plato (paso 4) y el desayuno (pregunta 6)
     apoyo: {
@@ -1043,7 +1043,7 @@ export const PROTOCOLOS = [
       'Empieza por la verdura y la proteína, y deja el pan, el arroz o la pasta para el final: te llenas antes y te sube menos el azúcar.',
       '¿No llegas? Un batido de proteína en polvo, a la hora que te venga bien. Ayuda, pero que no sea tu única fuente.',
     ],
-    porque: 'La proteína es la materia prima del músculo: junto al entrenamiento de fuerza, más proteína dio más músculo y más fuerza, hasta unos 1,6 g por kilo y día de media (con los años y al perder grasa, algo más). Repartida en varias comidas, tu músculo la usa durante todo el día, y lo que pasa de 30 g no se tira: con 100 g de una vez, siguió fabricando músculo más de 12 horas. Además, es lo que más sacia: con proteína en cada comida comes menos sin proponértelo.',
+    porque: 'La proteína es la materia prima del músculo: junto al entrenamiento de fuerza, más proteína dio más músculo y más fuerza, hasta unos 1,6 g por kilo y día de media (con los años y al perder grasa, algo más). Repartida en varias comidas, tu músculo la usa durante todo el día, y lo que pasa de 30 g no se tira: con 100 g de una vez, siguió fabricando músculo más de 12 horas. Además, es lo que más sacia: con proteína en cada comida te quedas más lleno.',
     preguntas: [
       ['¿Cuánta al día?', 'Si llevas plan, la de tu plan. Sin plan, tu ración en cuatro comidas te lleva a unos 1,6 g por kilo, lo que más se ha visto que suma. Con 40 años o más, o si estás perdiendo grasa, algo más.'],
       ['¿Me daña el riñón?', 'En riñones sanos, no: en 28 ensayos, comer más proteína no empeoró el riñón. Si tienes una enfermedad del riñón, la cantidad la decide tu médico.'],
@@ -1063,7 +1063,7 @@ export const PROTOCOLOS = [
       ['Leidy y cols., Am J Clin Nutr 2015', 'La proteína, el hambre y el peso (revisión)', '10.3945/ajcn.114.084038'],
       ['Devries y cols., J Nutr 2018', 'Más proteína no empeoró el riñón en gente sana (metaanálisis de 28 ensayos)', '10.1093/jn/nxy197'],
       ['Bauer y cols., J Am Med Dir Assoc 2013', 'La proteína en mayores: algo más (posicionamiento)', '10.1016/j.jamda.2013.05.021'],
-      ['Shukla y cols., Diabetes Care 2015', 'Verdura y proteína antes que los hidratos: menos subida de azúcar (ensayo)', '10.2337/dc15-0429'],
+      ['Shukla y cols., Diabetes Care 2015', 'Verdura y proteína antes que los hidratos: menos subida de azúcar (ensayo, 11 personas con diabetes tipo 2)', '10.2337/dc15-0429'],
       ['Snijders y cols., J Nutr 2015', 'Unos 30 g de proteína antes de dormir sumaron músculo y fuerza en 12 semanas (ensayo)', '10.3945/jn.114.208371'],
       ['Sievert y cols., BMJ 2019', 'Desayunar no ayudó a adelgazar (metaanálisis de ensayos)', '10.1136/bmj.l42'],
       ['Drouin-Chartier y cols., BMJ 2020', 'Hasta un huevo al día y el corazón (tres cohortes y metaanálisis)', '10.1136/bmj.m513'],
@@ -1165,7 +1165,7 @@ export const PROTOCOLOS = [
       'Si lo vas a comer crudo, marinado o en vinagre, congélalo antes al menos 5 días (por el anisakis). Bien cocinado, no hace falta.',
       'Si no comes pescado, nueces, lino o chía dan un omega-3 que el cuerpo aprovecha poco. El suplemento (de pescado, o de algas si eres vegano) está en tu lista de suplementos: háblalo con tu coach o tu médico.',
     ],
-    porque: 'El omega-3 del pescado (EPA y DHA) forma parte del corazón y del cerebro, y tu cuerpo apenas lo fabrica: tiene que venir de la comida. Una o dos comidas de pescado a la semana se asocian a menos insuficiencia cardíaca, infarto, ictus y muerte súbita, sobre todo cuando sustituyen a otras menos sanas. Las cápsulas dan un beneficio pequeño y, en dosis altas, suben algo el riesgo de fibrilación auricular: mejor el pescado.',
+    porque: 'El omega-3 del pescado (EPA y DHA) forma parte del corazón y del cerebro, y tu cuerpo apenas lo fabrica: tiene que venir de la comida. Una o dos comidas de pescado a la semana se asocian a menos insuficiencia cardíaca, infarto, ictus y muerte súbita, sobre todo cuando sustituyen a otras menos sanas. Las cápsulas dan un beneficio pequeño y suben algo el riesgo de fibrilación auricular, más cuanta más dosis: mejor el pescado.',
     preguntas: [
       ['¿Y el mercurio?', 'Para la mayoría, comer pescado variado compensa de sobra. Lo que se limita son cuatro: pez espada, tiburón, atún rojo y lucio (y nada en el embarazo, la lactancia ni en niños pequeños). Sardina, caballa, boquerón, salmón o jurel tienen poco.'],
       ['¿El de lata vale?', 'Sí: sardinas, caballa y atún en lata son baratos y cómodos. Mejor al natural o en aceite de oliva, y ojo con la sal si tienes la tensión alta.'],
@@ -1204,7 +1204,7 @@ export const PROTOCOLOS = [
       'La kombucha, de vez en cuando: lleva algo de alcohol y a menudo azúcar. En el embarazo o si no tomas alcohol, mejor no.',
       'A las 3-4 semanas, «¿Me sirve?»: si te sienta bien y te gusta, sigue; si te hincha o te sienta mal, déjalo. No es obligatorio.',
     ],
-    porque: 'Los fermentados llevan bacterias vivas y sustancias que salen de la fermentación. En un ensayo de diez semanas con 36 personas, las que fueron comiendo cada vez más fermentados aumentaron la variedad de bacterias de su intestino y bajaron los marcadores de inflamación en la sangre; las que comieron más fibra no subieron esa variedad. Es un ensayo pequeño y mide marcadores, no enfermedades: por eso va como experimento.',
+    porque: 'Los fermentados llevan bacterias vivas y sustancias que salen de la fermentación. En un ensayo de diez semanas con 36 personas, la mitad fue subiendo los fermentados hasta unas seis raciones al día: aumentó la variedad de bacterias de su intestino y bajaron los marcadores de inflamación en la sangre. La otra mitad, con más fibra, no subió esa variedad. Es un ensayo pequeño, mide marcadores, no enfermedades, y usó más cantidad que la de aquí: por eso va como experimento.',
     preguntas: [
       ['¿Cuáles valen?', 'Yogur natural, kéfir, chucrut, kimchi, encurtidos fermentados de nevera, miso y tempeh. Que sean de nevera y sin azúcar añadido.'],
       ['¿El yogur de sabores vale?', 'Lleva mucho azúcar: mejor natural, y le añades fruta.'],
@@ -1809,9 +1809,9 @@ export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
 // ---------------------------------------------------------------- (2/12/2026) datos nuevos para las 100 de belleza
 // (73) el momento del día, (72) cuánto lleva (de sus propios pasos) y (111) su cifra destacada (de sus fuentes)
 const EXTRA = {
-  'luz-manana': { momento: 'manana', dura: '5-30 min', cifra: ['10 veces', 'Dentro de casa suele haber al menos diez veces menos luz que fuera, incluso nublado.', 'Brown 2022'] },
-  'sol-piel': { momento: 'sol', dura: 'Sin ponerte rojo', cifra: ['13 minutos', 'Lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana, llevó a 9 de cada 10 personas a un nivel suficiente de vitamina D (Reino Unido).', 'Rhodes 2010'] },
-  'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Con poca luz durante el día, la misma luz mueve el reloj interno un 60-70 % más.', 'Chang 2011'] },
+  'luz-manana': { momento: 'manana', dura: '5-30 min', cifra: ['10 veces', 'Dentro de casa suele haber al menos diez veces menos luz que fuera.', 'Brown 2022'] },
+  'sol-piel': { momento: 'sol', dura: 'Sin ponerte rojo', cifra: ['13 minutos', 'Lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana, llevó a 9 de cada 10 personas de piel clara a un nivel suficiente de vitamina D (Reino Unido).', 'Rhodes 2010'] },
+  'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Tras tres días casi a oscuras, la misma luz movió el reloj interno un 60-70 % más que tras tres días con luz normal de casa.', 'Chang 2011'] },
   'horario-sueno': { momento: 'noche', dura: '7 h o más de sueño', cifra: ['20-48 %', 'En 60.977 personas con pulsera de actividad, quienes dormían a horas más regulares tenían entre un 20 y un 48 % menos riesgo de morir en los años siguientes.', 'Windred 2024'] },
   'luz-baja': { momento: 'noche', dura: '2-3 h antes de dormir', cifra: ['99 de 100', 'La luz normal de casa antes de dormir retrasó la melatonina en 99 de cada 100 personas.', 'Gooley 2011'] },
   // (2/12/2026) los ocho que cierran Sueño (frases aprobadas en el Doc)
@@ -1820,11 +1820,11 @@ const EXTRA = {
   'descanso-guiado': { momento: 'tarde', dura: '10-20 min', cifra: ['18 ensayos', 'En 18 ensayos con 1.654 personas, la meditación mejoró la calidad del sueño frente a dedicar ese rato a otra cosa.', 'Rusch 2019'] },
   'suplementos-sueno': { momento: 'noche', dura: '2-4 semanas de prueba', cifra: ['7 min', 'En 19 ensayos con 1.683 personas, la melatonina adelantó unos 7 minutos el dormirse: menos de lo que suele prometer la caja.', 'Ferracioli-Oda 2013'] },
   'cafe-cierre': { momento: 'tarde', dura: '9 h de margen', cifra: ['45 min', 'Juntando 24 estudios, la cafeína restó unos 45 minutos de sueño y lo hizo más ligero.', 'Gardiner 2023'] },
-  'alcohol-sueno': { momento: 'tarde', dura: 'Cuanto antes, mejor', cifra: ['24 %', 'En 4.098 trabajadores con pulsómetro, una cantidad moderada de alcohol bajó un 24 % la recuperación de las primeras horas de sueño; con poco, un 9 %.', 'Pietilä 2018'] },
+  'alcohol-sueno': { momento: 'tarde', dura: 'Cuanto antes, mejor', cifra: ['24 puntos', 'En 4.098 trabajadores con pulsómetro, una cantidad moderada de alcohol (unas tres consumiciones) quitó 24 puntos al porcentaje de recuperación de las primeras horas de sueño; con poco, 9 puntos.', 'Pietilä 2018'] },
   'movil-fuera': { momento: 'noche', dura: '1 h sin pantallas', cifra: ['30 min', 'En un ensayo con 38 jóvenes, dejar el móvil solo media hora antes de dormir, durante cuatro semanas, adelantó el dormirse y alargó el sueño.', 'He 2020'] },
-  'jet-lag': { momento: 'manana', dura: '3 días antes', cifra: ['2 h', 'Adelantar el horario una hora al día durante tres días, con luz fuerte al despertar, movió el reloj unas 2 horas antes de salir.', 'Burgess 2003'] },
+  'jet-lag': { momento: 'manana', dura: '3 días antes', cifra: ['2 h', 'Adelantar el horario una hora al día durante tres días, con tres horas y media de luz fuerte al despertar, movió el reloj unas 2 horas; con la luz de casa, poco más de media.', 'Burgess 2003'] },
   // (8/12/2026) el primero de Movimiento
-  caminar: { momento: 'comida', dura: '10-15 minutos', cifra: ['7.000', 'Frente a 2.000 pasos al día, 7.000 se asociaron con un 47 % menos de mortalidad.', 'Ding 2025, 57 estudios'] },
+  caminar: { momento: 'comida', dura: '10-15 minutos', cifra: ['7.000', 'Frente a 2.000 pasos al día, 7.000 se asociaron con un 47 % menos de mortalidad.', 'Ding 2025, 14 estudios'] },
   // (8/12/2026) fuerza, cardio y movilidad
   fuerza: { momento: 'entreno', dura: 'Tu sesión', cifra: ['30-60 min', 'De fuerza a la semana se asociaron con un 10-20 % menos de mortalidad.', 'Momma 2022, 16 estudios'] },
   cardio: { momento: 'cardio', dura: '20-60 minutos', cifra: ['4 veces', 'Los menos en forma tuvieron cuatro veces más riesgo de morir que los más en forma.', 'Kokkinos 2022, 750.302 personas'] },
@@ -1834,13 +1834,13 @@ const EXTRA = {
   meditar: { momento: 'manana', dura: '5 minutos (o 10)', cifra: ['8 semanas', 'Trece minutos al día de meditación mejoraron el ánimo, la atención y la memoria a las ocho semanas; a las cuatro, aún no.', 'Basso 2019'] },
   frio: { momento: 'manana', dura: '30 segundos a 3 minutos', cifra: ['29 %', 'Un mes de 30 a 90 segundos de agua fría al final de la ducha: un 29 % menos de bajas en el trabajo, aunque no menos días enfermo.', 'Buijze 2016'] },
   // (9/12/2026) los de Alimentación
-  'comida-real': { momento: 'comidas', dura: 'Casi siempre', cifra: ['500 kcal', 'Con comida ultraprocesada se comieron unas 500 kcal más al día sin darse cuenta que con la misma comida sin procesar.', 'Hall 2019'] },
+  'comida-real': { momento: 'comidas', dura: 'Casi siempre', cifra: ['500 kcal', 'Con comida ultraprocesada se comieron unas 500 kcal más al día sin darse cuenta que con comida sin procesar que ofrecía las mismas calorías y nutrientes.', 'Hall 2019'] },
   agua: { momento: 'dia', dura: 'Unos 1,5-2 litros', cifra: ['1-2 %', 'Perder solo un 1-2 % del peso en agua ya empeoró el ánimo, la concentración y el cansancio.', 'Ganio 2011; Armstrong 2012'] },
   proteina: { momento: 'comidas', dura: 'Desde el desayuno', cifra: ['1,6 g/kg', 'Con entrenamiento de fuerza, más proteína dio más músculo hasta unos 1,6 g por kilo y día de media.', 'Morton 2018'] },
   verdura: { momento: 'comidas', dura: 'Medio plato', cifra: ['25-29 g', 'Con 25-29 g de fibra al día, un 15-30 % menos de mortalidad, infartos, diabetes tipo 2 y cáncer de colon.', 'Reynolds 2019'] },
   oliva: { momento: 'comidas', dura: 'Para cocinar y aliñar', cifra: ['30 %', 'Con dieta mediterránea y aceite de oliva virgen extra, un 30 % menos de infartos, ictus y muertes del corazón (7.447 personas en España).', 'Estruch 2018'] },
   pescado: { momento: 'semana', dura: 'En lata también vale', cifra: ['1-2', 'Una o dos comidas de pescado a la semana se asocian a menos infarto, ictus y muerte súbita.', 'Rimm 2018'] },
-  fermentados: { momento: 'tarde', dura: 'Uno al día', cifra: ['10 semanas', 'Diez semanas comiendo fermentados a diario subieron la variedad de bacterias del intestino y bajaron la inflamación en la sangre (36 personas).', 'Wastyk 2021'] },
+  fermentados: { momento: 'tarde', dura: 'Uno al día', cifra: ['10 semanas', 'Diez semanas comiendo fermentados a diario, hasta unas seis raciones, subieron la variedad de bacterias del intestino y bajaron los marcadores de inflamación (18 personas).', 'Wastyk 2021'] },
   // (9/12/2026) los de Motivación y concentración
   concentracion: { momento: 'trabajo', dura: 'Media hora o más', cifra: ['Un aviso', 'Recibir un aviso en el móvil, aunque no se mirara, hizo cometer más errores en una prueba de atención: casi tanto como usarlo.', 'Stothart 2015'] },
   'meta-plan': { momento: 'unasemana', dura: 'Cinco minutos', cifra: ['94 estudios', 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano «si pasa esto, haré esto» ayudó a cumplir bastante más que solo proponérselo.', 'Gollwitzer y Sheeran 2006'] },
