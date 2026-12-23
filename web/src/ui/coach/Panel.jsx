@@ -317,7 +317,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
       {/* (con su sitio guardado: llega después de la lista y, si no, empujaba la página) */}
       <Reserva id="panel-anio-coach" cargando={cargando}>{!cargando && <TarjetaAnioCoach />}</Reserva>
       {/* (23/12/2026) los bloques nuevos de todos, a la vez */}
-      {!cargando && <TarjetaBloques />}
+      {!cargando && <TarjetaBloques alActivar={() => res.recargar(true)} />}
       {/* (personalización 3, tanda 9) los hitos que merecen algo de verdad (un año, el día de su meta) */}
       {!cargando && <EnviosPendientes lista={lista} abrir={abrir} />}
       <ErrorCaja error={res.error} reintentar={res.recargar} />

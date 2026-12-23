@@ -15,7 +15,7 @@ const SALE = sumarDias(BLOQUE.abre, -4), DEJA = sumarDias(BLOQUE.inicio, 7);
 const primer = (n) => String(n || '').trim().split(/\s+/)[0];
 const cosas = (n) => `${n} ${n === 1 ? 'cosa' : 'cosas'} que mirar`;
 
-export function TarjetaBloques({ abrirAtleta }) {
+export function TarjetaBloques({ alActivar }) {
   const { api, backend, aviso } = useApp();
   const demo = backend.modo === 'demo';
   const hoy = hoyISO();
@@ -24,7 +24,7 @@ export function TarjetaBloques({ abrirAtleta }) {
   const c = useCarga(() => (sale ? cuentaBloques(backend) : Promise.resolve(null)).catch(() => null), [sale]);
   // El lunes que empiezan, los publicados pasan a ser el bloque activo de cada uno (la primera vez que el coach abre la app)
   useEffect(() => {
-    activarLosQueEmpiezan(api, backend, hoy).then((n) => { if (n) aviso(n === 1 ? 'Hoy empieza un bloque nuevo: ya es el activo' : `Hoy empiezan ${n} bloques nuevos: ya son los activos`); }).catch(() => {});
+    activarLosQueEmpiezan(api, backend, hoy).then((n) => { if (!n) return; alActivar?.(); aviso(n === 1 ? 'Hoy empieza un bloque nuevo: ya es el activo' : `Hoy empiezan ${n} bloques nuevos: ya son los activos`); }).catch(() => {});
   }, []);
   if (!sale || !c.datos?.total) return null;
   const { total, contestan, borradores, publicados } = c.datos;
@@ -38,7 +38,7 @@ export function TarjetaBloques({ abrirAtleta }) {
         </div>
         <button type="button" class="btn btn-peq btn-primario" onClick={() => setAbierta(true)}>Verlos</button>
       </section>
-      {abierta && <HojaBloques abrirAtleta={abrirAtleta} alCerrar={() => { setAbierta(false); c.recargar(true); }} />}
+      {abierta && <HojaBloques alCerrar={() => { setAbierta(false); c.recargar(true); }} />}
     </>
   );
 }
