@@ -5,7 +5,7 @@
 //     semana, novato, estancado, hecho: [{ kg, reps, rpe }], antes: { kg, min, max, series }, despues: { … } | null }
 // No decide nada: solo explica lo que ya está decidido. Si algo no encaja con lo que conoce, se queda en lo que se ve
 // (lo que hiciste y lo que toca), sin inventar un motivo.
-import { num, tendenciaPeso } from './calculos.js';
+import { num, tendenciaPeso, duracionEstimada } from './calculos.js';
 
 const unir = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 const kilos = (kg) => `${num(kg)} kg`;
@@ -315,9 +315,9 @@ export const respuestaComoHaIdo = (id) => COMO_HA_IDO.find((x) => x[0] === id)?.
 export function loDeHoy({ ejercicios = [], porque = [], sesion = null } = {}) {
   const series = ejercicios.reduce((n, e) => n + (Number(e.series) || 0), 0);
   if (!ejercicios.length || !series) return null;
-  // (cada serie, unos 45 segundos de trabajo más su descanso; y 5 minutos de calentar)
-  const seg = ejercicios.reduce((n, e) => n + (Number(e.series) || 0) * (45 + (Number(e.descanso_seg) || 90)), 0);
-  const minutos = Math.max(15, Math.round((seg / 60 + 5) / 5) * 5);
+  // (0.370.1) la misma cuenta que la portada de la sesión, Hoy y «faltan unos N min» (duracionEstimada): antes esta sumaba
+  // 45 s por serie y 5 minutos de calentar, y la portada decía arriba «unos 35 min» y aquí «Unos 45 minutos». Como poco, 5.
+  const minutos = Math.max(5, duracionEstimada(ejercicios));
   const principal = ejercicios.find((e) => e.prioridad === 'alta') || ejercicios[0];
   const cambia = [];
   for (const e of ejercicios) {

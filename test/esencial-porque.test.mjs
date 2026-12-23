@@ -94,8 +94,16 @@ check(resumenEnClaro([{ estado: 'arriba' }, { estado: 'arriba' }, { estado: 'bie
 console.log('\n¿Cómo ha ido? y Lo de hoy');
 check(COMO_HA_IDO.length === 4 && COMO_HA_IDO.every(([id, t, texto]) => id && t && texto.length <= 230 && !/coach/i.test(texto)) && respuestaComoHaIdo('dura') && respuestaComoHaIdo('nada') === null, 'cuatro opciones de un toque, cada una con su respuesta');
 const ej = (nombre, mas = {}) => ({ id: `p-${nombre}`, ejercicio: { id: nombre, nombre }, series: 3, descanso_seg: 90, carga_sugerida_kg: 40, reps_max: 12, prioridad: 'media', ...mas });
-const hoy = loDeHoy({ ejercicios: [ej('Prensa', { prioridad: 'alta' }), ej('Jalón'), ej('Curl', { carga_sugerida_kg: null, series: 2 })] });
-check(hoy.minutos === 25 && hoy.ejercicios === 3 && hoy.series === 8 && hoy.importante === 'Prensa' && hoy.sinKilos === 1 && loDeHoy({ ejercicios: [] }) === null, `lo de hoy: unos ${hoy.minutos} minutos, lo importante y lo que va sin kilos`);
+const listaHoy = [ej('Prensa', { prioridad: 'alta' }), ej('Jalón'), ej('Curl', { carga_sugerida_kg: null, series: 2 })];
+const hoy = loDeHoy({ ejercicios: listaHoy });
+// (0.370.1, visto al grabar el vídeo de Esencial) la portada de la sesión decía arriba «unos 35 min» y en esta tarjeta
+// «Unos 45 minutos»: dos cuentas distintas. Ahora es la misma cuenta que la portada, Hoy y «faltan unos N min».
+const { duracionEstimada } = await import('../web/src/logica/calculos.js');
+const larga = [ej('Prensa', { descanso_seg: 120 }), ej('Peso muerto rumano', { descanso_seg: 120 }), ej('Press', { descanso_seg: 120 }), ej('Remo', { descanso_seg: 90 }), ej('Plancha', { series: 2, descanso_seg: 60 })];
+check(hoy.minutos === duracionEstimada(listaHoy) && loDeHoy({ ejercicios: larga }).minutos === duracionEstimada(larga) && duracionEstimada(larga) >= 30,
+  `lo de hoy dice los mismos minutos que la portada de la sesión (${loDeHoy({ ejercicios: larga }).minutos} y ${duracionEstimada(larga)})`);
+check(loDeHoy({ ejercicios: [ej('Plancha', { series: 1, descanso_seg: 30 })] }).minutos === 5, 'y nunca «unos 0 minutos»: como poco, 5');
+check(hoy.minutos === 15 && hoy.ejercicios === 3 && hoy.series === 8 && hoy.importante === 'Prensa' && hoy.sinKilos === 1 && loDeHoy({ ejercicios: [] }) === null, `lo de hoy: unos ${hoy.minutos} minutos, lo importante y lo que va sin kilos`);
 
 console.log('\nSu peso, en contexto');
 const kgs = [['2027-02-01', 80.4], ['2027-02-04', 79.8], ['2027-02-09', 80.1], ['2027-02-15', 79.2], ['2027-02-20', 78.9], ['2027-02-26', 78.6]].map(([fecha, kg]) => ({ fecha, kg }));

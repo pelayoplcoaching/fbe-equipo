@@ -1183,7 +1183,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     <>
     <div class={`contenido sesion-vista ${recienEmpezada ? 'sesion-tras-portada' : ''} ${sesion.completada ? 'sesion-hecha' : ''}`} inert={verEnfoque ? '' : undefined} aria-hidden={verEnfoque ? 'true' : undefined}
       style={{ '--sj-calor': totalPautadas > 0 ? Math.min(1, todas.length / totalPautadas).toFixed(2) : 0 }}>
-      <header class={`cabecera ${tramos.length ? 'con-tramos' : ''}${tramos.length && quedanMin != null ? ' con-queda' : ''}${!sesion.completada && esApp() ? ' bnp-cab' : ''}`}>
+      {/* (0.370.1) con el botón de ayuda de Esencial hay un botón más y al nombre no le quedaba sitio («Día 1» en dos líneas a
+          390 y 402 puntos; en la app, «D…» y «1»): cab-llena baja el reloj a la fila de los tramos, como ya se hace en los
+          móviles estrechos (belleza-a.css, A10) */}
+      <header class={`cabecera ${tramos.length ? 'con-tramos' : ''}${tramos.length && quedanMin != null ? ' con-queda' : ''}${!sesion.completada && esApp() ? ' bnp-cab' : ''}${esPorSuCuenta(atleta) && !propio ? ' cab-llena' : ''}`}>
         {supera && <AvisoSupera s={supera} />}
         <button class="btn btn-icono plano bnp-ico" onClick={alCerrar} aria-label="Volver"><Icono n="atras" /></button>
         {/* (belleza 42, 12/12/2026) en la app de iPhone (con el pulso), la cabecera hace sitio al nombre: bnp-cab, bnp-ico y bnp-titulo */}

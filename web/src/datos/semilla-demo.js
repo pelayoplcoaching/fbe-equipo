@@ -593,8 +593,9 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
     }
   }
 
-  // Un aviso para todos (fijado en Hoy hasta su fecha)
-  db.avisos.push({ id: uuid(), texto: 'Esta semana estoy en un congreso: os respondo por la tarde. Las sesiones, como siempre.', atleta_id: null, desde: hoy, hasta: sumarDias(hoy, 16), creado_en: ahoraISO });
+  // Un aviso para todos (fijado en Hoy hasta su fecha). (0.370.1) En la demo de FBE Esencial va al grupo de los que llevan
+  // seguimiento: a quien va por su cuenta le salia «os respondo por la tarde», y Esencial no lleva mensajes uno a uno
+  db.avisos.push({ id: uuid(), texto: 'Esta semana estoy en un congreso: os respondo por la tarde. Las sesiones, como siempre.', atleta_id: null, desde: hoy, hasta: sumarDias(hoy, 16), creado_en: ahoraISO, ...(esencial ? { grupo: 'seguimiento' } : {}) });
 
   // Medidas mensuales, marcas y objetivos de Ana
   [[56, 74.5, 97], [28, 73.4, 96.2], [0, 72.6, 95.6]].forEach(([dias, cintura, cadera]) => db.medidas.push({

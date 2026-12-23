@@ -1995,5 +1995,21 @@ console.log('\nv0.73: la comunidad, quinta tanda (las mismas reglas de la 045 en
     && !!(await a7.mesEquipoComunidad()).yo, 'con «No salir en el ranking», lo suyo no cuenta en el equipo ni en los hitos (lo suyo lo sigue viendo)');
 }
 
+// (0.370.1, visto al grabar el vídeo de FBE Esencial) En la demo de Esencial, a Tomás (que va por su cuenta) le salía en Hoy
+// el aviso de muestra del coach, «…os respondo por la tarde»: Esencial no lleva mensajes uno a uno y la frase da a entender
+// lo contrario. En esa demo el aviso va al grupo de los que llevan seguimiento, como haría el coach de verdad.
+{
+  console.log('\nLa demo de FBE Esencial: el aviso del coach, solo a quien lleva seguimiento');
+  const bE = crearBackendMemoria({ semilla: () => semillaDemo(undefined, { esencial: true }), persistir: false });
+  const aE = crearApi(bE);
+  await bE.auth.entrar('tomas@fbe.demo', 'demo');
+  const tomas = (await bE.select('atletas', {})).find((x) => x.nombre === 'Tomás Rey');
+  const deTomas = await aE.avisos(tomas.id, undefined, { esencial: tomas.modalidad === 'por_su_cuenta' });
+  check(tomas.modalidad === 'por_su_cuenta' && !deTomas.some((x) => /respondo/.test(x.texto)), `a Tomás no le llega «os respondo por la tarde» (le llegan ${deTomas.length})`);
+  await bE.auth.entrar('ana@fbe.demo', 'demo');
+  const anaE = (await bE.select('atletas', {})).find((x) => x.nombre === 'Ana López');
+  check((await aE.avisos(anaE.id, undefined, { esencial: false })).some((x) => /respondo/.test(x.texto)), 'a Ana, que lleva seguimiento, sí');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

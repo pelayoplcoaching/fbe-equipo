@@ -2079,5 +2079,43 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await desborda(p, 'la comida de Carmen');
     await ctx.close();
   }
+  // ---------------------------------------------------------------- (0.370.1) Tres cosas vistas al grabar el vídeo de Esencial
+  //   · en Hoy salía el aviso de muestra del coach («…os respondo por la tarde»): Esencial no lleva mensajes uno a uno
+  //   · la portada de la sesión decía arriba «unos 35 min» y, en «Lo de hoy, en 20 segundos», «Unos 45 minutos»
+  //   · «Día 1» se partía en dos líneas en la cabecera de la sesión, a 390 y a 402 puntos de ancho (con el botón de ayuda
+  //     no cabía); en la app de iPhone, con el pulso además, se quedaba en «D…» y «1»
+  for (const [donde, ancho] of [['web', 390], ['web', 402], ['app', 390], ['app', 402]]) {
+    const ctx = await navegador.newContext({ ...devices['iPhone 13'], viewport: { width: ancho, height: 844 }, locale: 'es-ES', bypassCSP: true, reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('fbe-escena-200', '1'); } catch { /* sin almacenamiento */ } });
+    if (donde === 'app') await ctx.addInitScript(() => {
+      const nada = () => Promise.resolve({}); const oir = () => Promise.resolve({ remove() {} });
+      const FbeApp = new Proxy({}, { get: (_, k) => (k === 'addListener' ? oir : k === 'then' ? undefined : nada) });
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FbeApp, App: { addListener: oir, getLaunchUrl: nada, getInfo: nada } } };
+    });
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(10000);
+    if (donde === 'web') vigilar(p);
+    await entrar(p, /Tomás/);
+    await p.locator('.bienvenida').getByRole('button', { name: /Saltar/ }).click().catch(() => {});
+    await cerrar(p);
+    const primera = donde === 'web' && ancho === 390;
+    if (primera) check(!/respondo por la tarde/.test(await p.locator('main').first().textContent()), 'Tomás, en Hoy: sin el aviso de muestra del coach («…os respondo por la tarde»)');
+    await p.getByRole('button', { name: /Empezar sesión/ }).first().click();
+    const portada = p.locator('.portada-vista');
+    await portada.waitFor({ timeout: 10000 });
+    if (primera) {
+      const tp = await portada.textContent();
+      const arriba = tp.match(/unos\s*(\d+)\s*min/)?.[1], tarjeta = tp.match(/Unos (\d+) minutos:/)?.[1];
+      check(!!arriba && arriba === tarjeta, `la portada dice los mismos minutos arriba y en «Lo de hoy, en 20 segundos» (${arriba} y ${tarjeta})`);
+    }
+    await portada.getByRole('button', { name: /^\s*Empezar\s*$/ }).last().click();
+    await p.locator('.sesion-vista > .cabecera h1').waitFor({ timeout: 15000 });
+    await p.waitForTimeout(700);
+    await cerrar(p);
+    const tit = await p.evaluate(() => { const h = document.querySelector('.sesion-vista > .cabecera h1'); return { texto: h.textContent, lineas: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)), cortado: h.scrollWidth > h.clientWidth + 1 }; });
+    check(tit.lineas === 1 && !tit.cortado, `la cabecera de la sesión (${donde === 'app' ? 'app de iPhone' : 'web'}, ${ancho} puntos): «${tit.texto}» entero y en una línea${tit.lineas !== 1 ? ` (ocupa ${tit.lineas})` : ''}${tit.cortado ? ' (cortado)' : ''}`);
+    await desborda(p, `la sesión de Tomás (${donde}, ${ancho})`);
+    await ctx.close();
+  }
   check(errores.length === 0, `FBE Esencial sin errores ni desbordes${errores.length ? `: ${errores.slice(0, 4).join(' | ')}` : ''}`);
 }

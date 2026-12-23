@@ -67,9 +67,11 @@
   .sesion-vista > .cabecera.con-tramos > .tramos { order: 1; flex: 1 1 60%; }
   .sesion-vista > .cabecera.con-tramos > .crono { order: 2; }
 }
+/* (0.370.1) Y con el boton de ayuda de FBE Esencial (cab-llena): es un boton mas y, a 390 y 402 px, "Dia 1" se partia en
+   dos lineas (en la app de iPhone, con el pulso ademas, "D..." y "1"). */
 @media (max-width: 480px) {
-  :root[data-letra] .sesion-vista > .cabecera.con-tramos > .tramos { order: 1; flex: 1 1 60%; }
-  :root[data-letra] .sesion-vista > .cabecera.con-tramos > .crono { order: 2; }
+  :root[data-letra] .sesion-vista > .cabecera.con-tramos > .tramos, .cab-llena.con-tramos > .tramos { order: 1; flex: 1 1 60%; }
+  :root[data-letra] .sesion-vista > .cabecera.con-tramos > .crono, .cab-llena.con-tramos > .crono { order: 2; }
 }
 
 /* -- A11 - Descanso a menos de 360 px: "Respira", "Jugar" y "Aprender" no cabian en una fila y "Aprender" bajaba solo,
