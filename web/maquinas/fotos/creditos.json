@@ -102,7 +102,12 @@
   "technogym-mg25": "Technogym",
   "technogym-mg30": "Technogym",
   "technogym-mg35": "Technogym",
+  "technogym-mg40": "Technogym",
+  "technogym-mg45": "Technogym",
+  "technogym-mg46": "Technogym",
   "technogym-mg50": "Technogym",
+  "technogym-mg55": "Technogym",
+  "technogym-mg60": "Technogym",
   "technogym-mg65": "Technogym",
   "technogym-mg70": "Technogym",
   "technogym-mg75": "Technogym",
@@ -110,6 +115,7 @@
   "technogym-mg85": "Technogym",
   "technogym-mg86": "Technogym",
   "technogym-mg87": "Technogym",
+  "technogym-mg90": "Technogym",
   "technogym-mg95": "Technogym",
   "technogym-mn1p": "Technogym",
   "technogym-mn2p": "Technogym",
@@ -118,6 +124,8 @@
   "technogym-mn5p": "Technogym",
   "technogym-mnap": "Technogym",
   "technogym-mnbp": "Technogym",
+  "technogym-mncp": "Technogym",
+  "technogym-mndp": "Technogym",
   "technogym-mnep": "Technogym",
   "technogym-mnfp": "Technogym",
   "technogym-mngp": "Technogym",
@@ -134,5 +142,7 @@
   "technogym-mnup": "Technogym",
   "technogym-mnvp": "Technogym",
   "technogym-mnwp": "Technogym",
-  "technogym-mnxp": "Technogym"
+  "technogym-mnxp": "Technogym",
+  "technogym-mnyp": "Technogym",
+  "technogym-pg12": "Technogym"
 }
