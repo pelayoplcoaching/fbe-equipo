@@ -303,5 +303,15 @@
  "tri-press-frances-mancuernas": "mancuernas+banco",
  "tri-press-frances-polea-baja": "polea+barrapolea+banco",
  "tri-rompecraneos": "barra+discos+banco|barraz+discos+banco",
- "tri-trasnuca-polea-baja": "polea+barrapolea+banco"
+ "tri-trasnuca-polea-baja": "polea+barrapolea+banco",
+ "cua-zancadas-maquina": "M",
+ "pec-press-declinado-maquina": "M",
+ "del-viking-press": "M",
+ "esp-encogimientos-maquina": "M",
+ "glu-peso-muerto-maquina": "M",
+ "gem-tibial-maquina": "M",
+ "abd-rotacion-tronco-maquina": "M",
+ "cue-extension-cuello-maquina": "M",
+ "ant-agarre-maquina": "M",
+ "del-press-jammer": "M"
 }

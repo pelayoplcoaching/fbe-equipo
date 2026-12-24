@@ -19,10 +19,10 @@ export const PERFILES_DEFECTO = { casa: ['mancuernas', 'gomas', 'banco'], viaje:
 // Lo que reconoce cada material en un nombre (sin tildes ni mayúsculas)
 const RECONOCE = [
   ['multipower', /\bmultipower\b|\bmp\b|\bsmith\b/],
-  ['maquinas', /\bmaquinas?\b|\bmaq\b|\bpec-?deck\b|\bpec-?fly\b|\bcontractora\b|\bprensa\b|\bhack\b|\bpendulum\b|\bbelt squat\b|\bleg curl\b|\bleg extensions?\b|\babducciones?\b|\baductor\b|(?<!\blaterales )\bbutterfly\b|\btechnogym\b/],
+  ['maquinas', /\bmaquinas?\b|\bmaq\b|\bpec-?deck\b|\bpec-?fly\b|\bcontractora\b|\bprensa\b|\bhack\b|\bpendulum\b|\bbelt squat\b|\bleg curl\b|\bleg extensions?\b|\babducciones?\b|\baductor\b|(?<!\blaterales )\bbutterfly\b|\btechnogym\b|\bviking press\b|\bjammer\b/],
   ['poleas', /\bpoleas?\b|\bcables?\b|\bjalon\b|\bface pull\b|\bgironda\b|\bpallof\b|\bkatana\b|\bpull through\b|\bbayesian\b/],
   ['mancuernas', /\bmancuernas?\b|\bhex press\b/],
-  ['kettlebells', /\bkettlebells?\b|\bpesas? rusas?\b|\bswings?\b/],
+  ['kettlebells', /\bkettlebells?\b|\bpesas? rusas?\b|(?<!\bleg )\bswings?\b/],
   ['gomas', /\bgomas?\b|\bbandas? elasticas?\b/],
   ['dominadas', /\bdominadas?\b|\bhanging\b|\bparalelas\b|\bfondos\b/],
   ['barra', /\bbarras?\b(?! v)|\btrap bar\b|\blandmine\b|\bsafety\b|\bpendlay\b|\bmeadows\b|\bremo en (punta|t)\b|\bpress banca\b|\bpeso muerto (convencional|sumo|rumano con barra)\b|\brompecraneos\b|\bsentadilla (barra|frontal)\b|\bhatfield\b|\bbuenos dias\b/],
@@ -71,8 +71,8 @@ function conBanco(lista, n) {
 }
 
 // ¿Se puede hacer con este material? Sin saber qué pide, sí (se deja como está)
-export function sePuedeCon(nombre, disponible) {
-  const req = materialNecesario(nombre);
+export const sePuedeCon = (nombre, disponible) => bastaCon(materialNecesario(nombre), disponible);
+function bastaCon(req, disponible) {
   if (req == null) return true;
   if (!req.length) return true;
   const d = new Set(disponible || []);
@@ -82,12 +82,13 @@ export function sePuedeCon(nombre, disponible) {
 // Adapta una sesión al material: { cambios: { pautaId: ejercicioAlternativo }, sinAlternativa: [pautaId] }.
 // ejercicios: las pautas de api.sesion (con ejercicio y alternativas, en el orden del coach). Las que ya tienen
 // series hechas o un cambio elegido a mano no se tocan (lo registrado sigue con su ejercicio).
-export function adaptarSesion(ejercicios = [], disponible = [], { fijos = new Set() } = {}) {
+// pide(ejercicio): qué material pide (de serie, por su nombre; la sesión le pasa la lista escrita a mano, logica/alli.js: pideEnCasa)
+export function adaptarSesion(ejercicios = [], disponible = [], { fijos = new Set(), pide = (e) => materialNecesario(e?.nombre) } = {}) {
   const cambios = {}, sinAlternativa = [];
   for (const e of ejercicios) {
     if (fijos.has(e.id) || e.hechas?.length) continue;
-    if (sePuedeCon(e.ejercicio?.nombre, disponible)) continue;
-    const alt = (e.alternativas || []).find((a) => a && a.activo !== false && sePuedeCon(a.nombre, disponible) && materialNecesario(a.nombre) != null);
+    if (bastaCon(pide(e.ejercicio), disponible)) continue;
+    const alt = (e.alternativas || []).find((a) => a && a.activo !== false && pide(a) != null && bastaCon(pide(a), disponible));
     if (alt) cambios[e.id] = alt;
     else sinAlternativa.push(e.id);
   }

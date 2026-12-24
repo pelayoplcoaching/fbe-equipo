@@ -192,7 +192,7 @@ async function arrancar() {
   instalarRegistro((d) => api.registrarError(d), String(__APP_VERSION__));
   // (pulido 4) y cómo va la app en este dispositivo (Cuenta → Cómo va la app); en la demo solo se manda al abrir esa pantalla
   instalarRendimiento((fila) => api.apuntarRendimiento(fila), String(__APP_VERSION__), { automatico: backend.modo !== 'demo' });
-  const cola = crearCola(api);
+  const cola = crearCola(api, { mas: (op) => import('./datos/api-ajustes.js').then((m) => m.deLaCola(backend, op)) });
   // (pulido 3.9) lo apuntado sin conexión se ve encima de lo que diga la base hasta que se envía
   api.usarCola(() => cola.operaciones());
   // (belleza 361, v0.288) nada se monta sin sus estilos

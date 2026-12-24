@@ -6,7 +6,7 @@ import { GRUPOS, NOMBRE_GRUPO } from './calculos.js';
 import { OBJETIVOS, LUGARES, MINUTOS } from './cuestionario.js';
 import { DIAS } from './cuestionario-inicial.js';
 import { MATERIAL_PERFIL, sePuedeCon } from './material.js';
-import { sePuedeAlli } from './gimnasios.js';
+import { esPocoComun, sePuedeAlli } from './gimnasios.js';
 import { normal } from './busqueda.js';
 
 // El bloque: cuándo empieza y cuántas semanas dura; desde cuándo sale el cuestionario, hasta cuándo se puede cambiar lo enviado
@@ -109,7 +109,7 @@ export const PRIMEROS = 10;
 export const conTodo = (d) => !d?.lugar || d.lugar === 'gimnasio';
 // (d.gim: su gimnasio, si ha dicho cuál es y qué hay; va aparte de lo contestado, con su propia clave)
 const enGimnasio = (d) => !d?.lugar || d.lugar === 'gimnasio' || d.lugar === 'gimnasio_basico';
-export const puedeHacer = (e, d) => (conTodo(d) || sePuedeCon(e?.nombre, d?.material || [])) && (!d?.gim || !enGimnasio(d) || sePuedeAlli(e?.nombre, d.gim));
+export const puedeHacer = (e, d) => !esPocoComun(e?.nombre) && (conTodo(d) || sePuedeCon(e?.nombre, d?.material || [])) && (!d?.gim || !enGimnasio(d) || sePuedeAlli(e?.nombre, d.gim));
 export function porMusculo(ejercicios = [], { suyos = new Set(), d = null, comunes = null, marcas = {} } = {}) {
   const orden = new Map((comunes || []).map((n, i) => [normal(n), i]));
   const peso = (e) => orden.get(normal(e.nombre)) ?? 1000 + ((e.tipo || []).includes('basico') ? 0 : 1);

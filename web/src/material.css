@@ -11,3 +11,12 @@ ul.mat-piezas:not(#n#n#n) { display: grid; grid-template-columns: repeat(auto-fi
 .mat-n:not(#n#n#n) { display: grid; font-size: var(--letra-14); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .mat-tuya:not(#n#n#n) { display: flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); color: var(--morado); }
 .mat-todas:not(#n#n#n) { justify-self: start; }
+
+/* (24/12/2026) Lo que falta en su gimnasio y los ajustes de cada máquina: ui/AjustesMaquina.jsx */
+.mat-falta:not(#n#n#n) { display: flex; gap: var(--esp-6); align-items: start; margin: 0; font-size: var(--letra-14); color: var(--tinta-2); }
+.ajm-fila:not(#n#n#n) { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--esp-10); align-items: start; width: 100%; min-height: 44px; padding: var(--esp-10) var(--esp-12); border: 0; border-radius: var(--r-14); background: var(--morado-suave); color: var(--tinta); font: inherit; text-align: start; cursor: pointer; }
+.ajm-datos:not(#n#n#n) { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-4) var(--esp-14); }
+.ajm-dato:not(#n#n#n) { font-size: var(--letra-14); color: var(--tinta-2); overflow-wrap: anywhere; }
+.ajm-dato:not(#n#n#n) > b { color: var(--tinta); font-size: var(--letra-16); font-variant-numeric: tabular-nums; }
+.ajm-otro:not(#n#n#n) { color: var(--tinta); }
+.ajm-campos:not(#n#n#n) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: var(--esp-12); align-items: end; }
