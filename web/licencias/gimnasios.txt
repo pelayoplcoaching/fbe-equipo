@@ -1,0 +1,14 @@
+El directorio de gimnasios (gimnasios/) se ha hecho juntando estas fuentes:
+
+- Las webs de las cadenas y de los propios gimnasios (nombre, dirección, horario y lo que publican de sus instalaciones), leídas en
+  diciembre de 2026 respetando su robots.txt.
+- OpenStreetMap, (c) los colaboradores de OpenStreetMap, licencia ODbL 1.0: https://www.openstreetmap.org/copyright
+- Overture Maps Foundation, tema Places, versión 2026-12-16.0 (CDLA-Permissive-2.0; las fichas de Foursquare, Apache-2.0):
+  https://docs.overturemaps.org/attribution/
+- All the Places (CC0): https://www.alltheplaces.xyz/
+- Límites de municipios y provincias: es-atlas (MIT, Martín González), a partir de datos del Instituto Geográfico Nacional, CC BY 4.0.
+
+Por llevar datos de OpenStreetMap, la lista resultante se ofrece con la misma licencia, ODbL 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+No lleva datos de ningún atleta. Lo que cada uno marca de su gimnasio se guarda con sus datos y no forma parte de esta lista.

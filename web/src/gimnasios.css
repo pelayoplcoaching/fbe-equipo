@@ -1,0 +1,38 @@
+/* (24/12/2026) El directorio de gimnasios (ui/Gimnasio.jsx y ui/coach/Gimnasios.jsx). (:not(#n): que viaje con su trozo; por eso nada de clases ni ids hechos con «gim-${…}») */
+.gim-lista:not(#n):not(#n) > li { border-top: var(--filo-fino) solid var(--linea); }
+.gim-lista:not(#n):not(#n) > li:first-child { border-top: 0; }
+.gim-fila:not(#n):not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-10) 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.gim-fila:not(#n):not(#n) > svg { width: var(--ico-20); height: var(--ico-20); color: var(--tinta-3); }
+.gim-fila:not(#n):not(#n) > svg:first-child { color: var(--morado); }
+.gim-fila:not(#n):not(#n) > span { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
+.gim-filtros:not(#n):not(#n) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--esp-8); }
+.gim-nombre:not(#n):not(#n) { margin: 0; font-size: var(--letra-20); line-height: 1.2; overflow-wrap: anywhere; outline: none; }
+.gim-intro:not(#n):not(#n) { outline: none; }
+.gim-t:not(#n):not(#n) { margin: 0 0 var(--esp-6); font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.gim-donde:not(#n):not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; }
+.gim-donde:not(#n):not(#n) > svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); }
+.gim-horario:not(#n):not(#n) { display: grid; gap: var(--esp-4); margin: 0; }
+.gim-horario:not(#n):not(#n) > div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--esp-12); } /* con la letra grande, las horas pasan a la línea de abajo en vez de pisar el día */
+.gim-horario:not(#n):not(#n) dd { margin: 0; margin-inline-start: auto; text-align: end; }
+.gim-chips:not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.gim-todo:not(#n):not(#n) { justify-self: start; }
+.gim-texto:not(#n):not(#n) { text-align: start; padding-inline: 0; }
+.gim-de:not(#n):not(#n) { margin: 0; padding: 0; list-style: none; }
+.gim-cab:not(#n):not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-10); align-items: start; overflow-wrap: anywhere; }
+.gim-mapa:not(#n):not(#n) { display: grid; gap: var(--esp-10); justify-items: center; }
+.gim-mapa:not(#n):not(#n) > svg { width: 100%; max-width: 460px; height: auto; }
+.gim-mapa:not(#n):not(#n) path { fill: var(--morado); fill-opacity: .06; stroke: var(--hoja); stroke-width: .8; cursor: pointer; }
+.gim-mapa:not(#n):not(#n) [data-n="1"] { fill-opacity: .16; }
+.gim-mapa:not(#n):not(#n) [data-n="2"] { fill-opacity: .34; }
+.gim-mapa:not(#n):not(#n) [data-n="3"] { fill-opacity: .54; }
+.gim-mapa:not(#n):not(#n) [data-n="4"] { fill-opacity: .76; }
+.gim-mapa:not(#n):not(#n) [data-n="5"] { fill-opacity: 1; }
+ul.gim-leyenda:not(#n):not(#n) { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--esp-4) var(--esp-12); margin: 0; padding: 0; list-style: none; }
+.gim-leyenda:not(#n):not(#n) > li { display: flex; align-items: center; gap: var(--esp-6); }
+.gim-leyenda:not(#n):not(#n) span { width: var(--esp-12); height: var(--esp-12); border-radius: var(--r-4); background: var(--morado); }
+.gim-leyenda:not(#n):not(#n) [data-n="1"] { opacity: .16; }
+.gim-leyenda:not(#n):not(#n) [data-n="2"] { opacity: .34; }
+.gim-leyenda:not(#n):not(#n) [data-n="3"] { opacity: .54; }
+.gim-leyenda:not(#n):not(#n) [data-n="4"] { opacity: .76; }
+.gim-hoja[data-vista="buscar"]:not(#n):not(#n) { min-height: 66vh; align-content: start; }
+.gim-suyo:not(#n):not(#n) { padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); }

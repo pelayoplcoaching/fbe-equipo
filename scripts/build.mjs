@@ -50,6 +50,10 @@ if (!demo) {
   // licencia. Va en modelos/: no se guarda al instalar, sino la primera vez que alguien pide el 3D (ui/cuerpo3d.js)
   copyFileSync(join(raiz, 'web/modelos/cuerpo3d-1.bin'), join(salida, 'modelos/cuerpo3d-1.bin'));
   copyFileSync(join(raiz, 'web/licencias/bodyparts3d.txt'), join(salida, 'licencias/bodyparts3d.txt'));
+  // (24/12/2026) el directorio de gimnasios (scripts/gimnasios/unir.mjs) y de dónde sale. No se guarda al instalar: se baja al buscar uno
+  copyFileSync(join(raiz, 'web/licencias/gimnasios.txt'), join(salida, 'licencias/gimnasios.txt'));
+  mkdirSync(join(salida, 'gimnasios/p'), { recursive: true });
+  for (const f of ['.', 'p'].flatMap((d) => readdirSync(join(raiz, 'web/gimnasios', d)).filter((n) => n.endsWith('.json')).map((n) => join(d, n)))) copyFileSync(join(raiz, 'web/gimnasios', f), join(salida, 'gimnasios', f));
   // (0.371.1) la de la tabla francesa de alimentos (Ciqual, CC BY 4.0), de la que salen tres alimentos básicos
   copyFileSync(join(raiz, 'web/licencias/ciqual.txt'), join(salida, 'licencias/ciqual.txt'));
 }
@@ -267,7 +271,7 @@ ${marcadoPortada}
   const NO_GUARDAR = new Set(ICONOS_EXTRA.filter((n) => n !== 'esencial.svg'));
   const soloInstalar = (f) => f.startsWith('arranque/') || f.startsWith('instalar/') || f.startsWith('puente/') || NO_GUARDAR.has(f);
   // (arranque.js, con su versión: así lo pide la página, y así tiene que estar guardado para abrir sin cobertura)
-  const precache = ['./', ...archivos.filter((f) => f !== 'index.html' && !f.startsWith('modelos/') && (!f.startsWith('imagenes/') || f.startsWith('imagenes/acceso/sin-conexion-')) && !soloDemo(f) && !deLaDemo(f) && !soloCoach(f) && !soloInstalar(f)).map((f) => (f === 'app.css' || f === 'app.js' || f === 'arranque.js' ? `${f}?v=${version}` : f))];
+  const precache = ['./', ...archivos.filter((f) => f !== 'index.html' && !f.startsWith('modelos/') && !f.startsWith('gimnasios/') && (!f.startsWith('imagenes/') || f.startsWith('imagenes/acceso/sin-conexion-')) && !soloDemo(f) && !deLaDemo(f) && !soloCoach(f) && !soloInstalar(f)).map((f) => (f === 'app.css' || f === 'app.js' || f === 'arranque.js' ? `${f}?v=${version}` : f))];
   // (pulido 3.7) y la huella de cada archivo, para que al actualizar no se vuelva a descargar lo que no ha cambiado
   const coachArchivos = archivos.filter(soloCoach);
   const huellas = Object.fromEntries([...precache, ...coachArchivos].filter((u) => u !== 'config.js').map((u) => [u, createHash('sha256').update(readFileSync(join(salida, u === './' ? 'index.html' : u.split('?')[0]))).digest('hex')]));
@@ -279,7 +283,7 @@ ${marcadoPortada}
 
   const tam = (f) => (statSync(join(salida, f)).size / 1024).toFixed(0);
   console.log(`dist/ versión ${version}`);
-  for (const f of archivos.sort()) console.log(`  ${f.padEnd(44)} ${tam(f).padStart(5)} KB`);
+  for (const f of archivos.sort().filter((x) => !x.startsWith('gimnasios/p/'))) console.log(`  ${f.padEnd(44)} ${tam(f).padStart(5)} KB`);
   const modelos = archivos.filter((f) => f.startsWith('modelos/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);
   console.log(`  (modelos/, que no se precarga: ${(modelos / 1048576).toFixed(1)} MB)`);
   const imagenes = archivos.filter((f) => f.startsWith('imagenes/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);

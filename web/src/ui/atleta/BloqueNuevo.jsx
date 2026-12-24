@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Segmentos, Cargando } from '../comunes.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { PictoEjercicio } from '../Pictograma.jsx';
+import { CualGimnasio } from '../Gimnasio.jsx';
 import { imagenEjercicio, imagenObjetivo, imagenPasoCuestionario, anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_CUESTIONARIO from '../../datos/imagenes-cuestionario.json';
 import COMUNES from '../../datos/biblioteca-generica.json';
@@ -66,7 +67,7 @@ export function TarjetaBloqueNuevo({ salud }) {
           <button class={`btn btn-peq ${enviado ? '' : 'btn-primario'}`} style="justify-self:start" onClick={() => setAbierta(true)}>{enviado ? 'Ver o cambiar' : empezado(d?.datos) ? 'Seguir' : 'Empezar'}</button>
         </div>
       </section>
-      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} salud={salud} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
+      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} gimnasio={d?.gimnasio || null} salud={salud} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
     </>
   );
 }
@@ -100,7 +101,7 @@ function Chips({ id, opciones, valor = [], alCambiar }) {
 const alternar = (xs, v) => (xs.includes(v) ? xs.filter((x) => x !== v) : [...xs, v]);
 
 // ---------- El cuestionario ----------
-function HojaBloqueNuevo({ inicial, marcasIniciales, salud, alCerrar }) {
+function HojaBloqueNuevo({ inicial, marcasIniciales, gimnasio = null, salud, alCerrar }) {
   const { api, backend, atleta } = useApp();
   // Lo que la app ya sabe de él, para no preguntarlo en blanco: su cuestionario, lo que hace ahora y la biblioteca
   const sabe = useCarga(async () => {
@@ -110,13 +111,14 @@ function HojaBloqueNuevo({ inicial, marcasIniciales, salud, alCerrar }) {
     return { c, ahora, ejercicios };
   }, [atleta.id]);
   if (!sabe.datos) return <Hoja titulo="Tu próximo bloque" alCerrar={alCerrar}>{sabe.error ? <div class="error" role="alert">{sabe.error.message || 'No se ha podido abrir. Comprueba la conexión.'}</div> : <Cargando />}</Hoja>;
-  return <Pasos inicial={inicial} marcasIniciales={marcasIniciales} sabe={sabe.datos} salud={salud} alCerrar={alCerrar} />;
+  return <Pasos inicial={inicial} marcasIniciales={marcasIniciales} gimnasio={gimnasio} sabe={sabe.datos} salud={salud} alCerrar={alCerrar} />;
 }
 
-function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
+function Pasos({ inicial, marcasIniciales, gimnasio, sabe, salud, alCerrar }) {
   const { api, backend, atleta } = useApp();
   const [d, setD] = useState(() => inicial || deLoQueSabe(sabe.c, sabe.ahora));
   const [marcas, setMarcas] = useState(marcasIniciales);
+  const [gim, setGim] = useState(gimnasio);           // su gimnasio (se guarda aparte, al elegirlo)
   const [lesiones, setLesiones] = useState(() => sabe.c?.lesiones || []);
   const [paso, setPaso] = useState(() => (inicial && !inicial.enviado ? inicial.paso : 0));
   const [error, setError] = useState(null);
@@ -126,7 +128,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
   const [clave, titulo] = PASOS[paso];
   const ultimo = paso === PASOS.length - 1;
   const set = (k) => (v) => { setError(null); setD((x) => ({ ...x, [k]: v })); };
-  const grupos = useMemo(() => porMusculo(sabe.ejercicios, { suyos: sabe.ahora.suyos, d, comunes: NOMBRES_COMUNES, marcas: marcasIniciales }), [d.lugar, d.material, sabe]);
+  const grupos = useMemo(() => porMusculo(sabe.ejercicios, { suyos: sabe.ahora.suyos, d: { ...d, gim }, comunes: NOMBRES_COMUNES, marcas: marcasIniciales }), [d.lugar, d.material, gim, sabe]);
 
   // Las marcas se guardan solas, músculo a músculo, un momento después de tocar (y al pasar de paso o al cerrar)
   const porGuardar = useRef(new Map());
@@ -253,6 +255,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
               <div class="opciones" role="group" aria-labelledby="bqn-lug">
                 {LUGARES.map(([v, t]) => <button type="button" key={v} aria-pressed={d.lugar === v ? 'true' : 'false'} onClick={() => set('lugar')(v)}>{t}</button>)}
               </div></div>
+            {(d.lugar === 'gimnasio' || d.lugar === 'gimnasio_basico') && <CualGimnasio gim={gim} alCambiar={setGim} />}
             {d.lugar && !conTodo(d) && (
               <div class="campo"><span class="etq" id="bqn-mat">¿Qué material tienes a mano?</span>
                 <div class="zonas elegir" role="group" aria-labelledby="bqn-mat">

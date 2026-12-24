@@ -312,7 +312,7 @@ console.log('\nLa política 2026-12.62');
   const legal = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'FBE Esencial en la app de iPhone')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.85' && PN.NOVEDADES_PRIVACIDAD[23][3] === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[23][2].length <= 260 && PN.novedadesDesde('2026-12.61', '2026-12.62').length === 1
+  check(legal.VERSION_LEGAL === '2026-12.87' && PN.NOVEDADES_PRIVACIDAD[24][3] === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[24][2].length <= 260 && PN.novedadesDesde('2026-12.61', '2026-12.62').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
   check(/el pago lo hace Apple/.test(sec) && /no vemos tu tarjeta/.test(sec) && /pasa a baja/.test(sec) && /en tu cuenta de Apple/.test(sec) && /se borra con tu cuenta/.test(sec),
     '«FBE Esencial en la app de iPhone»: quién cobra, qué se guarda, la baja y dónde se cambia');

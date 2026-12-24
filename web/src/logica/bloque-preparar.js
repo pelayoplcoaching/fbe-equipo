@@ -18,6 +18,7 @@ import { repartoPautado, topeSesion } from './reparto.js';
 import { cargaZona } from './motor/proponer.js';
 import { rutinaDe } from './esencial-catalogo.js';
 import { puedeHacer, conTodo } from './bloque-nuevo.js';
+import { faltaAlli } from './gimnasios.js';
 import { sumarDias } from './fechas.js';
 
 export const RPE_BASICO = 6.5;     // «RPE 6-7»: el punto medio (la app compara con medio punto de margen)
@@ -435,6 +436,7 @@ function avisos(r, c) {
   if (lleva.semanas && Math.abs(ahora - antes) > Math.max(2, antes * 0.05)) pon('volumen', `El total pasa de ${antes} a ${ahora} series por semana.`);
   for (const g of r.sinSitio) pon('sin_ejercicios', `${nombreG(g)}: no queda ningún ejercicio que pueda y quiera hacer (llevaba ${objetivo[g]} series).`);
   for (const id of r.fuera) pon('fuera', `Quiere ${de(id)} y no ha cabido.`);
+  if (d?.gim && ['gimnasio', 'gimnasio_basico'].includes(d.lugar)) for (const id of new Set(r.sesiones.flatMap((s) => s.pautas.map((x) => x.ejercicio_id)))) { const f = faltaAlli(ejercicios[id]?.nombre, d.gim); if (f) pon('gimnasio', `${de(id)}: en su gimnasio no ha marcado ${f}.`); }
   if (d?.volumen === 'menos') pon('volumen_dice', 'Dice que el volumen de ahora le sobra.');
   if (d?.volumen === 'mas') pon('volumen_dice', 'Dice que haría más volumen.');
   if (d?.minutos) for (const s of r.sesiones) if (s.minutos > d.minutos + 10) pon('minutos', `«${s.nombre}» sale a unos ${s.minutos} minutos y tiene ${d.minutos}.`);
@@ -457,8 +459,9 @@ function avisos(r, c) {
 // comunes: los nombres de los de siempre (los que están en cualquier gimnasio)
 // elegida: el id de una plantilla (la que ha escogido el coach); sin ella, la que mejor le va
 // → { plantilla, porque, sesiones, volumen: [{ grupo, nombre, antes, despues }], avisos, otras: [{ id, nombre }], nuevos, ... } | null
-export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}, plantillas = [], semanas = [], nivel = null, experiencia = null, evitados = {}, lesiones = [], elegida = null, mantener = false, usados = {}, comunes = [] } = {}) {
-  const d = respuestas?.enviado ? respuestas : null;
+export function prepararBloque({ respuestas = null, gimnasio = null, marcas = {}, ejercicios = {}, plantillas = [], semanas = [], nivel = null, experiencia = null, evitados = {}, lesiones = [], elegida = null, mantener = false, usados = {}, comunes = [] } = {}) {
+  // (24/12/2026) con su gimnasio, si ha dicho qué hay: lo que allí no se puede no se elige (salvo lo que ya hace o ha pedido)
+  const d = respuestas?.enviado ? { ...respuestas, gim: gimnasio } : null;
   const lleva = loQueLleva(semanas, ejercicios);
   const n = NIVEL_EQUIPO[nivel] ?? NIVEL_DE[experiencia] ?? 2;
   const deSiempre = new Set(comunes.map(normal));

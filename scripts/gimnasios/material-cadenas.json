@@ -1,0 +1,6 @@
+{
+  "que": "Lo que cada cadena dice tener en todos sus clubes, con la página donde lo dice (leída el día de «mirado»). Lo que solo dice de algún club sale en la ficha de ese club.",
+  "basicfit": { "hay": ["rack", "prensa", "poleas", "legext", "press"], "marcas": ["Matrix", "Technogym"], "de": "https://www.basic-fit.com/es-es/zonas-de-entrenamiento/level-up-your-strength", "tambien": "https://www.basic-fit.com/es-es/zonas-de-entrenamiento/maquinas-guiadas", "mirado": "2026-12-24" },
+  "areafit": { "hay": ["rack", "prensa", "hack", "hipthrust", "poleas"], "de": "https://www.areafit.es/", "mirado": "2026-12-24" },
+  "anytime": { "hay": ["rack", "kettlebells"], "de": "https://www.anytimefitness.com/es-es/", "mirado": "2026-12-24" }
+}

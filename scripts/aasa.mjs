@@ -20,7 +20,7 @@ export function aasa(equipo) {
         components: [
           no({ '#': '*access_token*' }), no({ '#': '*type=recovery*' }), no({ '#': '*error*' }), no({ '?': { code: '*' } }),
           no({ '/': '/app/*' }), no({ '/': '/instalar*' }), no({ '/': '/licencias*' }), no({ '/': '/imagenes/*' }), no({ '/': '/iconos/*' }),
-          no({ '/': '/sonidos/*' }), no({ '/': '/modelos/*' }),
+          no({ '/': '/sonidos/*' }), no({ '/': '/modelos/*' }), no({ '/': '/gimnasios/*' }),
           { '/': '/' }, { '/': '/index.html' },
         ],
       }],

@@ -14,6 +14,7 @@ import { leerAjustes } from '../ajustes.js';
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, GrupoIos, FilaIos } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
+import { perezoso } from '../perezoso.jsx';
 // (imágenes, 18/12/2026) el dibujo pequeño de arriba de cada hoja de «Lo tuyo»
 const ILU_LO_TUYO = { apodo: 'perfil-nombre', porque: 'perfil-porque', favoritos: 'perfil-tres', musica: 'perfil-musica', cancion: 'perfil-cancion', cumple: 'perfil-cumple' };
 import { LIMITES, limpiarPersonal, urlMusica, cumpleValido } from '../../logica/personal.js';
@@ -23,10 +24,15 @@ import { esPorSuCuenta, quienLee } from '../../logica/esencial.js';
 import { esCancion } from '../../logica/musica.js';
 import { FichaPrevia, useNombreLista, HojaListasMusica, HojaHimnos } from './Musica.jsx';
 
+// (24/12/2026) «Tu gimnasio»: buscarlo en el directorio y marcar qué hay (solo se baja al abrirlo)
+const HojaTuGimnasio = perezoso(() => import('../Gimnasio.jsx'), 'HojaTuGimnasio', { mientras: null });
+
 export const textoCumple = (p) => (p?.cumple_mes && p?.cumple_dia ? `${p.cumple_dia} de ${MESES_LARGOS[p.cumple_mes - 1]}` : null);
 
 export function LoTuyo({ salud = false }) {
-  const { api, atleta } = useApp();
+  const { api, backend, atleta, propio } = useApp();
+  const delEquipo = !esPorSuCuenta(atleta) && !propio && conEntrenamiento(atleta);
+  const gim = useCarga(() => (delEquipo ? import('../../datos/api-gimnasios.js').then((m) => m.leerGimnasio(backend, atleta.id)).then((d) => ({ d })).catch(() => ({ d: null })) : Promise.resolve({ d: null })), [atleta.id]);
   // (api.personal: undefined sin la 050; null sin nada guardado)
   const datos = useCarga(() => api.personal().then((p) => (p === undefined ? { sin: true } : { p: p || {} })).catch(() => ({ sin: true })), [atleta.id]);
   const [editar, setEditar] = useState(null);
@@ -39,6 +45,7 @@ export function LoTuyo({ salud = false }) {
   const nFav = p.favoritos?.length || 0;
   return (
     <GrupoIos titulo="Lo tuyo" id="grupo-lo-tuyo" pie={`Todo es opcional. Lo ve ${quienLee(atleta)}; nadie más.`}>
+      {delEquipo && <FilaIos icono="ubicacion" titulo="Tu gimnasio" detalle={gim.datos?.d?.nombre || 'Búscalo y marca qué hay'} alTocar={() => setEditar('gimnasio')} etiqueta="Abrir tu gimnasio" />}
       <FilaIos icono="perfil" titulo="Cómo quieres que te llamemos" valor={p.apodo || 'Tu nombre'} alTocar={() => setEditar('apodo')} etiqueta="Cambiar cómo quieres que te llamemos" />
       <FilaIos icono="diana" titulo="Tu porqué" detalle={p.porque ? `«${p.porque}»` : 'Una frase tuya para los días que cuestan'} alTocar={() => setEditar('porque')} etiqueta="Escribir tu porqué" />
       {entrena && <FilaIos icono="estrella" titulo="Tus tres ejercicios" valor={nFav ? `${nFav} de 3` : 'Elegir'} alTocar={() => setEditar('favoritos')} etiqueta="Elegir tus tres ejercicios" />}
@@ -59,6 +66,7 @@ export function LoTuyo({ salud = false }) {
       {salud && <FilaIos icono="calendario" titulo="Tu ciclo (opcional)" valor={leerCiclo(atleta.id).length ? 'En este móvil' : 'Añadir'} alTocar={() => setEditar('ciclo')} etiqueta="Apuntar tu ciclo" />}
       <FilaIos icono="camara" titulo="Tu foto de motivación" valor={leerFotoMotivacion(atleta.id) ? 'En este móvil' : 'Añadir'} alTocar={() => setEditar('foto')} etiqueta="Elegir tu foto de motivación" />
       <FilaIos icono="estrella" titulo="Qué celebrar" valor={textoCelebrar(leerAjustes().celebrar)} alTocar={() => setEditar('celebrar')} etiqueta="Elegir qué celebrar" />
+      {editar === 'gimnasio' && <HojaTuGimnasio alCerrar={() => { setEditar(null); gim.recargar(true); }} />}
       {editar === 'trato' && <HojaTrato actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
       {editar === 'celebrar' && <HojaCelebrar alCerrar={() => setEditar(null)} />}
       {editar === 'foto' && <HojaFotoMotivacion alCerrar={() => setEditar(null)} />}
@@ -70,7 +78,7 @@ export function LoTuyo({ salud = false }) {
       {editar === 'listas' && <HojaListasMusica actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
       {editar === 'himnos' && <HojaHimnos actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
       {editar === 'meta' && <HojaMeta actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
-      {editar && !['trato', 'celebrar', 'meta', 'foto', 'agenda', 'guardias', 'manual', 'ocultar', 'ciclo', 'listas', 'himnos'].includes(editar) && <HojaLoTuyo campo={editar} actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
+      {editar && !['gimnasio', 'trato', 'celebrar', 'meta', 'foto', 'agenda', 'guardias', 'manual', 'ocultar', 'ciclo', 'listas', 'himnos'].includes(editar) && <HojaLoTuyo campo={editar} actual={p} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); datos.recargar(true); }} />}
     </GrupoIos>
   );
 }
