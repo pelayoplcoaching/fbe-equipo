@@ -33,7 +33,7 @@ export function BuscarGimnasio({ alElegir, alNoEsta = null, filtros = false, emp
       <div class="buscador"><Icono n="buscar" />
         <input ref={campo} class="entrada" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar gimnasio" placeholder="Nombre, ciudad o calle" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
       {/* (Pelayo, 24/12: algunas atletas entrenan fuera de España) Escribirlo a mano, a la vista desde el principio y siempre en el mismo sitio */}
-      {alNoEsta && <button type="button" class="btn-texto gim-todo" onClick={() => alNoEsta(q.trim())}>No sale o es de otro país: lo escribo yo</button>}
+      {alNoEsta && <button type="button" class="btn-texto gim-todo gim-texto" onClick={() => alNoEsta(q.trim())}>No sale o es de otro país: lo escribo yo</button>}
       {filtros && x && (
         <div class="gim-filtros">
           <select class="entrada" aria-label="Cadena" value={cadena} onChange={(e) => setCadena(e.currentTarget.value)}>
@@ -201,7 +201,7 @@ function ElMio({ d, titulo, alMarcar, alCambiar, alQuitar }) {
       <Resumen d={d} />
       <button type="button" class="btn btn-primario" onClick={alMarcar}>{d.hay ? 'Cambiar qué hay' : 'Marcar qué hay (un minuto)'}</button>
       <button type="button" class="btn" onClick={alCambiar}>Entreno en otro</button>
-      <button type="button" class="btn-texto gim-todo" onClick={alQuitar}>Quitar mi gimnasio</button>
+      <button type="button" class="btn-texto gim-todo gim-texto" onClick={alQuitar}>Quitar mi gimnasio</button>
     </>
   );
 }
