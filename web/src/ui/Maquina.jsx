@@ -4,10 +4,13 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useCarga, Hoja, Icono, Cargando } from './comunes.jsx';
 import { Imagen } from './Imagen.jsx';
-import { imagenEjercicio } from '../logica/imagenes.js';
+import { anadirImagenes, imagenEjercicio } from '../logica/imagenes.js';
+import LISTA_MAQUINAS from '../datos/imagenes-maquinas.json';
 import { buscarMaquinas, ejerciciosDe, imagenMaquina, tipoMaquina } from '../logica/maquinas.js';
 import { cargarMaquinas, fotoMaquina } from '../datos/api-maquinas.js';
 import { vibrar } from './hapticos.js';
+
+anadirImagenes(LISTA_MAQUINAS);
 
 export const deQue = (y, nombre = '') => [nombre, y.serie, y.carga && y.carga.toLowerCase(), y.codigo].filter(Boolean).join(', ');
 export const DibujoMaquina = ({ tipos, clase, tamanos = '64px' }) => <span class={clase} aria-hidden="true"><Imagen id={imagenMaquina(tipos)} clase="maq-img" tamanos={tamanos} alternativa={<Icono n="disco" />} /></span>;

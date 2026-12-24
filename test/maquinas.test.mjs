@@ -4,11 +4,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { tiposDe } from '../scripts/maquinas/tipos.mjs';
 import { TIPOS_MAQUINA, ZONAS_MAQUINA, abrirMaquinas, buscarMaquinas, ejerciciosDe, imagenMaquina, porZonas, tipoMaquina, tiposDeEquipo } from '../web/src/logica/maquinas.js';
 import { EQUIPO, conLoDeOtros, limpiarGimnasio } from '../web/src/logica/gimnasios.js';
-import { cargarListaImagenes, IMAGENES } from '../web/src/logica/imagenes.js';
+import { anadirImagenes, cargarListaImagenes, IMAGENES } from '../web/src/logica/imagenes.js';
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  \u2713', m); } else { fallos++; console.log('  \u2717', m); } };
 const raiz = new URL('..', import.meta.url).pathname, json = (f) => JSON.parse(readFileSync(`${raiz}${f}`, 'utf8'));
-await cargarListaImagenes();
+await cargarListaImagenes(); const DIBUJOS = json('web/src/datos/imagenes-maquinas.json'); anadirImagenes(DIBUJOS);
 
 console.log('De qué tipo es, por su nombre');
 const t = (n, o) => tiposDe(n, o).join('+');
@@ -35,7 +35,7 @@ check(b('femoral hammer').some((y) => /Leg Curl/.test(y.nombre)) && b('smith mat
 console.log('\nCon la biblioteca');
 const lista = [...json('web/src/datos/biblioteca-generica.json'), ...[].concat(json('web/src/datos/biblioteca-ampliacion.json').ejercicios || json('web/src/datos/biblioteca-ampliacion.json'))].map((e, i) => ({ ...e, id: `x${i}` }));
 const de = (k) => ejerciciosDe(k, lista).map((e) => e.nombre);
-check(de('hack')[0] === 'Hack squatPendulum squat/belt squat' && de('legext').join() === 'Leg extensions,Leg extensions unilateral' && de('press_pecho').join() === 'Press plano en máquina' && de('asistidas').length === 2, 'los ejercicios que se hacen en cada una');
+check(de('hack').join() === 'Hack squat,Platz sq en Multipower/hack' && de('pendulo').join() === 'Pendulum squat' && de('belt').join() === 'Belt squat' && de('legext').join() === 'Leg extensions,Leg extensions unilateral' && de('press_pecho').join() === 'Press plano en máquina' && de('asistidas').length === 2, 'los ejercicios que se hacen en cada una');
 check(de('smith').length > 15 && de('smith').every((n) => /multipower|MP\/|split squat|banca|Platz|safety/i.test(n)), `en el multipower, los suyos [${de('smith').length}]`);
 check(de('poleas').length > 40 && de('poleas').every((n) => /polea|jal[oó]n|gironda|cable|face pull|pallof|katana|bayesian|Pull over|bíceps en polea|MP\//i.test(n)), `en las poleas, los suyos [${de('poleas').length}]`);
 check(ejerciciosDe(['prensa', 'prensa_sentado'], lista).length === de('prensa').length && ejerciciosDe('hack', lista.map((e) => ({ ...e, activo: false }))).length === 0 && ejerciciosDe('torso', lista).length === 0, 'sin repetir, sin los ocultos y nada donde no hay');
@@ -43,7 +43,8 @@ const deMaquina = lista.filter((e) => /en m[aá]quina/i.test(e.nombre) && !/remo
 check(deMaquina.length > 20 && sin.length === 0, `todos los ejercicios «en máquina» tienen la suya${sin.length ? `: faltan ${sin.map((e) => e.nombre).join(', ')}` : ` [${deMaquina.length}]`}`);
 const imgs = TIPOS_MAQUINA.flatMap((k) => k[4]), malas = [...new Set(imgs)].filter((i) => !IMAGENES.includes(i));
 check(!malas.length, `las ilustraciones existen${malas.length ? `: ${malas.join(', ')}` : ''}`);
-check(imagenMaquina('hack') === 'cua-hack-squat' && imagenMaquina('torso') === null && !['pendulo', 'belt', 'vsquat'].some((k) => imagenMaquina(k) === 'cua-hack-squat'), 'no enseña el dibujo de otra máquina');
+check(imagenMaquina('hack') === 'cua-hack-squat' && imagenMaquina('pendulo') === 'cua-pendulum-squat' && imagenMaquina('viking') === 'maq-viking' && imagenMaquina(['prensa', 'prensa_sentado']) === 'cua-prensa' && Object.keys(DIBUJOS).length === 17 && Object.keys(DIBUJOS).every((d) => TIPOS_MAQUINA.some(([k]) => imagenMaquina(k) === d)), 'los dibujos nuevos, cada uno en su tipo');
+check(TIPOS_MAQUINA.filter(([k]) => !imagenMaquina(k)).map(([k]) => k).join() === 'curl_pierna,gemelo,otra', 'y sin dibujo, solo donde no se sabe la postura');
 
 console.log('\nEn «Tu gimnasio»');
 check(EQUIPO.filter(([, , g]) => g === 'guiado').every(([k]) => tiposDeEquipo(k).length) && tiposDeEquipo('prensa').join() === 'prensa,prensa_sentado,prensa_vertical' && !tiposDeEquipo('kettlebells').length, 'cada máquina de la lista del gimnasio tiene sus modelos');

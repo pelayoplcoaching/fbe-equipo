@@ -14,6 +14,9 @@ Encargo de Pelayo (24/12/2026): marca por marca, las máquinas de las diez que m
 
 Los tipos, y qué ejercicios se hacen en cada uno, están en `web/src/logica/maquinas.js`. Los ejercicios se reconocen por su ilustración (`imagenEjercicio`), que no cambia aunque Pelayo les cambie el nombre.
 
+## Dibujos
+Cada tipo enseña la ilustración de su primer ejercicio o, si no la hay o se vería otra máquina, la suya: `maq-<tipo>.png`, que genera Pelayo con los prompts del proyecto («claude/maquinas-imagenes-prompts.md»). `python3 scripts/maquinas/dibujos.py <carpeta>` las pasa a WebP y las apunta en `web/src/datos/imagenes-maquinas.json`.
+
 ## Fotos
 `web/maquinas/fotos/<clave de la máquina>.webp` y, en `creditos.json`, `{ "<clave>": "de quién es" }`. Solo las que mande Pelayo (suyas, de sus atletas o de la marca). `unir.mjs` para si una foto no es de ninguna máquina o no dice de quién es.
 

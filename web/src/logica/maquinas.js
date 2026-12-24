@@ -2,7 +2,7 @@
 // tipo, con los ejercicios de la biblioteca que se hacen en cada una. Los nombres son los de cada marca (scripts/maquinas/), con el
 // enlace a su página: ni sus fotos ni sus textos. Nada de esto cambia la programación. La lista se baja al abrirlo (datos/api-maquinas.js).
 import { normal } from './busqueda.js';
-import { imagenEjercicio, IMAGENES } from './imagenes.js';
+import { imagenEjercicio, fuenteImagen } from './imagenes.js';
 
 export const ZONAS_MAQUINA = [['pierna', 'Pierna'], ['gluteo', 'Glúteo y cadera'], ['gemelo', 'Gemelo y tibial'], ['pecho', 'Pecho'], ['espalda', 'Espalda'], ['hombro', 'Hombro'], ['brazo', 'Brazo'], ['tronco', 'Tronco y cuello'], ['varias', 'Para casi todo']];
 
@@ -19,8 +19,8 @@ export const TIPOS_MAQUINA = [
   ['prensa_sentado', 'Prensa sentado u horizontal', 'pierna', 'prensa', ['cua-prensa', 'cua-prensa-unilateral', 'glu-prensa-gluteo', 'gem-prensa', 'gem-prensa-unilateral']],
   ['prensa_vertical', 'Prensa vertical', 'pierna', 'prensa', ['cua-prensa', 'glu-prensa-gluteo']],
   ['hack', 'Hack squat', 'pierna', 'hack', ['cua-hack-squat', 'cua-platz-squat']],
-  ['pendulo', 'Péndulo', 'pierna', 'pendulo', ['cua-hack-squat']],
-  ['belt', 'Belt squat', 'pierna', 'belt', ['cua-hack-squat']],
+  ['pendulo', 'Péndulo', 'pierna', 'pendulo', ['cua-pendulum-squat']],
+  ['belt', 'Belt squat', 'pierna', 'belt', ['cua-belt-squat']],
   ['vsquat', 'Sentadilla guiada (V-squat)', 'pierna', null, ['cua-hack-squat']],
   ['zancada', 'Máquina de zancadas', 'pierna', null, []],
   ['legext', 'Leg extension', 'pierna', 'legext', ['cua-leg-extensions', 'cua-leg-extension-unilateral']],
@@ -109,13 +109,13 @@ export function ejerciciosDe(tipos, biblioteca = []) {
   const por = new Map(); for (const e of biblioteca) { if (e.activo === false) continue; const i = imagenEjercicio(e); if (i) por.set(i, [...(por.get(i) || []), e]); }
   return [...new Set([].concat(tipos).flatMap((k) => TIPO.get(k)?.img || []))].flatMap((i) => por.get(i) || []);
 }
-// La ilustración de un tipo: la suya (maq-<clave>) si está hecha; si no, la del primer ejercicio que se hace en ella, salvo que en ese dibujo
-// se vea otra máquina
-const DE_OTRA = new Set(['prensa_sentado', 'prensa_vertical', 'pendulo', 'belt', 'vsquat', 'abductora_pie', 'multihip', 'curl_pierna', 'gemelo', 'multipress', 'remo_alto']);
+// La ilustración de un tipo: la suya (datos/imagenes-maquinas.json, que añade ui/Maquina.jsx) o la del primer ejercicio que se hace en ella.
+// Donde la marca no dice la postura, ninguna: enseñaría una que puede no ser
+const SIN_SABER = new Set(['curl_pierna', 'gemelo']);
 // (con «join»: con una plantilla, el reparto de estilos creería que cualquier clase que empiece así sale aquí)
 export const idDibujo = (k) => ['maq', k.replace(/_/g, '-')].join('-');
 export function imagenMaquina(tipos) {
-  for (const k of [].concat(tipos)) { if (IMAGENES.includes(idDibujo(k))) return idDibujo(k); if (!DE_OTRA.has(k) && TIPO.get(k)?.img[0]) return TIPO.get(k).img[0]; }
+  for (const k of [].concat(tipos)) { if (fuenteImagen(idDibujo(k))) return idDibujo(k); if (!SIN_SABER.has(k) && TIPO.get(k)?.img[0]) return TIPO.get(k).img[0]; }
   return null;
 }
 
