@@ -18,8 +18,8 @@ const M = [
   ['prensa', /\bprensas?( de piernas?| inclinada| 45| horizontal| atl[eé]tica)\b|leg press/i], ['multipower', /multi-?power|m[aá]quina smith|smith machine/i], ['rack', /\b(squat |power |half )?racks?\b(?! de mancuernas)|\bjaulas?\b(?! de (futbol|f[uú]tbol|p[aá]del|bateo))|power cage/i],
   ['trapbar', /trap ?bar|barra hexagonal/i], ['safety', /safety (squat )?bar/i], ['kettlebells', /kettle ?bells?|pesas rusas/i], ['ghd', /glute[- ]ham|banco ghd|m[aá]quina ghd|ghd (machine|bench|sit)/i], ['hipthrust', /hip ?thrust(er)?|booty builder/i],
   ['legext', /leg extension|extensi[oó]n de (pierna|cu[aá]driceps)/i], ['curl', /leg curl|curl femoral|femoral (tumbado|sentado)/i], ['abductora', /abductor(a|es)?\b/i], ['aductora', /\baductor(a|es)?\b/i], ['pecdeck', /pec[- ]?deck|contractora/i],
-  ['poleas', /\bpoleas?\b|cable cross|cross ?over/i], ['remo_t', /remo en t\b|t-?bar row/i], ['plataforma', /plataformas? (de |ol[ií]mpicas?|para )?(halterofilia|peso muerto|levantamiento|ol[ií]mpicas?)|tarimas? de halterofilia/i],
-  ['peso_libre', /peso libre|pesos libres|free ?weights?|zona de pesas/i], ['musculacion', /musculaci[oó]n|sala de fitness|sala fitness/i], ['halterofilia', /halterofilia|weightlifting|powerlifting/i], ['crossfit', /cross ?fit|cross ?training|\bbox\b.*funcional/i], ['calistenia', /calistenia/i],
+  ['poleas', /\bpoleas?\b|\bpolitges?\b|cable cross|cross ?over/i], ['remo_t', /remo en t\b|t-?bar row/i], ['plataforma', /plataformas? (de |ol[ií]mpicas?|para )?(halterofilia|peso muerto|levantamiento|ol[ií]mpicas?)|tarimas? de halterofilia/i],
+  ['peso_libre', /peso libre|pesos libres|pes(os)? lliures?|free ?weights?|(zona|sala|[aá]rea) de (pesas|peses|pes lliure)|\bpesas\b/i], ['musculacion', /musculaci[oó]n?\b|sala de fitness|sala fitness|sala de m[aá]quinas/i], ['halterofilia', /halterofilia|weightlifting|powerlifting/i], ['crossfit', /cross ?fit|cross ?training|\bbox\b.*funcional/i], ['calistenia', /calistenia/i],
 ];
 const MARCAS = ['Technogym', 'Matrix', 'Hammer Strength', 'Life Fitness', 'Precor', 'Panatta', 'Gym80', 'Eleiko', 'Rogue', 'Nautilus', 'Cybex', 'BH Fitness', 'Salter', 'Gervasport', 'Telju', 'Bodytone', 'Atlantis', 'Arsenal Strength', 'Newtech', 'Realleader', 'Booty Builder', 'Prime Fitness', 'Watson', 'Star Trac', 'Keiser', 'Concept2', 'Ivanko', 'York Barbell', 'Ziva', 'Hoist', 'Sterling', 'DHZ', 'Impulse', 'Freemotion', 'BLK BOX', 'Ffittech', 'Nike Strength', 'Oemmebi', 'Pannata', 'Fitness Line', 'Singular Wod', 'Xenios'];
 const trozo = (t, i, n) => t.slice(Math.max(0, i - 45), i + n + 55).replace(/\s+/g, ' ').trim();
@@ -45,7 +45,7 @@ export function pistas(ls, max = 40) {
   const out = [];
   ls.forEach((l, i) => {
     if (l.length > 220) return;
-    const dir = (/\b\d{5}\b/.test(l) && /[a-z]{3}/i.test(l)) || (VIA.test(l) && /\d|s\/n/i.test(l)), hor = HORA.test(l), dia = /\b(lunes|l-v|lu ?- ?vi|s[aá]bado|domingo|festivos?|dilluns|dissabte)\b/i.test(l);
+    const dir = (/\b\d{5}\b/.test(l) && /[a-z]{3}/i.test(l)) || (VIA.test(l) && /\d|s\/n/i.test(l)), hor = HORA.test(l), dia = /\b(lunes|l-v|lu ?- ?vi|s[aá]bados?|domingos?|festivos?|dilluns|dissabte)\b/i.test(l);
     if (dir || hor || (dia && l.length < 60)) out.push(`${dir ? 'D' : hor ? 'H' : 'd'} ${i} ${l.slice(0, 180)}`);
   });
   return out.slice(0, max);
@@ -61,5 +61,10 @@ export function fichaLd(html) {
       lat: Number(g.latitude) || null, lon: Number(g.longitude) || null, horario: x.openingHoursSpecification || x.openingHours || null, servicios: [].concat(x.amenityFeature || []).filter((f) => f && f.value !== false && f.value !== 'False').map((f) => f.name).filter(Boolean).slice(0, 40), url: x.url };
   }
   return null;
+}
+// De qué va la web: cuántas veces habla de gimnasio y cuántas de otra cosa, y si dice que ha cerrado
+export function deQueVa(ls) {
+  const t = ls.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), n = (re) => (t.match(re) || []).length;
+  return { gym: n(/\bgimnas(io|ios)?\b|\bgyms?\b|\bfitness\b|musculacio|crossfit|\bcross training|entrenamiento de fuerza|entrenament de forca|\bpesas\b|sala de maquinas|personal train|entrenamiento personal|entrenament personal/g), otro: n(/\byoga\b|\bpilates\b|\bpadel\b|\btenis\b|\bdanza\b|\bbaile\b|karate|taekwondo|judo|jiu.?jitsu|\bboxeo\b|natacion|escalada|\bgolf\b|futbol|hotel|restaurante|fisioterapia|caballo|surf/g), fuerza: n(/musculacio|\bpesas\b|peso libre|pes lliure|sala de maquinas|\bfuerza\b|\bforca\b|mancuernas|barra olimpica|\bracks?\b/g), cerrado: /cerrad[oa] (permanente|definitiva)mente|hemos cerrado|cese de (la )?actividad|dominio (esta )?en venta|domain (is )?for sale|buy this domain/.test(t) || undefined };
 }
 export const titulo = (html) => sinEntidades(/<title[^>]*>([^<]*)/i.exec(html)?.[1] || '').trim().slice(0, 160);

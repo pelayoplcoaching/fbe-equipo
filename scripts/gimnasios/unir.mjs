@@ -1,0 +1,230 @@
+// Junta todas las fuentes en un solo directorio: la web de cada cadena manda sobre All the Places, este sobre OpenStreetMap y este sobre
+// Overture. Quita lo que no es un gimnasio, une las fichas repetidas (cerca y con nombre parecido) y sitúa cada una en su municipio.
+//   GEO=<es-atlas/es> node scripts/gimnasios/unir.mjs <datos> <salida web/gimnasios> [--webs]
+// --webs: solo escribe <datos>/webs-pendientes.json, la lista de webs de gimnasios sueltos que leer
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { norm, municipioDe, municipioLlamado, provinciaDeCP, PROVINCIAS, MUNICIPIOS } from './geo.mjs';
+import { MARCAS, PORCLAVE, AHORA, marcaDe, hostDe } from './marcas.mjs';
+import { deLd, deTexto } from './horarios.mjs';
+import { sinEntidades } from './leer.mjs';
+const [datos, salida, ...ops] = process.argv.slice(2);
+const lee = (f, si = null) => (existsSync(`${datos}/${f}`) ? JSON.parse(readFileSync(`${datos}/${f}`, 'utf8')) : si);
+const cuenta = {}; const suma = (k, n = 1) => { cuenta[k] = (cuenta[k] || 0) + n; };
+
+// ---------- Limpiar textos ----------
+const MINUS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'a', 'al', 'i', 'les', 'dels', 'd', 'l', 'da', 'do', 'das', 'dos']);
+const SIGLAS = /^(CEM|CDM|CF|CD|PMD|II|III|IV|VI|VII|XXI|UD|SL|BH|GHD|OCR|HIIT|EMS|24H|[A-Z]\d|\d[A-Z]+|TRX|WOD|BCN|MMA|DIR|BDIR|CTC|C\.C\.|CC|S\/N|KM|N-\d+|A-\d+)$/i;
+export function titular(t) {   // «GIMNASIO LA NAVE DE MÓSTOLES» → «Gimnasio la Nave de Móstoles»; lo que ya va bien escrito no se toca
+  const s = String(t || '').replace(/\s+/g, ' ').trim(); const letras = s.replace(/[^\p{L}]/gu, '');
+  const gritos = letras.length > 5 && letras === letras.toUpperCase(), susurro = letras === letras.toLowerCase();
+  if (!gritos && !susurro) return s;
+  return s.split(' ').map((w, i) => { const l = w.toLowerCase(); if (gritos && (SIGLAS.test(w) || (w.length <= 3 && !/[AEIOUÁÉÍÓÚ]/.test(w)))) return w; if (i && MINUS.has(l)) return l; return l.replace(/^([^\p{L}]*)(\p{L})/u, (_, a, b) => a + b.toUpperCase()).replace(/([-'’./(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()); }).join(' ');
+}
+const limpiaNombre = (s) => titular(sinEntidades(s || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F®™©]/gu, '').replace(/\s*[|•·]\s*.*$/, '').replace(/\s*[-–,]\s*(gimnasio|gym|entrenamiento personal|entrenador personal)\b.*$/i, (m, _, i) => (i > 3 ? '' : m)).replace(/,?\s*S\.?\s?L\.?(U\.?)?$/i, '')).replace(/^["'“«\s]+|["'”»\s.,-]+$/g, '').slice(0, 70).trim();
+const VIAS = [[/^(calle|c\/|c\.|cl\.?|c)\s+(?=\S)/i, 'Calle '], [/^c\/\s*/i, 'Calle '], [/^(avenida|avda\.?|avd\.?|av\.?|avdª)\s+(?=\S)/i, 'Avenida '], [/^(plaza|pza\.?|plz\.?|pl\.)\s+/i, 'Plaza '], [/^(paseo|pº|p\.º|pso\.?)\s+/i, 'Paseo '], [/^(carretera|ctra\.?|crta\.?)\s+/i, 'Carretera '], [/^(pol[ií]gono(?: industrial)?|pol\.? ?ind\.?|p\.i\.)\s+/i, 'Polígono ']];
+export function limpiaDir(d, cp, ciudad) {
+  let s = sinEntidades(String(d || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  if (cp) s = s.replace(new RegExp(`[,\\s-]*\\b${cp}\\b.*$`), '');
+  s = s.replace(/[,\s-]*\b\d{5}\b.*$/, ''); if (ciudad) { const i = norm(s).lastIndexOf(norm(ciudad)); if (i > 8 && i + norm(ciudad).length >= norm(s).length) s = s.replace(new RegExp(`[,\\s-]*${ciudad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), ''); }
+  s = titular(s); for (const [re, v] of VIAS) if (re.test(s)) { s = s.replace(re, v); break; }
+  return s.replace(/\s*,\s*,+/g, ',').replace(/\s+,/g, ',').replace(/^[\s,.-]+|[\s,.-]+$/g, '').replace(/^(\p{Ll})/u, (m) => m.toUpperCase()).slice(0, 80);
+}
+const cpBueno = (c) => { const m = /\b(\d{4,5})\b/.exec(String(c || '')); const x = m ? m[1].padStart(5, '0') : ''; return provinciaDeCP(x) ? x : ''; };
+
+// ---------- Qué es ----------
+const SI = /\bgyms?\b|\bgim\b|gimnas(?!ia)|ximnasi|\bgym|gym\b|fitness|\bfit\b|\w{3,}fit\b|\bfit[a-z]{3,}|cross ?(fit|box|training)|musculaci|musculo|\bmuscle|power ?lift|halterof|weightlift|strength|\bstrong|barbell|\bbox\b|\bwod\b|calisten|street workout|body ?(build|factory|shape|center|zone)|fuerza\b|\biron\b|hierro|entrena(mi|t|\b)|\btraining\b|workout|wellness|sport ?(center|club|centre)|sporting club|centro deportivo|centre esportiu|club esportiu|athletic|\bhealth club\b|kiroldegi|\bgimnasi/;
+const FUERTE = /\bgyms?\b|gimnas(io|\b|i\b)|ximnasio|fitness|cross ?fit|musculaci|power ?lift|halterof|weightlift|strength|barbell|bodybuild/;
+const NO = /\byoga\b|pilates|\bpadel\b|\btenis\b|\btennis\b|hipic|ecuestre|equitaci|caball|\bdanza\b|\bdansa\b|\bbaile|\bball\b|\bdance|\bballet\b|flamenco|\bzumba\b|karate|\bjudo\b|taekwondo|jiu ?jitsu|\bbjj\b|\bmma\b|muay|kick ?box|aikido|kung ?fu|capoeira|krav|artes marciales|arts marcials|\bboxeo\b|\bboxing\b|\bboxa\b|fitbox|\besgrima|escalada|climb|rocodromo|boulder|bulder|\bnatacio|\bnatacion|swim|piscina|\bsurf|buceo|diving|nautic|\bvela\b|remo\b|kayak|ciclis|bike|bici|\bmtb\b|futbol|football|\bsoccer|\bgolf\b|baloncesto|basket|voley|volei|balonmano|handbol|rugby|hockey|patin|skate|ritmica|gimnasia (?!en)|gimnastica(?! i)|acrobac|trampol|circo\b|\bpole\b|aerial|aereo|tiro\b|\barco\b|\bcaza\b|pesca|ajedrez|petanca|bolos|bolera|motor|kart|federaci|asociaci|associaci|ayuntam|ajuntam|concejal|patronato|\bfisio|clinic|osteopat|quiroprac|nutrici|dietet|suplement|farmac|tienda|store\b|decathlon|druni|restaurant|\bbar\b|cafeter|hotel|hostal|apartament|camping|colegio|escola\b|escuela|instituto|\bies\b|ceip|academia|universidad|parque|jardin|mirador|playa|puerto|sierra|ermita|museo|teatro|biblioteca|civic|cultural|social|juvenil|infantil|fronton|estadio|estadi\b|\bpista|\bcampo\b|\bcamp\b|velodromo|plaza de toros|viajes|travel|\brun(ner|ning)?\b|triatl|triathl|atletismo|senderis|montan|aventura|paintball|escape|estetic|beauty|peluquer|\bspa\b|masaj|terapia|therapy|inmobil|electric|abogad|psicolog|electroestim|\bems\b/;
+const PERSONA = /^(entrenador|entrenadora|personal trainer|coach|preparador|monitor)\b|\b(entrenador|entrenadora) personal\b|\bpersonal trainer\b|\bcoach\b/;
+const POLI = /polideport|poliesport|pabell|pavell|complejo|complex|ciudad deport|instalacion|centro deportivo|centre esportiu|\bcem\b|\bcdm\b|municipal|kiroldegi|\budal\b|parque deport|piscin/;
+const BOX = /cross ?fit|cross ?box|\bbox\b|\bwod\b|functional|funcional|cross ?training/;
+const ESTUDIO = /entrenamiento personal|entrenament personal|personal train|personal studio|\bestudio\b|\bstudio\b|\bsano\b|\bpt\b/;
+export const tipoDe = (n) => (BOX.test(n) ? 'box' : POLI.test(n) ? 'polideportivo' : ESTUDIO.test(n) ? 'estudio' : 'gimnasio');
+// si / duda (el nombre no lo dice) / no
+export function esGimnasio(n, { etiqueta = false } = {}) {
+  if (!n || n.length < 2) return 'no';
+  if (/gimnasia (ritmica|artistica)|club de gimnasia|escuela de gimnasia|parque infantil|al aire libre|outdoor|calistenia (parque|park)|parque de calistenia/.test(n)) return 'no';
+  if (FUERTE.test(n)) return /\bclub (de )?gimnas(ia|tica)\b/.test(n) ? 'no' : PERSONA.test(n) && !/gimnas|gym/.test(n) ? 'no' : 'si';
+  if (NO.test(n) || PERSONA.test(n)) return 'no';
+  if (/pabell|pavell/.test(n)) return 'no';
+  if (POLI.test(n)) return 'si';
+  return SI.test(n) || etiqueta ? 'si' : 'duda';
+}
+
+// ---------- Leer las fuentes ----------
+const F = [];   // { fuente, orden, nombre, cadena, dir, cp, ciudad, lat, lon, h, web, conf, pub (lo que publica del material), propia }
+const esES = (lat, lon) => (lat >= 35 && lat <= 44.2 && lon >= -9.6 && lon <= 4.6) || (lat >= 27.4 && lat <= 29.6 && lon >= -18.4 && lon <= -13.2);
+const mete = (x) => { x.lat = Number(x.lat) || null; x.lon = Number(x.lon) || null; if (x.lat && !esES(x.lat, x.lon)) { x.lat = null; x.lon = null; } F.push(x); };
+const nombreDe = {
+  basicfit: (x) => x.titulo.replace(/^Gimnasio\s+/i, ''),
+  fitnesspark: (x) => (x.ld?.nombre || x.titulo.split('|')[0]).replace(/\s*[–-]\s*/g, ' '), vivagym: (x) => x.ld?.nombre || '', anytime: (x) => x.ld?.nombre || '',
+  dir: (x) => x.ld?.nombre || '', beone: (x) => x.ld?.nombre || '', areafit: (x) => { const t = x.titulo.split('|').map((s) => s.trim()); const s = t.find((y) => /^areafit\s+\S/i.test(y)); return s || `Areafit ${t[0].replace(/^gimnasio en\s+/i, '')}`; },
+  forus: (x) => { const s = /Forus\s+([^|,]+?)(?:\s+en\s+.*|\s+-\s+.*|\s*[|,].*)?$/i.exec(x.titulo)?.[1] || ''; const d = /^https?:\/\/([a-z0-9]+)\.forus/.exec(x.u)?.[1] || ''; return /bienestar|blog|fundaci|deporte para/i.test(x.titulo) || !d ? '' : `Forus ${(s && !/^deportivo/i.test(s) ? s.replace(/^[–-]\s*Madrid\s*/, '') : FORUS[d]) || titular(d)}`; },
+  metropolitan: (x) => `Metropolitan ${x.titulo.split(' - ')[0]}`, supera: (x) => x.titulo.replace(/\s+-\s+.*$/, '').replace(/^Centro de Deporte y Ocio/i, 'Supera').replace(/^Centro Deportivo (Municipal )?(Supera )?/i, 'Supera ').replace(/\s+(de Supera )?en\s+\S.*$/i, ''),
+  gofit: (x) => x.titulo.replace(/^Gimnasio\s+/i, '').replace(/\s+-\s+.*$/, '').replace(/^GO ?fit/i, 'GO fit'),
+  dreamfit: (x) => x.titulo.split('|')[0].replace(/^Gimnasio (en )?/i, 'Dreamfit ').trim(), planetfitness: (x) => `Planet Fitness ${x.titulo.split(',')[0]}`,
+  o2: (x) => x.titulo.split(/[|·]/)[0].replace(/\s+-\s+.*$/, ''), altafit: (x) => x.titulo.split(/[|]/)[0].replace(/^(Gimnasio|Gym)\s+(en\s+)?/i, 'Altafit '),
+};
+const FORUS = { candrago: 'Can Dragó', canarimon: "Ca n'Arimon", lescorts: 'Les Corts', picornell: 'Picornell', sardenya: 'Sardenya', gijon: 'Gijón', cadiz: 'Cádiz', cordoba: 'Córdoba', antonioprieto: 'Antonio Prieto', jaen: 'Jaén', condeguadalhorce: 'Conde Guadalhorce', laflota: 'La Flota', baltavida: 'Baltavida', sardineira: 'Sardiñeira' };
+const PROX = /pr[oó]xima(mente)?[- ]?apertura|proxima-apertura|preapertura|pr[oó]ximamente/i;
+for (const m of MARCAS.filter((y) => y.propia)) {
+  const xs = lee(`cadenas/${m.k}.json`, []); let n = 0;
+  // (la dirección de la central sale en el pie de todas las páginas: no es la de ningún club)
+  const pie = new Map(); for (const x of xs) for (const p of new Set((x.pistas || []).map((q) => q.replace(/^\S \d+ /, '')))) pie.set(p, (pie.get(p) || 0) + 1);
+  for (const x of xs) if (x.pistas) x.pistas = x.pistas.filter((p) => pie.get(p.replace(/^\S \d+ /, '')) < Math.max(4, xs.length * 0.25) || /^d/.test(p) || (/^H/.test(p) && !/24\/7|24 h/i.test(p)));
+  for (const x of xs) {
+    if (!x.titulo || !nombreDe[m.k]) continue;
+    if (m.k === 'altafit' && /vivagym/.test(x.u)) { suma('Altafit que ya es VivaGym'); continue; }
+    const nombre = nombreDe[m.k](x).trim(), dirs = x.pistas.filter((p) => p[0] === 'D').map((p) => p.replace(/^D \d+ /, ''));
+    const conCp = dirs.find((d) => /\b\d{5}\b/.test(d)); let dir = x.ld?.dir, cp = cpBueno(x.ld?.cp) || cpBueno(conCp);
+    if (!nombre || !(cp || x.coord || x.ld?.lat || dirs.length)) { suma('cadena sin dirección'); continue; }
+    if (PROX.test(`${x.u} ${x.titulo}`)) { suma('próxima apertura'); continue; }
+    if (!dir) { const i = x.pistas.findIndex((p) => p[0] === 'D' && /\b\d{5}\b/.test(p)); dir = conCp && /[a-z]{4}/i.test(conCp.replace(/\b\d{5}\b.*$/, '')) ? conCp : i > 0 && x.pistas[i - 1][0] === 'D' ? x.pistas[i - 1].replace(/^D \d+ /, '') : dirs[0]; }
+    const hs = x.pistas.filter((p) => p[0] !== 'D').map((p) => p.replace(/^[Hd] \d+ /, ''));
+    mete({ fuente: 'web', orden: 0, propia: true, cadena: m.k, nombre, dir, cp, ciudad: x.ld?.ciudad || '', lat: x.ld?.lat || x.coord?.[0], lon: x.ld?.lon || x.coord?.[1], h: deLd(x.ld?.horario) || deTexto(hs), web: x.u, conf: 1, pub: x.material });
+    n += 1;
+  }
+  cuenta[`web ${m.k}`] = n;
+}
+for (const [k, c] of Object.entries(JSON.parse(readFileSync(new URL('./a-mano.json', import.meta.url), 'utf8')))) if (c.clubes) { for (const [nombre, dir, cp, ciudad, web] of c.clubes) mete({ fuente: 'web', orden: 0, propia: true, cadena: k, nombre, dir, cp, ciudad, h: null, web, conf: 1, pub: {} }); cuenta[`web ${k}`] = c.clubes.length; }
+for (const f of readdirSync(`${datos}/abiertos`).filter((x) => /^atp-/.test(x))) for (const x of lee(`abiertos/${f}`, [])) {
+  const c = x._c || [], nombre = x.branch && !norm(x.branch).startsWith(norm(x.brand)) ? `${x.brand || x.name} ${x.branch}` : x.branch || (norm(x.name).includes(norm(x.brand)) ? x.name : `${x.brand} ${x.name}`);
+  mete({ fuente: 'atp', orden: 1, cadena: marcaDe(x.name, x.website, x.brand), nombre, dir: x['addr:street_address'] || x['addr:full'], cp: cpBueno(x['addr:postcode'] || x['addr:full']), ciudad: x['addr:city'] || '', lat: c[1], lon: c[0], h: x.opening_hours, web: x.website, conf: 1 });
+}
+for (const [f, poli] of [['osm-gimnasios', false], ['osm-polideportivos', true]]) for (const x of lee(`abiertos/${f}.json`, [])) {
+  const t = x.tags || {}; if (x.center) Object.assign(x, x.center); if (!t.name || t.access === 'private' && !/gym|gimnas|fitness/i.test(t.name)) continue;
+  const sp = String(t.sport || ''); if (poli && !/fitness|gym|weight|crossfit/.test(sp) && !/gimnas(io|\b)|\bgym\b|fitness/.test(norm(t.name))) continue;
+  if (!poli && sp && !/fitness|gym|weight|crossfit|multi|bodybuild|cross|exercise|swim/.test(sp)) { suma('osm otro deporte'); continue; }
+  mete({ fuente: 'osm', orden: 2, cadena: marcaDe(t.name, t.website || t['contact:website'], t.brand), nombre: t.name, dir: [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(', ') || t['addr:full'], cp: cpBueno(t['addr:postcode']), ciudad: t['addr:city'] || '', lat: x.lat, lon: x.lon, h: t.opening_hours, web: t.website || t['contact:website'] || t.url, conf: 1, etiqueta: true, poli });
+}
+const CAT = { gym: 2, boxing_gym: 0, fitness_trainer: 1, sport_or_fitness_facility: 1, sports_complex: 1, sports_and_recreation: 0, sport_or_recreation_club: 0, gymnastics_center: 0 };
+const cerrados = [];
+for (const x of lee('abiertos/overture.json', [])) {
+  const cat = x.taxonomy?.primary; if (!(cat in CAT)) continue;
+  const a = x.addresses?.[0] || {}, web = (x.websites || []).find((u) => !/facebook|instagram|twitter|youtu|tiktok|linktr|bit\.ly|goo\.gl|google\.|wa\.me|wa\.link|whatsapp|forms\.gle/i.test(u)) || null;
+  const n = norm(x.names);
+  if (x.operating_status === 'permanently_closed') { cerrados.push({ n, lat: x.lat, lon: x.lon }); continue; }
+  if (CAT[cat] < 2 && !FUERTE.test(n)) continue;
+  mete({ fuente: 'overture', orden: 3, id: x.id, cadena: marcaDe(x.names, web, x.brand), nombre: x.names, dir: a.freeform, cp: cpBueno(a.postcode), ciudad: a.locality || '', lat: x.lat, lon: x.lon, h: null, web, conf: x.confidence || 0, varias: x.sources.filter((s) => s !== 'Overture').length, redes: !!x.socials });
+}
+// Synergym no deja leer su web, pero sí publica la lista de clubes (mapa del sitio): cada uno que no traiga otra fuente entra con su nombre y su ciudad
+const DE_SYN = lee('explorar/synergym.json', { urls: [] }), SYN = [...new Set([...JSON.stringify(DE_SYN).matchAll(/synergym\.es\/gimnasios\/([a-z0-9-]+)\//g)].map((m) => m[1]))].filter((s) => s !== 'preapertura');
+suma('leídas', F.length);
+
+// ---------- Cribar ----------
+const buenas = [];
+for (const x of F) {
+  const n = norm(x.nombre);
+  if (!x.propia) {
+    const e = x.cadena ? (x.cadena !== 'mcfit' && NO.test(n) && !FUERTE.test(n) && !PORCLAVE[x.cadena].re.test(n) ? 'no' : 'si') : esGimnasio(n, { etiqueta: x.etiqueta });
+    if (e === 'no') { suma(`criba ${x.fuente}`); continue; }
+    // (poca confianza suele ser que es nuevo o que ha cerrado: decide su web)
+    x.floja = x.fuente === 'overture' && x.conf < (x.varias > 1 ? 0.3 : 0.45); if (x.floja && !x.web) { suma('poca confianza y sin web'); continue; }
+    x.duda = e === 'duda' || x.floja;
+    if (x.duda && !x.web) { suma('sin señal ni web'); continue; }
+  }
+  x.nombre = limpiaNombre(x.nombre); x.n = norm(x.nombre); if (x.n.length < 2) continue;
+  if (!x.propia && (/^(el |la |sala de |zona )?(gimnasio|gym|gim|gimnas|fitness|gimnasi|musculacion|pesas|box|crossfit|centro deportivo|polideportivo|club deportivo|sport|sports|fitness center|sala fitness|gimnasio privado)$/.test(x.n) || /cerrado|closed|^c (de )?\w.* n? ?\d/.test(x.n))) { suma('nombre vacío'); continue; }
+  if (/^(gimnasio|polideportivo|pabellon polideportivo|centro deportivo|complejo deportivo) municipal$/.test(x.n)) x.generico = true;
+  buenas.push(x);
+}
+
+// ---------- Situar ----------
+// El municipio de cada código postal, según los que traen los dos (el más repetido)
+const votos = new Map(); for (const x of buenas) if (x.lat && x.cp && !x.propia) { const m = municipioDe(x.lon, x.lat); if (m && m.prov === provinciaDeCP(x.cp)) { if (!votos.has(x.cp)) votos.set(x.cp, new Map()); const v = votos.get(x.cp); v.set(m, (v.get(m) || 0) + 1); } }
+const municipioDeCP = (cp) => { const v = votos.get(cp); return v ? [...v].sort((a, b) => b[1] - a[1])[0][0] : null; };
+for (const x of buenas) {
+  if (x.lat) { const m = municipioDe(x.lon, x.lat); x.mun = m; }
+  if (!x.mun || (x.propia && x.cp && provinciaDeCP(x.cp) !== x.mun.prov)) {
+    // (la web de la cadena puede traer mal el punto: si no casa con su código postal, vale el nombre)
+    const p = provinciaDeCP(x.cp), m = municipioLlamado(x.ciudad, p) || (x.propia && p ? MUNICIPIOS.filter((y) => y.prov === p).map((y) => [y, ` ${norm([x.nombre, x.dir, x.ciudad, x.web].join(' '))} `.lastIndexOf(` ${norm(y.nombre)} `)]).filter(([, i]) => i >= 0).sort((a, b) => b[0].nombre.length - a[0].nombre.length)[0]?.[0] : null) || municipioDeCP(x.cp);
+    if (m || x.mun) { if (m && x.lat) { x.lat = null; x.lon = null; } x.mun = m || x.mun; }
+  }
+}
+
+// ---------- Unir ----------
+const VACIAS = new Set(['gimnasio', 'gimnas', 'gym', 'gimnasi', 'fitness', 'club', 'centro', 'center', 'centre', 'deportivo', 'sport', 'sports', 'de', 'del', 'la', 'el', 'los', 'las', 'en', 'y', 'the', 'crossfit', 'box', 'training', 'personal', 'entrenamiento', 'municipal', 'polideportivo', 'esportiu', 'wellness', 'studio', 'estudio', 'health', 'sl', 's', 'l', 'd', 'c', 'i']);
+const fichas = (x) => { const lugar = new Set(norm(`${x.mun?.nombre || ''} ${x.ciudad || ''}`).split(' ')); const t = x.n.split(' ').filter(Boolean), u = t.filter((w) => !VACIAS.has(w) && !lugar.has(w)); return u.length ? u : t.filter((w) => !VACIAS.has(w)).length ? t.filter((w) => !VACIAS.has(w)) : t; };
+const pega = (x) => x.n.replace(/ /g, '');
+const metros = (a, b) => { const k = Math.PI / 180, x = (b.lon - a.lon) * k * Math.cos(((a.lat + b.lat) / 2) * k), y = (b.lat - a.lat) * k; return Math.hypot(x, y) * 6371000; };
+const parecidos = (a, b) => {
+  const A = (a.t ||= fichas(a)), B = (b.t ||= fichas(b)); const s = new Set(B), com = A.filter((w) => s.has(w)).length;
+  if (com && com >= Math.min(A.length, B.length)) return 1;
+  const ja = pega(a), jb = pega(b), ca = A.join(''), cb = B.join(''); if (ca === cb || ja === jb) return 1;
+  if (Math.min(ca.length, cb.length) >= 5 && (ca.includes(cb) || cb.includes(ca))) return 0.9;
+  return com / Math.max(1, A.length + B.length - com);
+};
+const calleNum = (x) => { const d = norm(x.dir), w = d.split(' ').filter((y) => y.length > 2 && !/^\d+$/.test(y) && !/^(del|las|los|les|dels|esq|nave|bis|bloque|planta|espana|avda|ctra)$/.test(y) && !/^(calle|carrer|avenida|avinguda|plaza|paseo|rua|local|bajo|numero|poligono|industrial|centro|comercial)$/.test(y)); const num = /\b(\d{1,3})\b/.exec(d)?.[1]; return { w, num }; };
+const mismaCalle = (a, b) => { const A = calleNum(a), B = calleNum(b); return A.w.length && B.w.length && A.w.some((y) => B.w.includes(y)) ? (A.num && A.num === B.num ? 2 : 1) : 0; };
+buenas.sort((a, b) => a.orden - b.orden || (b.cadena ? 1 : 0) - (a.cadena ? 1 : 0) || b.conf - a.conf);
+const G = [], celdas = new Map(), porMun = new Map(); const K = 0.01, cel = (x) => [Math.floor(x.lon / K), Math.floor(x.lat / K)];
+const mira = (x) => { const out = []; if (x.lat) { const [i, j] = cel(x); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) out.push(...(celdas.get(`${a},${b}`) || [])); } return out; };
+const pon = (g) => { if (g.lat) { const c = cel(g).join(','); if (!celdas.has(c)) celdas.set(c, []); celdas.get(c).push(g); } if (g.mun) { if (!porMun.has(g.mun.id)) porMun.set(g.mun.id, []); porMun.get(g.mun.id).push(g); } };
+const porWeb = new Map(); const kw = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
+const casa = (x) => {
+  if (x.propia) return x.pub && Object.keys(x.pub).length ? porWeb.get(kw(x.web)) || null : null;
+  if (x.cadena && x.web && porWeb.has(kw(x.web))) return porWeb.get(kw(x.web));
+  let mejor = null, nota = 0; const pr = x.cadena && PORCLAVE[x.cadena].entera;
+  for (const g of mira(x)) {
+    if (!g.lat) continue; const d = metros(x, g); let p = 0;
+    if (x.cadena && g.cadena) { if (x.cadena !== g.cadena) { if (AHORA[x.cadena] === g.cadena && d < 300) p = 1; else continue; } else p = d < (pr ? 700 : 250) ? 3 - d / 1000 : 0; } else {
+      const s = parecidos(x, g), c = mismaCalle(x, g);
+      if (s >= 0.9 && d < 400) p = 2 - d / 1000; else if (s >= 0.5 && (d < 150 || (c === 2 && d < 500))) p = 1.5 - d / 1000; else if (c === 2 && d < 60 && s > 0.2) p = 1.2;
+      if (!p && x.web && g.web && hostDe(x.web) === hostDe(g.web) && d < 250) p = 1.1;
+    }
+    if (p > nota) { nota = p; mejor = g; }
+  }
+  if (!mejor && x.mun) for (const g of porMun.get(x.mun.id) || []) {   // sin punto, o con el punto lejos: mismo municipio y mismo nombre o misma calle
+    if (x.lat && g.lat && !(x.cadena && pr)) { if (parecidos(x, g) === 1 && mismaCalle(x, g) === 2 && metros(x, g) < 3000) return g; continue; }
+    if ((x.cadena || g.cadena) && x.cadena !== g.cadena && AHORA[x.cadena] !== g.cadena) continue;
+    if (mismaCalle(x, g) === 2 || (parecidos(x, g) >= 0.9 && (!x.cadena || x.t.some((w) => !PORCLAVE[x.cadena].re.test(w) && g.t.includes(w))) && (!x.lat || !g.lat))) return g;
+  }
+  // un solo club de la cadena sin situar en ese municipio: es ese
+  if (!mejor && x.cadena && x.mun) { const s = (porMun.get(x.mun.id) || []).filter((g) => g.cadena === x.cadena); if (s.length === 1 && !s[0].lat) return s[0]; }
+  return mejor;
+};
+const sueltasCadena = [];
+for (const x of buenas) {
+  const g = casa(x);
+  if (g) {
+    if (!g.lat && x.lat) { g.lat = x.lat; g.lon = x.lon; const m = municipioDe(x.lon, x.lat); if (m && (!g.cp || provinciaDeCP(g.cp) === m.prov)) g.mun = m; pon(g); }
+    for (const k of ['dir', 'cp', 'web', 'cadena', 'ciudad']) if (!g[k] && x[k]) g[k] = x[k];
+    if (!g.h && x.h) { g.h = x.h; g.hf = x.fuente; } if (!x.duda) g.duda = false;
+    g.fuentes.add(x.fuente); g.veces += 1; if (x.propia && !g.pub) g.pub = x.pub; suma(`unida ${x.fuente}`); continue;
+  }
+  if (x.cadena && PORCLAVE[x.cadena].entera && !x.propia && !(x.fuente === 'atp' && x.dir) && cuenta[`web ${x.cadena}`] > 3) { sueltasCadena.push(x); suma(`fuera de su lista: ${x.cadena}`); continue; }
+  if (x.cadena === 'mcfit') { suma('mcfit suelto'); sueltasCadena.push(x); continue; }
+  const nuevo = { ...x, fuentes: new Set([x.fuente]), veces: 1, hf: x.h ? x.fuente : null }; G.push(nuevo); pon(nuevo); if (x.propia && !porWeb.has(kw(x.web))) porWeb.set(kw(x.web), nuevo);
+}
+{ // Synergym: los de su lista que nadie más trae
+  const ya = G.filter((g) => g.cadena === 'synergym'), PROV = { mallorca: 'Palma', coruna: 'A Coruña', cornella: 'Cornellà de Llobregat', hospitalet: "L'Hospitalet de Llobregat", 'san vicente': 'San Vicente del Raspeig', santiago: 'Santiago de Compostela', torrejon: 'Torrejón de Ardoz', 'siete palmas': 'Las Palmas de Gran Canaria', 'las palmas': 'Las Palmas de Gran Canaria', 'factory dos hermanas': 'Dos Hermanas', 'vall de uxo': "La Vall d'Uixó", 'la vall': "La Vall d'Uixó", vilafranca: 'Vilafranca del Penedès', 'el prat': 'El Prat de Llobregat', montcada: 'Montcada i Reixac', guadalajara: 'Guadalajara', castellon: 'Castellón de la Plana', palma: 'Palma', galdar: 'Gáldar', 'san fernando': 'San Fernando', getxo: 'Getxo', leon: 'León', jaen: 'Jaén' };
+  const ACENTO = { malaga: 'Málaga', cadiz: 'Cádiz', cordoba: 'Córdoba', leon: 'León', gijon: 'Gijón', lugo: 'Lugo', constitucion: 'Constitución', logrono: 'Logroño', coruna: 'Coruña', caceres: 'Cáceres', almeria: 'Almería', castellon: 'Castellón', nervion: 'Nervión', cuellar: 'Cuéllar', merida: 'Mérida', cornella: 'Cornellà', 'uxo': 'Uxó', torrejon: 'Torrejón', valdepenas: 'Valdepeñas', canas: 'Cañas', mataro: 'Mataró', penacastillo: 'Peñacastillo', baranain: 'Barañáin', rio: 'Río', jaen: 'Jaén', avila: 'Ávila', andujar: 'Andújar', galdar: 'Gáldar', alhaurin: 'Alhaurín', taulí: 'Taulí', forum: 'Fòrum' };
+  for (const s of SYN) {
+    const w = s.split('-'), t = s.replace(/-/g, ' ');
+    if (ya.some((g) => kw(g.web).split('/').at(-1) === s || kw(g.web).includes(`/${s}`) && !SYN.some((o) => o !== s && o.startsWith(s) && kw(g.web).includes(`/${o}`)))) continue;
+    let m = null; for (let n = w.length; n && !m; n--) { const p = w.slice(0, n).join(' '); m = municipioLlamado(PROV[p] || p) || MUNICIPIOS.find((y) => norm(y.nombre) === norm(PROV[p] || p)); }
+    if (!m) { suma(`synergym sin municipio: ${s}`); continue; }
+    if (ya.some((g) => g.mun?.id === m.id && (norm(g.nombre).replace('synergym ', '') === t || w.filter((y) => y.length > 3 && !norm(m.nombre).includes(y)).some((y) => norm(`${g.nombre} ${g.dir}`).includes(y)) || (w.join(' ') === norm(m.nombre) && ya.filter((z) => z.mun?.id === m.id).length >= SYN.filter((z) => z.startsWith(s)).length)))) continue;
+    const nombre = `Synergym ${w.map((y, i) => ACENTO[y] || (i && MINUS.has(y) ? y : y[0].toUpperCase() + y.slice(1))).join(' ')}`;
+    G.push({ fuente: 'web', propia: true, cadena: 'synergym', nombre, n: norm(nombre), dir: '', cp: '', mun: m, lat: null, lon: null, web: `https://synergym.es/gimnasios/${s}/`, conf: 1, fuentes: new Set(['web']), veces: 1 }); suma('synergym de su lista');
+  }
+}
+// El mismo nombre dos veces en el mismo municipio, sin cadena: se queda la ficha con más confianza, salvo que las dos la tengan toda
+const mejores = new Map(); for (const g of G) if (!g.cadena && g.mun) { const k = `${g.mun.id}|${pega(g)}`; if (!mejores.has(k)) mejores.set(k, []); mejores.get(k).push(g); }
+const sobra = new Set(); for (const xs of mejores.values()) if (xs.length > 1) { xs.sort((a, b) => b.fuentes.size - a.fuentes.size || b.conf - a.conf || (b.dir ? 1 : 0) - (a.dir ? 1 : 0)); for (const g of xs.slice(1)) if (g.conf < 0.95 || xs[0].generico || (g.lat && xs[0].lat && metros(g, xs[0]) < 600) || !g.dir) sobra.add(g); }
+suma('mismo nombre y municipio', sobra.size);
+// Los que Overture da por cerrados y nadie más confirma
+let vivos = G.filter((g) => !sobra.has(g)).filter((g) => !(g.fuentes.size === 1 && !g.propia && g.lat && cerrados.some((c) => Math.abs(c.lat - g.lat) < 0.002 && Math.abs(c.lon - g.lon) < 0.002 && c.n === g.n)));
+suma('cerrados', G.length - sobra.size - vivos.length);
+const sinSitio = vivos.filter((g) => !g.mun); suma('sin municipio', sinSitio.length); vivos = vivos.filter((g) => g.mun);
+
+// ---------- Las webs de los sueltos ----------
+const webs = lee('webs/webs.json', {});
+const clave = (g) => `${hostDe(g.web)}${(() => { try { return new URL(/^https?:/.test(g.web) ? g.web : `https://${g.web}`).pathname.replace(/\/$/, ''); } catch { return ''; } })()}`.toLowerCase();
+if (ops.includes('--webs')) {
+  const m = new Map(); for (const g of vivos) if (g.web && !g.propia && !(g.cadena && PORCLAVE[g.cadena].propia)) { const k = clave(g); if (k && !m.has(k)) m.set(k, g.web); }
+  writeFileSync(`${datos}/webs-pendientes.json`, JSON.stringify([...m]).replace(/\],\[/g, '],\n['));
+  console.log('webs por leer:', m.size);
+}
+console.log(Object.entries(cuenta).map(([k, v]) => `${k}: ${v}`).join('\n')); console.log('fichas:', vivos.length, 'con duda:', vivos.filter((g) => g.duda).length, 'cadena:', vivos.filter((g) => g.cadena).length, 'horario:', vivos.filter((g) => g.h).length, 'web:', vivos.filter((g) => g.web).length, 'cp:', vivos.filter((g) => g.cp).length, 'dir:', vivos.filter((g) => g.dir).length);
+if (process.env.VER) writeFileSync(process.env.VER, JSON.stringify({ vivos: vivos.map((g) => ({ ...g, mun: g.mun.nombre, prov: g.mun.prov, fuentes: [...g.fuentes], pub: undefined, t: undefined })), sueltasCadena, sinSitio }));

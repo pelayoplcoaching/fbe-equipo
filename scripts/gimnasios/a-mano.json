@@ -1,0 +1,22 @@
+{
+  "que": "Clubes copiados a mano de la lista que publica la propia cadena en su web, cuando la web no se deja leer entera de otra forma. mirado: el día que se miró.",
+  "fitplace": { "web": "https://fitplace.fit/", "mirado": "2026-12-24", "clubes": [
+    ["Fitplace Jaén", "Avenida de Granada, s/n", "23001", "Jaén", "https://fitplace.fit/jaen/"],
+    ["Fitplace Langreo", "Calle Ingeniero Fernando Casariego, 29", "33930", "Langreo", "https://fitplace.fit/"],
+    ["Fitplace Mieres", "Calle la Vega, 20", "33600", "Mieres", "https://fitplace.fit/mieres/"],
+    ["Fitplace Oviedo", "Calle Matemático Pedrayes, 9", "33005", "Oviedo", "https://fitplace.fit/oviedo/"],
+    ["Fitplace Calatayud", "Paseo Sixto Celorrio, 27", "50300", "Calatayud", "https://fitplace.fit/calatayud/"],
+    ["Fitplace Jaca", "Calle Río Ijuez, 11", "22700", "Jaca", "https://fitplace.fit/jaca/"],
+    ["Fitplace Benidorm", "Centro Comercial La Marina, Avinguda País Valencià, 2", "03509", "Benidorm", "https://fitplace.fit/"],
+    ["Fitplace Calpe", "Avenida de los Ejércitos Españoles, 19", "03710", "Calp", "https://fitplace.fit/calpe/"],
+    ["Fitplace Dénia", "Avenida de Ramón Ortega", "03700", "Dénia", "https://fitplace.fit/denia/"],
+    ["Fitplace Gandia", "Avenida de Valencia, 44-46", "46702", "Gandia", "https://fitplace.fit/gandia/"],
+    ["Fitplace Estella", "Calle Carlos VII, 4", "31200", "Estella", "https://fitplace.fit/estella/"],
+    ["Fitplace Azpeitia", "Loiola Auzoa Gunea, 21", "20730", "Azpeitia", "https://fitplace.fit/"],
+    ["Fitplace Eibar", "Otaola Hiribidea, 13 bis", "20600", "Eibar", "https://fitplace.fit/eibar/"],
+    ["Fitplace Gernika", "Calle Goikobarra, 37, Polígono Industrial Txanporta", "48300", "Gernika", "https://fitplace.fit/"],
+    ["Fitplace Llodio", "Polígono Industrial Arza, Calle Tres Cruces", "01400", "Llodio", "https://fitplace.fit/"],
+    ["Fitplace Mondragón", "San Andrés Auzoa, 8", "20500", "Mondragón", "https://fitplace.fit/mondragon/"],
+    ["Fitplace Tolosa", "Iruña Hiribidea, 14D", "20400", "Tolosa", "https://fitplace.fit/tolosa/"]
+  ] }
+}

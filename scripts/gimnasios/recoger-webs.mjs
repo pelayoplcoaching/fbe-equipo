@@ -3,11 +3,11 @@
 // las líneas de dirección y horario y los datos estructurados. node scripts/gimnasios/recoger-webs.mjs <carpeta>
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { pedir, permitido } from './red.mjs';
-import { lineas, material, pistas, fichaLd, titulo } from './leer.mjs';
+import { lineas, material, pistas, fichaLd, titulo, deQueVa } from './leer.mjs';
 const fuera = process.argv[2] || 'gimnasios-datos'; mkdirSync(`${fuera}/webs`, { recursive: true });
-const TOPE = Date.now() + 5 * 3600e3;
-// La lista la prepara scripts/gimnasios/unir.mjs --webs (webs-pendientes.json): [[id, url]]
-const lista = JSON.parse(readFileSync(new URL('./webs-pendientes.json', import.meta.url), 'utf8'));
+const TOPE = Date.now() + 4.5 * 3600e3;
+// La lista la prepara scripts/gimnasios/unir.mjs --webs (<carpeta>/webs-pendientes.json): [[id, url]]
+const lista = JSON.parse(readFileSync(`${fuera}/webs-pendientes.json`, 'utf8'));
 const sal = `${fuera}/webs/webs.json`, ya = existsSync(sal) ? JSON.parse(readFileSync(sal, 'utf8')) : {};
 const NO = /facebook|instagram|twitter|x\.com|tiktok|youtube|wa\.me|whatsapp|linktr\.ee|google\.|goo\.gl|bit\.ly|paginasamarillas|tripadvisor|wikipedia|gympass|wellhub|classpass|groupon|booking\.com|linkedin/i;
 const INTERES = /(instalacion|sala|fitness|musculaci|equipami|maquin|gimnasio|servicio|peso-libre|fuerza|quienes|nosotros|centro|club|horario|equipment|gym|installacions|maquinari)/i;
@@ -23,7 +23,7 @@ async function una([id, url]) {
     if (!p?.ok || !/html/i.test(p.headers.get('content-type') || 'html')) { r.no = p?.status || 'sin respuesta'; return r; }
     const h = await p.text(), base = p.url, host = new URL(base).host; r.f = base; r.t = titulo(h);
     if (NO.test(base)) { r.no = 'red'; return r; }
-    r.ld = fichaLd(h); let ls = lineas(h).slice(0, 1500); r.p = pistas(ls, 14); r.m = material(ls); r.l = ls.join(' ').length;
+    r.ld = fichaLd(h); let ls = lineas(h).slice(0, 1500); r.p = pistas(ls, 14); r.m = material(ls); r.l = ls.join(' ').length; r.v = deQueVa(ls);
     const enl = new Map();
     for (const m of h.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) { try { const u = new URL(m[1].replace(/&amp;/g, '&'), base); u.hash = ''; const tx = `${u.pathname} ${m[2].replace(/<[^>]+>/g, ' ')}`.slice(0, 200); if (u.host === host && u.href !== base && !NOPAG.test(u.pathname) && INTERES.test(tx)) enl.set(u.href, (/(instalacion|equipami|maquin|musculaci|peso-libre|installacions)/i.test(tx) ? 3 : /(sala|fitness|fuerza|gimnasio|gym)/i.test(tx) ? 2 : 1)); } catch { /* */ } }
     r.pags = 0;
@@ -39,7 +39,7 @@ async function una([id, url]) {
 }
 const cola = lista.filter(([id]) => !ya[id]); console.log(lista.length, 'webs;', cola.length, 'por leer');
 const guardar = () => writeFileSync(sal, JSON.stringify(ya));
-await Promise.all(Array.from({ length: 40 }, async () => {
+await Promise.all(Array.from({ length: 60 }, async () => {
   while (cola.length && Date.now() < TOPE) { const x = cola.shift(); const r = await una(x); if (r) ya[x[0]] = r; hechas += 1; if (hechas % 250 === 0) { guardar(); console.log(hechas, 'leídas;', bien, 'bien'); } }
 }));
 guardar(); console.log('fin:', hechas, 'leídas;', bien, 'bien;', cola.length, 'sin leer');
