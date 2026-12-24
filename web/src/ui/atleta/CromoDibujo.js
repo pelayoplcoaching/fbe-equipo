@@ -20,7 +20,7 @@ export async function dibujarCromo({ nombre, lineas }) {
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.beginPath(); x.roundRect(34, 34, W - 68, H - 68, 64); x.clip();
   // La noche y sus rayos, detrás del lobo
-  g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4A32B0'); g.addColorStop(0.5, '#241665'); g.addColorStop(1, '#140B3A');
+  g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#462ABF'); g.addColorStop(0.5, '#241665'); g.addColorStop(1, '#140B3A');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.save(); x.translate(W / 2, 520); x.fillStyle = 'rgba(250, 218, 153, .10)';
   for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.beginPath(); x.moveTo(0, 0); x.lineTo(-110, -1100); x.lineTo(110, -1100); x.closePath(); x.fill(); }
