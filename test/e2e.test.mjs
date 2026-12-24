@@ -486,7 +486,8 @@ if (parte(PRINCIPAL)) try {
         return d;
       };
       const dorado = await estado(() => { localStorage.setItem('fbe-probar-portada', JSON.stringify({ corta: false, cielo: 'noche', luna: 0.84, estacion: '', fugaz: false, dorado: true })); });
-      const normal = await estado(null);
+      // (24/12/2026) un día cualquiera, aunque la prueba corra en Nochebuena, en Navidad o en Año Nuevo (qué días son, en entrada.test.mjs)
+      const normal = await estado(() => { localStorage.setItem('fbe-probar-portada', JSON.stringify({ corta: false, cielo: 'noche', luna: 0.84, estacion: '', fugaz: false, dorado: false })); });
       check(dorado.dorado && /233, 212, 154/.test(dorado.filo) && !normal.dorado && !/233, 212, 154/.test(normal.filo), `en un día señalado, la portada con su dorado (${dorado.filo.slice(0, 40)}…); el resto de días, no`);
       check(!normal.lento && !normal.sinred && !normal.nueva && !normal.fallo && normal.firma, 'sin nada que avisar, la portada de siempre');
       const tarda = await estado(null, { esperar: 8600 });
