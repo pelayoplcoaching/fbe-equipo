@@ -160,7 +160,7 @@ function Preguntas({ d0, personal0, nacimiento, equipo: cumpleEquipo, alAcabar }
           {q.k === 'secreto' && campo('secreto', null, { largo: true })}
           {q.k === 'equipo' && chips('equipo', PLANES)}
           {q.k === 'video' && campo('video', null, { largo: true })}
-          <p class="mini terciario bqn-candado"><Icono n="candado" />{['nacimiento', 'plato', 'cancion'].includes(q.k) ? 'Lo ve solo tu coach. El equipo, lo que tú enciendas.' : 'Esto lo ve solo tu coach.'}</p>
+          <p class="mini terciario bqn-candado"><Icono n="candado" />{(q.k === 'nacimiento' ? cumple !== null : ['plato', 'cancion'].includes(q.k)) ? 'Lo ve solo tu coach. El equipo, lo que tú enciendas.' : 'Esto lo ve solo tu coach.'}</p>
         </div>
         <div class="bqn-pie">
           {error && <div class="error" role="alert">{error}</div>}
