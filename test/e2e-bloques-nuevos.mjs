@@ -69,7 +69,7 @@ export async function probarBloquesNuevos({ navegador, check, base = 'http://loc
     await f.getByRole('button', { name: 'Gimnasio completo' }).click();
     await sigue(); await paso('ejercicios');
     // En cartas: con el dedo a la derecha, «Quiero»; se deshace; y con su botón
-    const carta = f.locator('.bqn-carta:not(.detras):not(.sale)'), nombre = async () => (await carta.locator('strong').textContent()).trim();
+    const carta = f.locator('.bqn-carta:not(.bqn-detras):not(.bqn-sale)'), nombre = async () => (await carta.locator('strong').textContent()).trim();
     const primera = await nombre(), cuantos = f.locator('.bqn-bandeja [role=status]');
     check(/^Espalda, 1 de \d+$/.test((await carta.locator('.mini.num').first().textContent()).trim()), 'las cartas empiezan por su músculo prioritario');
     await carta.scrollIntoViewIfNeeded();

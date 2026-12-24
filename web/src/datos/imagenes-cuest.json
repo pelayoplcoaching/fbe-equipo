@@ -1,4 +1,204 @@
 {
+"cromo-aficiones": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-aficiones-320.34596326.webp",
+"640": "imagenes/cuest/cromo-aficiones-640.0a745d7a.webp"
+}
+},
+"cromo-apodo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-apodo-320.0717967e.webp",
+"640": "imagenes/cuest/cromo-apodo-640.1a600be5.webp"
+}
+},
+"cromo-cancion": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-cancion-320.cdc0486e.webp",
+"640": "imagenes/cuest/cromo-cancion-640.f8b79a2f.webp"
+}
+},
+"cromo-ciudad": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-ciudad-320.99a36312.webp",
+"640": "imagenes/cuest/cromo-ciudad-640.19fd66a4.webp"
+}
+},
+"cromo-cumple": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-cumple-320.1d4d388c.webp",
+"640": "imagenes/cuest/cromo-cumple-640.73119c11.webp"
+}
+},
+"cromo-ejercicio": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-ejercicio-320.5722a434.webp",
+"640": "imagenes/cuest/cromo-ejercicio-640.4b58f090.webp"
+}
+},
+"cromo-equipo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-equipo-320.b5dc2641.webp",
+"640": "imagenes/cuest/cromo-equipo-640.2223ea76.webp"
+}
+},
+"cromo-gracias": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-gracias-320.99c0b087.webp",
+"640": "imagenes/cuest/cromo-gracias-640.aedba3cb.webp"
+}
+},
+"cromo-madruga": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-madruga-320.9f819aed.webp",
+"640": "imagenes/cuest/cromo-madruga-640.1125a038.webp"
+}
+},
+"cromo-musica": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-musica-320.afa9880b.webp",
+"640": "imagenes/cuest/cromo-musica-640.8bb576e7.webp"
+}
+},
+"cromo-no-plato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-no-plato-320.6f8a643b.webp",
+"640": "imagenes/cuest/cromo-no-plato-640.8d747921.webp"
+}
+},
+"cromo-oficio": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-oficio-320.9e710f1d.webp",
+"640": "imagenes/cuest/cromo-oficio-640.2f6268ee.webp"
+}
+},
+"cromo-plato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-plato-320.2d97978a.webp",
+"640": "imagenes/cuest/cromo-plato-640.0efa23f2.webp"
+}
+},
+"cromo-porque": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-porque-320.76aebd1d.webp",
+"640": "imagenes/cuest/cromo-porque-640.17eeb629.webp"
+}
+},
+"cromo-puerta": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-puerta-320.91085c78.webp",
+"640": "imagenes/cuest/cromo-puerta-640.dd76a5d8.webp"
+}
+},
+"cromo-retrato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-retrato-320.c8c992a9.webp",
+"640": "imagenes/cuest/cromo-retrato-640.6965aefa.webp"
+}
+},
+"cromo-secreto": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-secreto-320.70b76605.webp",
+"640": "imagenes/cuest/cromo-secreto-640.b8600f68.webp"
+}
+},
+"cromo-tono": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-tono-320.82799bc2.webp",
+"640": "imagenes/cuest/cromo-tono-640.4f5425ee.webp"
+}
+},
+"cromo-trasnocha": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-trasnocha-320.dfbcda3a.webp",
+"640": "imagenes/cuest/cromo-trasnocha-640.fab8d466.webp"
+}
+},
+"cromo-video": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-video-320.b6df3454.webp",
+"640": "imagenes/cuest/cromo-video-640.06f3e6e3.webp"
+}
+},
 "cuest-a-medias": {
 "proporcion": [
 1,

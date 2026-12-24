@@ -1,7 +1,7 @@
 // (24/12/2026, las 20 mejoras del cuestionario) El paso de los ejercicios de «Tu próximo bloque»: en cartas, de una en una y en
 // grande (a la derecha, «Quiero»; a la izquierda, «No quiero»; o con sus botones), músculo a músculo, primero los prioritarios.
 // Quien prefiera la lista de antes la tiene en un toque. Las marcas son las mismas en las dos (ui/atleta/BloqueCuestionario.jsx).
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Icono, Segmentos } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
 import { PictoEjercicio } from '../Pictograma.jsx';
@@ -9,6 +9,7 @@ import { imagenEjercicio } from '../../logica/imagenes.js';
 import { MARCAS, ordenMusculos, primeraSinMarcar, losQueQuiere, cuentaMarcas, textoMarcas } from '../../logica/bloque-nuevo.js';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
+import { animar } from './BloquePiezas.jsx';
 
 export function Ejercicios({ grupos, suyos, marcas, marcar, d, sigueTodo, seguirConTodo, hayDeAhora }) {
   const [vista, setVista] = useState('cartas');
@@ -28,6 +29,7 @@ export function Ejercicios({ grupos, suyos, marcas, marcar, d, sigueTodo, seguir
 }
 
 // ---------- En cartas ----------
+const SALE = { der: 'translateX(125%) rotate(14deg)', izq: 'translateX(-125%) rotate(-14deg)', arriba: 'translateY(-40%) scale(.5)' };
 const UMBRAL = 76;   // px: a partir de aquí, al soltar, cuenta
 function Cartas({ grupos, suyos, marcas, marcar, enLista }) {
   const [vistos, setVistos] = useState(() => new Set(grupos.filter((g) => g.primeros.length && primeraSinMarcar(g, marcas) < 0).map((g) => g.grupo)));
@@ -103,10 +105,10 @@ function Cartas({ grupos, suyos, marcas, marcar, enLista }) {
         <>
           <span class="sr" role="status">{e.nombre}. {g.nombre}, {cual.i + 1} de {g.primeros.length}</span>
           <div class="bqn-mazo">
-            {g.primeros[cual.i + 1] && <Carta e={g.primeros[cual.i + 1]} clase="detras" />}
+            {g.primeros[cual.i + 1] && <Carta e={g.primeros[cual.i + 1]} clase="bqn-detras" />}
             <Carta key={e.id} e={e} refe={carta} lado={lado} ahora={suyos.has(e.id)} marca={marcas[e.id]} cuenta={`${g.nombre}, ${cual.i + 1} de ${g.primeros.length}`}
               gestos={{ onPointerDown: alBajar, onPointerMove: alMover, onPointerUp: alSoltar, onPointerCancel: alSoltar }} />
-            {sale && <Carta key={sale.n} e={sale.e} clase={`sale ${sale.lado}`} lado={sale.lado === 'der' ? 'q' : sale.lado === 'izq' ? 'n' : null} x={sale.x} alAcabar={() => setSale(null)} />}
+            {sale && <Carta key={sale.n} e={sale.e} clase="bqn-sale" va={sale.lado} lado={sale.lado === 'der' ? 'q' : sale.lado === 'izq' ? 'n' : null} x={sale.x} alAcabar={() => setSale(null)} />}
           </div>
           <div class="bqn-votos" role="group" aria-label="¿Lo quieres en tu bloque?">
             <button type="button" class="btn bqn-no" aria-pressed={marcas[e.id] === 'n' ? 'true' : 'false'} onClick={() => contestar('n')}><Icono n="cerrar" />No quiero</button>
@@ -127,17 +129,25 @@ function Cartas({ grupos, suyos, marcas, marcar, enLista }) {
   );
 }
 
-function Carta({ e, clase = '', refe = null, lado = null, ahora = false, marca = null, cuenta = null, x = 0, gestos = {}, alAcabar }) {
+function Carta({ e, clase = '', refe = null, va = null, lado = null, ahora = false, marca = null, cuenta = null, x = 0, gestos = {}, alAcabar }) {
+  const mia = useRef(null), ref = refe || mia;
+  // La de ahora sube desde detrás; la que se va sigue el dedo hacia su lado
+  useLayoutEffect(() => {
+    if (refe) animar(ref.current, 'sube');
+    if (!va) return;
+    const a = animar(ref.current, null, { fotogramas: [{ transform: `translateX(${x}px)` }, { transform: SALE[va] }], dura: 260 });
+    if (a) { a.onfinish = alAcabar; a.oncancel = alAcabar; } else alAcabar?.();
+  }, []);
   return (
-    <div class={`bqn-carta ${clase}`} ref={refe} data-lado={lado || undefined} style={x ? { '--bqn-x': `${x}px` } : undefined} aria-hidden="true" onAnimationEnd={alAcabar} {...gestos}>
+    <div class={`bqn-carta ${clase}`} ref={ref} data-lado={lado || undefined} aria-hidden="true" {...gestos}>
       <Imagen id={imagenEjercicio(e)} clase="bqn-carta-img" tamanos="340px" inmediata alternativa={<span class="bqn-carta-img bqn-picto"><PictoEjercicio ejercicio={e} /></span>} />
       <div class="bqn-carta-pie">
         {cuenta && <span class="mini num">{cuenta}</span>}
         <strong>{e.nombre}</strong>
         {(ahora || marca) && <span class="fila">{ahora && <span class="chip mini">Lo haces ahora</span>}{marca && <span class="chip mini">{Object.fromEntries(MARCAS)[marca]}</span>}</span>}
       </div>
-      <span class="bqn-sello q" aria-hidden="true"><Icono n="hecho" /></span>
-      <span class="bqn-sello n" aria-hidden="true"><Icono n="cerrar" /></span>
+      <span class="bqn-sello bqn-q" aria-hidden="true"><Icono n="hecho" /></span>
+      <span class="bqn-sello bqn-n" aria-hidden="true"><Icono n="cerrar" /></span>
     </div>
   );
 }
@@ -181,10 +191,12 @@ function Musculo({ g, suyos, marcas, marcar, prioriza, abierto, abrir }) {
 // Los que quiere, en una fila que crece (con el botón de seguir, siempre a la vista)
 export function Bandeja({ grupos, marcas }) {
   const xs = losQueQuiere(grupos, marcas);
+  const antes = useRef(xs.length), fila = useRef(null);
+  useEffect(() => { if (xs.length > antes.current) animar(fila.current?.lastElementChild, 'cae'); antes.current = xs.length; }, [xs.length]);
   if (!xs.length) return null;
   return (
     <div class="bqn-bandeja">
-      <span class="bqn-minis" aria-hidden="true">{xs.slice(-7).map((e) => <Imagen key={e.id} id={imagenEjercicio(e)} tamanos="40px" alternativa={<PictoEjercicio ejercicio={e} />} />)}</span>
+      <span class="bqn-minis" aria-hidden="true" ref={fila}>{xs.slice(-7).map((e) => <Imagen key={e.id} id={imagenEjercicio(e)} tamanos="40px" alternativa={<PictoEjercicio ejercicio={e} />} />)}</span>
       <span class="peq num" role="status">{xs.length} que quieres</span>
     </div>
   );

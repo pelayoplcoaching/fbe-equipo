@@ -13,9 +13,10 @@ import { BLOQUE, PASOS, DIAS_SEMANA, VOLUMEN, MUSCULOS, MAX_PRIORIDAD, LARGO, em
 import { guardarBloqueNuevo, guardarMarcas, loQueHaceAhora } from '../../datos/api-bloque-nuevo.js';
 import { lanzarConfeti } from '../confeti.js';
 import { vibrar } from '../hapticos.js';
-import { Pantalla, Cielo, Lobo, hayLobo, BarraDiscos, SemanaDiscos, Tarjeta, CuerpoTocar, ConCoach, Pregunta } from './BloquePiezas.jsx';
+import { Pantalla, Cielo, useAnimar, Lobo, hayLobo, BarraDiscos, SemanaDiscos, Tarjeta, CuerpoTocar, ConCoach, Pregunta } from './BloquePiezas.jsx';
 import { Ejercicios, Bandeja } from './BloqueEjercicios.jsx';
 import { conDia, EMPIEZA } from './BloqueNuevo.jsx';
+export { HojaNuevo } from './BloqueListo.jsx';
 
 const NOMBRES_COMUNES = COMUNES.map((e) => e.nombre);
 const ICONO_LUGAR = { gimnasio: 'biblioteca', gimnasio_basico: 'disco', casa: 'hoy', aire_libre: 'sol' };
@@ -45,7 +46,7 @@ function Portada({ alEmpezar, alCerrar }) {
   return (
     <Pantalla titulo={TITULO} alCerrar={alCerrar} sinTitulo>
       <div class="bqn-portada" data-escena={escena ? '' : undefined}>
-        {escena ? <Imagen id="cuest-portada" clase="bqn-escena" tamanos="(min-width: 700px) 620px, 100vw" prioridad /> : <><Lobo a="cuest-tarjeta" clase="grande" /><BarraDiscos n={0} etiqueta="Una barra sin discos: se carga con cada paso" /></>}
+        {escena ? <Imagen id="cuest-portada" clase="bqn-escena" tamanos="(min-width: 700px) 620px, 100vw" prioridad /> : <><Lobo a="cuest-tarjeta" clase="bqn-grande" /><BarraDiscos n={0} etiqueta="Una barra sin discos: se carga con cada paso" /></>}
         <div class="bqn-portada-t">
           <h3 class="bqn-titulo">{TITULO}</h3>
           <p>Seis pasos y tu coach lo prepara a tu medida. Lo empiezas el lunes {EMPIEZA}.</p>
@@ -65,12 +66,13 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
   const [paso, setPaso] = useState(() => (inicial && !inicial.enviado ? inicial.paso : 0));
   const [vista, setVista] = useState(() => (inicial?.enviado ? 'resumen' : 'pasos'));   // 'pasos' | 'resumen' | 'enviado'
   const [cambiando, setCambiando] = useState(false);                                   // viene del resumen: al guardar, vuelve
-  const [va, setVa] = useState(null);                                                  // hacia dónde se desliza: 'der' | 'izq'
+  const [va, setVa] = useState(null);                                                  // hacia dónde se desliza: 'pasoDer' | 'pasoIzq'
   const [reaccion, setReaccion] = useState({});                                        // en qué pasos ha contestado algo
   const [musculo, setMusculo] = useState(null);                                        // el último que ha elegido
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const cabecera = useRef(null);
+  const enPaso = useAnimar(va, `${vista}${paso}`);
   const [clave, titulo] = PASOS[paso];
   const ultimo = paso === PASOS.length - 1;
   const reacciona = () => setReaccion((x) => (x[clave] ? x : { ...x, [clave]: true }));
@@ -102,8 +104,8 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
   const seguirConTodo = () => { for (const [g, id] of deAhora) marcar(g, id, sigueTodo ? null : 'q'); vibrar(sigueTodo ? 'elegir' : 'hecho'); };
 
   const alPrincipio = () => setTimeout(() => { const h = cabecera.current; if (!h) return; h.closest('.hoja-dialogo').scrollTop = 0; h.focus({ preventScroll: true }); }, 0);
-  const irAPaso = (n) => { setVa(n > paso ? 'der' : 'izq'); setPaso(n); setVista('pasos'); setError(null); alPrincipio(); };
-  const irAlResumen = () => { setVa('der'); setVista('resumen'); setCambiando(false); setError(null); alPrincipio(); };
+  const irAPaso = (n) => { setVa(n > paso ? 'pasoDer' : 'pasoIzq'); setPaso(n); setVista('pasos'); setError(null); alPrincipio(); };
+  const irAlResumen = () => { setVa('pasoDer'); setVista('resumen'); setCambiando(false); setError(null); alPrincipio(); };
   async function siguiente(e) {
     e.preventDefault();
     const m = falta(clave, d) || (clave === 'mas' && salud && lesiones.some((l) => !l.zona) ? 'Elige la zona de cada molestia (o quítala).' : null);
@@ -152,8 +154,8 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
         </div>
 
         <div class="bqn-panel">
-          <div class="bqn-paso pila" key={enResumen ? 'resumen' : clave} data-va={va || undefined}>
-            {enResumen && <Resumen d={d} marcas={marcas} grupos={grupos} molestias={salud ? lesiones.length : 0} alCambiar={(k) => { setCambiando(true); irAPaso(PASOS.findIndex(([x]) => x === k)); setVa('izq'); }} />}
+          <div class="bqn-paso pila" key={enResumen ? 'resumen' : clave} ref={enPaso}>
+            {enResumen && <Resumen d={d} marcas={marcas} grupos={grupos} molestias={salud ? lesiones.length : 0} alCambiar={(k) => { setCambiando(true); irAPaso(PASOS.findIndex(([x]) => x === k)); setVa('pasoIzq'); }} />}
 
             {!enResumen && clave === 'dias' && (
               <>
@@ -215,14 +217,14 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
             {!enResumen && clave === 'lugar' && (
               <>
                 <div class="campo"><span class="etq" id="bqn-lug">¿Dónde vas a entrenar?</span>
-                  <div class="bqn-rejilla ancha" role="group" aria-labelledby="bqn-lug">
-                    {LUGARES.map(([v, t]) => <Tarjeta key={v} elegida={d.lugar === v} imagen={IMAGEN_LUGAR[v]} icono={ICONO_LUGAR[v]} tamanos="180px" clase="sitio" alTocar={() => set('lugar')(v)}>{t}</Tarjeta>)}
+                  <div class="bqn-rejilla" role="group" aria-labelledby="bqn-lug">
+                    {LUGARES.map(([v, t]) => <Tarjeta key={v} elegida={d.lugar === v} imagen={IMAGEN_LUGAR[v]} icono={ICONO_LUGAR[v]} tamanos="180px" clase="bqn-sitio" alTocar={() => set('lugar')(v)}>{t}</Tarjeta>)}
                   </div></div>
                 {d.lugar && !conTodo(d) && (
                   <div class="campo"><span class="etq" id="bqn-mat">¿Qué material tienes a mano?</span>
-                    <div class="bqn-rejilla tres" role="group" aria-labelledby="bqn-mat">
-                      {MATERIAL_PERFIL.map(([v, t]) => <Tarjeta key={v} elegida={d.material?.includes(v)} imagen={imagenMaterial(v)} icono={ICONO_MATERIAL[v]} tamanos="72px" clase="material" alTocar={() => set('material')(alternar(d.material || [], v))}>{t}</Tarjeta>)}
-                      <Tarjeta elegida={!!d.material && !d.material.length} icono="cerrar" clase="material" alTocar={() => set('material')([])}>Nada</Tarjeta>
+                    <div class="bqn-rejilla bqn-tres" role="group" aria-labelledby="bqn-mat">
+                      {MATERIAL_PERFIL.map(([v, t]) => <Tarjeta key={v} elegida={d.material?.includes(v)} imagen={imagenMaterial(v)} icono={ICONO_MATERIAL[v]} tamanos="72px" clase="bqn-material" alTocar={() => set('material')(alternar(d.material || [], v))}>{t}</Tarjeta>)}
+                      <Tarjeta elegida={!!d.material && !d.material.length} icono="cerrar" clase="bqn-material" alTocar={() => set('material')([])}>Nada</Tarjeta>
                     </div></div>
                 )}
               </>
@@ -234,7 +236,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
               <>
                 <div class="campo"><span class="etq" id="bqn-vol">¿Qué tal el volumen de ahora?</span>
                   {hayLobo('cuest-volumen-bien')
-                    ? <div class="bqn-rejilla tres" role="group" aria-label="El volumen de ahora">{VOLUMEN.map(([v, t]) => <Tarjeta key={v} elegida={d.volumen === v} imagen={`cuest-volumen-${v}`} tamanos="110px" clase="volumen" alTocar={() => set('volumen')(v)}>{t}</Tarjeta>)}</div>
+                    ? <div class="bqn-rejilla bqn-tres" role="group" aria-label="El volumen de ahora">{VOLUMEN.map(([v, t]) => <Tarjeta key={v} elegida={d.volumen === v} imagen={`cuest-volumen-${v}`} tamanos="110px" clase="bqn-volumen" alTocar={() => set('volumen')(v)}>{t}</Tarjeta>)}</div>
                     : <Segmentos etiqueta="El volumen de ahora" opciones={VOLUMEN} valor={d.volumen} alCambiar={set('volumen')} />}
                   <span class="ayuda">Las series que haces a la semana, en total.</span></div>
                 {salud && <Molestias lesiones={lesiones} setLesiones={setLesiones} />}
@@ -317,7 +319,7 @@ function Enviado({ alCerrar }) {
   return (
     <Pantalla titulo="Enviado" alCerrar={alCerrar} sinTitulo>
       <div class="bqn-portada bqn-enviado">
-        <Lobo a="cuest-enviado" clase="grande" />
+        <Lobo a="cuest-enviado" clase="bqn-grande" />
         <BarraDiscos n={PASOS.length} etiqueta="La barra, cargada" />
         <div class="bqn-portada-t">
           <h3 class="bqn-titulo" ref={titulo} tabIndex={-1}>¡Enviado!</h3>

@@ -1,17 +1,20 @@
 // (23/12/2026, encargo de Pelayo) «Tu próximo bloque»: su tarjeta de Hoy. Todos empiezan bloque nuevo a la vez; cada uno cuenta sus
 // días, su objetivo, sus músculos, dónde entrena y los ejercicios que quiere y los que no. Con eso la app le prepara el bloque a
 // su coach, en borrador: lo publica él. Lógica en logica/bloque-nuevo.js. (24/12/2026) Con el lobo, y el cuestionario a pantalla
-// completa en su propio trozo (BloqueCuestionario.jsx), que solo se baja al abrirlo; igual el bloque ya publicado (BloqueListo.jsx).
+// completa en su propio trozo (BloqueCuestionario.jsx), que solo se baja al abrirlo; igual el bloque ya publicado (BloqueListo.jsx, en el mismo trozo: comparten la pantalla y sus estilos).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga } from '../comunes.jsx';
-import { Lobo } from './BloquePiezas.jsx';
+import { Imagen } from '../Imagen.jsx';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_LOBOS from '../../datos/imagenes-cuest.json';
 import { perezoso } from '../perezoso.jsx';
 import { hoyISO, desdeISO } from '../../logica/fechas.js';
 import { BLOQUE, estado, empezado } from '../../logica/bloque-nuevo.js';
 import { leerBloqueNuevo, bloqueListo } from '../../datos/api-bloque-nuevo.js';
 
+anadirImagenes(LISTA_LOBOS);
 const HojaBloqueNuevo = perezoso(() => import('./BloqueCuestionario.jsx'), 'HojaBloqueNuevo', { mientras: null });
-const HojaNuevo = perezoso(() => import('./BloqueListo.jsx'), 'HojaNuevo', { mientras: null });
+const HojaNuevo = perezoso(() => import('./BloqueCuestionario.jsx'), 'HojaNuevo', { mientras: null });
 const DIA_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const conDia = (f) => `${DIA_LARGO[desdeISO(f).getDay()]} ${desdeISO(f).getDate()}`;
 export const EMPIEZA = `${desdeISO(BLOQUE.inicio).getDate()} de enero`;
@@ -61,7 +64,7 @@ function Tarjeta({ como, etiqueta, lobo, arriba, fecha, texto, boton, alTocar })
         <span class="peq">{texto}</span>
         <button class={`btn btn-peq ${como === 'enviado' ? 'bqn-claro' : 'btn-primario'}`} onClick={alTocar}>{boton}</button>
       </div>
-      <Lobo a={lobo} />
+      <Imagen id={lobo} clase="bqn-hoy-lobo" tamanos="160px" />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 // El cuestionario del bloque nuevo (logica/bloque-nuevo.js y datos/api-bloque-nuevo.js): cuándo sale, qué se guarda y qué ejercicios enseña.
 import { BLOQUE, claveBloque, claveEjercicios, PASOS, MUSCULOS, MAX_POR_MUSCULO, limpiar, falta, estado, empezado, deLoQueSabe, paraGuardarMarcas, leerMarcas, porMusculo, PRIMEROS, cuentaMarcas, textoMarcas, puedeHacer } from '../web/src/logica/bloque-nuevo.js';
+import { ordenMusculos, primeraSinMarcar, losQueQuiere, resumenDe, diasYMinutos } from '../web/src/logica/bloque-nuevo.js';
 import { leerBloqueNuevo, guardarBloqueNuevo, guardarMarcas, loQueHaceAhora } from '../web/src/datos/api-bloque-nuevo.js';
 import { readFileSync } from 'node:fs';
 let ok = 0, fallos = 0;
@@ -61,5 +62,16 @@ console.log('\nContra la base');
   check((await leerBloqueNuevo(b, ana.id)).datos?.dias === 4, 'el coach lo lee');
   await b.auth.salir?.(); await b.auth.entrar('carlos@fbe.demo', 'demo');
   check((await leerBloqueNuevo(b, ana.id)).datos === null, 'y otro atleta, no'); }
+console.log('\nEl cuestionario por dentro (24/12/2026)');
+{ const e = (id) => ({ id, nombre: id }), gs = [{ grupo: 'pectoral', primeros: [e('banca'), e('fondos')], resto: [e('raro')] }, { grupo: 'espalda', primeros: [e('remo')], resto: [] }, { grupo: 'gluteo', primeros: [e('hip')], resto: [] }];
+  check(ordenMusculos(gs, { priorizar: ['gluteo'], quitar: ['pectoral'] }).map((g) => g.grupo).join() === 'gluteo,espalda,pectoral' && ordenMusculos(gs, null).map((g) => g.grupo).join() === 'pectoral,espalda,gluteo', 'los ejercicios se preguntan por sus músculos prioritarios primero, y los que menos quiere, al final');
+  check(primeraSinMarcar(gs[0], { banca: 'q' }) === 1 && primeraSinMarcar(gs[1], { remo: 'n' }) === -1, 'cada músculo sigue por la primera carta sin contestar');
+  check(losQueQuiere(gs, { remo: 'q', banca: 'n', raro: 'q', otro: 'q' }).map((x) => x.id).join() === 'remo,raro', 'los que quiere, en el orden en que los marca');
+  const d = limpiar({ dias: 3, minutos: 75, cuales: ['L', 'X', 'V'], objetivos: ['fuerza', 'musculo'], priorizar: ['espalda'], quitar: ['gemelo'], lugar: 'casa', material: ['mancuernas', 'gomas'], volumen: 'bien' });
+  const r = Object.fromEntries(resumenDe(d, { marcas: { remo: 'q', banca: 'n' }, grupos: gs, molestias: 1 }).map((x) => [x.paso, x.lineas.join(' | ')]));
+  check(Object.keys(r).join() === PASOS.map(([k]) => k).join() && r.dias === '3 días, 75 minutos | lunes, miércoles y viernes' && r.objetivo === 'Ganar fuerza y ganar músculo' && r.musculos === 'Prioridad: espalda | Menos trabajo: gemelo', `«Así lo recibe tu coach», una línea por paso [${r.dias}]`);
+  check(r.lugar === 'En casa | Mancuernas y gomas' && r.ejercicios === '1 que quieres, 1 que no' && r.mas === 'El volumen, bien | Una molestia', 'con el sitio, el material, los ejercicios y cómo viene');
+  const v = resumenDe(limpiar({ priorizar: [], lugar: 'gimnasio' })); check(v[2].lineas.join() === 'Ninguno en especial' && v[4].lineas.join() === 'Los elige tu coach' && diasYMinutos({}) === '', 'lo que no marca también se dice, sin huecos raros'); }
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
