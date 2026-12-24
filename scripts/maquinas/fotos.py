@@ -5,7 +5,7 @@ import json, pathlib, sys
 import numpy as np
 from PIL import Image, ImageOps
 
-def pequena(im, w=168, h=132):
+def pequena(im, w=336, h=264):
     # entera, y el margen se rellena alargando el borde de la foto (sin los trozos de máquina que lleguen hasta él)
     m = ImageOps.contain(im, (w, h), Image.Resampling.LANCZOS); a = np.asarray(m).astype(int); x, y = (w - m.width) // 2, (h - m.height) // 2
     def borde(l):

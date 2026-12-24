@@ -26,7 +26,7 @@ check(readdirSync(`${raiz}web/maquinas`).filter((f) => f.startsWith('lista-')).l
 check(new Set(x.maquinas.map((y) => y.id)).size === V.n && x.maquinas.every((y) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(y.id) && y.nombre && y.tipos.every(tipoMaquina) && y.url.startsWith('https://')), 'cada una con su clave, su tipo y la página de su marca');
 const conFoto = x.maquinas.filter((y) => y.foto), hay = (d) => new Set(readdirSync(`${raiz}web/maquinas/fotos/${d}`).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
 check(conFoto.length === Object.keys(archivo.fotos).length && conFoto.length >= 9 && conFoto.every((y) => y.foto.length > 2 && hay('').has(y.id) && hay('mini').has(y.id)) && hay('').size === conFoto.length && hay('mini').size === conFoto.length, `${conFoto.length} con foto: la grande, la pequeña y de quién es`);
-check([...hay('')].every((k) => statSync(`${raiz}web/maquinas/fotos/${k}.webp`).size < 90e3 && statSync(`${raiz}web/maquinas/fotos/mini/${k}.webp`).size < 9e3), 'y ligeras');
+check([...hay('')].every((k) => statSync(`${raiz}web/maquinas/fotos/${k}.webp`).size < 90e3 && statSync(`${raiz}web/maquinas/fotos/mini/${k}.webp`).size < 14e3), 'y ligeras');
 check(!/<|&[a-z]+;|®|™/.test(JSON.stringify(archivo.m)), 'nombres limpios');
 const zonas = porZonas(x), enPantalla = zonas.flatMap((z) => z.tipos.map((k) => k.clave));
 check(enPantalla.length === TIPOS_MAQUINA.length && zonas.length === ZONAS_MAQUINA.length && porZonas(x, 'technogym').flatMap((z) => z.tipos).every((k) => x.maquinas.some((y) => y.marca === 'technogym' && y.tipos.includes(k.clave))), 'todos los tipos tienen alguna, y por marca salen los suyos');

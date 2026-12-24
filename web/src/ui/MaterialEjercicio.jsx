@@ -61,7 +61,7 @@ function EnMaquina({ tipos, atletaId, alVer }) {
     <>
       <ul class="mat-piezas mat-fotos">{v.vistas.slice(0, MAX).map((y) => (
         <li key={y.id}><button type="button" class="mat-pieza mat-abre" data-maquina={y.id} onClick={() => { vibrar('elegir'); alVer({ tipos: y.tipos, modelo: y }); }}>
-          {fotoMaquina(y) ? <img class="mat-img" src={fotoMaquina(y)} alt="" width="112" height="88" loading="lazy" /> : <DibujoMaquina tipos={y.tipos} clase="mat-img mat-dibujo" tamanos="112px" />}
+          {fotoMaquina(y) ? <img class="mat-img" src={fotoMaquina(y, true)} alt="" width="112" height="88" loading="lazy" /> : <DibujoMaquina tipos={y.tipos} clase="mat-img mat-dibujo" tamanos="112px" />}
           <span class="mat-n">{marca(y)}<span class="mini secundario">{y.nombre}</span></span>
           {suyas.includes(y.id) && <span class="mat-tuya"><Icono n="hecho" width="16" height="16" /> La de tu gimnasio</span>}
         </button></li>
