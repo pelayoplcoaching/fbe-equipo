@@ -1,0 +1,1105 @@
+{
+ "sitio": "https://www.precor.com",
+ "robots": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /.well-known/pki-validation/godaddy.html\n\nSitemap: https://www.precor.com/sitemap.xml\n",
+ "nurls": 1173,
+ "clubes": 118,
+ "urls": [
+  "https://www.precor.com/de-DE/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/en-GB/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/en-US/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/es-419/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/plate-loaded",
+  "https://www.precor.com/de-DE/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/en-GB/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/en-US/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/es-419/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/benches-and-racks",
+  "https://www.precor.com/de-DE/strength/glutebuilder/selectorized",
+  "https://www.precor.com/en-GB/strength/glutebuilder/selectorized",
+  "https://www.precor.com/en-US/strength/glutebuilder/selectorized",
+  "https://www.precor.com/es-419/strength/glutebuilder/selectorized",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/selectorized",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/selectorized",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/selectorized",
+  "https://www.precor.com/de-DE/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/en-GB/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/en-US/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/es-419/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/belt-squat-step-up",
+  "https://www.precor.com/de-DE/strength/glutebuilder/glute-press",
+  "https://www.precor.com/en-GB/strength/glutebuilder/glute-press",
+  "https://www.precor.com/en-US/strength/glutebuilder/glute-press",
+  "https://www.precor.com/es-419/strength/glutebuilder/glute-press",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/glute-press",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/glute-press",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/glute-press",
+  "https://www.precor.com/de-DE/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/en-GB/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/en-US/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/es-419/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/fr-FR/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/ja-JP/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/zh-CN/strength/glutebuilder/hip-thrust-elite",
+  "https://www.precor.com/de-DE/strength/selectorized/vitality",
+  "https://www.precor.com/en-GB/strength/selectorized/vitality",
+  "https://www.precor.com/en-US/strength/selectorized/vitality",
+  "https://www.precor.com/es-419/strength/selectorized/vitality",
+  "https://www.precor.com/fr-FR/strength/selectorized/vitality",
+  "https://www.precor.com/ja-JP/strength/selectorized/vitality",
+  "https://www.precor.com/zh-CN/strength/selectorized/vitality",
+  "https://www.precor.com/de-DE/strength/selectorized/resolute",
+  "https://www.precor.com/en-GB/strength/selectorized/resolute",
+  "https://www.precor.com/en-US/strength/selectorized/resolute",
+  "https://www.precor.com/es-419/strength/selectorized/resolute",
+  "https://www.precor.com/fr-FR/strength/selectorized/resolute",
+  "https://www.precor.com/ja-JP/strength/selectorized/resolute",
+  "https://www.precor.com/zh-CN/strength/selectorized/resolute",
+  "https://www.precor.com/de-DE/strength",
+  "https://www.precor.com/en-GB/strength",
+  "https://www.precor.com/en-US/strength",
+  "https://www.precor.com/es-419/strength",
+  "https://www.precor.com/fr-FR/strength",
+  "https://www.precor.com/ja-JP/strength",
+  "https://www.precor.com/zh-CN/strength",
+  "https://www.precor.com/de-DE/strength/cable-stations/RMS",
+  "https://www.precor.com/en-GB/strength/cable-stations/RMS",
+  "https://www.precor.com/en-US/strength/cable-stations/RMS",
+  "https://www.precor.com/es-419/strength/cable-stations/RMS",
+  "https://www.precor.com/fr-FR/strength/cable-stations/RMS",
+  "https://www.precor.com/ja-JP/strength/cable-stations/RMS",
+  "https://www.precor.com/zh-CN/strength/cable-stations/RMS",
+  "https://www.precor.com/de-DE/strength/selectorized",
+  "https://www.precor.com/en-GB/strength/selectorized",
+  "https://www.precor.com/en-US/strength/selectorized",
+  "https://www.precor.com/es-419/strength/selectorized",
+  "https://www.precor.com/fr-FR/strength/selectorized",
+  "https://www.precor.com/ja-JP/strength/selectorized",
+  "https://www.precor.com/zh-CN/strength/selectorized",
+  "https://www.precor.com/de-DE/strength/benches-and-racks",
+  "https://www.precor.com/en-GB/strength/benches-and-racks",
+  "https://www.precor.com/en-US/strength/benches-and-racks",
+  "https://www.precor.com/es-419/strength/benches-and-racks",
+  "https://www.precor.com/fr-FR/strength/benches-and-racks",
+  "https://www.precor.com/ja-JP/strength/benches-and-racks",
+  "https://www.precor.com/zh-CN/strength/benches-and-racks",
+  "https://www.precor.com/de-DE/strength/plate-loaded",
+  "https://www.precor.com/en-GB/strength/plate-loaded",
+  "https://www.precor.com/en-US/strength/plate-loaded",
+  "https://www.precor.com/es-419/strength/plate-loaded",
+  "https://www.precor.com/fr-FR/strength/plate-loaded",
+  "https://www.precor.com/ja-JP/strength/plate-loaded",
+  "https://www.precor.com/zh-CN/strength/plate-loaded",
+  "https://www.precor.com/de-DE/strength/cable-stations/RDAP",
+  "https://www.precor.com/en-GB/strength/cable-stations/RDAP",
+  "https://www.precor.com/en-US/strength/cable-stations/RDAP",
+  "https://www.precor.com/es-419/strength/cable-stations/RDAP",
+  "https://www.precor.com/fr-FR/strength/cable-stations/RDAP",
+  "https://www.precor.com/ja-JP/strength/cable-stations/RDAP",
+  "https://www.precor.com/zh-CN/strength/cable-stations/RDAP",
+  "https://www.precor.com/de-DE/season-of-strength",
+  "https://www.precor.com/en-GB/season-of-strength",
+  "https://www.precor.com/en-US/season-of-strength",
+  "https://www.precor.com/zh-CN/season-of-strength",
+  "https://www.precor.com/en-US/movements/strength",
+  "https://www.precor.com/en-US/movements/strength/cable-stations",
+  "https://www.precor.com/de-DE/strength/benches-and-racks/discovery",
+  "https://www.precor.com/en-GB/strength/benches-and-racks/discovery",
+  "https://www.precor.com/en-US/strength/benches-and-racks/discovery",
+  "https://www.precor.com/es-419/strength/benches-and-racks/discovery",
+  "https://www.precor.com/fr-FR/strength/benches-and-racks/discovery",
+  "https://www.precor.com/ja-JP/strength/benches-and-racks/discovery",
+  "https://www.precor.com/zh-CN/strength/benches-and-racks/discovery",
+  "https://www.precor.com/de-DE/strength/benches-and-racks/vitality",
+  "https://www.precor.com/en-GB/strength/benches-and-racks/vitality",
+  "https://www.precor.com/en-US/strength/benches-and-racks/vitality",
+  "https://www.precor.com/es-419/strength/benches-and-racks/vitality",
+  "https://www.precor.com/fr-FR/strength/benches-and-racks/vitality",
+  "https://www.precor.com/ja-JP/strength/benches-and-racks/vitality",
+  "https://www.precor.com/zh-CN/strength/benches-and-racks/vitality"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.precor.com",
+   "estado": 200,
+   "largo": 519224,
+   "titulo": "Equipo Comercial de Gimnasio, Fitness y Cardio de Precor",
+   "ld": [
+    {
+     "@type": "Corporation",
+     "@id": "https://www.precor.com/#organization",
+     "name": "Precor",
+     "legalName": "Precor Incorporated",
+     "url": "https://www.precor.com",
+     "logo": "https://www.precor.com/favicon-512x.png",
+     "keywords": [
+      "Adaptive Motion Trainer",
+      "Discovery Series",
+      "Dual Adjustable Pulley",
+      "EGYM",
+      "Peloton",
+      "Precor Blog",
+      "Precor service",
+      "exercise bikes",
+      "cardio",
+      "commercial fitness",
+      "connected fitness",
+      "cross trainer",
+      "ellipticals",
+      "fitness equipment",
+      "fitness industry",
+      "fitness trends",
+      "glute machine",
+      "glutebuilder",
+      "gym equipment",
+      "home fitness",
+      "red light therapy",
+      "Resolute Strength",
+      "stairclimber",
+      "strength equipment",
+      "treadmills",
+      "Vitality Series",
+      "wellness solutions"
+     ],
+     "sameAs": [
+      "https://www.linkedin.com/company/precor/",
+      "https://www.facebook.com/PrecorIncorporated",
+      "https://www.facebook.com/PrecorDeutschlandOesterreichSchweiz/",
+      "https://www.facebook.com/PrecorUK/",
+      "https://www.facebook.com/PrecorLatinoamerica/",
+      "https://www.instagram.com/precor_incorporated/",
+      "https://www.instagram.com/precordach/",
+      "https://www.instagram.com/precoruk/",
+      "https://www.instagram.com/precorlatam/",
+      "https://www.instagram.com/precorjapan/",
+      "https://www.youtube.com/@PrecorIncorporated/",
+      "https://www.pinterest.com/precorhomefitness/",
+      "https://brandfolder.com/organizations/precor",
+      "https://issuu.com/precor",
+      "https://www.precorathome.com"
+     ],
+     "parentOrganization": {
+      "@type": "Organization",
+      "name": "Peloton Interactive, Inc.",
+      "url": "https://www.onepeloton.com/"
+     },
+     "address": [
+      {
+       "@type": "PostalAddress",
+       "name": "Precor World Headquarters",
+       "streetAddress": "24309 Snohomish Woodinville Rd",
+       "addressLocality": "Woodinville",
+       "addressRegion": "WA",
+       "postalCode": "98072",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Peloton World Headquarters",
+       "streetAddress": "450 W 33rd St",
+       "addressLocality": "New York",
+       "addressRegion": "NY",
+       "postalCode": "10001",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor UK Office",
+       "streetAddress": "1 Langly St",
+       "addressLocality": "London",
+       "postalCode": "WC2H 9JG",
+       "addressCountry": "United Kingdom",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Germany Office",
+       "streetAddress": "Marienstraße 15",
+       "addressLocality": "Frankfurt am Main",
+       "postalCode": "60329",
+       "addressCountry": "Germany",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Japan Office",
+       "streetAddress": "東品川２丁目２-４天王洲ファーストタワー18F",
+       "addressLocality": "東京都品川区",
+       "postalCode": "140-0002",
+       "addressCountry": "日本",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor China Office",
+       "streetAddress": "锦康路308号陆家嘴世纪金融广场6号楼10楼1001室",
+       "addressLocality": "上海市",
+       "addressRegion": "浦东新区",
+       "postalCode": "200127",
+       "addressCountry": "中国",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      }
+     ],
+     "department": [
+      {
+       "@type": "Organization",
+       "name": "Marketing",
+       "email": "marketing@precor.com",
+       "description": "Precor HQ (North America) Marketing department."
+      },
+      {
+       "@type": "Organization",
+       "name": "North American Sales",
+       "telephone": "+1-800-786-8404",
+       "email": "NorthAmericanSales@precor.com",
+       "description": "Sales department for Precor's commercial customers in North America."
+      },
+      {
+       "@type": "Organization",
+       "name": "Support",
+       "telephone": "+1-800-347-4404",
+       "email": "support@precor.com",
+       "description": "After sale support for Precor's consumer and commercial customers."
+      },
+      {
+       "@type": "Organization",
+       "name": "Information Technology",
+       "email": "PrecorIT@pelotoncbu.onmicrosoft.com",
+       "description": "Information Technology department, supporting Precor's internal employees and systems."
+      }
+     ],
+     "hasCertification": [
+      {
+       "@type": "Certification",
+       "name": "Ecovadis",
+       "validIn": "Worldwide",
+       "certificationIdentification": "",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "ecovadis",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Committed"
+       },
+       "url": "https://recognition.ecovadis.com/LYBMLJpNAE2glAqwdeB9vg",
+       "datePublished": "2025-09-01"
+      },
+      {
+       "@type": "Certification",
+       "name": "IDEA 2024 Featured Finalist",
+       "description": "For Precor's P94 & P84 Console Platform.",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Professional"
+       }
+      },
+      {
+       "@type": "Certification",
+       "name": "ISO 9001:2015",
+       "validIn": "Worldwide",
+       "certificationIdentification": "GB2005972",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "EN 957",
+       "validIn": "Europe",
+       "issuedBy": "European Committee for Standardization (CEN)"
+      },
+      {
+       "@type": "Certification",
+       "name": "ASTM",
+       "validIn": "United States",
+       "issuedBy": "ASTM International"
+      }
+     ],
+     "foundingDate": "1980",
+     "isicV4": ""
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://support.precor.com/#website",
+     "name": "Precor Support",
+     "url": "https://support.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://help.precor.com/#website",
+     "name": "Precor Help",
+     "url": "https://help.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    }
+   ],
+   "enlaces": [
+    "https://www.precor.com/es-419/strength",
+    "https://www.precor.com/es-419/strength/selectorized",
+    "https://www.precor.com/es-419/strength/selectorized/resolute",
+    "https://www.precor.com/es-419/strength/selectorized/vitality",
+    "https://www.precor.com/es-419/strength/plate-loaded",
+    "https://www.precor.com/es-419/strength/plate-loaded/discovery/all",
+    "https://www.precor.com/es-419/strength/benches-and-racks",
+    "https://www.precor.com/es-419/strength/benches-and-racks/discovery",
+    "https://www.precor.com/es-419/strength/benches-and-racks/vitality",
+    "https://www.precor.com/es-419/strength/cable-stations",
+    "https://www.precor.com/es-419/strength/cable-stations/RDAP",
+    "https://www.precor.com/es-419/strength/cable-stations/RMS",
+    "https://www.precor.com/es-419/strength/cable-stations/FTS",
+    "https://www.precor.com/es-419/strength/glutebuilder",
+    "https://www.precor.com/es-419/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/es-419/strength/glutebuilder/selectorized",
+    "https://www.precor.com/es-419/strength/glutebuilder/benches-and-racks",
+    "https://www.precor.com/es-419/strength/functional-training",
+    "https://www.precor.com/es-419/strength/benches-and-racks/discovery/glute-bridge-bench"
+   ],
+   "coords": [],
+   "datos": []
+  },
+  {
+   "u": "https://www.precor.com/commercial/strength",
+   "estado": 404,
+   "largo": 0,
+   "ld": [],
+   "enlaces": [],
+   "coords": [],
+   "datos": []
+  },
+  {
+   "u": "https://www.precor.com/de-DE/strength/glutebuilder/plate-loaded",
+   "estado": 200,
+   "largo": 494905,
+   "titulo": "Glutebuilder® Plate Loaded | Gesäßtraining-Produkte | Precor",
+   "ld": [
+    {
+     "@type": "Corporation",
+     "@id": "https://www.precor.com/#organization",
+     "name": "Precor",
+     "legalName": "Precor Incorporated",
+     "url": "https://www.precor.com",
+     "logo": "https://www.precor.com/favicon-512x.png",
+     "keywords": [
+      "Adaptive Motion Trainer",
+      "Discovery Series",
+      "Dual Adjustable Pulley",
+      "EGYM",
+      "Peloton",
+      "Precor Blog",
+      "Precor service",
+      "exercise bikes",
+      "cardio",
+      "commercial fitness",
+      "connected fitness",
+      "cross trainer",
+      "ellipticals",
+      "fitness equipment",
+      "fitness industry",
+      "fitness trends",
+      "glute machine",
+      "glutebuilder",
+      "gym equipment",
+      "home fitness",
+      "red light therapy",
+      "Resolute Strength",
+      "stairclimber",
+      "strength equipment",
+      "treadmills",
+      "Vitality Series",
+      "wellness solutions"
+     ],
+     "sameAs": [
+      "https://www.linkedin.com/company/precor/",
+      "https://www.facebook.com/PrecorIncorporated",
+      "https://www.facebook.com/PrecorDeutschlandOesterreichSchweiz/",
+      "https://www.facebook.com/PrecorUK/",
+      "https://www.facebook.com/PrecorLatinoamerica/",
+      "https://www.instagram.com/precor_incorporated/",
+      "https://www.instagram.com/precordach/",
+      "https://www.instagram.com/precoruk/",
+      "https://www.instagram.com/precorlatam/",
+      "https://www.instagram.com/precorjapan/",
+      "https://www.youtube.com/@PrecorIncorporated/",
+      "https://www.pinterest.com/precorhomefitness/",
+      "https://brandfolder.com/organizations/precor",
+      "https://issuu.com/precor",
+      "https://www.precorathome.com"
+     ],
+     "parentOrganization": {
+      "@type": "Organization",
+      "name": "Peloton Interactive, Inc.",
+      "url": "https://www.onepeloton.com/"
+     },
+     "address": [
+      {
+       "@type": "PostalAddress",
+       "name": "Precor World Headquarters",
+       "streetAddress": "24309 Snohomish Woodinville Rd",
+       "addressLocality": "Woodinville",
+       "addressRegion": "WA",
+       "postalCode": "98072",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Peloton World Headquarters",
+       "streetAddress": "450 W 33rd St",
+       "addressLocality": "New York",
+       "addressRegion": "NY",
+       "postalCode": "10001",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor UK Office",
+       "streetAddress": "1 Langly St",
+       "addressLocality": "London",
+       "postalCode": "WC2H 9JG",
+       "addressCountry": "United Kingdom",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Germany Office",
+       "streetAddress": "Marienstraße 15",
+       "addressLocality": "Frankfurt am Main",
+       "postalCode": "60329",
+       "addressCountry": "Germany",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Japan Office",
+       "streetAddress": "東品川２丁目２-４天王洲ファーストタワー18F",
+       "addressLocality": "東京都品川区",
+       "postalCode": "140-0002",
+       "addressCountry": "日本",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor China Office",
+       "streetAddress": "锦康路308号陆家嘴世纪金融广场6号楼10楼1001室",
+       "addressLocality": "上海市",
+       "addressRegion": "浦东新区",
+       "postalCode": "200127",
+       "addressCountry": "中国",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      }
+     ],
+     "department": [
+      {
+       "@type": "Organization",
+       "name": "Marketing",
+       "email": "marketing@precor.com",
+       "description": "Precor HQ (North America) Marketing department."
+      },
+      {
+       "@type": "Organization",
+       "name": "North American Sales",
+       "telephone": "+1-800-786-8404",
+       "email": "NorthAmericanSales@precor.com",
+       "description": "Sales department for Precor's commercial customers in North America."
+      },
+      {
+       "@type": "Organization",
+       "name": "Support",
+       "telephone": "+1-800-347-4404",
+       "email": "support@precor.com",
+       "description": "After sale support for Precor's consumer and commercial customers."
+      },
+      {
+       "@type": "Organization",
+       "name": "Information Technology",
+       "email": "PrecorIT@pelotoncbu.onmicrosoft.com",
+       "description": "Information Technology department, supporting Precor's internal employees and systems."
+      }
+     ],
+     "hasCertification": [
+      {
+       "@type": "Certification",
+       "name": "Ecovadis",
+       "validIn": "Worldwide",
+       "certificationIdentification": "",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "ecovadis",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Committed"
+       },
+       "url": "https://recognition.ecovadis.com/LYBMLJpNAE2glAqwdeB9vg",
+       "datePublished": "2025-09-01"
+      },
+      {
+       "@type": "Certification",
+       "name": "IDEA 2024 Featured Finalist",
+       "description": "For Precor's P94 & P84 Console Platform.",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Professional"
+       }
+      },
+      {
+       "@type": "Certification",
+       "name": "ISO 9001:2015",
+       "validIn": "Worldwide",
+       "certificationIdentification": "GB2005972",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "EN 957",
+       "validIn": "Europe",
+       "issuedBy": "European Committee for Standardization (CEN)"
+      },
+      {
+       "@type": "Certification",
+       "name": "ASTM",
+       "validIn": "United States",
+       "issuedBy": "ASTM International"
+      }
+     ],
+     "foundingDate": "1980",
+     "isicV4": ""
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://support.precor.com/#website",
+     "name": "Precor Support",
+     "url": "https://support.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://help.precor.com/#website",
+     "name": "Precor Help",
+     "url": "https://help.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    }
+   ],
+   "enlaces": [
+    "https://www.precor.com/de-DE/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/en-US/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/en-GB/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/fr-FR/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/es-419/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/ja-JP/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/zh-CN/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/de-DE/strength",
+    "https://www.precor.com/de-DE/strength/selectorized",
+    "https://www.precor.com/de-DE/strength/selectorized/resolute",
+    "https://www.precor.com/de-DE/strength/selectorized/vitality",
+    "https://www.precor.com/de-DE/strength/plate-loaded",
+    "https://www.precor.com/de-DE/strength/plate-loaded/discovery/all",
+    "https://www.precor.com/de-DE/strength/benches-and-racks",
+    "https://www.precor.com/de-DE/strength/benches-and-racks/discovery",
+    "https://www.precor.com/de-DE/strength/benches-and-racks/vitality",
+    "https://www.precor.com/de-DE/strength/cable-stations",
+    "https://www.precor.com/de-DE/strength/cable-stations/RDAP",
+    "https://www.precor.com/de-DE/strength/cable-stations/RMS",
+    "https://www.precor.com/de-DE/strength/cable-stations/FTS",
+    "https://www.precor.com/de-DE/strength/glutebuilder",
+    "https://www.precor.com/de-DE/strength/glutebuilder/selectorized",
+    "https://www.precor.com/de-DE/strength/glutebuilder/benches-and-racks",
+    "https://www.precor.com/de-DE/strength/functional-training",
+    "https://www.precor.com/de-DE/strength/glutebuilder/belt-squat-step-up",
+    "https://www.precor.com/de-DE/strength/glutebuilder/hip-thrust-elite",
+    "https://www.precor.com/de-DE/strength/glutebuilder/deadlift-elite",
+    "https://www.precor.com/de-DE/strength/glutebuilder/3d-multi-abductor",
+    "https://www.precor.com/de-DE/strength/glutebuilder/dual-45-hip-extension",
+    "https://www.precor.com/de-DE/strength/glutebuilder/pendulum-kickback",
+    "https://www.precor.com/de-DE/strength/glutebuilder/kneeling-glute-isolator",
+    "https://www.precor.com/de-DE/strength/glutebuilder/glute-squat",
+    "https://www.precor.com/de-DE/strength/glutebuilder/glute-press",
+    "https://www.precor.com/de-DE/strength/glutebuilder/glute-lunge",
+    "https://www.precor.com/de-DE/strength/glutebuilder/undefined"
+   ],
+   "coords": [],
+   "datos": []
+  },
+  {
+   "u": "https://www.precor.com/en-GB/strength/glutebuilder/plate-loaded",
+   "estado": 200,
+   "largo": 492079,
+   "titulo": "Glutebuilder® Plate Loaded | Glute Training Products | Precor",
+   "ld": [
+    {
+     "@type": "Corporation",
+     "@id": "https://www.precor.com/#organization",
+     "name": "Precor",
+     "legalName": "Precor Incorporated",
+     "url": "https://www.precor.com",
+     "logo": "https://www.precor.com/favicon-512x.png",
+     "keywords": [
+      "Adaptive Motion Trainer",
+      "Discovery Series",
+      "Dual Adjustable Pulley",
+      "EGYM",
+      "Peloton",
+      "Precor Blog",
+      "Precor service",
+      "exercise bikes",
+      "cardio",
+      "commercial fitness",
+      "connected fitness",
+      "cross trainer",
+      "ellipticals",
+      "fitness equipment",
+      "fitness industry",
+      "fitness trends",
+      "glute machine",
+      "glutebuilder",
+      "gym equipment",
+      "home fitness",
+      "red light therapy",
+      "Resolute Strength",
+      "stairclimber",
+      "strength equipment",
+      "treadmills",
+      "Vitality Series",
+      "wellness solutions"
+     ],
+     "sameAs": [
+      "https://www.linkedin.com/company/precor/",
+      "https://www.facebook.com/PrecorIncorporated",
+      "https://www.facebook.com/PrecorDeutschlandOesterreichSchweiz/",
+      "https://www.facebook.com/PrecorUK/",
+      "https://www.facebook.com/PrecorLatinoamerica/",
+      "https://www.instagram.com/precor_incorporated/",
+      "https://www.instagram.com/precordach/",
+      "https://www.instagram.com/precoruk/",
+      "https://www.instagram.com/precorlatam/",
+      "https://www.instagram.com/precorjapan/",
+      "https://www.youtube.com/@PrecorIncorporated/",
+      "https://www.pinterest.com/precorhomefitness/",
+      "https://brandfolder.com/organizations/precor",
+      "https://issuu.com/precor",
+      "https://www.precorathome.com"
+     ],
+     "parentOrganization": {
+      "@type": "Organization",
+      "name": "Peloton Interactive, Inc.",
+      "url": "https://www.onepeloton.com/"
+     },
+     "address": [
+      {
+       "@type": "PostalAddress",
+       "name": "Precor World Headquarters",
+       "streetAddress": "24309 Snohomish Woodinville Rd",
+       "addressLocality": "Woodinville",
+       "addressRegion": "WA",
+       "postalCode": "98072",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Peloton World Headquarters",
+       "streetAddress": "450 W 33rd St",
+       "addressLocality": "New York",
+       "addressRegion": "NY",
+       "postalCode": "10001",
+       "addressCountry": "USA",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor UK Office",
+       "streetAddress": "1 Langly St",
+       "addressLocality": "London",
+       "postalCode": "WC2H 9JG",
+       "addressCountry": "United Kingdom",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Germany Office",
+       "streetAddress": "Marienstraße 15",
+       "addressLocality": "Frankfurt am Main",
+       "postalCode": "60329",
+       "addressCountry": "Germany",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor Japan Office",
+       "streetAddress": "東品川２丁目２-４天王洲ファーストタワー18F",
+       "addressLocality": "東京都品川区",
+       "postalCode": "140-0002",
+       "addressCountry": "日本",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      },
+      {
+       "@type": "PostalAddress",
+       "name": "Precor China Office",
+       "streetAddress": "锦康路308号陆家嘴世纪金融广场6号楼10楼1001室",
+       "addressLocality": "上海市",
+       "addressRegion": "浦东新区",
+       "postalCode": "200127",
+       "addressCountry": "中国",
+       "hoursAvailable": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+         "Monday",
+         "Tuesday",
+         "Wednesday",
+         "Thursday",
+         "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:00"
+       }
+      }
+     ],
+     "department": [
+      {
+       "@type": "Organization",
+       "name": "Marketing",
+       "email": "marketing@precor.com",
+       "description": "Precor HQ (North America) Marketing department."
+      },
+      {
+       "@type": "Organization",
+       "name": "North American Sales",
+       "telephone": "+1-800-786-8404",
+       "email": "NorthAmericanSales@precor.com",
+       "description": "Sales department for Precor's commercial customers in North America."
+      },
+      {
+       "@type": "Organization",
+       "name": "Support",
+       "telephone": "+1-800-347-4404",
+       "email": "support@precor.com",
+       "description": "After sale support for Precor's consumer and commercial customers."
+      },
+      {
+       "@type": "Organization",
+       "name": "Information Technology",
+       "email": "PrecorIT@pelotoncbu.onmicrosoft.com",
+       "description": "Information Technology department, supporting Precor's internal employees and systems."
+      }
+     ],
+     "hasCertification": [
+      {
+       "@type": "Certification",
+       "name": "Ecovadis",
+       "validIn": "Worldwide",
+       "certificationIdentification": "",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "ecovadis",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Committed"
+       },
+       "url": "https://recognition.ecovadis.com/LYBMLJpNAE2glAqwdeB9vg",
+       "datePublished": "2025-09-01"
+      },
+      {
+       "@type": "Certification",
+       "name": "IDEA 2024 Featured Finalist",
+       "description": "For Precor's P94 & P84 Console Platform.",
+       "validIn": "Worldwide",
+       "certificationRating": {
+        "@type": "Rating",
+        "ratingValue": "Professional"
+       }
+      },
+      {
+       "@type": "Certification",
+       "name": "ISO 9001:2015",
+       "validIn": "Worldwide",
+       "certificationIdentification": "GB2005972",
+       "image": "https://images.ctfassets.net/5bv2a78ngtvd/1n8Vefup2TKX0UOQXWWUr1/18d8b0b1b78785aa73a16febf0fc45d6/ISO_Certification_Light.svg"
+      },
+      {
+       "@type": "Certification",
+       "name": "EN 957",
+       "validIn": "Europe",
+       "issuedBy": "European Committee for Standardization (CEN)"
+      },
+      {
+       "@type": "Certification",
+       "name": "ASTM",
+       "validIn": "United States",
+       "issuedBy": "ASTM International"
+      }
+     ],
+     "foundingDate": "1980",
+     "isicV4": ""
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://support.precor.com/#website",
+     "name": "Precor Support",
+     "url": "https://support.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://help.precor.com/#website",
+     "name": "Precor Help",
+     "url": "https://help.precor.com",
+     "publisher": {
+      "@id": "https://www.precor.com/#organization"
+     }
+    }
+   ],
+   "enlaces": [
+    "https://www.precor.com/en-GB/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/en-US/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/de-DE/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/fr-FR/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/es-419/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/ja-JP/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/zh-CN/strength/glutebuilder/plate-loaded",
+    "https://www.precor.com/en-GB/strength",
+    "https://www.precor.com/en-GB/strength/selectorized",
+    "https://www.precor.com/en-GB/strength/selectorized/resolute",
+    "https://www.precor.com/en-GB/strength/selectorized/vitality",
+    "https://www.precor.com/en-GB/strength/plate-loaded",
+    "https://www.precor.com/en-GB/strength/plate-loaded/discovery/all",
+    "https://www.precor.com/en-GB/strength/benches-and-racks",
+    "https://www.precor.com/en-GB/strength/benches-and-racks/discovery",
+    "https://www.precor.com/en-GB/strength/benches-and-racks/vitality",
+    "https://www.precor.com/en-GB/strength/cable-stations",
+    "https://www.precor.com/en-GB/strength/cable-stations/RDAP",
+    "https://www.precor.com/en-GB/strength/cable-stations/RMS",
+    "https://www.precor.com/en-GB/strength/cable-stations/FTS",
+    "https://www.precor.com/en-GB/strength/glutebuilder",
+    "https://www.precor.com/en-GB/strength/glutebuilder/selectorized",
+    "https://www.precor.com/en-GB/strength/glutebuilder/benches-and-racks",
+    "https://www.precor.com/en-GB/strength/functional-training",
+    "https://www.precor.com/en-GB/strength/glutebuilder/belt-squat-step-up",
+    "https://www.precor.com/en-GB/strength/glutebuilder/hip-thrust-elite",
+    "https://www.precor.com/en-GB/strength/glutebuilder/deadlift-elite",
+    "https://www.precor.com/en-GB/strength/glutebuilder/3d-multi-abductor",
+    "https://www.precor.com/en-GB/strength/glutebuilder/dual-45-hip-extension",
+    "https://www.precor.com/en-GB/strength/glutebuilder/pendulum-kickback",
+    "https://www.precor.com/en-GB/strength/glutebuilder/kneeling-glute-isolator",
+    "https://www.precor.com/en-GB/strength/glutebuilder/glute-squat",
+    "https://www.precor.com/en-GB/strength/glutebuilder/glute-press",
+    "https://www.precor.com/en-GB/strength/glutebuilder/glute-lunge",
+    "https://www.precor.com/en-GB/strength/glutebuilder/undefined"
+   ],
+   "coords": [],
+   "datos": []
+  }
+ ]
+}

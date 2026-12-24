@@ -1,0 +1,12 @@
+panatta 0 0 
+salter 0 0 
+technogym 0 0 
+matrix 3988 2096 
+precor 1173 118 
+lifefitness 4978 295 
+telju undefined undefined TypeError: fetch failed
+gym80 1188 1062 
+bodytone 1931 1655 
+nautilus 3041 739 
+gervasport undefined undefined TypeError: fetch failed
+bh 1077 64 

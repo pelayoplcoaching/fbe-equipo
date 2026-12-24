@@ -1,0 +1,28 @@
+{
+ "sitio": "https://www.technogym.com",
+ "robots": "HTTP 403",
+ "nurls": 0,
+ "clubes": 0,
+ "urls": [],
+ "otras": [],
+ "paginas": [
+  {
+   "u": "https://www.technogym.com",
+   "estado": 403,
+   "largo": 0,
+   "ld": [],
+   "enlaces": [],
+   "coords": [],
+   "datos": []
+  },
+  {
+   "u": "https://www.technogym.com/es-ES/category/maquinas-selectorizadas/",
+   "estado": 403,
+   "largo": 0,
+   "ld": [],
+   "enlaces": [],
+   "coords": [],
+   "datos": []
+  }
+ ]
+}

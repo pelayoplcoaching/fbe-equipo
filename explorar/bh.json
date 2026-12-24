@@ -1,0 +1,596 @@
+{
+ "sitio": "https://www.bhfitness.com",
+ "robots": "# As a condition of accessing this website, you agree to abide by the following\n# content signals:\n\n# (a)  If a Content-Signal = yes, you may collect content for the corresponding\n#      use.\n# (b)  If a Content-Signal = no, you may not collect content for the\n#      corresponding use.\n# (c)  If the website operator does not include a Content-Signal for a\n#      corresponding use, the website operator neither grants nor restricts\n#      permission via Content-Signal with respect to the corresponding use.\n\n# The content signals and their meanings are:\n\n# search:   building a search index and providing search results (e.g., returning\n#           hyperlinks and short excerpts from your website's contents). Search does not\n#           include providing AI-generated search summaries.\n# ai-input: inputting content into one or more AI models (e.g., retrieval\n#           augmented generation, grounding, or other real-time taking of content for\n#           generative AI search answers).\n# ai-train: training or fine-tuning AI models.\n# use:      how AI systems may consume the content (immediate, reference, or full).\n\n# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF\n# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT\n# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.\n\n# BEGIN Cloudflare Managed content\n\n\nUser-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n# Training crawlers\nUser-agent: Amazonbot\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Diffbot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: omgili\nDisallow: /\n\nUser-agent: anthropic-ai\nDisallow: /\n\nUser-agent: Claude-Web\nDisallow: /\n\nUser-agent: cohere-ai\nDisallow: /\n\nUser-agent: MistralAI-Training\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: GoogleOther\nDisallow: /\n\nUser-agent: Baiduspider\nDisallow: /\n\nUser-agent: PetalBot\nDisallow: /\n\nUser-agent: AwarioSmartBot\nUser-agent: AwarioRssBot\nDisallow: /\n\nUser-agent: Google-CloudVertexBot\nDisallow: /\n\nUser-agent: QualifiedBot\nDisallow: /\n\nUser-agent: Cotoyogi\nDisallow: /\n\nUser-agent: ICC-Crawler\nDisallow: /\n\nUser-agent: atlassian-bot\nDisallow: /\n\nUser-agent: FishBot\nDisallow: /\n\nUser-agent: BorderxBot\nDisallow: /\n\nUser-agent: NavuBot\nDisallow: /\n\nUser-agent: SemrushBot-SWA\nDisallow: /\n\nUser-agent: WARDBot\nDisallow: /\n\nUser-agent: magpie-crawler\nDisallow: /\n\nUser-agent: KimiBot\nDisallow: /\n\nUser-agent: CitibotSiteCrawler\nDisallow: /\n\n# END Cloudflare Managed Content\n\n",
+ "nurls": 1077,
+ "clubes": 64,
+ "urls": [
+  "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/",
+  "https://bhfitness.com/mejor-multiestacion-musculacion-casa/",
+  "https://bhfitness.com/banco-de-musculacion-guia-compra/",
+  "https://bhfitness.com/maquinas-de-musculacion-para-casa/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/extension-de-piernas-plr010b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/femoral-tumbado-plr030b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/press-de-pecho-plr070b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/press-de-hombro-plr090/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/jalon-dorsal-back-pull-plr110b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/curl-de-biceps-plr130b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/triceps-biceps-dual-plr140b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/gemelo-sentado-plr210b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/remo-sentado-plr300b/",
+  "https://bhfitness.com/domestico/maquinas-de-cardio/cinta-de-correr-inertia-g588-led/",
+  "https://bhfitness.com/domestico/maquinas-de-cardio/bicicleta-vertical-inertia-h730-led/",
+  "https://bhfitness.com/domestico/maquinas-de-cardio/bicicleta-reclinada-inertia-h778-led/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-smith-g145/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/hack-squat-leg-press-45-g530/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-smith-g140/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/indar-press-g128/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/olympic-rack-g510/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/tt4-g159b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/accesorio-pecho-y-deltoides-g510200/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/global-gym-g152b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/olympic-rack-g510100/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/multigym-plus-g112b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-cage-con-polea-g315/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-cage-g314/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-rack-g310/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/squat-machine-g350/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/weight-bench-g312/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/optima-press-g330b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/optima-g320b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/smart-gym-g130/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/pulley-cage-g520/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/atlanta300-g59x/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/dumbbell-rack-g505/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/mancuernas-ajustables-4kg-23kg/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/mancuernas-ajustables-de-acero-4kg-235kg-2/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/mancuernas-ajustables-de-acero-4kg-235kg/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/mancuernas-ajustables-4kg-415kg/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/mancuernas-ajustables-de-acero-4kg-415kg/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/rack-smith-g160/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/indar-g127/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/adjustable-weight-bench-g322/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/nevada-plus-g119b/",
+  "https://bhfitness.com/domestico/maquinas-de-musculacion/power-tower-g340/",
+  "https://bhfitness.com/en/products/cardio-machines/accesories/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/accesorios/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/bicicletas-elipticas/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/bicicletas-estaticas/",
+  "https://bhfitness.com/en/products/cardio-machines/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/cintas-de-correr/",
+  "https://bhfitness.com/en/products/cardio-machines/elliptical-machines/",
+  "https://bhfitness.com/en/products/cardio-machines/exercise-bikes/",
+  "https://bhfitness.com/productos/extra/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/",
+  "https://bhfitness.com/productos/maquinas-de-musculacion/",
+  "https://bhfitness.com/productos/maquinas-de-cardio/maquinas-de-remo/",
+  "https://bhfitness.com/en/products/cardio-machines/rowing-machines/",
+  "https://bhfitness.com/productos/smart-bikes/",
+  "https://bhfitness.com/en/products/smart-bikes-en/",
+  "https://bhfitness.com/en/products/cardio-machines/treadmill/",
+  "https://bhfitness.com/en/products/workout-equipment/"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.bhfitness.com",
+   "estado": 200,
+   "largo": 128101,
+   "titulo": "BH Fitness",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://bhfitness.com/",
+     "url": "https://bhfitness.com/",
+     "name": "BH Fitness",
+     "isPartOf": {
+      "@id": "https://bhfitness.com/#website"
+     },
+     "about": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "datePublished": "2025-10-06T14:00:56+00:00",
+     "dateModified": "2026-09-17T11:41:08+00:00",
+     "description": "Máquinas de fitness profesionales y domésticas. Compra al mejor precio tu equipamiento deportivo y descúbre nuestras últimas novedades",
+     "breadcrumb": {
+      "@id": "https://bhfitness.com/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://bhfitness.com/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://bhfitness.com/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://bhfitness.com/#website",
+     "url": "https://bhfitness.com/",
+     "name": "BH Fitness",
+     "description": "",
+     "publisher": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://bhfitness.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://bhfitness.com/#organization",
+     "name": "BH Fitness",
+     "url": "https://bhfitness.com/",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://bhfitness.com/#/schema/logo/image/",
+      "url": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "contentUrl": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "width": 125,
+      "height": 64,
+      "caption": "BH Fitness"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/#/schema/logo/image/"
+     },
+     "sameAs": [
+      "https://www.facebook.com/BHFITNESSOFFICIAL/",
+      "https://www.instagram.com/bh.fitness.official/"
+     ],
+     "vatID": "B-01029032"
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "wpml-cookie-js-extra",
+    "tp-js-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "js-shop-js-extra",
+    "cart-widget-js-extra",
+    "ivory-ajax-search-scripts-js-extra"
+   ]
+  },
+  {
+   "u": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/",
+   "estado": 200,
+   "largo": 156452,
+   "titulo": "Rebajas BH Fitness: Top 5 con Más Descuento | Hasta -46%",
+   "ld": [
+    {
+     "@type": "Article",
+     "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#article",
+     "isPartOf": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/"
+     },
+     "author": {
+      "name": "June Valeria Ibañez Cacho",
+      "@id": "https://bhfitness.com/#/schema/person/a471956d1b8b785ea8062970d407c991"
+     },
+     "headline": "Rebajas BH Fitness: los 5 productos estrella con más descuento",
+     "datePublished": "2026-06-24T07:11:17+00:00",
+     "dateModified": "2026-11-25T09:42:13+00:00",
+     "mainEntityOfPage": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/"
+     },
+     "wordCount": 399,
+     "publisher": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#primaryimage"
+     },
+     "thumbnailUrl": "https://bhfitness.com/wp-content/uploads/2026/06/imagen-post-rebajas-26.png",
+     "articleSection": [
+      "Guías de compra"
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "WebPage",
+     "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/",
+     "url": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/",
+     "name": "Rebajas BH Fitness: Top 5 con Más Descuento | Hasta -46%",
+     "isPartOf": {
+      "@id": "https://bhfitness.com/#website"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#primaryimage"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#primaryimage"
+     },
+     "thumbnailUrl": "https://bhfitness.com/wp-content/uploads/2026/06/imagen-post-rebajas-26.png",
+     "datePublished": "2026-06-24T07:11:17+00:00",
+     "dateModified": "2026-11-25T09:42:13+00:00",
+     "description": "Llegan las rebajas BH Fitness: hasta -46% en productos estrella. Cinta RS900, indoor Lyon Climber y Osaka, remo Hudson y Rack Smith. Stock limitado.",
+     "breadcrumb": {
+      "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#primaryimage",
+     "url": "https://bhfitness.com/wp-content/uploads/2026/06/imagen-post-rebajas-26.png",
+     "contentUrl": "https://bhfitness.com/wp-content/uploads/2026/06/imagen-post-rebajas-26.png",
+     "width": 1024,
+     "height": 512,
+     "caption": "Rebajas BH Fitness en productos de fitness para casa"
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://bhfitness.com/rebajas-bh-fitness-los-5-productos-estrella-con-mas-descuento/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada",
+       "item": "https://bhfitness.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Blog",
+       "item": "https://bhfitness.com/blog/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Rebajas BH Fitness: los 5 productos estrella con más descuento"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://bhfitness.com/#website",
+     "url": "https://bhfitness.com/",
+     "name": "BH Fitness",
+     "description": "",
+     "publisher": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://bhfitness.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://bhfitness.com/#organization",
+     "name": "BH Fitness",
+     "url": "https://bhfitness.com/",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://bhfitness.com/#/schema/logo/image/",
+      "url": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "contentUrl": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "width": 125,
+      "height": 64,
+      "caption": "BH Fitness"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/#/schema/logo/image/"
+     },
+     "sameAs": [
+      "https://www.facebook.com/BHFITNESSOFFICIAL/",
+      "https://www.instagram.com/bh.fitness.official/"
+     ],
+     "vatID": "B-01029032"
+    },
+    {
+     "@type": "Person",
+     "@id": "https://bhfitness.com/#/schema/person/a471956d1b8b785ea8062970d407c991",
+     "name": "June Valeria Ibañez Cacho",
+     "image": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "url": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "contentUrl": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "caption": "June Valeria Ibañez Cacho"
+     },
+     "sameAs": [
+      "https://www.linkedin.com/in/june-ibanez-cacho/"
+     ]
+    },
+    {
+     "@context": "https://schema.org",
+     "@type": "VideoObject",
+     "name": "← TÍTULO DEL VÍDEO",
+     "description": "← DESCRIPCIÓN DEL VÍDEO",
+     "thumbnailUrl": "https://img.youtube.com/vi/dWjQNq-MgXw/maxresdefault.jpg",
+     "uploadDate": "← FECHA DE PUBLICACIÓN (formato: 2025-06-01)",
+     "duration": "← DURACIÓN EN ISO 8601 (ej: PT3M45S = 3 min 45 seg)",
+     "contentUrl": "https://www.youtube.com/watch?v=dWjQNq-MgXw",
+     "embedUrl": "https://www.youtube.com/embed/dWjQNq-MgXw",
+     "publisher": {
+      "@type": "Organization",
+      "name": "BH Fitness",
+      "url": "https://www.bhfitness.com"
+     }
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "wpml-cookie-js-extra",
+    "tp-js-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "js-shop-js-extra",
+    "cart-widget-js-extra",
+    "ivory-ajax-search-scripts-js-extra"
+   ]
+  },
+  {
+   "u": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/",
+   "estado": 200,
+   "largo": 191481,
+   "titulo": "Multiestación de musculación: cuál elegir y rutinas",
+   "ld": [
+    {
+     "@type": "Article",
+     "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#article",
+     "isPartOf": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/"
+     },
+     "author": {
+      "name": "June Valeria Ibañez Cacho",
+      "@id": "https://bhfitness.com/#/schema/person/a471956d1b8b785ea8062970d407c991"
+     },
+     "headline": "Multiestación de musculación: cómo elegirla para casa, ejercicios y rutinas",
+     "datePublished": "2026-04-01T08:29:22+00:00",
+     "dateModified": "2026-12-17T08:00:04+00:00",
+     "mainEntityOfPage": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/"
+     },
+     "wordCount": 3190,
+     "publisher": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#primaryimage"
+     },
+     "thumbnailUrl": "https://bhfitness.com/wp-content/uploads/2026/12/multiestacion-de-musculacion-global-gym-g152b.jpg",
+     "articleSection": [
+      "Contenido educativo"
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": [
+      "WebPage",
+      "FAQPage"
+     ],
+     "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/",
+     "url": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/",
+     "name": "Multiestación de musculación: cuál elegir y rutinas",
+     "isPartOf": {
+      "@id": "https://bhfitness.com/#website"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#primaryimage"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#primaryimage"
+     },
+     "thumbnailUrl": "https://bhfitness.com/wp-content/uploads/2026/12/multiestacion-de-musculacion-global-gym-g152b.jpg",
+     "datePublished": "2026-04-01T08:29:22+00:00",
+     "dateModified": "2026-12-17T08:00:04+00:00",
+     "description": "Cómo elegir la mejor multiestación de musculación para casa: tipos, espacio, techo, carga y horas de uso, modelos de BH Fitness, ejercicios y rutinas.",
+     "breadcrumb": {
+      "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#breadcrumb"
+     },
+     "mainEntity": [
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-1"
+      },
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-2"
+      },
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-3"
+      },
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-4"
+      },
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-5"
+      },
+      {
+       "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-6"
+      }
+     ],
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://bhfitness.com/mejor-multiestacion-musculacion-casa/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#primaryimage",
+     "url": "https://bhfitness.com/wp-content/uploads/2026/12/multiestacion-de-musculacion-global-gym-g152b.jpg",
+     "contentUrl": "https://bhfitness.com/wp-content/uploads/2026/12/multiestacion-de-musculacion-global-gym-g152b.jpg",
+     "width": 1024,
+     "height": 512,
+     "caption": "Multiestación de musculación Global Gym G152B de BH Fitness con prensa de piernas en una sala de casa luminosa"
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada",
+       "item": "https://bhfitness.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Blog",
+       "item": "https://bhfitness.com/blog/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Multiestación de musculación: cómo elegirla para casa, ejercicios y rutinas"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://bhfitness.com/#website",
+     "url": "https://bhfitness.com/",
+     "name": "BH Fitness",
+     "description": "",
+     "publisher": {
+      "@id": "https://bhfitness.com/#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://bhfitness.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://bhfitness.com/#organization",
+     "name": "BH Fitness",
+     "url": "https://bhfitness.com/",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://bhfitness.com/#/schema/logo/image/",
+      "url": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "contentUrl": "https://bhfitness.com/wp-content/uploads/2025/05/bh-logo-black.svg",
+      "width": 125,
+      "height": 64,
+      "caption": "BH Fitness"
+     },
+     "image": {
+      "@id": "https://bhfitness.com/#/schema/logo/image/"
+     },
+     "sameAs": [
+      "https://www.facebook.com/BHFITNESSOFFICIAL/",
+      "https://www.instagram.com/bh.fitness.official/"
+     ],
+     "vatID": "B-01029032"
+    },
+    {
+     "@type": "Person",
+     "@id": "https://bhfitness.com/#/schema/person/a471956d1b8b785ea8062970d407c991",
+     "name": "June Valeria Ibañez Cacho",
+     "image": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "url": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "contentUrl": "https://secure.gravatar.com/avatar/4a950aa72889e1faa75d446a97c940f5ffd9d43ed439ed4952b33e6065ab370b?s=96&d=mm&r=g",
+      "caption": "June Valeria Ibañez Cacho"
+     },
+     "sameAs": [
+      "https://www.linkedin.com/in/june-ibanez-cacho/"
+     ]
+    },
+    {
+     "@type": "Question",
+     "@id": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-1",
+     "position": 1,
+     "url": "https://bhfitness.com/mejor-multiestacion-musculacion-casa/#faq-question-1",
+     "name": "¿Qué es mejor, una multiestación o un banco con mancuernas?",
+     "answerCount": 1,
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Depende de tu espacio y de cómo quieras entrenar. La multiestación guía el movimiento y cambia la carga con un selector, así que es cómoda para entrenar solo y para varias personas con niveles distintos. El banco con mancuernas ocupa menos y da más libertad de movimiento, pero pide más técnica y, para progresar, mancuernas ajustables o un juego más amplio.",
+      "inLanguage": "es"
+     },
+     "inLanguage": "es"
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "wpml-cookie-js-extra",
+    "tp-js-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "js-shop-js-extra",
+    "cart-widget-js-extra",
+    "ivory-ajax-search-scripts-js-extra"
+   ]
+  }
+ ]
+}
