@@ -37,6 +37,8 @@ const DOBLE = [
   [/(pull ?-?down|lat (pull|machine)).*\brow\b/, () => ['jalon', 'remo_polea']], [/shoulder and lat/, () => ['press_hombro', 'jalon']], [/pulldown row/, () => ['jalon', 'remo_polea']],
   [/pec.*(rear|reverse)|(rear|reverse).*\bpec|butterfly and butterfly/, () => ['contractora', 'inversa']], [/peck back/, () => ['contractora', 'inversa']],
   [/seated leg press ?\/? ?hack/, () => ['prensa_sentado', 'hack']], [/leg press ?\/? ?hack/, () => ['prensa', 'hack']], [/leg press.*calf/, () => ['prensa_sentado', 'gemelo_prensa']], [/squat.*calf/, () => ['vsquat', 'gemelo_pie']], [/viking press and calf/, () => ['viking', 'gemelo_pie']], [/standing calf \/ squat/, () => ['gemelo_pie', 'vsquat']],
+  // («Lever Row»: apoyo de pecho y una sola barra con los discos en la punta; vale para el remo con apoyo y para el remo en T)
+  [/lever row/, () => ['remo', 'remo_t']],
   [/multi flight/, () => ['laterales', 'contractora']], [/squat ?\/? ?lunge/, () => ['vsquat', 'zancada']], [/belt squat \/ step/, () => ['belt']], [/deadlift shrug/, () => ['pesomuerto', 'encogimientos']],
   [/chest ?(\/|and|&) ?shoulder|shoulder ?(\/|and|&)? ?chest/, () => ['multipress']], [/rear delt row/, () => ['remo', 'inversa']], [/functional trainer with smith/, () => ['smith', 'poleas']],
 ];
