@@ -10,7 +10,7 @@ import { normal } from './busqueda.js';
 
 // El bloque: cuándo empieza y cuántas semanas dura; desde cuándo sale el cuestionario, hasta cuándo se puede cambiar lo enviado
 // y hasta cuándo sigue saliendo a quien no lo ha enviado
-export const BLOQUE = { inicio: '2027-01-04', semanas: 16, abre: '2026-12-27', cambia: '2026-12-30', cierra: '2027-01-02' };
+export const BLOQUE = { inicio: '2027-01-04', semanas: 16, abre: '2026-12-28', cambia: '2026-12-30', cierra: '2027-01-02' };
 export const claveBloque = (b = BLOQUE) => `bloque:${b.inicio.replace(/-/g, '')}`;
 export const claveEjercicios = (grupo, b = BLOQUE) => `bloque_ej:${b.inicio.replace(/-/g, '')}_${grupo}`;
 
