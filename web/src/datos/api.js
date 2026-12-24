@@ -6599,6 +6599,8 @@ export function crearApi(backend, opciones = {}) {
       for (const t of ['bloques', 'series', 'pesos', 'checkins', 'molestias', 'notas_coach', 'medidas', 'marcas', 'objetivos', 'comentarios', 'archivos', 'notas_ejercicio', 'avisos', 'recursos', 'habitos', 'registros_habito', 'planes_nutricion', 'registros_nutricion', 'cuestionarios']) {
         out[t] = await b.select(t, { eq: { atleta_id: atletaId } });
       }
+      // (123) lo que la app recuerda de él: lo de cada ejercicio y, desde el 24/12/2026, su cuestionario del bloque nuevo y su cromo
+      out.esencial_arbol = await b.select('esencial_arbol', { eq: { atleta_id: atletaId } }).catch(() => []);
       // (v0.48) Los mensajes y avisos programados que aún no han salido no son suyos todavía; sus tareas, sí
       out.comentarios = out.comentarios.filter((c) => !programado(c));
       out.avisos = out.avisos.filter((a) => !programado(a));

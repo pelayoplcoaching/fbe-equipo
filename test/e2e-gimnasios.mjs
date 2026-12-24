@@ -37,6 +37,7 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
   try {
     await entrar('Ana L');
     await p.locator('[data-bloque-nuevo]').getByRole('button').click();
+    await p.getByRole('dialog').getByRole('button', { name: 'Empezar' }).click();
     const f = p.locator('form[data-paso]'), paso = (k) => p.locator(`form[data-paso="${k}"]`).waitFor({ timeout: 8000 }), sigue = () => f.locator('.bqn-pie .btn-primario').click();
     await paso('dias');
     const min = f.getByRole('group', { name: 'Minutos por sesión' }).getByRole('button', { name: '75' }); if ((await min.getAttribute('aria-pressed')) !== 'true') await min.click();
@@ -67,7 +68,9 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     const suyo = f.locator('.gim-suyo'); await suyo.waitFor();
     check((await p.getByRole('dialog').count()) === 1 && (await suyo.textContent()).includes(nombre) && /Has marcado qué hay/.test(await suyo.textContent()), 'marca lo que hay en un minuto, se cierra solo y sigue donde estaba');
     await revisar('lugar');
-    await sigue(); await paso('ejercicios'); await sigue(); await paso('mas'); await f.getByRole('button', { name: 'Bien', exact: true }).click(); await sigue(); await p.getByRole('dialog').getByRole('button', { name: 'Hecho' }).or(p.locator('[data-bloque-nuevo="enviado"]')).first().waitFor({ timeout: 10000 });
+    await sigue(); await paso('ejercicios'); await sigue(); await paso('mas'); await f.getByRole('button', { name: 'Bien', exact: true }).click(); await sigue(); await paso('resumen');
+    check((await f.textContent()).includes(nombre), 'su gimnasio sale en lo que recibe su coach');
+    await sigue(); await p.getByRole('heading', { name: '¡Enviado!' }).waitFor({ timeout: 10000 });
 
     // Pelayo: el bloque preparado sin lo que no hay, su ficha, el editor y el directorio
     await entrar('Pelayo');

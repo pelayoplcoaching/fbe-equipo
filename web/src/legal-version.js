@@ -1,7 +1,7 @@
 // (v0.208, rendimiento) La versión de la política (y la que toca sin cada migración) y el texto del consentimiento de salud.
 // Lo demás de lo legal (el texto de la política, que pesa unos 50 KB) está en legal.js y solo se carga al leerla. La historia
 // de cada versión, en los comentarios de legal.js.
-export const VERSION_LEGAL = '2026-12.87';
+export const VERSION_LEGAL = '2026-12.88';
 export const VERSION_LEGAL_SIN_157 = '2026-12.83';
 export const VERSION_LEGAL_SIN_156 = '2026-12.82';
 export const VERSION_LEGAL_SIN_153 = '2026-12.78';

@@ -2,6 +2,7 @@
 // vez, guardar cada bloque como borrador, publicarlo y, cuando llega su lunes, dejarlo activo. Los cálculos, en
 // logica/bloque-preparar.js. Fuera del arranque: lo carga la pantalla «Bloques nuevos».
 import { BLOQUE, claveBloque, claveEjercicios, limpiar, leerMarcas } from '../logica/bloque-nuevo.js';
+import { CLAVE_CROMO } from '../logica/cromo.js';
 import { CLAVE_GIMNASIO, limpiarGimnasio, conLoDeOtros } from '../logica/gimnasios.js';
 import { SEMANAS_ATRAS, diasPrevistos } from '../logica/bloque-preparar.js';
 import { mapaEvitados } from '../logica/perfil-mas.js';
@@ -87,12 +88,12 @@ export async function cuentaBloques(b) {
   const yo = b.auth?.sesion?.()?.user?.id || null;
   const ids = new Set((await b.select('atletas', { eq: { estado: 'activo' } })).filter((a) => llevaSeguimiento(a, yo)).map((a) => a.id));
   const [resp, bloques] = await Promise.all([
-    b.select('esencial_arbol', { eq: { clave: claveBloque() }, cols: 'atleta_id,clave,valor' }).catch(() => []),
+    b.select('esencial_arbol', { in: { clave: [claveBloque(), CLAVE_CROMO] }, cols: 'atleta_id,clave,valor' }).catch(() => []),
     b.select('bloques', { eq: { es_plantilla: false, fecha_inicio: BLOQUE.inicio }, cols: 'id,atleta_id,estado' }),
   ]);
   const nuevos = bloques.filter((x) => vivo(x) && ids.has(x.atleta_id));
   const listas = nuevos.length ? await b.select('semanas', { in: { bloque_id: nuevos.map((x) => x.id) }, eq: { numero: 1, programacion: 'programada' }, cols: 'bloque_id' }) : [];
-  return { total: ids.size, contestan: resp.filter((x) => ids.has(x.atleta_id) && x.valor?.enviado).length, borradores: nuevos.length - listas.length, publicados: listas.length };
+  return { total: ids.size, contestan: resp.filter((x) => ids.has(x.atleta_id) && x.clave === claveBloque() && x.valor?.enviado).length, cromos: resp.filter((x) => x.clave === CLAVE_CROMO).length, borradores: nuevos.length - listas.length, publicados: listas.length };
 }
 
 // Guarda el bloque preparado como borrador: sus semanas (la primera, con sus sesiones; las demás, vacías). Si algo falla a medias,

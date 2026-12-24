@@ -1,0 +1,514 @@
+{
+"cromo-aficiones": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-aficiones-320.34596326.webp",
+"640": "imagenes/cuest/cromo-aficiones-640.0a745d7a.webp"
+}
+},
+"cromo-apodo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-apodo-320.0717967e.webp",
+"640": "imagenes/cuest/cromo-apodo-640.1a600be5.webp"
+}
+},
+"cromo-cancion": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-cancion-320.cdc0486e.webp",
+"640": "imagenes/cuest/cromo-cancion-640.f8b79a2f.webp"
+}
+},
+"cromo-ciudad": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-ciudad-320.99a36312.webp",
+"640": "imagenes/cuest/cromo-ciudad-640.19fd66a4.webp"
+}
+},
+"cromo-cumple": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-cumple-320.1d4d388c.webp",
+"640": "imagenes/cuest/cromo-cumple-640.73119c11.webp"
+}
+},
+"cromo-ejercicio": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-ejercicio-320.5722a434.webp",
+"640": "imagenes/cuest/cromo-ejercicio-640.4b58f090.webp"
+}
+},
+"cromo-equipo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-equipo-320.b5dc2641.webp",
+"640": "imagenes/cuest/cromo-equipo-640.2223ea76.webp"
+}
+},
+"cromo-gracias": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-gracias-320.99c0b087.webp",
+"640": "imagenes/cuest/cromo-gracias-640.aedba3cb.webp"
+}
+},
+"cromo-madruga": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-madruga-320.9f819aed.webp",
+"640": "imagenes/cuest/cromo-madruga-640.1125a038.webp"
+}
+},
+"cromo-musica": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-musica-320.afa9880b.webp",
+"640": "imagenes/cuest/cromo-musica-640.8bb576e7.webp"
+}
+},
+"cromo-no-plato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-no-plato-320.6f8a643b.webp",
+"640": "imagenes/cuest/cromo-no-plato-640.8d747921.webp"
+}
+},
+"cromo-oficio": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-oficio-320.9e710f1d.webp",
+"640": "imagenes/cuest/cromo-oficio-640.2f6268ee.webp"
+}
+},
+"cromo-plato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-plato-320.2d97978a.webp",
+"640": "imagenes/cuest/cromo-plato-640.0efa23f2.webp"
+}
+},
+"cromo-porque": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-porque-320.76aebd1d.webp",
+"640": "imagenes/cuest/cromo-porque-640.17eeb629.webp"
+}
+},
+"cromo-puerta": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-puerta-320.91085c78.webp",
+"640": "imagenes/cuest/cromo-puerta-640.dd76a5d8.webp"
+}
+},
+"cromo-retrato": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-retrato-320.c8c992a9.webp",
+"640": "imagenes/cuest/cromo-retrato-640.6965aefa.webp"
+}
+},
+"cromo-secreto": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-secreto-320.70b76605.webp",
+"640": "imagenes/cuest/cromo-secreto-640.b8600f68.webp"
+}
+},
+"cromo-tono": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-tono-320.82799bc2.webp",
+"640": "imagenes/cuest/cromo-tono-640.4f5425ee.webp"
+}
+},
+"cromo-trasnocha": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-trasnocha-320.dfbcda3a.webp",
+"640": "imagenes/cuest/cromo-trasnocha-640.fab8d466.webp"
+}
+},
+"cromo-video": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cromo-video-320.b6df3454.webp",
+"640": "imagenes/cuest/cromo-video-640.06f3e6e3.webp"
+}
+},
+"cuest-a-medias": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-a-medias-320.4f017334.webp",
+"640": "imagenes/cuest/cuest-a-medias-640.5957148b.webp"
+}
+},
+"cuest-abdominales": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-abdominales-320.862ace5e.webp",
+"640": "imagenes/cuest/cuest-abdominales-640.2f328f5a.webp"
+}
+},
+"cuest-biceps": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-biceps-320.66f7a4cc.webp",
+"640": "imagenes/cuest/cuest-biceps-640.a08dc83c.webp"
+}
+},
+"cuest-cuadriceps": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-cuadriceps-320.d8188bbe.webp",
+"640": "imagenes/cuest/cuest-cuadriceps-640.852645e2.webp"
+}
+},
+"cuest-deltoides": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-deltoides-320.28e87e2f.webp",
+"640": "imagenes/cuest/cuest-deltoides-640.354ceeac.webp"
+}
+},
+"cuest-dias-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-dias-a-320.1d3bb945.webp",
+"640": "imagenes/cuest/cuest-dias-a-640.0d1276de.webp"
+}
+},
+"cuest-dias-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-dias-b-320.d973d83d.webp",
+"640": "imagenes/cuest/cuest-dias-b-640.b67cc939.webp"
+}
+},
+"cuest-ejercicios-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-ejercicios-a-320.cf457b70.webp",
+"640": "imagenes/cuest/cuest-ejercicios-a-640.9e7b1a94.webp"
+}
+},
+"cuest-ejercicios-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-ejercicios-b-320.56afd350.webp",
+"640": "imagenes/cuest/cuest-ejercicios-b-640.af56d808.webp"
+}
+},
+"cuest-enviado": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-enviado-320.21ccb558.webp",
+"640": "imagenes/cuest/cuest-enviado-640.9180b559.webp"
+}
+},
+"cuest-espalda": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-espalda-320.34e5edb5.webp",
+"640": "imagenes/cuest/cuest-espalda-640.b71f81f3.webp"
+}
+},
+"cuest-fondo": {
+"proporcion": [
+9,
+16
+],
+"archivos": {
+"480": "imagenes/cuest/cuest-fondo-480.5460c618.webp",
+"960": "imagenes/cuest/cuest-fondo-960.94120c70.webp"
+},
+"color": "#1e1548"
+},
+"cuest-gemelo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-gemelo-320.e036fa0f.webp",
+"640": "imagenes/cuest/cuest-gemelo-640.339b0d5d.webp"
+}
+},
+"cuest-gluteo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-gluteo-320.fcec0483.webp",
+"640": "imagenes/cuest/cuest-gluteo-640.dc4ccdab.webp"
+}
+},
+"cuest-isquiotibiales": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-isquiotibiales-320.59951925.webp",
+"640": "imagenes/cuest/cuest-isquiotibiales-640.36b54328.webp"
+}
+},
+"cuest-listo": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-listo-320.34e46658.webp",
+"640": "imagenes/cuest/cuest-listo-640.4914e51c.webp"
+}
+},
+"cuest-lugar-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-lugar-a-320.f86dae77.webp",
+"640": "imagenes/cuest/cuest-lugar-a-640.d7639fdc.webp"
+}
+},
+"cuest-lugar-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-lugar-b-320.974610fb.webp",
+"640": "imagenes/cuest/cuest-lugar-b-640.e9dc980a.webp"
+}
+},
+"cuest-mas-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-mas-a-320.8f02d892.webp",
+"640": "imagenes/cuest/cuest-mas-a-640.e88cd64f.webp"
+}
+},
+"cuest-mas-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-mas-b-320.2491e921.webp",
+"640": "imagenes/cuest/cuest-mas-b-640.79eebc57.webp"
+}
+},
+"cuest-musculos-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-musculos-a-320.73b26f15.webp",
+"640": "imagenes/cuest/cuest-musculos-a-640.6dfed6e7.webp"
+}
+},
+"cuest-musculos-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-musculos-b-320.dcfd41f1.webp",
+"640": "imagenes/cuest/cuest-musculos-b-640.e1a6f4c4.webp"
+}
+},
+"cuest-objetivo-a": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-objetivo-a-320.9b5442f9.webp",
+"640": "imagenes/cuest/cuest-objetivo-a-640.325c3282.webp"
+}
+},
+"cuest-objetivo-b": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-objetivo-b-320.d6464b8d.webp",
+"640": "imagenes/cuest/cuest-objetivo-b-640.48032532.webp"
+}
+},
+"cuest-pectoral": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-pectoral-320.00cbd8ab.webp",
+"640": "imagenes/cuest/cuest-pectoral-640.f5460551.webp"
+}
+},
+"cuest-portada": {
+"proporcion": [
+9,
+16
+],
+"archivos": {
+"480": "imagenes/cuest/cuest-portada-480.fb9a781c.webp",
+"960": "imagenes/cuest/cuest-portada-960.a28c87e8.webp"
+},
+"color": "#1e1548"
+},
+"cuest-tarjeta": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-tarjeta-320.bef29f58.webp",
+"640": "imagenes/cuest/cuest-tarjeta-640.dd96b828.webp"
+}
+},
+"cuest-triceps": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-triceps-320.dcca1832.webp",
+"640": "imagenes/cuest/cuest-triceps-640.ff499cf9.webp"
+}
+},
+"cuest-volumen-bien": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-volumen-bien-320.3e1a2066.webp",
+"640": "imagenes/cuest/cuest-volumen-bien-640.61d36f0d.webp"
+}
+},
+"cuest-volumen-mas": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-volumen-mas-320.d37ea61f.webp",
+"640": "imagenes/cuest/cuest-volumen-mas-640.c2d836c2.webp"
+}
+},
+"cuest-volumen-menos": {
+"proporcion": [
+1,
+1
+],
+"archivos": {
+"320": "imagenes/cuest/cuest-volumen-menos-320.d57314d6.webp",
+"640": "imagenes/cuest/cuest-volumen-menos-640.eb2487d0.webp"
+}
+}
+}

@@ -18,3 +18,8 @@
 .bqc-tabla:not(#n) td, .bqc-tabla:not(#n) thead th:not(:first-child) { text-align: end; }
 .bqc-tabla:not(#n) tr > * { padding: var(--esp-6) 0; border-bottom: var(--filo-fino) solid var(--linea); }
 .bqc-tabla:not(#n) [data-cambia] > *, .bqc-tabla:not(#n) tfoot > tr > * { font-weight: 700; }
+.bqc-cromos:not(#n) { grid-column: 2 / -1; justify-self: start; }
+.bqc-cuenta:not(#n) { display: grid; gap: var(--esp-2); padding: var(--esp-10) 0; overflow-wrap: anywhere; }
+.bqc-cromo:not(#n) { display: grid; gap: var(--esp-10); }
+.bqc-cromo-fila:not(#n) { display: grid; gap: var(--esp-2); }
+.bqc-cromo-fila:not(#n) > dd { margin: 0; overflow-wrap: anywhere; }

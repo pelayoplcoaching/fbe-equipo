@@ -117,7 +117,8 @@ jobs:
         # Si falla, las últimas líneas salen como anotación en el resumen de la ejecución (sin abrir el registro completo)
         run: |
           set -o pipefail
-          anotar() { grep -v -e '  ✓' -e '^── ' "$1" | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
+          # (24/12/2026) primero las que han fallado: con muchas partes detrás, las cuarenta últimas líneas no llegaban a ellas
+          anotar() { { grep -A1 -e '  ✗' "$1" | head -40; grep -v -e '  ✓' -e '^── ' -e '^$' "$1" | tail -40; } | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
           if FBE_INFORME=e2e-partes.json npm run e2e 2>&1 | tee e2e.log; then exit 0; fi
           # Si se quedó colgada (el vigía de e2e.test.mjs la corta a los 8 minutos sin una comprobación), lo que venía
           # detrás no ha llegado a pasar: se repite el trozo entero una vez

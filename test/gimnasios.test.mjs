@@ -1,6 +1,6 @@
 // El directorio de gimnasios (24/12/2026): qué pide cada ejercicio, el buscador, el horario y lo que guarda cada atleta (logica/gimnasios.js).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { puedeHacer, porMusculo, limpiar } from '../web/src/logica/bloque-nuevo.js';
+import { puedeHacer, porMusculo, resumenDe, limpiar } from '../web/src/logica/bloque-nuevo.js';
 import { EQUIPO, pideAlGimnasio, limpiarGimnasio, sePuedeAlli, faltaAlli, alternativaAlli, avisoAlli, conLoDeOtros, loPublicado, enMapas, NOMBRE_EQUIPO, abrirIndice, buscarGimnasios, dondeEsta, horarioLegible, porGimnasio } from '../web/src/logica/gimnasios.js';
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  \u2713', m); } else { fallos++; console.log('  \u2717', m); } };
@@ -28,7 +28,8 @@ console.log('\nEn el bloque nuevo');
   check(puedeHacer(hack, { lugar: 'gimnasio' }) && !puedeHacer(hack, { lugar: 'gimnasio', gim: g }) && puedeHacer(prensa, { lugar: 'gimnasio', gim: g }) && puedeHacer(hack, { lugar: 'gimnasio', gim: { ...g, hay: null } }), 'lo que no hay en su gimnasio no se le propone; sin marcar, como siempre');
   const [m] = porMusculo([hack, prensa], { d: { lugar: 'gimnasio', gim: g } }), [mio] = porMusculo([hack, prensa], { suyos: new Set(['h']), d: { lugar: 'gimnasio', gim: g } });
   check(m.primeros.map((x) => x.id).join() === 'p' && m.resto.map((x) => x.id).join() === 'h' && mio.primeros[0].id === 'h', 'en el cuestionario sale al final, salvo que ya lo haga');
-  check(limpiar({ lugar: 'gimnasio', gim: g }).gim === undefined, 'va guardado aparte de lo contestado'); }
+  const lugar = resumenDe({ ...limpiar({ lugar: 'gimnasio' }), gim: g }).find((x) => x.paso === 'lugar').lineas;
+  check(lugar.join('|') === 'Gimnasio completo|Gimnasio Central, Oviedo' && limpiar({ lugar: 'gimnasio', gim: g }).gim === undefined, 'y en el resumen, su nombre y su ciudad (va guardado aparte)'); }
 
 console.log('\nEl buscador');
 const i = abrirIndice({ cadenas: { bf: ['Basic-Fit'] }, municipios: ['Madrid', 'Albacete', 'Oviedo'], provincias: ['Madrid', 'Albacete', 'Asturias'], g: [['a', 'Fuencarral', 'bf', 'Calle de Fuencarral 126', '28010', 0, 0, 40.4, -3.7], ['b', 'Núñez de Balboa', 'bf', 'Calle de Núñez de Balboa 115', '28006', 0, 0, 40.4, -3.6], ['c', 'San Juan', 'bf', 'Calle San Juan 33', '02005', 1, 1, 39, -1.8], ['d', 'Gimnasio Fuencarral', null, 'Calle Uría 3', '33003', 2, 2, 43.3, -5.8]] });
