@@ -1,0 +1,50 @@
+# El directorio de gimnasios (24/12/2026): recoge los datos abiertos y lo que publican las cadenas en su web y lo guarda en
+# la rama «gimnasios-datos». No toca la app ni publica nada: de ahí a la app se pasa con scripts/gimnasios/unir.mjs.
+name: Directorio de gimnasios
+
+on:
+  push:
+    branches: [gimnasios]
+    paths: ['scripts/gimnasios/**', '.github/workflows/gimnasios.yml']
+  workflow_dispatch:
+    inputs:
+      pasos: { description: 'Qué recoger', default: 'abiertos', required: false }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gimnasios
+  cancel-in-progress: false
+
+jobs:
+  recoger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Los datos de antes
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code origin gimnasios-datos >/dev/null; then
+            git clone -q --depth 1 --branch gimnasios-datos "$url" gimnasios-datos
+          else
+            mkdir gimnasios-datos && cd gimnasios-datos && git init -q -b gimnasios-datos && git remote add origin "$url"
+          fi
+      - name: Recoger
+        env:
+          PASOS: ${{ inputs.pasos }}
+        run: |
+          pasos="${PASOS:-$(cat scripts/gimnasios/pasos.txt)}"
+          for p in $pasos; do
+            echo "== $p"; node "scripts/gimnasios/recoger-$p.mjs" gimnasios-datos 2>&1 | tee "gimnasios-datos/registro-$p.txt" | tail -60 || echo "::warning::$p ha fallado"
+          done
+      - name: Guardarlos
+        if: always()
+        working-directory: gimnasios-datos
+        run: |
+          git config user.name 'Directorio FBE'; git config user.email 'actions@users.noreply.github.com'
+          git add -A; git commit -qm "Datos del $(TZ=Europe/Madrid date '+%d/%m/%Y %H:%M')" || exit 0
+          git push -q origin gimnasios-datos

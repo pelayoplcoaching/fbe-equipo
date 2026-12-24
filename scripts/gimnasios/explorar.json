@@ -1,0 +1,17 @@
+{
+ "synergym": { "sitio": "https://synergym.es", "club": "gimnasio|club|centro" },
+ "forus": { "sitio": "https://forus.es", "club": "centro|club" },
+ "dir": { "sitio": "https://www.dir.cat", "club": "gym|club|gimnas" },
+ "metropolitan": { "sitio": "https://www.clubmetropolitan.com", "club": "club|centro|gimnasio" },
+ "dreamfit": { "sitio": "https://dreamfit.es", "club": "gimnasio|club|centro" },
+ "fitnesspark": { "sitio": "https://www.fitnesspark.es", "club": "gimnasio|club|centro" },
+ "altafit": { "sitio": "https://www.altafitgymclub.com", "club": "gimnasio|club|centro" },
+ "planetfitness": { "sitio": "https://www.planetfitness.es", "club": "gimnasio|club|centro" },
+ "anytime": { "sitio": "https://www.anytimefitness.es", "club": "gimnasio|club|centro|gym" },
+ "sano": { "sitio": "https://www.sanocenter.com", "club": "centro" },
+ "areafit": { "sitio": "https://areafit.es", "club": "gimnasio|club|centro" },
+ "o2": { "sitio": "https://www.o2centrowellness.com", "club": "gimnasio|club|centro" },
+ "supera": { "sitio": "https://www.centrosupera.com", "club": "centro" },
+ "enjoy": { "sitio": "https://www.enjoywellness.es", "club": "gimnasio|club|centro" },
+ "fitup": { "sitio": "https://fitup.es", "club": "gimnasio|club|centro" }
+}
