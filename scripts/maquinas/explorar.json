@@ -1,0 +1,79 @@
+{
+ "technogym": {
+  "sitio": "https://www.technogym.com",
+  "mapas": [
+   "https://www.technogym.com/es-ES/sitemap_index.xml",
+   "https://www.technogym.com/sitemap_index.xml"
+  ],
+  "ver": [
+   "https://www.technogym.com/es-ES/category/maquinas-selectorizadas/"
+  ],
+  "club": "es-es/.*(product|category)|/product/"
+ },
+ "lifefitness": {
+  "sitio": "https://www.lifefitness.com",
+  "ver": [
+   "https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded",
+   "https://www.lifefitness.com/en-us/catalog/strength-training/selectorized"
+  ],
+  "club": "en-us/catalog/strength-training|en-us/products?/"
+ },
+ "matrix": {
+  "sitio": "https://www.matrixfitness.com",
+  "ver": [
+   "https://www.matrixfitness.com/us/eng/strength"
+  ],
+  "club": "strength|plate|select"
+ },
+ "precor": {
+  "sitio": "https://www.precor.com",
+  "ver": [
+   "https://www.precor.com/commercial/strength"
+  ],
+  "club": "strength|selector|plate|discovery|resolute|vitality"
+ },
+ "bodytone": {
+  "sitio": "https://pro.bodytone.eu",
+  "ver": [
+   "https://pro.bodytone.eu/collections/maquinas-plate-loaded"
+  ],
+  "club": "/products/|/collections/"
+ },
+ "panatta": {
+  "sitio": "https://www.panattasport.com",
+  "ver": [
+   "https://www.panattasport.com/en/"
+  ],
+  "club": "product|strength|freeweight|evo|monolith|sec"
+ },
+ "nautilus": {
+  "sitio": "https://corehandf.com",
+  "ver": [
+   "https://corehandf.com/nautilus/"
+  ],
+  "club": "nautilus"
+ },
+ "gym80": {
+  "sitio": "https://gym80.de",
+  "ver": [
+   "https://gym80.de/en/"
+  ],
+  "club": "product|produkt|pure|sygnum|strength"
+ },
+ "gervasport": {
+  "sitio": "https://www.gervasport.es",
+  "club": "product|maquina|linea|musculacion"
+ },
+ "bh": {
+  "sitio": "https://www.bhfitness.com",
+  "club": "product|musculacion|strength|pl-|inertia|hi-power"
+ },
+ "salter": {
+  "sitio": "https://www.salter.es",
+  "club": "product|maquina|musculacion"
+ },
+ "telju": {
+  "sitio": "https://www.telju.com",
+  "club": "product|maquina|musculacion"
+ }
+}

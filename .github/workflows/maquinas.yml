@@ -1,0 +1,52 @@
+# El directorio de máquinas (24/12/2026, encargo de Pelayo): lee la lista de productos que publica cada marca (nombre, serie, dirección) y la
+# guarda en la rama «maquinas-datos». No baja fotos, no toca la app ni publica nada.
+name: Directorio de máquinas
+
+on:
+  push:
+    branches: [maquinas]
+    paths: ['scripts/maquinas/**', '.github/workflows/maquinas.yml']
+  workflow_dispatch:
+    inputs:
+      pasos: { description: 'Qué recoger', default: 'abiertos', required: false }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maquinas
+  cancel-in-progress: false
+
+jobs:
+  recoger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Los datos de antes
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git ls-remote --exit-code origin maquinas-datos >/dev/null; then
+            git clone -q --depth 1 --branch maquinas-datos "$url" maquinas-datos
+          else
+            mkdir maquinas-datos && cd maquinas-datos && git init -q -b maquinas-datos && git remote add origin "$url"
+          fi
+      - name: Recoger
+        env:
+          PASOS: ${{ inputs.pasos }}
+        run: |
+          pasos="${PASOS:-$(cat scripts/maquinas/pasos.txt)}"
+          for p in $pasos; do
+            echo "== $p"
+            if [ -f "scripts/maquinas/recoger-$p.py" ]; then pip install -q duckdb; cmd=(python3 "scripts/maquinas/recoger-$p.py"); else cmd=(node "scripts/maquinas/recoger-$p.mjs"); fi
+            "${cmd[@]}" maquinas-datos 2>&1 | tee "maquinas-datos/registro-$p.txt" | tail -60 || echo "::warning::$p ha fallado"
+          done
+      - name: Guardarlos
+        if: always()
+        working-directory: maquinas-datos
+        run: |
+          git config user.name 'Directorio FBE'; git config user.email 'actions@users.noreply.github.com'
+          git add -A; git commit -qm "Datos del $(TZ=Europe/Madrid date '+%d/%m/%Y %H:%M')" || exit 0
+          git push -q origin maquinas-datos
