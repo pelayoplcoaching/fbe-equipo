@@ -146,6 +146,10 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
     espera.current = setTimeout(() => guardarLasMarcas().catch(() => {}), 900);
   };
   useEffect(() => () => { guardarLasMarcas().catch(() => {}); }, []);
+  // De una vez, todos los que hace ahora (menos los que ya ha dicho que no); otra vez, se desmarcan
+  const deAhora = grupos.flatMap((g) => [...g.primeros, ...g.resto].filter((e) => sabe.ahora.suyos.has(e.id) && !['n', 's'].includes(marcas[e.id])).map((e) => [g, e.id]));
+  const sigueTodo = deAhora.length > 0 && deAhora.every(([, id]) => marcas[id] === 'q');
+  const seguirConTodo = () => { for (const [g, id] of deAhora) marcar(g, id, sigueTodo ? null : 'q'); };
 
   const irAPaso = (n) => { setPaso(n); setError(null); setTimeout(() => cabecera.current?.focus(), 0); };
   async function siguiente(e) {
@@ -261,7 +265,8 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
 
         {clave === 'ejercicios' && (
           <>
-            <p class="peq secundario">Marca los que te gustaría hacer y los que no. Lo que dejes sin marcar lo decide tu coach.</p>
+            <p class="peq secundario">Marca los que te gustaría hacer, también los de ahora que quieras mantener, y los que no. Lo que dejes sin marcar lo decide tu coach.</p>
+            {deAhora.length > 0 && <button type="button" class="btn btn-peq bqn-todos" aria-pressed={sigueTodo ? 'true' : 'false'} onClick={seguirConTodo}>{sigueTodo && <Icono n="hecho" />}Quiero seguir con todos los que hago ahora</button>}
             <div class="pila-s">{grupos.map((g) => <Musculo key={g.grupo} g={g} suyos={sabe.ahora.suyos} marcas={marcas} marcar={marcar} prioriza={d.priorizar?.includes(g.grupo)} />)}</div>
           </>
         )}

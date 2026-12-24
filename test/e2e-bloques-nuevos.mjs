@@ -56,6 +56,13 @@ export async function probarBloquesNuevos({ navegador, check, base = 'http://loc
     if (!(await filas.count()) || !(await filas.first().isVisible())) await f.locator('.bqn-musculo summary').first().click();
     const fila = f.locator('.bqn-musculo[open] .bqn-ej').first(), noQuiere = (await fila.locator('.bqn-nombre').evaluate((x) => x.firstChild.textContent)).trim();
     await fila.getByRole('button', { name: 'No quiero', exact: true }).click();
+    // «todos los de ahora»: se marcan de una vez, menos el que acaba de decir que no; y se pueden desmarcar
+    const todos = f.getByRole('button', { name: 'Quiero seguir con todos los que hago ahora' });
+    await todos.click();
+    const marcados = await f.locator('.bqn-musculo summary').allTextContents();
+    check((await todos.getAttribute('aria-pressed')) === 'true' && marcados.filter((x) => /que quieres/.test(x)).length > 1 && (await fila.getAttribute('data-marca')) === 'n', 'puede marcar de una vez todos los que hace ahora, menos el que no quiere');
+    await todos.click();
+    check((await todos.getAttribute('aria-pressed')) === 'false' && !(await f.locator('.bqn-musculo summary').allTextContents()).some((x) => /que quieres/.test(x)), 'y desmarcarlos igual');
     await revisar('ejercicios'); await sigue(); await paso('mas');
     await f.getByRole('button', { name: 'Bien', exact: true }).click();
     await revisar('mas'); await sigue();
@@ -81,6 +88,13 @@ export async function probarBloquesNuevos({ navegador, check, base = 'http://loc
     check(ejs.length > 8 && !ejs.some((x) => x.startsWith(noQuiere)) && ejs.some((x) => /RPE 6-7/.test(x)) && ejs.some((x) => /RPE 8/.test(x)), `su primera semana: ${ejs.length} ejercicios, sin «${noQuiere}», los básicos a RPE 6-7 y los accesorios a RPE 8`);
     const total = (await d.locator('.bqc-tabla tfoot td').allTextContents()).map(Number);
     check(total[0] > 0 && Math.abs(total[0] - total[1]) <= 2, `con las series que llevaba (${total.join(' → ')})`);
+    const nuevos = () => d.locator('.bqc-ejs .bqc-marca', { hasText: 'Nuevo' }).count(), n0 = await nuevos();
+    await d.getByRole('group', { name: 'Accesorios' }).getByRole('button', { name: 'Dejar los suyos' }).click();
+    await p.waitForTimeout(300);
+    const n1 = await nuevos();
+    await d.getByRole('group', { name: 'Accesorios' }).getByRole('button', { name: 'Cambiar la mitad' }).click();
+    await p.waitForTimeout(300);
+    check(n0 > n1 && (await nuevos()) === n0, `le cambia parte de los accesorios (${n0} nuevos) y Pelayo puede dejarle los suyos (${n1})`);
     await d.locator('#bqc-pl').selectOption({ label: 'Full body 2 días' });
     await p.waitForFunction(() => /Pide 3 días y este bloque tiene 2/.test(document.querySelector('.bqc-avisos')?.textContent || ''), null, { timeout: 5000 });
     check(true, 'puede elegir otra plantilla: se rehace y avisa de que no son sus días');

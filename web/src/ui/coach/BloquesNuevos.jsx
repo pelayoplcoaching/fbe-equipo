@@ -2,7 +2,7 @@
 // ha contestado, lo que viene haciendo y las plantillas (logica/bloque-preparar.js); aquí se ve, se cambia de plantilla, se abre en
 // el editor o se publica. Nada se guarda hasta que el coach lo abre en el editor (borrador) o lo publica. Solo la app del coach.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Hoja, Icono, Cargando, useUnaVez } from '../comunes.jsx';
+import { useApp, useCarga, Hoja, Icono, Cargando, Segmentos, useUnaVez } from '../comunes.jsx';
 import { hoyISO, sumarDias, desdeISO, fmtCorta } from '../../logica/fechas.js';
 import { BLOQUE, OBJETIVOS_NOMBRE, VOLUMEN } from '../../logica/bloque-nuevo.js';
 import { prepararBloque, textoRpe } from '../../logica/bloque-preparar.js';
@@ -51,7 +51,7 @@ function HojaBloques({ alCerrar }) {
   const { api, backend, aviso } = useApp();
   const t = useCarga(() => leerParaPreparar(api, backend, hoyISO()), []);
   const [hechos, setHechos] = useState({});      // id → bloque preparado (null: no ha podido)
-  const [elegidas, setElegidas] = useState({});  // id → la plantilla que ha escogido el coach
+  const [modos, setModos] = useState({});        // id → lo que ha cambiado el coach (la plantilla, los accesorios)
   const [ver, setVer] = useState(null);
   const [filtro, setFiltro] = useState('todos');
   const [confirmar, setConfirmar] = useState(false);
@@ -60,7 +60,8 @@ function HojaBloques({ alCerrar }) {
   useEffect(() => () => { vivo.current = false; }, []);
   const [guardados, setGuardados] = useState({}); // id → { id, nombre, publicado } de lo guardado desde aquí
   const datos = t.datos;
-  const preparar = (a, elegida = null) => { try { return prepararBloque({ ...a, ejercicios: datos.ejercicios, plantillas: datos.plantillas, elegida }); } catch { return null; } };
+  // modo: { elegida: la plantilla que ha escogido el coach, mantener: sin cambiarle los accesorios }
+  const preparar = (a, modo = {}) => { try { return prepararBloque({ ...a, ejercicios: datos.ejercicios, usados: datos.usados, comunes: datos.comunes, plantillas: datos.plantillas, ...modo }); } catch { return null; } };
   // De uno en uno, dejando respirar a la pantalla entre medias
   useEffect(() => {
     if (!datos) return undefined;
@@ -69,7 +70,7 @@ function HojaBloques({ alCerrar }) {
       for (const a of datos.atletas) {
         if (!sigue || !vivo.current) return;
         if (a.nuevo?.publicado) continue;
-        const r = preparar(a, elegidas[a.id] || null);
+        const r = preparar(a, modos[a.id]);
         if (sigue && vivo.current) setHechos((x) => ({ ...x, [a.id]: r }));
         await new Promise((ok) => { setTimeout(ok, 0); });
       }
@@ -107,7 +108,7 @@ function HojaBloques({ alCerrar }) {
     <Hoja titulo={abierto ? abierto.nombre : `Bloques del ${EMPIEZA}`} alCerrar={abierto ? () => setVer(null) : alCerrar} ancho={860}>
       {abierto ? (
         <Detalle key={abierto.id} a={abierto} r={hechos[abierto.id]} datos={datos} publicar={publicar}
-          alElegir={(id) => { setElegidas((x) => ({ ...x, [abierto.id]: id })); setHechos((x) => ({ ...x, [abierto.id]: preparar(abierto, id) })); }}
+          alCambiar={(x) => { const m = { ...modos[abierto.id], ...x }; setModos((y) => ({ ...y, [abierto.id]: m })); setHechos((y) => ({ ...y, [abierto.id]: preparar(abierto, m) })); }}
           alGuardar={(n) => poner(abierto.id, n)} alVolver={() => setVer(null)} siguiente={siguiente && siguiente.id !== abierto.id ? () => setVer(siguiente.id) : null} />
       ) : (
         <div class="pila">
@@ -148,7 +149,7 @@ function HojaBloques({ alCerrar }) {
 
 const Dato = ({ k, children }) => (children ? <><dt>{k}</dt><dd>{children}</dd></> : null);
 
-function Detalle({ a, r, datos, publicar, alElegir, alGuardar, alVolver, siguiente }) {
+function Detalle({ a, r, datos, publicar, alCambiar, alGuardar, alVolver, siguiente }) {
   const { api, backend, aviso } = useApp();
   const [ocupado, una] = useUnaVez();
   const E = datos.ejercicios, d = a.respuestas?.enviado ? a.respuestas : null;
@@ -179,12 +180,17 @@ function Detalle({ a, r, datos, publicar, alElegir, alGuardar, alVolver, siguien
       ) : !r ? <p class="nota aviso"><Icono n="alerta" /><span>Con lo que hay no se puede preparar solo: hazlo a mano en su ficha.</span></p> : (
         <>
           <div class="campo"><label for="bqc-pl">Plantilla</label>
-            <select id="bqc-pl" class="entrada" value={r.plantilla.id} onChange={(e) => alElegir(e.currentTarget.value)}>
+            <select id="bqc-pl" class="entrada" value={r.plantilla.id} onChange={(e) => alCambiar({ elegida: e.currentTarget.value })}>
               {(r.plantilla.id === 'suya' || a.semanas.length > 0) && <option value="suya">Su bloque de ahora</option>}
               {opciones.map(([t, xs]) => <optgroup key={t} label={t}>{xs.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</optgroup>)}
             </select>
             <ul class="mini secundario bqc-porque">{r.porque.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
+          {a.semanas.length > 0 && (
+            <div class="campo"><span class="etq">Accesorios</span>
+              <Segmentos etiqueta="Accesorios" opciones={[['mitad', 'Cambiar la mitad'], ['igual', 'Dejar los suyos']]} valor={r.mantener ? 'igual' : 'mitad'} alCambiar={(v) => v && alCambiar({ mantener: v === 'igual' })} />
+              <span class="ayuda">Los básicos que ya hace se quedan siempre, y lo que pide, también.</span></div>
+          )}
           {r.avisos.length > 0 && <div class="panel panel-pad pila-xs bqc-avisos"><strong><Icono n="alerta" /> Conviene mirar</strong><ul class="peq">{r.avisos.map((x) => <li key={x.texto}>{x.texto}</li>)}</ul></div>}
           <section class="pila-s" aria-label="Primera semana">
             <h3 class="h-panel">Primera semana</h3>

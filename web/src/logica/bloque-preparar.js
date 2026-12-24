@@ -5,11 +5,14 @@
 //     20 % y sale de los demás: el total queda igual.
 //   · Los ejercicios que quiere, dentro; los que no quiere o para los que no tiene material, nunca.
 //   · Primera semana, los básicos a RPE 6-7 y los accesorios a RPE 8, sin kilos (los elige el atleta por el esfuerzo).
+//   · (24/12) Es para empezar el año con aire nuevo: los básicos siguen y cambia la mitad de los accesorios por otros del mismo
+//     músculo y movimiento. Lo que marca en el cuestionario manda: lo que quiere mantener, se queda (todo, si lo marca todo).
 // De la plantilla salen los días, qué músculos van juntos y el tipo de cada ejercicio (qué movimiento, grande o pequeño); en cada
-// hueco va antes uno que esa persona ya hace, para que conserve sus kilos.
+// hueco va antes uno que esa persona ya hace y no toca cambiar, para que conserve sus kilos.
 import { GRUPOS, NOMBRE_GRUPO, duracionEstimada, esPorTiempo, esBarra } from './calculos.js';
 import { tipoDe as tipoDeE, movimientoDe as movimientoDeE, esHipThrust, faltanEnSemana, textoTeFalta } from './seleccion.js';
 import { patronEjercicio } from './diseno.js';
+import { normal } from './busqueda.js';
 import { topeDe } from './volumen.js';
 import { repartoPautado, topeSesion } from './reparto.js';
 import { cargaZona } from './motor/proponer.js';
@@ -21,6 +24,7 @@ export const RPE_BASICO = 6.5;     // «RPE 6-7»: el punto medio (la app compar
 export const RPE_ACCESORIO = 8;
 export const textoRpe = (r) => (Number(r) === RPE_BASICO ? '6-7' : String(r).replace('.', ','));
 export const SUBE_PRIORIDAD = 0.2;
+export const CAMBIA_ACCESORIOS = 0.5;
 export const SEMANAS_VOLUMEN = 4;
 export const SEMANAS_ATRAS = 12;   // hasta dónde se buscan sus semanas normales
 const MAX_SERIES = { basico: 5, multiarticular: 4, aislamiento: 4 };
@@ -46,6 +50,22 @@ const mirar = (e) => {
   return x;
 };
 const tipoDe = (e) => mirar(e).tipo;
+// Qué hace de verdad uno pequeño (o uno de pierna): una elevación lateral no se cambia por una frontal, ni un press francés por
+// una extensión en polea. Por músculo: [clave, cómo se llama]
+const FINO = {
+  deltoides: [['frontal', /frontal/], ['posterior', /pajaro|reverso|post\.|face pull|pull apart/], ['lateral', /lateral|butterfly|egipcia|en y |menton/]],
+  triceps: [['arriba', /frances|trasnuca|katana|rompecraneos/], ['abajo', /extension/]],
+  biceps: [['braquial', /martillo|zottman/], ['curl', /curl|biceps/]],
+  gluteo: [['abduccion', /abducc|almeja|paso lateral/], ['puente', /hip thrust|puente/], ['extension', /patada|leg swing|pull through|reverse hyper|45/]],
+  isquiotibiales: [['bisagra', /peso muerto|45|buenos dias/], ['curl', /curl|nordico|ham raise|puente/]],
+  cuadriceps: [['extension', /leg extension|sissy|nordico inverso/], ['una', /bulgara|zancada|split|step|una pierna/]],
+  gemelo: [['tibial', /tibial|puntas/], ['soleo', /soleo/], ['gemelo', /gemelo|talones/]],
+  pectoral: [['aperturas', /apertura|cruce|pec-/]],
+  espalda: [['pullover', /pull ?over/], ['trapecio', /encogimiento/], ['remo', /remo/], ['jalon', /jalon|dominada/]],
+  abdominales: [['lado', /pallof|lenador|lateral|toque de hombros/], ['piernas', /raises|elevacion de piernas|l-sit|crunch inverso/], ['flexion', /crunch|v-ups/], ['quieto', /ab wheel|rollout|plancha|dead bug|hollow|dragon/]],
+};
+const finoDe = (e) => { const x = mirar(e); if (x.fino === undefined && e) { const n = normal(e.nombre); x.fino = (FINO[principal(e)] || []).find(([, re]) => re.test(n))?.[0] || null; } return x.fino || null; };
+const deApano = (e) => /\bgomas?\b|sin peso|en pared|deslizante/.test(normal(e?.nombre));
 const movimientoDe = (e) => mirar(e).mov;
 // (como en seleccion.js: de los seis movimientos, el mismo; si no, el mismo patrón y el mismo músculo)
 function mismoMovimiento(a, b) {
@@ -59,13 +79,15 @@ function mismoMovimiento(a, b) {
 // semanas: las publicadas, de la más nueva a la más antigua: [{ lunes, foco, sesiones: [{ id, nombre, completada, pautas: [...] }] }]
 // → { volumen: { [grupo]: series por semana }, semanas: cuántas se han contado, dias, suyos: Map(idEjercicio → su última pauta),
 //     cumple: parte de las sesiones que hizo (0-1, o null), sesiones: las de su última semana normal, sueltas: las de esa semana
-//     que no son de fuerza }
+//     que no son de fuerza, veces: Map(id → en cuántas semanas ha salido), antes: Set(los que hizo antes y ya no) }
 export function loQueLleva(semanas = [], ejercicios = {}) {
   const deFuerza = (w) => (w.sesiones || []).filter((s) => (s.pautas || []).some((p) => principal(ejercicios[p.ejercicio_id])));
   const con = semanas.map((w) => ({ ...w, fuerza: deFuerza(w) })).filter((w) => w.fuerza.length)
     .map((w) => ({ ...w, total: w.fuerza.reduce((t, s) => t + s.pautas.reduce((u, p) => u + (Number(p.series) || 0), 0), 0) }));
   const suyos = new Map();
   for (const w of con.slice(0, 6)) for (const s of w.fuerza) for (const p of s.pautas) if (p.ejercicio_id && !suyos.has(p.ejercicio_id)) suyos.set(p.ejercicio_id, p);
+  const veces = new Map(), antes = new Set();
+  con.forEach((w, i) => { for (const id of new Set(w.fuerza.flatMap((s) => s.pautas.map((p) => p.ejercicio_id)))) { veces.set(id, (veces.get(id) || 0) + 1); if (i >= 6 && !suyos.has(id)) antes.add(id); } });
   // (normales: ni de descarga ni a medias: por debajo del 60 % de su semana más cargada, como la de un viaje)
   const sinDescarga = con.filter((w) => w.foco !== 'descarga');
   const max = Math.max(0, ...sinDescarga.slice(0, 8).map((w) => w.total));
@@ -84,7 +106,7 @@ export function loQueLleva(semanas = [], ejercicios = {}) {
   const cumple = todas.length ? todas.filter((s) => s.completada).length / todas.length : null;
   // (lo que no es fuerza, como un día de cardio: sigue tal cual en el bloque nuevo)
   const ultima = normales[0], sueltas = ultima ? (ultima.sesiones || []).filter((s) => !ultima.fuerza.includes(s) && (s.cardio || s.tipo === 'movilidad')) : [];
-  return { volumen, semanas: normales.length, dias, suyos, cumple, sesiones: ultima?.fuerza || [], sueltas };
+  return { volumen, semanas: normales.length, dias, suyos, veces, antes, cumple, sesiones: ultima?.fuerza || [], sueltas };
 }
 
 // ---------- Cuántas series de cada músculo ----------
@@ -140,8 +162,25 @@ function repartir(T, sesiones, g, { dias2 = false, porDia = 0 } = {}) {
   return Object.fromEntries(out.map((x) => [x.i, x.n]));
 }
 
+// ---------- Lo que cambia ----------
+// La mitad de sus accesorios sin marcar, repartidos entre los músculos (de cada uno, la mitad como mucho si tiene varios): antes
+// los que lleva más semanas haciendo y, a igualdad, los pequeños. Los que no quiere o no puede hacer ya cuentan como cambiados.
+export function queCambian(lleva, ejercicios, marcas = {}, parte = CAMBIA_ACCESORIOS) {
+  const accesorios = [...lleva.suyos.keys()].filter((id) => ejercicios[id] && tipoDe(ejercicios[id]) !== 'basico' && marcas[id] !== 'q');
+  let quedan = Math.floor(accesorios.length * parte) - accesorios.filter((id) => marcas[id]).length;
+  const out = new Set();
+  if (quedan <= 0) return out;
+  const por = {};
+  for (const id of accesorios) if (!marcas[id]) (por[principal(ejercicios[id])] ||= []).push(id);
+  const veces = (id) => lleva.veces.get(id) || 0, pequeno = (id) => (tipoDe(ejercicios[id]) === 'aislamiento' ? 1 : 0);
+  const grupos = Object.entries(por).map(([g, ids]) => ({ g, ids: ids.sort((a, b) => veces(b) - veces(a) || pequeno(b) - pequeno(a) || ejercicios[a].nombre.localeCompare(ejercicios[b].nombre, 'es')), max: ids.length > 1 ? Math.ceil(ids.length / 2) : 1 }))
+    .sort((a, b) => b.ids.length - a.ids.length || a.g.localeCompare(b.g));
+  for (let v = 0; quedan > 0 && grupos.some((x) => v < x.max); v++) for (const x of grupos) if (quedan > 0 && v < x.max) { out.add(x.ids[v]); quedan -= 1; }
+  return out;
+}
+
 // ---------- Qué ejercicio va en cada hueco ----------
-function elector({ ejercicios, marcas, respuestas, suyos, evitados }) {
+function elector({ ejercicios, marcas, respuestas, suyos, evitados, cambian = new Set(), antes = new Set(), usados = {}, comunes = new Set() }) {
   const lista = Object.values(ejercicios).filter((e) => e && e.activo !== false && principal(e) && !(e.tipo || []).includes('cardio'));
   const vetado = (e) => marcas[e.id] === 'n' || marcas[e.id] === 's' || (!!evitados[e.id] && marcas[e.id] !== 'q');
   // (lo que ha marcado o ya hace lo puede hacer, diga lo que diga el nombre)
@@ -149,7 +188,12 @@ function elector({ ejercicios, marcas, respuestas, suyos, evitados }) {
   const porGrupo = {};
   for (const e of lista) if (vale(e)) (porGrupo[principal(e)] ||= []).push(e);
   const quiere = (e) => marcas[e.id] === 'q';
-  const afin = (e) => (quiere(e) ? 12 : 0) + (suyos.has(e.id) ? 8 : 0);
+  // (uno nuevo, mejor si ya lo hizo antes o lo hacen otros del equipo: es más fácil que lo tenga en su gimnasio)
+  // (y no uno de goma o sin peso a quien tiene un gimnasio)
+  const conocido = (e) => (antes.has(e.id) ? 2 : 0) + Math.min(2, (usados[e.id] || 0) * 0.4) + (comunes.has(normal(e.nombre)) ? 1.5 : 0) - (conTodo(respuestas) && deApano(e) ? 5 : 0);
+  // (un básico que no hacía no se estrena: si no lo tenía puesto, por algo sería; antes, un accesorio de ese movimiento)
+  const estreno = (e) => (suyos.size && tipoDe(e) === 'basico' ? 7 : 0);
+  const afin = (e) => (quiere(e) ? 12 : 0) + (cambian.has(e.id) ? -14 : suyos.has(e.id) ? 8 : conocido(e) - (quiere(e) ? 0 : estreno(e)));
   // ref: el ejercicio de la plantilla en ese hueco (o null: un hueco de más)
   function elegir(g, ref, { enSesion, enSemana, movimientos }) {
     const xs = (porGrupo[g] || []).filter((e) => !enSesion.has(e.id));
@@ -162,6 +206,8 @@ function elector({ ejercicios, marcas, respuestas, suyos, evitados }) {
       if (ref) {
         p += e.id === ref.id ? 5 : mismoMovimiento(ref, e) ? 3 : 0;
         if (alt.has(String(e.id)) || alt.has(e.nombre)) p += 1.5;
+        const f = finoDe(ref), h = finoDe(e);
+        if (f && h) p += f === h ? 4 : -4;
         if (tipoDe(e) === tipo) p += 3; else if (tipo === 'basico' || tipoDe(e) === 'basico') p -= 3;
         // (un hueco de los seis movimientos es de ese movimiento; uno pequeño no se llena con uno grande)
         if (mov && m !== mov) p -= 14;
@@ -175,7 +221,7 @@ function elector({ ejercicios, marcas, respuestas, suyos, evitados }) {
   }
   // el que mejor le va de un movimiento, de los que ya hace
   const mejorDe = (mov) => Object.values(porGrupo).flat().filter((e) => suyos.has(e.id) && movimientoDe(e) === mov).sort((a, b) => afin(b) - afin(a) || a.nombre.localeCompare(b.nombre, 'es'))[0] || null;
-  return { elegir, quiere, mejorDe, hayPara: (g) => (porGrupo[g] || []).length };
+  return { elegir, quiere, puede: vale, mejorDe, hayPara: (g) => (porGrupo[g] || []).length };
 }
 
 // Los campos de un ejercicio pautado: del hueco (repeticiones, descanso) y del atleta (su variante y si es de los de referencia)
@@ -260,14 +306,17 @@ export function ajustar(plantilla, c) {
     enSemana.set(f.e.id, (enSemana.get(f.e.id) || 1) - 1); enSemana.set(e.id, (enSemana.get(e.id) || 0) + 1);
     f.e = e; f.pauta = pauta(e, f.h, Math.min(f.pauta.series, MAX_SERIES[tipoDe(e)] || 4), suyos.get(e.id));
   };
-  for (const e of Object.values(ejercicios).filter((x) => x && elige.quiere(x) && x.activo !== false)) {
+  // (y lo mismo con sus básicos, los haya marcado o no: siguen)
+  const suyoGrande = (x) => suyos.has(x.id) && tipoDe(x) === 'basico' && elige.puede(x);
+  const deben = Object.values(ejercicios).filter((x) => x && x.activo !== false && (elige.quiere(x) || suyoGrande(x))).sort((a, b) => elige.quiere(b) - elige.quiere(a));
+  for (const e of deben) {
     if (enSemana.get(e.id)) continue;
-    const cand = todas().filter(({ f, i }) => f.g === principal(e) && !elige.quiere(f.e) && !enSesion[i].has(e.id)).map((x) => {
+    const cand = todas().filter(({ f, i }) => f.g === principal(e) && !elige.quiere(f.e) && !suyoGrande(f.e) && !enSesion[i].has(e.id)).map((x) => {
       const m = movimientoDe(x.f.e);
       const cubierto = !m || todas().some((y) => y.f !== x.f && movimientoDe(y.f.e) === m);
       return { ...x, p: (mismoMovimiento(x.f.e, e) ? 4 : 0) + (tipoDe(x.f.e) === tipoDe(e) ? 2 : 0) + ((enSemana.get(x.f.e.id) || 0) > 1 ? 3 : 0) - (suyos.has(x.f.e.id) ? 1 : 0), ok: cubierto || movimientoDe(e) === m };
     }).filter((x) => x.ok).sort((a, b) => b.p - a.p)[0];
-    if (!cand) { fuera.push(e); continue; }
+    if (!cand) { if (elige.quiere(e)) fuera.push(e); continue; }
     cambiar(cand, e);
   }
   // Un movimiento de los seis que ya hacía y se ha quedado fuera: en el sitio de otro de su músculo cuyo movimiento se repite
@@ -404,16 +453,21 @@ function avisos(r, c) {
 // ---------- El bloque de un atleta ----------
 // entrada: { respuestas (lo contestado, limpio, o null), marcas: { id: 'q'|'n'|'s' }, ejercicios: { id: ej }, plantillas: [{ id, nombre, foco,
 //   sesiones }], semanas (las suyas, publicadas), nivel, experiencia, evitados: { id: motivo }, lesiones: [{ zona, nombre, limita }], volumenPropio }
+// mantener: el coach prefiere no cambiarle los accesorios. usados: { id: cuántos atletas del equipo lo hacen }.
+// comunes: los nombres de los de siempre (los que están en cualquier gimnasio)
 // elegida: el id de una plantilla (la que ha escogido el coach); sin ella, la que mejor le va
 // → { plantilla, porque, sesiones, volumen: [{ grupo, nombre, antes, despues }], avisos, otras: [{ id, nombre }], nuevos, ... } | null
-export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}, plantillas = [], semanas = [], nivel = null, experiencia = null, evitados = {}, lesiones = [], elegida = null } = {}) {
+export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}, plantillas = [], semanas = [], nivel = null, experiencia = null, evitados = {}, lesiones = [], elegida = null, mantener = false, usados = {}, comunes = [] } = {}) {
   const d = respuestas?.enviado ? respuestas : null;
   const lleva = loQueLleva(semanas, ejercicios);
   const n = NIVEL_EQUIPO[nivel] ?? NIVEL_DE[experiencia] ?? 2;
-  // (sin contestar, su última semana normal también es candidata: «lo que ya hace»)
+  const deSiempre = new Set(comunes.map(normal));
+  const cambian = mantener ? new Set() : queCambian(lleva, ejercicios, marcas);
+  // (sin contestar, su última semana normal también es candidata: «lo que ya hace»; y si ha pedido seguir con casi todo lo suyo)
   const suya = lleva.sesiones.length ? { id: 'suya', nombre: 'Su bloque de ahora', sesiones: lleva.sesiones } : null;
+  const suyosIds = [...lleva.suyos.keys()], conserva = !!suya && suyosIds.filter((id) => marcas[id] === 'q').length >= 0.7 * suyosIds.length && (!d?.dias || d.dias === lleva.dias);
   const todas = plantillas.filter((p) => p.sesiones?.length && !FUERA_SIEMPRE.includes(rutinaDe(p.nombre)?.familia));
-  const candidatas = elegida ? (elegida === 'suya' ? [suya] : todas.filter((p) => p.id === elegida)) : d || !suya ? todas : [suya];
+  const candidatas = elegida ? (elegida === 'suya' ? [suya] : todas.filter((p) => p.id === elegida)) : !d && suya ? [suya] : conserva ? [suya, ...todas] : todas;
   if (!candidatas.filter(Boolean).length) return null;
   const hechos = candidatas.filter(Boolean).map((pl) => {
     // sin semanas suyas, las series son las de la plantilla
@@ -421,7 +475,7 @@ export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}
     const objetivo = objetivoSeries(base, { priorizar: d?.priorizar, quitar: d?.quitar });
     // (un músculo que no trabajaba y del que ha pedido ejercicios: dos series, para que entren)
     for (const [id, m] of Object.entries(marcas)) { const g = m === 'q' ? principal(ejercicios[id]) : null; if (g && !objetivo[g]) objetivo[g] = 2; }
-    const c = { ejercicios, objetivo, respuestas: d, suyos: lleva.suyos, lleva, nivel: n, lesiones, sinResponder: !d, elige: elector({ ejercicios, marcas, respuestas: d, suyos: lleva.suyos, evitados }) };
+    const c = { ejercicios, objetivo, respuestas: d, suyos: lleva.suyos, lleva, nivel: n, lesiones, sinResponder: !d, elige: elector({ ejercicios, marcas, respuestas: d, suyos: lleva.suyos, evitados, cambian, antes: lleva.antes, usados, comunes: deSiempre }) };
     const r = ajustar(pl, c);
     return { r, c, pl, ...puntuar(r, pl, c) };
   }).filter((x) => x.r.sesiones.length).sort((a, b) => b.puntos - a.puntos || a.pl.nombre.localeCompare(b.pl.nombre, 'es'));
@@ -430,9 +484,9 @@ export function prepararBloque({ respuestas = null, marcas = {}, ejercicios = {}
   const antes = lleva.volumen;
   const volumen = GRUPOS.map(([g, nombre]) => ({ grupo: g, nombre, antes: antes[g] || 0, despues: r.volumen[g] || 0 })).filter((x) => x.antes || x.despues);
   return {
-    ...r, porque: r.plantilla.id === 'suya' ? [d ? 'Se queda con el reparto de ahora' : 'No ha contestado: se queda con el reparto y los ejercicios de ahora.'] : porque, puntos, volumen, objetivo: c.objetivo,
+    ...r, porque: r.plantilla.id === 'suya' ? [d ? 'Se queda con su reparto de ahora' : 'No ha contestado: se queda con su reparto de ahora', ...(d ? porque.slice(1) : [])] : porque, puntos, volumen, objetivo: c.objetivo,
     total: { antes: suma(antes), despues: suma(r.volumen) }, avisos: avisos(r, c), otras: hechos.slice(1, 6).map((x) => ({ id: x.pl.id, nombre: x.pl.nombre, puntos: x.puntos })),
-    contesta: !!d, semanasContadas: lleva.semanas, dias: r.sesiones.length, sueltas: lleva.sueltas,
+    contesta: !!d, mantener, cambian: cambian.size, semanasContadas: lleva.semanas, dias: r.sesiones.length, sueltas: lleva.sueltas,
   };
 }
 

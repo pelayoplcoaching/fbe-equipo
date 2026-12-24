@@ -1,7 +1,7 @@
 // (23/12/2026) El bloque nuevo, preparado: el volumen que lleva, los ejercicios que quiere (y nunca los que no), el RPE de la
 // primera semana y la plantilla que mejor le va. Con plantillas y atletas inventados aquí.
 import fs from 'node:fs';
-import { prepararBloque, loQueLleva, objetivoSeries, claseDia, diasPrevistos, RPE_BASICO, RPE_ACCESORIO } from '../web/src/logica/bloque-preparar.js';
+import { prepararBloque, queCambian, loQueLleva, objetivoSeries, claseDia, diasPrevistos, RPE_BASICO, RPE_ACCESORIO } from '../web/src/logica/bloque-preparar.js';
 import { limpiar } from '../web/src/logica/bloque-nuevo.js';
 import { tipoDe, movimientoDe } from '../web/src/logica/seleccion.js';
 
@@ -27,7 +27,7 @@ const semana = (sesiones, foco = null, f = 1) => ({ lunes: 'x', foco, sesiones: 
 const cuatro = [semana([TORSO_A, PIERNA_A, TORSO_B, PIERNA_B]), semana([TORSO_A, PIERNA_A, TORSO_B, PIERNA_B], 'descarga', 0.5), semana([TORSO_A, PIERNA_A, TORSO_B, PIERNA_B]), semana([TORSO_A], null), semana([TORSO_A, PIERNA_A, TORSO_B, PIERNA_B])];
 const resp = (x = {}) => limpiar({ dias: 4, minutos: 90, objetivos: ['musculo'], priorizar: [], lugar: 'gimnasio', volumen: 'bien', enviado: '2026-12-28T10:00:00Z', ...x });
 const ids = (r) => r.sesiones.flatMap((s) => s.pautas.map((p) => p.ejercicio_id));
-const base = { ejercicios: E, plantillas, semanas: cuatro, nivel: 'intermedio' };
+const base = { ejercicios: E, plantillas, semanas: cuatro, nivel: 'intermedio', comunes: leer('biblioteca-generica.json').map((e) => e.nombre) };
 
 console.log('Lo que lleva ahora');
 {
@@ -60,9 +60,22 @@ console.log('El bloque');
   check(r.plantilla.id === 'tp' && r.dias === 4 && r.contesta, 'pide cuatro días: la de cuatro');
   check(r.total.antes === r.total.despues && r.volumen.every((v) => v.antes === v.despues), `las mismas series en cada músculo [${r.total.antes} → ${r.total.despues}]`);
   check(r.sesiones.every((s) => s.pautas.every((p) => p.carga_sugerida_kg === null && p.rir_objetivo === null && p.rpe_objetivo === (tipoDe(E[p.ejercicio_id]) === 'basico' ? 6.5 : 8))) && RPE_BASICO === 6.5 && RPE_ACCESORIO === 8, 'los básicos a RPE 6-7 y los accesorios a RPE 8, sin kilos');
-  check(ids(r).every((x) => loQueLleva(cuatro, E).suyos.has(x)), 'con los ejercicios que ya hacía');
+  const suyos = loQueLleva(cuatro, E).suyos, basico = (x) => tipoDe(E[x]) === 'basico', nuevos = ids(r).filter((x) => !suyos.has(x));
+  check([...suyos.keys()].filter(basico).every((x) => ids(r).includes(x)) && nuevos.every((x) => !basico(x)), `los básicos, los suyos [${[...suyos.keys()].filter(basico).map((x) => E[x].nombre).join(', ')}]`);
+  check(nuevos.length >= 5 && nuevos.length <= 8, `y la mitad de los accesorios, nuevos [${nuevos.map((x) => E[x].nombre).join(', ')}]`);
+  check(prepararBloque({ ...base, respuestas: resp(), mantener: true }).nuevos.length === 0, 'si el coach prefiere no cambiárselos, se quedan todos');
   check(r.sesiones.every((s) => new Set(s.pautas.map((p) => p.ejercicio_id)).size === s.pautas.length && s.pautas.every((p, i) => p.orden === i + 1 && p.series >= 2 && p.series <= 5)), 'ninguno repetido el mismo día, en orden y de dos a cinco series');
   check(!r.avisos.length, `sin nada que mirar [${r.avisos.map((a) => a.texto).join(' ')}]`);
+}
+{
+  // quien quiere seguir con lo suyo, lo marca todo
+  const suyos = [...loQueLleva(cuatro, E).suyos.keys()], todo = Object.fromEntries(suyos.map((x) => [x, 'q']));
+  const r = prepararBloque({ ...base, respuestas: resp(), marcas: todo });
+  check(suyos.every((x) => ids(r).includes(x)) && r.nuevos.length === 0, 'quien marca que quiere todos los suyos, los conserva todos');
+  const casi = { ...todo }; delete casi[id('Leg extensions')];
+  check(!queCambian(loQueLleva(cuatro, E), E, casi).size, 'y si se deja uno sin marcar, tampoco se le cambia');
+  const pocos = queCambian(loQueLleva(cuatro, E), E, { [id('Leg extensions')]: 'n', [id('Jalón al pecho neutro')]: 'q' });
+  check(!pocos.has(id('Jalón al pecho neutro')) && !pocos.has(id('Leg extensions')) && ![...pocos].some((x) => tipoDe(E[x]) === 'basico'), 'nunca se cambia lo que quiere ni un básico; lo que no quiere ya cuenta como cambio');
 }
 {
   const marcas = { [id('Press banca')]: 'n', [id('Hip thrust')]: 's', [id('Press inclinado con barra')]: 'q', [id('Curl martillo con mancuernas')]: 'q' };
@@ -87,7 +100,7 @@ console.log('El bloque');
 }
 {
   const r = prepararBloque({ ...base, respuestas: resp({ enviado: null }) });
-  check(r.plantilla.id === 'suya' && !r.contesta && /^No ha contestado/.test(r.porque[0]) && r.total.antes === r.total.despues, 'sin contestar: su bloque de ahora, avisado');
+  check(r.plantilla.id === 'suya' && !r.contesta && r.nuevos.length > 0 && /^No ha contestado/.test(r.porque[0]) && r.total.antes === r.total.despues, 'sin contestar: su reparto de ahora, con la mitad de los accesorios nuevos y avisado');
   const n = prepararBloque({ ...base, respuestas: null, semanas: [] });
   check(n && n.plantilla.id !== 'suya' && n.avisos.some((a) => a.clave === 'sin_historial'), 'ni contesta ni tiene semanas: una plantilla tal cual, avisado');
   check(prepararBloque({ ejercicios: E }) === null, 'sin plantillas ni semanas, nada');

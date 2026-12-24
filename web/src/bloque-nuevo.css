@@ -11,3 +11,4 @@
 .bqn-objetivo:not(#n) > span { margin: 0; }
 .bqn-linea:not(#n) { flex-wrap: nowrap; gap: var(--esp-12); padding: var(--esp-6) 0; }
 .bqn-linea:not(#n) > span:last-child { flex: none; }
+.bqn-todos:not(#n) { justify-self: start; }
