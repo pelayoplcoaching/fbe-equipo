@@ -148,6 +148,11 @@ export async function probarBloquesNuevos({ navegador, check, base = 'http://loc
     const cromo = await hoja.locator('.bqn-cromo').innerText();
     check(/Anita/.test(cromo) && /Eye of the Tiger/.test(cromo) && /De trasnochar/.test(cromo) && !/17|1990|sienta bien/.test(cromo), 'su cromo, con sus gustos y sin su fecha ni lo que solo le cuenta a su coach');
     await revisar('cromo');
+    // (en el móvil más pequeño con la letra grande, el cromo se salía por la derecha)
+    { await p.setViewportSize({ width: 320, height: 640 }); await p.evaluate(() => { document.documentElement.style.fontSize = '130%'; }); await p.waitForTimeout(200);
+      const sobra = await p.evaluate(() => { const h = document.querySelector('[data-paso="cromo-hecho"]').closest('.hoja-dialogo'); return Math.max(h.scrollWidth - h.clientWidth, ...[...h.querySelectorAll('.bqn-cromo, .btn')].map((x) => Math.round(x.getBoundingClientRect().right - innerWidth))); });
+      check(sobra <= 0, `en un móvil de 320 puntos con la letra al 130 %, el cromo entra entero (${sobra})`);
+      await p.evaluate(() => { document.documentElement.style.fontSize = ''; }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200); }
     await hoja.getByRole('button', { name: 'Compartirlo' }).click();
     await p.waitForFunction(() => [...document.querySelectorAll('[role=dialog] img')].some((i) => /^blob:/.test(i.src) && i.naturalWidth >= 1080), null, { timeout: 15000 });
     if (capturas) await p.screenshot({ path: `${capturas}/bloques-compartir-cromo.png` });

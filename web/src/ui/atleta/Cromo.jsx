@@ -166,7 +166,7 @@ function Preguntas({ d0, personal0, nacimiento, equipo: cumpleEquipo, alAcabar }
           {error && <div class="error" role="alert">{error}</div>}
           <div class="fila">
             {n > 0 && <button type="button" class="btn" disabled={guardando} onClick={() => irA(n - 1)}>Atrás</button>}
-            <button class={`btn ${ya || ultima ? 'btn-primario' : ''} bqn-seguir`} disabled={guardando}>{guardando ? 'Guardando…' : ultima ? 'Ver mi cromo' : ya ? 'Siguiente' : 'Saltar'}</button>
+            <button key={n} class={`btn ${ya || ultima ? 'btn-primario' : ''} bqn-seguir`} disabled={guardando}>{guardando ? 'Guardando…' : ultima ? 'Ver mi cromo' : ya ? 'Siguiente' : 'Saltar'}</button>
           </div>
         </div>
       </div>

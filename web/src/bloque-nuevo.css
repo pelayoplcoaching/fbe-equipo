@@ -154,10 +154,10 @@
 @media (max-width: 359px) { .bqn-resumen:not(#n#n#n#n#n) button { grid-template-columns: minmax(0, 1fr) auto; } .bqn-resumen:not(#n#n#n#n#n) .bqn-ico { display: none; } }
 
 /* ---------- Portada y enviado ---------- */
-.bqn-portada:not(#n#n#n#n#n) { position: relative; display: grid; align-content: center; justify-items: center; gap: var(--esp-20); padding: 0 var(--esp-24) calc(var(--esp-24) + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.bqn-portada:not(#n#n#n#n#n) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: var(--esp-20); padding: 0 var(--esp-24) calc(var(--esp-24) + env(safe-area-inset-bottom, 0px)); text-align: center; }
 .bqn-portada[data-escena]:not(#n#n#n#n#n) { align-content: end; }
 .bqn-escena:not(#n#n#n#n#n) { position: absolute; inset: calc(-3rem - env(safe-area-inset-top, 0px)) 0 0; width: 100%; height: calc(100% + 3rem + env(safe-area-inset-top, 0px)); object-fit: cover; object-position: 0 0; outline: 0; filter: none; }
-.bqn-portada-t:not(#n#n#n#n#n) { position: relative; display: grid; gap: var(--esp-12); justify-items: center; width: 100%; }
+.bqn-portada-t:not(#n#n#n#n#n) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-12); justify-items: center; width: 100%; }
 .bqn-portada-t:not(#n#n#n#n#n) p { margin: 0; max-width: 34ch; text-wrap: balance; }
 .bqn-portada-t:not(#n#n#n#n#n) .btn { width: 100%; max-width: 360px; margin-top: var(--esp-8); }
 .bqn-portada:not(#n#n#n#n#n) .bqn-barra { max-width: 320px; padding: 0; }
@@ -194,7 +194,7 @@
 .bqn-cromo:not(#n#n#n#n#n) ul { display: grid; gap: var(--esp-6); width: 100%; margin: var(--esp-4) 0 0; padding: var(--esp-10) 0 0; border-top: var(--filo-fino) solid color-mix(in srgb, var(--oro-200) 45%, transparent); list-style: none; }
 .bqn-cromo:not(#n#n#n#n#n) li { display: grid; grid-template-columns: var(--ico-18) minmax(0, 1fr); align-items: center; gap: var(--esp-8); font-size: var(--letra-14); font-weight: 600; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
 .bqn-cromo:not(#n#n#n#n#n) li svg { width: var(--ico-18); height: var(--ico-18); color: var(--oro-200); }
-.bqn-portada-t:not(#n#n#n#n#n) .fila { justify-content: center; }
+.bqn-portada-t:not(#n#n#n#n#n) .fila { flex-wrap: wrap; justify-content: center; }
 .bqn-portada-t:not(#n#n#n#n#n) .fila .btn { width: auto; margin: 0; }
 
 /* Lo que se mueve (una vez y en respuesta a un toque) va en BloquePiezas.jsx (animar): los @keyframes irian al arranque. La carta

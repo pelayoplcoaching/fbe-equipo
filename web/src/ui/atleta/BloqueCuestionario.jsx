@@ -266,7 +266,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
             {!enResumen && clave === 'ejercicios' && <Bandeja grupos={grupos} marcas={marcas} />}
             <div class="fila">
               {!cambiando && (enResumen ? !d.enviado : paso > 0) && <button type="button" class="btn" disabled={guardando} onClick={() => irAPaso(enResumen ? PASOS.length - 1 : paso - 1)}>Atrás</button>}
-              <button class="btn btn-primario" disabled={guardando}>{guardando ? 'Guardando…' : enResumen ? 'Enviar a tu coach' : cambiando ? 'Guardar' : 'Siguiente'}</button>
+              <button key={enResumen ? 'resumen' : `${paso}${cambiando}`} class="btn btn-primario" disabled={guardando}>{guardando ? 'Guardando…' : enResumen ? 'Enviar a tu coach' : cambiando ? 'Guardar' : 'Siguiente'}</button>
             </div>
           </div>
         </div>

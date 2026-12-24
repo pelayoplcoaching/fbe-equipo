@@ -31,7 +31,7 @@ export async function dibujarCromo({ nombre, lineas }) {
   // El lobo, encima de la franja del nombre
   const alto = lineas.length > 3 ? 700 : 780;
   if (lobo) x.drawImage(lobo, (W - alto) / 2, 140, alto, alto);
-  let y = 140 + alto + 70;
+  let y = 140 + alto + 92;
   x.fillStyle = '#FFFFFF'; x.textAlign = 'center';
   let t = 108; letra(820, t, 'expanded');
   while (x.measureText(nombre).width > W - 220 && t > 52) { t -= 4; letra(820, t, 'expanded'); }
