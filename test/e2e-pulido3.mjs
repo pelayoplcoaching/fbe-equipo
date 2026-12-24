@@ -453,7 +453,9 @@ export async function probarPulido3({ navegador, check, base = 'http://localhost
       const tarjeta = p.locator('button.tarjeta-atleta:visible').nth(2);
       const caja = await tarjeta.boundingBox();
       const punto = { clientX: caja.x + 40, clientY: caja.y + 20, pointerId: 7, pointerType: 'touch', bubbles: true };
-      await p.waitForTimeout(COMPARTIDAS);
+      // (lo que trajo la lista al abrirse vale 5 s para la ficha: en un ordenador rápido el toque caía dentro y salían 2
+      // consultas en vez de 6, porque lo demás ya estaba. Se cuenta con eso ya caducado)
+      await p.waitForTimeout(COMPARTIDAS); await adelantar(p, 6000);
       await vaciar(p);
       await tarjeta.dispatchEvent('pointerdown', punto);
       await tarjeta.dispatchEvent('pointermove', { ...punto, clientY: punto.clientY + 30 });
