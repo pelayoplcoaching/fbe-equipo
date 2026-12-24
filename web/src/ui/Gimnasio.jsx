@@ -26,6 +26,8 @@ export function BuscarGimnasio({ alElegir, alNoEsta = null, filtros = false, emp
   const hay = q.trim().length > 1 || cadena || provincia !== '';
   const xs = useMemo(() => (x && hay ? buscarGimnasios(x, q, { max: 40, cadena: cadena || null, provincia: provincia === '' ? null : Number(provincia) }) : []), [x, q, cadena, provincia]);
   useEffect(() => { if (!filtros) campo.current?.focus({ preventScroll: true }); }, []);
+  // (lo que puso como su gimnasio en el equipo, ya escrito; si así no sale ninguno, en blanco)
+  useEffect(() => { if (x && empieza && q === empieza && !buscarGimnasios(x, empieza, { max: 1 }).total) setQ(''); }, [x]);
   return (
     <div class="pila gim-buscar">
       <div class="buscador"><Icono n="buscar" />
@@ -106,8 +108,11 @@ const TITULO = { buscar: 'Busca tu gimnasio', ficha: 'Tu gimnasio', mano: 'Tu gi
 // alCambiar(d): lo guardado cada vez (null si lo quita). Se abre por lo que haya: su gimnasio o el buscador
 // deCamino: se abre desde otra pantalla (el cuestionario): al acabar de marcar se cierra sola
 export function HojaTuGimnasio({ alCerrar, alCambiar = null, inicial = undefined, deCamino = false }) {
-  const { backend, atleta, aviso } = useApp();
-  const suyo = useCarga(() => (inicial !== undefined ? Promise.resolve({ d: inicial }) : leerGimnasio(backend, atleta.id).then((d) => ({ d }))), [atleta.id]);
+  const { api, backend, atleta, aviso } = useApp();
+  const suyo = useCarga(async () => {
+    const d = inicial !== undefined ? inicial : await leerGimnasio(backend, atleta.id);
+    return { d, enEquipo: d ? '' : (await Promise.resolve(api.miembroComunidad?.()).catch(() => null))?.gimnasio || '' };
+  }, [atleta.id]);
   const [vista, setVista] = useState(null);           // buscar | ficha | mano | hay | mio
   const [d, setD] = useState(null);                   // lo guardado
   const [elegido, setElegido] = useState(null);       // el que está mirando, antes de decir que es el suyo
@@ -128,7 +133,7 @@ export function HojaTuGimnasio({ alCerrar, alCambiar = null, inicial = undefined
       <div class="pila gim-hoja" data-vista={vista || undefined}>
         {suyo.error ? <div class="error" role="alert">{suyo.error.message}</div> : !vista ? <Cargando /> : null}
         {error && <div class="error" role="alert">{error}</div>}
-        {vista === 'buscar' && <BuscarGimnasio alElegir={(g) => { setElegido(g); setVista('ficha'); }} alNoEsta={(q) => { setUltima(q); setVista('mano'); }} pie={<Fuentes />} />}
+        {vista === 'buscar' && <BuscarGimnasio empieza={d ? '' : suyo.datos?.enEquipo || ''} alElegir={(g) => { setElegido(g); setVista('ficha'); }} alNoEsta={(q) => { setUltima(q); setVista('mano'); }} pie={<Fuentes />} />}
         {vista === 'ficha' && elegido && (
           <>
             <h3 class="gim-nombre" ref={titulo} tabIndex={-1}>{elegido.nombre}</h3>
