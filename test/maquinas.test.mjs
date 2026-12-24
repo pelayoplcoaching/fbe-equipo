@@ -24,6 +24,7 @@ const V = json('web/src/datos/maquinas-version.json'), archivo = json(`web/maqui
 check(archivo.m.find((y) => y[0] === 'matrix-g7-s22')?.[4] === 'contractora inversa', 'la contractora Ultra de Matrix vale también para el hombro posterior (se ve en su foto)');
 check(archivo.m.find((y) => y[0] === 'hammer-plate-loaded-super-squat-press')?.[4] === 'prensa', 'la Super Squat Press de Hammer es una prensa: respaldo y dos plataformas para los pies (se ve en su foto)');
 check(archivo.m.find((y) => y[0] === 'matrix-mg-pl36')?.[4] === 'remo remo_t', 'el Lever Row de Matrix vale para el remo con apoyo y para el remo en T (se ve en su foto)');
+check(archivo.m.find((y) => y[0] === 'lifefitness-plate-loaded-calf-raise')?.[4] === 'gemelo_sentado', 'la Calf Raise de discos de Life Fitness es de gemelo sentado (se ve en su foto)');
 check(x.maquinas.length === V.n && V.n > 1200 && x.marcas.length === 10 && x.marcas.every((m) => m.n >= 50), `${V.n} máquinas de diez marcas`);
 check(readdirSync(`${raiz}web/maquinas`).filter((f) => f.startsWith('lista-')).length === 1, 'una sola versión de la lista');
 check(new Set(x.maquinas.map((y) => y.id)).size === V.n && x.maquinas.every((y) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(y.id) && y.nombre && y.tipos.every(tipoMaquina) && y.url.startsWith('https://')), 'cada una con su clave, su tipo y la página de su marca');
