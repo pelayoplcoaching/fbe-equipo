@@ -54,6 +54,10 @@ if (!demo) {
   copyFileSync(join(raiz, 'web/licencias/gimnasios.txt'), join(salida, 'licencias/gimnasios.txt'));
   mkdirSync(join(salida, 'gimnasios/p'), { recursive: true });
   for (const f of ['.', 'p'].flatMap((d) => readdirSync(join(raiz, 'web/gimnasios', d)).filter((n) => n.endsWith('.json')).map((n) => join(d, n)))) copyFileSync(join(raiz, 'web/gimnasios', f), join(salida, 'gimnasios', f));
+  // y el de máquinas (scripts/maquinas/unir.mjs), igual
+  mkdirSync(join(salida, 'maquinas'), { recursive: true });
+  for (const f of readdirSync(join(raiz, 'web/maquinas')).filter((n) => n.startsWith('lista-'))) copyFileSync(join(raiz, 'web/maquinas', f), join(salida, 'maquinas', f));
+  for (const d of ['maquinas/fotos', 'maquinas/fotos/mini']) if (existsSync(join(raiz, 'web', d))) { mkdirSync(join(salida, d), { recursive: true }); for (const f of readdirSync(join(raiz, 'web', d)).filter((n) => n.endsWith('.webp'))) copyFileSync(join(raiz, 'web', d, f), join(salida, d, f)); }
   // (0.371.1) la de la tabla francesa de alimentos (Ciqual, CC BY 4.0), de la que salen tres alimentos básicos
   copyFileSync(join(raiz, 'web/licencias/ciqual.txt'), join(salida, 'licencias/ciqual.txt'));
 }
@@ -152,7 +156,7 @@ ${marcadoPortada}
   // (y las de las rutinas de FBE Esencial, datos/imagenes-rutinas.json, las de sus tarjetas, datos/imagenes-esencial.json, y
   // las que solo salen dentro de una pantalla que se carga aparte, datos/imagenes-trozos.json: cada lista va con su trozo, no
   // con el arranque)
-  const listaImagenes = ['imagenes.json', 'imagenes-rutinas.json', 'imagenes-esencial.json', 'imagenes-trozos.json', 'imagenes-conceptos.json', 'imagenes-cuestionario.json', 'imagenes-basicos.json', 'imagenes-casa.json', 'imagenes-manual.json', 'imagenes-pegatinas.json'].flatMap((n) => Object.values(JSON.parse(readFileSync(join(raiz, 'web/src/datos', n), 'utf8'))).flatMap((x) => Object.values(x.archivos)));
+  const listaImagenes = ['imagenes.json', 'imagenes-rutinas.json', 'imagenes-esencial.json', 'imagenes-trozos.json', 'imagenes-conceptos.json', 'imagenes-cuestionario.json', 'imagenes-basicos.json', 'imagenes-casa.json', 'imagenes-manual.json', 'imagenes-pegatinas.json', 'imagenes-maquinas.json', 'imagenes-material.json'].flatMap((n) => Object.values(JSON.parse(readFileSync(join(raiz, 'web/src/datos', n), 'utf8'))).flatMap((x) => Object.values(x.archivos)));
   for (const f of listaImagenes) {
     if (!/^imagenes\/[a-z0-9-]+\/[a-z0-9-]+-\d+\.[0-9a-f]{8}\.webp$/.test(f)) throw new Error(`Imagen con un nombre que no toca: ${f}`);
     mkdirSync(join(salida, f, '..'), { recursive: true });
@@ -271,7 +275,7 @@ ${marcadoPortada}
   const NO_GUARDAR = new Set(ICONOS_EXTRA.filter((n) => n !== 'esencial.svg'));
   const soloInstalar = (f) => f.startsWith('arranque/') || f.startsWith('instalar/') || f.startsWith('puente/') || NO_GUARDAR.has(f);
   // (arranque.js, con su versión: así lo pide la página, y así tiene que estar guardado para abrir sin cobertura)
-  const precache = ['./', ...archivos.filter((f) => f !== 'index.html' && !f.startsWith('modelos/') && !f.startsWith('gimnasios/') && (!f.startsWith('imagenes/') || f.startsWith('imagenes/acceso/sin-conexion-')) && !soloDemo(f) && !deLaDemo(f) && !soloCoach(f) && !soloInstalar(f)).map((f) => (f === 'app.css' || f === 'app.js' || f === 'arranque.js' ? `${f}?v=${version}` : f))];
+  const precache = ['./', ...archivos.filter((f) => f !== 'index.html' && !f.startsWith('modelos/') && !f.startsWith('gimnasios/') && !f.startsWith('maquinas/') && (!f.startsWith('imagenes/') || f.startsWith('imagenes/acceso/sin-conexion-')) && !soloDemo(f) && !deLaDemo(f) && !soloCoach(f) && !soloInstalar(f)).map((f) => (f === 'app.css' || f === 'app.js' || f === 'arranque.js' ? `${f}?v=${version}` : f))];
   // (pulido 3.7) y la huella de cada archivo, para que al actualizar no se vuelva a descargar lo que no ha cambiado
   const coachArchivos = archivos.filter(soloCoach);
   const huellas = Object.fromEntries([...precache, ...coachArchivos].filter((u) => u !== 'config.js').map((u) => [u, createHash('sha256').update(readFileSync(join(salida, u === './' ? 'index.html' : u.split('?')[0]))).digest('hex')]));
@@ -283,7 +287,7 @@ ${marcadoPortada}
 
   const tam = (f) => (statSync(join(salida, f)).size / 1024).toFixed(0);
   console.log(`dist/ versión ${version}`);
-  for (const f of archivos.sort().filter((x) => !x.startsWith('gimnasios/p/'))) console.log(`  ${f.padEnd(44)} ${tam(f).padStart(5)} KB`);
+  for (const f of archivos.sort().filter((x) => !x.startsWith('gimnasios/p/') && !x.startsWith('maquinas/fotos/'))) console.log(`  ${f.padEnd(44)} ${tam(f).padStart(5)} KB`);
   const modelos = archivos.filter((f) => f.startsWith('modelos/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);
   console.log(`  (modelos/, que no se precarga: ${(modelos / 1048576).toFixed(1)} MB)`);
   const imagenes = archivos.filter((f) => f.startsWith('imagenes/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);

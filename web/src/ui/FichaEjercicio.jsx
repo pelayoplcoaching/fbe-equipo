@@ -18,6 +18,8 @@ import { fichaConContenido } from '../logica/guias.js';
 import { VideoYoutube } from './YouTube.jsx';
 import { esYoutube } from '../logica/youtube.js';
 import { queTrabaja } from '../logica/seleccion.js';
+import { perezoso } from './perezoso.jsx';
+const MaterialEjercicio = perezoso(() => import('./MaterialEjercicio.jsx'), 'MaterialEjercicio', { mientras: () => <Siluetas forma="lista" n={1} texto="Cargando el material" /> });
 
 // Ficha de un ejercicio (como en Strong o Hevy): gráficas por semana con rango, récords de 1 a 12
 // repeticiones (real frente a estimado), historial completo y la técnica si la hay.
@@ -33,7 +35,7 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
   const modelos = useCarga(() => api.videosModelo([ejercicio.id]).catch(() => []), [ejercicio.id]);
   const tecnica = !!(ejercicio.instrucciones || ejercicio.errores || ejercicio.video_url || modelos.datos?.length || conFicha);
   const [vista, setVista] = useState(inicial);
-  const pestanas = [['graficas', 'Gráficas'], ['records', 'Récords'], ['historial', 'Historial'], ...(tecnica ? [['tecnica', 'Técnica']] : [])];
+  const pestanas = [['graficas', 'Gráficas'], ['records', 'Récords'], ['historial', 'Historial'], ...(tecnica ? [['tecnica', 'Técnica']] : []), ['material', 'Material']];
   // (imágenes) si el ejercicio llega sin sus grupos (desde la vitrina de récords), los de sus series
   const gruposEj = ejercicio.grupos_musculares?.length ? ejercicio.grupos_musculares : (d?.series?.find((s) => s.grupos?.length)?.grupos || []);
   const grupos = gruposEj.map((g) => NOMBRE_GRUPO[g]).filter(Boolean).join(', ');
@@ -66,7 +68,8 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
       <QueTrabaja ejercicio={ejercicio} />
       <Pestanas opciones={pestanas} valor={vista} alCambiar={setVista} etiqueta="Ficha del ejercicio" clase="pestanas-ficha" idBase="fej" />
       <div class="pestana-panel" role="tabpanel" id="fej-panel" aria-labelledby={`fej-${vista}`} key={vista}>
-        {vista === 'tecnica' ? <Tecnica ejercicio={ejercicio} modelos={modelos.datos || []} fbe={conFicha ? fbe.datos : null} />
+        {vista === 'material' ? <MaterialEjercicio ejercicio={ejercicio} atletaId={atletaId} titulo={null} />
+          : vista === 'tecnica' ? <Tecnica ejercicio={ejercicio} modelos={modelos.datos || []} fbe={conFicha ? fbe.datos : null} />
           : h.cargando && !d ? <Siluetas forma="grafica" texto="Cargando el ejercicio" />
             : !d?.sesiones.length ? <Vacio icono="historial" imagen="vacio-historial" titulo="Aún no hay series de este ejercicio" />
               : vista === 'graficas' ? <Graficas d={d} nombre={ejercicio.nombre} compartir={compartir} />

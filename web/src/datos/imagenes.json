@@ -2298,6 +2298,28 @@
     },
     "color": "#493872"
   },
+  "cua-pendulum-squat": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cua-pendulum-squat-192.68c16f74.webp",
+      "512": "imagenes/ejercicio/cua-pendulum-squat-512.60c8a6b4.webp"
+    },
+    "color": "#3f2e66"
+  },
+  "cua-belt-squat": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cua-belt-squat-192.05d630b4.webp",
+      "512": "imagenes/ejercicio/cua-belt-squat-512.ed8f4df8.webp"
+    },
+    "color": "#413362"
+  },
   "cua-hatfield-squat": {
     "proporcion": [
       1,

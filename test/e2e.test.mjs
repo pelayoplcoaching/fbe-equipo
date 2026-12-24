@@ -7974,6 +7974,8 @@ if (parte('Los bloques nuevos de todos')) try {
   await probarBloquesNuevos({ navegador, check });
   const { probarGimnasios } = await import('./e2e-gimnasios.mjs');
   await probarGimnasios({ navegador, check });
+  const { probarMaquinas } = await import('./e2e-maquinas.mjs');
+  await probarMaquinas({ navegador, check });
 } catch (e) {
   fallos++;
   console.log('  ✗ los bloques nuevos:', e.message.split('\n').slice(0, 8).join('\n      '));

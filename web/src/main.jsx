@@ -105,6 +105,8 @@ import './analisis-auto.css';
 import './comunidad-1219.css';
 // (20/12/2026) los mensajes con la app oficial: la belleza del chat y del aviso dentro de la app (detras de todo: sin empates)
 import './mensajes-a.css';
+import './maquinas.css';
+import './material.css';
 import { App } from './ui/App.jsx';
 import { configurarRecuerdosGuardados, precargarRecuerdos } from './ui/comunes.jsx';
 import { aplicarTema } from './ui/ajustes.js';
