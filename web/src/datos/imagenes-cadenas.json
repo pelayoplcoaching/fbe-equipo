@@ -1,0 +1,365 @@
+{
+  "cadena-alitas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-alitas-96.f7148993.webp",
+      "192": "imagenes/cadenas/cadena-alitas-192.1b93fd16.webp"
+    },
+    "color": "#513726"
+  },
+  "cadena-alitas-barbacoa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-alitas-barbacoa-96.f1820cec.webp",
+      "192": "imagenes/cadenas/cadena-alitas-barbacoa-192.56c36d72.webp"
+    },
+    "color": "#462d25"
+  },
+  "cadena-aros-cebolla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-aros-cebolla-96.778f2ded.webp",
+      "192": "imagenes/cadenas/cadena-aros-cebolla-192.c3081c36.webp"
+    },
+    "color": "#5e3f23"
+  },
+  "cadena-arroz-tarrina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-arroz-tarrina-96.682898fb.webp",
+      "192": "imagenes/cadenas/cadena-arroz-tarrina-192.0bd6e865.webp"
+    },
+    "color": "#4d4842"
+  },
+  "cadena-bocadillo-pavo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-bocadillo-pavo-96.028afb6f.webp",
+      "192": "imagenes/cadenas/cadena-bocadillo-pavo-192.97149ceb.webp"
+    },
+    "color": "#5a452d"
+  },
+  "cadena-bocadillo-pollo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-bocadillo-pollo-96.caf83d0b.webp",
+      "192": "imagenes/cadenas/cadena-bocadillo-pollo-192.043b4475.webp"
+    },
+    "color": "#5b482d"
+  },
+  "cadena-bocadillo-pollo-barbacoa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-bocadillo-pollo-barbacoa-96.39dd055b.webp",
+      "192": "imagenes/cadenas/cadena-bocadillo-pollo-barbacoa-192.b55e17d3.webp"
+    },
+    "color": "#5b442a"
+  },
+  "cadena-bocadillo-teriyaki": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-bocadillo-teriyaki-96.f004bce8.webp",
+      "192": "imagenes/cadenas/cadena-bocadillo-teriyaki-192.c0bc9a5c.webp"
+    },
+    "color": "#5a4229"
+  },
+  "cadena-bocadillo-vegano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-bocadillo-vegano-96.afb19476.webp",
+      "192": "imagenes/cadenas/cadena-bocadillo-vegano-192.3801493c.webp"
+    },
+    "color": "#594325"
+  },
+  "cadena-champinones-plancha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-champinones-plancha-96.1c8e6243.webp",
+      "192": "imagenes/cadenas/cadena-champinones-plancha-192.8fd7a9d6.webp"
+    },
+    "color": "#3d2f24"
+  },
+  "cadena-ensalada-cesar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-ensalada-cesar-96.f6752d1c.webp",
+      "192": "imagenes/cadenas/cadena-ensalada-cesar-192.3730d80f.webp"
+    },
+    "color": "#544c35"
+  },
+  "cadena-ensalada-pollo-crujiente": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-ensalada-pollo-crujiente-96.3037d9a1.webp",
+      "192": "imagenes/cadenas/cadena-ensalada-pollo-crujiente-192.7630575d.webp"
+    },
+    "color": "#5a4626"
+  },
+  "cadena-ensalada-queso-cabra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-ensalada-queso-cabra-96.dd611b32.webp",
+      "192": "imagenes/cadenas/cadena-ensalada-queso-cabra-192.254c07c6.webp"
+    },
+    "color": "#493e2a"
+  },
+  "cadena-ensalada-verde": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-ensalada-verde-96.ea23fb34.webp",
+      "192": "imagenes/cadenas/cadena-ensalada-verde-192.af25a990.webp"
+    },
+    "color": "#423920"
+  },
+  "cadena-hamburguesa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-96.08faa1ff.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-192.61ec8312.webp"
+    },
+    "color": "#704f2f"
+  },
+  "cadena-hamburguesa-beicon": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-beicon-96.f5f04ccb.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-beicon-192.c6d2f238.webp"
+    },
+    "color": "#64442d"
+  },
+  "cadena-hamburguesa-completa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-completa-96.0dca6cd4.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-completa-192.592042d8.webp"
+    },
+    "color": "#614427"
+  },
+  "cadena-hamburguesa-doble": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-doble-96.529c999a.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-doble-192.a0120904.webp"
+    },
+    "color": "#65492d"
+  },
+  "cadena-hamburguesa-doble-queso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-doble-queso-96.08ddf3ce.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-doble-queso-192.bc0f177d.webp"
+    },
+    "color": "#714b28"
+  },
+  "cadena-hamburguesa-pollo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-pollo-96.af6274e7.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-pollo-192.86492df2.webp"
+    },
+    "color": "#684825"
+  },
+  "cadena-hamburguesa-queso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-queso-96.75bebe17.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-queso-192.3bc6e892.webp"
+    },
+    "color": "#785530"
+  },
+  "cadena-hamburguesa-vegetal": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-hamburguesa-vegetal-96.d3fea6c9.webp",
+      "192": "imagenes/cadenas/cadena-hamburguesa-vegetal-192.ada3eb9d.webp"
+    },
+    "color": "#5b4729"
+  },
+  "cadena-mazorca": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-mazorca-96.501c9bd7.webp",
+      "192": "imagenes/cadenas/cadena-mazorca-192.6261b071.webp"
+    },
+    "color": "#584725"
+  },
+  "cadena-nuggets": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-nuggets-96.d154951e.webp",
+      "192": "imagenes/cadenas/cadena-nuggets-192.1aac87b7.webp"
+    },
+    "color": "#614224"
+  },
+  "cadena-patatas-fritas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-patatas-fritas-96.fd8ddeee.webp",
+      "192": "imagenes/cadenas/cadena-patatas-fritas-192.1bd35544.webp"
+    },
+    "color": "#493b2a"
+  },
+  "cadena-pizza-4-quesos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-pizza-4-quesos-96.0c85464b.webp",
+      "192": "imagenes/cadenas/cadena-pizza-4-quesos-192.a4a00efb.webp"
+    },
+    "color": "#674e2f"
+  },
+  "cadena-pizza-barbacoa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-pizza-barbacoa-96.bdc15b6c.webp",
+      "192": "imagenes/cadenas/cadena-pizza-barbacoa-192.d91f26b4.webp"
+    },
+    "color": "#543b2a"
+  },
+  "cadena-pizza-hawaiana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-pizza-hawaiana-96.c6fdfa3b.webp",
+      "192": "imagenes/cadenas/cadena-pizza-hawaiana-192.81566568.webp"
+    },
+    "color": "#66472f"
+  },
+  "cadena-pizza-huerta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-pizza-huerta-96.80c992d7.webp",
+      "192": "imagenes/cadenas/cadena-pizza-huerta-192.fe4ae988.webp"
+    },
+    "color": "#593c28"
+  },
+  "cadena-pollo-frito": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-pollo-frito-96.9bd2d767.webp",
+      "192": "imagenes/cadenas/cadena-pollo-frito-192.b8f50928.webp"
+    },
+    "color": "#523827"
+  },
+  "cadena-sandwich-vegetal-queso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-sandwich-vegetal-queso-96.40290f24.webp",
+      "192": "imagenes/cadenas/cadena-sandwich-vegetal-queso-192.dbd65a37.webp"
+    },
+    "color": "#624525"
+  },
+  "cadena-tiras-pollo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/cadenas/cadena-tiras-pollo-96.afc791c4.webp",
+      "192": "imagenes/cadenas/cadena-tiras-pollo-192.b8313590.webp"
+    },
+    "color": "#5e3e21"
+  },
+  "cadenas-cabecera": {
+    "proporcion": [
+      11,
+      5
+    ],
+    "archivos": {
+      "480": "imagenes/cadenas/cadenas-cabecera-480.e4e6bc66.webp",
+      "960": "imagenes/cadenas/cadenas-cabecera-960.4104c0ed.webp"
+    },
+    "color": "#41382f"
+  }
+}

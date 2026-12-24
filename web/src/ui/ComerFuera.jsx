@@ -8,10 +8,20 @@ import { pautaDeSitio, CIERRE_FUERA } from '../logica/fuera-sitios.js';
 import { CADENAS, cadenaDeTexto, cadenaPorId, pautaDeCadena } from '../logica/cadenas-fuera.js';
 import { objetivoDelDia } from '../logica/nutricion.js';
 import { hoyISO } from '../logica/fechas.js';
+// (24/12/2026) la foto de cada plato de las cadenas (genéricas, sin marca: orientativas), con este trozo
+import { Imagen, hayImagen } from './Imagen.jsx';
+import { anadirImagenes } from '../logica/imagenes.js';
+import LISTA_CADENAS from '../datos/imagenes-cadenas.json';
+import FOTOS_CADENAS from '../datos/cadenas-fotos.json';
+anadirImagenes(LISTA_CADENAS);
 
 const cifra = (x) => <>{x.llega && <span class="cad-marca"><Icono n="hecho" /><span class="sr">Llega: </span></span>}<b class="cad-cifra-b">{x.proteina} g</b> prot. · {x.kcal.toLocaleString('es-ES')} kcal</>;
-const Platos = ({ xs }) => (
-  <ul class="cad-lista">{xs.map((x) => <li key={x.nombre} class="cad-fila"><span class="cad-nombre">{x.nombre}{x.sinCarne && <span class="cad-sin">sin carne</span>}</span>{x.kcal != null && <span class="cad-cifra">{cifra(x)}</span>}</li>)}</ul>
+const Platos = ({ xs, fotos }) => (
+  <ul class="cad-lista">{xs.map((x) => (
+    <li key={x.nombre} class="cad-fila">
+      {hayImagen(fotos?.[x.nombre]) && <span class="cad-marco" aria-hidden="true"><Imagen id={fotos?.[x.nombre]} tamanos="56px" inmediata /></span>}
+      <span class="cad-plato"><span class="cad-nombre">{x.nombre}{x.sinCarne && <span class="cad-sin">sin carne</span>}</span>{x.kcal != null && <span class="cad-cifra">{cifra(x)}</span>}</span>
+    </li>))}</ul>
 );
 
 // La pauta de una cadena. Las cifras, solo a quien cuenta kcal y sin antecedente de TCA (mientras no se sabe, sin ellas)
@@ -19,17 +29,17 @@ function PautaCadena({ cadena, g, conKcal, atletaId }) {
   const { api } = useApp();
   const tca = useCarga(() => (conKcal && api.esencialTca ? api.esencialTca(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId, conKcal]);
   const p = pautaDeCadena(cadena, { cifras: conKcal && !tca.cargando && tca.datos !== true, g });
-  const acompanar = p.acompanar.filter((x) => x.nombre);
+  const acompanar = p.acompanar.filter((x) => x.nombre), fotos = FOTOS_CADENAS[cadena.id];
   return (
     <section class="panel panel-pad pila-s pauta-fuera" aria-labelledby="pauta-fuera-t">
       <h3 id="pauta-fuera-t" class="h-panel">{p.titulo}</h3>
       <p class="peq">Lo que más proteína lleva para lo que suma{p.por ? <span class="terciario"> ({p.por})</span> : ''}:</p>
-      <Platos xs={p.platos} />
+      <Platos xs={p.platos} fotos={fotos} />
       {p.llega && <p class="peq cad-llega">{p.llega}</p>}
-      {acompanar.length > 0 && <><p class="peq">Para acompañar:</p><Platos xs={acompanar} /></>}
+      {acompanar.length > 0 && <><p class="peq">Para acompañar:</p><Platos xs={acompanar} fotos={fotos} /></>}
       <p class="peq">{p.consejo}</p>
       <p class="peq">{CIERRE_FUERA}</p>
-      <p class="mini terciario">{p.fuente} <a href={p.url} target="_blank" rel="noopener noreferrer">{p.tabla}<span class="sr"> (se abre fuera de la app)</span></a></p>
+      <p class="mini terciario">{p.fuente} <a href={p.url} target="_blank" rel="noopener noreferrer">{p.tabla}<span class="sr"> (se abre fuera de la app)</span></a>. Las fotos son orientativas.</p>
     </section>
   );
 }
@@ -79,6 +89,7 @@ export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = nul
         {opciones.length > 1 && <Segmentos etiqueta="Qué comida es" clase="plato-tomas" opciones={opciones.map((t) => [t, NOMBRE_TOMA[t]])} valor={laToma} alCambiar={(v) => v && setLaToma(v)} />}
         {conSitios && <Segmentos etiqueta="Qué tipo de sitio es" clase="plato-tomas plato-sitios" opciones={SITIOS} valor={sitio} alCambiar={(v) => setSitio(v || null)} />}
         {conSitios && sitio === 'cadena' && <Segmentos etiqueta="Qué cadena es" clase="plato-tomas plato-sitios" opciones={CADENAS.map((c) => [c.id, c.nombre])} valor={idCadena} alCambiar={(v) => setIdCadena(v || null)} />}
+        {conSitios && sitio === 'cadena' && !cadena && hayImagen('cadenas-cabecera') && <span class="cad-bandeja" aria-hidden="true"><Imagen id="cadenas-cabecera" tamanos="(min-width: 700px) 600px, 100vw" inmediata /></span>}
         <PautaFuera toma={laToma} plan={plan} tomas={tomas} sitio={conSitios && sitio !== 'cadena' ? sitio : null} cadena={cadena} atletaId={atletaId} />
         <label class="campo"><span class="etq">Dónde o qué <span class="terciario">(si quieres)</span></span>
           <input class="entrada" maxLength={120} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Cena con amigos, menú del día, boda…" /></label>

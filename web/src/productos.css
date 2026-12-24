@@ -149,10 +149,14 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 /* (10/12/2026, comer fuera por tipo de sitio) los cinco sitios, en filas que se parten: cada uno a su ancho, sin apretarse ni salirse de la hoja */
 .plato-sitios:not(#n) { display: flex; flex-wrap: wrap; }
 .plato-sitios:not(#n) > button { flex: 1 1 auto; min-height: 44px; white-space: nowrap; }
-/* (24/12/2026, comer fuera por cadenas) cada plato en una fila: el nombre y, a la derecha, su proteina y sus kcal */
+/* (24/12/2026, comer fuera por cadenas) cada plato en una fila: su foto (en su marco) y, al lado, el nombre con su proteina y sus kcal debajo */
 .cad-lista:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
-.cad-fila:not(#n) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--esp-2) var(--esp-12); padding: var(--esp-8) 0; border-top: var(--filo-fino) solid var(--linea); font-size: var(--letra-15); }
-.cad-nombre:not(#n) { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.cad-fila:not(#n) { display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-6) 0; border-top: var(--filo-fino) solid var(--linea); font-size: var(--letra-15); }
+.cad-marco:not(#n) { flex: none; width: 56px; height: 56px; border-radius: var(--r-s); overflow: hidden; }
+.cad-bandeja:not(#n) { display: block; border-radius: var(--r-16); overflow: hidden; }
+.cad-marco:not(#n) img, .cad-bandeja:not(#n) img { display: block; width: 100%; height: auto; background: var(--color-imagen); }
+.cad-plato:not(#n) { flex: 1; min-width: 0; display: grid; gap: var(--esp-2); }
+.cad-nombre:not(#n) { overflow-wrap: anywhere; }
 .cad-cifra:not(#n) { color: var(--tinta-2); font-size: var(--letra-14); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cad-cifra-b:not(#n) { color: var(--tinta); }
 .cad-sin:not(#n) { margin-inline-start: var(--esp-6); color: var(--tinta-2); font-size: var(--letra-13); }

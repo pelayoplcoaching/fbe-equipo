@@ -141,6 +141,8 @@ console.log('\nLa lista y la carpeta');
     // (9/12/2026) las fotos de la casa del recetario, con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-casa.json'), 'utf8')),
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-basicos.json'), 'utf8')),
+    // (24/12/2026) y las de comer fuera por cadenas (scripts/cadenas-fotos.py), con su hoja
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cadenas.json'), 'utf8')),
     // (14/12/2026) las del manual de la app (sus ilustraciones y las capturas de la demo), con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-manual.json'), 'utf8')),
     // (21/12/2026) las pegatinas del chat (scripts/pegatinas.py), con su panel

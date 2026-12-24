@@ -25,4 +25,14 @@ check(cadenaDeTexto("McDonald's")?.id === 'mcdonalds' && cadenaDeTexto('mcdonald
   const ui = readFileSync(new URL('../web/src/ui/ComerFuera.jsx', import.meta.url), 'utf8');
   check(/cifras: conKcal && !tca\.cargando && tca\.datos !== true/.test(ui), 'con antecedente de TCA (o mientras no se sabe), sin cifras');
 }
+console.log('\nLas fotos');
+{
+  const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url)), FOTOS = JSON.parse(lee('web/src/datos/cadenas-fotos.json')), LISTA = JSON.parse(lee('web/src/datos/imagenes-cadenas.json'));
+  const platos = CADENAS.flatMap((c) => [...c.platos, ...c.acompanar].map((x) => `${c.id}|${x[0]}`)), con = Object.entries(FOTOS).flatMap(([c, xs]) => Object.keys(xs).map((n) => `${c}|${n}`));
+  check(platos.slice().sort().join() === con.slice().sort().join(), `cada plato tiene la suya, y ninguna es de un plato que ya no está (${con.length})`);
+  const usadas = new Set(Object.values(FOTOS).flatMap((x) => Object.values(x)));
+  check([...usadas].every((id) => LISTA[id]?.proporcion.join() === '1,1' && Object.keys(LISTA[id].archivos).join() === '96,192') && Object.keys(LISTA).every((id) => usadas.has(id) || id === 'cadenas-cabecera'), `las ${usadas.size} fotos, cuadradas, a 96 y 192, y no sobra ninguna`);
+  const ui = lee('web/src/ui/ComerFuera.jsx').toString();
+  check(/Las fotos son orientativas\./.test(ui) && !/imagenes-cadenas|cadenas-fotos/.test(lee('web/src/main.jsx') + lee('web/src/datos/lista-imagenes.js')), 'dice que son orientativas, y viajan con la hoja, no al abrir la app');
+}
 console.log(`\n${ok} correctas, ${fallos} fallidas`); process.exit(fallos ? 1 : 0);
