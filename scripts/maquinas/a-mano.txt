@@ -1,6 +1,6 @@
 # Las marcas que no dejan leer su web (Technogym y Panatta), y las que solo dan una lista (Precor y BH Fitness): nombre y código de
 # cada máquina, de los catálogos publicados. Solo máquinas: ni bancos, ni racks, ni cardio.
-# «= marca | serie | placas, discos o cable | página de la serie en la web de la marca». Debajo, una por línea: código y nombre (o solo «- nombre»).
+# «= marca | serie | placas, discos o cable | página de la serie en la web de la marca». Debajo, una por línea: código y nombre (o solo «- nombre») y, si se sabe, su propia página.
 
 = technogym | Pure Strength | discos | https://www.technogym.com/en-INT/category/pure-strength/
 MG05 Chest Press
@@ -13,18 +13,18 @@ MG25 Low Row
 MG30 Row
 PG12 T-Bar Row
 MG60 Biceps
-MG50 Leg Press
-MG75 Linear Leg Press
+MG50 Leg Press https://www.technogym.com/en-INT/product/pure-strength-leg-press_MG50.html
+MG75 Linear Leg Press https://www.technogym.com/en-US/product/pure-strength-linear-leg-press_MG75.html
 MG86 Belt Squat
-MG85 Hack Squat
+MG85 Hack Squat https://www.technogym.com/en-US/product/pure-strength-hack-squat_MG8500-NBGJV0.html
 MG87 Deadlift
 MG65 Leg Extension
 MG70 Standing Leg Curl
 MG45 Calf
 MG46 Seated Calf
 MG40 Rear Kick
-MG80 Hip Thrust
-MG95 Standing Abductor
+MG80 Hip Thrust https://www.technogym.com/en-INT/product/pure-strength-hip-thrust_MG80.html
+MG95 Standing Abductor https://www.technogym.com/en-US/product/pure-strength-standing-abductor_MG95.html
 MG55 Seated Dip
 PG02 GHD Bench
 
@@ -61,15 +61,15 @@ MNWP Pulley
 MNLP Lat Machine
 MNVP Pulldown
 MNGP Vertical Traction
-MNAP Leg Press
-MNJP Leg Extension
-MNIP Leg Curl
+MNAP Leg Press https://www.technogym.com/gb/leg-press-selection-900.html
+MNJP Leg Extension https://www.technogym.com/en-INT/product/selection-900-leg-extension_MNJP.html
+MNIP Leg Curl https://www.technogym.com/en-CH/product/selection-900-leg-curl_MNIP.html
 MNUP Prone Leg Curl
 MN5P Standing Calf
 MN4P Glute Press
 MN2P Hip Thrust
 MNDP Multi Hip
-MNPP Abductor
+MNPP Abductor https://www.technogym.com/en-INT/product/selection-900-abductor_MNPP.html
 MNQP Adductor
 MNBP Abdominal Crunch
 MNZP Total Abdominal

@@ -57,7 +57,7 @@ if (!demo) {
   // y el de máquinas (scripts/maquinas/unir.mjs), igual
   mkdirSync(join(salida, 'maquinas'), { recursive: true });
   for (const f of readdirSync(join(raiz, 'web/maquinas')).filter((n) => n.startsWith('lista-'))) copyFileSync(join(raiz, 'web/maquinas', f), join(salida, 'maquinas', f));
-  if (existsSync(join(raiz, 'web/maquinas/fotos'))) { mkdirSync(join(salida, 'maquinas/fotos'), { recursive: true }); for (const f of readdirSync(join(raiz, 'web/maquinas/fotos')).filter((n) => n.endsWith('.webp'))) copyFileSync(join(raiz, 'web/maquinas/fotos', f), join(salida, 'maquinas/fotos', f)); }
+  for (const d of ['maquinas/fotos', 'maquinas/fotos/mini']) if (existsSync(join(raiz, 'web', d))) { mkdirSync(join(salida, d), { recursive: true }); for (const f of readdirSync(join(raiz, 'web', d)).filter((n) => n.endsWith('.webp'))) copyFileSync(join(raiz, 'web', d, f), join(salida, d, f)); }
   // (0.371.1) la de la tabla francesa de alimentos (Ciqual, CC BY 4.0), de la que salen tres alimentos básicos
   copyFileSync(join(raiz, 'web/licencias/ciqual.txt'), join(salida, 'licencias/ciqual.txt'));
 }

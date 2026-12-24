@@ -18,7 +18,9 @@ ul.maq-filas:not(#n#n#n) { margin: 0; padding: 0; list-style: none; }
 .maq-ej:not(#n#n#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-6) 0; border: 0; background: none; color: var(--tinta); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
 .maq-mini:not(#n#n#n) { display: block; width: 44px; height: 44px; border-radius: var(--r-10); object-fit: cover; background: var(--morado-suave); }
 .maq-fila:not(#n#n#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-8) 0; border: 0; background: none; color: var(--tinta); text-align: start; cursor: pointer; }
+.maq-con-foto:not(#n#n#n) { grid-template-columns: 84px minmax(0, 1fr) auto; }
+.maq-mini-foto:not(#n#n#n) { display: block; width: 84px; height: 66px; border-radius: var(--r-10); object-fit: cover; }
 ul.maq-suelta:not(#n#n#n) { padding-inline: var(--esp-14); }
-.maq-fila:not(#n#n#n) > span:first-child { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
+.maq-nombre:not(#n#n#n) { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
 .maq-ej:not(#n#n#n) > svg, .maq-fila:not(#n#n#n) > svg { width: var(--ico-20); height: var(--ico-20); color: var(--tinta-3); }
 .maq-otras:not(#n#n#n) { justify-self: start; }

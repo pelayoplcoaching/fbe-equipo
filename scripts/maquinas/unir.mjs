@@ -90,7 +90,7 @@ let de = null;
 for (const l of readFileSync(join(aqui, 'a-mano.txt'), 'utf8').split('\n')) {
   if (!l.trim() || l.startsWith('#')) continue;
   if (l.startsWith('= ')) { de = l.slice(2).split(' | '); continue; }
-  const [, cod, n] = /^(\S+) (.+)$/.exec(l.trim()); mete(de[0], de[1], n, de[2], de[3], cod === '-' ? null : cod);
+  const [, cod, n, suya] = /^(\S+) (.+?)(?: (https:\/\/\S+))?$/.exec(l.trim()); mete(de[0], de[1], n, de[2], suya || de[3], cod === '-' ? null : cod);
 }
 
 // Un «Leg Curl» a secas: si en su serie hay otro que dice «tumbado», es el sentado; y al revés. Si no, no se sabe (y se dice)
@@ -114,7 +114,7 @@ for (const f of readdirSync(join(raiz, 'web/maquinas')).filter((x) => x.startsWi
 const dirFotos = join(raiz, 'web/maquinas/fotos'), fotos = {};
 if (existsSync(dirFotos)) {
   const c = existsSync(join(dirFotos, 'creditos.json')) ? JSON.parse(readFileSync(join(dirFotos, 'creditos.json'), 'utf8')) : {};
-  for (const f of readdirSync(dirFotos).filter((x) => x.endsWith('.webp'))) { const k = f.slice(0, -5); if (!vistos.has(k)) throw new Error(`la foto ${f} no es de ninguna máquina`); if (!c[k]) throw new Error(`falta de quién es la foto ${f}`); fotos[k] = c[k]; }
+  for (const f of readdirSync(dirFotos).filter((x) => x.endsWith('.webp'))) { const k = f.slice(0, -5); if (!vistos.has(k)) throw new Error(`la foto ${f} no es de ninguna máquina`); if (!c[k]) throw new Error(`falta de quién es la foto ${f}`); if (!existsSync(join(dirFotos, 'mini', f))) throw new Error(`falta la pequeña de ${f}`); fotos[k] = c[k]; }
 }
 writeFileSync(join(raiz, `web/maquinas/lista-${V}.json`), JSON.stringify({ v: V, marcas: MARCAS, series, urls, fotos, m }));
 writeFileSync(join(raiz, 'web/src/datos/maquinas-version.json'), `${JSON.stringify({ v: V, n: m.length })}\n`);

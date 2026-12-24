@@ -1,6 +1,6 @@
 // (24/12/2026, encargo de Pelayo) Una máquina, en pantalla: qué ejercicios de la biblioteca se hacen en ella (se abren desde aquí) y qué
 // modelos hay de cada marca, con el enlace a su página. La usan la biblioteca del coach y «Tu gimnasio», donde quien entrena dice cuál es
-// la suya. Los nombres son los de cada marca; sus fotos, en su web. Lógica en logica/maquinas.js.
+// la suya. Los nombres son los de cada marca; las fotos, las que manda Pelayo, y las demás en la web de cada marca. Lógica en logica/maquinas.js.
 import { useMemo, useState } from 'preact/hooks';
 import { useCarga, Hoja, Icono, Cargando } from './comunes.jsx';
 import { Imagen } from './Imagen.jsx';
@@ -71,9 +71,11 @@ function ModelosDe({ carga: c, tipos, elegida, alElegir, alVer }) {
 // suelta: dentro de una tarjeta. marcaDe(y): su marca, cuando salen de varias
 export const Modelos = ({ xs, elegida = null, marcaDe = null, suelta = false, alVer }) => <ul class={`maq-filas maq-lista${suelta ? ' maq-suelta' : ''}`}>{xs.map((y) => <FilaModelo key={y.id} y={y} marca={marcaDe?.(y) || ''} suya={elegida === y.id} alVer={() => alVer(y)} />)}</ul>;
 function FilaModelo({ y, marca, suya, alVer }) {
+  const foto = fotoMaquina(y, true);
   return (
-    <li><button type="button" class="maq-fila" data-maq={y.id} onClick={() => { vibrar('elegir'); alVer(); }}>
-      <span><strong>{y.nombre}</strong>{deQue(y, marca) && <span class="peq secundario">{deQue(y, marca)}</span>}</span>{suya ? <span class="chip"><Icono n="hecho" /> La tuya</span> : <Icono n="derecha" />}
+    <li><button type="button" class={`maq-fila${foto ? ' maq-con-foto' : ''}`} data-maq={y.id} onClick={() => { vibrar('elegir'); alVer(); }}>
+      {foto && <img class="maq-mini-foto" src={foto} alt="" width="84" height="66" loading="lazy" />}
+      <span class="maq-nombre"><strong>{y.nombre}</strong>{deQue(y, marca) && <span class="peq secundario">{deQue(y, marca)}</span>}</span>{suya ? <span class="chip"><Icono n="hecho" /> La tuya</span> : <Icono n="derecha" />}
     </button></li>
   );
 }

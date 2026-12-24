@@ -13,4 +13,4 @@ export function cargarMaquinas() {
   if (!lista) { lista = traer(`${LISTA}.json`).then(abrirMaquinas); lista.catch(() => { lista = null; }); }
   return lista;
 }
-export const fotoMaquina = (y) => (y?.foto && RAIZ ? `${RAIZ}fotos/${y.id}.webp?v=${VERSION.v}` : null);
+export const fotoMaquina = (y, mini = false) => (y?.foto && RAIZ ? `${RAIZ}fotos/${mini ? 'mini/' : ''}${y.id}.webp?v=${VERSION.v}` : null);

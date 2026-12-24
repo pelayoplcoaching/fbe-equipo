@@ -1,6 +1,6 @@
 // El directorio de máquinas (24/12/2026): de qué tipo es cada una por su nombre (scripts/maquinas/tipos.mjs), la lista publicada
 // (web/maquinas/), el buscador y qué ejercicios de la biblioteca se hacen en ellas (logica/maquinas.js).
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { tiposDe } from '../scripts/maquinas/tipos.mjs';
 import { TIPOS_MAQUINA, ZONAS_MAQUINA, abrirMaquinas, buscarMaquinas, ejerciciosDe, imagenMaquina, porZonas, tipoMaquina, tiposDeEquipo } from '../web/src/logica/maquinas.js';
 import { EQUIPO, conLoDeOtros, limpiarGimnasio } from '../web/src/logica/gimnasios.js';
@@ -22,7 +22,9 @@ const V = json('web/src/datos/maquinas-version.json'), archivo = json(`web/maqui
 check(x.maquinas.length === V.n && V.n > 1200 && x.marcas.length === 10 && x.marcas.every((m) => m.n >= 50), `${V.n} máquinas de diez marcas`);
 check(readdirSync(`${raiz}web/maquinas`).filter((f) => f.startsWith('lista-')).length === 1, 'una sola versión de la lista');
 check(new Set(x.maquinas.map((y) => y.id)).size === V.n && x.maquinas.every((y) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(y.id) && y.nombre && y.tipos.every(tipoMaquina) && y.url.startsWith('https://')), 'cada una con su clave, su tipo y la página de su marca');
-check(x.maquinas.every((y) => !y.foto) || Object.values(archivo.fotos).every((c) => c.length > 2), 'ninguna foto sin decir de quién es');
+const conFoto = x.maquinas.filter((y) => y.foto), hay = (d) => new Set(readdirSync(`${raiz}web/maquinas/fotos/${d}`).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
+check(conFoto.length === Object.keys(archivo.fotos).length && conFoto.length >= 9 && conFoto.every((y) => y.foto.length > 2 && hay('').has(y.id) && hay('mini').has(y.id)) && hay('').size === conFoto.length && hay('mini').size === conFoto.length, `${conFoto.length} con foto: la grande, la pequeña y de quién es`);
+check([...hay('')].every((k) => statSync(`${raiz}web/maquinas/fotos/${k}.webp`).size < 90e3 && statSync(`${raiz}web/maquinas/fotos/mini/${k}.webp`).size < 9e3), 'y ligeras');
 check(!/<|&[a-z]+;|®|™/.test(JSON.stringify(archivo.m)), 'nombres limpios');
 const zonas = porZonas(x), enPantalla = zonas.flatMap((z) => z.tipos.map((k) => k.clave));
 check(enPantalla.length === TIPOS_MAQUINA.length && zonas.length === ZONAS_MAQUINA.length && porZonas(x, 'technogym').flatMap((z) => z.tipos).every((k) => x.maquinas.some((y) => y.marca === 'technogym' && y.tipos.includes(k.clave))), 'todos los tipos tienen alguna, y por marca salen los suyos');
