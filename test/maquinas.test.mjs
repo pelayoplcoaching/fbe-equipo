@@ -21,6 +21,7 @@ check(t('Glute Trainer') === 'hipthrust' && t('Glute Press') === 'patada', 'la �
 
 console.log('\nLa lista publicada');
 const V = json('web/src/datos/maquinas-version.json'), archivo = json(`web/maquinas/lista-${V.v}.json`), x = abrirMaquinas(archivo);
+check(archivo.m.find((y) => y[0] === 'matrix-g7-s22')?.[4] === 'contractora inversa', 'la contractora Ultra de Matrix vale también para el hombro posterior (se ve en su foto)');
 check(x.maquinas.length === V.n && V.n > 1200 && x.marcas.length === 10 && x.marcas.every((m) => m.n >= 50), `${V.n} máquinas de diez marcas`);
 check(readdirSync(`${raiz}web/maquinas`).filter((f) => f.startsWith('lista-')).length === 1, 'una sola versión de la lista');
 check(new Set(x.maquinas.map((y) => y.id)).size === V.n && x.maquinas.every((y) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(y.id) && y.nombre && y.tipos.every(tipoMaquina) && y.url.startsWith('https://')), 'cada una con su clave, su tipo y la página de su marca');

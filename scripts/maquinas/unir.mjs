@@ -49,6 +49,7 @@ for (const u of new Set([...MATRIX].map((x) => x.replace(/#.*/, '')).filter((x) 
   if (m[1] === 'free-weights' && !/smith|glute-ham/.test(m[2])) continue;
   if (p[1] === 'g7' && /^s\d+b$/.test(p[2])) continue;   // (la misma sin pantalla)
   const cod = `${p[1]}-${p[2]}`.toUpperCase();
+  if (cod === 'G7-S22') p[4] = 'pectoral-fly-rear-delt';   // (en la web dice solo «pectoral fly», pero su pegatina pone las dos)
   mete('matrix', SERIE_MATRIX[p[1]], titulo(p[4].replace(/-/g, ' ').replace('tbar', 't-bar').replace(/^(18|30)$/, 'functional trainer')).replace(/(Pectoral Fly) (Rear Delt)|(Leg Extension) (Leg Curl|Seated Leg Curl)|(Lat Pulldown) (Seated Row)|(Bicep) (Tricep)|(Abdominal) (Back Extension)|(Leg Press) (Calf Press)|(Hip Abductor) (Adductor)/, (x, ...g) => g.slice(0, 14).filter(Boolean).join(' / ')),
     m[1] === 'plate-loaded' ? 'discos' : m[1] === 'multi-station' ? 'cable' : m[1] === 'single-station' ? 'placas' : null, (MATRIX.has(u.replace('/eng/', '/esp/')) ? u.replace('/eng/', '/esp/') : u).replace('http://', 'https://'), cod);
 }
