@@ -18,7 +18,8 @@ function guardar(clave, ops) {
 // Errores que no son culpa de la operación: sin conexión, o la sesión ha caducado o no hay sesión
 export const esTemporal = (e) => !!e?.sinConexion || e?.status === 401 || /jwt|not authenticated|refresh token|sesi\u00f3n ha caducado/i.test(e?.message || '');
 
-export function crearCola(api, { clave = 'fbe-cola-v1', claveRechazos = 'fbe-cola-rechazadas-v1' } = {}) {
+// mas: otras operaciones, { tipo: (op) => promesa } (main.jsx: los ajustes de las máquinas, que no van en el arranque)
+export function crearCola(api, { clave = 'fbe-cola-v1', claveRechazos = 'fbe-cola-rechazadas-v1', mas = {} } = {}) {
   let ops = leer(clave);
   const oyentes = new Set();
   const oyentesRechazo = new Set();
@@ -42,6 +43,7 @@ export function crearCola(api, { clave = 'fbe-cola-v1', claveRechazos = 'fbe-col
     if (op.tipo === 'comida') return api.cambiarMenu({ id: op.datos.id }, { hecho: !!op.datos.hecho });
     if (op.tipo === 'habito') return api.apuntarHabito(op.datos.habito_id, op.datos.fecha, op.datos.valor ?? null);
     if (op.tipo === 'peso') return api.guardarPeso(op.atletaId, op.datos.fecha, op.datos.kg);
+    if (Object.hasOwn(mas, op.tipo)) return mas[op.tipo](op);
     throw new Error('Operación desconocida');
   }
 

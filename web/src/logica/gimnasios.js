@@ -69,11 +69,17 @@ export function sePuedeAlli(nombre, g) {
   return !pide.length || pide.some((op) => op.every((k) => g.hay.includes(k)));
 }
 // Lo que falta allí para ese ejercicio → «hack squat», «péndulo o belt squat», '' si no falta nada
-export function faltaAlli(nombre, g) {
-  if (sePuedeAlli(nombre, g)) return '';
-  const xs = [...new Set(pideAlGimnasio(nombre).flatMap((op) => op.filter((k) => !g.hay.includes(k))))].map((k) => (k === 'ghd' ? 'GHD' : NOMBRE_EQUIPO[k].toLowerCase()));
+export function faltaAlli(nombre, g) { return Array.isArray(g?.hay) ? faltaDe(pideAlGimnasio(nombre), g.hay) : ''; }
+// (lo mismo, con lo que pide ya sabido: logica/alli.js lo mira en la lista de material)
+export function faltaDe(pide, hay) {
+  if (!pide.length || pide.some((op) => op.every((k) => hay.includes(k)))) return '';
+  const xs = [...new Set(pide.flatMap((op) => op.filter((k) => !hay.includes(k))))].map((k) => (k === 'ghd' ? 'GHD' : NOMBRE_EQUIPO[k].toLowerCase()));
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} o ${xs.at(-1)}`;
 }
+// (24/12/2026) Los de máquinas que casi ningún gimnasio tiene y que no están entre las casillas de «Tu gimnasio»: no se sabe si las hay,
+// así que nada los propone solo (el bloque de enero no los estrena). Quien ya los hace o los pide, sigue con ellos
+const POCO_COMUN = /\bzancadas en maquina\b|\bpress declinado en maquina\b|\bviking press\b|\bencogimientos en maquina\b|\bpeso muerto en maquina\b|\btibial en maquina\b|\brotacion de tronco en maquina\b|\bcuello en maquina\b|\bagarre en maquina\b|\bjammer\b/;
+export const esPocoComun = (nombre) => POCO_COMUN.test(normal(nombre || ''));
 // Si él no ha marcado qué hay y otro atleta que entrena allí sí, vale lo del otro (el último que lo miró): solo lo ve el coach.
 // otros: los gimnasios de los demás → el suyo, con { deOtro: true } si lo que hay lo ha marcado otro
 export function conLoDeOtros(g, otros = []) {
@@ -82,13 +88,15 @@ export function conLoDeOtros(g, otros = []) {
   return o ? { ...g, hay: o.hay, ...(o.maquinas ? { maquinas: o.maquinas } : {}), mancuernas_kg: o.mancuernas_kg, mirado: o.mirado, deOtro: true } : g;
 }
 // Para el coach, al programar: la primera alternativa suya que allí sí se puede hacer (alternativas: ids de la biblioteca) → nombre | null
-export function alternativaAlli(e, porId = {}, g) {
-  return (e?.alternativas || []).map((id) => porId[id]).find((a) => a && a.activo !== false && sePuedeAlli(a.nombre, g))?.nombre || null;
+// pide(ejercicio): lo que pide a un gimnasio (de serie, por su nombre; el editor le pasa la lista de material, logica/alli.js: pideAlli)
+const porNombre = (e) => pideAlGimnasio(e?.nombre);
+export function alternativaAlli(e, porId = {}, g, pide = porNombre) {
+  return (e?.alternativas || []).map((id) => porId[id]).find((a) => a && a.activo !== false && !(Array.isArray(g?.hay) && faltaDe(pide(a), g.hay)))?.nombre || null;
 }
 // «En su gimnasio no hay péndulo.» («…: puede hacer Hack squat.»), o '' si se puede
-export function avisoAlli(e, porId, g) {
-  const f = faltaAlli(e?.nombre, g); if (!f) return '';
-  const a = porId ? alternativaAlli(e, porId, g) : null;
+export function avisoAlli(e, porId, g, pide = porNombre) {
+  const f = Array.isArray(g?.hay) ? faltaDe(pide(e), g.hay) : ''; if (!f) return '';
+  const a = porId ? alternativaAlli(e, porId, g, pide) : null;
   return `${g.deOtro ? `En su gimnasio no hay ${f}, según otro atleta` : `En su gimnasio no ha marcado ${f}`}${a ? `. Allí sí puede: ${a}` : ''}.`;
 }
 

@@ -10,50 +10,6 @@
     },
     "color": "#45346c"
   },
-  "maq-antebrazo": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-antebrazo-192.3b2c7546.webp",
-      "512": "imagenes/maquina/maq-antebrazo-512.12243a75.webp"
-    },
-    "color": "#3b2e5f"
-  },
-  "maq-cuello": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-cuello-192.cad69019.webp",
-      "512": "imagenes/maquina/maq-cuello-512.9c70c53f.webp"
-    },
-    "color": "#422c6d"
-  },
-  "maq-encogimientos": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-encogimientos-192.0babdb61.webp",
-      "512": "imagenes/maquina/maq-encogimientos-512.2cad7ad1.webp"
-    },
-    "color": "#463275"
-  },
-  "maq-jammer": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-jammer-192.63f7667e.webp",
-      "512": "imagenes/maquina/maq-jammer-512.056daed6.webp"
-    },
-    "color": "#3d2a61"
-  },
   "maq-multihip": {
     "proporcion": [
       1,
@@ -75,17 +31,6 @@
       "512": "imagenes/maquina/maq-multipress-512.2ff37fce.webp"
     },
     "color": "#473765"
-  },
-  "maq-pesomuerto": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-pesomuerto-192.9a6ed8dc.webp",
-      "512": "imagenes/maquina/maq-pesomuerto-512.cfe526a2.webp"
-    },
-    "color": "#422e6f"
   },
   "maq-prensa-sentado": {
     "proporcion": [
@@ -109,17 +54,6 @@
     },
     "color": "#403266"
   },
-  "maq-press-declinado": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-press-declinado-192.364d33d8.webp",
-      "512": "imagenes/maquina/maq-press-declinado-512.fb16bc09.webp"
-    },
-    "color": "#482e74"
-  },
   "maq-remo-alto": {
     "proporcion": [
       1,
@@ -131,39 +65,6 @@
     },
     "color": "#3e2b66"
   },
-  "maq-tibial": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-tibial-192.a178e716.webp",
-      "512": "imagenes/maquina/maq-tibial-512.e76b1075.webp"
-    },
-    "color": "#41306e"
-  },
-  "maq-torso": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-torso-192.c05b1295.webp",
-      "512": "imagenes/maquina/maq-torso-512.9de1c240.webp"
-    },
-    "color": "#4a3772"
-  },
-  "maq-viking": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-viking-192.bf1cb267.webp",
-      "512": "imagenes/maquina/maq-viking-512.bfe07381.webp"
-    },
-    "color": "#463171"
-  },
   "maq-vsquat": {
     "proporcion": [
       1,
@@ -174,16 +75,5 @@
       "512": "imagenes/maquina/maq-vsquat-512.4c745503.webp"
     },
     "color": "#3f3161"
-  },
-  "maq-zancada": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/maquina/maq-zancada-192.406b746a.webp",
-      "512": "imagenes/maquina/maq-zancada-512.1bc8673d.webp"
-    },
-    "color": "#3f2b6a"
   }
 }

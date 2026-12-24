@@ -27,18 +27,18 @@ check(['diseno.css', 'perfil.css'].every((f) => ['antebrazo', 'aductores', 'lumb
 console.log('\nLa ampliación (demo)');
 const G = new Set(claves), T = new Set(['basico', 'multiarticular', 'aislamiento']);
 const nombres = AMP.map((e) => e.nombre);
-check(AMP.length === 155 && new Set(nombres.map((n) => n.toLowerCase())).size === 155, '155 ejercicios nuevos, sin repetir');
+check(AMP.length === 165 && new Set(nombres.map((n) => n.toLowerCase())).size === 165, '165 ejercicios nuevos, sin repetir (155 y, el 24/12/2026, los diez de las máquinas que no tenían ninguno)');
 const viejos = new Set(GEN.map((e) => e.nombre.toLowerCase()));
-check(nombres.every((n) => !viejos.has(n.toLowerCase())) && BIBLIOTECA_BASE.length === GEN.length + 155, `ninguno repite uno de los ${GEN.length} de siempre (total en la demo: ${BIBLIOTECA_BASE.length})`);
+check(nombres.every((n) => !viejos.has(n.toLowerCase())) && BIBLIOTECA_BASE.length === GEN.length + 165, `ninguno repite uno de los ${GEN.length} de siempre (total en la demo: ${BIBLIOTECA_BASE.length})`);
 check(AMP.every((e) => e.grupos_musculares.every((g) => G.has(g)) && e.tipo.length && e.tipo.every((t) => T.has(t)) && e.rango_reps), 'todos con grupos válidos, tipo y rango de repeticiones');
 const todos = new Set(BIBLIOTECA_BASE.map((e) => e.nombre));
-check(AMP.every((e) => e.alternativas.length >= 1 && e.alternativas.every((a) => todos.has(a) && a !== e.nombre)), 'las alternativas existen en la biblioteca (y ninguno es alternativa de sí mismo)');
+check(AMP.every((e) => (e.alternativas.length >= 1 || /cuello/.test(e.nombre)) && e.alternativas.every((a) => todos.has(a) && a !== e.nombre)), 'las alternativas existen en la biblioteca (y ninguno es alternativa de sí mismo)');
 check(AMP.every((e) => !('instrucciones' in e) && !('errores' in e) && !('video_url' in e)), 'la técnica no va en el repositorio');
 const sinGrupo = AMP.filter((e) => !e.grupos_musculares.length).map((e) => e.nombre);
 // Los secundarios siguen el criterio de scripts/grupos-revisados.mjs: lo que solo estabiliza no cuenta
 const gr = (n) => AMP.find((e) => e.nombre === n).grupos_musculares.join();
 check(gr('Peso muerto sumo con barra') === 'gluteo,aductores,isquiotibiales' && gr('Buenos días con barra') === 'isquiotibiales,gluteo' && gr('Remo con goma sentado') === 'espalda,biceps,deltoides' && gr('Paseo de maleta con mancuerna') === 'abdominales' && AMP.filter((e) => e.grupos_musculares.includes('lumbares')).every((e) => e.grupos_musculares[0] === 'lumbares'), 'los secundarios, con el criterio de siempre: la espalda de una bisagra o el tronco de un paseo no cuentan; lumbares, solo donde la columna se mueve');
-check(sinGrupo.length === 3 && sinGrupo.every((n) => /^Rotación externa/.test(n)), 'sin grupo, solo las rotaciones externas de hombro (no cuentan como series de deltoides)');
+check(sinGrupo.length === 4 && sinGrupo.every((n) => /^Rotación externa|cuello/.test(n)), 'sin grupo, solo las rotaciones externas de hombro (no cuentan como series de deltoides) y el cuello');
 check(GEN.filter((e) => !e.grupos_musculares.length).length === 0 && GEN.find((e) => e.nombre === 'Aducciones Copenhague').grupos_musculares[0] === 'aductores' && GEN.find((e) => e.nombre === 'Kettlebell wrist turns').grupos_musculares[0] === 'antebrazo', 'los 8 de siempre sin grupo ya tienen el suyo');
 const porGrupo = {};
 for (const e of BIBLIOTECA_BASE) porGrupo[e.grupos_musculares[0] || '-'] = (porGrupo[e.grupos_musculares[0] || '-'] || 0) + 1;

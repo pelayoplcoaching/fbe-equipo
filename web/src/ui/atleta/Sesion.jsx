@@ -96,8 +96,11 @@ import { TiempoSesion } from './Tiempo.jsx';
 import { deFuera } from '../../logica/tiempo.js';
 import { SEMAFORO } from '../../logica/carrera.js';
 import { DondeEntrenas } from './DondeEntrenas.jsx';
+import { AjustesPuestos, HojaAjustes } from '../AjustesMaquina.jsx';
+import { camposDe, conAjuste, sitioDe } from '../../logica/ajustes-maquina.js';
+import { pideEnCasa, porSitio } from '../../logica/alli.js';
 import { dondeEnSesion, textoCambio } from '../../logica/esencial-explica.js';
-import { adaptarSesion, textoAdaptacion } from '../../logica/material.js';
+import { adaptarSesion, textoAdaptacion, PERFILES_DEFECTO } from '../../logica/material.js';
 import { fraseSerie } from '../../logica/voz.js';
 import { hablar } from '../voz.js';
 import { useTrato } from '../trato.js';
@@ -544,6 +547,11 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     setPrepAntigua(false);
     api.guardarPreparacion(id, null).catch(() => {});
   }
+  // (24/12/2026) el sitio donde entrena hoy, qué pide cada ejercicio y los ajustes de sus máquinas; sin ello (sin conexión), como siempre
+  const alliQ = useCarga(() => import('../../datos/api-ajustes.js').then((m) => m.alliDe(backend, atleta.id, { cola })).catch(() => null), [atleta.id], { recuerdo: `alli:${atleta.id}` });
+  const [ajustesYa, setAjustesYa] = useState({});
+  const alli = alliQ.datos && { lista: alliQ.datos.lista, gim: alliQ.datos.gim, lugar, sitio: sitioDe(lugar, alliQ.datos.gim), de: (id) => (id in ajustesYa ? ajustesYa[id] : alliQ.datos.ajustes[id]) || null,
+    guardar: async (id, d) => { const m = await import('../../datos/api-ajustes.js'), antes = alli.de(id); await m.apuntarAjustes({ backend, cola }, atleta.id, id, alli.sitio, d); setAjustesYa((x) => ({ ...x, [id]: conAjuste(antes, alli.sitio, d) })); } };
   async function guardarNota(ejercicioId, texto) {
     try {
       const n = await api.guardarNotaEjercicio(atleta.id, ejercicioId, texto);
@@ -1162,7 +1170,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     let cambios = {}, sin = [];
     if (nuevo !== 'gimnasio') {
       const fijos = new Set(Object.entries(s).filter(([, v]) => v).map(([k]) => k));
-      const r = adaptarSesion(ejercicios.map((x) => ({ ...x, hechas: Object.values(hechas[x.id] || {}) })), perfiles?.[nuevo] || [], { fijos });
+      const r = adaptarSesion(ejercicios.map((x) => ({ ...x, hechas: Object.values(hechas[x.id] || {}) })), perfiles?.[nuevo] || [], { fijos, ...(alli ? { pide: (x) => pideEnCasa(x, alli.lista) } : {}) });
       for (const [seId, alt] of Object.entries(r.cambios)) { s[seId] = alt.id; cambios[seId] = alt.id; if (!ejerciciosPorId[alt.id]) cargarExtra([alt.id], [alt]); }
       sin = r.sinAlternativa;
       aviso(textoAdaptacion(r, nuevo));
@@ -1324,7 +1332,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
             <Ejercicio key={e.id} sesionId={sesion.id} esUltimo={e.id === ultimoEj} recienHecho={!!recienTramo && tramos.some((t) => t.id === recienTramo && t.ids.includes(e.id))} e={e} actual={cambiado ? actual : null} ultimas={cambiado ? ultimas[actual.id] || null : e.ultimas}
               foco={semana?.foco} progresionAuto={progresionAuto && !cambiado && !frenar} etiqueta={etiquetas[e.id]} records={records}
               referencia={cambiado ? null : referencia.de(e.id)} alReferencia={referencia}
-              nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)}
+              nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)} alli={alli}
               coach={det.datos.coach?.[actual.id] || null}
               recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []}
               avisoZona={conocerte.avisoDe(actual)} diaMalo={consejo?.nivel === 'malo'} haceAno={haceAno.datos?.[actual.id] || null}
@@ -1455,7 +1463,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     {verEnfoque && (
         <Enfoque ejercicios={ejercicios} extras={extras} hechas={hechas} records={records} etiquetas={etiquetas} actualDe={actualDe}
           ultimasDe={(x) => { const a = actualDe(x); return a.id !== x.ejercicio.id ? ultimas[a.id] || null : x.ultimas; }}
-          foco={semana?.foco} progresionAuto={progresionAuto && !frenar} notas={notas} guardarNota={guardarNota}
+          foco={semana?.foco} progresionAuto={progresionAuto && !frenar} notas={notas} guardarNota={guardarNota} alli={alli}
           guardar={guardar} quitar={quitar} descanso={descanso} setDescanso={cambiarDescanso} ahora={ahora} teclado={teclado} sesionId={id} ejDescanso={ejDescanso}
           seId={seActual} setSeId={setSeFoco} inicio={inicio} alTerminar={() => setTerminando(true)}
           alSalir={() => { setEnfoque(false); setAbiertos((a) => new Set([...(a || []), seActual])); llevarA(seActual); }} />
@@ -1515,7 +1523,7 @@ function serieDeAntes(ultimas, numero) {
   return { kg: kg && enLibras() ? vista(kg) : kg, reps: Number(x.reps) };
 }
 
-function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
+function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, alli = null, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
   descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, diaMalo = false, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
   // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
@@ -1632,7 +1640,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
     { id: 'historial', ico: 'historial', texto: 'Historial', detalle: 'Tus series, gráficas y récords de este ejercicio' },
     { id: 'descanso', ico: 'reloj', texto: 'Descanso', detalle: detalleDescanso, fijo: delCoach },
     tempo && { id: 'tempo', ico: 'altavoz', texto: `Tempo ${tempo.texto}`, nombre: `Metrónomo de tempo ${tempo.texto}`, detalle: 'Metrónomo que marca la bajada, la pausa y la subida' },
-    !nota && !editandoNota && { id: 'nota', ico: 'chincheta', texto: 'Nota', detalle: 'Una nota fija para ti en este ejercicio (la silla en el 4, el agarre…)' },
+    alli && camposDe(ej, alli.lista).length > 0 && { id: 'ajustes', ico: 'ajustes', texto: 'Tus ajustes', detalle: 'El asiento, el respaldo, la altura de la polea… Te salen cada vez' },
+    !nota && !editandoNota && { id: 'nota', ico: 'chincheta', texto: 'Nota', detalle: 'Una nota fija para ti en este ejercicio' },
     conAproximacion && kgTrabajo > 0 && { id: 'aproximacion', ico: 'llama', texto: 'Aproximación', detalle: `Series de calentamiento hasta ${pesoTxt(kgTrabajo, 2)}` },
     (ej.instrucciones || ej.errores) && { id: 'tecnica', ico: 'biblioteca', texto: 'Técnica', detalle: 'Las claves y los errores comunes' },
     ej.video_url && (esYoutube(ej.video_url) ? { id: 'tutorial', ico: 'video', texto: 'Tutorial', detalle: 'El vídeo del ejercicio, en pequeño mientras sigues entrenando' } : { id: 'tutorial', ico: 'video', texto: 'Tutorial', detalle: 'El vídeo del ejercicio (se abre aparte)', href: ej.video_url }),
@@ -1701,6 +1710,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {siguiente && e.prioridad === 'alta' && !Object.keys(hechas).length && <PonTuCancion sesionId={sesionId} />}
           {/* (música 3, tanda 2) en el último ejercicio, a una serie del final: su himno de la última serie */}
           {esUltimo && Object.keys(hechas).length > 0 && Object.keys(hechas).length === e.series - 1 && <PonTuCancion sesionId={sesionId} himno="ultima" />}
+          {alli && <AjustesPuestos valor={alli.de(ej.id)} sitio={alli.sitio} alAbrir={() => setHoja('ajustes')} />}
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
           {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
@@ -1854,6 +1864,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           </ul>
         </Hoja>
       )}
+      {hoja === 'ajustes' && alli && <HojaAjustes ejercicio={ej} lista={alli.lista} valor={alli.de(ej.id)} sitio={alli.sitio} nota={nota?.texto || null} alGuardar={(d) => alli.guardar(ej.id, d)} alCerrar={() => setHoja(null)} />}
       {hoja === 'tecnica' && <Tecnica ej={ej} alCerrar={() => setHoja(null)} />}
       {fichaTec && (
         <Hoja titulo={fichaTec.nombre} alCerrar={() => setFichaTec(null)}>
@@ -1868,7 +1879,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       )}
       {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto} porque={porQueD}
         alElegir={(seg) => { elegirDescanso(seg); setHoja(null); }} alCerrar={() => setHoja(null)} />}
-      {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}
+      {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alli={alli} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}
       {hoja === 'historial' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="historial" alCerrar={() => setHoja(null)} />}
       {/* (3/12/2026, técnica 1) desde «Es nuevo para ti»: su ficha, en «Técnica» */}
       {hoja === 'ficha-tecnica' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="tecnica" alCerrar={() => setHoja(null)} />}
@@ -1976,7 +1987,7 @@ function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCe
   );
 }
 
-function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
+function Cambiar({ e, actual, sesionId = null, alli = null, alCerrar, alElegir: elegir }) {
   const { api, atleta, aviso } = useApp();
   const elegidaAntes = useAlternativaElegida(e.ejercicio.id);
   // (FBE Esencial, 094) «En mi gimnasio no está»: la alternativa para siempre (sus sesiones sin hacer y las semanas que le
@@ -2008,13 +2019,17 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
   // (3/12/2026, capítulo de selección) las del mismo movimiento primero; la que eligió otras veces, delante de todo
   const alternativas = apartarEvitados(ordenarAlternativas(porMovimiento(e.ejercicio, e.alternativas), elegidaAntes), evitados);
   const delGrupo = apartarEvitados((biblioteca.datos || []).filter((x) => x.activo !== false && x.grupos_musculares?.[0] === principal && x.id !== e.ejercicio.id && !e.alternativas.some((a) => a.id === x.id)), evitados).quedan;
+  // (24/12/2026) primero, los que puede hacer donde entrena hoy; de los demás se dice qué falta allí
+  const [enCasa] = usePreferencia(`fbe-material-${atleta.id}`, PERFILES_DEFECTO);
+  const aqui = alli && (alli.lugar === 'gimnasio' ? { tipo: 'gimnasio', hay: alli.gim?.hay || null } : { tipo: alli.lugar, material: enCasa?.[alli.lugar] || [] });
+  const conSitio = (xs) => porSitio(xs, alli?.lista, aqui), [elPautado] = conSitio([e.ejercicio]);
   // (YouTube) cada variante lleva su propio vídeo: se dice cuál lo tiene y se puede ver antes de elegirla
   const [verVideo, setVerVideo] = useState(null);
-  const Opcion = ({ x, nota }) => (
+  const Opcion = ({ x, nota, falta = '' }) => (
     <div class="opcion-con-video">
       <button key={x.id} class={x.id === actual.id ? 'elegida' : ''} aria-pressed={x.id === actual.id ? 'true' : 'false'} onClick={() => alElegir(x)}>
         <span style="font-weight:600">{x.nombre}</span>
-        <span class="mini terciario">{nota || (x.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ')}</span>
+        <span class="mini terciario">{[nota, falta].filter(Boolean).join('. ') || (x.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ')}</span>
       </button>
       {x.video_url && esYoutube(x.video_url) && <button type="button" class="btn btn-icono plano" aria-label={`Ver el vídeo de ${x.nombre}`} onClick={() => setVerVideo(x)}><Icono n="video" /></button>}
     </div>
@@ -2036,9 +2051,9 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
           <Icono n="reiniciar" /> Volver a {deGuia.datos.nombre} (para siempre)</button>
       )}
       <div class="lista-elegir">
-        <Opcion x={e.ejercicio} nota="El que tienes pautado" />
+        <Opcion x={e.ejercicio} nota="El que tienes pautado" falta={elPautado.falta} />
         {/* (personalización 3, tanda 5) la que eligió la última vez, delante */}
-        {alternativas.quedan.map((x) => <Opcion x={x} key={x.id} nota={x.id === elegidaAntes ? 'La que elegiste la última vez' : null} />)}
+        {conSitio(alternativas.quedan).map(({ x, falta }) => <Opcion x={x} key={x.id} falta={falta} nota={x.id === elegidaAntes ? 'La que elegiste la última vez' : null} />)}
         {!e.alternativas.length && <div class="panel-pad peq secundario fbA5-sin"><Icono n="pregunta" width="16" height="16" style={{ flex: 'none', marginTop: '2px' }} /><span>{suyo ? 'Este ejercicio no tiene alternativas marcadas.' : 'Tu coach no ha marcado alternativas para este ejercicio.'}</span></div>}
       </div>
       {alternativas.apartados.length > 0 && <p class="mini terciario alternativas-evitadas">Sin {alternativas.apartados.map((x) => `${x.nombre} (${textoMotivo(x.motivo).toLowerCase()})`).join(', ')}: lo prefieres evitar. Se cambia en tu perfil.</p>}
@@ -2047,7 +2062,7 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
       ) : biblioteca.cargando ? <Cargando /> : delGrupo.length > 0 && (
         <div class="pila-s">
           <span class="peq secundario">Otros ejercicios de {NOMBRE_GRUPO[principal]?.toLowerCase()} {esPorSuCuenta(atleta) ? '' : '(coméntaselo a tu coach)'}</span>
-          <div class="lista-elegir">{delGrupo.map((x) => <Opcion x={x} key={x.id} />)}</div>
+          <div class="lista-elegir">{conSitio(delGrupo).map(({ x, falta }) => <Opcion x={x} key={x.id} falta={falta} />)}</div>
         </div>
       )}
       {verVideo && (

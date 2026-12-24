@@ -9915,5 +9915,115 @@
       "320": "imagenes/vida/perfil-evitar-320.cf9a3f96.webp"
     },
     "color": "#4d3a7d"
+  },
+  "cua-zancadas-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cua-zancadas-maquina-192.406b746a.webp",
+      "512": "imagenes/ejercicio/cua-zancadas-maquina-512.1bc8673d.webp"
+    },
+    "color": "#3f2b6a"
+  },
+  "pec-press-declinado-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/pec-press-declinado-maquina-192.364d33d8.webp",
+      "512": "imagenes/ejercicio/pec-press-declinado-maquina-512.fb16bc09.webp"
+    },
+    "color": "#482e74"
+  },
+  "del-viking-press": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/del-viking-press-192.bf1cb267.webp",
+      "512": "imagenes/ejercicio/del-viking-press-512.bfe07381.webp"
+    },
+    "color": "#463171"
+  },
+  "esp-encogimientos-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-encogimientos-maquina-192.0babdb61.webp",
+      "512": "imagenes/ejercicio/esp-encogimientos-maquina-512.2cad7ad1.webp"
+    },
+    "color": "#463275"
+  },
+  "glu-peso-muerto-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/glu-peso-muerto-maquina-192.9a6ed8dc.webp",
+      "512": "imagenes/ejercicio/glu-peso-muerto-maquina-512.cfe526a2.webp"
+    },
+    "color": "#422e6f"
+  },
+  "gem-tibial-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/gem-tibial-maquina-192.a178e716.webp",
+      "512": "imagenes/ejercicio/gem-tibial-maquina-512.e76b1075.webp"
+    },
+    "color": "#41306e"
+  },
+  "abd-rotacion-tronco-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/abd-rotacion-tronco-maquina-192.c05b1295.webp",
+      "512": "imagenes/ejercicio/abd-rotacion-tronco-maquina-512.9de1c240.webp"
+    },
+    "color": "#4a3772"
+  },
+  "cue-extension-cuello-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-extension-cuello-maquina-192.cad69019.webp",
+      "512": "imagenes/ejercicio/cue-extension-cuello-maquina-512.9c70c53f.webp"
+    },
+    "color": "#422c6d"
+  },
+  "ant-agarre-maquina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/ant-agarre-maquina-192.3b2c7546.webp",
+      "512": "imagenes/ejercicio/ant-agarre-maquina-512.12243a75.webp"
+    },
+    "color": "#3b2e5f"
+  },
+  "del-press-jammer": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/del-press-jammer-192.63f7667e.webp",
+      "512": "imagenes/ejercicio/del-press-jammer-512.056daed6.webp"
+    },
+    "color": "#3d2a61"
   }
 }

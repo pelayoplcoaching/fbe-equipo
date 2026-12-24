@@ -15,6 +15,8 @@ import { Metronomo } from './Metronomo.jsx';
 import { pesoAnterior } from '../../logica/nivel.js';
 import { tempoDe } from '../../logica/tempo.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { AjustesPuestos, HojaAjustes } from '../AjustesMaquina.jsx';
+import { ajusteEn, camposDe } from '../../logica/ajustes-maquina.js';
 
 const RPE_ENFOQUE = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
@@ -23,7 +25,7 @@ const RPE_ENFOQUE = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 // v0.50: en su capa (en <body>), como las hojas
 export function Enfoque(props) { return <Capa><EnfoquePantalla {...props} /></Capa>; }
 function EnfoquePantalla({
-  ejercicios, extras = {}, hechas, records, etiquetas, actualDe, ultimasDe, foco, progresionAuto, notas, guardarNota,
+  ejercicios, extras = {}, hechas, records, etiquetas, actualDe, ultimasDe, foco, progresionAuto, notas, guardarNota, alli = null,
   guardar, quitar, descanso, setDescanso, seId, setSeId, inicio, alSalir, alTerminar, ahora = null, teclado = null, sesionId = null, ejDescanso = null,
 }) {
   const { aviso, atleta } = useApp();
@@ -59,6 +61,7 @@ function EnfoquePantalla({
   const [reps, setReps] = useState('');
   const [rpe, setRpe] = useState('');
   const [editandoNota, setEditandoNota] = useState(false);
+  const [ajustando, setAjustando] = useState(false);   // (24/12/2026) los ajustes de la máquina
   const [metro, setMetro] = useState(false);
   const tempo = tempoDe(e);
   const titulo = useRef(null);
@@ -203,6 +206,8 @@ function EnfoquePantalla({
           {tempo && <button class="btn btn-peq chip-tempo" onClick={() => { prepararAudio(); setMetro(true); }} aria-label={`Metrónomo de tempo ${tempo.texto}`}><Icono n="altavoz" /> Tempo {tempo.texto}</button>}
         </div>
 
+        {alli && <AjustesPuestos valor={alli.de(info.ej.id)} sitio={alli.sitio} alAbrir={() => setAjustando(true)} />}
+        {ajustando && alli && <HojaAjustes ejercicio={info.ej} lista={alli.lista} valor={alli.de(info.ej.id)} sitio={alli.sitio} nota={notas[info.ej.id]?.texto || null} alGuardar={(d) => alli.guardar(info.ej.id, d)} alCerrar={() => setAjustando(false)} />}
         <NotaFijada nota={notas[actual.id]} alGuardar={(t) => guardarNota(actual.id, t)} editando={editandoNota} alEditar={setEditandoNota} />
         {e.notas_coach && <p class="peq"><strong>Nota: </strong>{e.notas_coach}</p>}
 
@@ -271,6 +276,7 @@ function EnfoquePantalla({
             La última vez ({fmtCorta(ultimas.fecha)}): {ultimas.series.map((s, i) => <span key={i}>{i ? ', ' : ''}<span class="uv-serie"><span class="num">{textoSerie({ ...s, rpe: null })}</span>{s.rpe ? `\u00a0@${num(s.rpe)}` : ''}</span></span>)}
           </p>
         )}
+        {alli && !ajusteEn(alli.de(info.ej.id), alli.sitio) && camposDe(info.ej, alli.lista).length > 0 && <button class="btn-texto" style="justify-self:start" onClick={() => setAjustando(true)}><Icono n="ajustes" /> Apuntar tus ajustes</button>}
         {!notas[actual.id] && !editandoNota && <button class="btn-texto" style="justify-self:start" onClick={() => setEditandoNota(true)}><Icono n="chincheta" /> Añadir una nota a este ejercicio</button>}
       </div>
 
