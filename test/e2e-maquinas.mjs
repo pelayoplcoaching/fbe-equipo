@@ -51,7 +51,7 @@ export async function probarMaquinas({ navegador, check, base = 'http://localhos
     await p.getByRole('dialog', { name: ej }).waitFor({ timeout: 10000 }); check(true, `desde la máquina abre la ficha del ejercicio [${ej}]`); await revisar('atleta-ejercicio');
     await p.keyboard.press('Escape'); await p.getByRole('dialog', { name: ej }).waitFor({ state: 'detached' });
     await m.getByRole('combobox', { name: 'Marca' }).selectOption('hammer'); await m.locator('[data-maq="hammer-plate-loaded-linear-leg-press"]').click();
-    const web = await m.getByRole('link', { name: 'Verla en la web de Hammer Strength' }).getAttribute('href'); check(/^https:\/\/www\.lifefitness\.com\/.*linear-leg-press$/.test(web), 'cada modelo lleva a su página en la web de la marca');
+    const web = await m.getByRole('link', { name: 'La página de Hammer Strength' }).getAttribute('href'); check(/^https:\/\/www\.lifefitness\.com\/.*linear-leg-press$/.test(web), 'cada modelo lleva a su página en la web de la marca'); check(await m.getByText('Foto: Hammer Strength').count() === 1, 'y, a quien entrena, también con su foto');
     await revisar('atleta-modelo');
     await m.getByRole('button', { name: 'Es la de mi gimnasio' }).click(); await p.locator('[data-casilla="prensa"]', { hasText: 'Hammer Strength Linear Leg Press' }).waitFor({ timeout: 8000 }); check(true, 'dice cuál es la suya y queda puesta');
     await g.getByRole('button', { name: 'Cambiar qué hay' }).click(); await g.getByRole('button', { name: 'Hack squat', exact: true }).click(); await g.getByRole('button', { name: 'Guardar', exact: true }).click();

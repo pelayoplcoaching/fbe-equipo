@@ -8,7 +8,7 @@ const SOLO = [
   ['prensa_vertical', /vertical leg press/], ['prensa', /leg press|linear leg/],
   ['vsquat', /v-?squat|(super|power|perfect|leverage|multi-|pro) ?squats?\b|squat (machine|press|and calf|\/|high)|^squats?$/],
   ['legext', /leg extension/], ['curl_sentado', /seated leg curl/], ['curl_tumbado', /(prone|lying) leg curl/], ['curl_pie', /(standing|kneeling) leg curl/], ['curl_pierna', /leg curl/],
-  ['multihip', /multi ?-?hip|total hip|rotary hip|multi-joint/], ['hipthrust', /hip thrust|glute (bridge|drive|builder)|booty (booster|area)|bootymizer/],
+  ['multihip', /multi ?-?hip|total hip|rotary hip|multi-joint/], ['hipthrust', /hip thrust|glute (bridge|drive|builder|trainer)|booty (booster|area)|bootymizer/],
   ['abductora_pie', /standing (hip )?ab(d|)uct|standing hip adb|standing abd|3d abd|abduction 3d|seated \/ standing hip abd/], ['patada', /glut|rear kick|kneeling glutes/],
   ['asistidas', /assist|chin.*dip|dip chin|chin dip|kneeling.*chin/],
   ['pullover', /pull ?over/], ['encogimientos', /shrug/], ['pesomuerto', /dead ?lift|squat \/ high pull/],

@@ -17,6 +17,8 @@ check(t('Leg Press', { carga: 'placas' }) === 'prensa_sentado' && t('Leg Press',
 check(t('Leg Extension / Leg Curl') === 'legext+curl_pierna' && t('Seated Leg Curl / Extension') === 'legext+curl_sentado' && t('Hip Abductor / Adductor') === 'abductora+aductora' && t('Lat Pulldown / Seated Row') === 'jalon+remo_polea' && t('Pec Fly / Rear Delt') === 'contractora+inversa' && t('Butterfly Reverse') === 'inversa', 'las dobles son de dos tipos');
 check(['Olympic Flat Bench', 'Power Rack', 'Triceps Rope', 'PU Dumbbell 20 Kg', '220 CROSSFIT BAR / BLACK 20KG', 'Barbell Rack', 'Cable Station Stirrup Handle', 'Rueda abdominal', 'Sissy Squat', 'Roman Chair'].every((n) => !t(n)), 'ni bancos, ni racks, ni peso libre, ni accesorios');
 
+check(t('Glute Trainer') === 'hipthrust' && t('Glute Press') === 'patada', 'la «Glute Trainer» es de hip thrust (se ve en su foto)');
+
 console.log('\nLa lista publicada');
 const V = json('web/src/datos/maquinas-version.json'), archivo = json(`web/maquinas/lista-${V.v}.json`), x = abrirMaquinas(archivo);
 check(x.maquinas.length === V.n && V.n > 1200 && x.marcas.length === 10 && x.marcas.every((m) => m.n >= 50), `${V.n} máquinas de diez marcas`);
