@@ -122,7 +122,16 @@ if (existsSync(dirFotos)) {
   const c = existsSync(join(dirFotos, 'creditos.json')) ? JSON.parse(readFileSync(join(dirFotos, 'creditos.json'), 'utf8')) : {};
   for (const f of readdirSync(dirFotos).filter((x) => x.endsWith('.webp'))) { const k = f.slice(0, -5); if (!vistos.has(k)) throw new Error(`la foto ${f} no es de ninguna máquina`); if (!c[k]) throw new Error(`falta de quién es la foto ${f}`); if (!existsSync(join(dirFotos, 'mini', f))) throw new Error(`falta la pequeña de ${f}`); fotos[k] = c[k]; }
 }
-writeFileSync(join(raiz, `web/maquinas/lista-${V}.json`), JSON.stringify({ v: V, marcas: MARCAS, series, urls, fotos, m }));
+// Lo que pesa cada una sin discos, según su marca (en-vacio.txt) → { clave: [de, a, 'brazo' o de qué depende] }, sin lo que sobre
+const vacio = {};
+for (const l of readFileSync(join(aqui, 'en-vacio.txt'), 'utf8').split('\n')) {
+  if (!l.trim() || l.startsWith('#')) continue;
+  const [k, kg, , como = ''] = l.split('|').map((x) => x.trim()), [de, a = de] = kg.split('-').map(Number);
+  if (!vistos.has(k)) throw new Error(`en-vacio.txt: ${k} no es de ninguna máquina`);
+  if (vacio[k] || !(de > 0) || !(a >= de)) throw new Error(`en-vacio.txt: revisa ${k}`);
+  vacio[k] = como ? [de, a, como] : a > de ? [de, a] : [de];
+}
+writeFileSync(join(raiz, `web/maquinas/lista-${V}.json`), JSON.stringify({ v: V, marcas: MARCAS, series, urls, fotos, vacio, m }));
 writeFileSync(join(raiz, 'web/src/datos/maquinas-version.json'), `${JSON.stringify({ v: V, n: m.length })}\n`);
 const cuenta = (f) => Object.entries(todas.reduce((o, x) => { for (const k of [].concat(f(x))) o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
 console.log(`${m.length} máquinas\npor marca: ${cuenta((x) => x.marca)}\npor tipo: ${cuenta((x) => x.tipos)}`);

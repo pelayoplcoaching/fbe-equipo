@@ -20,5 +20,8 @@ Cada tipo enseña la ilustración de su primer ejercicio o, si no la hay o se ve
 ## Fotos
 `python3 scripts/maquinas/fotos.py "<de quién son>" <clave>=<archivo> …` las deja en `web/maquinas/fotos/<clave de la máquina>.webp`, la pequeña de la lista en `mini/` y, en `creditos.json`, de quién es cada una. Después, `unir.mjs`; si la lista ya está publicada, con otra versión, para que los móviles la vuelvan a bajar. Solo las que mande Pelayo (suyas, de sus atletas o de la marca). `unir.mjs` para si una foto no es de ninguna máquina o no dice de quién es.
 
+## Lo que pesa sin discos
+`en-vacio.txt`: los kilos de la palanca, el carro o la barra guiada, solo de las marcas que lo publican y tal como lo escriben (en total o por brazo). `unir.mjs` los pone en la lista y para si una clave no existe. No se calculan ni se toman de otra web.
+
 ## Añadir una marca
 Su entrada en `explorar.json`, leerla en `recoger-fichas.mjs` (o ponerla en `a-mano.txt`), y en `MARCAS` y su bloque de `unir.mjs`. Cambiar la versión de la lista y pasar `test/maquinas.test.mjs`.

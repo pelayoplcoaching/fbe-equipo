@@ -2,7 +2,7 @@
 // (web/maquinas/), el buscador y qué ejercicios de la biblioteca se hacen en ellas (logica/maquinas.js).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { tiposDe } from '../scripts/maquinas/tipos.mjs';
-import { TIPOS_MAQUINA, ZONAS_MAQUINA, abrirMaquinas, buscarMaquinas, ejerciciosDe, imagenMaquina, porZonas, tipoMaquina, tiposDeEquipo } from '../web/src/logica/maquinas.js';
+import { TIPOS_MAQUINA, ZONAS_MAQUINA, abrirMaquinas, buscarMaquinas, deUnCarro, ejerciciosDe, imagenMaquina, kilosVacio, porZonas, tipoMaquina, tiposDeEquipo } from '../web/src/logica/maquinas.js';
 import { EQUIPO, conLoDeOtros, limpiarGimnasio } from '../web/src/logica/gimnasios.js';
 import { anadirImagenes, cargarListaImagenes, IMAGENES } from '../web/src/logica/imagenes.js';
 let ok = 0, fallos = 0;
@@ -35,6 +35,18 @@ check([...hay('')].every((k) => statSync(`${raiz}web/maquinas/fotos/${k}.webp`).
 check(!/<|&[a-z]+;|®|™/.test(JSON.stringify(archivo.m)), 'nombres limpios');
 const zonas = porZonas(x), enPantalla = zonas.flatMap((z) => z.tipos.map((k) => k.clave));
 check(enPantalla.length === TIPOS_MAQUINA.length && zonas.length === ZONAS_MAQUINA.length && porZonas(x, 'technogym').flatMap((z) => z.tipos).every((k) => x.maquinas.some((y) => y.marca === 'technogym' && y.tipos.includes(k.clave))), 'todos los tipos tienen alguna, y por marca salen los suyos');
+
+console.log('\nLo que pesa sin discos');
+{
+  const filas = readFileSync(`${raiz}scripts/maquinas/en-vacio.txt`, 'utf8').split('\n').filter((l) => l.trim() && l[0] !== '#').map((l) => l.split('|').map((v) => v.trim())), con = x.maquinas.filter((y) => y.vacio);
+  // (los kilos son los que escribe la marca, que a veces redondea: a medio kilo de sus libras)
+  const mal = filas.filter(([, kg, lb]) => { const k = kg.split('-').map(Number), l = lb.split('-').map(Number); return k.length !== l.length || k.some((v, i) => Math.abs(v - l[i] * 0.45359) > 0.6); });
+  check(filas.length === con.length && filas.every(([k]) => x.porId.get(k)?.vacio) && !mal.length, `${con.length} máquinas, y sus kilos cuadran con las libras de su ficha${mal.length ? `: ${mal.map((v) => v[0]).join(', ')}` : ''}`);
+  check(con.every((y) => ['hammer', 'lifefitness', 'matrix', 'precor', 'nautilus'].includes(y.marca) && y.carga !== 'Placas' && y.vacio.a <= 80), 'solo de las marcas que lo publican, y ninguna de placas');
+  const de = (k) => kilosVacio(x.porId.get(k));
+  check(de('matrix-mg-pl71') === '47,6 kg' && de('hammer-plate-loaded-iso-lateral-row') === '5,4 kg por brazo' && de('hammer-plate-loaded-belt-squat') === 'de 28 a 34 kg' && de('panatta-1fw087') === '', 'dicho en claro: el total, por brazo o entre dos');
+  check(deUnCarro(x.porId.get('hammer-plate-loaded-hack-squat')) && !deUnCarro(x.porId.get('hammer-plate-loaded-iso-lateral-row')) && !deUnCarro(x.porId.get('matrix-mg-pl71')), 'y donde el carro es uno solo y la marca lo da por brazo, se avisa');
+}
 
 console.log('\nEl buscador');
 const b = (q, o) => buscarMaquinas(x, q, o);

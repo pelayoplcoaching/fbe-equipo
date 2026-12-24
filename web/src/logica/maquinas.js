@@ -83,13 +83,21 @@ export function abrirMaquinas(x) {
   const marcas = x.marcas.map(([clave, nombre, web]) => ({ clave, nombre, web, n: 0 }));
   const maquinas = x.m.map(([id, m, s, nombre, tipos, c, codigo, u]) => {
     marcas[m].n += 1;
-    const y = { id, marca: marcas[m].clave, nombre, serie: x.series[s], tipos: tipos.split(' '), carga: CARGA_MAQUINA[c] || '', codigo, url: x.urls[u], foto: x.fotos?.[id] || null };
+    const y = { id, marca: marcas[m].clave, nombre, serie: x.series[s], tipos: tipos.split(' '), carga: CARGA_MAQUINA[c] || '', codigo, url: x.urls[u], foto: x.fotos?.[id] || null, vacio: enVacio(x.vacio?.[id]) };
     // (se busca por la marca, la serie, el código, su nombre y cómo se llama aquí: «panatta hack», «jalon technogym»)
     y.texto = normal([marcas[m].nombre, y.serie, nombre, codigo, ...y.tipos.map((k) => TIPO.get(k)?.nombre)].join(' '));
     return y;
   });
   return { marcas, maquinas, porId: new Map(maquinas.map((y) => [y.id, y])) };
 }
+// (24/12/2026, encargo de Pelayo) Lo que pesa sin discos, según su marca (scripts/maquinas/en-vacio.txt): [de, a, 'brazo' o de qué depende].
+// Solo informa: ni suma nada a lo apuntado ni cambia la programación
+const enVacio = (v) => (v ? { de: v[0], a: v[1] ?? v[0], brazo: v[2] === 'brazo', segun: v[2] && v[2] !== 'brazo' ? v[2] : '' } : null);
+const nKg = (x) => String(x).replace('.', ',');
+export const kilosVacio = (y) => (y?.vacio ? `${y.vacio.a > y.vacio.de ? `de ${nKg(y.vacio.de)} a ${nKg(y.vacio.a)}` : nKg(y.vacio.de)} kg${y.vacio.brazo ? ' por brazo' : ''}` : '');
+// Las que llevan un solo carro: ahí «por brazo» es cosa de la ficha de la marca, y se dice
+const UN_CARRO = new Set(['hack', 'pendulo', 'vsquat']);
+export const deUnCarro = (y) => !!y?.vacio?.brazo && y.tipos.some((k) => UN_CARRO.has(k));
 const DE_LA_CALLE = [[/\bsmith\b/g, 'multipower'], [/\bcuadriceps\b|\bextension(es)? de (pierna|cuadriceps)s?\b/g, 'leg extension'], [/\bfemoral\b|\bisquios?\b/g, 'leg curl'], [/\bpec ?dec?k\b/g, 'contractora'], [/\bpredicador\b|\bscott\b/g, 'preacher'], [/\bhammer\b(?! strength)/g, 'hammer strength']];
 export function buscarMaquinas(x, q, { marca = null, tipo = null } = {}) {
   let n = normal(q || '').trim(); for (const [re, por] of DE_LA_CALLE) n = n.replace(re, por);

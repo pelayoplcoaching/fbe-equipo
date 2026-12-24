@@ -6,7 +6,7 @@ import { useCarga, Hoja, Icono, Cargando } from './comunes.jsx';
 import { Imagen } from './Imagen.jsx';
 import { anadirImagenes, imagenEjercicio } from '../logica/imagenes.js';
 import LISTA_MAQUINAS from '../datos/imagenes-maquinas.json';
-import { buscarMaquinas, ejerciciosDe, imagenMaquina, tipoMaquina } from '../logica/maquinas.js';
+import { buscarMaquinas, deUnCarro, ejerciciosDe, imagenMaquina, kilosVacio, tipoMaquina } from '../logica/maquinas.js';
 import { cargarMaquinas, fotoMaquina } from '../datos/api-maquinas.js';
 import { vibrar } from './hapticos.js';
 
@@ -31,6 +31,7 @@ export function HojaMaquina({ tipos, titulo = null, modelo = null, ejercicios = 
         {uno && marca && (
           <>
             <p class="maq-de"><strong>{marca.nombre}</strong><span class="peq secundario">{[deQue(uno), suyos.map((k) => tipoMaquina(k)?.nombre).join(' y ')].filter(Boolean).join('. ')}</span></p>
+            {uno.vacio && <p class="peq" data-vacio=""><strong>Sin discos pesa {kilosVacio(uno)}</strong>{uno.vacio.segun && ` (${uno.vacio.segun})`}. Es el dato de {marca.nombre}{deUnCarro(uno) && ', que lo da por brazo aunque el carro es uno solo'}. Sirve para comparar una máquina con otra: los kilos se apuntan como siempre.</p>}
             <div class="fila-envolver">
               {alElegir && (elegida === uno.id ? <button type="button" class="btn btn-peq" onClick={() => alElegir(null)}><Icono n="hecho" /> Es la de mi gimnasio</button> : <button type="button" class="btn btn-peq btn-primario" onClick={() => alElegir(uno)}>Es la de mi gimnasio</button>)}
               <a class="btn btn-peq" href={uno.url} target="_blank" rel="noopener">{foto ? `La página de ${marca.nombre}` : `Verla en la web de ${marca.nombre}`}</a>
@@ -75,7 +76,7 @@ function FilaModelo({ y, marca, suya, alVer }) {
   return (
     <li><button type="button" class={`maq-fila${foto ? ' maq-con-foto' : ''}`} data-maq={y.id} onClick={() => { vibrar('elegir'); alVer(); }}>
       {foto && <img class="maq-mini-foto" src={foto} alt="" width="84" height="66" loading="lazy" />}
-      <span class="maq-nombre"><strong>{y.nombre}</strong>{deQue(y, marca) && <span class="peq secundario">{deQue(y, marca)}</span>}</span>{suya ? <span class="chip"><Icono n="hecho" /> La tuya</span> : <Icono n="derecha" />}
+      <span class="maq-nombre"><strong>{y.nombre}</strong>{deQue(y, marca) && <span class="peq secundario">{deQue(y, marca)}</span>}{y.vacio && <span class="peq secundario">Sin discos, {kilosVacio(y)}</span>}</span>{suya ? <span class="chip"><Icono n="hecho" /> La tuya</span> : <Icono n="derecha" />}
     </button></li>
   );
 }
