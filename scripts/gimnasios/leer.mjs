@@ -62,6 +62,11 @@ export function fichaLd(html) {
   }
   return null;
 }
+// Los títulos de la página (las zonas de cada club suelen ir ahí) y las frases que hablan de material
+export const titulares = (html, max = 70) => [...new Set([...String(html).replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ').matchAll(/<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)].map((m) => sinEntidades(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()).filter((t) => t && t.length < 90))].slice(0, max);
+const CONCRETO = M.filter(([k]) => !['musculacion', 'crossfit', 'peso_libre', 'calistenia'].includes(k)).map(([, re]) => re).concat([/mancuernas?/i, /\bbarras? ol[ií]mpicas?|barra y discos|discos ol[ií]mpicos/i]);
+export const frases = (ls, max = 14) => [...new Set(ls.filter((l) => l.length < 600 && CONCRETO.some((re) => re.test(l))))].slice(0, max).map((l) => l.slice(0, 320));
+
 // De qué va la web: cuántas veces habla de gimnasio y cuántas de otra cosa, y si dice que ha cerrado
 export function deQueVa(ls) {
   const t = ls.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), n = (re) => (t.match(re) || []).length;
