@@ -109,6 +109,17 @@
     },
     "color": "#3f2a6c"
   },
+  "bic-curl-polea-baja-barra--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/bic-curl-polea-baja-barra--inicio-192.33e2338a.webp",
+      "512": "imagenes/posicion/bic-curl-polea-baja-barra--inicio-512.e64892a1.webp"
+    },
+    "color": "#3f2c67"
+  },
   "bic-curl-predicador--inicio": {
     "proporcion": [
       1,
@@ -119,6 +130,17 @@
       "512": "imagenes/posicion/bic-curl-predicador--inicio-512.ab36c4f5.webp"
     },
     "color": "#44306d"
+  },
+  "bic-doble-biceps-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/bic-doble-biceps-polea--inicio-192.e9c99194.webp",
+      "512": "imagenes/posicion/bic-doble-biceps-polea--inicio-512.12f7ebb1.webp"
+    },
+    "color": "#3e2967"
   },
   "bic-martillo-polea-cuerda--inicio": {
     "proporcion": [
@@ -538,6 +560,28 @@
     },
     "color": "#3c1c7e"
   },
+  "cua-zancadas-maquina--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/cua-zancadas-maquina--final-192.dd6e904b.webp",
+      "512": "imagenes/posicion/cua-zancadas-maquina--final-512.f6dd0e0f.webp"
+    },
+    "color": "#3d266c"
+  },
+  "cua-zancadas-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/cua-zancadas-maquina--inicio-192.b7dc55c1.webp",
+      "512": "imagenes/posicion/cua-zancadas-maquina--inicio-512.25448538.webp"
+    },
+    "color": "#3b2569"
+  },
   "del-contractora-invertida--inicio": {
     "proporcion": [
       1,
@@ -549,6 +593,28 @@
     },
     "color": "#46376c"
   },
+  "del-cruce-poleas-reverso--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-cruce-poleas-reverso--inicio-192.7a01d7b6.webp",
+      "512": "imagenes/posicion/del-cruce-poleas-reverso--inicio-512.8ae653d2.webp"
+    },
+    "color": "#403368"
+  },
+  "del-empuje-vertical-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-empuje-vertical-maquina--inicio-192.dd43127f.webp",
+      "512": "imagenes/posicion/del-empuje-vertical-maquina--inicio-512.61909f4d.webp"
+    },
+    "color": "#463277"
+  },
   "del-face-pull--inicio": {
     "proporcion": [
       1,
@@ -559,6 +625,17 @@
       "512": "imagenes/posicion/del-face-pull--inicio-512.5ac5e942.webp"
     },
     "color": "#3e2c6c"
+  },
+  "del-frontales-polea-baja--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-frontales-polea-baja--inicio-192.d1c7e6ee.webp",
+      "512": "imagenes/posicion/del-frontales-polea-baja--inicio-512.f3ae7549.webp"
+    },
+    "color": "#41306c"
   },
   "del-laterales-mancuernas-pie--inicio": {
     "proporcion": [
@@ -581,6 +658,28 @@
       "512": "imagenes/posicion/del-laterales-maquina--inicio-512.91dd3a4f.webp"
     },
     "color": "#4c3b78"
+  },
+  "del-laterales-polea-tumbado--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-laterales-polea-tumbado--final-192.8a6ece03.webp",
+      "512": "imagenes/posicion/del-laterales-polea-tumbado--final-512.aadeca70.webp"
+    },
+    "color": "#423073"
+  },
+  "del-laterales-polea-tumbado--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-laterales-polea-tumbado--inicio-192.c9073ad3.webp",
+      "512": "imagenes/posicion/del-laterales-polea-tumbado--inicio-512.47117297.webp"
+    },
+    "color": "#423072"
   },
   "del-laterales-polea-unilateral--inicio": {
     "proporcion": [
@@ -614,6 +713,39 @@
       "512": "imagenes/posicion/del-pajaros-inclinado--inicio-512.8623ad2c.webp"
     },
     "color": "#3f2c6f"
+  },
+  "del-pajaros-polea-baja--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-pajaros-polea-baja--final-192.c7e0c99a.webp",
+      "512": "imagenes/posicion/del-pajaros-polea-baja--final-512.d389d041.webp"
+    },
+    "color": "#44297d"
+  },
+  "del-pajaros-polea-baja--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-pajaros-polea-baja--inicio-192.a5a7ada8.webp",
+      "512": "imagenes/posicion/del-pajaros-polea-baja--inicio-512.d232c7b8.webp"
+    },
+    "color": "#442978"
+  },
+  "del-press-jammer--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-press-jammer--inicio-192.69710357.webp",
+      "512": "imagenes/posicion/del-press-jammer--inicio-512.2352b2ff.webp"
+    },
+    "color": "#3a2860"
   },
   "del-press-militar-barra--inicio": {
     "proporcion": [
@@ -692,6 +824,28 @@
     },
     "color": "#4a3578"
   },
+  "del-rotacion-externa-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-rotacion-externa-polea--inicio-192.75d02c53.webp",
+      "512": "imagenes/posicion/del-rotacion-externa-polea--inicio-512.bb3ee735.webp"
+    },
+    "color": "#453372"
+  },
+  "del-viking-press--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/del-viking-press--inicio-192.25625315.webp",
+      "512": "imagenes/posicion/del-viking-press--inicio-512.5e583b1d.webp"
+    },
+    "color": "#432e6e"
+  },
   "esp-dominadas-asistidas-maquina--inicio": {
     "proporcion": [
       1,
@@ -746,6 +900,39 @@
       "512": "imagenes/posicion/esp-encogimientos-mancuernas--inicio-512.fd15f4b4.webp"
     },
     "color": "#42336d"
+  },
+  "esp-encogimientos-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-encogimientos-maquina--inicio-192.11e3061e.webp",
+      "512": "imagenes/posicion/esp-encogimientos-maquina--inicio-512.f13ada20.webp"
+    },
+    "color": "#443175"
+  },
+  "esp-encogimientos-multipower--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-encogimientos-multipower--inicio-192.3d703cf8.webp",
+      "512": "imagenes/posicion/esp-encogimientos-multipower--inicio-512.45b032cc.webp"
+    },
+    "color": "#4a3972"
+  },
+  "esp-encogimientos-polea-dentro--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-encogimientos-polea-dentro--inicio-192.537fdb99.webp",
+      "512": "imagenes/posicion/esp-encogimientos-polea-dentro--inicio-512.b6b1430b.webp"
+    },
+    "color": "#4a3872"
   },
   "esp-jalon-al-pecho--inicio": {
     "proporcion": [
@@ -802,6 +989,28 @@
     },
     "color": "#473472"
   },
+  "esp-jalon-unilateral-arrodillado--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-jalon-unilateral-arrodillado--inicio-192.2fbb220d.webp",
+      "512": "imagenes/posicion/esp-jalon-unilateral-arrodillado--inicio-512.33f021c5.webp"
+    },
+    "color": "#44326c"
+  },
+  "esp-jalon-unilateral-inclinado--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-jalon-unilateral-inclinado--inicio-192.fc9b87b3.webp",
+      "512": "imagenes/posicion/esp-jalon-unilateral-inclinado--inicio-512.3dd3e07d.webp"
+    },
+    "color": "#473473"
+  },
   "esp-pullover-polea-cuerda--inicio": {
     "proporcion": [
       1,
@@ -812,6 +1021,17 @@
       "512": "imagenes/posicion/esp-pullover-polea-cuerda--inicio-512.d590862d.webp"
     },
     "color": "#43336a"
+  },
+  "esp-pullover-unilateral--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-pullover-unilateral--final-192.e5bbe46e.webp",
+      "512": "imagenes/posicion/esp-pullover-unilateral--final-512.07e0bc65.webp"
+    },
+    "color": "#442b75"
   },
   "esp-remo-apoyo-pecho-maquina--inicio": {
     "proporcion": [
@@ -845,6 +1065,17 @@
       "512": "imagenes/posicion/esp-remo-gironda--inicio-512.9f917ff6.webp"
     },
     "color": "#4d3480"
+  },
+  "esp-remo-gironda-alto--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-gironda-alto--inicio-192.1d2175d5.webp",
+      "512": "imagenes/posicion/esp-remo-gironda-alto--inicio-512.253e3add.webp"
+    },
+    "color": "#4e3483"
   },
   "esp-remo-mancuerna--inicio": {
     "proporcion": [
@@ -890,6 +1121,28 @@
     },
     "color": "#433368"
   },
+  "esp-remo-polea-agarre-ancho--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-polea-agarre-ancho--inicio-192.d94b7931.webp",
+      "512": "imagenes/posicion/esp-remo-polea-agarre-ancho--inicio-512.69391a76.webp"
+    },
+    "color": "#4a3178"
+  },
+  "esp-remo-polea-unilateral--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-polea-unilateral--inicio-192.edfe61b4.webp",
+      "512": "imagenes/posicion/esp-remo-polea-unilateral--inicio-512.d9b46ee1.webp"
+    },
+    "color": "#4d3284"
+  },
   "esp-remo-t--inicio": {
     "proporcion": [
       1,
@@ -900,6 +1153,28 @@
       "512": "imagenes/posicion/esp-remo-t--inicio-512.1b90d6d7.webp"
     },
     "color": "#442e76"
+  },
+  "esp-remo-unilateral-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-192.9f357cb0.webp",
+      "512": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-512.22a6382e.webp"
+    },
+    "color": "#4f397b"
+  },
+  "gem-burro-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/gem-burro-maquina--inicio-192.e5704180.webp",
+      "512": "imagenes/posicion/gem-burro-maquina--inicio-512.c86b572c.webp"
+    },
+    "color": "#412e6d"
   },
   "gem-maquina-de-pie--inicio": {
     "proporcion": [
@@ -922,6 +1197,17 @@
       "512": "imagenes/posicion/gem-prensa--inicio-512.69411f80.webp"
     },
     "color": "#44346c"
+  },
+  "gem-prensa-unilateral--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/gem-prensa-unilateral--inicio-192.134a157f.webp",
+      "512": "imagenes/posicion/gem-prensa-unilateral--inicio-512.43835329.webp"
+    },
+    "color": "#44336a"
   },
   "gem-sentado-maquina--inicio": {
     "proporcion": [
@@ -955,6 +1241,28 @@
       "512": "imagenes/posicion/gem-talones-step-multipower--inicio-512.201687e8.webp"
     },
     "color": "#3f3165"
+  },
+  "gem-tibial-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/gem-tibial-maquina--inicio-192.135aab05.webp",
+      "512": "imagenes/posicion/gem-tibial-maquina--inicio-512.b14621b2.webp"
+    },
+    "color": "#402e6f"
+  },
+  "gem-unilateral-multipower--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/gem-unilateral-multipower--inicio-192.b43c72d1.webp",
+      "512": "imagenes/posicion/gem-unilateral-multipower--inicio-512.373d4d5c.webp"
+    },
+    "color": "#3f2f63"
   },
   "glu-abducciones-maquina--inicio": {
     "proporcion": [
@@ -1077,6 +1385,17 @@
     },
     "color": "#42326b"
   },
+  "glu-patada-cuadrupedia--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-patada-cuadrupedia--inicio-192.c22a7a29.webp",
+      "512": "imagenes/posicion/glu-patada-cuadrupedia--inicio-512.cb5aec96.webp"
+    },
+    "color": "#463470"
+  },
   "glu-patada-maquina--inicio": {
     "proporcion": [
       1,
@@ -1098,6 +1417,28 @@
       "512": "imagenes/posicion/glu-patada-polea-baja--inicio-512.d19f0ddd.webp"
     },
     "color": "#402e6c"
+  },
+  "glu-peso-muerto-maquina--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-peso-muerto-maquina--final-192.2a740d41.webp",
+      "512": "imagenes/posicion/glu-peso-muerto-maquina--final-512.7eaa63a2.webp"
+    },
+    "color": "#3b266e"
+  },
+  "glu-peso-muerto-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-peso-muerto-maquina--inicio-192.34c86d88.webp",
+      "512": "imagenes/posicion/glu-peso-muerto-maquina--inicio-512.01c1b935.webp"
+    },
+    "color": "#3d2771"
   },
   "glu-peso-muerto-sumo--final": {
     "proporcion": [
@@ -1165,6 +1506,17 @@
     },
     "color": "#3a2864"
   },
+  "glu-reverse-hyper-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-reverse-hyper-maquina--inicio-192.acc79cdf.webp",
+      "512": "imagenes/posicion/glu-reverse-hyper-maquina--inicio-512.be7775a0.webp"
+    },
+    "color": "#392c60"
+  },
   "isq-buenos-dias-barra--final": {
     "proporcion": [
       1,
@@ -1197,6 +1549,39 @@
       "512": "imagenes/posicion/isq-extensiones-45-isquio--final-512.82a2ffbb.webp"
     },
     "color": "#3b2864"
+  },
+  "isq-ghr--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-ghr--final-192.c639d4b0.webp",
+      "512": "imagenes/posicion/isq-ghr--final-512.5fd16d23.webp"
+    },
+    "color": "#371f6c"
+  },
+  "isq-ghr--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-ghr--inicio-192.bb23cc7e.webp",
+      "512": "imagenes/posicion/isq-ghr--inicio-512.8fc5b89f.webp"
+    },
+    "color": "#381f6c"
+  },
+  "isq-leg-curl-de-pie--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-leg-curl-de-pie--inicio-192.60942162.webp",
+      "512": "imagenes/posicion/isq-leg-curl-de-pie--inicio-512.a27caadf.webp"
+    },
+    "color": "#412f66"
   },
   "isq-leg-curl-sentado--inicio": {
     "proporcion": [
@@ -1319,6 +1704,28 @@
     },
     "color": "#503279"
   },
+  "isq-rdl-polea--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-rdl-polea--final-192.44c9ec27.webp",
+      "512": "imagenes/posicion/isq-rdl-polea--final-512.0db5295e.webp"
+    },
+    "color": "#3f2c6e"
+  },
+  "isq-rdl-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-rdl-polea--inicio-192.8758ca23.webp",
+      "512": "imagenes/posicion/isq-rdl-polea--inicio-512.0f0da61d.webp"
+    },
+    "color": "#3c296b"
+  },
   "isq-rumano-mancuernas--inicio": {
     "proporcion": [
       1,
@@ -1351,6 +1758,17 @@
       "512": "imagenes/posicion/pec-aperturas-planas--inicio-512.b9fbc850.webp"
     },
     "color": "#43346c"
+  },
+  "pec-aperturas-polea-tumbado--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/pec-aperturas-polea-tumbado--final-192.9272f420.webp",
+      "512": "imagenes/posicion/pec-aperturas-polea-tumbado--final-512.e3a38e97.webp"
+    },
+    "color": "#4a3373"
   },
   "pec-cruce-media-altura--inicio": {
     "proporcion": [
@@ -1407,6 +1825,17 @@
     },
     "color": "#39276a"
   },
+  "pec-fondos-asistidos--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/pec-fondos-asistidos--inicio-192.31f58440.webp",
+      "512": "imagenes/posicion/pec-fondos-asistidos--inicio-512.9db1669b.webp"
+    },
+    "color": "#472f6f"
+  },
   "pec-press-banca--inicio": {
     "proporcion": [
       1,
@@ -1439,6 +1868,17 @@
       "512": "imagenes/posicion/pec-press-declinado-barra--inicio-512.a651b98a.webp"
     },
     "color": "#3e2e64"
+  },
+  "pec-press-declinado-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/pec-press-declinado-maquina--inicio-192.2657fb62.webp",
+      "512": "imagenes/posicion/pec-press-declinado-maquina--inicio-512.60b49793.webp"
+    },
+    "color": "#442b71"
   },
   "pec-press-inclinado-barra--inicio": {
     "proporcion": [
@@ -1517,6 +1957,28 @@
     },
     "color": "#503d7a"
   },
+  "pec-press-polea-de-pie--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/pec-press-polea-de-pie--inicio-192.4a518aba.webp",
+      "512": "imagenes/posicion/pec-press-polea-de-pie--inicio-512.de12d33f.webp"
+    },
+    "color": "#422e69"
+  },
+  "tri-extension-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/tri-extension-maquina--inicio-192.167c9776.webp",
+      "512": "imagenes/posicion/tri-extension-maquina--inicio-512.861ebe7c.webp"
+    },
+    "color": "#473471"
+  },
   "tri-extension-trasnuca-polea-cuerda--final": {
     "proporcion": [
       1,
@@ -1527,6 +1989,17 @@
       "512": "imagenes/posicion/tri-extension-trasnuca-polea-cuerda--final-512.5ae3b0f6.webp"
     },
     "color": "#443074"
+  },
+  "tri-extension-unilateral-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/tri-extension-unilateral-polea--inicio-192.f7d656bf.webp",
+      "512": "imagenes/posicion/tri-extension-unilateral-polea--inicio-512.e7a3e01e.webp"
+    },
+    "color": "#402e6d"
   },
   "tri-extensiones-polea-barra--inicio": {
     "proporcion": [
@@ -1549,6 +2022,28 @@
       "512": "imagenes/posicion/tri-extensiones-polea-cuerda--inicio-512.9fcd6db2.webp"
     },
     "color": "#443369"
+  },
+  "tri-fondos-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/tri-fondos-maquina--inicio-192.0b9edf87.webp",
+      "512": "imagenes/posicion/tri-fondos-maquina--inicio-512.d930a91b.webp"
+    },
+    "color": "#44346c"
+  },
+  "tri-patada-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/tri-patada-polea--inicio-192.1aa82d57.webp",
+      "512": "imagenes/posicion/tri-patada-polea--inicio-512.a3dc2ba3.webp"
+    },
+    "color": "#413169"
   },
   "tri-press-frances-barra--inicio": {
     "proporcion": [
