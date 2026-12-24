@@ -9,7 +9,7 @@ import { CADENAS, cadenaDeTexto, cadenaPorId, pautaDeCadena } from '../logica/ca
 import { objetivoDelDia } from '../logica/nutricion.js';
 import { hoyISO } from '../logica/fechas.js';
 
-const cifra = (x) => <><b class="cad-cifra-b">{x.proteina} g</b> prot. · {x.kcal.toLocaleString('es-ES')} kcal</>;
+const cifra = (x) => <>{x.llega && <span class="cad-marca"><Icono n="hecho" /><span class="sr">Llega: </span></span>}<b class="cad-cifra-b">{x.proteina} g</b> prot. · {x.kcal.toLocaleString('es-ES')} kcal</>;
 const Platos = ({ xs }) => (
   <ul class="cad-lista">{xs.map((x) => <li key={x.nombre} class="cad-fila"><span class="cad-nombre">{x.nombre}{x.sinCarne && <span class="cad-sin">sin carne</span>}</span>{x.kcal != null && <span class="cad-cifra">{cifra(x)}</span>}</li>)}</ul>
 );

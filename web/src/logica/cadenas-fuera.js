@@ -20,7 +20,7 @@ export const CADENAS = [
     ],
     acompanar: [['Ensalada pequeña', 25.15, 1.2, 0.49, 3.32], ['Mazorca', 83.82, 3, 1.26, 17.06], ['Tarrina de arroz', 127, 2.7, 0.3, 28.2], ['Patatas fritas pequeñas', 201.48, 3.13, 8.19, 27.51]],
     consejo: 'Las tiras Receta Original llevan más proteína que las crujientes.' },
-  { id: 'subway', nombre: 'Subway', visto: 'septiembre de 2025', tabla: 'Su tabla nutricional', url: 'https://subwayspain.com/images/pdfs/nutricional/MED_Spain_Nutritional_Information_C4_2025_FINAL.pdf', por: 'el de 15 cm, con sus verduras y su salsa',
+  { id: 'subway', nombre: 'Subway', visto: 'septiembre de 2025', tabla: 'Su tabla nutricional', url: 'https://subwayspain.com/images/pdfs/nutricional/MED_Spain_Nutritional_Information_C4_2025_FINAL.pdf', por: 'bocadillos de 15 cm, con verduras y salsa',
     platos: [
       ['Ensalada César', 195, 31, 6, 3], ['Pechuga de pollo', 280, 22, 3, 41], ['Pollo teriyaki', 299, 22, 4, 44], ['Pavo', 274, 20, 3, 40], ['BBQ Rotisserie-Style Chicken', 495, 33, 20, 46], ['Filete vegano', 369, 21, 10, 48, v],
     ],
@@ -49,14 +49,13 @@ export function cadenaDeTexto(texto) {
 }
 const entero = (x) => Math.round(x);
 // Lo que se enseña de una cadena. cifras: si cuenta kcal (y sin antecedente de TCA); g: la proteína que busca en esta comida
-// → { titulo, por, platos: [{ nombre, proteina, kcal, sinCarne }], acompanar, llega, consejo, fuente, url }
+// → { titulo, por, platos: [{ nombre, proteina, kcal, llega, sinCarne }], acompanar, llega, consejo, fuente, url }
 export function pautaDeCadena(c, { cifras = false, g = null } = {}) {
-  const fila = ([nombre, kcal, p, , , x]) => ({ nombre, sinCarne: !!x?.sinCarne, ...(cifras ? { proteina: entero(p), kcal: entero(kcal) } : {}) });
-  let llega = '';
-  if (cifras && g && !c.cien) {
-    const xs = c.platos.filter((x) => x[2] >= g * 0.9).map((x) => x[0]);
-    llega = xs.length ? `Buscas unos ${g} g de proteína en esta comida: llegas con ${xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} o ${xs.at(-1)}`}.` : `Buscas unos ${g} g de proteína en esta comida: ningún plato llega solo. Lo que falte, en la siguiente.`;
-  }
+  // Cuáles llegan a la proteína que busca (con un 10 % de margen: «unos 30 g»); donde la tabla es por 100 g no se puede saber
+  const cuenta = cifras && !!g && !c.cien, llegan = (p) => cuenta && p >= g * 0.9;
+  const fila = ([nombre, kcal, p, , , x]) => ({ nombre, sinCarne: !!x?.sinCarne, ...(cifras ? { proteina: entero(p), kcal: entero(kcal), llega: llegan(p) } : {}) });
+  const n = c.platos.filter((x) => llegan(x[2])).length;
+  const llega = !cuenta ? '' : `Buscas unos ${g} g de proteína en esta comida: ${n === c.platos.length ? 'llegas con cualquiera' : n ? (n === 1 ? 'llegas con el marcado' : 'llegas con los marcados') : 'ningún plato llega solo. Lo que falte, en la siguiente'}.`;
   return { titulo: `En ${c.nombre}, sin salirte del plan`, por: cifras ? c.por : '', platos: c.platos.map(fila), acompanar: c.acompanar.map(fila), llega, consejo: c.consejo,
     fuente: `${cifras ? 'Cifras' : 'Elegidos con las cifras'} de ${c.nombre} España (${c.visto}). Pueden cambiar.`, tabla: c.tabla, url: c.url };
 }
