@@ -11,8 +11,8 @@ check(posicionesDe('a', X).inicio === 'a--inicio' && posicionesDe('a', X).final 
 check(posicionesDe('c', X) === null && posicionesDe(null, X) === null && posicionesDe('a', null) === null, 'sin la segunda, nada cambia');
 const pedidas = lee('scripts/posiciones/pedidas.txt').split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('|').map((x) => x.trim()));
 const deEjercicio = new Set([...Object.values(EJ.porId), ...Object.values(EJ.porNombre)]);
-check(pedidas.length === 80 && new Set(pedidas.map((x) => x[1])).size === 80 && pedidas.every(([, id, d]) => IMG[id] && deEjercicio.has(id) && ['inicio', 'final'].includes(d)), 'las 80 pedidas son de ejercicios de la app que ya tienen su dibujo');
+check(pedidas.length === 120 && new Set(pedidas.map((x) => x[1])).size === 120 && pedidas.every(([, id, d]) => IMG[id] && deEjercicio.has(id) && ['inicio', 'final'].includes(d)), 'las 120 pedidas son de ejercicios de la app que ya tienen su dibujo');
 check(Object.keys(L).every((k) => { const m = k.match(/^(.+)--(inicio|final)$/); const p = m && pedidas.find((x) => x[1] === m[1]); return p && (p[2] !== m[2] || L[`${m[1]}--${m[2] === 'inicio' ? 'final' : 'inicio'}`]) && L[k].proporcion.join(':') === '1:1' && L[k].archivos['192'] && L[k].archivos['512']; }), `cada una de las que han llegado (${Object.keys(L).length}) es la que faltaba (o su pareja rehecha), cuadrada y a 192 y 512`);
-check(pedidas.every(([, id]) => posicionesDe(id, L)), 'los 80 ya tienen las dos');
+check(pedidas.every(([, id]) => posicionesDe(id, L)), 'los 120 ya tienen las dos');
 check(!/imagenes-posiciones|PosicionesEjercicio/.test(lee('web/src/main.jsx') + lee('web/src/ui/App.jsx') + lee('web/src/ui/Imagen.jsx')), 'va con la ficha del ejercicio, no con el arranque');
 console.log(`\n${ok} correctas, ${fallos} fallidas`); process.exit(fallos ? 1 : 0);
