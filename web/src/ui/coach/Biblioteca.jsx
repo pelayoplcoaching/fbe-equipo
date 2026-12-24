@@ -16,6 +16,7 @@ import { perezoso } from '../perezoso.jsx';
 // (24/12/2026) el directorio de gimnasios de España y dónde entrena cada atleta
 const Maquinas = perezoso(() => import('./Maquinas.jsx'), 'Maquinas', { mientras: () => <Cargando /> });
 const Gimnasios = perezoso(() => import('./Gimnasios.jsx'), 'Gimnasios', { mientras: () => <Cargando /> });
+const MaterialEjercicio = perezoso(() => import('../MaterialEjercicio.jsx'), 'MaterialEjercicio', { mientras: null });
 import { CanalYoutubeCoach, MasVistosEquipo } from '../Videos.jsx';
 import { esYoutube, textoDirecto, enlaceParaGuardar } from '../../logica/youtube.js';
 import { fechaMadrid, sumarDias, instanteMadrid } from '../../logica/fechas.js';
@@ -131,6 +132,7 @@ function EditarEjercicio({ ejercicio, todos, porId, alCerrar }) {
     <Hoja titulo={nuevo ? 'Nuevo ejercicio' : 'Editar ejercicio'} alCerrar={() => alCerrar(false)} ancho={680}>
       <form class="pila" onSubmit={guardar}>
         <div class="campo"><label for="ej-nombre">Nombre</label><input id="ej-nombre" class="entrada" required value={f.nombre} onInput={(e) => setF({ ...f, nombre: e.currentTarget.value })} /></div>
+        {!nuevo && <MaterialEjercicio ejercicio={ejercicio} />}
         <div class="campo">
           <span class="etq">Grupos musculares</span>
           <span class="ayuda">El principal cuenta 1 serie; cada secundario, media. Marca de secundario solo un músculo que mueva su articulación con carga (el tríceps en un press), no uno que solo estabiliza (el glúteo en un remo).</span>

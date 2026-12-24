@@ -147,6 +147,7 @@ import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } fro
 import { QueTal } from './QueTal.jsx';
 import { rpeParaBloqueo } from '../../logica/plan-bloqueo.js';
 // (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const MaterialEjercicio = perezoso(() => import('../MaterialEjercicio.jsx'), 'MaterialEjercicio', { mientras: null });
 const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 
 const TOQUES_SESION = '.ejercicio-cab, .video-sesion-cab, .tarjeta-intervalos, .hoja-dialogo .accion-fila';
@@ -1927,10 +1928,12 @@ function LoQueTeDijo({ coach, nombre }) {
 }
 
 function Tecnica({ ej, alCerrar }) {
+  const { atleta } = useApp();
   return (
     <Hoja titulo={ej.nombre} alCerrar={alCerrar}>
       <div class="pila">
         {ej.rango_reps && <p class="peq"><span class="terciario">Rango recomendado: </span>{ej.rango_reps}</p>}
+        <MaterialEjercicio ejercicio={ej} atletaId={atleta.id} />
         {ej.instrucciones && <section class="pila-s"><h3 class="peq">Claves</h3>{ej.instrucciones.split(/\n{2,}/).map((p, i) => <p key={i} class="secundario" style="white-space:pre-line">{p}</p>)}</section>}
         {ej.errores && <section class="pila-s"><h3 class="peq">Errores comunes</h3>{ej.errores.split(/\n{2,}/).map((p, i) => <p key={i} class="secundario" style="white-space:pre-line">{p}</p>)}</section>}
         {ej.video_url && (esYoutube(ej.video_url) ? (

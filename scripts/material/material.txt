@@ -1,0 +1,322 @@
+# (24/12/2026, encargo de Pelayo) Qué material lleva cada ejercicio, uno a uno. La clave es la de su ilustración (datos/imagenes.json):
+# no cambia aunque Pelayo le cambie el nombre. Tras «:», las piezas (logica/piezas.js) unidas con «+»; «|» separa opciones (vale con una).
+# «M»: en máquina (salen las del directorio donde se hace, logica/maquinas.js). «-»: nada. Tras «;», una nota corta.
+# node scripts/material/hacer.mjs lo pasa a web/src/datos/material-ejercicios.json. Lo vigila test/piezas.test.mjs.
+
+abd-ab-rollout-barra: barra+discos+esterilla
+abd-ab-wheel: rueda+esterilla
+abd-crunch-banco-inclinado: declinado
+abd-crunch-bicicleta: esterilla
+abd-crunch-goma: goma+esterilla; Engancha la goma arriba, en un sitio firme.
+abd-crunch-inverso: esterilla
+abd-crunch-maquina: M
+abd-crunch-polea-alta: polea+cuerda+esterilla
+abd-crunch-tumbado: esterilla
+abd-dead-bug: esterilla
+abd-dragon-flag: banco
+abd-elevacion-piernas-paralelas: paralelas
+abd-elevacion-piernas-tumbado: esterilla
+abd-hanging-knee-raises: dominadas
+abd-hanging-leg-raises: dominadas
+abd-hollow-body: esterilla
+abd-inclinaciones-laterales: mancuerna
+abd-l-sit: paralelas
+abd-leg-raises-declinado: declinado
+abd-lenador-polea-alta: polea+estribo
+abd-lenador-polea-baja: polea+estribo
+abd-pallof-goma: goma; Engancha la goma a la altura del pecho, en un sitio firme.
+abd-paseo-maleta: mancuerna
+abd-plancha-lateral: esterilla
+abd-plancha-toque-hombros: esterilla
+abd-press-pallof: polea+estribo
+abd-v-ups: esterilla
+
+adu-aduccion-goma: goma; Engancha la goma abajo, a la altura del tobillo.
+adu-copenhague: banco+esterilla
+adu-copenhague-rodilla: banco+esterilla
+adu-maquina-sentado: M
+adu-polea-de-pie: polea+tobillera
+adu-sentadilla-cosaca: -
+adu-zancada-lateral: mancuerna
+
+ant-colgarse-barra: dominadas
+ant-curl-inverso-barra-z: barraz+discos
+ant-curl-inverso-polea: polea+barrapolea
+ant-curl-muneca-banco: barra+discos+banco | mancuernas+banco
+ant-curl-muneca-polea: polea+barrapolea+banco; El banco, si lo haces sentado.
+ant-extensiones-muneca-banco: barra+discos+banco | mancuernas+banco
+ant-extensiones-muneca-polea: polea+barrapolea+banco
+ant-kettlebell-wrist-turns: kettlebell
+ant-paseo-granjero-kettlebells: kettlebells
+ant-paseo-granjero-mancuernas: mancuernas
+
+bic-curl-arana: mancuernas+inclinable | barra+discos+inclinable | polea+barrapolea+inclinable
+bic-curl-arrastre: barra+discos
+bic-curl-barra-recta: barra+discos | barraz+discos
+bic-curl-bayesian: polea+estribo
+bic-curl-concentrado: mancuerna+banco
+bic-curl-goma: goma
+bic-curl-inclinado: mancuernas+inclinable
+bic-curl-mancuernas: mancuernas
+bic-curl-maquina: M
+bic-curl-martillo: mancuernas
+bic-curl-polea-baja-barra: polea+barrapolea
+bic-curl-predicador: mancuerna+scott | barra+discos+scott | polea+barrapolea+scott | M
+bic-curl-zottman: mancuernas
+bic-doble-biceps-polea: poleas2+estribos
+bic-martillo-cruzado: mancuernas
+bic-martillo-polea-cuerda: polea+cuerda
+
+cua-belt-squat: M
+cua-bulgara-hatfield: safety+discos+rack+banco
+cua-bulgara-mancuernas: mancuernas+banco; Con algo firme al lado donde apoyarte.
+cua-bulgara-multipower: multipower+discos+banco
+cua-bulgara-sin-peso: banco
+cua-goblet-talones-elevados: mancuerna+cuna
+cua-hack-squat: M
+cua-hatfield-squat: safety+discos+rack
+cua-high-step-up: cajon+mancuernas; Las mancuernas, cuando tu peso se quede corto.
+cua-isometrica-pared: -; Solo una pared.
+cua-leg-extension-unilateral: M
+cua-leg-extensions: M
+cua-multipower-pies-adelantados: multipower+discos
+cua-nordico-inverso: esterilla
+cua-pendulum-squat: M
+cua-pistol: -
+cua-platz-squat: multipower+discos | M
+cua-prensa: M
+cua-prensa-unilateral: M
+cua-sentadilla-barra-alta: barra+discos+rack
+cua-sentadilla-barra-baja: barra+discos+rack
+cua-sentadilla-cajon: barra+discos+rack+cajon
+cua-sentadilla-espanola: goma; Engancha la goma a la altura de la rodilla, en un rack o una columna.
+cua-sentadilla-frontal: barra+discos+rack
+cua-sentadilla-goma: goma
+cua-sentadilla-multipower: multipower+discos
+cua-sentadilla-pausa: barra+discos+rack
+cua-sentadilla-safety-bar: safety+discos+rack
+cua-sentadilla-sin-peso: -
+cua-sentadilla-sumo-mancuerna: mancuerna
+cua-sentadilla-una-pierna-banco: banco
+cua-sissy: -; Con algo firme donde agarrarte.
+cua-split-squat: barra+discos+rack | multipower+discos | safety+discos+rack
+cua-split-squat-mancuernas: mancuernas
+cua-split-squat-pie-elevado: mancuernas+step
+cua-step-down-lateral: cajon
+cua-step-up-mancuernas: mancuernas+cajon
+cua-zancadas: mancuernas; También sin peso, para empezar.
+cua-zancadas-atras-barra: barra+discos+rack
+cua-zancadas-atras-mancuernas: mancuernas
+cua-zancadas-atras-multipower: multipower+discos
+cua-zancadas-caminando: mancuernas
+
+del-contractora-invertida: M
+del-cruce-poleas-reverso: poleas2+estribos
+del-cruce-reverso-inclinado: poleas2+estribos+inclinable
+del-elevaciones-y-polea: poleas2+estribos
+del-face-pull: polea+cuerda
+del-face-pull-goma: goma; Engancha la goma a la altura de la cara, en un sitio firme.
+del-flexiones-pica: -
+del-frontales-inclinado-polea: polea+barrapolea+inclinable
+del-frontales-polea-baja: polea+barrapolea
+del-landmine-press: barra+discos+landmine
+del-laterales-butterfly: mancuernas
+del-laterales-goma: goma
+del-laterales-inclinado: mancuernas+inclinable
+del-laterales-mancuernas-pie: mancuernas
+del-laterales-maquina: M
+del-laterales-polea-tumbado: polea+estribo+banco
+del-laterales-polea-unilateral: polea+estribo
+del-laterales-sentado: mancuernas+banco
+del-laterales-tumbado-inclinado: mancuerna+inclinable
+del-pajaros-apoyado: mancuernas+inclinable
+del-pajaros-goma: goma
+del-pajaros-inclinado: mancuernas+inclinable
+del-pajaros-polea-baja: poleas2+estribos
+del-press-goma: goma
+del-press-kettlebell: kettlebell
+del-press-militar-barra: barra+discos+rack
+del-press-militar-barra-sentado: barra+discos+rack+inclinable
+del-press-militar-mancuernas: mancuernas+inclinable
+del-press-militar-mancuernas-de-pie: mancuernas
+del-press-militar-maquina: M
+del-press-militar-multipower: multipower+discos+inclinable
+del-pull-apart-goma: goma
+del-push-press: barra+discos+rack
+del-remo-menton: barra+discos | multipower+discos | polea+barrapolea
+del-rotacion-externa-goma: goma; Engancha la goma a la altura del codo, en un sitio firme.
+del-rotacion-externa-mancuerna: mancuerna+esterilla
+del-rotacion-externa-polea: polea+estribo
+
+esp-dominadas-asistidas-goma: dominadas+goma
+esp-dominadas-asistidas-maquina: M
+esp-dominadas-excentricas: dominadas+cajon; El cajón, para subir sin esfuerzo.
+esp-dominadas-neutras: dominadas; Con agarres neutros, para que las palmas se miren.
+esp-dominadas-pronas: dominadas
+esp-dominadas-supinas: dominadas
+esp-encogimientos-barra: barra+discos
+esp-encogimientos-inclinado: mancuernas+inclinable
+esp-encogimientos-mancuernas: mancuernas
+esp-encogimientos-multipower: multipower+discos
+esp-farmer-walk: trapbar+discos
+esp-jalon-goma-arrodillado: goma+esterilla; Engancha la goma arriba, en un sitio firme.
+esp-jalon-maquina: M
+esp-jalon-neutro: jalon+agarrev
+esp-jalon-prono: jalon+barrajalon
+esp-jalon-supino: jalon+barrajalon
+esp-jalon-unilateral-arrodillado: polea+estribo+esterilla
+esp-jalon-unilateral-inclinado: polea+estribo+inclinable
+esp-landmine-row-unilateral: barra+discos+landmine
+esp-meadows-row: barra+discos+landmine
+esp-pullover-mancuerna: mancuerna+banco
+esp-pullover-maquina: M
+esp-pullover-polea-cuerda: polea+cuerda
+esp-pullover-unilateral: polea+estribo
+esp-rack-pull: barra+discos+rack
+esp-remo-apoyo-pecho-maquina: M
+esp-remo-barra: barra+discos
+esp-remo-barra-supino: barra+discos
+esp-remo-gironda: remopolea+agarrev
+esp-remo-gironda-alto: remopolea+barrajalon
+esp-remo-goma-sentado: goma+esterilla
+esp-remo-invertido-multipower: multipower
+esp-remo-kettlebell: kettlebell+banco
+esp-remo-mancuerna: mancuerna+banco
+esp-remo-mancuernas-banco-inclinado: mancuernas+inclinable
+esp-remo-maquina: M
+esp-remo-multipower: multipower+discos
+esp-remo-pendlay: barra+discos
+esp-remo-polea-agarre-ancho: remopolea+barrajalon
+esp-remo-polea-unilateral: remopolea+estribo
+esp-remo-punta: barra+discos+landmine+inclinable | M
+esp-remo-t: barra+discos+landmine+agarrev | M
+esp-remo-unilateral-maquina: M
+esp-seal-row: barra+discos+banco | mancuernas+banco; El banco, alto: los brazos tienen que colgar estirados.
+
+gem-burro-maquina: M
+gem-maquina-de-pie: M
+gem-prensa: M
+gem-prensa-unilateral: M
+gem-soleo-sentado-mancuernas: mancuernas+banco+step | multipower+discos+banco+step
+gem-soleo-sentado-maquina: M
+gem-talones-de-pie-sin-peso: step; Y una pared para apoyarte.
+gem-talones-step-multipower: multipower+discos+step
+gem-talones-una-pierna: step; Y una pared para apoyarte.
+gem-talones-una-pierna-mancuerna: mancuerna+step; Y una pared para apoyarte.
+gem-tibial-pared: -; Solo una pared.
+gem-unilateral-multipower: multipower+discos+step
+
+glu-abduccion-goma-sentado: minigoma+banco
+glu-abduccion-polea: polea+tobillera
+glu-abduccion-tumbado: esterilla
+glu-abducciones-maquina: M
+glu-almeja-goma: minigoma+esterilla
+glu-bulgara-gluteo: mancuerna+banco
+glu-cable-pull-through: polea+cuerda
+glu-extensiones-45-gluteo: banco45
+glu-hip-thrust: barra+discos+banco; Con una almohadilla en la barra, mejor.
+glu-hip-thrust-goma: goma+banco; Sujeta la goma al suelo por los dos lados: valen dos mancuernas pesadas.
+glu-hip-thrust-mancuerna: mancuerna+banco
+glu-hip-thrust-maquina: M
+glu-hip-thrust-multipower: multipower+discos+banco; Con una almohadilla en la barra, mejor.
+glu-hip-thrust-unilateral: banco
+glu-hip-thrust-unilateral-barra: barra+discos+banco; Con una almohadilla en la barra, mejor.
+glu-hip-thrust-unilateral-mancuerna: mancuerna+banco
+glu-leg-swing-polea: polea+tobillera
+glu-paso-lateral-goma: minigoma
+glu-patada-cuadrupedia: multipower+discos+banco | polea+tobillera+esterilla
+glu-patada-goma-cuadrupedia: goma+esterilla
+glu-patada-maquina: M
+glu-patada-polea-baja: polea+tobillera
+glu-peso-muerto-sumo: barra+discos
+glu-peso-muerto-trap-bar: trapbar+discos
+glu-prensa-gluteo: M
+glu-puente: esterilla
+glu-puente-barra: barra+discos+esterilla; Con una almohadilla en la barra, mejor.
+glu-puente-una-pierna: esterilla
+glu-reverse-hyper-banco: banco
+glu-reverse-hyper-maquina: M
+glu-reverse-hyper-multipower: multipower+discos+banco
+glu-swing-kettlebell: kettlebell
+glu-zancadas-atras-deficit: mancuernas+step
+
+isq-buenos-dias: multipower+discos | safety+discos+rack
+isq-buenos-dias-barra: barra+discos+rack
+isq-buenos-dias-goma: goma
+isq-curl-deslizante: deslizadores; En suelo liso valen dos paños.
+isq-curl-goma-tumbado: goma+esterilla; Engancha la goma abajo, en un sitio firme.
+isq-curl-nordico: esterilla | M; Sin máquina, alguien que te sujete los tobillos.
+isq-curl-nordico-goma: goma+esterilla; Engancha la goma arriba y que te sujeten los tobillos.
+isq-extensiones-45-isquio: banco45
+isq-ghr: M
+isq-leg-curl-de-pie: M | polea+tobillera
+isq-leg-curl-sentado: M
+isq-leg-curl-tumbado: M
+isq-leg-curl-tumbado-unilateral: M
+isq-peso-muerto-convencional: barra+discos
+isq-peso-muerto-deficit: barra+discos+step
+isq-peso-muerto-pausa: barra+discos
+isq-peso-muerto-piernas-rigidas: barra+discos
+isq-peso-muerto-rumano: barra+discos
+isq-peso-muerto-unilateral: mancuerna
+isq-puente-talones-banco: banco+esterilla
+isq-rdl-goma: goma
+isq-rdl-kettlebell: kettlebell
+isq-rdl-multipower: multipower+discos
+isq-rdl-polea: polea+barrapolea
+isq-rumano-mancuernas: mancuernas
+
+lum-bird-dog: esterilla
+lum-extension-maquina: M
+lum-hiperextensiones-horizontal: hiper
+lum-superman: esterilla
+
+pec-aperturas-inclinadas: mancuernas+inclinable
+pec-aperturas-planas: mancuernas+banco
+pec-aperturas-polea-tumbado: poleas2+estribos+banco
+pec-cruce-inclinado-polea-baja: poleas2+estribos+inclinable
+pec-cruce-media-altura: poleas2+estribos
+pec-cruces-polea-alta: poleas2+estribos
+pec-deck: M
+pec-flexiones: -
+pec-flexiones-deficit: step; Dos apoyos iguales, uno por mano: valen dos discos.
+pec-flexiones-goma: goma
+pec-flexiones-pies-elevados: banco
+pec-flexiones-rodillas: esterilla
+pec-floor-press-mancuernas: mancuernas+esterilla
+pec-fondos-ancho: paralelas
+pec-fondos-asistidos: M
+pec-hex-press: mancuernas+banco
+pec-press-banca: barra+discos+bancopress
+pec-press-banca-larsen: barra+discos+bancopress
+pec-press-banca-pausa: barra+discos+bancopress
+pec-press-declinado-barra: barra+discos+declinado; Con soportes donde dejar la barra.
+pec-press-declinado-mancuernas: mancuernas+declinado
+pec-press-goma-de-pie: goma; Engancha la goma detrás de ti, a la altura del pecho.
+pec-press-inclinado-barra: barra+discos+inclinable+rack
+pec-press-inclinado-mancuernas: mancuernas+inclinable
+pec-press-inclinado-maquina: M
+pec-press-inclinado-multipower: multipower+discos+inclinable
+pec-press-plano-mancuernas: mancuernas+banco
+pec-press-plano-maquina: M
+pec-press-plano-multipower: multipower+discos+banco
+pec-press-polea-de-pie: poleas2+estribos
+
+tri-extension-maquina: M
+tri-extension-trasnuca-mancuerna: mancuerna+banco
+tri-extension-trasnuca-polea-cuerda: polea+cuerda
+tri-extension-unilateral-polea: polea+estribo
+tri-extensiones-goma: goma; Engancha la goma arriba, en un sitio firme.
+tri-extensiones-polea-barra: polea+barrapolea; Vale la barra recta o la que tiene forma de V.
+tri-extensiones-polea-cuerda: polea+cuerda
+tri-flexiones-diamante: -
+tri-fondos-estrecho: paralelas
+tri-fondos-maquina: M
+tri-katana: poleas2+estribos
+tri-kaz-press: multipower+discos+banco
+tri-press-banca-cerrado: barra+discos+bancopress
+tri-press-frances-barra: barra+discos+banco | barraz+discos+banco
+tri-press-frances-mancuernas: mancuernas+banco
+tri-press-frances-polea-baja: polea+barrapolea+banco
+tri-rompecraneos: barra+discos+banco | barraz+discos+banco
+tri-trasnuca-polea-baja: polea+barrapolea+banco

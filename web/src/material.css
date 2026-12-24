@@ -1,0 +1,13 @@
+/* (24/12/2026) El material de cada ejercicio: ui/MaterialEjercicio.jsx */
+.mat-sec:not(#n#n#n) { display: grid; gap: var(--esp-10); }
+.mat-t:not(#n#n#n) { margin: 0; font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.mat-op:not(#n#n#n) { display: grid; gap: var(--esp-8); }
+.mat-o:not(#n#n#n) { margin: 0; font-size: var(--letra-14); color: var(--tinta-2); }
+ul.mat-piezas:not(#n#n#n) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: var(--esp-10); margin: 0; padding: 0; list-style: none; }
+.mat-pieza:not(#n#n#n) { display: grid; align-content: start; gap: var(--esp-6); width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; text-align: start; }
+.mat-abre:not(#n#n#n) { cursor: pointer; }
+.mat-img:not(#n#n#n) { display: block; width: 100%; height: auto; aspect-ratio: 14 / 11; border-radius: var(--r-14); object-fit: cover; background: var(--color-imagen, var(--morado-suave)); }
+.mat-dibujo:not(#n#n#n) { overflow: hidden; background: var(--morado-suave); }
+.mat-n:not(#n#n#n) { display: grid; font-size: var(--letra-14); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.mat-tuya:not(#n#n#n) { display: flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); color: var(--morado); }
+.mat-todas:not(#n#n#n) { justify-self: start; }

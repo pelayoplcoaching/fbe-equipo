@@ -1,0 +1,442 @@
+{
+  "mat-agarrev": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-agarrev-192.1e917d49.webp",
+      "512": "imagenes/piezas/mat-agarrev-512.3f3a8fb0.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-banco": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-banco-192.0a022b03.webp",
+      "512": "imagenes/piezas/mat-banco-512.187f8539.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-banco45": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-banco45-192.97be2f03.webp",
+      "512": "imagenes/piezas/mat-banco45-512.873d8bf1.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-bancopress": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-bancopress-192.fa755796.webp",
+      "512": "imagenes/piezas/mat-bancopress-512.6b8fc053.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-barra": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-barra-192.d81c2c92.webp",
+      "512": "imagenes/piezas/mat-barra-512.d4c7e68e.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-barrajalon": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-barrajalon-192.5933603a.webp",
+      "512": "imagenes/piezas/mat-barrajalon-512.100e5e47.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-barrapolea": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-barrapolea-192.2c47f094.webp",
+      "512": "imagenes/piezas/mat-barrapolea-512.52cde0b6.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-barraz": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-barraz-192.b1332a21.webp",
+      "512": "imagenes/piezas/mat-barraz-512.093a10b8.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-cajon": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-cajon-192.ce17eaae.webp",
+      "512": "imagenes/piezas/mat-cajon-512.fdb76fbe.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-cuerda": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-cuerda-192.e556d271.webp",
+      "512": "imagenes/piezas/mat-cuerda-512.df6f5c9d.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-cuna": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-cuna-192.692b6637.webp",
+      "512": "imagenes/piezas/mat-cuna-512.f2207356.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-declinado": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-declinado-192.c7c6eeaf.webp",
+      "512": "imagenes/piezas/mat-declinado-512.6be0eedf.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-deslizadores": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-deslizadores-192.069ac898.webp",
+      "512": "imagenes/piezas/mat-deslizadores-512.b12095ec.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-discos": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-discos-192.7afef4e0.webp",
+      "512": "imagenes/piezas/mat-discos-512.a2c76e95.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-dominadas": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-dominadas-192.39d89dbd.webp",
+      "512": "imagenes/piezas/mat-dominadas-512.33c0e1a6.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-esterilla": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-esterilla-192.7cd56028.webp",
+      "512": "imagenes/piezas/mat-esterilla-512.68c92a36.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-estribo": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-estribo-192.19fd426b.webp",
+      "512": "imagenes/piezas/mat-estribo-512.20d24201.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-estribos": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-estribos-192.3a5112a7.webp",
+      "512": "imagenes/piezas/mat-estribos-512.c8b29d6b.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-goma": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-goma-192.ce7b1e3b.webp",
+      "512": "imagenes/piezas/mat-goma-512.3ed5d8ff.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-hiper": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-hiper-192.622c95dd.webp",
+      "512": "imagenes/piezas/mat-hiper-512.3e40fad6.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-inclinable": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-inclinable-192.5247adaa.webp",
+      "512": "imagenes/piezas/mat-inclinable-512.e9d1688e.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-jalon": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-jalon-192.e40ed73b.webp",
+      "512": "imagenes/piezas/mat-jalon-512.893edb5e.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-kettlebell": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-kettlebell-192.a6599470.webp",
+      "512": "imagenes/piezas/mat-kettlebell-512.d69d9ded.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-kettlebells": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-kettlebells-192.cca72902.webp",
+      "512": "imagenes/piezas/mat-kettlebells-512.124aca94.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-landmine": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-landmine-192.bea85728.webp",
+      "512": "imagenes/piezas/mat-landmine-512.649736ac.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-mancuerna": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-mancuerna-192.a0179d70.webp",
+      "512": "imagenes/piezas/mat-mancuerna-512.4d37c2c1.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-mancuernas": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-mancuernas-192.63d14878.webp",
+      "512": "imagenes/piezas/mat-mancuernas-512.42c6bc56.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-minigoma": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-minigoma-192.9f7fbbfc.webp",
+      "512": "imagenes/piezas/mat-minigoma-512.3e90e30c.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-multipower": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-multipower-192.68820206.webp",
+      "512": "imagenes/piezas/mat-multipower-512.0be2a011.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-paralelas": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-paralelas-192.495301d5.webp",
+      "512": "imagenes/piezas/mat-paralelas-512.ad4c9e1b.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-polea": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-polea-192.58edb48c.webp",
+      "512": "imagenes/piezas/mat-polea-512.4b63c68f.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-poleas2": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-poleas2-192.f2bca145.webp",
+      "512": "imagenes/piezas/mat-poleas2-512.825cd5b2.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-rack": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-rack-192.4c2b9b94.webp",
+      "512": "imagenes/piezas/mat-rack-512.47b5b366.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-remopolea": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-remopolea-192.f4f95176.webp",
+      "512": "imagenes/piezas/mat-remopolea-512.def947fe.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-rueda": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-rueda-192.a8b748b2.webp",
+      "512": "imagenes/piezas/mat-rueda-512.e8792377.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-safety": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-safety-192.75a0f7da.webp",
+      "512": "imagenes/piezas/mat-safety-512.dad9e7e8.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-scott": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-scott-192.5f953475.webp",
+      "512": "imagenes/piezas/mat-scott-512.a4ed00d7.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-step": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-step-192.fa85b9f6.webp",
+      "512": "imagenes/piezas/mat-step-512.95da1d38.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-tobillera": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-tobillera-192.e50416b2.webp",
+      "512": "imagenes/piezas/mat-tobillera-512.4e18dced.webp"
+    },
+    "color": "#eeeef3"
+  },
+  "mat-trapbar": {
+    "proporcion": [
+      14,
+      11
+    ],
+    "archivos": {
+      "192": "imagenes/piezas/mat-trapbar-192.091a1d23.webp",
+      "512": "imagenes/piezas/mat-trapbar-512.fe59b09d.webp"
+    },
+    "color": "#eeeef3"
+  }
+}

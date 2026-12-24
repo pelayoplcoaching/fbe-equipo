@@ -19,7 +19,7 @@ export const PERFILES_DEFECTO = { casa: ['mancuernas', 'gomas', 'banco'], viaje:
 // Lo que reconoce cada material en un nombre (sin tildes ni mayúsculas)
 const RECONOCE = [
   ['multipower', /\bmultipower\b|\bmp\b|\bsmith\b/],
-  ['maquinas', /\bmaquinas?\b|\bmaq\b|\bpec-?deck\b|\bpec-?fly\b|\bcontractora\b|\bprensa\b|\bhack\b|\bpendulum\b|\bbelt squat\b|\bleg curl\b|\bleg extensions?\b|\babducciones?\b|\baductor\b|\bbutterfly\b|\btechnogym\b/],
+  ['maquinas', /\bmaquinas?\b|\bmaq\b|\bpec-?deck\b|\bpec-?fly\b|\bcontractora\b|\bprensa\b|\bhack\b|\bpendulum\b|\bbelt squat\b|\bleg curl\b|\bleg extensions?\b|\babducciones?\b|\baductor\b|(?<!\blaterales )\bbutterfly\b|\btechnogym\b/],
   ['poleas', /\bpoleas?\b|\bcables?\b|\bjalon\b|\bface pull\b|\bgironda\b|\bpallof\b|\bkatana\b|\bpull through\b|\bbayesian\b/],
   ['mancuernas', /\bmancuernas?\b|\bhex press\b/],
   ['kettlebells', /\bkettlebells?\b|\bpesas? rusas?\b|\bswings?\b/],
