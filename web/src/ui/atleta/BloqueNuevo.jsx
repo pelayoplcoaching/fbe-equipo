@@ -10,10 +10,12 @@ import LISTA_LOBOS from '../../datos/imagenes-cuest.json';
 import { perezoso } from '../perezoso.jsx';
 import { hoyISO, desdeISO } from '../../logica/fechas.js';
 import { BLOQUE, estado, empezado } from '../../logica/bloque-nuevo.js';
+import { estadoCromo } from '../../logica/cromo.js';
 import { leerBloqueNuevo, bloqueListo } from '../../datos/api-bloque-nuevo.js';
 
 anadirImagenes(LISTA_LOBOS);
 const HojaBloqueNuevo = perezoso(() => import('./BloqueCuestionario.jsx'), 'HojaBloqueNuevo', { mientras: null });
+const HojaCromo = perezoso(() => import('./BloqueCuestionario.jsx'), 'HojaCromo', { mientras: null });
 const HojaNuevo = perezoso(() => import('./BloqueCuestionario.jsx'), 'HojaNuevo', { mientras: null });
 const DIA_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const conDia = (f) => `${DIA_LARGO[desdeISO(f).getDay()]} ${desdeISO(f).getDate()}`;
@@ -30,7 +32,8 @@ export function TarjetaBloqueNuevo({ salud }) {
   const listo = useCarga(() => pide(() => bloqueListo(backend, atleta.id, hoy)), [atleta.id], { recuerdo: `bloque-listo:${atleta.id}` });
   const [viendo, setViendo] = useState(false);
   const [abierta, setAbierta] = useState(false);
-  const d = r.datos;
+  const [cromo, setCromo] = useState(false);
+  const d = r.datos, elCromo = estadoCromo(d?.cromo);
   const como = sale && d ? estado(d.datos, demo ? BLOQUE.abre : hoy) : null;
   // Ya publicado: que lo vea antes de empezarlo (hasta ese lunes, en Hoy sigue el de ahora)
   if (sale && listo.datos && !abierta) {
@@ -50,19 +53,22 @@ export function TarjetaBloqueNuevo({ salud }) {
         arriba={enviado ? 'Tu coach ya tiene tus respuestas' : 'Tu próximo bloque empieza el'} fecha={enviado ? null : EMPIEZA}
         texto={enviado ? `El ${EMPIEZA} tendrás tu bloque nuevo en Hoy. Puedes cambiarlas hasta el ${conDia(BLOQUE.cambia)}.`
           : 'Cuéntale a tu coach cómo lo quieres y te lo prepara a tu medida. Son unos 5 minutos y puedes dejarlo a medias.'}
-        boton={enviado ? 'Ver o cambiar' : aMedias ? 'Seguir' : 'Empezar'} alTocar={() => setAbierta(true)} />
-      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} salud={salud} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
+        boton={enviado ? 'Ver o cambiar' : aMedias ? 'Seguir' : 'Empezar'} alTocar={() => setAbierta(true)}
+        otro={enviado ? (elCromo === 'hecho' ? 'Ver mi cromo' : elCromo ? 'Acabar mi cromo' : 'Hacer mi cromo') : null} alOtro={() => setCromo(true)} />
+      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} salud={salud} cromo={elCromo !== 'hecho'} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
+      {cromo && <HojaCromo alCerrar={() => { setCromo(false); r.recargar(true); }} />}
     </>
   );
 }
 
-function Tarjeta({ como, etiqueta, lobo, arriba, fecha, texto, boton, alTocar }) {
+function Tarjeta({ como, etiqueta, lobo, arriba, fecha, texto, boton, alTocar, otro = null, alOtro = null }) {
   return (
     <section class="bqn-hoy" aria-label={etiqueta} data-bloque-nuevo={como}>
       <div class="bqn-hoy-txt">
         <strong>{arriba}{fecha && como !== 'listo' && <>{' '}<b class="num">{fecha}</b></>}</strong>
         <span class="peq">{texto}</span>
         <button class={`btn btn-peq ${como === 'enviado' ? 'bqn-claro' : 'btn-primario'}`} onClick={alTocar}>{boton}</button>
+        {otro && <button class="btn btn-peq btn-primario" onClick={alOtro}>{otro}</button>}
       </div>
       <Imagen id={lobo} clase="bqn-hoy-lobo" tamanos="160px" />
     </section>

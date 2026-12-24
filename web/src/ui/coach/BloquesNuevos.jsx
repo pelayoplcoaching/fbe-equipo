@@ -9,6 +9,7 @@ import { prepararBloque, textoRpe } from '../../logica/bloque-preparar.js';
 import { NOMBRE_GRUPO } from '../../logica/calculos.js';
 import { nombre as nombreDe, LUGARES, MATERIAL } from '../../logica/cuestionario.js';
 import DE_SIEMPRE from '../../datos/biblioteca-generica.json';
+import { HojaCromos } from './Cromos.jsx';
 import { leerParaPreparar, cuentaBloques, guardarBorrador, publicarBloque, activarLosQueEmpiezan } from '../../datos/api-bloque-preparar.js';
 
 const EMPIEZA = `${desdeISO(BLOQUE.inicio).getDate()} de enero`;
@@ -23,13 +24,14 @@ export function TarjetaBloques({ alActivar }) {
   const hoy = hoyISO();
   const sale = demo ? new URLSearchParams(location.search).has('bloque') : hoy >= SALE && hoy <= DEJA;
   const [abierta, setAbierta] = useState(false);
+  const [cromo, setCromo] = useState(false);
   const c = useCarga(() => (sale ? cuentaBloques(backend) : Promise.resolve(null)).catch(() => null), [sale], { recuerdo: 'bloques-nuevos-cuenta' });
   // El lunes que empiezan, los publicados pasan a ser el bloque activo de cada uno (la primera vez que el coach abre la app)
   useEffect(() => {
     activarLosQueEmpiezan(api, backend, hoy).then((n) => { if (!n) return; alActivar?.(); aviso(n === 1 ? 'Hoy empieza un bloque nuevo: ya es el activo' : `Hoy empiezan ${n} bloques nuevos: ya son los activos`); }).catch(() => {});
   }, []);
   if (!sale || !c.datos?.total) return null;
-  const { total, contestan, borradores, publicados } = c.datos;
+  const { total, contestan, borradores, publicados, cromos } = c.datos;
   return (
     <>
       <section class="panel panel-pad bqc-tarjeta" aria-labelledby="bqc-t">
@@ -39,7 +41,9 @@ export function TarjetaBloques({ alActivar }) {
           <span class="peq secundario">{[`${contestan} de ${total} han contestado`, borradores ? `${borradores} en borrador` : '', `${publicados} ${publicados === 1 ? 'publicado' : 'publicados'}`].filter(Boolean).join(' · ')}</span>
         </div>
         <button type="button" class="btn btn-peq btn-primario" onClick={() => setAbierta(true)}>Verlos</button>
+        {cromos > 0 && <button type="button" class="btn-texto bqc-cromos" onClick={() => setCromo(true)}>{cromos === 1 ? 'Un atleta te cuenta cosas suyas' : `${cromos} atletas te cuentan cosas suyas`}</button>}
       </section>
+      {cromo && <HojaCromos alCerrar={() => setCromo(false)} />}
       {abierta && <HojaBloques alCerrar={() => { setAbierta(false); c.recargar(true); }} />}
     </>
   );

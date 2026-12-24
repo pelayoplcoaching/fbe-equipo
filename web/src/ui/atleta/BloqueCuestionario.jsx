@@ -16,7 +16,9 @@ import { vibrar } from '../hapticos.js';
 import { Pantalla, Cielo, useAnimar, precargar, Lobo, hayLobo, BarraDiscos, SemanaDiscos, Tarjeta, CuerpoTocar, ConCoach, Pregunta } from './BloquePiezas.jsx';
 import { Ejercicios, Bandeja } from './BloqueEjercicios.jsx';
 import { conDia, EMPIEZA } from './BloqueNuevo.jsx';
+import { CuerpoCromo } from './Cromo.jsx';
 export { HojaNuevo } from './BloqueListo.jsx';
+export { HojaCromo } from './Cromo.jsx';
 
 const NOMBRES_COMUNES = COMUNES.map((e) => e.nombre);
 const ICONO_LUGAR = { gimnasio: 'biblioteca', gimnasio_basico: 'disco', casa: 'hoy', aire_libre: 'sol' };
@@ -25,7 +27,8 @@ const ICONO_MATERIAL = { poleas: 'intercambiar', maquinas: 'ajustes', multipower
 const alternar = (xs, v) => (xs.includes(v) ? xs.filter((x) => x !== v) : [...xs, v]);
 const TITULO = 'Tu próximo bloque';
 
-export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, alCerrar }) {
+// cromo: ¿se le ofrece su cromo al acabar? (si aún no lo ha hecho)
+export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, cromo = false, alCerrar }) {
   const { api, backend, atleta } = useApp();
   // Lo que la app ya sabe de él, para no preguntarlo en blanco: su cuestionario, lo que hace ahora y la biblioteca
   const sabe = useCarga(async () => {
@@ -35,13 +38,15 @@ export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, alCerrar }) {
     return { c, ahora, ejercicios };
   }, [atleta.id]);
   // (lo ya enviado se abre por el resumen; lo que dejó a medias, por donde iba; la primera vez, por la portada)
-  const [donde, setDonde] = useState(() => (!inicial?.enviado && !empezado(inicial) ? 'portada' : 'pasos'));   // 'portada' | 'pasos' | 'enviado'
+  const [donde, setDonde] = useState(() => (!inicial?.enviado && !empezado(inicial) ? 'portada' : 'pasos'));   // 'portada' | 'pasos' | 'enviado' | 'cromo'
+  const [cromoSinTitulo, setCromoSinTitulo] = useState(true);
   useEffect(() => { precargar(['cuest-fondo', 'cuest-dias-a', 'cuest-dias-b']); }, []);
   // (una sola hoja para todo: al pasar de la portada a los pasos y al envío no se cierra ni se vuelve a abrir)
   return (
-    <Pantalla titulo={TITULO} alCerrar={alCerrar} sinTitulo={donde !== 'pasos'}>
+    <Pantalla titulo={donde === 'cromo' ? 'Tu cromo' : TITULO} alCerrar={alCerrar} sinTitulo={donde === 'cromo' ? cromoSinTitulo : donde !== 'pasos'}>
       {donde === 'portada' ? <Portada alEmpezar={() => { vibrar('hecho'); setDonde('pasos'); }} />
-        : donde === 'enviado' ? <Enviado alCerrar={alCerrar} />
+        : donde === 'enviado' ? <Enviado alCerrar={() => (cromo ? setDonde('cromo') : alCerrar())} />
+          : donde === 'cromo' ? <CuerpoCromo puerta alCerrar={alCerrar} alTitulo={setCromoSinTitulo} />
           : sabe.datos ? <Pasos inicial={inicial} marcasIniciales={marcasIniciales} sabe={sabe.datos} salud={salud} alEnviar={() => setDonde('enviado')} />
             : <div class="bqn-cuerpo-pantalla"><div class="bqn-panel"><div class="pila">{sabe.error ? <div class="error" role="alert">{sabe.error.message || 'No se ha podido abrir. Comprueba la conexión.'}</div> : <Cargando />}</div></div></div>}
     </Pantalla>
@@ -135,7 +140,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
     } catch (err) { setError(err.message); setGuardando(false); }
   }
 
-  useEffect(() => { const s = PASOS[paso + 1]?.[0]; precargar(s ? [`cuest-${s}-a`, `cuest-${s}-b`] : ['cuest-enviado']); }, [paso]);
+  useEffect(() => { const s = PASOS[paso + 1]?.[0]; precargar(s ? [`cuest-${s}-a`, `cuest-${s}-b`] : ['cuest-enviado', 'cromo-puerta']); }, [paso]);
   const enResumen = vista === 'resumen';
   const contestado = reaccion[clave] && !falta(clave, d) && (clave !== 'ejercicios' || Object.values(marcas).includes('q'));
   const elLobo = enResumen ? ['cuest-mas-b'] : clave === 'musculos' && musculo && hayLobo(`cuest-${musculo}`) ? [`cuest-${musculo}`] : [`cuest-${clave}-a`, `cuest-${clave}-b`];
@@ -320,7 +325,8 @@ function Enviado({ alCerrar }) {
   const titulo = useRef(null);
   useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   return (
-      <div class="bqn-portada bqn-enviado">
+      <div class="bqn-portada">
+        <Cielo />
         <Lobo a="cuest-enviado" clase="bqn-grande" />
         <BarraDiscos n={PASOS.length} etiqueta="La barra, cargada" />
         <div class="bqn-portada-t">

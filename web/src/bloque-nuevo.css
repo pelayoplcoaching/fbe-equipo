@@ -161,12 +161,41 @@
 .bqn-portada-t:not(#n#n#n#n#n) p { margin: 0; max-width: 34ch; text-wrap: balance; }
 .bqn-portada-t:not(#n#n#n#n#n) .btn { width: 100%; max-width: 360px; margin-top: var(--esp-8); }
 .bqn-portada:not(#n#n#n#n#n) .bqn-barra { max-width: 320px; padding: 0; }
-.bqn-portada:not(#n#n#n#n#n) .bqn-titulo { font-size: min(var(--tipo-display), 10.5vw); }
+.bqn-portada:not(#n#n#n#n#n) .bqn-titulo { position: relative; font-size: min(var(--tipo-display), 10.5vw); }
 .bqn-quedan:not(#n#n#n#n#n) { padding: var(--esp-8) var(--esp-18); border-radius: var(--r-pildora); background: var(--oro-200); color: var(--oro-900); font-size: var(--letra-18); font-weight: 800; }
 
 /* ---------- El bloque ya publicado ---------- */
 .bqn-sesion:not(#n#n#n#n#n) { display: grid; gap: var(--esp-6); padding: var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r); background: var(--hoja); }
 .bqn-linea:not(#n#n#n#n#n) { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); padding: var(--esp-6) 0; }
+
+/* ---------- Tu cromo: las preguntas ---------- */
+.bqn-sobres:not(#n#n#n#n#n) { position: relative; grid-column: 1 / -1; display: flex; gap: var(--esp-4); padding: var(--esp-8) var(--esp-8) var(--esp-18) 0; }
+.bqn-sobres:not(#n#n#n#n#n) i { flex: 1 1 0; max-width: 22px; aspect-ratio: 5 / 7; border-radius: var(--r-4); border: var(--filo-fino) solid var(--marca-400); }
+.bqn-sobres:not(#n#n#n#n#n) i[data-si] { border-color: transparent; background: linear-gradient(135deg, var(--oro-200), var(--oro-400) 55%, var(--oro-200)); }
+.bqn-sobres:not(#n#n#n#n#n) i[data-ahora] { transform: translateY(var(--esp-4)); border-color: var(--marca-50); }
+[data-paso="cromo"]:not(#n#n#n#n#n) .bqn-titulo { font-size: min(var(--letra-24), 6.4vw); }
+[data-paso="cromo"]:not(#n#n#n#n#n) .bqn-lobo { width: min(172px, 40vw); }
+.bqn-receta:not(#n#n#n#n#n) { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--esp-12); margin: 0; padding: var(--esp-12); border-radius: var(--r); background: var(--oro-suave); color: var(--tinta); }
+.bqn-receta:not(#n#n#n#n#n) > span:last-child { display: grid; gap: var(--esp-2); }
+.bqn-receta:not(#n#n#n#n#n) .mini { color: var(--oro-texto); font-weight: 600; }
+.bqn-receta:not(#n#n#n#n#n) strong { font-size: var(--letra-17); line-height: 1.25; overflow-wrap: anywhere; }
+.bqn-candado:not(#n#n#n#n#n) { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
+.bqn-candado:not(#n#n#n#n#n) svg { flex: none; width: var(--ico-16); height: var(--ico-16); }
+.bqn-seguir:not(#n#n#n#n#n) { flex: 1; }
+
+/* ---------- Tu cromo: el cromo ---------- */
+.bqn-cromo:not(#n#n#n#n#n) { position: relative; width: min(100%, 300px); padding: var(--esp-8); border-radius: var(--r-24); background: linear-gradient(135deg, var(--oro-100), var(--oro-400) 30%, var(--oro-200) 55%, var(--oro-500) 80%, var(--oro-200)); box-shadow: var(--sombra-alta); }
+.bqn-cromo-dentro:not(#n#n#n#n#n) { position: relative; display: grid; justify-items: center; gap: var(--esp-6); padding: var(--esp-12) var(--esp-14) var(--esp-16); border-radius: var(--r-16); overflow: hidden; color: var(--marca-100);
+  background: repeating-conic-gradient(from 0deg at 50% 36%, color-mix(in srgb, var(--oro-200) 12%, transparent) 0 11deg, transparent 11deg 22deg), linear-gradient(var(--oklab,) 180deg, var(--marca-700), var(--marca-900) 52%, var(--marca-950)); }
+.bqn-cromo-cab:not(#n#n#n#n#n) { display: flex; justify-content: space-between; width: 100%; font-size: var(--letra-12); font-weight: 800; color: var(--marca-50); }
+.bqn-cromo-cab:not(#n#n#n#n#n) > span:last-child { color: var(--oro-200); }
+.bqn-cromo-lobo:not(#n#n#n#n#n) { width: min(224px, 28dvh); height: auto; outline: 0; filter: none; }
+.bqn-cromo-nombre:not(#n#n#n#n#n) { font-size: var(--tipo-titulo); line-height: 1.05; font-weight: 800; font-stretch: var(--ancho-titulo); color: var(--marca-50); text-align: center; overflow-wrap: anywhere; }
+.bqn-cromo:not(#n#n#n#n#n) ul { display: grid; gap: var(--esp-6); width: 100%; margin: var(--esp-4) 0 0; padding: var(--esp-10) 0 0; border-top: var(--filo-fino) solid color-mix(in srgb, var(--oro-200) 45%, transparent); list-style: none; }
+.bqn-cromo:not(#n#n#n#n#n) li { display: grid; grid-template-columns: var(--ico-18) minmax(0, 1fr); align-items: center; gap: var(--esp-8); font-size: var(--letra-14); font-weight: 600; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+.bqn-cromo:not(#n#n#n#n#n) li svg { width: var(--ico-18); height: var(--ico-18); color: var(--oro-200); }
+.bqn-portada-t:not(#n#n#n#n#n) .fila { justify-content: center; }
+.bqn-portada-t:not(#n#n#n#n#n) .fila .btn { width: auto; margin: 0; }
 
 /* Lo que se mueve (una vez y en respuesta a un toque) va en BloquePiezas.jsx (animar): los @keyframes irian al arranque. La carta
    que se suelta sin llegar vuelve a su sitio */
