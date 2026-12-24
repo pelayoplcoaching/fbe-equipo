@@ -39,7 +39,9 @@ jobs:
         run: |
           pasos="${PASOS:-$(cat scripts/gimnasios/pasos.txt)}"
           for p in $pasos; do
-            echo "== $p"; node "scripts/gimnasios/recoger-$p.mjs" gimnasios-datos 2>&1 | tee "gimnasios-datos/registro-$p.txt" | tail -60 || echo "::warning::$p ha fallado"
+            echo "== $p"
+            if [ -f "scripts/gimnasios/recoger-$p.py" ]; then pip install -q duckdb; cmd=(python3 "scripts/gimnasios/recoger-$p.py"); else cmd=(node "scripts/gimnasios/recoger-$p.mjs"); fi
+            "${cmd[@]}" gimnasios-datos 2>&1 | tee "gimnasios-datos/registro-$p.txt" | tail -60 || echo "::warning::$p ha fallado"
           done
       - name: Guardarlos
         if: always()
