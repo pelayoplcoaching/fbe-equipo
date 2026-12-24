@@ -13,7 +13,7 @@ import { BLOQUE, PASOS, DIAS_SEMANA, VOLUMEN, MUSCULOS, MAX_PRIORIDAD, LARGO, em
 import { guardarBloqueNuevo, guardarMarcas, loQueHaceAhora } from '../../datos/api-bloque-nuevo.js';
 import { lanzarConfeti } from '../confeti.js';
 import { vibrar } from '../hapticos.js';
-import { Pantalla, Cielo, useAnimar, Lobo, hayLobo, BarraDiscos, SemanaDiscos, Tarjeta, CuerpoTocar, ConCoach, Pregunta } from './BloquePiezas.jsx';
+import { Pantalla, Cielo, useAnimar, precargar, Lobo, hayLobo, BarraDiscos, SemanaDiscos, Tarjeta, CuerpoTocar, ConCoach, Pregunta } from './BloquePiezas.jsx';
 import { Ejercicios, Bandeja } from './BloqueEjercicios.jsx';
 import { conDia, EMPIEZA } from './BloqueNuevo.jsx';
 export { HojaNuevo } from './BloqueListo.jsx';
@@ -35,16 +35,22 @@ export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, alCerrar }) {
     return { c, ahora, ejercicios };
   }, [atleta.id]);
   // (lo ya enviado se abre por el resumen; lo que dejó a medias, por donde iba; la primera vez, por la portada)
-  const [portada, setPortada] = useState(() => !inicial?.enviado && !empezado(inicial));
-  if (portada) return <Portada alEmpezar={() => { vibrar('hecho'); setPortada(false); }} alCerrar={alCerrar} />;
-  if (!sabe.datos) return <Pantalla titulo={TITULO} alCerrar={alCerrar}><div class="bqn-cuerpo-pantalla"><div class="bqn-panel">{sabe.error ? <div class="error" role="alert">{sabe.error.message || 'No se ha podido abrir. Comprueba la conexión.'}</div> : <Cargando />}</div></div></Pantalla>;
-  return <Pasos inicial={inicial} marcasIniciales={marcasIniciales} sabe={sabe.datos} salud={salud} alCerrar={alCerrar} />;
+  const [donde, setDonde] = useState(() => (!inicial?.enviado && !empezado(inicial) ? 'portada' : 'pasos'));   // 'portada' | 'pasos' | 'enviado'
+  useEffect(() => { precargar(['cuest-fondo', 'cuest-dias-a', 'cuest-dias-b']); }, []);
+  // (una sola hoja para todo: al pasar de la portada a los pasos y al envío no se cierra ni se vuelve a abrir)
+  return (
+    <Pantalla titulo={TITULO} alCerrar={alCerrar} sinTitulo={donde !== 'pasos'}>
+      {donde === 'portada' ? <Portada alEmpezar={() => { vibrar('hecho'); setDonde('pasos'); }} />
+        : donde === 'enviado' ? <Enviado alCerrar={alCerrar} />
+          : sabe.datos ? <Pasos inicial={inicial} marcasIniciales={marcasIniciales} sabe={sabe.datos} salud={salud} alEnviar={() => setDonde('enviado')} />
+            : <div class="bqn-cuerpo-pantalla"><div class="bqn-panel"><div class="pila">{sabe.error ? <div class="error" role="alert">{sabe.error.message || 'No se ha podido abrir. Comprueba la conexión.'}</div> : <Cargando />}</div></div></div>}
+    </Pantalla>
+  );
 }
 
-function Portada({ alEmpezar, alCerrar }) {
+function Portada({ alEmpezar }) {
   const escena = hayLobo('cuest-portada');
   return (
-    <Pantalla titulo={TITULO} alCerrar={alCerrar} sinTitulo>
       <div class="bqn-portada" data-escena={escena ? '' : undefined}>
         {escena ? <Imagen id="cuest-portada" clase="bqn-escena" tamanos="(min-width: 700px) 620px, 100vw" prioridad /> : <><Lobo a="cuest-tarjeta" clase="bqn-grande" /><BarraDiscos n={0} etiqueta="Una barra sin discos: se carga con cada paso" /></>}
         <div class="bqn-portada-t">
@@ -54,17 +60,16 @@ function Portada({ alEmpezar, alCerrar }) {
           <button type="button" class="btn btn-primario btn-grande" onClick={alEmpezar}>Empezar</button>
         </div>
       </div>
-    </Pantalla>
   );
 }
 
-function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
+function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
   const { api, backend, atleta } = useApp();
   const [d, setD] = useState(() => inicial || deLoQueSabe(sabe.c, sabe.ahora));
   const [marcas, setMarcas] = useState(marcasIniciales);
   const [lesiones, setLesiones] = useState(() => sabe.c?.lesiones || []);
   const [paso, setPaso] = useState(() => (inicial && !inicial.enviado ? inicial.paso : 0));
-  const [vista, setVista] = useState(() => (inicial?.enviado ? 'resumen' : 'pasos'));   // 'pasos' | 'resumen' | 'enviado'
+  const [vista, setVista] = useState(() => (inicial?.enviado ? 'resumen' : 'pasos'));   // 'pasos' | 'resumen'
   const [cambiando, setCambiando] = useState(false);                                   // viene del resumen: al guardar, vuelve
   const [va, setVa] = useState(null);                                                  // hacia dónde se desliza: 'pasoDer' | 'pasoIzq'
   const [reaccion, setReaccion] = useState({});                                        // en qué pasos ha contestado algo
@@ -125,12 +130,12 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
     try {
       await guardarLasMarcas();
       setD(await guardarBloqueNuevo(backend, atleta.id, { ...d, enviado: new Date().toISOString() }));
-      setVista('enviado');
       lanzarConfeti({ vibracion: 'celebrar', momento: 'otros', discos: true });
-    } catch (err) { setError(err.message); } finally { setGuardando(false); }
+      alEnviar();
+    } catch (err) { setError(err.message); setGuardando(false); }
   }
 
-  if (vista === 'enviado') return <Enviado alCerrar={alCerrar} />;
+  useEffect(() => { const s = PASOS[paso + 1]?.[0]; precargar(s ? [`cuest-${s}-a`, `cuest-${s}-b`] : ['cuest-enviado']); }, [paso]);
   const enResumen = vista === 'resumen';
   const contestado = reaccion[clave] && !falta(clave, d) && (clave !== 'ejercicios' || Object.values(marcas).includes('q'));
   const elLobo = enResumen ? ['cuest-mas-b'] : clave === 'musculos' && musculo && hayLobo(`cuest-${musculo}`) ? [`cuest-${musculo}`] : [`cuest-${clave}-a`, `cuest-${clave}-b`];
@@ -141,7 +146,6 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
     setD((x) => ({ ...x, priorizar: si ? xs.filter((y) => y !== v) : [...xs, v], quitar: x.quitar.filter((y) => y !== v) }));
   };
   return (
-    <Pantalla titulo={TITULO} alCerrar={alCerrar}>
       <form class="bqn-cuerpo-pantalla" onSubmit={enResumen ? (e) => { e.preventDefault(); enviar(); } : siguiente} noValidate data-paso={enResumen ? 'resumen' : clave}>
         <div class="bqn-cabeza">
           <Cielo />
@@ -262,7 +266,6 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alCerrar }) {
           </div>
         </div>
       </form>
-    </Pantalla>
   );
 }
 
@@ -317,7 +320,6 @@ function Enviado({ alCerrar }) {
   const titulo = useRef(null);
   useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   return (
-    <Pantalla titulo="Enviado" alCerrar={alCerrar} sinTitulo>
       <div class="bqn-portada bqn-enviado">
         <Lobo a="cuest-enviado" clase="bqn-grande" />
         <BarraDiscos n={PASOS.length} etiqueta="La barra, cargada" />
@@ -329,6 +331,5 @@ function Enviado({ alCerrar }) {
           <button type="button" class="btn btn-primario btn-grande" onClick={alCerrar}>Hecho</button>
         </div>
       </div>
-    </Pantalla>
   );
 }

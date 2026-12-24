@@ -6,12 +6,17 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Avatar } from '../comunes.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { MapaVista } from '../MapaVista.jsx';
+import { fuenteImagen } from '../../logica/imagenes.js';
 import { DIAS } from '../../logica/cuestionario-inicial.js';
 import { LOBO } from '../marca-lobo.js';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
 
 export const hayLobo = (id) => hayImagen(id);
+// Los del paso siguiente, bajándose mientras contesta (así salen con el paso, no después)
+export function precargar(ids) {
+  for (const f of ids.filter(hayImagen).map((id) => fuenteImagen(id))) { const i = new Image(); i.sizes = '240px'; i.srcset = f.srcset; i.src = f.src; }
+}
 
 // Lo que se mueve: una vez, en respuesta a un toque, y nunca con «reducir movimiento». El texto no se funde: se desliza o se destapa.
 // (aquí y no en los estilos: los @keyframes irían con el arranque de la app). → la animación, o null
