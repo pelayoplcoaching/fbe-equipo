@@ -18,7 +18,9 @@ def pequena(im, w=336, h=264):
         return np.stack([np.interp(np.arange(len(l)), bien, l[bien, c]) for c in range(3)], 1) if len(bien) else np.tile(fondo, (len(l), 1))
     o = np.zeros((h, w, 3)); o[y:y + m.height, x:x + m.width] = a
     if m.width < w: o[:, :x] = borde(a[:, 1])[:, None]; o[:, x + m.width:] = borde(a[:, -2])[:, None]
-    if m.height < h: o[:y] = borde(a[1])[None]; o[y + m.height:] = borde(a[-2])[None]
+    if m.height < h:
+        o[:y] = borde(a[1])[None]; b = borde(a[-2]); n = h - y - m.height; t = np.clip(np.arange(n) / 22, 0, 1)[:, None, None]
+        o[y + m.height:] = b[None] * (1 - t) + np.median(b, 0) * t  # abajo, la sombra que llega al borde se va apagando
     return Image.fromarray(o.clip(0, 255).astype('uint8'))
 
 raiz = pathlib.Path(__file__).resolve().parents[2] / 'web/maquinas/fotos'; (raiz / 'mini').mkdir(parents=True, exist_ok=True)
