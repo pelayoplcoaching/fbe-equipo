@@ -8,10 +8,12 @@ import { BLOQUE, OBJETIVOS_NOMBRE, VOLUMEN } from '../../logica/bloque-nuevo.js'
 import { prepararBloque, textoRpe } from '../../logica/bloque-preparar.js';
 import { NOMBRE_GRUPO } from '../../logica/calculos.js';
 import { nombre as nombreDe, LUGARES, MATERIAL } from '../../logica/cuestionario.js';
+import DE_SIEMPRE from '../../datos/biblioteca-generica.json';
 import { leerParaPreparar, cuentaBloques, guardarBorrador, publicarBloque, activarLosQueEmpiezan } from '../../datos/api-bloque-preparar.js';
 
 const EMPIEZA = `${desdeISO(BLOQUE.inicio).getDate()} de enero`;
 const SALE = sumarDias(BLOQUE.abre, -4), DEJA = sumarDias(BLOQUE.inicio, 7);
+const COMUNES = DE_SIEMPRE.map((e) => e.nombre);
 const primer = (n) => String(n || '').trim().split(/\s+/)[0];
 const cosas = (n) => `${n} ${n === 1 ? 'cosa' : 'cosas'} que mirar`;
 
@@ -61,7 +63,7 @@ function HojaBloques({ alCerrar }) {
   const [guardados, setGuardados] = useState({}); // id → { id, nombre, publicado } de lo guardado desde aquí
   const datos = t.datos;
   // modo: { elegida: la plantilla que ha escogido el coach, mantener: sin cambiarle los accesorios }
-  const preparar = (a, modo = {}) => { try { return prepararBloque({ ...a, ejercicios: datos.ejercicios, usados: datos.usados, comunes: datos.comunes, plantillas: datos.plantillas, ...modo }); } catch { return null; } };
+  const preparar = (a, modo = {}) => { try { return prepararBloque({ ...a, ejercicios: datos.ejercicios, usados: datos.usados, comunes: COMUNES, plantillas: datos.plantillas, ...modo }); } catch { return null; } };
   // De uno en uno, dejando respirar a la pantalla entre medias
   useEffect(() => {
     if (!datos) return undefined;

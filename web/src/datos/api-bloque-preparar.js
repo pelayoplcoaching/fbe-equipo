@@ -8,7 +8,6 @@ import { ZONAS_LESION } from '../logica/cuestionario.js';
 import { esCarrera } from '../logica/semana-natural.js';
 import { sumarDias, lunesDe } from '../logica/fechas.js';
 import { NOMBRE_GUARDADAS } from './api.js';
-import DE_SIEMPRE from './biblioteca-generica.json';
 
 const agrupar = (xs, k) => { const o = {}; for (const x of xs || []) (o[x[k]] ||= []).push(x); return o; };
 const COLS_PAUTA = 'sesion_id,ejercicio_id,orden,series,reps_min,reps_max,prioridad,superserie,descanso_seg,tempo,variante,notas_coach';
@@ -65,7 +64,7 @@ export async function leerParaPreparar(api, b, hoy, { soloAtleta = null } = {}) 
   for (const ws of Object.values(W)) for (const id of new Set(ws.slice(0, 6).flatMap((w) => w.sesiones.flatMap((s) => s.pautas.map((p) => p.ejercicio_id))))) usados[id] = (usados[id] || 0) + 1;
   const clave = claveBloque(), pre = claveEjercicios('');
   return {
-    ejercicios, usados, comunes: DE_SIEMPRE.map((e) => e.nombre),
+    ejercicios, usados,
     plantillas: suyas.map((p) => ({ id: p.id, nombre: p.nombre, foco: p.foco, sesiones: (S[primera[p.id]?.id] || []).filter((s) => s.pautas.length) })).filter((p) => p.sesiones.length),
     atletas: atletas.map((a) => {
       const estados = Object.fromEntries((A[a.id] || []).filter((x) => x.clave === clave || x.clave.startsWith(pre)).map((x) => [x.clave, x.valor]));
