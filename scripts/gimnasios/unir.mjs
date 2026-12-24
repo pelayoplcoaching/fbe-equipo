@@ -68,9 +68,11 @@ const nombreDe = {
   metropolitan: (x) => `Metropolitan ${x.titulo.split(' - ')[0]}`, supera: (x) => x.titulo.replace(/\s+-\s+.*$/, '').replace(/^Centro de Deporte y Ocio/i, 'Supera').replace(/^Centro Deportivo (Municipal )?(Supera )?/i, 'Supera ').replace(/\s+(de Supera )?en\s+\S.*$/i, ''),
   gofit: (x) => x.titulo.replace(/^Gimnasio\s+/i, '').replace(/\s+-\s+.*$/, '').replace(/^GO ?fit/i, 'GO fit'),
   dreamfit: (x) => x.titulo.split('|')[0].replace(/^Gimnasio (en )?/i, 'Dreamfit ').trim(), planetfitness: (x) => `Planet Fitness ${x.titulo.split(',')[0]}`,
-  o2: (x) => x.titulo.split(/[|·]/)[0].replace(/\s+-\s+.*$/, ''), altafit: (x) => x.titulo.split(/[|]/)[0].replace(/^(Gimnasio|Gym)\s+(en\s+)?/i, 'Altafit '),
+  // (las de «gimnasios en Madrid» y «en Girona» son la lista de los de allí)
+  o2: (x) => { const t = x.titulo.split(/[|·]/)[0].replace(/\s+-\s+.*$/, '').trim(); return /^gimnasios en/i.test(t) ? '' : `O2 Centro Wellness ${t.replace(/^O2 Centro Wellness\s*/i, '').replace(/^Gimnasio\s+(en\s+)?/i, '').replace(/\s+con piscina.*$/i, '')}`; }, altafit: (x) => x.titulo.split(/[|]/)[0].replace(/^(Gimnasio|Gym)\s+(en\s+)?/i, 'Altafit '),
 };
 const FORUS = { candrago: 'Can Dragó', canarimon: "Ca n'Arimon", lescorts: 'Les Corts', picornell: 'Picornell', sardenya: 'Sardenya', gijon: 'Gijón', cadiz: 'Cádiz', cordoba: 'Córdoba', antonioprieto: 'Antonio Prieto', jaen: 'Jaén', condeguadalhorce: 'Conde Guadalhorce', laflota: 'La Flota', baltavida: 'Baltavida', sardineira: 'Sardiñeira' };
+const sinAbrir = [];   // los que la cadena anuncia y aún no han abierto: si otra fuente trae el mismo, tampoco entra
 const PROX = /pr[oó]xima(mente)?[- ]?apertura|proxima-apertura|preapertura|pr[oó]ximamente/i;
 for (const m of MARCAS.filter((y) => y.propia)) {
   const xs = lee(`cadenas/${m.k}.json`, []); let n = 0;
@@ -83,7 +85,9 @@ for (const m of MARCAS.filter((y) => y.propia)) {
     const nombre = nombreDe[m.k](x).trim(), dirs = x.pistas.filter((p) => p[0] === 'D').map((p) => p.replace(/^D \d+ /, ''));
     const conCp = dirs.find((d) => /\b\d{5}\b/.test(d)); let dir = x.ld?.dir, cp = cpBueno(x.ld?.cp) || cpBueno(conCp);
     if (!nombre || !(cp || x.coord || x.ld?.lat || dirs.length)) { suma('cadena sin dirección'); continue; }
-    if (PROX.test(`${x.u} ${x.titulo}`)) { suma('próxima apertura'); continue; }
+    // (Fitness Park pone los clubes «en proyecto» con su página y todo: los abiertos se distinguen en que llevan el horario de cada día. Y sus páginas de zona, «Gimnasio(s) en Madrid», no son un club)
+    if (m.k === 'fitnesspark' && !x.ld) { suma('página de zona'); continue; }
+    if (PROX.test(`${x.u} ${x.titulo} ${x.ld?.nombre || ''}`) || (m.k === 'fitnesspark' && !x.pistas.some((p) => /^H \d+ Lunes/.test(p)))) { sinAbrir.push({ cadena: m.k, lat: Number(x.ld?.lat || x.coord?.[0]) || null, lon: Number(x.ld?.lon || x.coord?.[1]) || null, web: x.u, n: norm(nombre) }); suma('próxima apertura'); continue; }
     if (!dir) { const i = x.pistas.findIndex((p) => p[0] === 'D' && /\b\d{5}\b/.test(p)); dir = conCp && /[a-z]{4}/i.test(conCp.replace(/\b\d{5}\b.*$/, '')) ? conCp : i > 0 && x.pistas[i - 1][0] === 'D' ? x.pistas[i - 1].replace(/^D \d+ /, '') : dirs[0]; }
     const hs = x.pistas.filter((p) => p[0] !== 'D').map((p) => p.replace(/^[Hd] \d+ /, ''));
     mete({ fuente: 'web', orden: 0, propia: true, cadena: m.k, nombre, dir, cp, ciudad: x.ld?.ciudad || '', lat: x.ld?.lat || x.coord?.[0], lon: x.ld?.lon || x.coord?.[1], h: deLd(x.ld?.horario) || deTexto(hs), web: x.u, conf: 1, pub: x.material, servicios: x.servicios });

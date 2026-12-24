@@ -41,15 +41,23 @@ export function material(ls) {
 // Las líneas con pinta de dirección o de horario
 const VIA = /\b(c\/|c\.|calle|carrer|avda|avd|av\.|avenida|avinguda|avenue|plaza|pla[cç]a|paseo|passeig|p[ºo]\.|r[uú]a|ronda|camino|cam[ií]|carretera|ctra|pol[ií]gono|c\.? ?c\.?|centro comercial|kalea|etorbidea|traves[ií]a|glorieta|urb)/i;
 const HORA = /\d{1,2}[:.h]\d{0,2}\s*h?\s*(?:a|-|–|—|hasta|y)\s*(?:las\s*)?\d{1,2}[:.h]?\d{0,2}|24\s?(?:h|horas)|24\/7/i;
+// «Lu a Vi: 6:00 AM - 12:00 AM» → «Lunes a viernes: 6:00 - 24:00»
+const DIAS = [[/\blu\s*a\s*vi\b/i, 'Lunes a viernes'], [/\blu\s*a\s*do\b/i, 'Lunes a domingo'], [/\bsa\s*(&|y)\s*do\b/i, 'Sábados y domingos']];
+const a24 = (l) => (/\d\s*[ap]\.?m\b/i.test(l) ? DIAS.reduce((s, [re, d]) => s.replace(re, d), l)
+  .replace(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?/gi, (_, h, m, x) => `${(Number(h) % 12) + (/p/i.test(x) ? 12 : 0)}:${m || '00'}`).replace(/([-–—]\s*)0:00/g, (_, a) => `${a}24:00`) : l);
 export function pistas(ls, max = 40) {
   const out = [];
-  ls.forEach((l, i) => {
+  ls.map(a24).forEach((l, i) => {
     if (l.length > 220) return;
     const dir = (/\b\d{5}\b/.test(l) && /[a-z]{3}/i.test(l)) || (VIA.test(l) && /\d|s\/n/i.test(l)), hor = HORA.test(l), dia = /\b(lunes|l-v|lu ?- ?vi|s[aá]bados?|domingos?|festivos?|dilluns|dissabte)\b/i.test(l);
     if (dir || hor || (dia && l.length < 60)) out.push(`${dir ? 'D' : hor ? 'H' : 'd'} ${i} ${l.slice(0, 180)}`);
   });
   return out.slice(0, max);
 }
+
+// Lo que la página dice de sí misma si el club aún no ha abierto (o ha cerrado): quien une decide cuál vale en cada cadena
+const SINABRIR = /venta de preapertura|en preapertura|oferta de preapertura|llegaremos pronto|apertura prevista|en proyecto|pr[oó]xima apertura|pr[oó]ximamente|promoci[oó]n de lanzamiento|primero en enterarte|abrimos pronto|cerrado (temporal|definitiva)mente|cierre (temporal|definitivo)/i;
+export const avisos = (ls) => [...new Set(ls.filter((l) => l.length < 200 && SINABRIR.test(l)))].slice(0, 6).map((l) => l.slice(0, 160));
 
 // La ficha de un negocio en los datos estructurados (la primera con dirección)
 const TIPOS = /ExerciseGym|HealthClub|SportsActivityLocation|SportsClub|LocalBusiness|GymAndHealthClub|Place\b/;

@@ -2,7 +2,7 @@
 // node scripts/gimnasios/recoger-cadenas.mjs <carpeta> [cadena…]
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { pedir, permitido, delSitemap } from './red.mjs';
-import { lineas, material, pistas, fichaLd, titulo, titulares, frases } from './leer.mjs';
+import { lineas, material, pistas, fichaLd, titulo, titulares, frases, avisos } from './leer.mjs';
 const fuera = process.argv[2] || 'gimnasios-datos'; mkdirSync(`${fuera}/cadenas`, { recursive: true });
 // (cadenas-solo.txt: para repetir solo algunas)
 const conSolo = new URL('./cadenas-solo.txt', import.meta.url);
@@ -48,7 +48,7 @@ async function cadena(n, c) {
         if (!(await permitido(u))) { r.no += 1; continue; }
         const p = await pedir(u, { pausa: 700 }); if (!p?.ok) { out.push({ u, estado: p?.status }); continue; }
         const h = await p.text(), ls = lineas(h);
-        out.push({ u: p.url, titulo: titulo(h), ld: fichaLd(h), pistas: pistas(ls), material: material(ls), titulares: titulares(h), frases: frases(ls), servicios: [...new Set(ls.filter((l) => l.length < 32))].slice(0, 160).filter((l) => /zona|sala|peso|pesas|m[aá]quina|box|funcional|fuerza|power|lift|glute|gl[uú]te|sauna|piscina|24|performance|disco|rack|calisten|halter|hyrox/i.test(l)).slice(0, 30), coord: /["']?lat(?:itude)?["']?\s*[:=]\s*["']?(-?\d{1,2}\.\d{3,})["']?[\s\S]{0,60}?["']?(?:lng|lon|long|longitude)["']?\s*[:=]\s*["']?(-?\d{1,3}\.\d{3,})/i.exec(h)?.slice(1, 3) || /[@!](?:3d)?(\d{2}\.\d{4,}),?(?:!4d)?(-?\d{1,2}\.\d{4,})/.exec(h)?.slice(1, 3) || /destination=(\d{2}\.\d{4,})(?:,|%2C)(-?\d{1,2}\.\d{4,})/i.exec(h)?.slice(1, 3) || null });
+        out.push({ u: p.url, titulo: titulo(h), ld: fichaLd(h), pistas: pistas(ls), material: material(ls), titulares: titulares(h), frases: frases(ls), avisos: avisos(ls), servicios: [...new Set(ls.filter((l) => l.length < 32))].slice(0, 160).filter((l) => /zona|sala|peso|pesas|m[aá]quina|box|funcional|fuerza|power|lift|glute|gl[uú]te|sauna|piscina|24|performance|disco|rack|calisten|halter|hyrox/i.test(l)).slice(0, 30), coord: /["']?lat(?:itude)?["']?\s*[:=]\s*["']?(-?\d{1,2}\.\d{3,})["']?[\s\S]{0,60}?["']?(?:lng|lon|long|longitude)["']?\s*[:=]\s*["']?(-?\d{1,3}\.\d{3,})/i.exec(h)?.slice(1, 3) || /[@!](?:3d)?(\d{2}\.\d{4,}),?(?:!4d)?(-?\d{1,2}\.\d{4,})/.exec(h)?.slice(1, 3) || /destination=(\d{2}\.\d{4,})(?:,|%2C)(-?\d{1,2}\.\d{4,})/i.exec(h)?.slice(1, 3) || null });
         r.bien += 1;
       } catch (e) { out.push({ u, error: String(e).slice(0, 120) }); }
     }
