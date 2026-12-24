@@ -1,0 +1,135 @@
+{
+ "sitio": "https://www.o2centrowellness.com",
+ "robots": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n\t<meta charset=\"UTF-8\">\n\t<script id=\"pys-bot-detection\">window.pysBotDetection={\"enabled\":true,\"agents\":[\"yandexbot\",\"yandexaccessibilitybot\",\"yandexmobilebot\",\"yandexdirectdyn\",\"yandexscreenshotbot\",\"yandeximages\",\"yandexvideo\",\"yandexvideoparser\",\"yandexmedia\",\"yandexblogs\",\"yandexfavicons\",\"yandexwebmaster\",\"yandexpagechecker\",\"yandeximageresizer\",\"yandexadnet\",\"yandexdirect\",\"yadirectfetcher\",\"yandexcalendar\",\"yandexsitelinks\",\"yandexmetrika\",\"yandexnews\",\"yandexnewslinks\",\"yandexcatalog\",\"yandexantivirus\",\"yandexmarket\",\"yandexvertis\",\"yandexfordomain\",\"yandexspravbot\",\"yandexsearchshop\",\"yandexmedianabot\",\"yandexontodb\",\"yandexontodbapi\",\"googlebot\",\"googlebot-image\",\"googlebot-news\",\"googlebot-video\",\"mediapartners-google\",\"adsbot-google\",\"chrome-lighthouse\",\"lighthouse\",\"mail.ru_bot\",\"bingbot\",\"accoona\",\"ia_archiver\",\"ask jeeves\",\"omniexplorer_bot\",\"w3c_validator\",\"webalta\",\"yahoofeedseeker\",\"yahoo!\",\"ezooms\",\"tourlentabot\",\"mj12bot\",\"ahrefsbot\",\"searchbot\",\"sitestatus\",\"nigma.ru\",\"baiduspider\",\"statsbot\",\"sistrix\",\"acoonbot\",\"findlinks\",\"proximic\",\"openindexspider\",\"statdom.ru\",\"exabot\",\"spider\",\"seznambot\",\"obot\",\"c-t bot\",\"updownerbot\",\"snoopy\",\"heritrix\",\"yeti\",\"domainvader\",\"dcpbot\",\"paperlibot\",\"apis-google\",\"adsbot-google-mobile\",\"adsbot-google-mobile-apps\",\"feedfetcher-google\",\"google-read-aloud\",\"duplexweb-google\",\"storebot-google\",\"claudebot\",\"seekportbot\",\"gptbot\",\"applebot\",\"duckduckbot\",\"sogou\",\"facebookexternalhit\",\"swiftbot\",\"slurp\",\"ccbot\",\"go-http-client\",\"sogou spider\",\"facebot\",\"alexa crawler\",\"c\\u1ed1c c\\u1ed1c bot\",\"majestic-12\",\"semrushbot\",\"dotbot\",\"qwantify\",\"pinterestbot\",\"pinterest\\/0.\",\"grapeshotcrawler\",\"archive.org_bot\",\"linkpadbot\",\"uptimebot\",\"wget\",\"curl\",\"google-structured-data-testing-tool\",\"google-pagespeed insights\",\"google-site-verification\",\"bingpreview\",\"slackbot\",\"telegrambot\",\"discordbot\",\"whatsapp\",\"redditbot\",\"yahoo! slurp\",\"tumblr\\/14.\",\"petalbot\",\"flipboardproxy\",\"linkedinbot\",\"skypeuripreview\",\"google-firebase-storage\",\"bitlybot\",\"feedlybot\",\"applenewsbot\",\"zyborg\",\"ia_archiver-web.archive.org\",\"mediatoolkitbot\",\"deusu\",\"smtbot\",\"megaindex.ru\",\"seomoz\",\"blexbot\",\"yisouspider\",\"360spider\",\"addthis\",\"tweetmemebot\",\"contextad bot\",\"screaming frog seo spider\",\"nutch\",\"baiduspider-image\",\"panscient.com\",\"twitterbot\",\"youdaobot\",\"opensiteexplorer\",\"linkfluence\",\"yak\",\"contentking\",\"spinn3r\",\"phantomjs\",\"headlesschrome\",\"snapchat_preview\",\"snap url preview\",\"pingdom\",\"googlebot-mobile\",\"barkrowler\",\"meta-externalads\",\"meta-externalagent\",\"fastpixel\"],\"excluded\":[\"wp rocket\"],\"webdriver\":true};window.pysIsBot=(function(c){try{if(!c){return false;}if(!c.enabled){return false;}var u=String(navigator.userAgent||\"\").toLowerCase(),i,l,s;l=Array.isArray(c.excluded)?c.excluded:[];for(i=l.length;i--;){s=l[i];if(typeof s===\"string\"){s=s.toLowerCase();if(s!==\"\"){if(u.indexOf(s)!==-1){return false;}}}}if(c.webdriver!==false){if(navigator.webdriver===true){return true;}}l=A",
+ "nurls": 0,
+ "clubes": 0,
+ "urls": [],
+ "otras": [],
+ "paginas": [
+  {
+   "u": "https://www.o2centrowellness.com",
+   "estado": 200,
+   "largo": 227083,
+   "titulo": "O2 Centro Wellness · Clubs premium con spa, piscina y gimnasio",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://o2cw.es/",
+     "url": "https://o2cw.es/",
+     "name": "O2 Centro Wellness · Clubs premium con spa, piscina y gimnasio",
+     "isPartOf": {
+      "@id": "https://o2cw.es/#website"
+     },
+     "about": {
+      "@id": "https://o2cw.es/#organization"
+     },
+     "datePublished": "2026-01-20T16:26:29+00:00",
+     "dateModified": "2026-12-15T12:01:50+00:00",
+     "description": "Clubs de bienestar con gimnasio, spa y piscina en Madrid, Barcelona, Girona, Málaga, Granada y Huelva. Más de 20 años cuidando tu salud.",
+     "breadcrumb": {
+      "@id": "https://o2cw.es/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://o2cw.es/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://o2cw.es/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://o2cw.es/#website",
+     "url": "https://o2cw.es/",
+     "name": "O2 Centro Wellness",
+     "description": "Gimnasio, Fitness, Spa, Piscinas, Entrenamiento Personal, Actividades Dirigidas",
+     "publisher": {
+      "@id": "https://o2cw.es/#organization"
+     },
+     "alternateName": "O2CW",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://o2cw.es/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://o2cw.es/#organization",
+     "name": "O2 Centro Wellness",
+     "alternateName": "O2CW",
+     "url": "https://o2cw.es/",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://o2cw.es/#/schema/logo/image/",
+      "url": "https://o2cw.es/wp-content/uploads/2024/01/favicon-O2-Centro-Wellness.svg",
+      "contentUrl": "https://o2cw.es/wp-content/uploads/2024/01/favicon-O2-Centro-Wellness.svg",
+      "width": 512,
+      "height": 512,
+      "caption": "O2 Centro Wellness"
+     },
+     "image": {
+      "@id": "https://o2cw.es/#/schema/logo/image/"
+     },
+     "sameAs": [
+      "https://www.facebook.com/o2centrowellness/",
+      "https://www.instagram.com/o2cw/",
+      "https://es.linkedin.com/company/o2-centro-wellness",
+      "https://www.youtube.com/@O2CentreWellness"
+     ]
+    }
+   ],
+   "enlaces": [
+    "https://www.o2centrowellness.com/app/",
+    "https://www.o2centrowellness.com/blog/",
+    "https://www.o2centrowellness.com/contacto/",
+    "https://www.o2centrowellness.com/clases/",
+    "https://www.o2centrowellness.com/fitness/",
+    "https://www.o2centrowellness.com/natacion/",
+    "https://www.o2centrowellness.com/clases/hyrox/",
+    "https://www.o2centrowellness.com/padel/",
+    "https://www.o2centrowellness.com/spa/",
+    "https://www.o2centrowellness.com/gimnasios/",
+    "https://www.o2centrowellness.com/campus/",
+    "https://www.o2centrowellness.com/blog",
+    "https://www.o2centrowellness.com/prueba-un-dia/",
+    "https://www.o2centrowellness.com/contacto",
+    "https://www.o2centrowellness.com/",
+    "https://www.o2centrowellness.com/gimnasios/madrid/",
+    "https://www.o2centrowellness.com/gimnasios/girona/"
+   ],
+   "coords": [],
+   "datos": [
+    "pys-rest-js-extra",
+    "sib-front-js-js-extra",
+    "pys-js-extra",
+    "wp-consent-api-js-extra",
+    "cmplz-cookiebanner-js-extra"
+   ]
+  }
+ ]
+}

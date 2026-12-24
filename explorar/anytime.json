@@ -1,0 +1,377 @@
+{
+ "sitio": "https://www.anytimefitness.es",
+ "robots": "HTTP 403",
+ "nurls": 99,
+ "clubes": 5,
+ "urls": [
+  "https://www.anytimefitness.com/es-es/email-club",
+  "https://www.anytimefitness.com/es-es/own-a-gym",
+  "https://www.anytimefitness.com/es-es/locations/castellon-centro-castellon-sp-0081",
+  "https://www.anytimefitness.com/es-es/locations/gimnasio-viladecans-cataluna-sp-0078",
+  "https://www.anytimefitness.com/es-es/locations/gimnasio-vilanova-i-la-geltru-cataluna-sp-0044"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.anytimefitness.es",
+   "estado": 200,
+   "largo": 189477,
+   "titulo": "Anytime Fitness | Tu gimnasio local y tu destino fitness",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.anytimefitness.com/es-es",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Anytime Fitness | Gimnasio abierto 24 horas muy cerca de ti",
+     "isPartOf": {
+      "@id": "https://www.anytimefitness.com/es-es#website"
+     },
+     "about": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "thumbnailUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+     "datePublished": "2026-10-12T00:00:00+00:00",
+     "dateModified": "2026-10-12T00:00:00+00:00",
+     "description": "Nuestros gimnasios y entrenadores te apoyan de una forma que nadie más puede, con el mejor fitness y una ayuda integral dentro del gimnasio y fuera de él.",
+     "breadcrumb": {
+      "@id": "https://www.anytimefitness.com/es-es#breadcrumb"
+     },
+     "inLanguage": "es-ES",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.anytimefitness.com/es-es"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es-ES",
+     "@id": "https://www.anytimefitness.com/es-es#primaryimage",
+     "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "width": 1200,
+     "height": 630
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.anytimefitness.com/es-es#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.anytimefitness.com/es-es#website",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Anytime Fitness España",
+     "description": "Anytime Fitness España",
+     "publisher": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.anytimefitness.com/es-es/search?q={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es-ES"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://www.anytimefitness.com/es-es#organization",
+     "name": "Anytime Fitness España",
+     "url": "https://www.anytimefitness.com/es-es",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es-ES",
+      "@id": "https://www.anytimefitness.com/es-es#logo",
+      "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "width": 2286,
+      "height": 621,
+      "caption": "Anytime Fitness España"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#logo"
+     },
+     "sameAs": [
+      "https://www.facebook.com/anytimefitnessiberia/",
+      "https://www.instagram.com/anytimefitnessiberia",
+      "https://www.linkedin.com/company/anytime-fitness-iberia/",
+      "https://www.youtube.com/channel/UCj3z54MEPR1AKKEe39yGqqQ"
+     ]
+    }
+   ],
+   "enlaces": [
+    "https://www.anytimefitness.es/es-es/own-a-gym"
+   ],
+   "coords": [
+    "24.4853 21.9999",
+    "24.4853 15.9999",
+    "24.4853 9.99993",
+    "13.4717 0.105035",
+    "13.7589 0.296505",
+    "13.8365 0.684549"
+   ],
+   "datos": []
+  },
+  {
+   "u": "https://www.anytimefitness.com/es-es/email-club",
+   "estado": 200,
+   "largo": 179995,
+   "titulo": "Club de correo electrónico | Anytime Fitness",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.anytimefitness.com/es-es",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Contacta con nosotros | Anytime Fitness",
+     "isPartOf": {
+      "@id": "https://www.anytimefitness.com/es-es#website"
+     },
+     "about": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "thumbnailUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+     "datePublished": "2026-10-12T00:00:00+00:00",
+     "dateModified": "2026-10-12T00:00:00+00:00",
+     "description": "Ponte en contacto con Anytime Fitness. Nos encantaría saber de ti.",
+     "breadcrumb": {
+      "@id": "https://www.anytimefitness.com/es-es#breadcrumb"
+     },
+     "inLanguage": "es-ES",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.anytimefitness.com/es-es"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es-ES",
+     "@id": "https://www.anytimefitness.com/es-es#primaryimage",
+     "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "width": 1200,
+     "height": 630
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.anytimefitness.com/es-es#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.anytimefitness.com/es-es#website",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Anytime Fitness España",
+     "description": "Anytime Fitness España",
+     "publisher": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.anytimefitness.com/es-es/search?q={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es-ES"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://www.anytimefitness.com/es-es#organization",
+     "name": "Anytime Fitness España",
+     "url": "https://www.anytimefitness.com/es-es",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es-ES",
+      "@id": "https://www.anytimefitness.com/es-es#logo",
+      "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "width": 2286,
+      "height": 621,
+      "caption": "Anytime Fitness España"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#logo"
+     },
+     "sameAs": [
+      "https://www.facebook.com/anytimefitnessiberia/",
+      "https://www.instagram.com/anytimefitnessiberia",
+      "https://www.linkedin.com/company/anytime-fitness-iberia/",
+      "https://www.youtube.com/channel/UCj3z54MEPR1AKKEe39yGqqQ"
+     ]
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "24.4853 21.9999",
+    "24.4853 15.9999",
+    "24.4853 9.99993"
+   ],
+   "datos": []
+  },
+  {
+   "u": "https://www.anytimefitness.com/es-es/own-a-gym",
+   "estado": 200,
+   "largo": 149559,
+   "titulo": "Sé propietario de un club Anytime Fitness | Oportunidades de franquicia",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.anytimefitness.com/es-es",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Abre tu propio gimnasio | Anytime Fitness",
+     "isPartOf": {
+      "@id": "https://www.anytimefitness.com/es-es#website"
+     },
+     "about": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#primaryimage"
+     },
+     "thumbnailUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+     "datePublished": "2026-10-12T00:00:00+00:00",
+     "dateModified": "2026-10-12T00:00:00+00:00",
+     "description": "Abre tu propia franquicia de Anytime Fitness. Únete a la franquicia de fitness más grande del mundo y construye tu negocio con nuestro sistema probado.",
+     "breadcrumb": {
+      "@id": "https://www.anytimefitness.com/es-es#breadcrumb"
+     },
+     "inLanguage": "es-ES",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.anytimefitness.com/es-es"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es-ES",
+     "@id": "https://www.anytimefitness.com/es-es#primaryimage",
+     "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6750786091a0571777e393f7_home-ogimage.jpg",
+     "width": 1200,
+     "height": 630
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.anytimefitness.com/es-es#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.anytimefitness.com/es-es#website",
+     "url": "https://www.anytimefitness.com/es-es",
+     "name": "Anytime Fitness España",
+     "description": "Anytime Fitness España",
+     "publisher": {
+      "@id": "https://www.anytimefitness.com/es-es#organization"
+     },
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.anytimefitness.com/es-es/search?q={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es-ES"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://www.anytimefitness.com/es-es#organization",
+     "name": "Anytime Fitness España",
+     "url": "https://www.anytimefitness.com/es-es",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es-ES",
+      "@id": "https://www.anytimefitness.com/es-es#logo",
+      "url": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "contentUrl": "https://cdn.prod.website-files.com/66aa8fe9dc4db68f448a978f/6759b3215d7d3cb5fabf3e89_logo-purple-black-desktop.svg",
+      "width": 2286,
+      "height": 621,
+      "caption": "Anytime Fitness España"
+     },
+     "image": {
+      "@id": "https://www.anytimefitness.com/es-es#logo"
+     },
+     "sameAs": [
+      "https://www.facebook.com/anytimefitnessiberia/",
+      "https://www.instagram.com/anytimefitnessiberia",
+      "https://www.linkedin.com/company/anytime-fitness-iberia/",
+      "https://www.youtube.com/channel/UCj3z54MEPR1AKKEe39yGqqQ"
+     ]
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "24.4853 21.9999",
+    "24.4853 15.9999",
+    "24.4853 9.99993"
+   ],
+   "datos": []
+  }
+ ]
+}

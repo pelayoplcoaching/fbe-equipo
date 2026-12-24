@@ -1,0 +1,98 @@
+{
+ "sitio": "https://areafit.es",
+ "robots": "User-agent: *\n# Content-Signal tells AI systems how they may use this site's content. To change it, go to SEO & GEO > Robots.txt Editor\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: *?lightbox=\n\n# Optimization for Google Ads Bot\nUser-agent: AdsBot-Google-Mobile\nUser-agent: AdsBot-Google\nDisallow: /_partials*\nDisallow: /pro-gallery-webapp/v1/galleries/*\n\n# Block PetalBot\nUser-agent: PetalBot\nDisallow: /\n\n# Crawl delay for overly enthusiastic bots\nUser-agent: dotbot\nCrawl-delay: 10\nUser-agent: AhrefsBot\nCrawl-delay: 10\n\nSitemap: https://www.areafit.es/sitemap.xml\n\n# Auto generated, go to SEO Tools > Robots.txt Editor to change this",
+ "nurls": 115,
+ "clubes": 30,
+ "urls": [
+  "https://www.areafit.es/gimnasio-en-las-palmas-clases-fitness-ludoteca-musculación-entrena-en-familia-clases-para-niños",
+  "https://www.areafit.es/gimnasio-en-terrassa-proxima-apertura-clases-fitness-musculacion-familia-oferta",
+  "https://www.areafit.es/lucena-centro-areafit-gimnasio-familia-fitness-clases-musculacion",
+  "https://www.areafit.es/cuesta-sport-gimnasio-cuesta-del-rosario-sevilla-centro-centro-de-sevilla-gimnasio-clases-sala",
+  "https://www.areafit.es/areafit-sevilla-gimnasio-mas-grande-de-españa-familia-ludoteca-clases-campus-fitness",
+  "https://www.areafit.es/gimnasio-en-villarreal-proxima-apertura-fitness-salud-familia-clases-musculacion",
+  "https://www.areafit.es/gimnasio-sevilla-este-lite-musculación-cardio",
+  "https://www.areafit.es/gimnasio-en-sevilla-este-clases-fitness-ludoteca",
+  "https://www.areafit.es/centros",
+  "https://www.areafit.es/gimnasio-en-naron-ferrol-proxima-apertura-clases-fitness-familia-ludoteca-musculacion-cardio-of",
+  "https://www.areafit.es/gimnasio-en-arucas-proxima-apertura-fitness-familia-salud-clases-musculacion",
+  "https://www.areafit.es/gimnasio-en-montequinto-clases-fitness-ludoteca",
+  "https://www.areafit.es/gimnasio-en-orihuela-proxima-apertura-fitness-familia-clases-musculacion",
+  "https://www.areafit.es/gimnasio-en-valladolid-areafit-proxima-apertura-fitness-familia-clases-musculacion",
+  "https://www.areafit.es/gimnasio-pontevedra-proxima-apertura-clases-familia-ludoteca-fitness-musculacion-cardio",
+  "https://www.areafit.es/gimnasio-en-tarrega-proxima-apertura-fitness-familia-clases-musculacion",
+  "https://www.areafit.es/gimnasio-en-ecija-clases-fitness-ludoteca-piscina",
+  "https://www.areafit.es/gimnasio-en-montequinto-lite-sala-fitness-musculacion-abdominales-boxeo-avenida-de-montequinto",
+  "https://www.areafit.es/gimnasio-en-valencia-areafit-familia-clases-musculacion-fitness",
+  "https://www.areafit.es/gimnasio-en-arrecife-clases-fitness-ludoteca",
+  "https://www.areafit.es/gimnasio-en-girona-areafit-proxima-apertura-familia-fitness-salud-clases-musculacion",
+  "https://www.areafit.es/gimnasio-en-ronda-proxima-apertura-areafit-fitness-familia-clases-muscilacion",
+  "https://www.areafit.es/huelva-próximamente-gimnasio-areafit",
+  "https://www.areafit.es/gimnasio-en-reus-proxima-apertura-ludoteca-fitness-musculacion-clases-familia-deporte-cataluña",
+  "https://www.areafit.es/gimnasio-en-moron-proxima-apertura-areafit-clases-fitness-musculacion-piscina-padel-familia-lud",
+  "https://www.areafit.es/gimnasio-en-murcia-24horas-proxima-apertura-comercial-thader-fitness-musculacion-ludoteca-famil",
+  "https://www.areafit.es/gimnasio-inca-mallorca-proxima-apertura-familia-ludoteca-musculacion-cardio-fitness-clases-camp",
+  "https://www.areafit.es/gimnasio-en-el-aljarafe-sevilla-clases-fitness-musculacion-familia-ludoteca-piscina-club",
+  "https://www.areafit.es/gimnasio-en-albacete-clases-fitness-ludoteca",
+  "https://www.areafit.es/gimnasio-en-villagarcia-de-arousa-proxima-apertura-fitness-familia-clases-musculacion"
+ ],
+ "paginas": [
+  {
+   "u": "https://areafit.es",
+   "estado": 200,
+   "largo": 1082217,
+   "titulo": "Areafit - Premium &amp; Lowfare Fitness",
+   "ld": [
+    {
+     "@context": "https://schema.org/",
+     "@type": "WebSite",
+     "name": "Areafit",
+     "url": "https://www.areafit.es"
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321",
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321"
+   ],
+   "datos": []
+  },
+  {
+   "u": "https://www.areafit.es/gimnasio-en-las-palmas-clases-fitness-ludoteca-musculación-entrena-en-familia-clases-para-niños",
+   "estado": 200,
+   "largo": 1077110,
+   "titulo": "Gimnasio en Las Palmas | Areafit Las Palmas",
+   "ld": [],
+   "enlaces": [],
+   "coords": [
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321",
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321"
+   ],
+   "datos": []
+  },
+  {
+   "u": "https://www.areafit.es/gimnasio-en-terrassa-proxima-apertura-clases-fitness-musculacion-familia-oferta",
+   "estado": 200,
+   "largo": 1110014,
+   "titulo": "Gimnasio en Terrassa | Areafit Terrassa",
+   "ld": [],
+   "enlaces": [],
+   "coords": [
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321",
+    "1.86193L14.7387",
+    "7.77613L1.26133",
+    "0.499999L-5.95321"
+   ],
+   "datos": []
+  }
+ ]
+}

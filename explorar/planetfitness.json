@@ -1,0 +1,23 @@
+{
+ "sitio": "https://www.planetfitness.es",
+ "robots": "HTTP 404",
+ "nurls": 0,
+ "clubes": 0,
+ "urls": [],
+ "otras": [],
+ "paginas": [
+  {
+   "u": "https://www.planetfitness.es",
+   "estado": 200,
+   "largo": 70535,
+   "titulo": "Gimnasio desde 18€/Mes | Planet Fitness",
+   "ld": [],
+   "enlaces": [
+    "https://www.planetfitness.es/gimnasios.html",
+    "https://www.planetfitness.es/nuestros-clubes.html"
+   ],
+   "coords": [],
+   "datos": []
+  }
+ ]
+}

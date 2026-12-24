@@ -1,0 +1,15 @@
+sano 1 0 
+planetfitness 0 0 
+dreamfit 0 0 
+forus 215 3 
+anytime 99 5 
+fitnesspark 211 178 
+o2 0 0 
+dir 194 120 
+areafit 115 30 
+enjoy undefined undefined TypeError: fetch failed
+fitup undefined undefined TypeError: fetch failed
+synergym 489 293 
+supera 155 155 
+altafit 111 111 
+metropolitan 1806 1806 

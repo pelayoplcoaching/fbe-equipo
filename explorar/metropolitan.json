@@ -1,0 +1,795 @@
+{
+ "sitio": "https://www.clubmetropolitan.com",
+ "robots": "# START YOAST BLOCK\n# ---------------------------\nUser-agent: *\nDisallow:\n\nSitemap: https://clubmetropolitan.com/sitemap_index.xml\n# ---------------------------\n# END YOAST BLOCK",
+ "nurls": 1806,
+ "clubes": 1806,
+ "urls": [
+  "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/",
+  "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/",
+  "https://clubmetropolitan.com/5ejercicios-para-transformar-torso/",
+  "https://clubmetropolitan.com/entrena-con-musica-segun-el-tipo-de-actividad/",
+  "https://clubmetropolitan.com/sentadilla-vs-hiptrust/",
+  "https://clubmetropolitan.com/aspectos-clave-en-la-nutricion-deportiva-para-el-entrenamiento/",
+  "https://clubmetropolitan.com/los-tratamientos-de-belleza-que-triunfaran-en-2022-los-tratamientos-de-belleza-que-triunfaran-en-2022/",
+  "https://clubmetropolitan.com/hyperice/",
+  "https://clubmetropolitan.com/playlists-para-entrenar/",
+  "https://clubmetropolitan.com/entrenar-despues-de-los-50/",
+  "https://clubmetropolitan.com/top-10-errores-que-cometemos-cuando-queremos-comer-sano/",
+  "https://clubmetropolitan.com/como-afecta-el-cafe-al-ejercicio/",
+  "https://clubmetropolitan.com/como-entrenar-de-forma-inteligente-en-verano/",
+  "https://clubmetropolitan.com/los-5-mandamientos-para-conseguir-un-abdomen-plano/",
+  "https://clubmetropolitan.com/todo-lo-que-puedes-hacer-en-tu-club-metropolitan/",
+  "https://clubmetropolitan.com/10-tips-para-correr-sobre-asfalto/",
+  "https://clubmetropolitan.com/10-objetos-imprescindibles-en-tu-bolsa-de-deporte/",
+  "https://clubmetropolitan.com/3-batidos-que-te-daran-energia/",
+  "https://clubmetropolitan.com/estos-son-los-beneficios-de-utilizar-la-sauna-despues-de-entrenar/",
+  "https://clubmetropolitan.com/prioridad-fitness-las-tendencias-que-van-a-arrasar-en-2022/",
+  "https://clubmetropolitan.com/beneficiate-del-plan-8-semanas-de-metropolitan/",
+  "https://clubmetropolitan.com/ponte-a-punto-para-el-verano-con-el-magic-training-de-metropolitan/",
+  "https://clubmetropolitan.com/como-trabajar-el-abdomen-en-cycling/",
+  "https://clubmetropolitan.com/5-beneficios-de-la-fuente-de-hielo/",
+  "https://clubmetropolitan.com/descubre-la-app-de-metropolitan-totalmente-renovada/",
+  "https://clubmetropolitan.com/fitness-condition-el-secreto-para-un-entrenamiento-perfecto/",
+  "https://clubmetropolitan.com/video-tips-crossmet-rotaciones-columna-vertebral-en-suspension/",
+  "https://clubmetropolitan.com/desmontando-mitos-de-la-nutricion-deportiva/",
+  "https://clubmetropolitan.com/beneficiate-del-plan-8-semanas-de-metropolitan-2/",
+  "https://clubmetropolitan.com/sorteo-mandco/",
+  "https://clubmetropolitan.com/entrevista-a-rita-arnaus/",
+  "https://clubmetropolitan.com/ventajas-de-tener-un-entrenador-personal/",
+  "https://clubmetropolitan.com/entrena-con-confianza-te-desvelamos-7-mitos-sobre-el-crossmet/",
+  "https://clubmetropolitan.com/quema-calorias-entrenando-con-battle-ropes/",
+  "https://clubmetropolitan.com/10-ideas-para-tus-cenas-de-verano-saludables-y-saciantes/",
+  "https://clubmetropolitan.com/5-ejercicios-efectivos-para-eliminar-la-grasa-abdominal-y-lograr-un-torso-definido/",
+  "https://clubmetropolitan.com/coordinacion-agilidad-y-reflejos-descubre-los-beneficios-de-unirte-al-zumba/",
+  "https://clubmetropolitan.com/como-alcanzar-el-deficit-calorico-de-forma-saludable-y-sin-obsesiones/",
+  "https://clubmetropolitan.com/por-que-tu-entrenador-personal-va-a-ser-tu-mejor-aliado-este-ano-2/",
+  "https://clubmetropolitan.com/marcando-el-camino-hacia-el-exito-estableciendo-metas-realistas-para-septiembre/",
+  "https://clubmetropolitan.com/5-tratamientos-de-spa-y-masajes-para-aliviar-la-tension-y-relajarte-despues-del-periodo-vacacional/",
+  "https://clubmetropolitan.com/eleva-tu-rendimiento-deportivo-a-traves-de-la-meditacion/",
+  "https://clubmetropolitan.com/duerme-para-triunfar-la-importancia-del-sueno-en-la-recuperacion-y-el-rendimiento-deportivo/",
+  "https://clubmetropolitan.com/refresca-tu-regreso-a-la-rutina-la-importancia-de-la-hidratacion-despues-del-periodo-vacacional/",
+  "https://clubmetropolitan.com/planifica-tu-exito-10-consejos-para-preparar-comidas-saludables-con-anticipacion/",
+  "https://clubmetropolitan.com/lleva-tu-entrenamiento-al-siguiente-nivel-beneficios-del-entrenamiento-en-suspension/",
+  "https://clubmetropolitan.com/acelera-tu-recuperacion-muscular-con-alimentos-esenciales/",
+  "https://clubmetropolitan.com/manten-la-actividad-fisica-durante-los-dias-mas-cortos-10-consejos-para-un-invierno-activo/",
+  "https://clubmetropolitan.com/potencia-tu-bienestar-equilibrio-y-coordinacion-con-las-actividades-de-club-metropolitan/",
+  "https://clubmetropolitan.com/descubre-los-beneficios-de-hacer-deporte-en-grupo/",
+  "https://clubmetropolitan.com/preparacion-de-la-piel-para-el-otono-exfoliacion-hidratacion-y-tratamientos/",
+  "https://clubmetropolitan.com/beneficios-de-los-banos-termales-y-saunas-en-otono-para-desintoxicar-y-relajar-el-cuerpo/",
+  "https://clubmetropolitan.com/desafia-el-frio-con-yoga-y-estiramientos-para-aliviar-la-rigidez/",
+  "https://clubmetropolitan.com/desarrolla-tu-fuerza-y-mejora-tu-resistencia-con-rutinas-de-entrenamiento-de-resistencia/",
+  "https://clubmetropolitan.com/8-estrategias-de-nutricion-para-reforzar-el-sistema-inmunologico-durante-la-temporada-de-resfriados/",
+  "https://clubmetropolitan.com/los-tres-mejores-estimulos-con-los-que-tonificar-el-cuerpo/",
+  "https://clubmetropolitan.com/multiplica-tus-resultados-con-la-tecnologia-biostrength-3/",
+  "https://clubmetropolitan.com/10-cambios-hacia-una-vida-mas-saludable/",
+  "https://clubmetropolitan.com/las-tecnicas-mas-efectivas-para-mejorar-la-piel-de-tu-rostro/",
+  "https://clubmetropolitan.com/por-que-hacer-deporte-puede-ayudar-a-tu-salud-mental/",
+  "https://clubmetropolitan.com/mejora-tu-salud-con-el-test-epigenetico-de-metropolitan/",
+  "https://clubmetropolitan.com/entrevista-a-la-actriz-marta-hazas/",
+  "https://clubmetropolitan.com/descubre-la-aparatologia-mas-avanzada-en-tratamientos-de-bienestar/",
+  "https://clubmetropolitan.com/deberia-tomar-matcha-beneficios-de-la-bebida-de-moda/",
+  "https://clubmetropolitan.com/entrenamiento-cardiovascular-antes-o-despues-que-el-de-fuerza/",
+  "https://clubmetropolitan.com/como-acelerar-el-metabolismo-de-cara-al-verano/",
+  "https://clubmetropolitan.com/entrenar-con-peso-o-hacer-mas-repeticiones-que-dicen-los-expertos/",
+  "https://clubmetropolitan.com/pasos-para-preparar-y-desintoxicar-el-cuerpo-de-cara-al-buen-tiempo/",
+  "https://clubmetropolitan.com/mejora-tu-salud-y-rendimiento-con-medicina-deportiva/",
+  "https://clubmetropolitan.com/metropolitan-abrira-en-diciembre-un-nuevo-club-en-ourense/",
+  "https://clubmetropolitan.com/metropolitan-impulsa-su-nuevo-plan-estrategico-con-la-incorporacion-de-albert-soler-como-nuevo-ceo-de-la-compania/",
+  "https://clubmetropolitan.com/mas-de-3000-personas-en-40-clases-simultaneas-se-citan-en-los-club-metropolitan/",
+  "https://clubmetropolitan.com/metropolitan-reafirma-su-apuesta-internacional-en-niza-donde-abrira-un-segundo-centro/",
+  "https://clubmetropolitan.com/tratamientos-de-belleza-que-preparan-tu-piel-para-el-verano/",
+  "https://clubmetropolitan.com/como-lograr-una-buena-flexibilidad-metabolica/",
+  "https://clubmetropolitan.com/aumenta-la-masa-muscular-con-seis-tecnicas-avanzadas-de-entrenamiento/",
+  "https://clubmetropolitan.com/mejora-la-firmeza-y-el-colageno-de-tu-piel-con-estos-activos/",
+  "https://clubmetropolitan.com/lleva-tu-entrenamiento-de-fuerza-a-otro-nivel-con-pure-strenght/",
+  "https://clubmetropolitan.com/metropolitan-iradier-fue-el-escenario-perfecto-para-la-presentacion-del-nuevo-lamborghini-revuelto/",
+  "https://clubmetropolitan.com/club-metropolitan-acoge-la-seleccion-femenina-de-baloncesto-en-su-preparacion-para-los-juegos-olimpicos-de-paris/",
+  "https://clubmetropolitan.com/la-convencion-anual-de-metropolitan-impulsa-su-sello-premium/",
+  "https://clubmetropolitan.com/metropolitan_se_suma_a_la_mejor_competicion_de_padel_del_mundo/",
+  "https://clubmetropolitan.com/consejos-de-nutricion-una-dieta-para-ganar-masa-muscular/",
+  "https://clubmetropolitan.com/comidas-ligeras-y-nutritivas-para-la-epoca-mas-calurosa-del-ano/",
+  "https://clubmetropolitan.com/consejos-para-mantener-una-motivacion-constante-en-tus-entrenamientos/",
+  "https://clubmetropolitan.com/por-que-cross-met-es-la-disciplina-de-moda/",
+  "https://clubmetropolitan.com/consejos-para-practicar-deporte-en-verano-y-evitar-malas-practicas/",
+  "https://clubmetropolitan.com/consejos-para-mejorar-tu-salud-cardiovascular/",
+  "https://clubmetropolitan.com/entrenamiento-funcional-que-es-como-practicarlo-y-cuales-son-los-beneficios/",
+  "https://clubmetropolitan.com/claves-para-mejorar-tu-rendimiento-en-la-vuelta-a-la-rutina/",
+  "https://clubmetropolitan.com/tratamientos-faciales-para-mejorar-e-hidratar-la-piel-tras-el-verano/",
+  "https://clubmetropolitan.com/skillmill-la-ultima-tecnologia-para-los-atletas/",
+  "https://clubmetropolitan.com/metropolitan-se-suma-activamente-a-la-semana-europea-del-deporte/",
+  "https://clubmetropolitan.com/pon-a-prueba-tu-resistencia-en-la-carrera-vertical-sky-run-de-metropolitan/",
+  "https://clubmetropolitan.com/welcome_to_the_club_supera_tus_limites_de_la_mano_de_club_metropolitan/",
+  "https://clubmetropolitan.com/los-10-superalimentos-que-deben-estar-en-tu-dieta-fitness/",
+  "https://clubmetropolitan.com/entrevista-a-pepe-barroso/",
+  "https://clubmetropolitan.com/halloween-2024-en-club-metropolitan-celebra-el-dia-de-los-muertos/",
+  "https://clubmetropolitan.com/be-a-hero-vamos-a-hacerlo-realidad/",
+  "https://clubmetropolitan.com/entrevista-a-flora-gonzalez/",
+  "https://clubmetropolitan.com/el-running-club-lleva-la-marea-azul-a-las-calles-espanolas/",
+  "https://clubmetropolitan.com/metropolitan-protagonista-del-congreso-europeo-de-la-health-fitness-association/",
+  "https://clubmetropolitan.com/club-metropolitan-consolida-su-posicion-en-galicia-con-la-inauguracion-del-nuevo-club-de-ourense-el-12-de-noviembre/",
+  "https://clubmetropolitan.com/metropolitan-celebra-la-primera-edicion-de-su-carrera-vertical-con-mas-de-250-participantes/",
+  "https://clubmetropolitan.com/metropolitan-impulsa-la-actividad-fisica-en-pacientes-con-cancer-en-colaboracion-con-el-instituto-catalan-de-oncologia/",
+  "https://clubmetropolitan.com/metropolitan-impulsa-un-innovador-modelo-de-nutricion-y-restauracion/",
+  "https://clubmetropolitan.com/metropolitan-cierra-con-una-facturacion-de-86m/",
+  "https://clubmetropolitan.com/open_banc_carrera_met/",
+  "https://clubmetropolitan.com/cambio-fecha-metropolitan-skyrun-18-octubre-2025/",
+  "https://clubmetropolitan.com/metropolitan-impulsa-un-innovador-modelo-de-nutricion-y-restauracion-2/",
+  "https://clubmetropolitan.com/metropolitan-celebra-el-dia-internacional-del-yoga-con-masterclasses-en-todos-sus-centros/",
+  "https://clubmetropolitan.com/reafirmamos-en-la-manga-nuestra-evolucion-hacia-el-bienestar-integral/",
+  "https://clubmetropolitan.com/rutina_verano/",
+  "https://clubmetropolitan.com/konjac/",
+  "https://clubmetropolitan.com/reto-tour-francia-metropolitan/",
+  "https://clubmetropolitan.com/fast-good-tu-pack-premium-de-bienestar-integral/",
+  "https://clubmetropolitan.com/descubre-la-nueva-suplementacion-nutricional-queencontraras-en-los-restaurantes-metropolitan/",
+  "https://clubmetropolitan.com/empieza-la-cuenta-atras-para-la-segunda-edicion-de-la-metropolitan-sky-run/",
+  "https://clubmetropolitan.com/los-nuevos-test-geneticos-y-de-intolerancias-alimentarias-que-mejoran-tu-bienestar-integral/",
+  "https://clubmetropolitan.com/bomberos-y-atletas-deslumbran-en-la-carrera-vertical-metropolitan-sky-run/",
+  "https://clubmetropolitan.com/exito-del-primer-torneo-de-golf-en-el-real-club-de-golf-el-prat/",
+  "https://clubmetropolitan.com/chia-el-pequeno-gran-aliado-del-rendimiento-deportivo/",
+  "https://clubmetropolitan.com/nos-sumamos-a-la-lucha-contra-la-ela-con-juan-carlos-unzue-2/",
+  "https://clubmetropolitan.com/black-friday-2025/",
+  "https://clubmetropolitan.com/metropolitan-consolida-su-espiritu-solidario-en-apoyo-a-la-lucha-contra-la-ela/",
+  "https://clubmetropolitan.com/45250_euros_para_la_lucha_contra_la_ela/",
+  "https://clubmetropolitan.com/tendencias-2026/",
+  "https://clubmetropolitan.com/murasaki-imo-la-raiz-morada-que-potencia-tu-vitalidad/",
+  "https://clubmetropolitan.com/hyper-stretch-cuando-la-recuperacion-tambien-es-entrenamiento/",
+  "https://clubmetropolitan.com/pistacho-el-pequeno-fruto-que-potencia-tu-entrenamiento/",
+  "https://clubmetropolitan.com/a-way-of-life-nuevo-claim-de-metropolitan/",
+  "https://clubmetropolitan.com/metropolitan-acerca-el-padel-a-las-calles-de-gijon/",
+  "https://clubmetropolitan.com/abiertas-las-inscripciones-para-la-metropolitan-sky-run-3-de-octubre/",
+  "https://clubmetropolitan.com/alex-roca-se-incorpora-como-nuevo-embajador-de-metropolitan/",
+  "https://clubmetropolitan.com/aguacate-el-aliado-saludable-para-cuidarte-de-manera-360/",
+  "https://clubmetropolitan.com/alianza-con-la-fundacion-ricky-rubio/",
+  "https://clubmetropolitan.com/metropolitan-expande-su-experiencia-premium-de-golf-a-madrid/",
+  "https://clubmetropolitan.com/shiitake-el-aliado-natural-que-potencia-tu-salud-y-tu-rendimiento/",
+  "https://clubmetropolitan.com/participa-en-la-social-met-y-sumate-a-lucha-contra-el-cancer-de-pulmon/",
+  "https://clubmetropolitan.com/trigo-sarraceno-el-superalimento-sin-gluten-que-cuida-tu-energia-tu-digestion-y-tu-salud-cardiovascular/",
+  "https://clubmetropolitan.com/mas-de-4-000-personas-se-suman-a-la-semana-solidaria-contra-el-cancer-de-pulmon/",
+  "https://clubmetropolitan.com/mix-omega-3-un-snack-inteligente-para-cuidar-de-tu-salud/",
+  "https://clubmetropolitan.com/barre-fuerza-control-y-bienestar-en-un-solo-entrenamiento/",
+  "https://clubmetropolitan.com/el-premier-padel-madrid-punto-de-encuentro-para-sentir-la-experiencia-metropolitan/",
+  "https://clubmetropolitan.com/la-granada-el-superalimento-que-cuida-tu-cuerpo-por-dentro-y-por-fuera/",
+  "https://clubmetropolitan.com/bienvenido-a-bordo-del-vuelo-26-tu-pasaporte-de-vuelta-al-bienestar-2/",
+  "https://clubmetropolitan.com/mindfulness-entrenar-la-mente-para-mejorar-el-cuerpo/",
+  "https://clubmetropolitan.com/calabaza-el-sabor-del-otono-que-cuida-tu-cuerpo/",
+  "https://clubmetropolitan.com/mas-de-400-corredores-y-la-elite-mundial-consagran-la-metropolitan-sky-run-2026-mas-internacional/",
+  "https://clubmetropolitan.com/descubre-el-longevity-and-recovery-hub-de-metropolitan-iradier/",
+  "https://clubmetropolitan.com/miso-el-fermentado-japones-que-puede-convertirse-en-un-aliado-de-tu-alimentacion-saludable/",
+  "https://clubmetropolitan.com/mas-de-55-000-euros-para-impulsar-la-investigacion-del-cancer-de-pulmon/",
+  "https://clubmetropolitan.com/el-iii-torneo-de-golf-metropolitan-en-barcelona-revalida-el-exito-con-cerca-de-un-centenar-de-participantes/",
+  "https://clubmetropolitan.com/metropolitan-abascal-renovacion-25-aniversario/",
+  "https://clubmetropolitan.com/caldo-de-huesos-superalimentos/",
+  "https://clubmetropolitan.com/",
+  "https://clubmetropolitan.com/formulario-respuesta-ko/",
+  "https://clubmetropolitan.com/wellness-mobile/",
+  "https://clubmetropolitan.com/restaurante-mobile/",
+  "https://clubmetropolitan.com/formulario-respuesta-ok/",
+  "https://clubmetropolitan.com/video-tips/",
+  "https://clubmetropolitan.com/recetas/",
+  "https://clubmetropolitan.com/tour/badalona/",
+  "https://clubmetropolitan.com/socios/welcome-pack/",
+  "https://clubmetropolitan.com/restaurantes/nuestros-menus/",
+  "https://clubmetropolitan.com/socios/actividades-2/",
+  "https://clubmetropolitan.com/socios/login/",
+  "https://clubmetropolitan.com/socios/horarios/",
+  "https://clubmetropolitan.com/socios/mis-regalos/",
+  "https://clubmetropolitan.com/metnews-press/",
+  "https://clubmetropolitan.com/mandco-donosti/",
+  "https://clubmetropolitan.com/socios/mandco/",
+  "https://clubmetropolitan.com/verano-de-pelicula/",
+  "https://clubmetropolitan.com/verano-de-pelicula-3/",
+  "https://clubmetropolitan.com/verano-de-pelicula-4/",
+  "https://clubmetropolitan.com/verano-de-pelicula-7/",
+  "https://clubmetropolitan.com/verano-de-pelicula-2/",
+  "https://clubmetropolitan.com/verano-de-pelicula-5/",
+  "https://clubmetropolitan.com/verano-de-pelicula-6/",
+  "https://clubmetropolitan.com/training-days/",
+  "https://clubmetropolitan.com/video/",
+  "https://clubmetropolitan.com/bienvenido-al-club-zgz/",
+  "https://clubmetropolitan.com/bienvenido-al-club-bcn/",
+  "https://clubmetropolitan.com/bienvenido-al-club-bil/",
+  "https://clubmetropolitan.com/bienvenido-al-club-solana/",
+  "https://clubmetropolitan.com/bienvenido-al-club-gijon/",
+  "https://clubmetropolitan.com/bienvenido-al-club-sev/",
+  "https://clubmetropolitan.com/bienvenido-al-club-vigo/",
+  "https://clubmetropolitan.com/bienvenido-al-club-ss/",
+  "https://clubmetropolitan.com/bienvenido-al-club-mad/",
+  "https://clubmetropolitan.com/bienvenido-al-club-sants-lescorts/",
+  "https://clubmetropolitan.com/bienvenido-al-club-gv/",
+  "https://clubmetropolitan.com/bienvenido-al-club-bcn-2/",
+  "https://clubmetropolitan.com/modulo-tour-virtual/",
+  "https://clubmetropolitan.com/newsletter-metnews-07-23/",
+  "https://clubmetropolitan.com/clases/",
+  "https://clubmetropolitan.com/quieres-trabajar-con-nosotros/",
+  "https://clubmetropolitan.com/zona-de-prensa/",
+  "https://clubmetropolitan.com/contacto/",
+  "https://clubmetropolitan.com/restaurantes/que-hacemos/",
+  "https://clubmetropolitan.com/restaurantes/nuestros-restaurantes/",
+  "https://clubmetropolitan.com/bodymind/",
+  "https://clubmetropolitan.com/plataforma-online/",
+  "https://clubmetropolitan.com/socios/campana-home-sweet-home/",
+  "https://clubmetropolitan.com/home-sweet-home-test-2/",
+  "https://clubmetropolitan.com/home-sweet-home-bcn/",
+  "https://clubmetropolitan.com/video-hbx-boxing-metropolitan-las-arenas/",
+  "https://clubmetropolitan.com/nuevo-club-galileo/",
+  "https://clubmetropolitan.com/cross-met/",
+  "https://clubmetropolitan.com/hbx-boxing/",
+  "https://clubmetropolitan.com/restaurantes/",
+  "https://clubmetropolitan.com/indicaciones-ficha-restaurante/",
+  "https://clubmetropolitan.com/reserva-cancelada-ok/",
+  "https://clubmetropolitan.com/modificar-reserva/",
+  "https://clubmetropolitan.com/black-friday-2023/",
+  "https://clubmetropolitan.com/socios/black-friday-2023/",
+  "https://clubmetropolitan.com/black-friday-2023-2/",
+  "https://clubmetropolitan.com/black-friday-2023-2-2/",
+  "https://clubmetropolitan.com/socios/2024-bienvenido-al-club/",
+  "https://clubmetropolitan.com/home-sweet-home-2/",
+  "https://clubmetropolitan.com/home-sweet-home-2-2/",
+  "https://clubmetropolitan.com/home-sweet-home-1/",
+  "https://clubmetropolitan.com/home-sweet-home-5/",
+  "https://clubmetropolitan.com/home-sweet-home/",
+  "https://clubmetropolitan.com/home-sweet-home-3/",
+  "https://clubmetropolitan.com/home-sweet-home-4/",
+  "https://clubmetropolitan.com/home-sweet-home-4-2/",
+  "https://clubmetropolitan.com/home-sweet-home-6/",
+  "https://clubmetropolitan.com/home-sweet-home-6-2/",
+  "https://clubmetropolitan.com/home-sweet-home-5-2/",
+  "https://clubmetropolitan.com/visitas-sant-just/",
+  "https://clubmetropolitan.com/prueba-citas-sant-just/",
+  "https://clubmetropolitan.com/app-metropolitan/",
+  "https://clubmetropolitan.com/entrenamiento-personal/",
+  "https://clubmetropolitan.com/welcome-pack/",
+  "https://clubmetropolitan.com/crossmet_strenght-test/",
+  "https://clubmetropolitan.com/crossmet_strenght/",
+  "https://clubmetropolitan.com/crossmet_long_intervals/",
+  "https://clubmetropolitan.com/crossmet_short_intervals/",
+  "https://clubmetropolitan.com/crossmet_working_capacity/",
+  "https://clubmetropolitan.com/modificar-reserva-plenilunio/",
+  "https://clubmetropolitan.com/cancelar-reserva-plenilunio/",
+  "https://clubmetropolitan.com/reserva-citas-plenilunio/",
+  "https://clubmetropolitan.com/carta-galileo/",
+  "https://clubmetropolitan.com/carta-sagrada-familia/",
+  "https://clubmetropolitan.com/newsletter-metnews-03-23-2/",
+  "https://clubmetropolitan.com/top-consejos/",
+  "https://clubmetropolitan.com/entrevistas/",
+  "https://clubmetropolitan.com/salud-y-belleza/",
+  "https://clubmetropolitan.com/estilo-de-vida/",
+  "https://clubmetropolitan.com/socios/perfil/",
+  "https://clubmetropolitan.com/area-de-socios/saturday-met-live/",
+  "https://clubmetropolitan.com/saturday-met-live-2024-1/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-zaragoza/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-vigo/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-sevilla/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-san-sebastian/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-gijon/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-solana/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-bilbao/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-barcelona/",
+  "https://clubmetropolitan.com/magazine-nueva-experiencia/",
+  "https://clubmetropolitan.com/socios/saturday-met-live-madrid/",
+  "https://clubmetropolitan.com/noticias/",
+  "https://clubmetropolitan.com/carta-san-sebastian/",
+  "https://clubmetropolitan.com/carta-badalona/",
+  "https://clubmetropolitan.com/carta-romareda/",
+  "https://clubmetropolitan.com/iradier-verano/",
+  "https://clubmetropolitan.com/carta-abascal/",
+  "https://clubmetropolitan.com/alta/orense-formulario-enviado/",
+  "https://clubmetropolitan.com/actualidad/",
+  "https://clubmetropolitan.com/socios/2024-mandco/",
+  "https://clubmetropolitan.com/socios/invitados-sep-2024/",
+  "https://clubmetropolitan.com/politica-de-cookies/",
+  "https://clubmetropolitan.com/welcome-to-the-club/",
+  "https://clubmetropolitan.com/spa/",
+  "https://clubmetropolitan.com/tours/",
+  "https://clubmetropolitan.com/video-club-begona/",
+  "https://clubmetropolitan.com/video-club-badalona/",
+  "https://clubmetropolitan.com/video-club-isozaki/",
+  "https://clubmetropolitan.com/video-club-plenilunio/",
+  "https://clubmetropolitan.com/video-club-sant-just/",
+  "https://clubmetropolitan.com/video-club-san-sebastian/",
+  "https://clubmetropolitan.com/video-club-iradier/",
+  "https://clubmetropolitan.com/video-club-niza/",
+  "https://clubmetropolitan.com/cancelar-reserva/",
+  "https://clubmetropolitan.com/alta/ourense-formulario-enviado/",
+  "https://clubmetropolitan.com/aviso-legal/",
+  "https://clubmetropolitan.com/politica-privacidad/",
+  "https://clubmetropolitan.com/carta-isozaki/",
+  "https://clubmetropolitan.com/crossmet-games/",
+  "https://clubmetropolitan.com/ciber-monday/",
+  "https://clubmetropolitan.com/black-friday/",
+  "https://clubmetropolitan.com/socios/campana-2024-black-friday/",
+  "https://clubmetropolitan.com/socios/skyrun/",
+  "https://clubmetropolitan.com/preview/campaigns/",
+  "https://clubmetropolitan.com/socios/all-i-want-for-christmas-is-metropolitan/",
+  "https://clubmetropolitan.com/carta-gran-via/",
+  "https://clubmetropolitan.com/video-club-galileo/",
+  "https://clubmetropolitan.com/video-club-ourense/",
+  "https://clubmetropolitan.com/mandco/",
+  "https://clubmetropolitan.com/socios/campana-m-co-2025/",
+  "https://clubmetropolitan.com/quienes-somos/",
+  "https://clubmetropolitan.com/mandco-2/",
+  "https://clubmetropolitan.com/reserva-citas-ourense/",
+  "https://clubmetropolitan.com/wp-booking-calendar/",
+  "https://clubmetropolitan.com/wpbc-booking-received/",
+  "https://clubmetropolitan.com/sorteo-godo/",
+  "https://clubmetropolitan.com/centro-belleza/plenilunio/",
+  "https://clubmetropolitan.com/socios/entradas-torneo-godo/",
+  "https://clubmetropolitan.com/centro-belleza/sevilla/",
+  "https://clubmetropolitan.com/socios/campeonato-padel-metropolitan-iradier/",
+  "https://clubmetropolitan.com/centro-belleza/bilbao-ii/",
+  "https://clubmetropolitan.com/centro-belleza/gijon/",
+  "https://clubmetropolitan.com/centro-belleza/san-sebastian/",
+  "https://clubmetropolitan.com/centro-belleza/sagrada-familia/",
+  "https://clubmetropolitan.com/centro-belleza/sant-just/",
+  "https://clubmetropolitan.com/centro-belleza/las-arenas/",
+  "https://clubmetropolitan.com/centro-belleza/gran-via/",
+  "https://clubmetropolitan.com/centro-belleza/galileo/",
+  "https://clubmetropolitan.com/centro-belleza/badalona/",
+  "https://clubmetropolitan.com/socios/actividades/",
+  "https://clubmetropolitan.com/feria-abril-sevilla/",
+  "https://clubmetropolitan.com/summerlife2025/",
+  "https://clubmetropolitan.com/socios/yoga-can-vital/",
+  "https://clubmetropolitan.com/video-club-iconic/",
+  "https://clubmetropolitan.com/informacion-legal/",
+  "https://clubmetropolitan.com/ca/avis-legal/",
+  "https://clubmetropolitan.com/tour-evento-social/",
+  "https://clubmetropolitan.com/reserva-realizada-ok/",
+  "https://clubmetropolitan.com/centro-belleza/abascal-2/",
+  "https://clubmetropolitan.com/landing-nutricion-romareda/",
+  "https://clubmetropolitan.com/ca/politica-de-privacitat/",
+  "https://clubmetropolitan.com/ca/restaurant/",
+  "https://clubmetropolitan.com/ca/restaurant/que-fem/",
+  "https://clubmetropolitan.com/ca/restaurant/els-nostres-restaurants/",
+  "https://clubmetropolitan.com/ca/club-ourense/",
+  "https://clubmetropolitan.com/ca/acces-socis/",
+  "https://clubmetropolitan.com/ca/welcome-pack-2/",
+  "https://clubmetropolitan.com/clubs/",
+  "https://clubmetropolitan.com/ca/centres/",
+  "https://clubmetropolitan.com/ca/vols-treballar-amb-nosaltres/",
+  "https://clubmetropolitan.com/do-you-want-to-work-with-us/",
+  "https://clubmetropolitan.com/ca/preinscripcio/",
+  "https://clubmetropolitan.com/recuperar-contrasenna/",
+  "https://clubmetropolitan.com/tablet/galileo/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-balmes/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-begona/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-galileo/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-gijon/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-gran-via/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-las-arenas/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-plenilunio/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-romareda/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-sagrada-familia/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-san-sebastian/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-sant-just/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-sevilla/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-abascal/",
+  "https://clubmetropolitan.com/ca/centre-bellesa-badalona/",
+  "https://clubmetropolitan.com/ca/qui-som/",
+  "https://clubmetropolitan.com/ca/zona-de-premsa/",
+  "https://clubmetropolitan.com/ca/politica-de-cookies-2/",
+  "https://clubmetropolitan.com/ca/avis-legal-2/",
+  "https://clubmetropolitan.com/ca/gimnasos-a-barcelona/",
+  "https://clubmetropolitan.com/ca/gimnasos-a-madrid/",
+  "https://clubmetropolitan.com/ca/gimnasos-a-bilbao/",
+  "https://clubmetropolitan.com/ca/gimnasos-a-saragossa/",
+  "https://clubmetropolitan.com/clubs/barcelona/",
+  "https://clubmetropolitan.com/clubs/madrid/",
+  "https://clubmetropolitan.com/clubs/zaragoza/",
+  "https://clubmetropolitan.com/thelifeclub/",
+  "https://clubmetropolitan.com/cart/",
+  "https://clubmetropolitan.com/en/member-access/",
+  "https://clubmetropolitan.com/en/legal-notice/",
+  "https://clubmetropolitan.com/en/personal-training/",
+  "https://clubmetropolitan.com/ca/the-life-club/",
+  "https://clubmetropolitan.com/landing-nutricion-abascal/",
+  "https://clubmetropolitan.com/landing-nutricion-gijon/",
+  "https://clubmetropolitan.com/landing-nutricion-san-sebastian/",
+  "https://clubmetropolitan.com/landing-nutricion-sevilla/",
+  "https://clubmetropolitan.com/landing-nutricion-paraiso/",
+  "https://clubmetropolitan.com/landing-nutricion-sant-just/",
+  "https://clubmetropolitan.com/landing-nutricion-sagrada-familia/",
+  "https://clubmetropolitan.com/landing-nutricion-galileo/",
+  "https://clubmetropolitan.com/landing-nutricion-balmes/",
+  "https://clubmetropolitan.com/landing-nutricion-iradier/",
+  "https://clubmetropolitan.com/landing-nutricion-vigo/",
+  "https://clubmetropolitan.com/landing-nutricion-ourense/",
+  "https://clubmetropolitan.com/landing-nutricion-plenilunio/",
+  "https://clubmetropolitan.com/landing-nutricion-eurobuilding/",
+  "https://clubmetropolitan.com/en/home-english/",
+  "https://clubmetropolitan.com/en/restaurant-2/",
+  "https://clubmetropolitan.com/en/restaurant-2/what-do-we-do/",
+  "https://clubmetropolitan.com/en/restaurant-2/our-restaurants/",
+  "https://clubmetropolitan.com/ca/isozaki-ca/",
+  "https://clubmetropolitan.com/landing-nutricion-gran-via/",
+  "https://clubmetropolitan.com/landing-nutricion-badalona/",
+  "https://clubmetropolitan.com/en/landing-nutrition-abascal/",
+  "https://clubmetropolitan.com/en/landing-nutrition-balmes/"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.clubmetropolitan.com",
+   "estado": 200,
+   "largo": 290654,
+   "titulo": "Club Metropolitan",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://clubmetropolitan.com/",
+     "url": "https://clubmetropolitan.com/",
+     "name": "Club Metropolitan",
+     "isPartOf": {
+      "@id": "https://clubmetropolitan.com/#website"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://clubmetropolitan.com/#primaryimage"
+     },
+     "image": {
+      "@id": "https://clubmetropolitan.com/#primaryimage"
+     },
+     "thumbnailUrl": "https://clubmetropolitan.com/wp-content/uploads/2025/08/HEADER_THELIFECLUB.jpg",
+     "datePublished": "2019-06-17T12:57:02+00:00",
+     "dateModified": "2026-12-01T08:49:33+00:00",
+     "description": "Bienvenido a una experiencia de bienestar integral, bienvenido a Club Metropolitan.",
+     "breadcrumb": {
+      "@id": "https://clubmetropolitan.com/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://clubmetropolitan.com/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://clubmetropolitan.com/#primaryimage",
+     "url": "https://clubmetropolitan.com/wp-content/uploads/2025/08/HEADER_THELIFECLUB.jpg",
+     "contentUrl": "https://clubmetropolitan.com/wp-content/uploads/2025/08/HEADER_THELIFECLUB.jpg",
+     "width": 2560,
+     "height": 1341
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://clubmetropolitan.com/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://clubmetropolitan.com/#website",
+     "url": "https://clubmetropolitan.com/",
+     "name": "Club Metropolitan",
+     "description": "Metropolitan Club &amp; Spa",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://clubmetropolitan.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    }
+   ],
+   "enlaces": [
+    "https://www.clubmetropolitan.com/alta/",
+    "https://www.clubmetropolitan.com/fitness",
+    "https://www.clubmetropolitan.com/spa",
+    "https://www.clubmetropolitan.com/wellness",
+    "https://www.clubmetropolitan.com/area-medica",
+    "https://www.clubmetropolitan.com/restaurante/",
+    "https://www.clubmetropolitan.com/gimnasios",
+    "https://www.clubmetropolitan.com/welcome-pack",
+    "https://www.clubmetropolitan.com/plataforma-online/",
+    "https://www.clubmetropolitan.com/informacion-legal/"
+   ],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "cookie-law-info-js-extra",
+    "auth-metropolitan-js-js-extra",
+    "gtmkit-cf7-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "gtmkit-engagement-events-js-extra",
+    "powerlift-child-js-extra",
+    "mediaelement-js-extra",
+    "powerlift-mikado-modules-js-extra",
+    "wc-order-attribution-js-extra"
+   ]
+  },
+  {
+   "u": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/",
+   "estado": 200,
+   "largo": 232331,
+   "titulo": "5 PLATOS OTOÑALES QUE NO PUEDEN FALTAR EN TU MESA - Club Metropolitan",
+   "ld": [
+    {
+     "@type": "Article",
+     "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#article",
+     "isPartOf": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/"
+     },
+     "author": {
+      "name": "Alvaro Ruiz Sanchez",
+      "@id": "https://clubmetropolitan.com/#/schema/person/e38983dc70348e7e2ac3c77eed5d7da4"
+     },
+     "headline": "5 PLATOS OTOÑALES QUE NO PUEDEN FALTAR EN TU MESA",
+     "datePublished": "2023-03-31T11:02:16+00:00",
+     "dateModified": "2023-03-31T11:03:43+00:00",
+     "mainEntityOfPage": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/"
+     },
+     "wordCount": 847,
+     "image": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#primaryimage"
+     },
+     "thumbnailUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/ENSALADAS_VERANIEGAS.jpg",
+     "articleSection": [
+      "Salud y belleza"
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "WebPage",
+     "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/",
+     "url": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/",
+     "name": "5 PLATOS OTOÑALES QUE NO PUEDEN FALTAR EN TU MESA - Club Metropolitan",
+     "isPartOf": {
+      "@id": "https://clubmetropolitan.com/#website"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#primaryimage"
+     },
+     "image": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#primaryimage"
+     },
+     "thumbnailUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/ENSALADAS_VERANIEGAS.jpg",
+     "datePublished": "2023-03-31T11:02:16+00:00",
+     "dateModified": "2023-03-31T11:03:43+00:00",
+     "author": {
+      "@id": "https://clubmetropolitan.com/#/schema/person/e38983dc70348e7e2ac3c77eed5d7da4"
+     },
+     "breadcrumb": {
+      "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#primaryimage",
+     "url": "https://clubmetropolitan.com/wp-content/uploads/2023/01/ENSALADAS_VERANIEGAS.jpg",
+     "contentUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/ENSALADAS_VERANIEGAS.jpg",
+     "width": 1500,
+     "height": 895
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://clubmetropolitan.com/5-platos-otonales-que-no-pueden-faltar-en-tu-mesa/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada",
+       "item": "https://clubmetropolitan.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "5 PLATOS OTOÑALES QUE NO PUEDEN FALTAR EN TU MESA"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://clubmetropolitan.com/#website",
+     "url": "https://clubmetropolitan.com/",
+     "name": "Club Metropolitan",
+     "description": "Metropolitan Club &amp; Spa",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://clubmetropolitan.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Person",
+     "@id": "https://clubmetropolitan.com/#/schema/person/e38983dc70348e7e2ac3c77eed5d7da4",
+     "name": "Alvaro Ruiz Sanchez"
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "cookie-law-info-js-extra",
+    "auth-metropolitan-js-js-extra",
+    "gtmkit-cf7-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "gtmkit-engagement-events-js-extra",
+    "powerlift-child-js-extra",
+    "mediaelement-js-extra",
+    "powerlift-mikado-modules-js-extra",
+    "wc-order-attribution-js-extra",
+    "social_sharer-js-extra"
+   ]
+  },
+  {
+   "u": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/",
+   "estado": 200,
+   "largo": 228620,
+   "titulo": "10 RAZONES PARA INICIARTE EN EL BOXEO - Club Metropolitan",
+   "ld": [
+    {
+     "@type": "Article",
+     "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#article",
+     "isPartOf": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/"
+     },
+     "author": {
+      "name": "David Alsina",
+      "@id": "https://clubmetropolitan.com/#/schema/person/4c299aa7570c91fad0f8d9811816d594"
+     },
+     "headline": "10 RAZONES PARA INICIARTE EN EL BOXEO",
+     "datePublished": "2020-11-18T23:00:00+00:00",
+     "dateModified": "2023-03-14T12:33:52+00:00",
+     "mainEntityOfPage": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/"
+     },
+     "wordCount": 885,
+     "image": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#primaryimage"
+     },
+     "thumbnailUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/10_RAZONES_PARA_INICIARTE_EN_EL_BOXEO.jpg",
+     "articleSection": [
+      "Top Consejos"
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "WebPage",
+     "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/",
+     "url": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/",
+     "name": "10 RAZONES PARA INICIARTE EN EL BOXEO - Club Metropolitan",
+     "isPartOf": {
+      "@id": "https://clubmetropolitan.com/#website"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#primaryimage"
+     },
+     "image": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#primaryimage"
+     },
+     "thumbnailUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/10_RAZONES_PARA_INICIARTE_EN_EL_BOXEO.jpg",
+     "datePublished": "2020-11-18T23:00:00+00:00",
+     "dateModified": "2023-03-14T12:33:52+00:00",
+     "author": {
+      "@id": "https://clubmetropolitan.com/#/schema/person/4c299aa7570c91fad0f8d9811816d594"
+     },
+     "breadcrumb": {
+      "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#primaryimage",
+     "url": "https://clubmetropolitan.com/wp-content/uploads/2023/01/10_RAZONES_PARA_INICIARTE_EN_EL_BOXEO.jpg",
+     "contentUrl": "https://clubmetropolitan.com/wp-content/uploads/2023/01/10_RAZONES_PARA_INICIARTE_EN_EL_BOXEO.jpg",
+     "width": 1500,
+     "height": 895
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://clubmetropolitan.com/10-razones-para-iniciarte-en-el-boxeo/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada",
+       "item": "https://clubmetropolitan.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "10 RAZONES PARA INICIARTE EN EL BOXEO"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://clubmetropolitan.com/#website",
+     "url": "https://clubmetropolitan.com/",
+     "name": "Club Metropolitan",
+     "description": "Metropolitan Club &amp; Spa",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://clubmetropolitan.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Person",
+     "@id": "https://clubmetropolitan.com/#/schema/person/4c299aa7570c91fad0f8d9811816d594",
+     "name": "David Alsina"
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "33.0384615385,68.7307692308",
+    "23.6923076923,58.1538461538"
+   ],
+   "datos": [
+    "cookie-law-info-js-extra",
+    "auth-metropolitan-js-js-extra",
+    "gtmkit-cf7-js-extra",
+    "wc-add-to-cart-js-extra",
+    "woocommerce-js-extra",
+    "gtmkit-engagement-events-js-extra",
+    "powerlift-child-js-extra",
+    "mediaelement-js-extra",
+    "powerlift-mikado-modules-js-extra",
+    "wc-order-attribution-js-extra",
+    "social_sharer-js-extra"
+   ]
+  }
+ ]
+}

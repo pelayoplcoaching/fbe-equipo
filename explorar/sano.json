@@ -1,0 +1,21 @@
+{
+ "sitio": "https://www.sanocenter.com",
+ "robots": "User-agent: *\nAllow: /\nLLM-Policy: /llms.txt\nSitemap: /sitemap.xml",
+ "nurls": 1,
+ "clubes": 0,
+ "urls": [],
+ "otras": [
+  "https://www.sanocenter.com/lander"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.sanocenter.com",
+   "estado": 200,
+   "largo": 114,
+   "ld": [],
+   "enlaces": [],
+   "coords": [],
+   "datos": []
+  }
+ ]
+}

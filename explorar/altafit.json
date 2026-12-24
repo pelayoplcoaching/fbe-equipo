@@ -1,0 +1,561 @@
+{
+ "sitio": "https://www.altafitgymclub.com",
+ "robots": "# START YOAST BLOCK\r\n# ---------------------------\r\nUser-agent: *\r\nDisallow: /*/feed/\r\nDisallow: /?author=\r\nDisallow: /author/socialmedia/page/\r\nDisallow: /blog/tag/\r\nDisallow: /my-blog/\r\nDisallow: /wp-content/plugins/link-juice-optimizer/public/js/link-juice-optimizer.js\r\n\r\n# ---------------------------\r\n# END YOAST BLOCK\r\nSitemap: https://altafitgymclub.com/sitemaps_paginas_club.xml\r\nSitemap: https://altafitgymclub.com/sitemap_index.xml",
+ "nurls": 111,
+ "clubes": 111,
+ "urls": [
+  "https://altafitgymclub.com/gimnasios/acoruna-odeon/",
+  "https://altafitgymclub.com/gimnasios/alava-vitoria/",
+  "https://altafitgymclub.com/gimnasios/alava-vitorialosherran/",
+  "https://altafitgymclub.com/gimnasios/albacete-albacete/",
+  "https://altafitgymclub.com/gimnasios/alicante-benidorm/",
+  "https://altafitgymclub.com/gimnasios/alicante-sanvicente/",
+  "https://altafitgymclub.com/gimnasios/asturias-gijon/",
+  "https://altafitgymclub.com/gimnasios/asturias-gijonsanagustin/",
+  "https://altafitgymclub.com/gimnasios/asturias-oviedo/",
+  "https://altafitgymclub.com/gimnasios/badajoz-badajoz/",
+  "https://altafitgymclub.com/gimnasios/barcelona-barcelonaparalelo/",
+  "https://altafitgymclub.com/gimnasios/barcelona-terrassa/",
+  "https://altafitgymclub.com/gimnasios/barcelona-diagonal/",
+  "https://altafitgymclub.com/gimnasios/burgos-burgospentasa/",
+  "https://altafitgymclub.com/gimnasios/caceres-caceres/",
+  "https://altafitgymclub.com/gimnasios/cadiz-chiclana/",
+  "https://altafitgymclub.com/gimnasios/cadiz-cadiz/",
+  "https://altafitgymclub.com/gimnasios/cadiz-cadizloreto/",
+  "https://altafitgymclub.com/gimnasios/gipuzkoa-donostia/",
+  "https://altafitgymclub.com/gimnasios/islasbaleares-portopi/",
+  "https://altafitgymclub.com/gimnasios/larioja-logrono/",
+  "https://altafitgymclub.com/gimnasios/laspalmas-lasarenas/",
+  "https://altafitgymclub.com/gimnasios/laspalmas-vegueta/",
+  "https://altafitgymclub.com/gimnasios/laspalmas-sietepalmas/",
+  "https://altafitgymclub.com/gimnasios/leon-leon/",
+  "https://altafitgymclub.com/gimnasios/leon-ponferrada/",
+  "https://altafitgymclub.com/gimnasios/lugo-lugo/",
+  "https://altafitgymclub.com/gimnasios/madrid-alcaladehenares/",
+  "https://altafitgymclub.com/gimnasios/madrid-alcalaelval/",
+  "https://altafitgymclub.com/gimnasios/madrid-bernabeu/",
+  "https://altafitgymclub.com/gimnasios/madrid-castellana/",
+  "https://altafitgymclub.com/gimnasios/madrid-ciudadlineal/",
+  "https://altafitgymclub.com/gimnasios/madrid-condedecasal/",
+  "https://altafitgymclub.com/gimnasios/madrid-cuatrocaminos/",
+  "https://altafitgymclub.com/gimnasios/madrid-estudiantes/",
+  "https://altafitgymclub.com/gimnasios/madrid-fuenlabrada/",
+  "https://altafitgymclub.com/gimnasios/madrid-generalricardos/",
+  "https://altafitgymclub.com/gimnasios/madrid-lasmercedes/",
+  "https://altafitgymclub.com/gimnasios/madrid-lasrozas/",
+  "https://altafitgymclub.com/gimnasios/madrid-leganescentro/",
+  "https://altafitgymclub.com/gimnasios/madrid-loranca/",
+  "https://altafitgymclub.com/gimnasios/madrid-madridrio/",
+  "https://altafitgymclub.com/gimnasios/madrid-majadahonda/",
+  "https://altafitgymclub.com/gimnasios/madrid-mirasierra/",
+  "https://altafitgymclub.com/gimnasios/madrid-palaciodevistalegre/",
+  "https://altafitgymclub.com/gimnasios/madrid-parquesur/",
+  "https://altafitgymclub.com/gimnasios/madrid-pozuelo/",
+  "https://altafitgymclub.com/gimnasios/madrid-puertadetoledo/",
+  "https://altafitgymclub.com/gimnasios/madrid-puertadelsol/",
+  "https://altafitgymclub.com/gimnasios/madrid-rivasfutura/",
+  "https://altafitgymclub.com/gimnasios/madrid-rivas/",
+  "https://altafitgymclub.com/gimnasios/madrid-ssreyes/",
+  "https://altafitgymclub.com/gimnasios/madrid-santaeugenia/",
+  "https://altafitgymclub.com/gimnasios/madrid-torrepicasso/",
+  "https://altafitgymclub.com/gimnasios/madrid-vallecas/",
+  "https://altafitgymclub.com/gimnasios/madrid-vistaalegre/",
+  "https://altafitgymclub.com/gimnasios/malaga-fuengirola/",
+  "https://altafitgymclub.com/gimnasios/malaga-velez/",
+  "https://altafitgymclub.com/gimnasios/murcia-molinadesegura/",
+  "https://altafitgymclub.com/gimnasios/murcia-murcia/",
+  "https://altafitgymclub.com/gimnasios/navarra-ansoain/",
+  "https://altafitgymclub.com/gimnasios/navarra-pamplona/",
+  "https://altafitgymclub.com/gimnasios/navarra-pamplonaiturrama/",
+  "https://altafitgymclub.com/gimnasios/navarra-rondanorte/",
+  "https://altafitgymclub.com/gimnasios/pontevedra-vigo/",
+  "https://altafitgymclub.com/gimnasios/salamanca-salamanca/",
+  "https://altafitgymclub.com/gimnasios/santacruzdetenerife-tenerife/",
+  "https://altafitgymclub.com/gimnasios/toledo-talavera/",
+  "https://altafitgymclub.com/gimnasios/valencia-arenavalencia/",
+  "https://altafitgymclub.com/gimnasios/valencia-valenciacampanar/",
+  "https://altafitgymclub.com/gimnasios/valencia-valenciaparquecentral/",
+  "https://altafitgymclub.com/gimnasios/valencia-valenciauruguay/",
+  "https://altafitgymclub.com/gimnasios/vizcaya-ballonti/",
+  "https://altafitgymclub.com/gimnasios/vizcaya-bilbao/",
+  "https://altafitgymclub.com/gimnasios/vizcaya-bilbaomiribilla/",
+  "https://altafitgymclub.com/gimnasios/vizcaya-deusto/",
+  "https://altafitgymclub.com/gimnasios/vizcaya-getxoleioa/",
+  "https://altafitgymclub.com/gimnasios/zaragoza-zaragoza/",
+  "https://altafitgymclub.com/gimnasios/zaragoza-zaragozadelicias/",
+  "https://altafitgymclub.com/gimnasios/zaragoza-zaragozagrancasa/",
+  "https://altafitgymclub.com/",
+  "https://altafitgymclub.com/politica-de-cookies/",
+  "https://altafitgymclub.com/preguntas-frecuentes/",
+  "https://altafitgymclub.com/politica-de-privacidad/",
+  "https://altafitgymclub.com/contacto/",
+  "https://altafitgymclub.com/pasaporte/",
+  "https://altafitgymclub.com/aviso-legal/",
+  "https://altafitgymclub.com/gimnasios/",
+  "https://altafitgymclub.com/inscribete/",
+  "https://altafitgymclub.com/actividades-dirigidas/ghiit/",
+  "https://altafitgymclub.com/actividades-dirigidas/bestwalking/",
+  "https://altafitgymclub.com/actividades-dirigidas/gflex/",
+  "https://altafitgymclub.com/actividades-dirigidas/gcore/",
+  "https://altafitgymclub.com/actividades-dirigidas/pilates/",
+  "https://altafitgymclub.com/actividades-dirigidas/best-cycling/",
+  "https://altafitgymclub.com/actividades-dirigidas/gbody/",
+  "https://altafitgymclub.com/actividades-dirigidas/gbike-ciclo-indoor/",
+  "https://altafitgymclub.com/actividades-dirigidas/gmind/",
+  "https://altafitgymclub.com/actividades-dirigidas/glife/",
+  "https://altafitgymclub.com/actividades-dirigidas/zumba/",
+  "https://altafitgymclub.com/actividades-dirigidas/gbox/",
+  "https://altafitgymclub.com/actividades-dirigidas/gdance/",
+  "https://altafitgymclub.com/actividades-dirigidas/yoga/",
+  "https://altafitgymclub.com/actividades-dirigidas/step/",
+  "https://altafitgymclub.com/actividades-dirigidas/gfuncional/",
+  "https://altafitgymclub.com/actividades-dirigidas/genergy/",
+  "https://altafitgymclub.com/actividades-dirigidas/gcross/",
+  "https://altafitgymclub.com/actividades-dirigidas/gtraining/",
+  "https://altafitgymclub.com/actividades-dirigidas/gpower/",
+  "https://altafitgymclub.com/actividades-dirigidas/gap/",
+  "https://altafitgymclub.com/us_testimonial_category/ofertas-de-trabajo/"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.altafitgymclub.com",
+   "estado": 200,
+   "largo": 184082,
+   "titulo": "Altafit Gym Club | Gimnasios de Calidad",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://altafitgymclub.com/",
+     "url": "https://altafitgymclub.com/",
+     "name": "Altafit Gym Club | Gimnasios de Calidad",
+     "isPartOf": {
+      "@id": "https://altafitgymclub.com/#website"
+     },
+     "about": {
+      "@id": "https://altafitgymclub.com/#organization"
+     },
+     "primaryImageOfPage": {
+      "@id": "https://altafitgymclub.com/#primaryimage"
+     },
+     "image": {
+      "@id": "https://altafitgymclub.com/#primaryimage"
+     },
+     "thumbnailUrl": "https://altafitgymclub.com/wp-content/uploads/2020/09/LogoAltafitRedes.jpg",
+     "datePublished": "2026-04-12T22:15:03+00:00",
+     "dateModified": "2026-05-25T15:30:09+00:00",
+     "description": "Gimnasios en Madrid, A Coruña, Albacete, Alcalá de Henares, Arena Valencia, Avenida de América, Badajoz, Burgos, Ciudad Lineal, Conde Casal, Cuatro Caminos, Castellana, Diagonal, Donostia, Estudiantes, Fuengirola, General Ricardos, Gijón, Guadalajara, Las Mercedes, Las Rozas, Logroño, Lugo, Majadahonda, Marbella, Murcia, Odeón, Parquesur, Pozuelo, Puerta de Toledo, Santa Eugenia, Talavera, Tres Cantos, Valencia, Vallecas, Vista Alegre, Vitoria, San Vicente, Zaragoza, Puerta del Sol, Oviedo",
+     "breadcrumb": {
+      "@id": "https://altafitgymclub.com/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://altafitgymclub.com/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "ImageObject",
+     "inLanguage": "es",
+     "@id": "https://altafitgymclub.com/#primaryimage",
+     "url": "https://altafitgymclub.com/wp-content/uploads/2020/09/LogoAltafitRedes.jpg",
+     "contentUrl": "https://altafitgymclub.com/wp-content/uploads/2020/09/LogoAltafitRedes.jpg",
+     "width": 1489,
+     "height": 1489
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://altafitgymclub.com/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Portada"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://altafitgymclub.com/#website",
+     "url": "https://altafitgymclub.com/",
+     "name": "ALTAFIT GYM CLUB",
+     "description": "Gimnasios de Calidad",
+     "publisher": {
+      "@id": "https://altafitgymclub.com/#organization"
+     },
+     "alternateName": "ALTAFIT",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://altafitgymclub.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    },
+    {
+     "@type": "Organization",
+     "@id": "https://altafitgymclub.com/#organization",
+     "name": "ALTAFIT GYM CLUB",
+     "alternateName": "ALTAFIT",
+     "url": "https://altafitgymclub.com/",
+     "logo": {
+      "@type": "ImageObject",
+      "inLanguage": "es",
+      "@id": "https://altafitgymclub.com/#/schema/logo/image/",
+      "url": "https://altafitgymclub.com/wp-content/uploads/2022/11/LogoAltafitYoastSEO-scaled.jpg",
+      "contentUrl": "https://altafitgymclub.com/wp-content/uploads/2022/11/LogoAltafitYoastSEO-scaled.jpg",
+      "width": 2048,
+      "height": 998,
+      "caption": "ALTAFIT GYM CLUB"
+     },
+     "image": {
+      "@id": "https://altafitgymclub.com/#/schema/logo/image/"
+     },
+     "sameAs": [
+      "https://es-es.facebook.com/AltaFitGimnasios/",
+      "https://www.instagram.com/altafitgimnasios/"
+     ]
+    }
+   ],
+   "enlaces": [
+    "https://www.altafitgymclub.com/wp-content/uploads/2022/09/Favicon-500.png",
+    "https://www.altafitgymclub.com/"
+   ],
+   "coords": [],
+   "datos": []
+  },
+  {
+   "u": "https://altafitgymclub.com/gimnasios/acoruna-odeon/",
+   "estado": 200,
+   "largo": 200987,
+   "titulo": "Gimnasio en C.C. Odeón, Narón &#8211; VivaGym Odeón &#8211; VivaGym",
+   "ld": [
+    {
+     "@context": "https://schema.org/",
+     "@type": "ExerciseGym",
+     "@id": "https://www.vivagym.com/es-es/gimnasios/la-coruna/capital/odeon/#localbusiness",
+     "name": "VivaGym Odeón",
+     "url": "https://www.vivagym.com/es-es/gimnasios/la-coruna/capital/odeon/",
+     "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Polígono Ind La Gándara",
+      "addressLocality": "Narón",
+      "postalCode": "15570",
+      "addressCountry": "ES"
+     },
+     "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 43.489556,
+      "longitude": -8.201803
+     },
+     "parentOrganization": {
+      "@id": "https://www.vivagym.com/#organization"
+     },
+     "priceRange": "€",
+     "image": [
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_Cardio.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_Estudio1.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_TOS.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_Peso_Libre.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_Hiitbox.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/Generico_Mobile_Vestuarios.webp"
+     ],
+     "openingHoursSpecification": [
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+       ],
+       "opens": "06:00",
+       "closes": "23:00"
+      },
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Saturday"
+       ],
+       "opens": "09:00",
+       "closes": "20:00"
+      },
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Sunday",
+        "PublicHolidays"
+       ],
+       "opens": "09:00",
+       "closes": "14:00"
+      }
+     ],
+     "amenityFeature": [
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Cardio",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Clases dirigidas",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Cycling",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Duchas",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Máquinas de fuerza",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Peso libre",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Taquillas",
+       "value": true
+      }
+     ]
+    },
+    {
+     "@context": "https://schema.org/",
+     "@type": "BreadcrumbList",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio",
+       "item": "https://www.vivagym.com/es-es/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Gimnasios",
+       "item": "https://www.vivagym.com/es-es/gimnasios/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "La Coruña",
+       "item": "https://www.vivagym.com/es-es/gimnasios/la-coruna/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Capital",
+       "item": "https://www.vivagym.com/es-es/gimnasios/la-coruna/capital/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 5,
+       "name": "Odeón",
+       "item": "https://www.vivagym.com/es-es/gimnasios/la-coruna/capital/odeon/"
+      }
+     ]
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "00.0000vw,3.0000",
+    "00.0000vw,2.0000",
+    "00.0000vw,1.7500",
+    "00.0000vw,1.5000",
+    "00.0000vw,2.0000",
+    "00.0000vw,1.7500"
+   ],
+   "datos": [
+    "vg-plugin-top-bar-js-extra",
+    "vg-map-js-extra",
+    "vg-helpers-js-extra"
+   ]
+  },
+  {
+   "u": "https://altafitgymclub.com/gimnasios/alava-vitoria/",
+   "estado": 200,
+   "largo": 224389,
+   "titulo": "Gimnasio en la Calle Guridi, Vitoria &#8211; VivaGym Guridi &#8211; VivaGym",
+   "ld": [
+    {
+     "@context": "https://schema.org/",
+     "@type": "ExerciseGym",
+     "@id": "https://www.vivagym.com/es-es/gimnasios/alava/vitoria/guridi/#localbusiness",
+     "name": "VivaGym Guridi",
+     "url": "https://www.vivagym.com/es-es/gimnasios/alava/vitoria/guridi/",
+     "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "San Prudencio Kalea, 6",
+      "addressLocality": "Vitoria",
+      "postalCode": "01005",
+      "addressCountry": "ES"
+     },
+     "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 42.844297,
+      "longitude": -2.672363
+     },
+     "parentOrganization": {
+      "@id": "https://www.vivagym.com/#organization"
+     },
+     "priceRange": "€",
+     "image": [
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/FACHADA-GURIDI.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.30-2-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.31-1-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.31-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.33-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.30-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.30-1-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.39-scaled.webp",
+      "https://www.vivagym.com/es-es/wp-content/uploads/sites/2/2025/05/WhatsApp-Image-2025-06-18-at-07.14.37-scaled.webp"
+     ],
+     "openingHoursSpecification": [
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+       ],
+       "opens": "06:00",
+       "closes": "23:00"
+      },
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Saturday"
+       ],
+       "opens": "09:00",
+       "closes": "20:00"
+      },
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Sunday",
+        "PublicHolidays"
+       ],
+       "opens": "09:00",
+       "closes": "14:00"
+      }
+     ],
+     "amenityFeature": [
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Cardio",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Clases dirigidas",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Cycling",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Duchas",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Entrenamiento funcional",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Máquinas de fuerza",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Peso libre",
+       "value": true
+      },
+      {
+       "@type": "LocationFeatureSpecification",
+       "name": "Taquillas",
+       "value": true
+      }
+     ]
+    },
+    {
+     "@context": "https://schema.org/",
+     "@type": "BreadcrumbList",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Inicio",
+       "item": "https://www.vivagym.com/es-es/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Gimnasios",
+       "item": "https://www.vivagym.com/es-es/gimnasios/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Álava",
+       "item": "https://www.vivagym.com/es-es/gimnasios/alava/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Vitoria",
+       "item": "https://www.vivagym.com/es-es/gimnasios/alava/vitoria/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 5,
+       "name": "Guridi",
+       "item": "https://www.vivagym.com/es-es/gimnasios/alava/vitoria/guridi/"
+      }
+     ]
+    }
+   ],
+   "enlaces": [],
+   "coords": [
+    "00.0000vw,3.0000",
+    "00.0000vw,2.0000",
+    "00.0000vw,1.7500",
+    "00.0000vw,1.5000",
+    "00.0000vw,2.0000",
+    "00.0000vw,1.7500"
+   ],
+   "datos": [
+    "vg-plugin-top-bar-js-extra",
+    "vg-map-js-extra",
+    "vg-helpers-js-extra"
+   ]
+  }
+ ]
+}

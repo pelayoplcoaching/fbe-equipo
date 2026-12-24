@@ -1,0 +1,571 @@
+{
+ "sitio": "https://www.centrosupera.com",
+ "robots": "User-agent: *\nDisallow: /wp-admin\n\nUser-agent: dotbot\nDisallow: /\n\nUser-agent: AhrefsBot\nDisallow: /\n\nUser-agent: SemrushBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: coccocbot-web\nDisallow: /\n\nUser-agent: Yandex\nDisallow: /\n",
+ "nurls": 155,
+ "clubes": 155,
+ "urls": [
+  "https://www.centrosupera.com/",
+  "https://www.centrosupera.com/alta-socio-confirmacion/",
+  "https://www.centrosupera.com/faca-se-socio/",
+  "https://www.centrosupera.com/normativa-de-actividades-reservables/",
+  "https://www.centrosupera.com/descargas/",
+  "https://www.centrosupera.com/en-los-medios/",
+  "https://www.centrosupera.com/empleo/",
+  "https://www.centrosupera.com/formacion/",
+  "https://www.centrosupera.com/alta-socio-abono/",
+  "https://www.centrosupera.com/alta-socio-datos/",
+  "https://www.centrosupera.com/completar-modificacion/",
+  "https://www.centrosupera.com/confirmar-email/",
+  "https://www.centrosupera.com/reestablecer-contrasena/",
+  "https://www.centrosupera.com/mi-cuenta-corriente/",
+  "https://www.centrosupera.com/confirmar-cuenta-corriente/",
+  "https://www.centrosupera.com/mis-actividades/",
+  "https://www.centrosupera.com/mis-reservas-pistas/",
+  "https://www.centrosupera.com/solicitar-baja/",
+  "https://www.centrosupera.com/completar-baja/",
+  "https://www.centrosupera.com/mis-cursos/",
+  "https://www.centrosupera.com/el-mejor-material-para-que-disfrutes-del-deporte/",
+  "https://www.centrosupera.com/898-2/",
+  "https://www.centrosupera.com/listado-reserva-actividad/",
+  "https://www.centrosupera.com/listado-reserva-instalacion/",
+  "https://www.centrosupera.com/downloads/",
+  "https://www.centrosupera.com/o-melhor-material-para-desfrutar-do-esporte/",
+  "https://www.centrosupera.com/descubra-o-nosso-novo-website/",
+  "https://www.centrosupera.com/lista-reserva-curso/",
+  "https://www.centrosupera.com/lista-reserva-instalacao-de-esportes/",
+  "https://www.centrosupera.com/regulamentos-reserva-de-atividade/",
+  "https://www.centrosupera.com/centros/",
+  "https://www.centrosupera.com/imprensa/",
+  "https://www.centrosupera.com/solicita-una-entrevista/",
+  "https://www.centrosupera.com/voce-deseja-gravar-imagens/",
+  "https://www.centrosupera.com/contato-comunicacao/",
+  "https://www.centrosupera.com/na-midia/",
+  "https://www.centrosupera.com/atividades/supera-studio/",
+  "https://www.centrosupera.com/emprego-e-formacao/",
+  "https://www.centrosupera.com/emprego/",
+  "https://www.centrosupera.com/formacao/",
+  "https://www.centrosupera.com/alta-socio-centro/",
+  "https://www.centrosupera.com/registro-de-web/",
+  "https://www.centrosupera.com/inscricao-completa/",
+  "https://www.centrosupera.com/redefinir-a-senha/",
+  "https://www.centrosupera.com/completar-modificacao/",
+  "https://www.centrosupera.com/minhas-atividades/",
+  "https://www.centrosupera.com/a-minha-conta-corrente/",
+  "https://www.centrosupera.com/confirmar-conta-corrente/",
+  "https://www.centrosupera.com/minhas-reservas-pistas/",
+  "https://www.centrosupera.com/meus-cursos/",
+  "https://www.centrosupera.com/descubre-nuestra-nueva-web/",
+  "https://www.centrosupera.com/descubra-os-tramites-on-line/",
+  "https://www.centrosupera.com/historia/",
+  "https://www.centrosupera.com/filosofia/",
+  "https://www.centrosupera.com/atividades/",
+  "https://www.centrosupera.com/dados-de-contato/",
+  "https://www.centrosupera.com/actividades/supera-studio/",
+  "https://www.centrosupera.com/mas-informacion-sobre-las-cookies/",
+  "https://www.centrosupera.com/empresas-grupo-sidecu/",
+  "https://www.centrosupera.com/politica-de-privacidade/",
+  "https://www.centrosupera.com/aviso-legal/",
+  "https://www.centrosupera.com/politica-de-cookies/",
+  "https://www.centrosupera.com/mi-perfil/",
+  "https://www.centrosupera.com/mi-perfil-datos/",
+  "https://www.centrosupera.com/noticias/",
+  "https://www.centrosupera.com/empleo-y-formacion/",
+  "https://www.centrosupera.com/completar-registro/",
+  "https://www.centrosupera.com/entrenamiento-personal/",
+  "https://www.centrosupera.com/invitacion-agradecimiento/",
+  "https://www.centrosupera.com/alquiler-de-pistas/",
+  "https://www.centrosupera.com/entrenamiento-personal-agradecimiento/",
+  "https://www.centrosupera.com/solicitar-entrenamiento-personal/",
+  "https://www.centrosupera.com/registro-web/",
+  "https://www.centrosupera.com/condiciones-generales-de-la-web/",
+  "https://www.centrosupera.com/pagos-web/",
+  "https://www.centrosupera.com/contacto-agradecimiento/",
+  "https://www.centrosupera.com/empleo-agradecimiento/",
+  "https://www.centrosupera.com/api/",
+  "https://www.centrosupera.com/historia-2/",
+  "https://www.centrosupera.com/invitacion/",
+  "https://www.centrosupera.com/campus/",
+  "https://www.centrosupera.com/contacta-con-comunicacion/",
+  "https://www.centrosupera.com/contacto-comunicacion/",
+  "https://www.centrosupera.com/datos-de-contacto/",
+  "https://www.centrosupera.com/sala-de-prensa/",
+  "https://www.centrosupera.com/solicita-una-entrevista-2/",
+  "https://www.centrosupera.com/quieres-grabar-imagenes/",
+  "https://www.centrosupera.com/cursos/",
+  "https://www.centrosupera.com/conocenos/",
+  "https://www.centrosupera.com/actividades/",
+  "https://www.centrosupera.com/politica-de-privacidad/",
+  "https://www.centrosupera.com/lopd/",
+  "https://www.centrosupera.com/lopd-2/",
+  "https://www.centrosupera.com/aviso-legal-2/",
+  "https://www.centrosupera.com/noticia/porque-sigues-siendo-joven-tu-cuota-ahora-mas-barata/",
+  "https://www.centrosupera.com/noticia/vuelve-la-promocion-amigo-para-ahorrar-el-iva-durante-un-ano/",
+  "https://www.centrosupera.com/noticia/apuntate-ya-en-tu-centro-supera-y-podras-ahorrar-el-iva-durante-un-ano/",
+  "https://www.centrosupera.com/noticia/disfruta-la-promocion-amigos-para-siempre-de-supera-con-un-20-de-descuento-en-la-cuota/",
+  "https://www.centrosupera.com/noticia/el-campus-de-semana-santa-de-supera-lo-mejor-para-los-peques/",
+  "https://www.centrosupera.com/noticia/entrena-gratis-en-abril-en-supera-2/",
+  "https://www.centrosupera.com/noticia/disfruta-la-promocion-3x2-de-supera-para-ponerte-en-forma-y-ahorrar/",
+  "https://www.centrosupera.com/noticia/el-campus-de-verano-de-supera-lo-mejor-para-los-peques/",
+  "https://www.centrosupera.com/noticia/este-verano-apuntate-a-los-cursos-intensivos-de-natacion/",
+  "https://www.centrosupera.com/noticia/con-la-promocion-amigos-de-verano-de-supera-los-dos-tendreis-un-25-de-descuento-hasta-septiembre/",
+  "https://www.centrosupera.com/noticia/reserva-ya-tu-plaza-para-los-cursos-de-natacion-y-padel-de-la-temporada-2026-2027/",
+  "https://www.centrosupera.com/noticia/apuntate-en-tu-centro-supera-y-ahorrate-el-iva-durante-un-ano/",
+  "https://www.centrosupera.com/noticia/trae-a-un-amigo-y-los-dos-os-ahorrareis-el-iva-durante-un-ano/",
+  "https://www.centrosupera.com/noticia/la-promocion-3x2-vuelve-a-supera/",
+  "https://www.centrosupera.com/noticia/campus-de-navidad-de-supera-tu-mejor-regalo-para-los-mas-peques/",
+  "https://www.centrosupera.com/noticia/regala-navidad-de-supera-y-promocion-amigo-todo-junto-para-lograr-un-30-de-descuento/",
+  "https://www.centrosupera.com/empleo/buscamos-un-perfil-comercial-enfocado-a-ventas-en-oviedo/",
+  "https://www.centrosupera.com/empleo/incorporamos-comercial-enfocado-a-venta-telefonica/",
+  "https://www.centrosupera.com/empleo/incorporamos-personal-de-mantenimiento-y-limpieza-en-palencia/",
+  "https://www.centrosupera.com/empleo/seleccionamos-tecnicos-especialistas-en-actividades-dirigidas-2/",
+  "https://www.centrosupera.com/empleo/buscamos-un-perfil-comercial-enfocado-a-ventas-en-leon-guadalajara-sevilla-y-valdemoro/",
+  "https://www.centrosupera.com/empleo/incorporamos-personal-de-mantenimiento-y-limpieza-en-estepona/",
+  "https://www.centrosupera.com/sala-prensa/ampliamos-nuestro-catalogo-de-actividades-dirigidas/",
+  "https://www.centrosupera.com/sala-prensa/jornada-de-puertas-abiertas-en-el-nuevo-centro-supera-la-fuensanta/",
+  "https://www.centrosupera.com/sala-prensa/abrimos-el-centro-supera-la-fuensanta/",
+  "https://www.centrosupera.com/sala-prensa/casi-300-personas-colaboran-en-la-master-solidaria-a-favor-de-la-asociacion-madrilena-de-fibrosis-quistica/",
+  "https://www.centrosupera.com/sala-prensa/quieres-conocer-el-bike-virtual/",
+  "https://www.centrosupera.com/sala-prensa/centros-supera-ya-trabaja-en-tres-nuevos-proyectos-en-marbella-valdemoro-y-talavera-de-la-reina/",
+  "https://www.centrosupera.com/sala-prensa/la-piscina-municipal-cubierta-de-chiclana-se-transforma-en-un-moderno-complejo-y-abre-sus-puertas-el-1-de-septiembre/",
+  "https://www.centrosupera.com/sala-prensa/sevilla-este-un-centro-deportivo-que-apuesta-por-el-deporte-para-todas-las-edades-y-todos-los-bolsillos/",
+  "https://www.centrosupera.com/sala-prensa/xtremfit-la-nueva-actividad-de-supera-que-pone-a-prueba-tus-limites/",
+  "https://www.centrosupera.com/sala-prensa/un-paso-mas-en-la-promocion-del-entrenamiento-funcional/",
+  "https://www.centrosupera.com/sala-prensa/obras-rio-tajo-talavera/",
+  "https://www.centrosupera.com/sala-prensa/comienzan-los-trabajos-de-ampliacion-del-c-d-fuentenueva-que-abrira-sus-puertas-en-verano/",
+  "https://www.centrosupera.com/sala-prensa/centros-supera-abrira-dos-nuevos-centros-en-guadalajara-y-marbella/",
+  "https://www.centrosupera.com/sala-prensa/c-d-fuentenueva-deporte-ocio-y-salud-en-san-pedro-alcantara/",
+  "https://www.centrosupera.com/sala-prensa/abierta-la-inscripcion-online-en-el-centro-deportivo-supera-entrepuentes/",
+  "https://www.centrosupera.com/sala-prensa/c-d-mar-del-plata-un-espacio-moderno-recuperado-para-el-deporte-en-el-corazon-de-triana/",
+  "https://www.centrosupera.com/sala-prensa/c-d-mar-del-plata-un-espacio-moderno-recuperado-para-el-deporte-en-el-corazon-de-triana-2/",
+  "https://www.centrosupera.com/sala-prensa/el-c-d-supera-chiclana-abre-sus-puertas/",
+  "https://www.centrosupera.com/sala-prensa/el-c-d-supera-entrepuentes-abre-sus-puertas-a-todos-los-sevillanos/",
+  "https://www.centrosupera.com/sala-prensa/zoido-inaugura-el-c-d-supera-entrepuentes-un-centro-moderno-y-al-alcance-de-todos-los-sevillanos/",
+  "https://www.centrosupera.com/sala-prensa/centroacuaticoguadalajara/",
+  "https://www.centrosupera.com/sala-prensa/supera-studio-y-aquarunning-los-dos-nuevos-miembros-de-la-familia-supera/",
+  "https://www.centrosupera.com/sala-prensa/inauguracao-do-complexo-desportivo-areeiro/",
+  "https://www.centrosupera.com/sala-prensa/abre-el-c-d-supera-guadalquivir-el-centro-deportivo-mas-moderno-de-sevilla/",
+  "https://www.centrosupera.com/sala-prensa/el-alcalde-de-sevilla-inaugura-el-centro-deportivo-mas-moderno-de-la-ciudad-el-c-d-supera-guadalquivir/",
+  "https://www.centrosupera.com/sala-prensa/supera-aumenta-su-presencia-en-oviedo-y-abrira-un-nuevo-club-24-horas-en-gijon/",
+  "https://www.centrosupera.com/sala-prensa/el-c-d-supera-rio-tajo-abre-una-nueva-piscina-exterior-el-lunes-18-de-junio/",
+  "https://www.centrosupera.com/sala-prensa/supera-construira-un-nuevo-centro-en-rivas-vaciamadrid-y-tres-mas-en-portugal/",
+  "https://www.centrosupera.com/sala-prensa/sidecu-completa-con-exito-su-emision-de-70-millones-de-euros-en-el-mar/",
+  "https://www.centrosupera.com/sala-prensa/supera-inaugura-su-centro-mas-grande-y-moderno-en-rivas-vaciamadrid/",
+  "https://www.centrosupera.com/sala-prensa/abre-el-c-d-m-supera-setubal-el-centro-deportivo-mas-moderno-de-portugal/",
+  "https://www.centrosupera.com/sala-prensa/supera-se-adjudica-un-nuevo-centro-deportivo-en-portugal-en-vila-nova-de-gaia/",
+  "https://www.centrosupera.com/sala-prensa/supera-inaugura-el-lunes-16-de-mayo-un-novedoso-concepto-de-centro-deportivo-en-oviedo/",
+  "https://www.centrosupera.com/sala-prensa/abre-el-c-d-supera-barreiro-el-centro-deportivo-mas-moderno-y-sostenible-de-portugal/",
+  "https://www.centrosupera.com/sala-prensa/supera-construira-y-gestionara-un-nuevo-centro-deportivo-en-odivelas/",
+  "https://www.centrosupera.com/sala-prensa/supera-entra-en-el-mercado-italiano-con-un-nuevo-centro-deportivo-en-reggio-emilia/",
+  "https://www.centrosupera.com/sala-prensa/el-c-d-supera-telheiras-abre-sus-puertas-para-que-los-lisboetas-disfruten-de-las-instalaciones-deportivas-mas-modernas-y-exclusivas-del-pais/",
+  "https://www.centrosupera.com/sala-prensa/coimbra-centro-deportivo-innovador-sostenible/",
+  "https://www.centrosupera.com/sala-prensa/supera-abre-en-seixal-el-centro-mas-moderno-de-portugal-y-se-adjudica-otra-instalacion-en-rivas-vaciamadrid/"
+ ],
+ "paginas": [
+  {
+   "u": "https://www.centrosupera.com",
+   "estado": 200,
+   "largo": 98336,
+   "titulo": "Centro Supera. Deporte, ocio y salud.",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.centrosupera.com/",
+     "url": "https://www.centrosupera.com/",
+     "name": "Centro Supera. Deporte, ocio y salud.",
+     "isPartOf": {
+      "@id": "https://www.centrosupera.com/#website"
+     },
+     "datePublished": "2021-12-09T11:28:25+00:00",
+     "dateModified": "2026-12-01T09:28:35+00:00",
+     "description": "Descubre nuestros centros deportivos. Hay un centro Supera cerca de ti: instalaciones modernas con equipamiento de última generación y al mejor precio.",
+     "breadcrumb": {
+      "@id": "https://www.centrosupera.com/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.centrosupera.com/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.centrosupera.com/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.centrosupera.com/#website",
+     "url": "https://www.centrosupera.com/",
+     "name": "Centro Supera",
+     "description": "Gimnasios en España y Portugal",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.centrosupera.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    }
+   ],
+   "enlaces": [
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/humans.txt",
+    "https://www.centrosupera.com/xmlrpc.php",
+    "https://www.centrosupera.com/",
+    "https://www.centrosupera.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.centrosupera.com%2F",
+    "https://www.centrosupera.com/wp-content/plugins/masmedios-personal-data-policy/html/front/estilos.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.4.1",
+    "https://www.centrosupera.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/static/css/centrosupera.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance/dist/styles/gdpr-main.css?ver=5.2.2",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance-addon/assets/css/gdpr_cc_addon.css?ver=3.2.2",
+    "https://www.centrosupera.com/wp-json/",
+    "https://www.centrosupera.com/wp-json/wp/v2/pages/195597",
+    "https://www.centrosupera.com/xmlrpc.php?rsd",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-32x32.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-192x192.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-180x180.jpg",
+    "https://www.centrosupera.com/registro-de-web/",
+    "https://www.centrosupera.com/redefinir-a-senha/",
+    "https://www.centrosupera.com/conocenos/",
+    "https://www.centrosupera.com/centros/",
+    "https://www.centrosupera.com/actividades/",
+    "https://www.centrosupera.com/cursos/",
+    "https://www.centrosupera.com/noticias/",
+    "https://www.centrosupera.com/datos-de-contacto/",
+    "https://www.centrosupera.com/empleo-y-formacion/",
+    "https://www.centrosupera.com/alta-socio-centro/",
+    "https://www.centrosupera.com/noticia/regala-navidad-de-supera-y-promocion-amigo-todo-junto-para-lograr-un-30-de-descuento/",
+    "https://www.centrosupera.com/noticia/campus-de-navidad-de-supera-tu-mejor-regalo-para-los-mas-peques/",
+    "https://www.centrosupera.com/noticia/reserva-ya-tu-plaza-para-los-cursos-de-natacion-y-padel-de-la-temporada-2026-2027/",
+    "https://www.centrosupera.com/noticia/porque-sigues-siendo-joven-tu-cuota-ahora-mas-barata/",
+    "https://www.centrosupera.com/invitacion/",
+    "https://www.centrosupera.com/sandiego",
+    "https://www.centrosupera.com/golf",
+    "https://www.centrosupera.com/granvia",
+    "https://www.centrosupera.com/talamillo",
+    "https://www.centrosupera.com/chiclana",
+    "https://www.centrosupera.com/joseramondelamorena",
+    "https://www.centrosupera.com/guadalajara",
+    "https://www.centrosupera.com/erasderenueva",
+    "https://www.centrosupera.com/fuentenueva",
+    "https://www.centrosupera.com/miraflores",
+    "https://www.centrosupera.com/mostoles",
+    "https://www.centrosupera.com/lafuensanta",
+    "https://www.centrosupera.com/elvasco",
+    "https://www.centrosupera.com/azcarraga",
+    "https://www.centrosupera.com/otero",
+    "https://www.centrosupera.com/lalanera",
+    "https://www.centrosupera.com/parlaloslagos",
+    "https://www.centrosupera.com/parlaeste",
+    "https://www.centrosupera.com/rivas",
+    "https://www.centrosupera.com/santander",
+    "https://www.centrosupera.com/guadalquivir",
+    "https://www.centrosupera.com/entrepuentes",
+    "https://www.centrosupera.com/riotajo",
+    "https://www.centrosupera.com/toledo",
+    "https://www.centrosupera.com/valdemoro",
+    "https://www.centrosupera.com/ayora",
+    "https://www.centrosupera.com/elpalero",
+    "https://www.centrosupera.com/aviso-legal-2/",
+    "https://www.centrosupera.com/politica-de-privacidad/",
+    "https://www.centrosupera.com/politica-de-cookies/"
+   ],
+   "coords": [],
+   "datos": [
+    "mmpdp-front-principal-js-extra",
+    "centrosupera-js-extra",
+    "moove_gdpr_frontend-js-extra"
+   ]
+  },
+  {
+   "u": "https://www.centrosupera.com/",
+   "estado": 200,
+   "largo": 98336,
+   "titulo": "Centro Supera. Deporte, ocio y salud.",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.centrosupera.com/",
+     "url": "https://www.centrosupera.com/",
+     "name": "Centro Supera. Deporte, ocio y salud.",
+     "isPartOf": {
+      "@id": "https://www.centrosupera.com/#website"
+     },
+     "datePublished": "2021-12-09T11:28:25+00:00",
+     "dateModified": "2026-12-01T09:28:35+00:00",
+     "description": "Descubre nuestros centros deportivos. Hay un centro Supera cerca de ti: instalaciones modernas con equipamiento de última generación y al mejor precio.",
+     "breadcrumb": {
+      "@id": "https://www.centrosupera.com/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.centrosupera.com/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.centrosupera.com/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.centrosupera.com/#website",
+     "url": "https://www.centrosupera.com/",
+     "name": "Centro Supera",
+     "description": "Gimnasios en España y Portugal",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.centrosupera.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    }
+   ],
+   "enlaces": [
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/humans.txt",
+    "https://www.centrosupera.com/xmlrpc.php",
+    "https://www.centrosupera.com/",
+    "https://www.centrosupera.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.centrosupera.com%2F",
+    "https://www.centrosupera.com/wp-content/plugins/masmedios-personal-data-policy/html/front/estilos.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.4.1",
+    "https://www.centrosupera.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/static/css/centrosupera.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance/dist/styles/gdpr-main.css?ver=5.2.2",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance-addon/assets/css/gdpr_cc_addon.css?ver=3.2.2",
+    "https://www.centrosupera.com/wp-json/",
+    "https://www.centrosupera.com/wp-json/wp/v2/pages/195597",
+    "https://www.centrosupera.com/xmlrpc.php?rsd",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-32x32.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-192x192.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-180x180.jpg",
+    "https://www.centrosupera.com/registro-de-web/",
+    "https://www.centrosupera.com/redefinir-a-senha/",
+    "https://www.centrosupera.com/conocenos/",
+    "https://www.centrosupera.com/centros/",
+    "https://www.centrosupera.com/actividades/",
+    "https://www.centrosupera.com/cursos/",
+    "https://www.centrosupera.com/noticias/",
+    "https://www.centrosupera.com/datos-de-contacto/",
+    "https://www.centrosupera.com/empleo-y-formacion/",
+    "https://www.centrosupera.com/alta-socio-centro/",
+    "https://www.centrosupera.com/noticia/regala-navidad-de-supera-y-promocion-amigo-todo-junto-para-lograr-un-30-de-descuento/",
+    "https://www.centrosupera.com/noticia/campus-de-navidad-de-supera-tu-mejor-regalo-para-los-mas-peques/",
+    "https://www.centrosupera.com/noticia/reserva-ya-tu-plaza-para-los-cursos-de-natacion-y-padel-de-la-temporada-2026-2027/",
+    "https://www.centrosupera.com/noticia/porque-sigues-siendo-joven-tu-cuota-ahora-mas-barata/",
+    "https://www.centrosupera.com/invitacion/",
+    "https://www.centrosupera.com/sandiego",
+    "https://www.centrosupera.com/golf",
+    "https://www.centrosupera.com/granvia",
+    "https://www.centrosupera.com/talamillo",
+    "https://www.centrosupera.com/chiclana",
+    "https://www.centrosupera.com/joseramondelamorena",
+    "https://www.centrosupera.com/guadalajara",
+    "https://www.centrosupera.com/erasderenueva",
+    "https://www.centrosupera.com/fuentenueva",
+    "https://www.centrosupera.com/miraflores",
+    "https://www.centrosupera.com/mostoles",
+    "https://www.centrosupera.com/lafuensanta",
+    "https://www.centrosupera.com/elvasco",
+    "https://www.centrosupera.com/azcarraga",
+    "https://www.centrosupera.com/otero",
+    "https://www.centrosupera.com/lalanera",
+    "https://www.centrosupera.com/parlaloslagos",
+    "https://www.centrosupera.com/parlaeste",
+    "https://www.centrosupera.com/rivas",
+    "https://www.centrosupera.com/santander",
+    "https://www.centrosupera.com/guadalquivir",
+    "https://www.centrosupera.com/entrepuentes",
+    "https://www.centrosupera.com/riotajo",
+    "https://www.centrosupera.com/toledo",
+    "https://www.centrosupera.com/valdemoro",
+    "https://www.centrosupera.com/ayora",
+    "https://www.centrosupera.com/elpalero",
+    "https://www.centrosupera.com/aviso-legal-2/",
+    "https://www.centrosupera.com/politica-de-privacidad/",
+    "https://www.centrosupera.com/politica-de-cookies/"
+   ],
+   "coords": [],
+   "datos": [
+    "mmpdp-front-principal-js-extra",
+    "centrosupera-js-extra",
+    "moove_gdpr_frontend-js-extra"
+   ]
+  },
+  {
+   "u": "https://www.centrosupera.com/alta-socio-confirmacion/",
+   "estado": 200,
+   "largo": 73215,
+   "titulo": "Alta Socio - Confirmación - Centro Supera",
+   "ld": [
+    {
+     "@type": "WebPage",
+     "@id": "https://www.centrosupera.com/alta-socio-confirmacion/",
+     "url": "https://www.centrosupera.com/alta-socio-confirmacion/",
+     "name": "Alta Socio - Confirmación - Centro Supera",
+     "isPartOf": {
+      "@id": "https://www.centrosupera.com/#website"
+     },
+     "datePublished": "2015-04-29T08:09:52+00:00",
+     "dateModified": "2016-09-07T07:05:25+00:00",
+     "description": "Alta Socio - Confirmación en Centro Supera",
+     "breadcrumb": {
+      "@id": "https://www.centrosupera.com/alta-socio-confirmacion/#breadcrumb"
+     },
+     "inLanguage": "es",
+     "potentialAction": [
+      {
+       "@type": "ReadAction",
+       "target": [
+        "https://www.centrosupera.com/alta-socio-confirmacion/"
+       ]
+      }
+     ]
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://www.centrosupera.com/alta-socio-confirmacion/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://www.centrosupera.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Alta Socio &#8211; Confirmación"
+      }
+     ]
+    },
+    {
+     "@type": "WebSite",
+     "@id": "https://www.centrosupera.com/#website",
+     "url": "https://www.centrosupera.com/",
+     "name": "Centro Supera",
+     "description": "Gimnasios en España y Portugal",
+     "potentialAction": [
+      {
+       "@type": "SearchAction",
+       "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://www.centrosupera.com/?s={search_term_string}"
+       },
+       "query-input": {
+        "@type": "PropertyValueSpecification",
+        "valueRequired": true,
+        "valueName": "search_term_string"
+       }
+      }
+     ],
+     "inLanguage": "es"
+    }
+   ],
+   "enlaces": [
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/humans.txt",
+    "https://www.centrosupera.com/xmlrpc.php",
+    "https://www.centrosupera.com/alta-socio-confirmacion/",
+    "https://www.centrosupera.com/",
+    "https://www.centrosupera.com/alta-socio-confirmacion/feed/",
+    "https://www.centrosupera.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.centrosupera.com%2Falta-socio-confirmacion%2F",
+    "https://www.centrosupera.com/wp-content/plugins/masmedios-personal-data-policy/html/front/estilos.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.4.1",
+    "https://www.centrosupera.com/wp-includes/css/dashicons.min.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/themes/centrosupera/static/css/centrosupera.css?ver=7.1.5",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance/dist/styles/gdpr-main.css?ver=5.2.2",
+    "https://www.centrosupera.com/wp-content/plugins/gdpr-cookie-compliance-addon/assets/css/gdpr_cc_addon.css?ver=3.2.2",
+    "https://www.centrosupera.com/wp-json/",
+    "https://www.centrosupera.com/wp-json/wp/v2/pages/184",
+    "https://www.centrosupera.com/xmlrpc.php?rsd",
+    "https://www.centrosupera.com/?p=184",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-32x32.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-192x192.jpg",
+    "https://www.centrosupera.com/wp-content/uploads/2022/05/cropped-Dise%C3%B1o-sin-t%C3%ADtulo7-180x180.jpg",
+    "https://www.centrosupera.com/registro-de-web/",
+    "https://www.centrosupera.com/redefinir-a-senha/",
+    "https://www.centrosupera.com/conocenos/",
+    "https://www.centrosupera.com/centros/",
+    "https://www.centrosupera.com/actividades/",
+    "https://www.centrosupera.com/cursos/",
+    "https://www.centrosupera.com/noticias/",
+    "https://www.centrosupera.com/datos-de-contacto/",
+    "https://www.centrosupera.com/empleo-y-formacion/",
+    "https://www.centrosupera.com/alta-socio-centro/",
+    "https://www.centrosupera.com/sandiego",
+    "https://www.centrosupera.com/golf",
+    "https://www.centrosupera.com/granvia",
+    "https://www.centrosupera.com/talamillo",
+    "https://www.centrosupera.com/chiclana",
+    "https://www.centrosupera.com/joseramondelamorena",
+    "https://www.centrosupera.com/guadalajara",
+    "https://www.centrosupera.com/erasderenueva",
+    "https://www.centrosupera.com/fuentenueva",
+    "https://www.centrosupera.com/miraflores",
+    "https://www.centrosupera.com/mostoles",
+    "https://www.centrosupera.com/lafuensanta",
+    "https://www.centrosupera.com/elvasco",
+    "https://www.centrosupera.com/azcarraga",
+    "https://www.centrosupera.com/otero",
+    "https://www.centrosupera.com/lalanera",
+    "https://www.centrosupera.com/parlaloslagos",
+    "https://www.centrosupera.com/parlaeste",
+    "https://www.centrosupera.com/rivas",
+    "https://www.centrosupera.com/santander",
+    "https://www.centrosupera.com/guadalquivir",
+    "https://www.centrosupera.com/entrepuentes",
+    "https://www.centrosupera.com/riotajo",
+    "https://www.centrosupera.com/toledo",
+    "https://www.centrosupera.com/valdemoro",
+    "https://www.centrosupera.com/ayora",
+    "https://www.centrosupera.com/elpalero",
+    "https://www.centrosupera.com/aviso-legal-2/",
+    "https://www.centrosupera.com/politica-de-privacidad/",
+    "https://www.centrosupera.com/politica-de-cookies/"
+   ],
+   "coords": [],
+   "datos": [
+    "mmpdp-front-principal-js-extra",
+    "centrosupera-js-extra",
+    "moove_gdpr_frontend-js-extra"
+   ]
+  }
+ ]
+}

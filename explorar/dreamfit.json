@@ -1,0 +1,23 @@
+{
+ "sitio": "https://dreamfit.es",
+ "robots": "User-agent: *\nAllow: / \n",
+ "nurls": 0,
+ "clubes": 0,
+ "urls": [],
+ "otras": [],
+ "paginas": [
+  {
+   "u": "https://dreamfit.es",
+   "estado": 200,
+   "largo": 36602,
+   "titulo": "Dreamfit",
+   "ld": [],
+   "enlaces": [
+    "https://dreamfit.es/centros",
+    "https://dreamfit.es/centros/pinto"
+   ],
+   "coords": [],
+   "datos": []
+  }
+ ]
+}
