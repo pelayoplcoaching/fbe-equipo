@@ -9,6 +9,7 @@ import { anadirImagenes } from '../logica/imagenes.js';
 import { tipoMaquina } from '../logica/maquinas.js';
 import { PIEZAS, imagenPieza, maquinasPara, materialDeEjercicio } from '../logica/piezas.js';
 import { cargarMaquinas, fotoMaquina } from '../datos/api-maquinas.js';
+import { copia } from '../datos/copia.js';
 import { alliDe, apuntarAjustes, LISTA_MATERIAL as MATERIAL } from '../datos/api-ajustes.js';
 import { ajusteEn, camposDe, sitioDe, textoAjuste } from '../logica/ajustes-maquina.js';
 import { avisoSitio } from '../logica/alli.js';
@@ -25,7 +26,7 @@ export function MaterialEjercicio({ ejercicio, atletaId = null, titulo = 'Materi
   const { backend, atleta, cola } = useApp(), suyo = !!atletaId && atleta?.id === atletaId;
   const m = useMemo(() => materialDeEjercicio(ejercicio, MATERIAL), [ejercicio.id, ejercicio.nombre]);
   // (24/12/2026) su gimnasio: cuál es su máquina, si allí falta algo y los ajustes que tiene apuntados
-  const a = useCarga(() => (atletaId ? alliDe(backend, atletaId, { cola }).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  const a = useCarga(() => (atletaId ? alliDe(backend, atletaId, { cola, movil: copia() }).catch(() => null) : Promise.resolve(null)), [atletaId]);
   const [ajustando, setAjustando] = useState(false);
   const gim = a.datos?.gim || null, sitio = sitioDe('gimnasio', gim), puestos = a.datos?.ajustes[ejercicio.id] || null, sePuedeAjustar = suyo && a.datos && camposDe(ejercicio, MATERIAL).length > 0;
   const falta = gim ? avisoSitio(ejercicio, MATERIAL, { tipo: 'gimnasio', hay: gim.hay }, { coach: !suyo }) : '';

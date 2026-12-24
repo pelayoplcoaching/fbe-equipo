@@ -98,6 +98,7 @@ import { SEMAFORO } from '../../logica/carrera.js';
 import { DondeEntrenas } from './DondeEntrenas.jsx';
 import { AjustesPuestos, HojaAjustes } from '../AjustesMaquina.jsx';
 import { camposDe, conAjuste, sitioDe } from '../../logica/ajustes-maquina.js';
+import { copia } from '../../datos/copia.js';
 import { pideEnCasa, porSitio } from '../../logica/alli.js';
 import { dondeEnSesion, textoCambio } from '../../logica/esencial-explica.js';
 import { adaptarSesion, textoAdaptacion, PERFILES_DEFECTO } from '../../logica/material.js';
@@ -548,7 +549,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     api.guardarPreparacion(id, null).catch(() => {});
   }
   // (24/12/2026) el sitio donde entrena hoy, qué pide cada ejercicio y los ajustes de sus máquinas; sin ello (sin conexión), como siempre
-  const alliQ = useCarga(() => import('../../datos/api-ajustes.js').then((m) => m.alliDe(backend, atleta.id, { cola })).catch(() => null), [atleta.id], { recuerdo: `alli:${atleta.id}` });
+  const alliQ = useCarga(() => import('../../datos/api-ajustes.js').then((m) => m.alliDe(backend, atleta.id, { cola, movil: copia() })).catch(() => null), [atleta.id], { recuerdo: `alli:${atleta.id}` });
   const [ajustesYa, setAjustesYa] = useState({});
   const alli = alliQ.datos && { lista: alliQ.datos.lista, gim: alliQ.datos.gim, lugar, sitio: sitioDe(lugar, alliQ.datos.gim), de: (id) => (id in ajustesYa ? ajustesYa[id] : alliQ.datos.ajustes[id]) || null,
     guardar: async (id, d) => { const m = await import('../../datos/api-ajustes.js'), antes = alli.de(id); await m.apuntarAjustes({ backend, cola }, atleta.id, id, alli.sitio, d); setAjustesYa((x) => ({ ...x, [id]: conAjuste(antes, alli.sitio, d) })); } };

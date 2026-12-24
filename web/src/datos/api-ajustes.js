@@ -3,7 +3,6 @@
 // (api-arbol.js, migración 123). Fuera del arranque: lo piden la sesión, la ficha del ejercicio y el editor.
 import LISTA from './material-ejercicios.json';
 import { estadosArbol, guardarArbol } from './api-arbol.js';
-import { copia } from './copia.js';
 import { gimnasioParaCoach } from './api-gimnasios.js';
 import { CLAVE_GIMNASIO, limpiarGimnasio } from '../logica/gimnasios.js';
 import { PREFIJO_AJUSTES, claveAjustes, conAjuste } from '../logica/ajustes-maquina.js';
@@ -12,9 +11,9 @@ export const LISTA_MATERIAL = LISTA;
 // En el gimnasio no siempre hay cobertura: lo suyo se guarda también en el móvil, con la copia de su semana (datos/copia.js), y si la red
 // tarda o falla sale lo guardado; lo que apunta sin conexión espera en la cola de las series (datos/cola.js) y se ve ya.
 const ESPERA_MS = 2500;
-// cola: la de la app, solo para lo suyo → { lista, gim: «Tu gimnasio» o null, ajustes: { <ejercicio>: valor } }
-export async function alliDe(b, atletaId, { cola = null, movil = copia() } = {}) {
-  const n = PREFIJO_AJUSTES.length + 1, uid = cola?.atleta?.() === atletaId ? b.auth?.sesion?.()?.user?.id || null : null, clave = ['alli', atletaId].join(':');
+// cola y movil (datos/copia.js; lo pasa la pantalla, para no partir el arranque en más trozos): solo para lo suyo → { lista, gim: «Tu gimnasio» o null, ajustes: { <ejercicio>: valor } }
+export async function alliDe(b, atletaId, { cola = null, movil = null } = {}) {
+  const n = PREFIJO_AJUSTES.length + 1, uid = movil && cola?.atleta?.() === atletaId ? b.auth?.sesion?.()?.user?.id || null : null, clave = ['alli', atletaId].join(':');
   const red = estadosArbol(b, atletaId).then((t) => ({ gim: limpiarGimnasio(t[CLAVE_GIMNASIO]), ajustes: Object.fromEntries(Object.entries(t).filter(([k]) => k.startsWith(`${PREFIJO_AJUSTES}:`)).map(([k, v]) => [k.slice(n), v])) }));
   if (!uid) return { lista: LISTA, ...(await red) };
   red.then((d) => movil.guardar(uid, clave, d), () => {});
@@ -23,6 +22,11 @@ export async function alliDe(b, atletaId, { cola = null, movil = copia() } = {})
   const ajustes = { ...x.ajustes };
   for (const o of cola.operaciones()) if (o.tipo === 'ajustes') ajustes[o.datos.ejercicio_id] = conAjuste(ajustes[o.datos.ejercicio_id], o.datos.sitio, o.datos.d);
   return { lista: LISTA, gim: x.gim, ajustes };
+}
+// Lo que esperaba en la cola, al volver la cobertura (main.jsx)
+export async function deLaCola(b, op) {
+  if (op.tipo !== 'ajustes') throw new Error('Operación desconocida');
+  return guardarAjustes(b, op.atletaId, op.datos.ejercicio_id, op.datos.sitio, op.datos.d);
 }
 // Lo que hace el atleta en la pantalla: por la cola si es lo suyo (sin conexión, se queda esperando)
 export function apuntarAjustes({ backend, cola }, atletaId, ejercicioId, sitio, d) {

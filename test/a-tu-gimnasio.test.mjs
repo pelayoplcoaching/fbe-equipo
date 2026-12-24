@@ -71,12 +71,12 @@ console.log('\nSin cobertura');
 {
   // (empaquetado, porque lee listas en JSON)
   const salida = join(mkdtempSync(join(tmpdir(), 'fbe-aj-')), 'a.mjs'); await esbuild.build({ entryPoints: [new URL('../web/src/datos/api-ajustes.js', import.meta.url).pathname], bundle: true, platform: 'node', format: 'esm', outfile: salida, logLevel: 'silent' });
-  const { alliDe, apuntarAjustes, guardarAjustes } = await import(salida), { crearCola } = await import('../web/src/datos/cola.js'), { crearCopia } = await import('../web/src/datos/copia.js');
+  const { alliDe, apuntarAjustes, deLaCola } = await import(salida), { crearCola } = await import('../web/src/datos/cola.js'), { crearCopia } = await import('../web/src/datos/copia.js');
   const caja = new Map(); globalThis.localStorage = { getItem: (k) => caja.get(k) ?? null, setItem: (k, x) => caja.set(k, x), removeItem: (k) => caja.delete(k) };
   const filas = new Map(); let red = true; const sinRed = () => Object.assign(new Error('Sin conexión'), { sinConexion: true });
   const b = { auth: { sesion: () => ({ user: { id: 'yo' } }) }, async select(t, q) { if (!red) throw sinRed(); return [...filas.values()].filter((f) => !q?.eq || f.atleta_id === q.eq.atleta_id); }, async upsert(t, xs) { if (!red) throw sinRed(); for (const x of xs) filas.set(x.clave, x); }, async delete(t, q) { if (!red) throw sinRed(); filas.delete(q.eq.clave); } };
   const alm = new Map(), movil = crearCopia({ almacen: { leer: async (k) => alm.get(k), guardar: async (k, x) => { alm.set(k, x); }, borrar: async (k) => { alm.delete(k); } }, estaCerrada: () => false });
-  const cola = crearCola({}, { mas: { ajustes: (op) => guardarAjustes(b, op.atletaId, op.datos.ejercicio_id, op.datos.sitio, op.datos.d) } }); cola.fijarAtleta('ana');
+  const cola = crearCola({}, { mas: (op) => deLaCola(b, op) }); cola.fijarAtleta('ana');
   const lee = () => alliDe(b, 'ana', { cola, movil });
   await apuntarAjustes({ backend: b, cola }, 'ana', 'e1', A, { asiento: '4' }); check(textoAjuste(ajusteEn((await lee()).ajustes.e1, A)) === 'asiento 4' && filas.has('ajustes:e1'), 'con cobertura, se guarda al momento');
   await new Promise((r) => { setTimeout(r, 20); }); red = false; await new Promise((r) => { setTimeout(r, 3100); });
