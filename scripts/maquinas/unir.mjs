@@ -16,12 +16,12 @@ export const MARCAS = [
 ];
 const titulo = (s) => s.toLowerCase().replace(/(^|[\s/(-])([a-zà-ú])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(With|And|For|Of|Without)\b/g, (w) => w.toLowerCase()).replace(/\b(Ez|Iso|Ftm|Ab)\b/g, (w) => (w === 'Ab' ? w : w.toUpperCase()));
 const todas = [], fuera = [];
-// Lo que el nombre no dice y se ha visto en su foto, por su página
+// Lo que el nombre no dice y se ha visto en su foto, por su código o su página
 const VISTO = {
-  'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'],
+  'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'], MG45: ['gemelo_prensa'],
 };
 const mete = (marca, serie, nombre, carga, url, codigo = null) => {
-  const n = nombre.replace(/\s+/g, ' ').replace(/[\u200b\u00a0]/g, '').trim(), t = VISTO[Object.keys(VISTO).find((k) => url?.endsWith(k))] || tiposDe(n, { serie, carga });
+  const n = nombre.replace(/\s+/g, ' ').replace(/[\u200b\u00a0]/g, '').trim(), t = VISTO[codigo] || VISTO[Object.keys(VISTO).find((k) => url?.endsWith(k))] || tiposDe(n, { serie, carga });
   if (!t.length) { fuera.push(`${marca} | ${serie} | ${n}`); return; }
   if (todas.some((x) => x.marca === marca && x.serie === serie && x.nombre.toLowerCase() === n.toLowerCase())) return;
   todas.push({ marca, serie, nombre: n, carga, url, codigo, tipos: t });
