@@ -5,7 +5,7 @@ const SOLO = [
   // Las que se llaman como otra, y las que su nombre no aclara
   ['otra', /multi leg machine|sliding hip ext|multi extension machine|total legs|arm crunch|pull lift/], ['inversa', /^(butterfly reverse|reverse fly rear)/], ['pendulo', /pendulum/], ['gemelo_prensa', /calf hack|horizontal calf|rotary calf|calf (press|extension)$|leg press \/ calf/], ['gemelo_sentado', /seated calf|tilt seat calf/], ['burro', /donkey/], ['tibial', /tibia/],
   ['ghd', /glute[ /-]*ham|\bghd\b|nordic|inverse leg curl/], ['reverse_hyper', /reverse (hyper|back)|sliding hip extension/], ['belt', /belt squat/], ['hack', /\bhack\b/], ['zancada', /lunge/],
-  ['prensa_vertical', /vertical leg press/], ['prensa', /leg press|linear leg/],
+  ['prensa_vertical', /vertical leg press/], ['prensa', /leg press|linear leg|^super squat press$/],   // (la «Super Squat Press» de Hammer se hace con la espalda en el respaldo y los pies en dos plataformas)
   ['vsquat', /v-?squat|(super|power|perfect|leverage|multi-|pro) ?squats?\b|squat (machine|press|and calf|\/|high)|^squats?$/],
   ['legext', /leg extension/], ['curl_sentado', /seated leg curl/], ['curl_tumbado', /(prone|lying) leg curl/], ['curl_pie', /(standing|kneeling) leg curl/], ['curl_pierna', /leg curl/],
   ['multihip', /multi ?-?hip|total hip|rotary hip|multi-joint/], ['hipthrust', /hip thrust|glute (bridge|drive|builder|trainer)|booty (booster|area)|bootymizer/],
