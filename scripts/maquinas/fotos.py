@@ -7,7 +7,11 @@ from PIL import Image, ImageCms, ImageOps
 
 def pequena(im, w=336, h=264):
     # entera, y el margen se rellena alargando el borde de la foto (sin los trozos de máquina que lleguen hasta él)
-    m = ImageOps.contain(im, (w, h), Image.Resampling.LANCZOS); a = np.asarray(m).astype(int); x, y = (w - m.width) // 2, (h - m.height) // 2
+    m = ImageOps.contain(im, (w, h), Image.Resampling.LANCZOS); a = np.asarray(m).astype(int)
+    def toca(l): return (np.abs(l - np.median(l[l.sum(1) >= np.percentile(l.sum(1), 60)], 0)).sum(1) > 200).mean()
+    def sitio(libre, antes, despues):  # centrada; si la máquina sale cortada por un lado, pegada a ese lado
+        return libre // 2 if max(antes, despues) < .12 else 0 if antes >= despues else libre
+    x, y = sitio(w - m.width, toca(a[:, 1]), toca(a[:, -2])), sitio(h - m.height, toca(a[1]), toca(a[-2]))
     def borde(l):
         fondo = np.median(l[l.sum(1) >= np.percentile(l.sum(1), 60)], 0); mal = np.abs(l - fondo).sum(1) > 90
         bien = np.nonzero(np.convolve(mal, np.ones(9), 'same') == 0)[0]  # y sus vecinos, que ya llevan algo de la máquina
