@@ -1,0 +1,5 @@
+precor 16 sin permiso 0 con nombre 16
+nautilus 139 sin permiso 0 con nombre 139
+lifefitness 288 sin permiso 0 con nombre 288
+bodytone 278 sin permiso 0 con nombre 278
+gym80 537 sin permiso 0 con nombre 537
