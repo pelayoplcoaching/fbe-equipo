@@ -1,20 +1,24 @@
 {
- "cuando": "2026-12-24T09:42:19.224Z",
+ "cuando": "2026-12-24T09:47:11.690Z",
  "informe": {
   "synergym": {
    "n": 0,
    "bien": 0,
-   "no": 0
+   "no": 0,
+   "enMapa": 0,
+   "marcadores": 202
   },
   "altafit": {
-   "n": 0,
-   "bien": 0,
-   "no": 0
+   "n": 80,
+   "bien": 79,
+   "no": 0,
+   "enMapa": 111
   },
   "basicfit": {
-   "n": 12,
-   "bien": 12,
-   "no": 0
+   "n": 245,
+   "bien": 245,
+   "no": 0,
+   "enMapa": 0
   },
   "o2": {
    "n": 13,
