@@ -9,7 +9,9 @@ def pequena(im, w=336, h=264):
     # entera, y el margen se rellena alargando el borde de la foto (sin los trozos de máquina que lleguen hasta él)
     m = ImageOps.contain(im, (w, h), Image.Resampling.LANCZOS); a = np.asarray(m).astype(int); x, y = (w - m.width) // 2, (h - m.height) // 2
     def borde(l):
-        fondo = np.median(l[l.sum(1) >= np.percentile(l.sum(1), 60)], 0); return np.where((np.abs(l - fondo).sum(1) > 90)[:, None], fondo, l)
+        fondo = np.median(l[l.sum(1) >= np.percentile(l.sum(1), 60)], 0); mal = np.abs(l - fondo).sum(1) > 90
+        bien = np.nonzero(np.convolve(mal, np.ones(9), 'same') == 0)[0]  # y sus vecinos, que ya llevan algo de la máquina
+        return np.stack([np.interp(np.arange(len(l)), bien, l[bien, c]) for c in range(3)], 1) if len(bien) else np.tile(fondo, (len(l), 1))
     o = np.zeros((h, w, 3)); o[y:y + m.height, x:x + m.width] = a
     if m.width < w: o[:, :x] = borde(a[:, 1])[:, None]; o[:, x + m.width:] = borde(a[:, -2])[:, None]
     if m.height < h: o[:y] = borde(a[1])[None]; o[y + m.height:] = borde(a[-2])[None]
