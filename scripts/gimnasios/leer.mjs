@@ -16,7 +16,7 @@ export function lineas(html) {
 const M = [
   ['hack', /hack[ -]?squat|\bm[aá]quina hack\b|sentadilla hack/i], ['pendulo', /p[eé]nd[uú]lum? ?(squat)?\b(?=.*squat)|pendulum squat|sentadilla p[eé]ndulo/i], ['belt', /belt[ -]?squat/i],
   ['prensa', /\bprensas?( de piernas?| inclinada| 45| horizontal| atl[eé]tica)\b|leg press/i], ['multipower', /multi-?power|m[aá]quina smith|smith machine/i], ['rack', /\b(squat |power |half )?racks?\b(?! de mancuernas)|\bjaulas?\b(?! de (futbol|f[uú]tbol|p[aá]del|bateo))|power cage/i],
-  ['trapbar', /trap ?bar|barra hexagonal/i], ['safety', /safety (squat )?bar/i], ['kettlebells', /kettle ?bells?|pesas rusas/i], ['ghd', /\bghd\b|glute[- ]ham/i], ['hipthrust', /hip ?thrust(er)?|booty builder/i],
+  ['trapbar', /trap ?bar|barra hexagonal/i], ['safety', /safety (squat )?bar/i], ['kettlebells', /kettle ?bells?|pesas rusas/i], ['ghd', /glute[- ]ham|banco ghd|m[aá]quina ghd|ghd (machine|bench|sit)/i], ['hipthrust', /hip ?thrust(er)?|booty builder/i],
   ['legext', /leg extension|extensi[oó]n de (pierna|cu[aá]driceps)/i], ['curl', /leg curl|curl femoral|femoral (tumbado|sentado)/i], ['abductora', /abductor(a|es)?\b/i], ['aductora', /\baductor(a|es)?\b/i], ['pecdeck', /pec[- ]?deck|contractora/i],
   ['poleas', /\bpoleas?\b|cable cross|cross ?over/i], ['remo_t', /remo en t\b|t-?bar row/i], ['plataforma', /plataformas? (de |ol[ií]mpicas?|para )?(halterofilia|peso muerto|levantamiento|ol[ií]mpicas?)|tarimas? de halterofilia/i],
   ['peso_libre', /peso libre|pesos libres|free ?weights?|zona de pesas/i], ['musculacion', /musculaci[oó]n|sala de fitness|sala fitness/i], ['halterofilia', /halterofilia|weightlifting|powerlifting/i], ['crossfit', /cross ?fit|cross ?training|\bbox\b.*funcional/i], ['calistenia', /calistenia/i],

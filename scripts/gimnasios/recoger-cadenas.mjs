@@ -4,15 +4,17 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { pedir, permitido, delSitemap } from './red.mjs';
 import { lineas, material, pistas, fichaLd, titulo } from './leer.mjs';
 const fuera = process.argv[2] || 'gimnasios-datos'; mkdirSync(`${fuera}/cadenas`, { recursive: true });
-const solo = process.argv.slice(3);
+// (cadenas-solo.txt: para repetir solo algunas)
+const conSolo = new URL('./cadenas-solo.txt', import.meta.url);
+const solo = process.argv.length > 3 ? process.argv.slice(3) : existsSync(conSolo) ? readFileSync(conSolo, 'utf8').split(/\s+/).filter(Boolean) : [];
 const enlaces = (h, u) => [...new Set([...h.matchAll(/href=["']([^"'#]+)["']/g)].map((m) => { try { return new URL(m[1].replace(/&amp;/g, '&'), u).href; } catch { return ''; } }).filter(Boolean))];
 const atp = (n) => { const f = `${fuera}/abiertos/atp-${n}.json`; return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).map((x) => x.website).filter(Boolean) : []; };
 // { mapa, entrar, club: qué direcciones son clubes } o { lista: páginas con los enlaces, club }; marcadores: la página con el mapa
 const CADENAS = {
-  basicfit: { lista: ['https://www.basic-fit.com/es-es/gimnasios?sz=251'], club: /\/es-es\/clubs\/basic-fit-[^/]+\.html$/ },
+  basicfit: { lista: Array.from({ length: 23 }, (_, i) => `https://www.basic-fit.com/es-es/gimnasios?s=${i * 12}&sz=12`), club: /\/es-es\/clubs\/basic-fit-[^/]+\.html$/ },
   vivagym: { mapa: 'https://www.vivagym.com/es-es/sitemap.xml', entrar: /vg_gym/, club: /\/es-es\/gimnasios\/[^/]+\/[^/]+\/[^/]+\/$/ },
-  altafit: { mapa: 'https://altafitgymclub.com/sitemap_index.xml', entrar: /gym|gimnasio/i, club: /\/gimnasios\/[^/]+\/$/ },
-  synergym: { mapa: 'https://synergym.es/sitemap.xml', club: /^https:\/\/synergym\.es\/gimnasios\/(?!preapertura)[^/]+\/$/, marcadores: 'https://synergym.es' },
+  altafit: { mapa: 'https://altafitgymclub.com/sitemaps_paginas_club.xml', mapa2: 'https://altafitgymclub.com/sitemap_index.xml', club: /\/gimnasios\/[^/]+\/$/ },
+  synergym: { mapa: 'https://synergym.es/sitemap_index.xml', mapa2: 'https://synergym.es/sitemap.xml', club: /^https:\/\/synergym\.es\/gimnasios\/(?!preapertura)[^/]+\/$/, marcadores: 'https://synergym.es' },
   fitnesspark: { mapa: 'https://www.fitnesspark.es/sitemap.xml', club: /\/club\/[^/]+\/$/ },
   anytime: { mapa: 'https://www.anytimefitness.com/es-es/sitemap_index.xml', club: /\/es-es\/locations\/[^/]+\/?$/, mas: () => atp('anytime_fitness') },
   forus: { lista: ['https://forus.es/centros-deportivos'], club: /^https:\/\/(?!www\.|info\.|forus\.)[a-z0-9]+\.forus\.es\/?(ca|es)?\/?$/ },
@@ -31,12 +33,14 @@ async function cadena(n, c) {
   let urls = []; const r = { n: 0, bien: 0, no: 0 };
   try {
     if (c.mapa) urls.push(...await delSitemap(c.mapa, { entrar: c.entrar || /./, max: 40 }));
+    if (c.mapa2) urls.push(...await delSitemap(c.mapa2, { entrar: c.entrar || /./, max: 40 }));
+    r.enMapa = urls.length;
     for (const l of c.lista || []) { if (!(await permitido(l))) continue; const p = await pedir(l, { tope: 90000 }); if (p?.ok) urls.push(...enlaces(await p.text(), l)); }
     urls = urls.filter((u) => c.club.test(u.split('?')[0])); if (c.mas) urls.push(...c.mas());
     urls = [...new Set(urls)]; r.n = urls.length;
     const out = [];
     if (c.marcadores) {
-      const p = await pedir(c.marcadores, { tope: 90000 }); const h = p?.ok ? await p.text() : '';
+      const p = await pedir(c.marcadores, { tope: 90000 }); r.marcadores = p?.status; const h = p?.ok ? await p.text() : '';
       writeFileSync(`${fuera}/cadenas/${n}-marcadores.json`, JSON.stringify([...h.matchAll(/\{[^{}]*["']?lat(?:itude)?["']?\s*:[^{}]*\}|\[\s*["']?-?\d{1,2}\.\d{4,}["']?\s*,\s*["']?-?\d{1,3}\.\d{3,}["']?\s*,[^\]]{5,700}\]/g)].map((m) => m[0].slice(0, 900)).slice(0, 500)));
     }
     for (const u of urls) {
@@ -53,4 +57,5 @@ async function cadena(n, c) {
   informe[n] = r; console.log(n, JSON.stringify(r));
 }
 await Promise.all(Object.entries(CADENAS).filter(([n]) => !solo.length || solo.includes(n)).map(([n, c]) => cadena(n, c)));
-writeFileSync(`${fuera}/cadenas/informe.json`, JSON.stringify({ cuando: new Date().toISOString(), informe }, null, 1));
+const inf = `${fuera}/cadenas/informe.json`, antes = existsSync(inf) ? JSON.parse(readFileSync(inf, 'utf8')).informe : {};
+writeFileSync(inf, JSON.stringify({ cuando: new Date().toISOString(), informe: { ...antes, ...informe } }, null, 1));
