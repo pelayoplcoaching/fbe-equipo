@@ -111,6 +111,10 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     await p.setViewportSize({ width: 320, height: 640 }); await p.evaluate(() => { document.documentElement.style.fontSize = '20.8px'; });
     await fila.click(); await p.getByRole('dialog').last().getByRole('searchbox').fill('basic fit madrid'); await p.locator('.gim-fila').first().waitFor(); await revisar('pequeno-resultados');
     await p.locator('.gim-fila').first().click(); await p.getByRole('button', { name: 'Entreno aquí' }).waitFor(); await revisar('pequeno-ficha');
+    // un horario partido («9:30 a 14:00 y 17:00 a 20:30») no puede pisar el día (pasó el 24/12/2026)
+    await p.getByRole('button', { name: 'Buscar otro' }).click(); await p.getByRole('dialog').last().getByRole('searchbox').fill('vivagym leganes'); await p.locator('.gim-fila').first().click(); await p.locator('.gim-horario').waitFor();
+    const horas = await p.evaluate(() => [...document.querySelectorAll('.gim-horario > div')].map((f) => { const caja = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }; const [d, h] = [caja(f.querySelector('dt')), caja(f.querySelector('dd'))]; return { texto: f.textContent, pisa: d.right > h.left + 1 && d.left < h.right - 1 && d.bottom > h.top + 1 && d.top < h.bottom - 1 }; }));
+    check(horas.some((h) => / y \d/.test(h.texto)) && !horas.some((h) => h.pisa), `con la letra grande las horas no pisan el día${horas.some((h) => h.pisa) ? `: ${horas.filter((h) => h.pisa).map((h) => h.texto).join(' | ')}` : ''}`);
     check(errores.length === 0, `sin errores, sin desbordes y accesible${errores.length ? `: ${errores.slice(0, 4).join(' ## ')}` : ''}`);
   } finally { await ctx.close(); }
 }

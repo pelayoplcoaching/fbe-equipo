@@ -12,8 +12,8 @@
 .gim-donde:not(#n):not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; }
 .gim-donde:not(#n):not(#n) > svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); }
 .gim-horario:not(#n):not(#n) { display: grid; gap: var(--esp-4); margin: 0; }
-.gim-horario:not(#n):not(#n) > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-12); }
-.gim-horario:not(#n):not(#n) dd { margin: 0; text-align: end; }
+.gim-horario:not(#n):not(#n) > div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--esp-12); } /* con la letra grande, las horas pasan a la línea de abajo en vez de pisar el día */
+.gim-horario:not(#n):not(#n) dd { margin: 0; margin-inline-start: auto; text-align: end; }
 .gim-chips:not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
 .gim-todo:not(#n):not(#n) { justify-self: start; }
 .gim-de:not(#n):not(#n) { margin: 0; padding: 0; list-style: none; }
