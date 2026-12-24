@@ -136,6 +136,8 @@ console.log('\nLa lista y la carpeta');
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-conceptos.json'), 'utf8')),
     // (3/12/2026) las de los pasos del cuestionario, con su hoja
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8')),
+    // (24/12/2026) los lobos del cuestionario del bloque nuevo (scripts/lobos-cuestionario.py), con su trozo
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuest.json'), 'utf8')),
     // (9/12/2026) las fotos de la casa del recetario, con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-casa.json'), 'utf8')),
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-basicos.json'), 'utf8')),

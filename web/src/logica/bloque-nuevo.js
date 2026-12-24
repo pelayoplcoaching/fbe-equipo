@@ -129,3 +129,34 @@ export function textoMarcas(n) {
   const no = n.n + n.s;
   return [n.q ? `${n.q} que quieres` : '', no ? `${no} que no` : ''].filter(Boolean).join(', ');
 }
+
+// ---------- El cuestionario por dentro (24/12/2026, las 20 mejoras de Pelayo) ----------
+// El orden en que se pregunta por los músculos: primero los que quiere priorizar; al final, a los que les quitaría trabajo
+export function ordenMusculos(grupos = [], d = null) {
+  const peso = (g) => (d?.priorizar?.includes(g.grupo) ? 0 : d?.quitar?.includes(g.grupo) ? 2 : 1);
+  return grupos.map((g, i) => [g, i]).sort((a, b) => peso(a[0]) - peso(b[0]) || a[1] - b[1]).map(([g]) => g);
+}
+// Por qué carta empieza un músculo: la primera sin marcar (todas marcadas, -1)
+export const primeraSinMarcar = (g, marcas = {}) => g.primeros.findIndex((e) => !marcas[e.id]);
+// Los que quiere, en el orden en que los ha ido marcando (los de antes, primero)
+export function losQueQuiere(grupos = [], marcas = {}) {
+  const de = new Map(grupos.flatMap((g) => [...g.primeros, ...g.resto]).map((e) => [e.id, e]));
+  return Object.entries(marcas).filter(([id, m]) => m === 'q' && de.has(id)).map(([id]) => de.get(id));
+}
+const enFrase = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
+const nombres = (lista, xs) => (xs || []).map((x) => (lista.find(([k]) => k === x) || [])[1]).filter(Boolean);
+export const diasYMinutos = (d) => [d?.dias ? `${d.dias} días` : '', d?.minutos ? `${d.minutos} minutos` : ''].filter(Boolean).join(', ');
+// «Así lo recibe tu coach»: una línea por paso → [{ paso, titulo, lineas: [texto] }]
+export function resumenDe(d = {}, { marcas = {}, grupos = [], molestias = 0 } = {}) {
+  const dias = nombres(DIAS, d.cuales).map((x) => x.toLowerCase());
+  const n = cuentaMarcas(grupos.flatMap((g) => [...g.primeros, ...g.resto]), marcas);
+  const de = {
+    dias: [diasYMinutos(d), dias.length ? enFrase(dias) : 'Los días, los que mejor vengan'],
+    objetivo: [enFrase(nombres(OBJETIVOS, d.objetivos).map((x, i) => (i ? x.toLowerCase() : x))), d.detalle ? `«${d.detalle}»` : '', d.fecha_que],
+    musculos: [d.priorizar?.length ? `Prioridad: ${enFrase(d.priorizar.map((x) => NOMBRE_GRUPO[x].toLowerCase()))}` : 'Ninguno en especial', d.quitar?.length ? `Menos trabajo: ${enFrase(d.quitar.map((x) => NOMBRE_GRUPO[x].toLowerCase()))}` : ''],
+    lugar: [enFrase(nombres(LUGARES, [d.lugar])), conTodo(d) ? '' : d.material?.length ? enFrase(nombres(MATERIAL_PERFIL, d.material).map((x, i) => (i ? x.toLowerCase() : x))) : 'Sin material'],
+    ejercicios: [textoMarcas(n) || 'Los elige tu coach'],
+    mas: [{ menos: 'Me sobra volumen', bien: 'El volumen, bien', mas: 'Haría más volumen' }[d.volumen] || '', molestias ? (molestias === 1 ? 'Una molestia' : `${molestias} molestias`) : '', d.deporte, d.viajes, d.mas ? `«${d.mas}»` : ''],
+  };
+  return PASOS.map(([paso, titulo]) => ({ paso, titulo, lineas: de[paso].filter(Boolean) }));
+}
