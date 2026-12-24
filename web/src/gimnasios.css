@@ -36,3 +36,6 @@ ul.gim-leyenda:not(#n):not(#n) { display: flex; flex-wrap: wrap; justify-content
 .gim-leyenda:not(#n):not(#n) [data-n="4"] { opacity: .76; }
 .gim-hoja[data-vista="buscar"]:not(#n):not(#n) { min-height: 66vh; align-content: start; }
 .gim-suyo:not(#n):not(#n) { padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); }
+.gim-maq:not(#n):not(#n) { grid-template-columns: minmax(0, 1fr) auto; }
+.gim-maq:not(#n):not(#n) > svg:last-child { color: var(--tinta-3); }
+ul.gim-cuales:not(#n):not(#n) { display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }

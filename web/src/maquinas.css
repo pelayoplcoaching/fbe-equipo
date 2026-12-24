@@ -1,0 +1,24 @@
+/* (24/12/2026) El directorio de máquinas: ui/Maquina.jsx y ui/coach/Maquinas.jsx */
+.maq-busca:not(#n#n#n) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--esp-8); }
+ul.maq-tipos:not(#n#n#n) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+.maq-tipos:not(#n#n#n) > li { display: grid; }
+.maq-tipo:not(#n#n#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-12); width: 100%; min-height: 72px; padding: var(--esp-8); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: var(--tinta); text-align: start; cursor: pointer; }
+.maq-tipo:not(#n#n#n) > span:last-child { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
+.maq-dib:not(#n#n#n) { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r-10); overflow: hidden; background: var(--morado-suave); color: var(--morado); }
+.maq-dib:not(#n#n#n) > svg { width: var(--ico-24); height: var(--ico-24); }
+.maq-img:not(#n#n#n) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.maq-grande:not(#n#n#n) { display: block; justify-self: center; width: min(100%, 240px); aspect-ratio: 1; border-radius: var(--r-16); overflow: hidden; }
+.maq-foto:not(#n#n#n) { display: grid; gap: var(--esp-4); margin: 0; }
+.maq-foto:not(#n#n#n) img { display: block; width: 100%; max-height: 50vh; object-fit: contain; border-radius: var(--r-14); }
+.maq-de:not(#n#n#n) { display: grid; gap: var(--esp-2); margin: 0; }
+.maq-t:not(#n#n#n) { margin: 0 0 var(--esp-6); font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.maq-marca:not(#n#n#n) { margin: 0; font-size: var(--letra-16); }
+ul.maq-filas:not(#n#n#n) { margin: 0; padding: 0; list-style: none; }
+.maq-filas:not(#n#n#n) > li + li { border-top: var(--filo-fino) solid var(--linea); }
+.maq-ej:not(#n#n#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-6) 0; border: 0; background: none; color: var(--tinta); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.maq-mini:not(#n#n#n) { display: block; width: 44px; height: 44px; border-radius: var(--r-10); object-fit: cover; background: var(--morado-suave); }
+.maq-fila:not(#n#n#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); width: 100%; min-height: 56px; padding: var(--esp-8) 0; border: 0; background: none; color: var(--tinta); text-align: start; cursor: pointer; }
+ul.maq-suelta:not(#n#n#n) { padding-inline: var(--esp-14); }
+.maq-fila:not(#n#n#n) > span:first-child { display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }
+.maq-ej:not(#n#n#n) > svg, .maq-fila:not(#n#n#n) > svg { width: var(--ico-20); height: var(--ico-20); color: var(--tinta-3); }
+.maq-otras:not(#n#n#n) { justify-self: start; }

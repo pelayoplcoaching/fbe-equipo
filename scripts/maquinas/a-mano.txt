@@ -1,0 +1,569 @@
+# Las marcas que no dejan leer su web (Technogym y Panatta), y las que solo dan una lista (Precor y BH Fitness): nombre y código de
+# cada máquina, de los catálogos publicados. Solo máquinas: ni bancos, ni racks, ni cardio.
+# «= marca | serie | placas, discos o cable | página de la serie en la web de la marca». Debajo, una por línea: código y nombre (o solo «- nombre»).
+
+= technogym | Pure Strength | discos | https://www.technogym.com/en-INT/category/pure-strength/
+MG05 Chest Press
+MG10 Wide Chest Press
+MG15 Incline Chest Press
+MG35 Shoulder Press
+MG20 Pulldown
+MG90 Pullover
+MG25 Low Row
+MG30 Row
+PG12 T-Bar Row
+MG60 Biceps
+MG50 Leg Press
+MG75 Linear Leg Press
+MG86 Belt Squat
+MG85 Hack Squat
+MG87 Deadlift
+MG65 Leg Extension
+MG70 Standing Leg Curl
+MG45 Calf
+MG46 Seated Calf
+MG40 Rear Kick
+MG80 Hip Thrust
+MG95 Standing Abductor
+MG55 Seated Dip
+PG02 GHD Bench
+
+= technogym | Selection 700 | placas | https://www.technogym.com/en-US/category/selection-700/
+MNFC Chest Press
+MNEC Shoulder Press
+MNKC Delts Machine
+MNNC Dual Pectoral / Reverse Fly
+MN6P Dual Biceps / Triceps
+MNGC Vertical Traction
+MNLC Lat Machine
+MNHC Low Row
+MNAC Leg Press
+MNJC Leg Extension
+MNMC Dual Leg Curl / Extension
+MNIC Leg Curl
+MNDC Multi Hip
+MNOC Dual Abductor / Adductor
+MNBC Abdominal Crunch
+MNCC Lower Back
+
+= technogym | Selection 900 | placas | https://www.technogym.com/en-US/category/selection-900/
+MNFP Chest Press
+MNTP Pectoral
+MNEP Shoulder Press
+MNKP Delts Machine
+MN3P Multi Flight
+MNXP Reverse Fly
+MNRP Arm Curl
+MNSP Arm Extension
+MNHP Low Row
+MN1P Upper Back
+MNWP Pulley
+MNLP Lat Machine
+MNVP Pulldown
+MNGP Vertical Traction
+MNAP Leg Press
+MNJP Leg Extension
+MNIP Leg Curl
+MNUP Prone Leg Curl
+MN5P Standing Calf
+MN4P Glute Press
+MN2P Hip Thrust
+MNDP Multi Hip
+MNPP Abductor
+MNQP Adductor
+MNBP Abdominal Crunch
+MNZP Total Abdominal
+MNCP Lower Back
+MNYP Rotary Torso
+
+= technogym | Artis | placas | https://www.technogym.com/en-INT/category/artis/
+- Chest Press
+- Pectoral
+- Shoulder Press
+- Rear Delt Row
+- Lat Machine
+- Vertical Traction
+- Low Row
+- Arm Curl
+- Arm Extension
+- Leg Press
+- Squat
+- Leg Extension
+- Leg Curl
+- Multi Hip
+- Abductor
+- Adductor
+- Total Abdominal
+- Lower Back
+- Rotary Torso
+
+= technogym | Biostrength | motor | https://www.technogym.com/en-US/category/biostrength/
+MM70 Chest Press
+MM13 Pectoral
+MM69 Shoulder Press
+MM31 Reverse Fly
+MM71 Vertical Traction
+MM80 Low Row
+MM92 Arm Curl
+MM45 Arm Extension
+MM51 Leg Press
+MM91 Leg Extension
+MM90 Leg Curl
+MM18 Abductor
+MM17 Adductor
+MM83 Total Abdominal
+MM58 Lower Back
+
+= technogym | Cable Stations | cable | https://www.technogym.com/en-INT/category/selectorized-strength-machines/
+MB43 Dual Adjustable Pulley Performance
+MB44 Dual Adjustable Pulley Fitness
+
+= panatta | Freeweight Special | discos | https://www.panattasport.com/en/free-weight-special/
+1FW001 Super Lat Machine Convergent
+1FW101 Super Lat Pulldown Circular
+1FW002 Super Low Row
+1FW003 Super High Row
+1FW102 Super Power Row
+1FW104 Super Rowing
+1FW204 Super Rowing Circular
+1FW007 T-Bar Row
+1FW105 Front Dorsy Bar
+1FW039 Super Pullover Machine
+1FW139 Pullover Machine
+1FW025 Super Deltoid Press
+1FW026 Back Deltoids
+1FW027 Lateral Deltoids
+1FW029 Viking Press and Calf
+1FW117 Super Peck Back
+1FW033 Super Inclined Bench Press
+1FW035 Super Inclined Chest Press
+1FW036 Super Vertical Chest Press
+1FW037 Super Horizontal Bench Press
+1FW041 Super Declined Chest Press
+1FW042 Super Horizontal Multi Press
+1FW045 Super Vertical Multi Press
+1FW038 Super Upper Chest Flight Machine
+1FW043 Super Middle Chest Flight Machine
+1FW044 Super Lower Chest Flight Machine
+1FW040 Dips Press Dual System
+1FW140 Dips Press
+1FW053 Super French Press Machine
+1FW054 Alternate Preacher Curl Machine
+1FW055 Alternate Arm Curl 120
+1FW056 Alternate Arm Curl 45
+1FW251 Alternate Curling Machine
+1FW351 Curling Machine
+1FW451 Three Angles Biceps Machine
+1FW551 Four Angle Biceps Machine
+1FW252 Alternate Triceps Machine
+1FW352 Triceps Machine
+1FW452 Three Angles Triceps Machine
+1FW065 Total Core Crunch Machine
+1FW079 Super Lunge Machine
+1FW080 Super Pendulum Squat
+1FW084 Super Power Squat
+1FW085 Super Leg Press Bridge
+1FW086 Super Leg Press 45°
+1FW090 Super Leg Press 45° Dual System
+1FW100 Super Horizontal Leg Press Dual System
+1FW093 Super Vertical Leg Press
+1FW193 Vertical Leg Press
+1FW087 Super Hack Squat
+1FW091 Super Squat Machine
+1FW095 Belt Squat
+1FW181 Leg Extension
+1FW281 Alternate Leg Extension
+1FW082 Alternate Leg Curling
+1FW182 Leg Curling
+1FW183 Seated Leg Curling
+1FW294 Kneeling Leg Curling
+1FW088 Super Seated Calf
+1FW089 Donkey Calf
+1FW092 Super Calf Hack
+1FW096 Reverse Hyperextension
+1FW097 Hip Thrust
+1FW099 Standing Abductor
+1FW199 3D Abductor
+1FW121 Power Smith Machine Dual System
+1FW122 Power Smith Dual System Upper
+
+= panatta | Freeweight HP | discos | https://www.panattasport.com/es/freeweight-hp/
+1HP501 Lat Machine Convergent
+1HP502A Super Low Row
+1HP502B Low Row
+1HP502PRA Super Power Row
+1HP502PRB Power Row
+1HP503 High Row
+1HP505 Dorsy Bar
+1HP507 T-Bar Row
+1HP508 Rowing Machine
+1HP525 Super Deltoid Press
+1HP525B Deltoid Press
+1HP526 Back Deltoids
+1HP533 Super Inclined Bench Press
+1HP533B Inclined Bench Press
+1HP535 Super Inclined Chest Press
+1HP535B Inclined Chest Press
+1HP536 Super Vertical Chest Press
+1HP536B Vertical Chest Press
+1HP537 Super Horizontal Bench Press
+1HP537B Horizontal Bench Press
+1HP538 Inclined Flight Machine
+1HP540 Dips Press Dual System
+1HP541 Super Declined Chest Press
+1HP551 Curling Machine
+1HP552 Triceps Machine
+1HP565 Abdominal Crunch
+1HP581 Alternate Leg Extension
+1HP582 Alternate Leg Curling
+1HP583 Leg Press Bridge
+1HP584 Power Squat
+1HP586 Leg Press 45°
+1HP587 Hack Squat
+1HP588 Seated Calf
+1HP589 Donkey Calf
+1HP590 Squat Lunge
+1HP591 Squat Machine
+1HP592 Calf Hack
+1HP593 Vertical Leg Press
+1HP597 Hip Thrust
+1HP534 Jammer
+1HP506 Combo Twist
+1HP120 Smith Machine HP
+
+= panatta | Freeweight One | discos | https://www.panattasport.com/en/freeweight-one/hack-squat/
+1FO001 Lat Machine Convergent
+1FO101 Lat Pulldown Circular
+1FO002 Low Row
+1FO003 High Row
+1FO004 Rowing Machine
+1FO102 Power Row
+1FO005 Dorsy Bar
+1FO304 Adjustable Row 45°
+1FO010 Shrug Machine
+1FO039 Pullover Machine
+1FO025 Deltoid Press
+1FO026 Back Deltoids
+1FO027 Lateral Deltoids
+1FO028 Standing Multi Flight
+1FO029 Viking Press
+1FO035 Inclined Chest Press
+1FO036 Vertical Chest Press
+1FO041 Declined Chest Press
+1FO038 Upper Chest Flight Machine
+1FO043 Middle Chest Flight Machine
+1FO140 Dips Press
+1FO151 Curling Machine
+1FO053 French Press Machine
+1FO065 Abdominal Crunch
+1FO080 Pendulum Squat
+1FO085 Leg Press Bridge
+1FO086 Leg Press 45°
+1FO087 Hack Squat
+1FO091 Squat and Calf Machine
+1FO181 Leg Extension
+1FO183 Seated Leg Curling
+1FO094 Kneeling Leg Curling
+1FO088 Seated Calf
+1FO097 Hip Thrust
+1FO197 Standing Hip Thrust
+1FO098 Master Gluteus
+1FO120 Power Smith Machine Multi Angles
+
+= panatta | Fit Evo | placas | https://www.panattasport.com/en/fit-evo/lat-pulldown/
+1FE001 Lat Pulldown
+1FE002 Lat Pulldown Circular
+1FE007 Lat Pulldown Convergent
+1FE003 Pulley Row
+1FE004A Rowing Machine Circular
+1FE039 Pullover Machine
+1FE121 Chin and Dip Counterbalanced
+1FE024 Deltoid Press Circular
+1FE025 Deltoid Press
+1FE026 Lateral Deltoids
+1FE028 Standing Multi Flight
+1FE117 Peck Back
+1FE033 Vertical Chest Press Circular
+1FE036 Vertical Chest Press
+1FE034 Inclined Chest Press Circular
+1FE037 Inclined Chest Press
+1FE035 Pectoral Machine
+1FE118A Multipurpose Press
+1FE032 Total Press
+1FE038 Dips Press
+1FE051 Curling Machine
+1FE052 Alternate Preacher Curl Machine
+1FE056 Alternate Arm Curl
+1FE053 Triceps Machine
+1FE057 Alternate Arm Extension
+1FE357 Alternate Arm Extension 90
+1FE153 French Press Machine
+1FE081 Leg Extension
+1FE082 Leg Curling
+1FE083 Seated Leg Curling
+1FE084 Standing Leg Curling
+1FE085 Horizontal Leg Press
+1FE095 Dual System Horizontal Leg Press
+1FE086 Abductor Machine
+1FE087 Adductor Machine
+1FE093 Adductor / Abductor Machine
+1FE096 Standing Abductor Machine
+1FE088 Gluteus Machine
+1FE094A Master Gluteus Plus
+1FE097 Hip Thrust
+1FE090 Multi Hip
+1FE089 Calf Machine
+1FE005 Lower Back
+1FE065 Upper Abdominal
+1FE067 Abdominal Crunch
+1FE066 Torsion Machine
+1FE111 Cable Crossover
+1FE125 Adjustable Cable Crossover
+1FE114B High Low Pulley
+1FE122 Dual Adjustable Pulley Smart
+1FE123 Dual Adjustable Pulley Full
+1FE112 4-Station Multi Gym
+1FE115 Jungle Machine
+
+= panatta | Monolith | placas | https://www.panattasport.com/en/monolith/
+1MTH001 Lat Pulldown
+1MTH002 Lat Pulldown Circular
+1MTH007 Lat Pulldown Convergent
+1MTH006 High Row Convergent
+1MTH003 Pulley Row
+1MTH004A Rowing Machine Circular
+1MTH039 Pullover Machine
+1MTH024 Deltoid Press Circular
+1MTH026 Lateral Deltoid
+1MTH028 Standing Multi Flight
+1MTH117 Peck Back
+1MTH033 Vertical Chest Press Circular
+1MTH034 Inclined Chest Press Circular
+1MTH035 Pectoral Machine
+1MTH138 Dips Press
+1MTH051 Curling Machine
+1MTH056 Alternate Arm Curl
+1MTH055A Standing Total Arms
+1MTH053 Triceps Machine
+1MTH057 Alternate Arm Extension
+1MTH153 French Press Machine
+1MTH081 Leg Extension
+1MTH082 Leg Curling
+1MTH083 Seated Leg Curling
+1MTH085 Horizontal Adjustable Leg Press
+1MTH086 Abductor Machine
+1MTH087 Adductor Machine
+1MTH093 Dual Adductor / Abductor Machine
+1MTH096 Standing Abductor
+1MTH088 Gluteus Machine
+1MTH094A Master Gluteus Plus
+1MTH097 Hip Thrust
+1MTH090 Multi Hip
+1MTH092 Calf Hack Machine
+1MTH005 Lower Back
+1MTH067 Abdominal Crunch
+1MTH111 Cable Crossover
+1MTH125 Adjustable Cable Crossover
+1MTH114 Adjustable Cable Station
+1MTH126 Cable Station
+1MTH112 4-Station Multi Gym
+1MTH115 Jungle Machine
+
+= panatta | SEC | placas | https://www.panattasport.com/en/sec/
+1SC001 Lat Pulldown
+1SC003 Pulley Row
+1SC004 Rowing Machine
+1SC034 Vertical Chest Convergent
+1SC037 Inclined Chest Press
+1SC035 Pectoral Machine
+1SC117 Peck Back
+1SC024 Deltoid Press Convergent
+1SC051 Curling Machine
+1SC053 Triceps Machine
+1SC005 Lower Back
+1SC065 Upper Abdominal
+1SC081 Leg Extension
+1SC082 Leg Curling
+1SC083 Seated Leg Curling
+1SCD080 Dual Leg Extension / Seated Leg Curling
+1SC085 Horizontal Leg Press
+1SC086 Abductor Machine
+1SC087 Adductor Machine
+1SC093 Adductor / Abductor Machine
+1SC089 Calf Machine
+1SC090 Multi Hip
+1SC111 Cable Crossover
+1SC120 Adjustable Cable Crossover
+1SC114 High Low Pulley
+1SC112 4-Station Multi Gym
+1SC110 Smith Machine Selectorized
+1SC113A Smith Machine Linear Bearings
+1SC115 Jungle Machine
+1SCD010 Dual Lat Machine / Pulley Row
+1SCD020 Dual Chest Press / Rowing Machine Convergent
+1SCD060 Dual Abdominal / Lower Back
+
+= precor | Resolute | placas | https://www.precor.com/en-US/strength/selectorized/resolute
+- Biceps Curl
+- Triceps Extension
+- Seated Dip
+- Diverging Seated Row
+- Diverging Lat Pulldown
+- Diverging Low Row
+- Converging Chest Press
+- Standing Lateral Raise
+- Lateral Raise
+- Rear Delt / Pec Fly
+- Converging Shoulder Press
+- Seated Calf Extension
+- Leg Press
+- Leg Extension
+- Prone Leg Curl
+- Seated Leg Curl
+- Inner Thigh
+- Outer Thigh
+- Inner / Outer Thigh
+- Glute Extension
+- Back Extension
+- Abdominal
+- Rotary Torso
+- Standing Calf Raise
+
+= precor | Vitality | placas | https://www.precor.com/en-US/strength/selectorized/vitality
+- Biceps Curl / Triceps Extension
+- Biceps Curl
+- Triceps Extension
+- Chest Press
+- Shoulder Press
+- Rear Delt / Pec Fly
+- Multi-Press
+- Pulldown / Seated Row
+- Pulldown
+- Seated Row
+- Abdominal / Back Extension
+- Abdominal
+- Back Extension
+- Leg Curl / Leg Extension
+- Leg Extension
+- Seated Leg Curl
+- Leg Press / Calf Extension
+- Inner / Outer Thigh
+
+= precor | Glutebuilder | discos | https://www.precor.com/en-US/strength/glutebuilder/plate-loaded
+- Belt Squat / Step-Up
+- Glute Press
+- Hip Thrust Elite
+
+= bh | PL Series | discos | https://bh.fitness/en/equipments/strength/pl-series/
+PL845B Super Squat
+PL250B Squat Lunge
+PL330B Rear Kick
+PL320B Belt Squat
+PL340B Hip Thrust
+PL290B T-Bar Row
+PL210B Seated Calf
+PL300B Seated Row
+PL150B Seated Triceps
+PL700B Leg Press
+PL200B Hack Squat
+PL750B Hack Squat
+PL170B Leg Curl
+PL110B Lat Pulley
+PL070B Chest Press
+PL075B Incline Chest Press
+PL080B Multi-Position Press
+PL090B Shoulder Press
+PL010B Leg Extension
+
+= bh | Inertia | placas | https://bh.fitness/en/equipments/strength/inertia-strength/
+L020B Leg Extension / Curl
+L170B Seated Leg Curl
+L030B Lying Leg Curl
+L050B Leg Press
+L010B Leg Extension
+L210B Seated Calf
+L330B Gluteus
+L340B Total Hip
+L250B Abduction / Adduction
+L610B Abdominal / Lower Back
+L510B Lower Back
+L430B Twister
+L310B Abdominal
+L490B Deltoid Raise
+L090B Shoulder Press
+L080B Chest / Shoulder Press
+L070B Chest Press
+L270B Butterfly
+L410B Rear Deltoid / Peck Deck
+L110B Lat Pulley
+L550B Lat Pull / Row
+L450B Assisted Kneeling Chin and Dip
+L290B Seated Row
+L160B Horizontal Triceps
+L150B Seated Triceps
+L140B Biceps / Triceps
+L130B Biceps
+L350BB Multipower
+
+= bh | Movemia | placas | https://bh.fitness/en/equipments/strength/movemia-strength/
+M070 Chest Press
+M090 Shoulder Press
+M270 Butterfly
+M420 Pec Fly / Rear Delt
+M450 Assisted Chin and Dip
+M160 Triceps
+M290 Low Row
+M550 Lat Pulldown
+M130 Biceps
+M310 Abdominal
+M510 Lower Back
+M010 Leg Extension
+M030 Lying Leg Curl
+M170 Prone Leg Curl
+M050 Leg Press
+M250 Abductor / Adductor
+M490 Deltoid Raise
+M330 Gluteus
+M230 Calf Raise
+
+= bh | PLR Studio | discos | https://bh.fitness/en/equipments/strength/plr-studio-en/
+PLR140 Triceps / Biceps Dual
+PLR210 Seated Calf Raise
+PLR130 Biceps
+PLR110 Back Pull
+PLR090 Shoulder Press
+PLR070 Chest Press
+PLR030 Leg Curl
+PLR300 Seated Row
+PLR010 Leg Extension
+
+= bh | Multiestaciones | cable | https://bh.fitness/en/equipments/strength/
+M370 Dual Adjustable Pulley
+L535B Ergolina
+L540B Double Ergolina
+L480 4 Stations
+L485B 5 Stations
+L480x2 8 Stations
+
+= precor | Discovery | discos | https://www.precor.com/strength/plate-loaded/discovery/all
+DPL0802 Smith Machine
+DPL0603 Hack Squat
+DPL0601 Angled Leg Press
+DPL0624 Squat Machine
+DPL0562 Pro Squat
+DPL0560 Leg Extension
+DPL0561 Leg Curl
+DPL0616 Calf Raise
+DPL0550 Shoulder Press
+DPL0540 Chest Press
+DPL0543 Decline Chest Press
+DPL0541 Incline Press
+DPL0520 Biceps Curl
+DPL0521 Seated Dip
+DPL0305 Pulldown
+DPL0308 Low Row
+DPL0309 Seated Row
+DPL0311 Incline Lever Row
+
+= precor | Resolute | cable | https://www.precor.com/en-US/strength/cable-stations/RDAP
+- Dual Adjustable Pulley

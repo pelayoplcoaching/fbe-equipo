@@ -14,6 +14,7 @@ import { HojaTecnica } from '../tecnica/Frases.jsx';
 import { CampoVideo } from '../YouTube.jsx';
 import { perezoso } from '../perezoso.jsx';
 // (24/12/2026) el directorio de gimnasios de España y dónde entrena cada atleta
+const Maquinas = perezoso(() => import('./Maquinas.jsx'), 'Maquinas', { mientras: () => <Cargando /> });
 const Gimnasios = perezoso(() => import('./Gimnasios.jsx'), 'Gimnasios', { mientras: () => <Cargando /> });
 import { CanalYoutubeCoach, MasVistosEquipo } from '../Videos.jsx';
 import { esYoutube, textoDirecto, enlaceParaGuardar } from '../../logica/youtube.js';
@@ -23,17 +24,19 @@ const normal = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/
 
 export function Biblioteca({ peticion = null } = {}) {
   const [vista, setVista] = useState(peticion?.vista || 'ejercicios');
+  const [ficha, setFicha] = useState(null);          // un ejercicio abierto desde una máquina: { e, todos }
   useEffect(() => { if (peticion) setVista(peticion.vista || 'ejercicios'); }, [peticion?.id]);
   return (
     <div class="contenido coach">
       <CabeceraGrande>
-        <div class="titulo"><h1>Biblioteca</h1><div class="sub">{vista === 'ejercicios' ? 'Ejercicios, técnica y alternativas' : vista === 'recetas' ? 'Tus recetas, con su foto, macros e ingredientes' : vista === 'guias' ? 'Tus guías por grupo muscular y la ficha de cada ejercicio' : vista === 'gimnasios' ? 'Dónde entrena cada uno y qué hay allí' : 'Guías, enlaces y preguntas frecuentes para tus atletas'}</div></div>
+        <div class="titulo"><h1>Biblioteca</h1><div class="sub">{vista === 'ejercicios' ? 'Ejercicios, técnica y alternativas' : vista === 'recetas' ? 'Tus recetas, con su foto, macros e ingredientes' : vista === 'guias' ? 'Tus guías por grupo muscular y la ficha de cada ejercicio' : vista === 'gimnasios' ? 'Dónde entrena cada uno y qué hay allí' : vista === 'maquinas' ? 'Las de cada marca y qué se hace en ellas' : 'Guías, enlaces y preguntas frecuentes para tus atletas'}</div></div>
       </CabeceraGrande>
       <BandaDemo />
-      <Pestanas opciones={[['ejercicios', 'Ejercicios'], ['recetas', 'Recetas'], ['guias', 'Guías'], ['gimnasios', 'Gimnasios'], ['recursos', 'Recursos']]} valor={vista} alCambiar={setVista} etiqueta="Biblioteca" idBase="bib" />
+      <Pestanas opciones={[['ejercicios', 'Ejercicios'], ['recetas', 'Recetas'], ['guias', 'Guías'], ['gimnasios', 'Gimnasios'], ['maquinas', 'Máquinas'], ['recursos', 'Recursos']]} valor={vista} alCambiar={setVista} etiqueta="Biblioteca" idBase="bib" />
       <div class="pestana-panel" role="tabpanel" id="bib-panel" aria-labelledby={`bib-${vista}`} key={vista}>
-        {vista === 'ejercicios' ? <Ejercicios peticion={peticion} /> : vista === 'recetas' ? <RecetasBiblioteca /> : vista === 'guias' ? <GuiasCoach /> : vista === 'gimnasios' ? <Gimnasios /> : <Recursos />}
+        {vista === 'ejercicios' ? <Ejercicios peticion={peticion} /> : vista === 'recetas' ? <RecetasBiblioteca /> : vista === 'guias' ? <GuiasCoach /> : vista === 'gimnasios' ? <Gimnasios /> : vista === 'maquinas' ? <Maquinas alEjercicio={(e, todos) => setFicha({ e, todos })} /> : <Recursos />}
       </div>
+      {ficha && <EditarEjercicio ejercicio={ficha.e} todos={ficha.todos} porId={Object.fromEntries(ficha.todos.map((x) => [x.id, x]))} alCerrar={() => setFicha(null)} />}
     </div>
   );
 }

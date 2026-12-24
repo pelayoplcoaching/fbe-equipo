@@ -2,27 +2,14 @@
 // una vez, al buscar, y se queda en el móvil; la ficha de cada uno, con las de su provincia. El gimnasio de cada atleta va en lo que
 // la app recuerda de él (api-arbol.js, migración 123), con su clave. Fuera del arranque.
 import VERSION from './gimnasios-version.json';
+import { listaAparte } from './lista-aparte.js';
 import { estadosArbol, guardarArbol } from './api-arbol.js';
 import { CLAVE_GIMNASIO, limpiarGimnasio, abrirIndice, conLoDeOtros } from '../logica/gimnasios.js';
 
 export const CUANTOS_GIMNASIOS = VERSION.n;
-const RAIZ = typeof __GIMNASIOS__ === 'undefined' ? 'gimnasios/' : __GIMNASIOS__;
-const CACHE = `fbe-gimnasios-${VERSION.v}`;
 // (junto con «join»: una plantilla «buscar-…» haría creer al reparto de estilos que cualquier clase que empiece así sale aquí)
 const LISTA = ['buscar', VERSION.v].join('-');
-const NO = 'No se ha podido bajar la lista de gimnasios. Comprueba la conexión.';
-async function traer(ruta) {
-  if (!RAIZ) throw new Error(NO);
-  let c = null, r = null;
-  try { c = await caches.open(CACHE); r = await c.match(`${RAIZ}${ruta}`); } catch { c = null; }
-  if (!r) {
-    try { r = await fetch(`${RAIZ}${ruta}`); } catch { throw new Error(NO); }
-    if (!r.ok || !/json/.test(r.headers.get('content-type') || 'json')) throw new Error(NO);
-    // (la lista de antes, fuera)
-    if (c) { try { await c.put(`${RAIZ}${ruta}`, r.clone()); for (const k of await caches.keys()) if (k.startsWith('fbe-gimnasios-') && k !== CACHE) await caches.delete(k); } catch { /* sin sitio: se vuelve a bajar */ } }
-  }
-  return r.json();
-}
+const traer = listaAparte({ nombre: 'gimnasios', raiz: typeof __GIMNASIOS__ === 'undefined' ? 'gimnasios/' : __GIMNASIOS__, version: VERSION.v, error: 'No se ha podido bajar la lista de gimnasios. Comprueba la conexión.' });
 let indice = null;
 const provincias = new Map();
 export function cargarGimnasios() {

@@ -27,6 +27,7 @@ export function opcionesApp(raiz, { demo = false, rutaWorker = null, poseDir = n
       __CUERPO3D__: JSON.stringify(demo ? null : 'modelos/cuerpo3d-1.bin'),
       // (24/12/2026) el directorio de gimnasios (web/gimnasios/): en la demo de un solo archivo no va
       __GIMNASIOS__: JSON.stringify(demo ? null : 'gimnasios/'),
+      __MAQUINAS__: JSON.stringify(demo ? null : 'maquinas/'),
       // (imágenes) la demo de un solo archivo no lleva las ilustraciones (no caben): sale el dibujo de líneas de siempre
       __IMAGENES__: demo ? 'false' : 'true' },
     // La demo privada lleva tu biblioteca real (vídeos y técnica) si está en tu ordenador; la web pública, solo nombres

@@ -57,8 +57,10 @@ export function limpiarGimnasio(x) {
   if (!nombre) return null;
   const hay = Array.isArray(g.hay) ? EQUIPO.map(([k]) => k).filter((k) => g.hay.includes(k)) : null;
   const kg = Number(g.mancuernas_kg);
+  // (el directorio de máquinas) de lo que hay, cuál es: { prensa: 'hammer-linear-leg-press' }
+  const maquinas = Object.fromEntries((hay || []).filter((k) => /^[a-z0-9][a-z0-9-]{2,60}$/.test(g.maquinas?.[k] || '')).map((k) => [k, g.maquinas[k]]));
   return { id, nombre, ciudad: texto(g.ciudad, LARGO_GIMNASIO.ciudad), hay, mancuernas_kg: hay && Number.isFinite(kg) && kg > 0 && kg <= 100 ? Math.round(kg * 2) / 2 : null,
-    nota: texto(g.nota, LARGO_GIMNASIO.nota), mirado: hay && /^\d{4}-\d{2}-\d{2}$/.test(g.mirado || '') ? g.mirado : null };
+    ...(Object.keys(maquinas).length ? { maquinas } : {}), nota: texto(g.nota, LARGO_GIMNASIO.nota), mirado: hay && /^\d{4}-\d{2}-\d{2}$/.test(g.mirado || '') ? g.mirado : null };
 }
 // ¿Se puede hacer allí? Solo se dice que no cuando lo ha mirado: sin mirar, se da por hecho que sí
 export function sePuedeAlli(nombre, g) {
@@ -77,7 +79,7 @@ export function faltaAlli(nombre, g) {
 export function conLoDeOtros(g, otros = []) {
   if (!g?.id || Array.isArray(g.hay)) return g || null;
   const o = otros.filter((x) => x?.id === g.id && Array.isArray(x.hay)).sort((a, b) => String(b.mirado || '').localeCompare(String(a.mirado || '')))[0];
-  return o ? { ...g, hay: o.hay, mancuernas_kg: o.mancuernas_kg, mirado: o.mirado, deOtro: true } : g;
+  return o ? { ...g, hay: o.hay, ...(o.maquinas ? { maquinas: o.maquinas } : {}), mancuernas_kg: o.mancuernas_kg, mirado: o.mirado, deOtro: true } : g;
 }
 // Para el coach, al programar: la primera alternativa suya que allí sí se puede hacer (alternativas: ids de la biblioteca) → nombre | null
 export function alternativaAlli(e, porId = {}, g) {
