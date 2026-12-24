@@ -149,6 +149,14 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 /* (10/12/2026, comer fuera por tipo de sitio) los cinco sitios, en filas que se parten: cada uno a su ancho, sin apretarse ni salirse de la hoja */
 .plato-sitios:not(#n) { display: flex; flex-wrap: wrap; }
 .plato-sitios:not(#n) > button { flex: 1 1 auto; min-height: 44px; white-space: nowrap; }
+/* (24/12/2026, comer fuera por cadenas) cada plato en una fila: el nombre y, a la derecha, su proteina y sus kcal */
+.cad-lista:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.cad-fila:not(#n) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--esp-2) var(--esp-12); padding: var(--esp-8) 0; border-top: var(--filo-fino) solid var(--linea); font-size: var(--letra-15); }
+.cad-nombre:not(#n) { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.cad-cifra:not(#n) { color: var(--tinta-2); font-size: var(--letra-14); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cad-cifra-b:not(#n) { color: var(--tinta); }
+.cad-sin:not(#n) { margin-inline-start: var(--esp-6); color: var(--tinta-2); font-size: var(--letra-13); }
+.cad-llega:not(#n) { font-weight: 600; }
 /* (10/12/2026, belleza) los totales del dia del menu, plegados en una linea que se toca: las kcal frente al plan, los macros y la flecha (en un movil estrecho, los macros bajan a una segunda linea; la flecha no se mueve) */
 .totales-linea:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--esp-6); width: 100%; min-height: 44px; padding: var(--esp-6) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-s); background: var(--hoja-2); color: var(--tinta); text-align: left; font-family: inherit; font-weight: 500; letter-spacing: 0; }
 .totales-textos:not(#n) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--esp-8); row-gap: 0; min-width: 0; }
