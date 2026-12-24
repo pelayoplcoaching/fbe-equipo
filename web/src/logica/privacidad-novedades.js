@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.87: «Tu gimnasio» (24/12/2026), sin migración
+  ['ubicacion', 'Tu gimnasio', 'Puedes decir dónde entrenas y qué hay allí. Lo ve solo tu coach. Lo que buscas no sale del móvil y la app no usa tu ubicación.', '2026-12.87'],
   // 2026-12.86: «Tu cromo» (24/12/2026), sin migración
   ['perfil', 'Tu cromo', 'Unas preguntas sobre ti y tus gustos, todas opcionales. Las ve solo tu coach; el equipo, lo que tú enciendas.', '2026-12.86'],
   // 2026-12.85: los subtítulos y tus ejercicios en el iPhone (1.0.12), sin migración (Pelayo, 22/12/2026 a las 12:49: «visto bueno a todo»)

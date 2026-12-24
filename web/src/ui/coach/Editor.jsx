@@ -26,6 +26,7 @@ import { PROGRESIONES, ROTULO_AVANZADOS, CASILLA_DESCARGA, progresionDe, pautaSi
 import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
 import { MODALIDADES, limpiarCardio, textoCardio, palabrasEsfuerzo } from '../../logica/cardio.js';
+import { sePuedeAlli, avisoAlli } from '../../logica/gimnasios.js';
 import { teclaEnRejilla } from '../rejilla.js';
 import { vibrar } from '../hapticos.js';
 import { sonarFBE } from '../sonido.js';
@@ -159,6 +160,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     if (!ya && puedeRef.datos === false) { aviso('No debe hacer series de referencia, por lo que marcó en su cuestionario. Si quieres pedírsela, actívalo antes en su ficha.'); return; }
     guardar('sesion_ejercicios', p.id, { notas_coach: ponerReferencia(p.notas_coach, !ya) });
   };
+  // (24/12/2026) su gimnasio, si ha dicho qué hay: avisa de lo que allí no se puede hacer (no lo impide)
+  const gimAtleta = useCarga(() => (atletaId ? import('../../datos/api-gimnasios.js').then((m) => m.gimnasioParaCoach(backend, atletaId)).catch(() => null) : Promise.resolve(null)), [atletaId || null]);
   const evitadosAtleta = useCarga(() => (atletaId && api.personalAtletas ? api.personalAtletas().then((l) => mapaEvitados((l || []).find((x) => x.atleta_id === atletaId))).catch(() => ({})) : Promise.resolve({})), [atletaId]);
 
   // (v0.184) sus reglas guardadas: de ellas salen el salto de kilos de los botones + y − y el rango de un ejercicio nuevo
@@ -626,7 +629,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
             else if (v.startsWith('m:')) await estructura(() => api.moverPautaA(p.id, v.slice(2)), `${n} pasa a «${sesiones.find((x) => x.id === v.slice(2))?.nombre || 'la otra sesión'}»`);
             else if (v.startsWith('c:')) await estructura(() => api.copiarPautaA(p.id, v.slice(2)), `${n} copiado a «${sesiones.find((x) => x.id === v.slice(2))?.nombre || 'la otra sesión'}»`);
           }}
-          conCarrera={!!carreraDe && !bloque.es_plantilla} zonasCarrera={zonasCarrera} pautas={d.pautas[s.id] || []} series={d.series} ejercicios={ejercicios} nivel={bloque.es_plantilla ? null : nivel} ultimas={ultimas.datos || {}} previas={previas} numeroSemana={semana?.numero ?? null} notasAtleta={notasAtleta.datos || {}} evitados={evitadosAtleta.datos || {}} fbe={fichasFbe.datos || null}
+          conCarrera={!!carreraDe && !bloque.es_plantilla} zonasCarrera={zonasCarrera} pautas={d.pautas[s.id] || []} series={d.series} ejercicios={ejercicios} nivel={bloque.es_plantilla ? null : nivel} ultimas={ultimas.datos || {}} previas={previas} numeroSemana={semana?.numero ?? null} notasAtleta={notasAtleta.datos || {}} evitados={evitadosAtleta.datos || {}} gimnasio={gimAtleta.datos || null} fbe={fichasFbe.datos || null}
           guardar={guardar} guardarDetalle={guardarDetalle} estructura={estructura} elegir={(pautaId) => setElegir({ sesionId: s.id, pautaId })}
           corregirVariante={['finalizado', 'cancelado'].includes(bloque.estado) ? null : async (p, nuevo) => {
             await estructura(() => api.corregirVariante({ bloqueId: bloque.id, ejercicioId: p.ejercicio_id, variante: p.variante, nuevoEjercicioId: nuevo?.id || null }),
@@ -716,7 +719,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           aviso(nuevas.length === 1 ? `Semana ${nuevas[0].numero} preparada, en borrador` : `Semanas ${nuevas.map((w) => w.numero).join(', ')} preparadas, en borrador: revísalas y publícalas`);
         }
       }} />}
-      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}}
+      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}} gimnasio={gimAtleta.datos || null}
         faltan={faltanEnSemana(sesiones.flatMap((x) => d.pautas[x.id] || []).map((p) => ejercicios[p.ejercicio_id]).filter(Boolean))} alCerrar={() => setElegir(null)} alElegir={async (ej) => {
         const { sesionId, pautaId } = elegir;
         setElegir(null);
@@ -1335,7 +1338,7 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
   );
 }
 
-function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, fbe = null, conCarrera = false, zonasCarrera = null,
+function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, gimnasio = null, fbe = null, conCarrera = false, zonasCarrera = null,
   indice = 0, total = 1, plegado = new Set(), plegar = () => {}, semanas = [], semanaId = null, reglasDe = () => undefined, aplicarPauta = null, quitarPauta = null, ordenarPautas = null, moverSesion = null, copiarSesion = null, duplicarPauta = null,
   sesionesSemana = [], haySiguientes = false, conHistorial = false, minutosSesion = null, notasLista = null, menuSesion = null, masEjercicio = null,
   previaSesion = null, numeroAnterior = null, comentarios = {}, privadas = null, guardarPrivada = null, rms = {}, sinGuardar = [] }) {
@@ -1495,6 +1498,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                     })()}
                     {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} ejercicio={ejercicios[p.ejercicio_id] || null} />}
                     {evitados[p.ejercicio_id] && <div class="mini aviso-evitado" role="note"><Icono n="alerta" /><span>Prefiere evitarlo: {textoMotivo(evitados[p.ejercicio_id]).toLowerCase()}. Es solo un aviso.</span></div>}
+                    {gimnasio && !sePuedeAlli(ejercicios[p.ejercicio_id]?.nombre, gimnasio) && <div class="mini aviso-evitado" role="note"><Icono n="ubicacion" /><span>{avisoAlli(ejercicios[p.ejercicio_id], ejercicios, gimnasio)}</span></div>}
                     {notasAtleta[p.ejercicio_id] && <div class="mini nota-atleta-coach" title="Su nota fijada en este ejercicio (la escribe el atleta en su sesión)"><Icono n="chincheta" /><span><span class="terciario">Su nota: </span>{notasAtleta[p.ejercicio_id].texto}</span></div>}
                     {previas[p.id]?.hechas.length > 0 && <TablaSemanaAnterior previa={previas[p.id]} pauta={p} numero={numeroSemana} nombre={ejercicios[p.ejercicio_id]?.nombre || 'Ejercicio'} aplicar={aplicarPauta ? (c, etiqueta) => aplicarPauta(p.id, c, etiqueta) : null} />}
                     {!(previas[p.id]?.hechas.length > 0) && ultimas[p.ejercicio_id]?.series.length > 0 && <div class="mini registro-serie ultima-vez-coach" title="Lo que hizo la última vez antes de esta semana">
@@ -1663,7 +1667,7 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
 
 // (3/12/2026, capítulo de selección) faltan: los movimientos básicos que no tiene la semana; sin buscar ni filtrar, los de
 // ese movimiento salen arriba, con «Te falta un…». Cada ejercicio dice su movimiento.
-export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, varios = false, alElegirVarios = null, conOrden = false, usos = {}, faltan = [] }) {
+export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, gimnasio = null, varios = false, alElegirVarios = null, conOrden = false, usos = {}, faltan = [] }) {
   const { api, aviso } = useApp();
   const [marcados, setMarcados] = useState([]); // (v0.184) varios de una vez: los marcados, en el orden en que se marcan
   const [q, setQ] = useState('');
@@ -1698,6 +1702,7 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
               <span style="font-weight:600">{e.nombre}{marcaDe[e.id] && <span class="mini marca-buscador">{marcaDe[e.id] === 'reciente' ? 'reciente' : 'en este bloque'}</span>}</span>
               <span class="mini terciario">{(e.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ') || 'Sin grupo'}{movimientoDe(e) ? `; ${nombreMovimiento(movimientoDe(e))}` : ''}{(e.tipo || []).includes('basico') ? '; básico' : ''}{e.rango_reps ? `; ${e.rango_reps.toLowerCase()}` : ''}{e.video_url ? '; con vídeo' : ''}</span>
               {evitados[e.id] && <span class="mini aviso-evitado"><Icono n="alerta" />Lo prefiere evitar ({textoMotivo(evitados[e.id]).toLowerCase()})</span>}
+              {gimnasio && !sePuedeAlli(e.nombre, gimnasio) && <span class="mini aviso-evitado"><Icono n="ubicacion" />{avisoAlli(e, null, gimnasio)}</span>}
             </button>
             </div>
           ))}

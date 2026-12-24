@@ -17,6 +17,7 @@ import { Pantalla, Cielo, useAnimar, precargar, Lobo, hayLobo, BarraDiscos, Sema
 import { Ejercicios, Bandeja } from './BloqueEjercicios.jsx';
 import { conDia, EMPIEZA } from './BloqueNuevo.jsx';
 import { CuerpoCromo } from './Cromo.jsx';
+import { CualGimnasio } from '../Gimnasio.jsx';
 export { HojaNuevo } from './BloqueListo.jsx';
 export { HojaCromo } from './Cromo.jsx';
 
@@ -28,7 +29,7 @@ const alternar = (xs, v) => (xs.includes(v) ? xs.filter((x) => x !== v) : [...xs
 const TITULO = 'Tu próximo bloque';
 
 // cromo: ¿se le ofrece su cromo al acabar? (si aún no lo ha hecho)
-export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, cromo = false, alCerrar }) {
+export function HojaBloqueNuevo({ inicial, marcasIniciales, gimnasio = null, salud, cromo = false, alCerrar }) {
   const { api, backend, atleta } = useApp();
   // Lo que la app ya sabe de él, para no preguntarlo en blanco: su cuestionario, lo que hace ahora y la biblioteca
   const sabe = useCarga(async () => {
@@ -47,7 +48,7 @@ export function HojaBloqueNuevo({ inicial, marcasIniciales, salud, cromo = false
       {donde === 'portada' ? <Portada alEmpezar={() => { vibrar('hecho'); setDonde('pasos'); }} />
         : donde === 'enviado' ? <Enviado alCerrar={() => (cromo ? setDonde('cromo') : alCerrar())} />
           : donde === 'cromo' ? <CuerpoCromo puerta alCerrar={alCerrar} alTitulo={setCromoSinTitulo} />
-          : sabe.datos ? <Pasos inicial={inicial} marcasIniciales={marcasIniciales} sabe={sabe.datos} salud={salud} alEnviar={() => setDonde('enviado')} />
+          : sabe.datos ? <Pasos inicial={inicial} marcasIniciales={marcasIniciales} gimnasio={gimnasio} sabe={sabe.datos} salud={salud} alEnviar={() => setDonde('enviado')} />
             : <div class="bqn-cuerpo-pantalla"><div class="bqn-panel"><div class="pila">{sabe.error ? <div class="error" role="alert">{sabe.error.message || 'No se ha podido abrir. Comprueba la conexión.'}</div> : <Cargando />}</div></div></div>}
     </Pantalla>
   );
@@ -68,10 +69,11 @@ function Portada({ alEmpezar }) {
   );
 }
 
-function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
+function Pasos({ inicial, marcasIniciales, gimnasio, sabe, salud, alEnviar }) {
   const { api, backend, atleta } = useApp();
   const [d, setD] = useState(() => inicial || deLoQueSabe(sabe.c, sabe.ahora));
   const [marcas, setMarcas] = useState(marcasIniciales);
+  const [gim, setGim] = useState(gimnasio);                                            // su gimnasio (se guarda aparte, al elegirlo)
   const [lesiones, setLesiones] = useState(() => sabe.c?.lesiones || []);
   const [paso, setPaso] = useState(() => (inicial && !inicial.enviado ? inicial.paso : 0));
   const [vista, setVista] = useState(() => (inicial?.enviado ? 'resumen' : 'pasos'));   // 'pasos' | 'resumen'
@@ -87,7 +89,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
   const ultimo = paso === PASOS.length - 1;
   const reacciona = () => setReaccion((x) => (x[clave] ? x : { ...x, [clave]: true }));
   const set = (k) => (v) => { setError(null); setD((x) => ({ ...x, [k]: v })); if (!['detalle', 'fecha_que', 'fecha', 'deporte', 'viajes', 'mas'].includes(k)) reacciona(); };
-  const grupos = useMemo(() => porMusculo(sabe.ejercicios, { suyos: sabe.ahora.suyos, d, comunes: NOMBRES_COMUNES, marcas: marcasIniciales }), [d.lugar, d.material, sabe]);
+  const grupos = useMemo(() => porMusculo(sabe.ejercicios, { suyos: sabe.ahora.suyos, d: { ...d, gim }, comunes: NOMBRES_COMUNES, marcas: marcasIniciales }), [d.lugar, d.material, gim, sabe]);
 
   // Las marcas se guardan solas, músculo a músculo, un momento después de tocar (y al pasar de paso o al cerrar)
   const porGuardar = useRef(new Map());
@@ -164,7 +166,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
 
         <div class="bqn-panel">
           <div class="bqn-paso pila" key={enResumen ? 'resumen' : clave} ref={enPaso}>
-            {enResumen && <Resumen d={d} marcas={marcas} grupos={grupos} molestias={salud ? lesiones.length : 0} alCambiar={(k) => { setCambiando(true); irAPaso(PASOS.findIndex(([x]) => x === k)); setVa('pasoIzq'); }} />}
+            {enResumen && <Resumen d={{ ...d, gim }} marcas={marcas} grupos={grupos} molestias={salud ? lesiones.length : 0} alCambiar={(k) => { setCambiando(true); irAPaso(PASOS.findIndex(([x]) => x === k)); setVa('pasoIzq'); }} />}
 
             {!enResumen && clave === 'dias' && (
               <>
@@ -229,6 +231,7 @@ function Pasos({ inicial, marcasIniciales, sabe, salud, alEnviar }) {
                   <div class="bqn-rejilla" role="group" aria-labelledby="bqn-lug">
                     {LUGARES.map(([v, t]) => <Tarjeta key={v} elegida={d.lugar === v} imagen={IMAGEN_LUGAR[v]} icono={ICONO_LUGAR[v]} tamanos="180px" clase="bqn-sitio" alTocar={() => set('lugar')(v)}>{t}</Tarjeta>)}
                   </div></div>
+                {(d.lugar === 'gimnasio' || d.lugar === 'gimnasio_basico') && <CualGimnasio gim={gim} alCambiar={setGim} />}
                 {d.lugar && !conTodo(d) && (
                   <div class="campo"><span class="etq" id="bqn-mat">¿Qué material tienes a mano?</span>
                     <div class="bqn-rejilla bqn-tres" role="group" aria-labelledby="bqn-mat">

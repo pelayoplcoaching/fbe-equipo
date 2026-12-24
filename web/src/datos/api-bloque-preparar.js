@@ -3,6 +3,7 @@
 // logica/bloque-preparar.js. Fuera del arranque: lo carga la pantalla «Bloques nuevos».
 import { BLOQUE, claveBloque, claveEjercicios, limpiar, leerMarcas } from '../logica/bloque-nuevo.js';
 import { CLAVE_CROMO } from '../logica/cromo.js';
+import { CLAVE_GIMNASIO, limpiarGimnasio, conLoDeOtros } from '../logica/gimnasios.js';
 import { SEMANAS_ATRAS, diasPrevistos } from '../logica/bloque-preparar.js';
 import { mapaEvitados } from '../logica/perfil-mas.js';
 import { ZONAS_LESION } from '../logica/cuestionario.js';
@@ -64,6 +65,7 @@ export async function leerParaPreparar(api, b, hoy, { soloAtleta = null } = {}) 
   const usados = {};
   for (const ws of Object.values(W)) for (const id of new Set(ws.slice(0, 6).flatMap((w) => w.sesiones.flatMap((s) => s.pautas.map((p) => p.ejercicio_id))))) usados[id] = (usados[id] || 0) + 1;
   const clave = claveBloque(), pre = claveEjercicios('');
+  const G = Object.fromEntries(arbol.filter((x) => x.clave === CLAVE_GIMNASIO).map((x) => [x.atleta_id, limpiarGimnasio(x.valor)]));
   return {
     ejercicios, usados,
     plantillas: suyas.map((p) => ({ id: p.id, nombre: p.nombre, foco: p.foco, sesiones: (S[primera[p.id]?.id] || []).filter((s) => s.pautas.length) })).filter((p) => p.sesiones.length),
@@ -72,7 +74,7 @@ export async function leerParaPreparar(api, b, hoy, { soloAtleta = null } = {}) 
       const nuevo = vivos.filter((x) => x.atleta_id === a.id && esDelBloque(x)).sort((x, y) => (y.numero || 0) - (x.numero || 0))[0] || null;
       const q = Q[a.id] || null;
       return {
-        id: a.id, nombre: a.nombre, nivel: a.nivel || null, experiencia: q?.experiencia || null, respuestas: estados[clave] ? limpiar(estados[clave]) : null, marcas: leerMarcas(estados),
+        id: a.id, nombre: a.nombre, nivel: a.nivel || null, experiencia: q?.experiencia || null, respuestas: estados[clave] ? limpiar(estados[clave]) : null, gimnasio: conLoDeOtros(G[a.id], Object.values(G).filter((x) => x !== G[a.id])), marcas: leerMarcas(estados),
         semanas: (W[a.id] || []).sort((x, y) => y.lunes.localeCompare(x.lunes)), evitados: mapaEvitados(Pe[a.id]),
         lesiones: (Array.isArray(q?.lesiones) ? q.lesiones : []).map((l) => ({ zona: l.zona, limita: l.limita, detalle: l.detalle || '', nombre: (ZONAS_LESION.find(([k]) => k === l.zona) || [])[1] || l.zona })),
         nuevo: nuevo ? { id: nuevo.id, nombre: nuevo.nombre, publicado: semanas.some((w) => w.bloque_id === nuevo.id && w.numero === 1 && w.programacion === 'programada') } : null,

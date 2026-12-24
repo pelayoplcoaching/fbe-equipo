@@ -7972,6 +7972,8 @@ if (parte('Mensajes con la app oficial (web)')) try {
 if (parte('Los bloques nuevos de todos')) try {
   const { probarBloquesNuevos } = await import('./e2e-bloques-nuevos.mjs');
   await probarBloquesNuevos({ navegador, check });
+  const { probarGimnasios } = await import('./e2e-gimnasios.mjs');
+  await probarGimnasios({ navegador, check });
 } catch (e) {
   fallos++;
   console.log('  ✗ los bloques nuevos:', e.message.split('\n').slice(0, 8).join('\n      '));

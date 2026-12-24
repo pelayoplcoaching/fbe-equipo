@@ -145,17 +145,17 @@ console.log('\nLa política (2026-12.83, y la 2026-12.82 de la 1.0.11)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const W14 = 'Puedes mandar una foto o un vídeo para ver una vez: se abre una sola vez, no se puede guardar ni reenviar desde la app y se borra de nuestro servidor al verlo o, a los 14 días, si nadie lo abre. La app no impide una captura de pantalla.';
   const W13 = 'En la app de iPhone puedes hacer una pegatina con una foto del chat: el iPhone recorta lo que sale delante y la guarda solo en ese móvil (hasta 30) hasta que la borras o cierras sesión. Si la mandas, va al chat como una foto más.';
-  check(LV.VERSION_LEGAL === '2026-12.86' && LV.VERSION_LEGAL_SIN_156 === '2026-12.82', 'la vigente, la 2026-12.83; sin la 156, la 2026-12.82');
+  check(LV.VERSION_LEGAL === '2026-12.87' && LV.VERSION_LEGAL_SIN_156 === '2026-12.82', 'la vigente, la 2026-12.83; sin la 156, la 2026-12.82');
   const sec = (t) => legal.PRIVACIDAD.find((x) => x[0] === t)?.[1] || '';
   check(sec('Lo que se ve de ti en el chat').includes(W14) && sec('Los mensajes desde el aviso').includes(W13), 'las dos frases, tal cual las aprobó Pelayo, en su apartado');
-  check(PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.83' && PN.NOVEDADES_PRIVACIDAD[3][2] === W14 && PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.82' && PN.NOVEDADES_PRIVACIDAD[4][2] === W13
+  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.83' && PN.NOVEDADES_PRIVACIDAD[4][2] === W14 && PN.NOVEDADES_PRIVACIDAD[5][3] === '2026-12.82' && PN.NOVEDADES_PRIVACIDAD[5][2] === W13
     && PN.NOVEDADES_PRIVACIDAD.slice(0, 3).every((x) => x[2].length <= 260), 'y sus avisos cortos');
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
   const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
   const { crearApi } = await import('../web/src/datos/api.js');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('pelayo@fbe.demo', 'demo');
-  check(await crearApi(b).versionLegal() === '2026-12.86', 'la demo (con la 156) va por la 2026-12.83');
+  check(await crearApi(b).versionLegal() === '2026-12.87', 'la demo (con la 156) va por la 2026-12.83');
 }
 
 console.log('\nLas pantallas');

@@ -2,7 +2,7 @@
 // Overture. Quita lo que no es un gimnasio, une las fichas repetidas (cerca y con nombre parecido) y sitúa cada una en su municipio.
 //   GEO=<es-atlas/es> node scripts/gimnasios/unir.mjs <datos> <salida web/gimnasios> [--webs]
 // --webs: solo escribe <datos>/webs-pendientes.json, la lista de webs de gimnasios sueltos que leer
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { norm, municipioDe, municipioLlamado, provinciaDeCP, PROVINCIAS, MUNICIPIOS } from './geo.mjs';
 import { MARCAS, PORCLAVE, AHORA, marcaDe, hostDe } from './marcas.mjs';
 import { deLd, deTexto } from './horarios.mjs';
@@ -20,13 +20,15 @@ export function titular(t) {   // «GIMNASIO LA NAVE DE MÓSTOLES» → «Gimnas
   if (!gritos && !susurro) return s;
   return s.split(' ').map((w, i) => { const l = w.toLowerCase(); if (gritos && (SIGLAS.test(w) || (w.length <= 3 && !/[AEIOUÁÉÍÓÚ]/.test(w)))) return w; if (i && MINUS.has(l)) return l; return l.replace(/^([^\p{L}]*)(\p{L})/u, (_, a, b) => a + b.toUpperCase()).replace(/([-'’./(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()); }).join(' ');
 }
-const limpiaNombre = (s) => titular(sinEntidades(s || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F®™©]/gu, '').replace(/\s*[|•·]\s*.*$/, '').replace(/\s*[-–,]\s*(gimnasio|gym|entrenamiento personal|entrenador personal)\b.*$/i, (m, _, i) => (i > 3 ? '' : m)).replace(/,?\s*S\.?\s?L\.?(U\.?)?$/i, '')).replace(/^["'“«\s]+|["'”»\s.,-]+$/g, '').slice(0, 70).trim();
+const limpiaNombre = (s) => sinMayus(titular(sinEntidades(s || '').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F®™©]/gu, '').replace(/\s*[|•·]\s*.*$/, '').replace(/\s*[-–,]\s*(gimnasio|gym|entrenamiento personal|entrenador personal)\b.*$/i, (m, _, i) => (i > 3 ? '' : m)).replace(/,?\s*S\.?\s?L\.?(U\.?)?$/i, '')).replace(/^["'“«\s]+|["'”»\s.,-]+$/g, '').replace(/^([^"“”]*)["“”]([^"“”]*)$/, '$1$2').slice(0, 70).trim());
+const sinMayus = (s) => s.replace(/(\S) (De|Del|De La|De Los|De Las|En|Y|E) (?=\S)/g, (_, a, b) => `${a} ${b.toLowerCase()} `);
 const VIAS = [[/^(calle|c\/|c\.|cl\.?|c)\s+(?=\S)/i, 'Calle '], [/^c\/\s*/i, 'Calle '], [/^(avenida|avda\.?|avd\.?|av\.?|avdª)\s+(?=\S)/i, 'Avenida '], [/^(plaza|pza\.?|plz\.?|pl\.)\s+/i, 'Plaza '], [/^(paseo|pº|p\.º|pso\.?)\s+/i, 'Paseo '], [/^(carretera|ctra\.?|crta\.?)\s+/i, 'Carretera '], [/^(pol[ií]gono(?: industrial)?|pol\.? ?ind\.?|p\.i\.)\s+/i, 'Polígono ']];
 export function limpiaDir(d, cp, ciudad) {
   let s = sinEntidades(String(d || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!s) return '';
   if (cp) s = s.replace(new RegExp(`[,\\s-]*\\b${cp}\\b.*$`), '');
   s = s.replace(/[,\s-]*\b\d{5}\b.*$/, ''); if (ciudad) { const i = norm(s).lastIndexOf(norm(ciudad)); if (i > 8 && i + norm(ciudad).length >= norm(s).length) s = s.replace(new RegExp(`[,\\s-]*${ciudad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), ''); }
   s = titular(s); for (const [re, v] of VIAS) if (re.test(s)) { s = s.replace(re, v); break; }
+  if (/^(espana|spain)$/.test(norm(s)) || (ciudad && norm(s) === norm(ciudad))) return '';
   return s.replace(/\s*,\s*,+/g, ',').replace(/\s+,/g, ',').replace(/^[\s,.-]+|[\s,.-]+$/g, '').replace(/^(\p{Ll})/u, (m) => m.toUpperCase()).slice(0, 80);
 }
 const cpBueno = (c) => { const m = /\b(\d{4,5})\b/.exec(String(c || '')); const x = m ? m[1].padStart(5, '0') : ''; return provinciaDeCP(x) ? x : ''; };
@@ -81,7 +83,7 @@ for (const m of MARCAS.filter((y) => y.propia)) {
     if (PROX.test(`${x.u} ${x.titulo}`)) { suma('próxima apertura'); continue; }
     if (!dir) { const i = x.pistas.findIndex((p) => p[0] === 'D' && /\b\d{5}\b/.test(p)); dir = conCp && /[a-z]{4}/i.test(conCp.replace(/\b\d{5}\b.*$/, '')) ? conCp : i > 0 && x.pistas[i - 1][0] === 'D' ? x.pistas[i - 1].replace(/^D \d+ /, '') : dirs[0]; }
     const hs = x.pistas.filter((p) => p[0] !== 'D').map((p) => p.replace(/^[Hd] \d+ /, ''));
-    mete({ fuente: 'web', orden: 0, propia: true, cadena: m.k, nombre, dir, cp, ciudad: x.ld?.ciudad || '', lat: x.ld?.lat || x.coord?.[0], lon: x.ld?.lon || x.coord?.[1], h: deLd(x.ld?.horario) || deTexto(hs), web: x.u, conf: 1, pub: x.material });
+    mete({ fuente: 'web', orden: 0, propia: true, cadena: m.k, nombre, dir, cp, ciudad: x.ld?.ciudad || '', lat: x.ld?.lat || x.coord?.[0], lon: x.ld?.lon || x.coord?.[1], h: deLd(x.ld?.horario) || deTexto(hs), web: x.u, conf: 1, pub: x.material, servicios: x.servicios });
     n += 1;
   }
   cuenta[`web ${m.k}`] = n;
@@ -194,19 +196,23 @@ for (const x of buenas) {
   }
   if (x.cadena && PORCLAVE[x.cadena].entera && !x.propia && !(x.fuente === 'atp' && x.dir) && cuenta[`web ${x.cadena}`] > 3) { sueltasCadena.push(x); suma(`fuera de su lista: ${x.cadena}`); continue; }
   if (x.cadena === 'mcfit') { suma('mcfit suelto'); sueltasCadena.push(x); continue; }
-  const nuevo = { ...x, fuentes: new Set([x.fuente]), veces: 1, hf: x.h ? x.fuente : null }; G.push(nuevo); pon(nuevo); if (x.propia && !porWeb.has(kw(x.web))) porWeb.set(kw(x.web), nuevo);
+  const nuevo = { ...x, fuentes: new Set([x.fuente]), veces: 1, hf: x.h ? x.fuente : null }; G.push(nuevo); pon(nuevo); if (x.propia && kw(x.web).includes('/') && !porWeb.has(kw(x.web))) porWeb.set(kw(x.web), nuevo);
 }
 { // Synergym: los de su lista que nadie más trae
   const ya = G.filter((g) => g.cadena === 'synergym'), PROV = { mallorca: 'Palma', coruna: 'A Coruña', cornella: 'Cornellà de Llobregat', hospitalet: "L'Hospitalet de Llobregat", 'san vicente': 'San Vicente del Raspeig', santiago: 'Santiago de Compostela', torrejon: 'Torrejón de Ardoz', 'siete palmas': 'Las Palmas de Gran Canaria', 'las palmas': 'Las Palmas de Gran Canaria', 'factory dos hermanas': 'Dos Hermanas', 'vall de uxo': "La Vall d'Uixó", 'la vall': "La Vall d'Uixó", vilafranca: 'Vilafranca del Penedès', 'el prat': 'El Prat de Llobregat', montcada: 'Montcada i Reixac', guadalajara: 'Guadalajara', castellon: 'Castellón de la Plana', palma: 'Palma', galdar: 'Gáldar', 'san fernando': 'San Fernando', getxo: 'Getxo', leon: 'León', jaen: 'Jaén' };
   const ACENTO = { malaga: 'Málaga', cadiz: 'Cádiz', cordoba: 'Córdoba', leon: 'León', gijon: 'Gijón', lugo: 'Lugo', constitucion: 'Constitución', logrono: 'Logroño', coruna: 'Coruña', caceres: 'Cáceres', almeria: 'Almería', castellon: 'Castellón', nervion: 'Nervión', cuellar: 'Cuéllar', merida: 'Mérida', cornella: 'Cornellà', 'uxo': 'Uxó', torrejon: 'Torrejón', valdepenas: 'Valdepeñas', canas: 'Cañas', mataro: 'Mataró', penacastillo: 'Peñacastillo', baranain: 'Barañáin', rio: 'Río', jaen: 'Jaén', avila: 'Ávila', andujar: 'Andújar', galdar: 'Gáldar', alhaurin: 'Alhaurín', taulí: 'Taulí', forum: 'Fòrum' };
+  const munDeSyn = (s) => { const w = s.split('-'); for (let n = w.length; n; n--) { const p = w.slice(0, n).join(' '), m = municipioLlamado(PROV[p] || p) || MUNICIPIOS.find((y) => norm(y.nombre) === norm(PROV[p] || p)); if (m) return m; } return null; };
+  const deSyn = new Map(SYN.map((s) => [s, munDeSyn(s)?.id]));
   for (const s of SYN) {
     const w = s.split('-'), t = s.replace(/-/g, ' ');
     if (ya.some((g) => kw(g.web).split('/').at(-1) === s || kw(g.web).includes(`/${s}`) && !SYN.some((o) => o !== s && o.startsWith(s) && kw(g.web).includes(`/${o}`)))) continue;
-    let m = null; for (let n = w.length; n && !m; n--) { const p = w.slice(0, n).join(' '); m = municipioLlamado(PROV[p] || p) || MUNICIPIOS.find((y) => norm(y.nombre) === norm(PROV[p] || p)); }
+    const m = munDeSyn(s);
     if (!m) { suma(`synergym sin municipio: ${s}`); continue; }
     if (ya.some((g) => g.mun?.id === m.id && (norm(g.nombre).replace('synergym ', '') === t || w.filter((y) => y.length > 3 && !norm(m.nombre).includes(y)).some((y) => norm(`${g.nombre} ${g.dir}`).includes(y)) || (w.join(' ') === norm(m.nombre) && ya.filter((z) => z.mun?.id === m.id).length >= SYN.filter((z) => z.startsWith(s)).length)))) continue;
+    // (si en ese municipio ya hay tantas fichas como clubes en su lista, es una de ellas con otro nombre)
+    if (ya.filter((g) => g.mun?.id === m.id).length + G.filter((g) => g.deLista && g.mun.id === m.id).length >= SYN.filter((z) => (deSyn.get(z) || 0) === m.id).length) { suma('synergym que ya está con otro nombre'); continue; }
     const nombre = `Synergym ${w.map((y, i) => ACENTO[y] || (i && MINUS.has(y) ? y : y[0].toUpperCase() + y.slice(1))).join(' ')}`;
-    G.push({ fuente: 'web', propia: true, cadena: 'synergym', nombre, n: norm(nombre), dir: '', cp: '', mun: m, lat: null, lon: null, web: `https://synergym.es/gimnasios/${s}/`, conf: 1, fuentes: new Set(['web']), veces: 1 }); suma('synergym de su lista');
+    G.push({ fuente: 'web', propia: true, cadena: 'synergym', nombre, n: norm(nombre), dir: '', cp: '', mun: m, lat: null, lon: null, web: `https://synergym.es/gimnasios/${s}/`, conf: 1, fuentes: new Set(['web']), veces: 1, deLista: true }); suma('synergym de su lista');
   }
 }
 // El mismo nombre dos veces en el mismo municipio, sin cadena: se queda la ficha con más confianza, salvo que las dos la tengan toda
@@ -226,5 +232,79 @@ if (ops.includes('--webs')) {
   writeFileSync(`${datos}/webs-pendientes.json`, JSON.stringify([...m]).replace(/\],\[/g, '],\n['));
   console.log('webs por leer:', m.size);
 }
-console.log(Object.entries(cuenta).map(([k, v]) => `${k}: ${v}`).join('\n')); console.log('fichas:', vivos.length, 'con duda:', vivos.filter((g) => g.duda).length, 'cadena:', vivos.filter((g) => g.cadena).length, 'horario:', vivos.filter((g) => g.h).length, 'web:', vivos.filter((g) => g.web).length, 'cp:', vivos.filter((g) => g.cp).length, 'dir:', vivos.filter((g) => g.dir).length);
-if (process.env.VER) writeFileSync(process.env.VER, JSON.stringify({ vivos: vivos.map((g) => ({ ...g, mun: g.mun.nombre, prov: g.mun.prov, fuentes: [...g.fuentes], pub: undefined, t: undefined })), sueltasCadena, sinSitio }));
+// Su web decide los dudosos: se quedan si habla de gimnasio de verdad (y más que de otra cosa); los demás, solo si dice que ha cerrado, fuera
+const FUERZA = ['rack', 'hack', 'pendulo', 'belt', 'prensa', 'multipower', 'trapbar', 'safety', 'ghd', 'hipthrust', 'plataforma', 'peso_libre', 'musculacion', 'mancuernas_kg', 'halterofilia'];
+const cuantosEnHost = new Map(); for (const g of vivos) if (g.web) cuantosEnHost.set(hostDe(g.web), (cuantosEnHost.get(hostDe(g.web)) || 0) + 1);
+vivos = vivos.filter((g) => {
+  const w = g.web && webs[clave(g)]; g.leida = w && !w.no ? w : null;
+  // (una dirección que ya no existe no se enseña)
+  if (w && ['ENOTFOUND', '404', '410'].includes(String(w.no)) && !g.propia) { suma('web muerta'); g.web = null; }
+  if (g.leida?.v?.cerrado && !g.propia && !g.cadena) { suma('su web dice que ha cerrado'); return false; }
+  if (!g.duda) return true;
+  const v = g.leida?.v;
+  // (con nombre de gimnasio y una web viva que no se deja leer: vale)
+  if (g.floja && esGimnasio(g.n) === 'si' && w && (['403', '429', '503', 'robots'].includes(String(w.no)) || (g.leida && g.leida.l < 500 && !/domain|dominio|hosting|parking|casino/i.test(g.leida.t)))) { suma('flojo con web viva'); return true; }
+  if (!v) { suma('dudoso sin web que lo aclare'); return false; }
+  const t = norm(g.leida.t), fuerza = FUERZA.filter((k) => g.leida.m?.[k]).length, n = esGimnasio(g.n) === 'si';
+  const si = (n && v.gym >= 1) || v.gym >= 6 && v.gym > v.otro || (v.gym >= 3 && (fuerza >= 1 || v.fuerza >= 2) && v.gym > v.otro) || (FUERTE.test(t) && v.gym >= 2 && v.gym >= v.otro);
+  suma(si ? 'dudoso que sí' : 'dudoso que no'); if (process.env.DUDAS) (globalThis.D ||= []).push([si, g.nombre, g.mun.nombre, g.leida.t.slice(0, 70), v.gym, v.otro, fuerza]);
+  return si;
+});
+if (process.env.DUDAS) writeFileSync(process.env.DUDAS, JSON.stringify(globalThis.D || []));
+
+// ---------- Lo que publica del material ----------
+const HAY = { rack: 'rack', hack: 'hack', pendulo: 'pendulo', belt: 'belt', prensa: 'prensa', multipower: 'multipower', trapbar: 'trapbar', safety: 'safety', kettlebells: 'kettlebells', ghd: 'ghd', hipthrust: 'hipthrust', legext: 'legext', abductora: 'abductora', aductora: 'aductora', pecdeck: 'pecdeck', remo_t: 'remo_t', poleas: 'poleas', plataforma: 'plataforma', peso_libre: 'peso_libre', powerlifting: 'powerlifting' };
+// Lo que dicen las zonas de cada club (sus títulos): en Basic-Fit, la funcional lleva kettlebells; en Fitness Park, la de powerlifting
+const porZonas = (g) => { const z = (g.servicios || []).join(' | '); return { ...(g.cadena === 'basicfit' && /Zona funcional|FUNCIONAL|Pesas rusas/.test(z) ? { kettlebells: 'zona funcional' } : {}), ...(g.cadena === 'fitnesspark' && /Powerlifting/.test(z) ? { powerlifting: 'zona' } : {}), ...(g.cadena === 'dreamfit' && /poleas/i.test(z) ? { poleas: 'zona' } : {}) }; };
+// Ni tiendas, ni artículos, ni la pizarra de un entreno: lo que se quiere es lo que hay en la sala
+const NO_ES_SALA = /€|carrito|comprar|añadir|valoraci[oó]n|\bart[ií]culos?\b|\bblog\b|\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de 20|sit ?ups|\bamrap\b|\bemom\b|\brounds?\b|\breps\b|tutorial|c[oó]mo (hacer|bajar|mejorar)|t[eé]cnica|trabajan durante|sesi[oó]n de hipertrofia|donde entren[eé]|catering|barra de bar/i;
+const limpiaM = (m) => (m ? Object.fromEntries(Object.entries(m).filter(([k, v]) => ['m2', 'marcas'].includes(k) || !NO_ES_SALA.test(Array.isArray(v) ? v[1] : v))) : m);
+const publicado = (m0, solo = true) => { const m = limpiaM(m0);   // solo: la web es de ese gimnasio nada más (los metros de una web con varios no se sabe de cuál son)
+  if (!m) return null;
+  const hay = Object.keys(HAY).filter((k) => m[k]), o = {};
+  if (hay.length) o.hay = hay; if (m.marcas?.length) o.marcas = m.marcas.slice(0, 6); if (m.mancuernas_kg) o.kg = m.mancuernas_kg[0]; if (solo && m.m2) o.m2 = m.m2;
+  return Object.keys(o).length ? o : null;
+};
+// Un horario sacado del texto de una web puede ser el de una clase o el de la oficina: vale si va de lunes a viernes (o casi) y abre siete horas o más
+const creible = (h) => { if (h === '24/7') return true; const m = /^Mo-(Fr|Th|Sa|Su) ([\d:,-]+)/.exec(h); if (!m) return false; const t = m[2].split(',').reduce((s, r) => { const [a, b] = r.split('-').map((x) => +x.slice(0, 2) * 60 + +x.slice(3)); return s + (b > a ? b - a : b + 1440 - a); }, 0); return t >= 420; };
+const CADENA = existsSync(new URL('./material-cadenas.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./material-cadenas.json', import.meta.url), 'utf8')) : {};
+for (const g of vivos) {
+  g.m = g.propia ? publicado({ ...g.pub, ...porZonas(g) }) : publicado(g.leida?.m, cuantosEnHost.get(hostDe(g.web)) === 1);
+  if (!g.h && g.leida && cuantosEnHost.get(hostDe(g.web)) === 1) { const h = deLd(g.leida.ld?.horario) || deTexto((g.leida.p || []).filter((p) => p[0] !== 'D').map((p) => p.replace(/^[Hd] \d+ /, ''))); if (h && creible(h)) { g.h = h; g.hf = 'web'; suma('horario de su web'); } else if (h) suma('horario de su web que no convence'); }
+  if (!g.dir && g.leida && cuantosEnHost.get(hostDe(g.web)) === 1) { const d = g.leida.ld?.dir; if (d) g.dir = d; }
+}
+
+// ---------- Escribir ----------
+if (salida && !ops.includes('--webs')) {
+  const version = process.env.VERSION || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const slug = (t) => norm(t).replace(/ /g, '-');
+  // Las claves de antes se conservan (lo que guardó un atleta sigue apuntando a su gimnasio): mismo sitio y nombre parecido
+  const antes = process.env.ANTES && existsSync(process.env.ANTES) ? JSON.parse(readFileSync(process.env.ANTES, 'utf8')) : null;
+  const viejos = new Map(); if (antes) for (const f of antes.g) { const k = `${f[5]}`; if (!viejos.has(k)) viejos.set(k, []); viejos.get(k).push(f); }
+  const muns = [...new Set(vivos.map((g) => g.mun.id))].sort(), provs = [...new Set(muns.map((m) => m.slice(0, 2)))].sort((a, b) => PROVINCIAS[a].localeCompare(PROVINCIAS[b], 'es'));
+  const iM = new Map(muns.map((m, i) => [m, i])), iP = new Map(provs.map((p, i) => [p, i])), nomM = new Map(MUNICIPIOS.map((m) => [m.id, m.nombre]));
+  const idsAntes = new Set(), usados = new Set();
+  vivos.sort((a, b) => iP.get(a.mun.prov) - iP.get(b.mun.prov) || nomM.get(a.mun.id).localeCompare(nomM.get(b.mun.id), 'es') || a.nombre.localeCompare(b.nombre, 'es') || (a.dir || '').localeCompare(b.dir || ''));
+  for (const g of vivos) {
+    if (g.generico) g.nombre = `${g.nombre} de ${nomM.get(g.mun.id)}`;
+    const cand = antes ? (viejos.get(String(antes.municipios.indexOf(nomM.get(g.mun.id)))) || []).find((f) => !idsAntes.has(f[0]) && (norm(f[1]) === norm(g.nombre) || (f[2] && f[2] === g.cadena)) && (!f[7] || !g.lat || metros({ lat: f[7], lon: f[8] }, g) < 200)) : null;
+    let id = cand?.[0]; if (id) idsAntes.add(id);
+    if (!id) { const m = slug(nomM.get(g.mun.id)), n = slug(g.nombre); const base = (n.includes(m) ? n : `${n.slice(0, 40 - Math.min(16, m.length))}-${m.slice(0, 16)}`).slice(0, 36).replace(/^-|-$/g, '') || 'gimnasio'; id = base; for (let i = 2; usados.has(id) || idsAntes.has(id); i++) id = `${base}-${i}`; }
+    usados.add(id); g.id = id;
+  }
+  mkdirSync(`${salida}/p`, { recursive: true }); for (const f of readdirSync(salida)) if (/^buscar-/.test(f)) unlinkSync(`${salida}/${f}`); for (const f of readdirSync(`${salida}/p`)) unlinkSync(`${salida}/p/${f}`);
+  const deCadena = {}; for (const g of vivos) if (g.cadena) deCadena[g.cadena] = (deCadena[g.cadena] || 0) + 1;
+  const cadenas = Object.fromEntries(Object.entries(deCadena).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, [PORCLAVE[k].nombre, n, ...(CADENA[k]?.hay ? [{ hay: CADENA[k].hay, marcas: CADENA[k].marcas, de: CADENA[k].de }] : [])]]));
+  const r4 = (x) => (x ? Math.round(x * 1e4) / 1e4 : null);
+  const indice = { v: version, cadenas, provincias: provs.map((p) => PROVINCIAS[p]), municipios: muns.map((m) => nomM.get(m)), g: vivos.map((g) => { const f = [g.id, g.nombre, g.cadena || 0, limpiaDir(g.dir, g.cp, nomM.get(g.mun.id)) || 0, g.cp || 0, iM.get(g.mun.id), iP.get(g.mun.prov), r4(g.lat), r4(g.lon)]; return g.lat ? f : f.slice(0, 7); }) };
+  writeFileSync(`${salida}/buscar-${version}.json`, JSON.stringify(indice));
+  const TIPO = (g) => (g.cadena && !['brooklyn', 'sano', 'curves', 'f45', 'orangetheory', 'trib3', 'wezone', 'theboxer', 'ironbodyfit'].includes(g.cadena) ? null : { box: 'b', polideportivo: 'p', estudio: 'e' }[tipoDe(g.n)] || null);
+  for (const [p, i] of iP) {
+    const o = {}; for (const g of vivos) if (g.mun.prov === p) { const d = { ...(g.h ? { h: g.h } : {}), ...(g.web && !/^https?:\/\/(www\.)?(facebook|instagram)/.test(g.web) ? { w: g.web.replace(/^http:\/\//, 'https://').replace(/^(?!https)/, 'https://') } : {}), ...(TIPO(g) ? { t: TIPO(g) } : {}), ...(g.m ? { m: g.m } : {}) }; if (Object.keys(d).length) o[g.id] = d; }
+    writeFileSync(`${salida}/p/${i}-${version}.json`, JSON.stringify(o));
+  }
+  writeFileSync(new URL('../../web/src/datos/gimnasios-version.json', import.meta.url), `${JSON.stringify({ v: version, n: vivos.length })}\n`);
+  console.log('escrito', version, vivos.length);
+}
+console.log(Object.entries(cuenta).map(([k, v]) => `${k}: ${v}`).join('\n')); console.log('fichas:', vivos.length, 'con duda:', vivos.filter((g) => g.duda).length, 'cadena:', vivos.filter((g) => g.cadena).length, 'horario:', vivos.filter((g) => g.h).length, 'web:', vivos.filter((g) => g.web).length, 'cp:', vivos.filter((g) => g.cp).length, 'dir:', vivos.filter((g) => g.dir).length, 'material:', vivos.filter((g) => g.m?.hay?.length).length);
+if (process.env.VER) writeFileSync(process.env.VER, JSON.stringify({ vivos: vivos.map((g) => ({ ...g, mun: g.mun.nombre, prov: g.mun.prov, fuentes: [...g.fuentes], pub: undefined, t: undefined, leida: undefined, servicios: undefined })), sueltasCadena, sinSitio }));

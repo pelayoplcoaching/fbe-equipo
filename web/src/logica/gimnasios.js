@@ -72,23 +72,41 @@ export function faltaAlli(nombre, g) {
   const xs = [...new Set(pideAlGimnasio(nombre).flatMap((op) => op.filter((k) => !g.hay.includes(k))))].map((k) => (k === 'ghd' ? 'GHD' : NOMBRE_EQUIPO[k].toLowerCase()));
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} o ${xs.at(-1)}`;
 }
-// Para el coach, al programar: los que allí no se pueden hacer, con la primera alternativa que sí → [{ id, nombre, falta, alternativa }]
-export function noCabenAlli(ejercicios = [], g) {
-  return ejercicios.filter((e) => e?.nombre && !sePuedeAlli(e.nombre, g)).map((e) => ({ id: e.id, nombre: e.nombre, falta: faltaAlli(e.nombre, g),
-    alternativa: (e.alternativas || []).find((a) => a && a.activo !== false && sePuedeAlli(a.nombre, g))?.nombre || null }));
+// Si él no ha marcado qué hay y otro atleta que entrena allí sí, vale lo del otro (el último que lo miró): solo lo ve el coach.
+// otros: los gimnasios de los demás → el suyo, con { deOtro: true } si lo que hay lo ha marcado otro
+export function conLoDeOtros(g, otros = []) {
+  if (!g?.id || Array.isArray(g.hay)) return g || null;
+  const o = otros.filter((x) => x?.id === g.id && Array.isArray(x.hay)).sort((a, b) => String(b.mirado || '').localeCompare(String(a.mirado || '')))[0];
+  return o ? { ...g, hay: o.hay, mancuernas_kg: o.mancuernas_kg, mirado: o.mirado, deOtro: true } : g;
+}
+// Para el coach, al programar: la primera alternativa suya que allí sí se puede hacer (alternativas: ids de la biblioteca) → nombre | null
+export function alternativaAlli(e, porId = {}, g) {
+  return (e?.alternativas || []).map((id) => porId[id]).find((a) => a && a.activo !== false && sePuedeAlli(a.nombre, g))?.nombre || null;
+}
+// «En su gimnasio no hay péndulo.» («…: puede hacer Hack squat.»), o '' si se puede
+export function avisoAlli(e, porId, g) {
+  const f = faltaAlli(e?.nombre, g); if (!f) return '';
+  const a = porId ? alternativaAlli(e, porId, g) : null;
+  return `${g.deOtro ? `En su gimnasio no hay ${f}, según otro atleta` : `En su gimnasio no ha marcado ${f}`}${a ? `. Allí sí puede: ${a}` : ''}.`;
 }
 
 // ---------- El buscador ----------
 // El archivo de buscar: { v, cadenas: { k: [nombre, …] }, provincias: ['…'], municipios: ['…'], g: [[id, nombre, cadena, direccion, cp, municipio, provincia, lat, lon]] }
 export const CAMPOS = ['id', 'nombre', 'cadena', 'direccion', 'cp', 'mun', 'prov', 'lat', 'lon'];
 const palabras = (t) => normal(t).split(/[^a-z0-9]+/).filter(Boolean);
+// Otros nombres con los que se busca lo mismo: la marca de antes y la ciudad en la otra lengua
+const ANTES_ERA = { basicfit: ['mcfit'], vivagym: ['altafit', 'smartfit', 'sparta', 'formasport'] };
+const OTRO_NOMBRE = { lleida: 'lerida', girona: 'gerona', donostia: 'san sebastian', 'san sebastian': 'donostia', vitoria: 'gasteiz', palma: 'mallorca', baleares: 'mallorca menorca ibiza eivissa', pamplona: 'iruna', elche: 'elx', ourense: 'orense', bizkaia: 'vizcaya', gipuzkoa: 'guipuzcoa', 'a coruna': 'la', alicante: 'alacant', valencia: 'comunitat', 'castellon de la plana': 'castello', asturias: 'principado', 'las palmas': 'gran canaria', 'santa cruz de tenerife': 'canarias' };
 const VACIAS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'en', 'y', 'gimnasio', 'gym', 'calle', 'c', 'avenida', 'avda', 'av']);
 export function abrirIndice(x) {
   const g = (x?.g || []).map((f) => {
-    const o = Object.fromEntries(CAMPOS.map((k, i) => [k, f[i] ?? null]));
+    const o = Object.fromEntries(CAMPOS.map((k, i) => [k, k === 'mun' || k === 'prov' ? f[i] : f[i] || null]));
     o.municipio = x.municipios?.[o.mun] || ''; o.provincia = x.provincias?.[o.prov] || ''; o.marca = x.cadenas?.[o.cadena]?.[0] || '';
-    const nombre = new Set([...palabras(o.nombre), ...palabras(o.marca)]), sitio = new Set([...palabras(o.municipio), ...palabras(o.provincia)]);
-    return { ...o, _n: [...nombre], _s: [...sitio], _d: [...palabras(o.direccion), String(o.cp || '')] };
+    const suyas = palabras(o.nombre), marca = palabras(o.marca);
+    // (también junto: «basicfit», «gofit», «vivagym»)
+    const nombre = new Set([...suyas, ...marca, marca.join(''), suyas.slice(0, 2).join(''), ...(ANTES_ERA[o.cadena] || [])].filter(Boolean));
+    const sitio = new Set([...palabras(o.municipio), ...palabras(o.provincia), ...[o.municipio, o.provincia].flatMap((s) => palabras(OTRO_NOMBRE[normal(s)] || ''))]);
+    return { ...o, _n: [...nombre], _c: palabras(o.municipio), _s: [...sitio], _d: [...palabras(o.direccion), String(o.cp || '')] };
   });
   return { ...x, g };
 }
@@ -103,12 +121,16 @@ export function buscarGimnasios(indice, q, { max = 30, cadena = null, provincia 
     let nota = 0, bien = true;
     for (const f of fichas) {
       const en = (xs, exacta, empieza) => (xs.includes(f) ? exacta : xs.some((w) => w.startsWith(f)) ? empieza : 0);
-      const p = Math.max(en(g._n, 10, 7), en(g._s, 8, 5), en(g._d, 4, 2));
+      const p = Math.max(en(g._n, 10, 7), en(g._c, 9, 6), en(g._s, 6, 4), en(g._d, 3, 2));
       if (!p) { bien = false; break; } nota += p;
     }
+    // (la ciudad entera antes que un pueblo que la lleva en el nombre: «Madrid» y luego «Humanes de Madrid»)
+    if (bien && g._c.length && g._c.every((w) => VACIAS.has(w) || fichas.includes(w))) nota += 3;
     if (bien) out.push([nota, g]);
   }
-  return out.sort((a, b) => b[0] - a[0] || a[1].municipio.localeCompare(b[1].municipio, 'es') || a[1].nombre.localeCompare(b[1].nombre, 'es')).slice(0, max).map(([, g]) => g);
+  const xs = out.sort((a, b) => b[0] - a[0] || a[1].municipio.localeCompare(b[1].municipio, 'es') || a[1].nombre.localeCompare(b[1].nombre, 'es')).slice(0, max).map(([, g]) => g);
+  xs.total = out.length;
+  return xs;
 }
 export const dondeEsta = (g) => [g.direccion, [g.cp, g.municipio].filter(Boolean).join(' '), g.provincia && normal(g.provincia) !== normal(g.municipio) ? g.provincia : ''].filter(Boolean).join(', ');
 export const enMapas = (g) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([g.nombre, g.direccion, g.municipio].filter(Boolean).join(', '))}`;
@@ -142,6 +164,16 @@ export function horarioLegible(h) {
   if (festivos) out.push(['Festivos', festivos]);
   return out;
 }
+
+// ---------- Lo que publica su web ----------
+// { hay: [claves], kg, marcas, m2 } → ['Racks o jaulas', 'Mancuernas hasta 50 kg', …]
+const PUBLICADO = { ...NOMBRE_EQUIPO, peso_libre: 'Zona de peso libre', plataforma: 'Plataformas', powerlifting: 'Zona de powerlifting' };
+export const textoMetros = (n) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} m²`;
+export function loPublicado(m) {
+  if (!m) return [];
+  return [...(m.hay || []).map((k) => PUBLICADO[k]).filter(Boolean), m.kg ? `Mancuernas hasta ${m.kg} kg` : '', m.m2 ? textoMetros(m.m2) : ''].filter(Boolean);
+}
+export const TIPO_GIMNASIO = { b: 'Box', p: 'Polideportivo', e: 'Estudio de entrenamiento' };
 
 // ---------- Quién entrena dónde (el coach) ----------
 // lista: [{ id, nombre, d }] → [{ clave, nombre, ciudad, id, quienes: [nombre], hay: { k: cuántos lo confirman }, mirado }], los de más gente antes

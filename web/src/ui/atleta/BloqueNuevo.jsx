@@ -55,7 +55,7 @@ export function TarjetaBloqueNuevo({ salud }) {
           : 'Cuéntale a tu coach cómo lo quieres y te lo prepara a tu medida. Son unos 5 minutos y puedes dejarlo a medias.'}
         boton={enviado ? 'Ver o cambiar' : aMedias ? 'Seguir' : 'Empezar'} alTocar={() => setAbierta(true)}
         otro={enviado ? (elCromo === 'hecho' ? 'Ver mi cromo' : elCromo ? 'Acabar mi cromo' : 'Hacer mi cromo') : null} alOtro={() => setCromo(true)} />
-      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} salud={salud} cromo={elCromo !== 'hecho'} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
+      {abierta && <HojaBloqueNuevo inicial={d?.datos} marcasIniciales={d?.marcas || {}} gimnasio={d?.gimnasio || null} salud={salud} cromo={elCromo !== 'hecho'} alCerrar={() => { setAbierta(false); r.recargar(true); }} />}
       {cromo && <HojaCromo alCerrar={() => { setCromo(false); r.recargar(true); }} />}
     </>
   );

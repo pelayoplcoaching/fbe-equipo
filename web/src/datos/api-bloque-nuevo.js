@@ -4,12 +4,13 @@ import { estadosArbol, guardarArbol } from './api-arbol.js';
 import { BLOQUE, claveBloque, claveEjercicios, limpiar, leerMarcas, paraGuardarMarcas } from '../logica/bloque-nuevo.js';
 import { sumarDias } from '../logica/fechas.js';
 import { CLAVE_CROMO, limpiarCromo } from '../logica/cromo.js';
+import { CLAVE_GIMNASIO, limpiarGimnasio } from '../logica/gimnasios.js';
 
-// → { datos: lo contestado | null, marcas: { idEjercicio: 'q' | 'n' | 's' }, cromo: su cromo | null } (todo en una lectura)
+// → { datos: lo contestado | null, marcas: { idEjercicio: 'q' | 'n' | 's' }, cromo: su cromo | null, gimnasio: el suyo | null } (todo en una lectura)
 export async function leerBloqueNuevo(b, atletaId) {
   const e = await estadosArbol(b, atletaId);
   const x = e[claveBloque()];
-  return { datos: x ? limpiar(x) : null, marcas: leerMarcas(e), cromo: e[CLAVE_CROMO] ? limpiarCromo(e[CLAVE_CROMO]) : null };
+  return { datos: x ? limpiar(x) : null, marcas: leerMarcas(e), cromo: e[CLAVE_CROMO] ? limpiarCromo(e[CLAVE_CROMO]) : null, gimnasio: limpiarGimnasio(e[CLAVE_GIMNASIO]) };
 }
 export async function guardarBloqueNuevo(b, atletaId, datos) {
   const d = limpiar(datos);

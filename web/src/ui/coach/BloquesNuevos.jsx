@@ -235,6 +235,7 @@ function Detalle({ a, r, datos, publicar, alCambiar, alGuardar, alVolver, siguie
             <Dato k="Quiere priorizar">{d.priorizar?.length ? d.priorizar.map((g) => NOMBRE_GRUPO[g]).join(' y ') : 'Ninguno en especial'}</Dato>
             <Dato k="Le quitaría trabajo a">{d.quitar.map((g) => NOMBRE_GRUPO[g]).join(' y ')}</Dato>
             <Dato k="Entrena en">{nombreDe(LUGARES, d.lugar)}{d.material?.length ? `: ${d.material.map((m) => nombreDe(MATERIAL, m)).join(', ').toLocaleLowerCase('es')}` : ''}</Dato>
+            <Dato k="Su gimnasio">{a.gimnasio ? <>{[a.gimnasio.nombre, a.gimnasio.ciudad].filter(Boolean).join(', ')}{a.gimnasio.hay ? '' : '. Aún no ha marcado qué hay'}</> : null}</Dato>
             <Dato k="El volumen de ahora">{nombreDe(VOLUMEN, d.volumen)}</Dato>
             <Dato k="Una fecha">{d.fecha || d.fecha_que ? [d.fecha_que, d.fecha ? fmtCorta(d.fecha) : ''].filter(Boolean).join(', ') : null}</Dato>
             <Dato k="Otro deporte">{d.deporte}</Dato>

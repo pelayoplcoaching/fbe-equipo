@@ -1,0 +1,18 @@
+# El directorio de gimnasios
+
+Cómo se hace la lista de `web/gimnasios/` (24/12/2026). No hay datos de atletas en nada de esto.
+
+1. **Recoger** (en GitHub, `.github/workflows/gimnasios.yml`): se escribe en `pasos.txt` qué recoger y se sube a la rama `gimnasios`.
+   Lo recogido queda en la rama `gimnasios-datos`. Pasos: `abiertos` (OpenStreetMap y All the Places), `overture` (Overture Maps),
+   `cadenas` (la web de cada cadena; con `cadenas-solo.txt`, solo algunas) y `webs` (la de cada gimnasio suelto). Se respeta el
+   robots.txt, se va despacio y no se salta ningún bloqueo: Synergym no deja leer su web y de ella solo hay la lista de clubes.
+2. **Unir** (aquí): `GEO=<es-atlas/es> node scripts/gimnasios/unir.mjs <gimnasios-datos> web/gimnasios`. Con `--webs` escribe solo la
+   lista de webs por leer. Al rehacerla, `ANTES=<el buscar-….json de antes>` conserva las claves: el gimnasio que eligió cada atleta
+   sigue siendo el mismo. Borra la versión anterior y pone la fecha en `web/src/datos/gimnasios-version.json`.
+3. **Mapa**: `GEO=… node scripts/gimnasios/mapa.mjs` (solo si cambian los trazos).
+
+Quién manda: la web de la cadena, luego lo copiado a mano (`a-mano.json`), All the Places, OpenStreetMap y Overture. Las marcas, las que
+han comprado a otras y cuáles dan su lista entera, en `marcas.mjs`; lo que cada cadena dice tener en todos sus clubes, con su página, en
+`material-cadenas.json`. Un nombre que no dice si es un gimnasio solo entra si su web lo aclara.
+No se copian reseñas ni notas de Google (sus condiciones no lo permiten) ni de otros directorios: la ficha enlaza a Google Maps.
+`es-atlas` (MIT) se baja con `npm pack es-atlas`.

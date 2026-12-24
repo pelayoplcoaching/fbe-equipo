@@ -6,6 +6,7 @@ import { GRUPOS, NOMBRE_GRUPO } from './calculos.js';
 import { OBJETIVOS, LUGARES, MINUTOS } from './cuestionario.js';
 import { DIAS } from './cuestionario-inicial.js';
 import { MATERIAL_PERFIL, sePuedeCon } from './material.js';
+import { sePuedeAlli } from './gimnasios.js';
 import { normal } from './busqueda.js';
 
 // El bloque: cuándo empieza y cuántas semanas dura; desde cuándo sale el cuestionario, hasta cuándo se puede cambiar lo enviado
@@ -106,7 +107,9 @@ export const empezado = (d) => !!d && !d.enviado && (d.paso > 0);
 // comunes antes (los grandes y los de la lista de siempre); en «resto», los demás y los que piden material que no tiene.
 export const PRIMEROS = 10;
 export const conTodo = (d) => !d?.lugar || d.lugar === 'gimnasio';
-export const puedeHacer = (e, d) => conTodo(d) || sePuedeCon(e?.nombre, d?.material || []);
+// (d.gim: su gimnasio, si ha dicho cuál es y qué hay; va aparte de lo contestado, con su propia clave)
+const enGimnasio = (d) => !d?.lugar || d.lugar === 'gimnasio' || d.lugar === 'gimnasio_basico';
+export const puedeHacer = (e, d) => (conTodo(d) || sePuedeCon(e?.nombre, d?.material || [])) && (!d?.gim || !enGimnasio(d) || sePuedeAlli(e?.nombre, d.gim));
 export function porMusculo(ejercicios = [], { suyos = new Set(), d = null, comunes = null, marcas = {} } = {}) {
   const orden = new Map((comunes || []).map((n, i) => [normal(n), i]));
   const peso = (e) => orden.get(normal(e.nombre)) ?? 1000 + ((e.tipo || []).includes('basico') ? 0 : 1);
@@ -154,7 +157,7 @@ export function resumenDe(d = {}, { marcas = {}, grupos = [], molestias = 0 } = 
     dias: [diasYMinutos(d), dias.length ? enFrase(dias) : 'Los días, los que mejor vengan'],
     objetivo: [enFrase(nombres(OBJETIVOS, d.objetivos).map((x, i) => (i ? x.toLowerCase() : x))), d.detalle ? `«${d.detalle}»` : '', d.fecha_que],
     musculos: [d.priorizar?.length ? `Prioridad: ${enFrase(d.priorizar.map((x) => NOMBRE_GRUPO[x].toLowerCase()))}` : 'Ninguno en especial', d.quitar?.length ? `Menos trabajo: ${enFrase(d.quitar.map((x) => NOMBRE_GRUPO[x].toLowerCase()))}` : ''],
-    lugar: [enFrase(nombres(LUGARES, [d.lugar])), conTodo(d) ? '' : d.material?.length ? enFrase(nombres(MATERIAL_PERFIL, d.material).map((x, i) => (i ? x.toLowerCase() : x))) : 'Sin material'],
+    lugar: [enFrase(nombres(LUGARES, [d.lugar])), d.gim && enGimnasio(d) ? [d.gim.nombre, d.gim.ciudad && !normal(d.gim.nombre).includes(normal(d.gim.ciudad)) ? d.gim.ciudad : ''].filter(Boolean).join(', ') : '', conTodo(d) ? '' : d.material?.length ? enFrase(nombres(MATERIAL_PERFIL, d.material).map((x, i) => (i ? x.toLowerCase() : x))) : 'Sin material'],
     ejercicios: [textoMarcas(n) || 'Los elige tu coach'],
     mas: [{ menos: 'Me sobra volumen', bien: 'El volumen, bien', mas: 'Haría más volumen' }[d.volumen] || '', molestias ? (molestias === 1 ? 'Una molestia' : `${molestias} molestias`) : '', d.deporte, d.viajes, d.mas ? `«${d.mas}»` : ''],
   };
