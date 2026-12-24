@@ -13,6 +13,13 @@ export const CADENAS = [
     ],
     acompanar: [['Ensalada de la huerta', 18, 0.8, 0.3, 2.2], ['Patatas fritas pequeñas', 231, 2.8, 11, 29]],
     consejo: 'Patatas, salsa y helado: elige uno, no los tres.' },
+  // (la tabla la mandó Pelayo en PDF: su web no la deja leer a un programa. Trae alguna errata, como la proteína de la Bacon Cheeseburger: esas no están)
+  { id: 'burgerking', nombre: 'Burger King', visto: '3/12/2026', tabla: 'Sus valores nutricionales', url: 'https://www.burgerking.es/es/nutricionales', por: 'por ración',
+    platos: [
+      ['6 alitas de pollo', 476, 49.5, 30, 2.9], ['Ensalada con queso de cabra', 334, 24.3, 24.5, 4.9], ['Doble Cheeseburger', 387, 23.2, 21.3, 24.8], ['9 King Nuggets', 407, 22.7, 21.1, 29.2], ['Whopper', 643, 30.4, 36, 48.9], ['Whopper Vegetal', 578, 26.4, 27.8, 50.7, v],
+    ],
+    acompanar: [['5 aros de cebolla', 142, 2.3, 6.8, 18], ['Patatas fritas pequeñas', 219, 3, 8.8, 30.7]],
+    consejo: 'De beber, agua o un refresco sin azúcar.' },
   { id: 'kfc', nombre: 'KFC', visto: '3/11/2026', tabla: 'Su tabla nutricional', url: 'https://static.kfc.es/pdf/contenido-nutricional.pdf', por: 'por ración',
     platos: [
       ['5 tiras de pechuga Receta Original', 418, 50, 18.8, 16], ['3 tiras de pechuga Receta Original', 250.8, 30, 11.28, 9.6], ['2 piezas de pollo Receta Original', 467.54, 38.8, 27.16, 17.46],

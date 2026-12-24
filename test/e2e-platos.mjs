@@ -122,8 +122,8 @@ export async function probarPlatos({ navegador, check, base = 'http://localhost:
     await d.locator('.pauta-fuera .cad-cifra').first().waitFor({ timeout: 8000 });
     const pautaMc = await d.locator('.pauta-fuera').textContent();
     const cadMal = await d.evaluate((el) => { const r = el.getBoundingClientRect(); return [...el.querySelectorAll('.cad-fila, .cad-cifra, .plato-sitios button')].filter((x) => { const b = x.getBoundingClientRect(); return b.right > r.right + 0.5 || b.left < r.left - 0.5; }).length; });
-    check(nCadenas === 5 && /En McDonald's, sin salirte del plan/.test(pautaMc) && /Cuarto de Libra/.test(pautaMc) && /33 g prot\. · 547 kcal/.test(pautaMc) && /Buscas unos \d+ g de proteína en esta comida/.test(pautaMc) && /McDonald's España \(24\/12\/2026\)/.test(pautaMc)
-      && /^https:\/\/mcdonalds\.es\//.test(await d.locator('.pauta-fuera a').getAttribute('href')) && cadMal === 0, 'comer fuera, por cadenas: cinco, y en cada una qué pedir, con la proteína y las kcal de su tabla');
+    check(nCadenas === 6 && /En McDonald's, sin salirte del plan/.test(pautaMc) && /Cuarto de Libra/.test(pautaMc) && /33 g prot\. · 547 kcal/.test(pautaMc) && /Buscas unos \d+ g de proteína en esta comida/.test(pautaMc) && /McDonald's España \(24\/12\/2026\)/.test(pautaMc)
+      && /^https:\/\/mcdonalds\.es\//.test(await d.locator('.pauta-fuera a').getAttribute('href')) && cadMal === 0, 'comer fuera, por cadenas: seis, y en cada una qué pedir, con la proteína y las kcal de su tabla');
     await axeEn(p, '[role=dialog]', errores, 'como fuera, en una cadena');
     await foto('platos-3c-fuera-cadena');
     await cadenas.getByRole('button', { name: 'Telepizza', exact: true }).click();

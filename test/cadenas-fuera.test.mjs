@@ -6,8 +6,8 @@ let ok = 0, fallos = 0; const check = (c, m) => { if (c) { ok++; console.log('  
 const todos = CADENAS.flatMap((c) => [...c.platos, ...c.acompanar].map((x) => [c.nombre, ...x]));
 
 console.log('Las cadenas');
-check(CADENAS.map((c) => c.nombre).join() === "McDonald's,KFC,Subway,Five Guys,Telepizza" && new Set(CADENAS.map((c) => c.id)).size === 5, 'cinco: las que publican su tabla de España');
-check(CADENAS.every((c) => /^https:\/\/(mcdonalds\.es|static\.kfc\.es|subwayspain\.com|www\.fiveguys\.es|statices\.telepizza\.com)\//.test(c.url) && /20\d\d$/.test(c.visto)), 'cada una, con su propia tabla y de cuándo es');
+check(CADENAS.map((c) => c.nombre).join() === "McDonald's,Burger King,KFC,Subway,Five Guys,Telepizza" && new Set(CADENAS.map((c) => c.id)).size === 6, 'seis: las que publican su tabla de España');
+check(CADENAS.every((c) => /^https:\/\/(www\.burgerking\.es|mcdonalds\.es|static\.kfc\.es|subwayspain\.com|www\.fiveguys\.es|statices\.telepizza\.com)\//.test(c.url) && /20\d\d$/.test(c.visto)), 'cada una, con su propia tabla y de cuándo es');
 {
   // La energía sale de lo demás: 4 kcal por gramo de proteína y de hidrato y 9 de grasa (la fibra y los redondeos mueven un poco)
   const mal = todos.filter(([, , k, p, g, h]) => Math.abs(k - (4 * p + 4 * h + 9 * g)) > Math.max(12, k * 0.075));
@@ -20,7 +20,7 @@ const con = pautaDeCadena(cadenaPorId('mcdonalds'), { cifras: true, g: 35 }), si
 check(con.platos[1].nombre === 'Cuarto de Libra' && con.platos[1].proteina === 33 && con.platos[1].kcal === 547 && con.llega === 'Buscas unos 35 g de proteína en esta comida: llegas con el marcado.' && con.platos.filter((x) => x.llega).map((x) => x.nombre).join() === 'Cuarto de Libra' && /llegas con cualquiera\.$/.test(pautaDeCadena(cadenaPorId('mcdonalds'), { cifras: true, g: 14 }).llega), 'con su plan: la proteína, las kcal y con cuáles llega a lo que busca');
 check(sin.platos.every((x) => x.kcal === undefined && x.proteina === undefined) && !sin.llega && !sin.por && CADENAS.every((c) => !/\d+ ?(kcal|g\b)/.test([JSON.stringify(pautaDeCadena(c).platos), pautaDeCadena(c).consejo, pautaDeCadena(c).fuente].join(' '))), 'sin contar kcal, ni una cifra de los platos');
 check(/ningún plato llega solo/.test(pautaDeCadena(cadenaPorId('subway'), { cifras: true, g: 60 }).llega) && pautaDeCadena(cadenaPorId('telepizza'), { cifras: true, g: 30 }).llega === '' && /100 g/.test(pautaDeCadena(cadenaPorId('telepizza'), { cifras: true }).por), 'si ninguno llega, lo dice; y donde la tabla es por 100 g, no hace la cuenta');
-check(cadenaDeTexto("McDonald's")?.id === 'mcdonalds' && cadenaDeTexto('mcdonalds con los niños')?.id === 'mcdonalds' && cadenaDeTexto('KFC')?.id === 'kfc' && cadenaDeTexto('Five Guys, con Marta')?.id === 'fiveguys' && !cadenaDeTexto('Cena con amigos') && !cadenaDeTexto(''), 'al abrirla después, la cadena sale de lo que quedó escrito');
+check(cadenaDeTexto("McDonald's")?.id === 'mcdonalds' && cadenaDeTexto('mcdonalds con los niños')?.id === 'mcdonalds' && cadenaDeTexto('KFC')?.id === 'kfc' && cadenaDeTexto('Burger King')?.id === 'burgerking' && cadenaDeTexto('Five Guys, con Marta')?.id === 'fiveguys' && !cadenaDeTexto('Cena con amigos') && !cadenaDeTexto(''), 'al abrirla después, la cadena sale de lo que quedó escrito');
 {
   const ui = readFileSync(new URL('../web/src/ui/ComerFuera.jsx', import.meta.url), 'utf8');
   check(/cifras: conKcal && !tca\.cargando && tca\.datos !== true/.test(ui), 'con antecedente de TCA (o mientras no se sabe), sin cifras');
