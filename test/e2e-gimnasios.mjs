@@ -50,7 +50,7 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     await h.getByText(/gimnasios de toda España/).waitFor({ timeout: 15000 });
     check(await q.evaluate((x) => x === document.activeElement) && /1\d\.\d{3} gimnasios/.test(await h.textContent()), 'en un gimnasio, sí: se abre el buscador, listo para escribir, con más de diez mil');
     await revisar('buscar');
-    await q.fill('zzzz'); check(/No sale ninguno/.test(await h.textContent()) && await h.getByRole('button', { name: 'No está: lo escribo yo' }).count() === 1, 'si no sale, lo puede escribir');
+    await q.fill('zzzz'); check(/No sale ninguno/.test(await h.textContent()) && await h.getByRole('button', { name: /lo escribo yo$/ }).count() === 1, 'si no sale, lo puede escribir');
     await q.fill('vivagym leganes'); const primero = h.locator('.gim-fila').first(); await primero.waitFor();
     const nombre = (await primero.locator('strong').textContent()).trim();
     check(/^VivaGym/.test(nombre) && /Leganés/.test(await primero.textContent()), `busca por cadena y ciudad, sin tildes [${nombre}]`);
@@ -101,12 +101,18 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     if (!(await fila.waitFor({ timeout: 6000 }).then(() => true, () => false))) { await p.getByRole('button', { name: /perfil/i }).first().click(); await fila.waitFor({ timeout: 8000 }); }
     check((await fila.textContent()).includes(nombre), 'en su perfil, «Tu gimnasio»');
     await fila.click(); const g = p.getByRole('dialog').last(); await g.getByRole('button', { name: 'Cambiar qué hay' }).waitFor({ timeout: 8000 }); await revisar('mio');
-    await g.getByRole('button', { name: 'Entreno en otro' }).click(); await g.getByRole('searchbox').fill('Box del garaje'); await g.getByRole('button', { name: 'No está: lo escribo yo' }).click();
+    await g.getByRole('button', { name: 'Entreno en otro' }).click(); await g.getByRole('searchbox').fill('Box del garaje'); await g.getByRole('button', { name: /lo escribo yo$/ }).click();
     check((await g.getByLabel('Cómo se llama').inputValue()) === 'Box del garaje', 'al escribirlo a mano, empieza por lo que ha buscado');
-    await g.getByLabel('En qué ciudad').fill('Mieres'); await revisar('a-mano'); await g.getByRole('button', { name: 'Guardar' }).click();
+    await g.getByLabel(/^Ciudad \(y país/).fill('Mieres'); await revisar('a-mano'); await g.getByRole('button', { name: 'Guardar' }).click();
     await g.getByRole('button', { name: 'Ahora no' }).click(); check(/Box del garaje/.test(await g.textContent()) && await g.getByRole('button', { name: 'Marcar qué hay (un minuto)' }).count() === 1, 'lo guarda sin marcar nada, y puede marcarlo luego');
     await g.getByRole('button', { name: 'Quitar mi gimnasio' }).click(); await g.getByRole('searchbox').waitFor(); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     check(/Búscalo y marca qué hay/.test(await fila.textContent()), 'y lo puede quitar');
+    // Quien entrena fuera de España: lo escribe sin tener que buscar antes, y marca qué hay como los demás
+    await fila.click(); await g.getByRole('searchbox').waitFor(); await g.getByRole('button', { name: /lo escribo yo$/ }).click();
+    await g.getByLabel('Cómo se llama').fill('Eisenhalle'); await g.getByLabel(/^Ciudad \(y país/).fill('Berlín, Alemania'); await g.getByRole('button', { name: 'Guardar' }).click();
+    await g.getByRole('button', { name: 'Hay de todo' }).click(); await g.getByRole('button', { name: 'Guardar' }).click(); await p.waitForTimeout(500);
+    check(/Eisenhalle/.test(await g.textContent()) && /Berlín, Alemania/.test(await g.textContent()) && /Hack squat/.test(await g.textContent()), 'uno de fuera de España, con su ciudad, su país y lo que hay');
+    await g.getByRole('button', { name: 'Quitar mi gimnasio' }).click(); await g.getByRole('searchbox').waitFor(); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     // En un móvil de 320 puntos con la letra al 130 %
     await p.setViewportSize({ width: 320, height: 640 }); await p.evaluate(() => { document.documentElement.style.fontSize = '20.8px'; });
     await fila.click(); await p.getByRole('dialog').last().getByRole('searchbox').fill('basic fit madrid'); await p.locator('.gim-fila').first().waitFor(); await revisar('pequeno-resultados');

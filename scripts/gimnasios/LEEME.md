@@ -14,5 +14,8 @@ Cómo se hace la lista de `web/gimnasios/` (24/12/2026). No hay datos de atletas
 Quién manda: la web de la cadena, luego lo copiado a mano (`a-mano.json`), All the Places, OpenStreetMap y Overture. Las marcas, las que
 han comprado a otras y cuáles dan su lista entera, en `marcas.mjs`; lo que cada cadena dice tener en todos sus clubes, con su página, en
 `material-cadenas.json`. Un nombre que no dice si es un gimnasio solo entra si su web lo aclara.
+Los clubes que la cadena anuncia y aún no han abierto no entran («En proyecto», «venta de preapertura»: `SIN_ABRIR` en `unir.mjs`), ni sus
+páginas de zona. Al rehacer la lista, comparar el total de cada cadena con lo que ella dice tener: el 24/12/2026 Fitness Park salía con 177 y
+tenía 120. Un punto o una calle que se repiten en dos páginas de la cadena no valen para ninguna (GO fit los trae cambiados).
 No se copian reseñas ni notas de Google (sus condiciones no lo permiten) ni de otros directorios: la ficha enlaza a Google Maps.
 `es-atlas` (MIT) se baja con `npm pack es-atlas`.

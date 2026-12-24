@@ -32,6 +32,8 @@ export function BuscarGimnasio({ alElegir, alNoEsta = null, filtros = false, emp
     <div class="pila gim-buscar">
       <div class="buscador"><Icono n="buscar" />
         <input ref={campo} class="entrada" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar gimnasio" placeholder="Nombre, ciudad o calle" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
+      {/* (Pelayo, 24/12: algunas atletas entrenan fuera de España) Escribirlo a mano, a la vista desde el principio y siempre en el mismo sitio */}
+      {alNoEsta && <button type="button" class="btn-texto gim-todo" onClick={() => alNoEsta(q.trim())}>No sale o es de otro país: lo escribo yo</button>}
       {filtros && x && (
         <div class="gim-filtros">
           <select class="entrada" aria-label="Cadena" value={cadena} onChange={(e) => setCadena(e.currentTarget.value)}>
@@ -55,7 +57,6 @@ export function BuscarGimnasio({ alElegir, alNoEsta = null, filtros = false, emp
                 ))}</ul>}
               </>
             )}
-      {alNoEsta && (hay || lista.error) && <button type="button" class="btn" onClick={() => alNoEsta(q.trim())}>No está: lo escribo yo</button>}
       {pie}
     </div>
   );
@@ -157,7 +158,7 @@ function AMano({ nombre, guardando, alGuardar, alVolver }) {
   return (
     <form class="pila" noValidate onSubmit={(e) => { e.preventDefault(); if (!x.nombre.trim()) { setError('Escribe cómo se llama.'); vibrar('no'); return; } alGuardar(x); }}>
       <div class="campo"><label for="gim-nom">Cómo se llama</label><input id="gim-nom" class="entrada" maxLength={LARGO_GIMNASIO.nombre} value={x.nombre} onInput={(e) => { setError(null); setX({ ...x, nombre: e.currentTarget.value }); }} aria-invalid={error ? 'true' : undefined} /></div>
-      <div class="campo"><label for="gim-ciu">En qué ciudad</label><input id="gim-ciu" class="entrada" maxLength={LARGO_GIMNASIO.ciudad} value={x.ciudad} onInput={(e) => setX({ ...x, ciudad: e.currentTarget.value })} /></div>
+      <div class="campo"><label for="gim-ciu">Ciudad (y país, si es fuera de España)</label><input id="gim-ciu" class="entrada" maxLength={LARGO_GIMNASIO.ciudad} value={x.ciudad} onInput={(e) => setX({ ...x, ciudad: e.currentTarget.value })} /></div>
       {error && <div class="error" role="alert">{error}</div>}
       <button type="submit" class="btn btn-primario btn-grande" disabled={guardando}>Guardar</button>
       <button type="button" class="btn" onClick={alVolver}>Volver a buscar</button>
@@ -227,7 +228,7 @@ export function CualGimnasio({ gim, alCambiar }) {
           <Icono n="ubicacion" /><span><strong>{gim.nombre}</strong><span class="peq secundario">{[gim.ciudad, gim.hay ? 'Has marcado qué hay' : 'Falta marcar qué hay'].filter(Boolean).join('. ')}</span></span><span class="sr">. Cambiar</span><Icono n="derecha" />
         </button>
       ) : <button type="button" class="btn" onClick={() => setAbierta(true)}><Icono n="buscar" /> Buscar mi gimnasio</button>}
-      <span class="ayuda">Así tu coach sabe con qué cuentas.</span>
+      <span class="ayuda">Así tu coach sabe con qué cuentas.{!gim && ' Si no está en la lista o es de fuera de España, lo escribes tú.'}</span>
       {abierta && <HojaTuGimnasio deCamino inicial={gim} alCambiar={alCambiar} alCerrar={() => setAbierta(false)} />}
     </div>
   );

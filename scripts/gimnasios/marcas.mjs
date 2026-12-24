@@ -14,7 +14,7 @@ export const MARCAS = [
   ['supera24', 'Supera 24', /\bsupera ?24/, /supera24/],
   ['supera', 'Supera', /\bsupera\b/, /centrosupera\.com/, true],
   ['beone', 'BeOne', /\bbe ?one\b/, /beone\.es/, true],
-  ['areafit', 'Areafit', /\barea ?fit\b/, /areafit\.es/, 'parte'],
+  ['areafit', 'Areafit', /\barea ?fit\b/, /areafit\.es/, true],
   ['planetfitness', 'Planet Fitness', /\bplanet fitness\b/, /planetfitness\.es/, true],
   ['metropolitan', 'Metropolitan', /\b(club )?metropolitan\b/, /clubmetropolitan/, true],
   ['gofit', 'GO fit', /\bgo ?fit\b/, /go-?fit\.es/, true],

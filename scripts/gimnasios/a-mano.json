@@ -18,5 +18,23 @@
     ["Fitplace Llodio", "Polígono Industrial Arza, Calle Tres Cruces", "01400", "Llodio", "https://fitplace.fit/"],
     ["Fitplace Mondragón", "San Andrés Auzoa, 8", "20500", "Mondragón", "https://fitplace.fit/mondragon/"],
     ["Fitplace Tolosa", "Iruña Hiribidea, 14D", "20400", "Tolosa", "https://fitplace.fit/tolosa/"]
+  ] },
+  "areafit": { "web": "https://www.areafit.es/centros", "mirado": "2026-12-24", "nota": "Los abiertos y sus direcciones, de su página «Centros». paginas: [trozo de la dirección de su página, nombre, calle, ciudad]: de ahí se leen el horario y el material. Las páginas que no están aquí son próximas aperturas.", "paginas": [
+    ["gimnasio-en-albacete", "Areafit Albacete", "Centro Comercial Los Llanos, Avenida Primero de Mayo, s/n", "Albacete"],
+    ["gimnasio-en-el-aljarafe", "Areafit Aljarafe", "Calle Manufactura, 13", "Mairena del Aljarafe"],
+    ["gimnasio-en-arrecife", "Areafit Arrecife", "Rambla Medular, 58 (Centro Comercial Arrecife)", "Arrecife"],
+    ["cuesta-del-rosario", "Areafit Cuesta del Rosario", "Calle Cuesta del Rosario, 8", "Sevilla"],
+    ["gimnasio-en-ecija", "Areafit Écija", "Calle Feria, s/n", "Écija"],
+    ["gimnasio-en-las-palmas", "Areafit Las Palmas", "Centro Comercial Escaleritas, Calle Henry Dunant, 1", "Las Palmas de Gran Canaria"],
+    ["gimnasio-en-montequinto-lite", "Areafit Montequinto Lite", "Avenida de Montequinto, s/n", "Dos Hermanas"],
+    ["gimnasio-en-montequinto-clases", "Areafit Montequinto", "Calle Capri, s/n", "Dos Hermanas"],
+    ["gimnasio-en-moron", "Areafit Morón", "Calle Giralda, 22", "Morón de la Frontera"],
+    ["gimnasio-en-murcia", "Areafit Murcia (Thader)", "Centro Comercial Thader, Avenida Juan de Borbón", "Murcia"],
+    ["gimnasio-en-reus", "Areafit Reus", "Carrer de l'Alcalde Joan Bertran, 34", "Reus"],
+    ["gimnasio-en-sevilla-este", "Areafit Aleste", "Centro Comercial Aleste Plaza, Sevilla Este", "Sevilla"]
+  ], "clubes": [
+    ["Areafit Buganvillas", "Centro Comercial Las Buganvillas, Calle Manolo Millares", "", "Arrecife", "https://www.areafit.es/centros"],
+    ["Areafit Emilio Lemos", "Calle Emilio Lemos, 57", "", "Sevilla", "https://www.areafit.es/centros"],
+    ["Areafit Inca", "Avinguda del Rei Jaume I", "", "Inca", "https://www.areafit.es/centros"]
   ] }
 }

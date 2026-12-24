@@ -60,7 +60,10 @@ console.log('\nLa lista que se publica');
   const hs = Object.values(D).map((y) => y.h).filter(Boolean), mal = hs.filter((h) => !horarioLegible(h));
   check(hs.length > 900 && mal.length / hs.length < 0.12 && Object.keys(D).every((y) => ids.has(y)), `${hs.length} horarios; ${mal.length} no se entienden enteros y no se enseñan`);
   check(Object.values(D).every((y) => (!y.w || /^https:\/\/[^\s"'<>]+$/.test(y.w)) && (!y.m?.hay || y.m.hay.every((k) => NOMBRE_EQUIPO[k] || ['peso_libre', 'plataforma', 'powerlifting'].includes(k)))), 'las webs, con https y sin nada raro; el material, de la lista');
-  check(!/@(gmail|hotmail|yahoo|outlook)\.|\b[679]\d{8}\b/.test(x.g.map((y) => y.slice(1, 4).join(' ')).join('\n')), 'sin correos ni teléfonos');
+  check(!/@(gmail|hotmail|yahoo|outlook)\.|(?<!\d)[6789]\d{2}[ .-]?(\d{3}[ .-]?\d{3}|\d{2}[ .-]?\d{2}[ .-]?\d{2})(?!\d)/.test(x.g.map((y) => y.slice(1, 4).join(' ')).join('\n')), 'sin correos ni teléfonos');
+  // (24/12/2026) Fitness Park tiene página de los clubes en proyecto y de cada zona, y GO fit repite la dirección de uno en otros: ni unos ni otros pueden volver a colarse
+  const donde = (re) => x.g.filter((y) => re.test(y[1])).map((y) => x.municipios[y[5]]).join('|');
+  check(!x.g.some((y) => /apertura|gimnasios?\(s\)|^gimnasios en /i.test(y[1])) && donde(/^GO fit Ciudad Real$/) === 'Ciudad Real' && donde(/^Forus Elche$/) === 'Elche' && donde(/^Forus Jaén$/) === 'Jaén', 'solo clubes abiertos, y cada uno en su ciudad');
   const M = JSON.parse(readFileSync(new URL('../web/src/datos/mapa-provincias.json', import.meta.url), 'utf8'));
   check(x.provincias.every((y) => M.provincias[y]) && Object.keys(M.provincias).length === 52, 'cada provincia, con su trazo en el mapa');
   check(statSync(f).size < 2.2e6, `la lista pesa ${(statSync(f).size / 1e6).toFixed(1)} MB`); }
