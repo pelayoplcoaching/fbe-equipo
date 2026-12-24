@@ -205,7 +205,7 @@ console.log('La política (2026-12.80, aprobada por Pelayo el 21/12 a las 14:54)
   const LG = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = (t) => (LG.PRIVACIDAD.find((x) => x[0] === t) || [])[1] || '';
-  check(LV.VERSION_LEGAL === '2026-12.87' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente (2026-12.80 sin migración, después la 2026-12.83); sin la 153, la de siempre');
+  check(LV.VERSION_LEGAL === '2026-12.88' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente (2026-12.80 sin migración, después la 2026-12.83); sin la 153, la de siempre');
   check(PN.NOVEDADES_PRIVACIDAD[7][3] === '2026-12.80' && PN.NOVEDADES_PRIVACIDAD[7][2].length <= 260 && PN.novedadesDesde('2026-12.79', '2026-12.80').length === 1, 'y su aviso corto');
   const m = sec('Los mensajes desde el aviso'), a = sec('La app de iPhone');
   check(m.includes('Tu coach puede marcar un mensaje como importante: en el iPhone, su aviso te llega aunque tengas puesto un modo Concentración. Si no lo quieres, lo quitas en Ajustes del iPhone → Notificaciones → FBE Equipo.'), 'F9, tal cual');

@@ -237,7 +237,7 @@ console.log('La política 2026-12.66 (aprobada el 12/12/2026 y, la frase de los 
   const notif = legal.PRIVACIDAD.find(([t]) => t === 'Notificaciones')?.[1] || '';
   const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de Android');
   const and = legal.PRIVACIDAD[i]?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.87' && legal.VERSION_LEGAL_SIN_135 === '2026-12.65', 'la vigente, la 2026-12.66; sin la 135, la 2026-12.65');
+  check(legal.VERSION_LEGAL === '2026-12.88' && legal.VERSION_LEGAL_SIN_135 === '2026-12.65', 'la vigente, la 2026-12.66; sin la 135, la 2026-12.65');
   check(notif.includes('En las apps de iPhone y de Android, los avisos llegan a través del servicio de avisos de Apple o de Google; para eso guardamos el identificador de avisos de tu móvil. Llevan lo mismo que en el navegador, pero sin su cifrado añadido.'),
     '«Notificaciones», con la frase aprobada de las apps');
   check(legal.PRIVACIDAD[i - 1]?.[0] === 'La app de iPhone' && and.startsWith('Si conectas Health Connect, la app lee en tu móvil tus pasos, tu sueño, tu pulso en reposo y tu variabilidad (HRV)')
@@ -248,7 +248,7 @@ console.log('La política 2026-12.66 (aprobada el 12/12/2026 y, la frase de los 
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
   const sin135 = crearApi({ ...b, rpc: (f, a) => (f === 'android_135' ? Promise.reject(new Error('Could not find the function public.android_135 in the schema cache')) : b.rpc(f, a)) });
-  check(await crearApi(b).versionLegal() === '2026-12.87' && await sin135.versionLegal() === '2026-12.65', 'con la 135, la 2026-12.66; sin ella, la base se queda en la 2026-12.65 (lo que admite)');
+  check(await crearApi(b).versionLegal() === '2026-12.88' && await sin135.versionLegal() === '2026-12.65', 'con la 135, la 2026-12.66; sin ella, la base se queda en la 2026-12.65 (lo que admite)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

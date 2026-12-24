@@ -412,7 +412,7 @@ console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
-  check(legal.VERSION_LEGAL === '2026-12.87' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.87', 'con la 117 (y la 119 y la 120), la 2026-12.57');
+  check(legal.VERSION_LEGAL === '2026-12.88' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.88', 'con la 117 (y la 119 y la 120), la 2026-12.57');
   const sin117 = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_117' ? Promise.reject(new Error('Could not find the function public.protocolos_117 in the schema cache')) : b.rpc(f, a)) });
   check(await sin117.versionLegal() === '2026-12.49', 'con la 115 pero sin la 117, la 2026-12.49');
   const sin = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_115' ? Promise.reject(new Error('Could not find the function public.protocolos_115 in the schema cache')) : b.rpc(f, a)) });

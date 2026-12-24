@@ -175,7 +175,7 @@ const api8 = crearApi(b8);
 const c8 = comunidad1219(api8, b8);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b8.auth.entrar('pelayo@fbe.demo', 'demo');
-check(await c8.con148() === true && await api8.versionLegal() === '2026-12.87', 'la demo tiene la 148 (y la política vigente)');
+check(await c8.con148() === true && await api8.versionLegal() === '2026-12.88', 'la demo tiene la 148 (y la política vigente)');
 const guiaDemo = (await b8.select('guias', { eq: { clave: 'pectoral' } }))[0];
 const recetaDemo = (await b8.select('recetas', { eq: { para_todos: true } }))[0];
 check(/entre 3 y 300/.test(await error(() => c8.ponerGuiaSemana(guiaDemo.id, ''))), 'el coach tiene que decir por qué esa guía');

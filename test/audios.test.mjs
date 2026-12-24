@@ -119,7 +119,7 @@ console.log('\nLa API y la demo');
   check(conv.find((c) => c.id === resp.id)?.responde_seg === 42 && (conv.find((c) => c.id === resp2.id)?.responde_seg ?? null) === null, 'responder a un momento: se guarda en la nota de voz, no en un texto');
   e = ''; try { await b.update('comentarios', { responde_seg: 1 }, { eq: { id: resp.id } }); } catch (z) { e = z.message; }
   check(e !== '', 'y no se cambia después');
-  check(await api.versionLegal() === '2026-12.87', 'la política de la demo (con la 157): la vigente, la 2026-12.87');
+  check(await api.versionLegal() === '2026-12.88', 'la política de la demo (con la 157): la vigente, la 2026-12.88');
   const sin157 = crearApi({ ...b, url: 'https://sin-157.test', auth: b.auth, storage: b.storage, select: b.select.bind(b), update: b.update.bind(b), delete: b.delete.bind(b), upsert: b.upsert.bind(b), insert: b.insert.bind(b),
     rpc: async (nombre, a) => { if (nombre === 'voz_157') { const z = new Error('Could not find the function public.voz_157 without parameters in the schema cache'); z.code = 'PGRST202'; throw z; } return b.rpc(nombre, a); } });
   // (otra dirección: lo que ya se sabe de la demo, la vigente y sus sondas, se recuerda por base)
@@ -133,7 +133,7 @@ console.log('\nLa política y las novedades');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const { NOVEDADES } = await import('../web/src/novedades.js');
   const sec = (t) => legal.PRIVACIDAD.find((x) => x[0] === t)?.[1] || '';
-  check(LV.VERSION_LEGAL === '2026-12.87' && LV.VERSION_LEGAL_SIN_157 === '2026-12.83' && LV.VERSION_LEGAL_SIN_156 === '2026-12.82', 'la vigente, la 2026-12.85; sin la 157, la 2026-12.83');
+  check(LV.VERSION_LEGAL === '2026-12.88' && LV.VERSION_LEGAL_SIN_157 === '2026-12.83' && LV.VERSION_LEGAL_SIN_156 === '2026-12.82', 'la vigente, la 2026-12.85; sin la 157, la 2026-12.83');
   check(sec('Lo que se ve de ti en el chat').includes('Las notas de voz (de hasta tres minutos) solo se graban') && !/dos minutos/.test(sec('Lo que se ve de ti en el chat')), '«Las notas de voz (de hasta tres minutos)», tal cual');
   check(sec('La app de iPhone').includes('pasar a texto y resumir las notas de voz que recibes (con el reconocimiento de voz de Apple y con Apple Intelligence, en el propio iPhone; el texto y el resumen se guardan solo en tu móvil)'),
     'en la app de iPhone, pasar a texto y resumir, tal cual lo aprobó Pelayo');

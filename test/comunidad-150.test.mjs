@@ -143,7 +143,7 @@ const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con150() === true && await api0.versionLegal() === '2026-12.87', 'la demo tiene la 150 (y la política vigente)');
+check(await c0.con150() === true && await api0.versionLegal() === '2026-12.88', 'la demo tiene la 150 (y la política vigente)');
 await c0.apuntarmePareja(true);
 let p0 = await c0.pareja();
 check(p0.apuntado && !p0.tengo, 'Carlos se apunta (solo: aún sin pareja)');

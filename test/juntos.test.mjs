@@ -62,7 +62,7 @@ console.log('\nLa política 2026-12.65');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = legal.PRIVACIDAD.find((x) => x[0] === 'FBE Esencial: la pregunta del mes, tu grupo y la racha compartida');
   const apple = legal.PRIVACIDAD.find((x) => x[0] === 'Antes de crear tu cuenta, y Entrar con Apple');
-  check(legal.VERSION_LEGAL === '2026-12.87' && !!sec && /nadie ve quién ha votado qué, ni siquiera Pelayo/.test(sec[1]) && /solo cifras/.test(sec[1]) && /nunca tus kilos, tus sesiones ni nada de salud/.test(sec[1])
+  check(legal.VERSION_LEGAL === '2026-12.88' && !!sec && /nadie ve quién ha votado qué, ni siquiera Pelayo/.test(sec[1]) && /solo cifras/.test(sec[1]) && /nunca tus kilos, tus sesiones ni nada de salud/.test(sec[1])
     && /retirarlo cuando borras tu cuenta/.test(apple[1]), 'la política: el apartado nuevo (pregunta, grupo y racha) y el permiso de Apple');
   check(PN.NOVEDADES_PRIVACIDAD[22][3] === '2026-12.65' && PN.NOVEDADES_PRIVACIDAD[22][2].length <= 260, 'y su novedad, corta');
 }

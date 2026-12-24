@@ -297,7 +297,7 @@ console.log('\n15 · La política de privacidad (2026-12.54, aprobada el 11/12/2
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de iPhone');
   const sec = legal.PRIVACIDAD[i]?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.87' && legal.PRIVACIDAD[i - 1]?.[0] === 'Salud del iPhone, calendario y WhatsApp'
+  check(legal.VERSION_LEGAL === '2026-12.88' && legal.PRIVACIDAD[i - 1]?.[0] === 'Salud del iPhone, calendario y WhatsApp'
     && sec.startsWith('En la app de iPhone, algunas cosas se hacen solo en tu móvil y no nos llegan: leer la etiqueta de un envase con la cámara,')
     && sec.includes('(con Apple Intelligence, en el propio iPhone)') && sec.includes('(solo se ve mientras entrenas; no nos llega)')
     && sec.includes('se apuntan en Salud como minutos de atención plena.') && sec.includes('nunca le dice nada tuyo.') && sec.includes('no sale de su móvil.') && sec.includes('Sin el iPhone cerca, el Apple Watch guarda las series que marcas y se las pasa al iPhone al volver a tenerlo cerca.') && sec.endsWith('para enseñarla en los avisos de tus mensajes. Se borra al cerrar sesión.'), '«La app de iPhone», el párrafo aprobado, detrás de «Salud del iPhone»');

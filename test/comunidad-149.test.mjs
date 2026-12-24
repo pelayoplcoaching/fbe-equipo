@@ -135,7 +135,7 @@ const c9 = comunidad1219(api9, b9);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 const hoy9 = fechaMadrid();
 await b9.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c9.con149() === true && await api9.versionLegal() === '2026-12.87', 'la demo tiene la 149 (y la política vigente)');
+check(await c9.con149() === true && await api9.versionLegal() === '2026-12.88', 'la demo tiene la 149 (y la política vigente)');
 check(/peso corporal/.test(await error(() => c9.ponerCompromiso('Perder 3 kilos', sumarDias(hoy9, 30)))), 'nada de peso corporal');
 const k9 = await c9.ponerCompromiso('Mi primera dominada', sumarDias(hoy9, 40));
 await c9.ponerSeDe(['correr', 'casa']);

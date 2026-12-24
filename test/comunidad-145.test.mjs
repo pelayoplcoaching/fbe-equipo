@@ -189,7 +189,7 @@ const api5 = crearApi(b5);
 const c5 = comunidad1219(api5, b5);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b5.auth.entrar('ruben@fbe.demo', 'demo');
-check(await c5.con145() === true && await api5.versionLegal() === '2026-12.87', 'la demo tiene la 145 (y la política vigente)');
+check(await c5.con145() === true && await api5.versionLegal() === '2026-12.88', 'la demo tiene la 145 (y la política vigente)');
 let msj = await c5.mensajesRetos();
 check(msj.length === 3 && msj.some((m) => m.abierto && m.texto) && msj.every((m) => m.abierto || m.texto === null), 'los mensajes del reto de constancia: los abiertos, con texto; los otros, sin él');
 check(/Solo el coach/.test(await error(() => c5.ponerMensajeReto(msj[0].reto_id, 50, 'Hola'))) && /Solo el coach/.test(await error(() => c5.crearClub({ titulo: 'Mío', tipo: 'propio' }))), 'un atleta no deja mensajes ni crea clubes');

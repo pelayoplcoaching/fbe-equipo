@@ -204,7 +204,7 @@ const b0 = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false 
 const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con152() === true && await api0.versionLegal() === '2026-12.87', 'la demo tiene la 152 (y la política vigente)');
+check(await c0.con152() === true && await api0.versionLegal() === '2026-12.88', 'la demo tiene la 152 (y la política vigente)');
 const id0 = await c0.pedirInvitado('Marta');
 await b0.auth.salir?.();
 await b0.auth.entrar('pelayo@fbe.demo', 'demo');

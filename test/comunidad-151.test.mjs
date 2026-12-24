@@ -173,7 +173,7 @@ const api0 = crearApi(b0);
 const c0 = comunidad1219(api0, b0);
 const error = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
 await b0.auth.entrar('carlos@fbe.demo', 'demo');
-check(await c0.con151() === true && await api0.versionLegal() === '2026-12.87', 'la demo tiene la 151 (y la política vigente)');
+check(await c0.con151() === true && await api0.versionLegal() === '2026-12.88', 'la demo tiene la 151 (y la política vigente)');
 let l0 = await c0.juntos();
 check(l0.length === 1 && l0[0].nombre === 'Rubén M.' && l0[0].miembros.length === 2 && !l0[0].dentro, 'en la demo, Rubén entrena dentro de un rato y Lucía se ha sumado');
 await c0.unirmeJuntos(l0[0].id, true);

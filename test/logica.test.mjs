@@ -2938,7 +2938,7 @@ console.log('\nv0.56: notas de voz, encuestas, fotos, la copia del chat en el m�
   // (v0.56) El aviso de privacidad, una vez por versión
   const PV = ({ ...(await import('../web/src/logica/privacidad.js')), ...(await import('../web/src/logica/privacidad-novedades.js')) });
   const { VERSION_LEGAL } = await import('../web/src/legal.js');
-  check(VERSION_LEGAL === '2026-12.87' && PV.debeAvisarPrivacidad(null, '2026-11') && PV.debeAvisarPrivacidad('2026-10', '2026-11') && !PV.debeAvisarPrivacidad('2026-11', '2026-11') && !PV.debeAvisarPrivacidad('2026-12', '2026-11')
+  check(VERSION_LEGAL === '2026-12.88' && PV.debeAvisarPrivacidad(null, '2026-11') && PV.debeAvisarPrivacidad('2026-10', '2026-11') && !PV.debeAvisarPrivacidad('2026-11', '2026-11') && !PV.debeAvisarPrivacidad('2026-12', '2026-11')
     && PV.debeAvisarPrivacidad('basura', '2026-11') && !PV.debeAvisarPrivacidad(null, 'x'), 'el aviso de privacidad: sale si no ha visto ninguna o una anterior; con la actual (o una más nueva), no');
   check(PV.versionMayor('2026-10', '2026-11') === '2026-11' && PV.versionMayor(null, '2026-10') === '2026-10' && PV.versionMayor('x', null) === null && PV.formatoVersion('2026-01') && !PV.formatoVersion('2026-13') && !PV.formatoVersion('26-1'),
     'la versión más nueva de las dos (la base y este móvil); solo con su formato');
@@ -4971,7 +4971,7 @@ console.log('La política 2026-12.18: el cierre de tus sesiones (v0.119)');
   // (v0.235) 2026-12.42: lo del piloto de FBE Esencial (094)
   {
     const gi = legal.PRIVACIDAD.find(([t]) => /^FBE Esencial: tu gimnasio/.test(t))?.[1] || '';
-    check(legal.VERSION_LEGAL === '2026-12.87' && legal.VERSION_LEGAL_SIN_094 === '2026-12.41' && PV.NOVEDADES_PRIVACIDAD[45][3] === '2026-12.42' && PV.NOVEDADES_PRIVACIDAD[45][2].length <= 260
+    check(legal.VERSION_LEGAL === '2026-12.88' && legal.VERSION_LEGAL_SIN_094 === '2026-12.41' && PV.NOVEDADES_PRIVACIDAD[45][3] === '2026-12.42' && PV.NOVEDADES_PRIVACIDAD[45][2].length <= 260
       && PV.novedadesDesde('2026-12.41', '2026-12.42').length === 1 && /alternativa/.test(gi) && /7 días sin entrenar/.test(gi) && /deshacer/.test(gi)
       && /preferencia de los recordatorios de entreno/.test(gi) && /solo a los de FBE Esencial/.test(gi) && /Descargar mis datos/.test(gi) && /se borra con tu ficha/.test(gi),
       'la política 2026-12.42 cuenta lo del piloto de FBE Esencial: la alternativa para siempre, el aviso a los 7 días y los avisos por grupo');
@@ -4992,7 +4992,7 @@ console.log('La política 2026-12.18: el cierre de tus sesiones (v0.119)');
       'la política 2026-12.40 cuenta FBE Esencial: el plan lo prepara la app, el lunes de inicio y el visto bueno médico (con el consentimiento)');
   }
   // (v0.228) 2026-12.39: la carrera, con tu salud (089)
-  check(legal.VERSION_LEGAL === '2026-12.87' && PV.NOVEDADES_PRIVACIDAD[48][3] === '2026-12.39' && PV.NOVEDADES_PRIVACIDAD[48][2].length <= 260 && PV.novedadesDesde('2026-12.38', '2026-12.39').length === 1
+  check(legal.VERSION_LEGAL === '2026-12.88' && PV.NOVEDADES_PRIVACIDAD[48][3] === '2026-12.39' && PV.NOVEDADES_PRIVACIDAD[48][2].length <= 260 && PV.novedadesDesde('2026-12.38', '2026-12.39').length === 1
     && ((t) => /enfermedad del corazón/.test(t) && /fármaco que cambia el pulso/.test(t) && /más de 60 años o vuelves de una lesión/.test(t) && /a la mañana siguiente/.test(t) && /punto del hueso/.test(t)
       && /solo se guardan con tu consentimiento/.test(t) && /Lo veis tú y tu coach/.test(t) && /Descargar mis datos/.test(t) && /se borra con tu ficha/.test(t))(legal.PRIVACIDAD.find((x) => x[0] === 'La carrera, con tu salud')?.[1] || ''),
     'la política 2026-12.39 cuenta la salud para correr (enfermedad, fármaco que cambia el pulso, más de 60 o lesión) y la mañana siguiente, solo con el consentimiento');
