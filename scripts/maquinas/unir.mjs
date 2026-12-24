@@ -99,7 +99,8 @@ for (const l of readFileSync(join(aqui, 'a-mano.txt'), 'utf8').split('\n')) {
 }
 
 // Un «Leg Curl» a secas: si en su serie hay otro que dice «tumbado», es el sentado; y al revés. Si no, no se sabe (y se dice)
-for (const x of todas.filter((y) => y.tipos.includes('curl_pierna') && y.marca !== 'bodytone' && y.serie)) {
+// (las que hacen extensión y curl en la misma, no: ahí el descarte no dice nada de la postura)
+for (const x of todas.filter((y) => y.tipos.includes('curl_pierna') && !y.tipos.includes('legext') && y.marca !== 'bodytone' && y.serie)) {
   const hay = (t) => todas.some((y) => y.marca === x.marca && y.serie === x.serie && y.tipos.length === 1 && y.tipos[0] === t);
   const es = hay('curl_tumbado') && !hay('curl_sentado') ? 'curl_sentado' : hay('curl_sentado') && !hay('curl_tumbado') ? 'curl_tumbado' : null;
   if (es) x.deSerie = es;
