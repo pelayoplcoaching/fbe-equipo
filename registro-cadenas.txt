@@ -1,0 +1,16 @@
+synergym {"n":0,"bien":0,"no":0}
+altafit {"n":0,"bien":0,"no":0}
+basicfit {"n":12,"bien":12,"no":0}
+o2 {"n":13,"bien":13,"no":0}
+planetfitness {"n":23,"bien":23,"no":0}
+gofit {"n":20,"bien":20,"no":0}
+beone {"n":26,"bien":26,"no":0}
+supera {"n":27,"bien":27,"no":0}
+dreamfit {"n":28,"bien":28,"no":0}
+areafit {"n":26,"bien":26,"no":0}
+forus {"n":61,"bien":61,"no":0}
+dir {"n":33,"bien":33,"no":0}
+metropolitan {"n":22,"bien":22,"no":0}
+anytime {"n":48,"bien":39,"no":0}
+fitnesspark {"n":177,"bien":177,"no":0}
+vivagym {"n":276,"bien":276,"no":0}
