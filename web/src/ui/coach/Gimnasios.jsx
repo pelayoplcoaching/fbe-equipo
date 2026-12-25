@@ -3,8 +3,7 @@
 // lo que hay lo marca quien entrena allí.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Segmentos, Cargando, Hoja, Vacio } from '../comunes.jsx';
-import { EntrenarFuera } from '../EntrenarFuera.jsx';
-import { BuscarGimnasio, DatosGimnasio, Resumen } from '../Gimnasio.jsx';
+import { BuscarGimnasio, EntrenarFuera, DatosGimnasio, Resumen } from '../Gimnasio.jsx';
 import { gimnasioPorId, gimnasiosDeTodos, gimnasioParaCoach } from '../../datos/api-gimnasios.js';
 import { NOMBRE_EQUIPO, EQUIPO, porGimnasio } from '../../logica/gimnasios.js';
 import { fmtCorta } from '../../logica/fechas.js';

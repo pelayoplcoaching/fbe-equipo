@@ -36,7 +36,7 @@ export function Maquinas({ alEjercicio }) {
         <select class="entrada" aria-label="Marca" value={marca} onChange={(e) => setMarca(e.currentTarget.value)}><option value="">Las {x.marcas.length} marcas ({miles(x.maquinas.length)})</option>{x.marcas.map((m) => <option key={m.clave} value={m.clave}>{m.nombre} ({m.n})</option>)}</select>
       </div>
       {/* (el buscador de arriba ya vale para escribirlo: aquí solo hace falta en el iPhone, que lee la foto) */}
-      {pluginNativo('FbeApp')?.leerTextoFoto && <button type="button" class="btn btn-peq maq-otras" onClick={() => setCual(true)}><Icono n="camara" /> ¿Qué máquina es esta?</button>}
+      {pluginNativo('FbeApp')?.leerTextoFoto && <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => setCual(true)}><Icono n="camara" /> ¿Qué máquina es esta?</button>}
       {buscando ? (
         <>
           <p class="peq secundario" role="status">{!xs.length ? 'No sale ninguna con esa búsqueda.' : xs.length > MAX ? `Salen ${MAX} de ${miles(xs.length)}. Escribe algo más.` : xs.length === 1 ? 'Sale una.' : `Salen ${xs.length}.`}</p>

@@ -96,7 +96,8 @@ import { DetalleCarreraSesion, pautaDeCarrera, leerSemaforo, olvidarSemaforo } f
 import { TiempoSesion } from './Tiempo.jsx';
 import { deFuera } from '../../logica/tiempo.js';
 import { SEMAFORO } from '../../logica/carrera.js';
-import { DondeEntrenas } from './DondeEntrenas.jsx';
+import { DondeEntrenas, HojaEntrenarFuera } from './DondeEntrenas.jsx';
+const TodasLasBarras = perezoso(() => import('../TodasLasBarras.jsx'), 'TodasLasBarras', { mientras: null });
 import { AjustesPuestos, HojaAjustes } from '../AjustesMaquina.jsx';
 import { camposDe, conAjuste, sitioDe } from '../../logica/ajustes-maquina.js';
 import { copia } from '../../datos/copia.js';
@@ -295,6 +296,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   useEffect(() => { if (recienTramo == null) return undefined; const t = setTimeout(() => setRecienTramo(null), 1600); return () => clearTimeout(t); }, [recienTramo]);
   const [verDinamica, setVerDinamica] = useState(true);
   const [calculadora, setCalculadora] = useState(false); // false | true | { kg } (desde el teclado: los discos de esa carga)
+  const [pistas, setPistas] = useState(false);           // (25/12/2026) las pistas de atletismo, desde una carrera de calidad o un test
   const [intervalos, setIntervalos] = useState(null);       // null | { inicial }
   const [minutosHechos, setMinutosHechos] = useState(null); // lo que duró el temporizador de intervalos
   const [compartir, setCompartir] = useState(false);
@@ -1309,7 +1311,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           <span class="btn btn-peq btn-primario" aria-hidden="true">Abrir</span>
         </button>
       )}
-      {cardioValido(sesion.cardio) && <TarjetaCardio pauta={sesion.cardio} hecho={sesion.cardio_hecho} completada={sesion.completada} sesionId={sesion.id} />}
+      {cardioValido(sesion.cardio) && <TarjetaCardio pauta={sesion.cardio} hecho={sesion.cardio_hecho} completada={sesion.completada} sesionId={sesion.id} alPistas={() => setPistas(true)} />}
       {vueltaViaje && <MensajeCoach momento="viaje" clase="viaje-coach" />}
       {/* (a medida, 080) empieza la semana antes de tiempo: lo que su coach le dejó escrito (y su imagen) */}
       {!sesion.completada && atleta.estado !== 'baja' && <FraseAMedida momento="antes" clave={`semana:${semana?.id || ''}`} hueco="antes" clase="a-medida-antes" activa={semanaAdelantada(semana, hoyISO())} />}
@@ -1424,8 +1426,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         }} />}
       {escala && <HojaEscala alCerrar={() => setEscala(false)} />}
       {referencia.resultado && <ResultadoReferencia resultado={referencia.resultado} alCerrar={referencia.cerrar} alContestar={referencia.contestar} />}
-      {calculadora && <Calculadora inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
-        discos={discosCon(discoMinimo)} suya={calculadora.nombre ? barraDeEjercicio(calculadora.nombre, barrasDichas) : null} alBarra={calculadora.nombre ? (n) => teclado.alBarra(calculadora.nombre, n) : null} alCerrar={() => setCalculadora(false)} />}
+      {pistas && <HojaEntrenarFuera inicial="pistas" alCerrar={() => setPistas(false)} />}
+      {calculadora && <Calculadora pie={<TodasLasBarras />} inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
+        discos={discosCon(discoMinimo)} delEjercicio={calculadora.nombre ? barraDeEjercicio(calculadora.nombre, barrasDichas) : null} alBarra={calculadora.nombre ? (n) => teclado.alBarra(calculadora.nombre, n) : null} alCerrar={() => setCalculadora(false)} />}
       {ordenando && (
         <OrdenarSesion ejercicios={ejercicios} hechas={hechas} etiquetas={etiquetas} nombreDe={(x) => actualDe(x).nombre}
           alMover={(o) => cambiarOrden(o, { deshacer: false })}
@@ -1889,7 +1892,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       {/* (3/12/2026, técnica 1) desde «Es nuevo para ti»: su ficha, en «Técnica» */}
       {hoja === 'ficha-tecnica' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="tecnica" alCerrar={() => setHoja(null)} />}
       {hoja === 'tempo' && <Metronomo tempo={tempo} nombre={ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setHoja(null)} />}
-      {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} suya={teclado.barraDe(ej.nombre)} alCerrar={() => setHoja(null)} />}
+      {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} delEjercicio={teclado.barraDe(ej.nombre)} alCerrar={() => setHoja(null)} />}
     </article>
   );
 }

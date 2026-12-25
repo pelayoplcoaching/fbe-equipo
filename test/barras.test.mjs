@@ -1,5 +1,6 @@
 // (25/12/2026) Lo que pesa cada barra: qué barra lleva cada ejercicio, los discos con la suya y las cifras de las marcas
-import { BARRAS, KG_BARRA, barraDeEjercicio, claseDeBarra, conBarra, enVista, kgBarraValido, rango } from '../web/src/logica/barras.js';
+import { KG_BARRA, barraDeEjercicio, claseDeBarra, conBarra, enVista, kgBarraValido } from '../web/src/logica/barras.js';
+import { BARRAS, rango } from '../web/src/logica/barras-marcas.js';
 import { aproximaciones, discosPorLado } from '../web/src/logica/calculos.js';
 import { fijarUnidadPeso } from '../web/src/logica/unidades.js';
 import { ahoraToca } from '../web/src/logica/ahora-toca.js';

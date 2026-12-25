@@ -12,7 +12,9 @@ import { kilosVacio, tiposDeEquipo } from '../logica/maquinas.js';
 import { cargarMaquinas } from '../datos/api-maquinas.js';
 const HojaMaquina = perezoso(() => import('./Maquina.jsx'), 'HojaMaquina', { mientras: null });
 const HojaQueMaquina = perezoso(() => import('./QueMaquina.jsx'), 'HojaQueMaquina', { mientras: null });
-const HojaEntrenarFuera = perezoso(() => import('./EntrenarFuera.jsx'), 'HojaEntrenarFuera', { mientras: null });
+// (con este trozo: comparten los estilos, y aparte irían al arranque)
+import { EntrenarFuera, HojaEntrenarFuera } from './EntrenarFuera.jsx';
+export { EntrenarFuera, HojaEntrenarFuera };
 const FichaEjercicio = perezoso(() => import('./FichaEjercicio.jsx'), 'FichaEjercicio', { mientras: null });
 
 const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');

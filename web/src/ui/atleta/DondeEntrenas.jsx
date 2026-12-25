@@ -7,7 +7,8 @@ import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenLugar } from '../../logica/imagenes.js';
 import { useDeViaje } from './Viaje.jsx';
 import { perezoso } from '../perezoso.jsx';
-const HojaEntrenarFuera = perezoso(() => import('../EntrenarFuera.jsx'), 'HojaEntrenarFuera', { mientras: null });
+// (también la abre la sesión, desde una carrera de calidad o un test: las pistas)
+export const HojaEntrenarFuera = perezoso(() => import('../Gimnasio.jsx'), 'HojaEntrenarFuera', { mientras: null });
 
 // (ilustraciones vivas) La franja del sitio elegido. Al cambiar de sitio, la imagen nueva se funde encima de la anterior
 // cuando ha cargado (no se precarga nada: se pide al elegirla, como siempre); la anterior se quita al acabar el fundido.
