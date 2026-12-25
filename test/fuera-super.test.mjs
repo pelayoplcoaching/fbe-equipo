@@ -29,6 +29,15 @@ check(momentoDe('desayuno') === 'd' && momentoDe('merienda') === 'm' && momentoD
   check((ui.match(/conKcal && !tca\.cargando && tca\.datos !== true/g) || []).length === 2 && /openfoodfacts\.org/.test(ui) && !/super\.json/.test(lee('web/src/main.jsx')), 'por la misma puerta que las cadenas, y dice de dónde salen');
 }
 
+{
+  const con = readdirSync(new URL('web/super/', R)).map((f) => f.replace('.webp', '')), sin = JSON.parse(lee('web/src/datos/super-sin-foto.json')), codigos = new Set(todos.map((x) => x[9]));
+  const pesan = con.map((c) => readFileSync(new URL(`web/super/${c}.webp`, R)).length);
+  check([...codigos].every((c) => con.includes(c) !== sin.includes(c)) && con.every((c) => codigos.has(c)) && con.length > 130, `cada producto con su foto (${con.length}) o apuntado como que no la tiene (${sin.length})`);
+  check(pesan.every((n) => n < 16000) && pesan.reduce((a, b) => a + b) < 1e6, 'y ligeras: menos de 1 MB entre todas');
+  const ui = lee('web/src/ui/ComerFuera.jsx');
+  check(/by-sa\/3\.0/.test(ui) && /by-sa\/3\.0/.test(lee('web/licencias/super.txt')) && !/images\.openfoodfacts/.test(ui), 'con su licencia a la vista, y van en la app: no se piden a Open Food Facts');
+}
+
 console.log('\n¿Qué máquina es esta?');
 const x = abrirMaquinas(JSON.parse(lee(`web/maquinas/${readdirSync(new URL('web/maquinas/', R)).filter((f) => /^lista-/.test(f)).sort().at(-1)}`))), ids = (...l) => buscarPorRotulo(x, l).modelos.map((y) => y.nombre);
 check(marcaDeTexto('TECHNOGYM low row') === 'technogym' && marcaDeTexto('TECHN0GYM') === 'technogym' && marcaDeTexto('Life Fitness') === 'lifefitness' && marcaDeTexto('Hammer Strength') === 'hammer' && marcaDeTexto('low row') === null, 'reconoce la marca, también con una «o» leída como cero');

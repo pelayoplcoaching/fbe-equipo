@@ -228,6 +228,9 @@ await intenta('actualizar', async () => {
   paso(`actualizador, bajar la publicada: ${JSON.stringify(bajada)}`);
   if (!bajada.plugin || bajada.error) { fallo('la app de Android no puede bajar la web publicada'); return; }
   const cual = () => page.evaluate(async () => { const c = await window.Capacitor.Plugins.CapacitorUpdater.current(); return { version: c?.bundle?.version, estado: c?.bundle?.status, pinta: (document.getElementById('app') || document.body).innerText.length }; });
+  // (el actualizador la pone al salir de la app, no al cerrarla de golpe: primero a la pantalla de inicio, como hace todo el mundo)
+  await device.shell('input keyevent HOME');
+  await espera(8000);
   await device.shell(`am force-stop ${PKG}`);
   await espera(1500);
   await device.shell(`am start -W -n ${PKG}/.MainActivity`);

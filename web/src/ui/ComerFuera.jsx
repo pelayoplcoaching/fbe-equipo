@@ -8,6 +8,7 @@ import { pautaDeSitio, CIERRE_FUERA } from '../logica/fuera-sitios.js';
 import { CADENAS, cadenaDeTexto, cadenaPorId, pautaDeCadena } from '../logica/cadenas-fuera.js';
 import { momentoDe, pautaDeSuper, superDeTexto, superPorId } from '../logica/super-fuera.js';
 import SUPER from '../datos/super.json';
+import SIN_FOTO from '../datos/super-sin-foto.json';
 import { objetivoDelDia } from '../logica/nutricion.js';
 import { hoyISO } from '../logica/fechas.js';
 // (24/12/2026) la foto de cada plato de las cadenas (genéricas, sin marca: orientativas), con este trozo
@@ -46,6 +47,9 @@ function PautaCadena({ cadena, g, conKcal, atletaId }) {
   );
 }
 
+// (las fotos del súper van en la app, en super/: no se piden a nadie. En la demo de un solo archivo no están; si una no llega, sin hueco)
+const CON_FOTOS = typeof __MAQUINAS__ === 'undefined' || !!__MAQUINAS__;
+const fotoSuper = (codigo) => (CON_FOTOS && !SIN_FOTO.includes(codigo) ? `super/${codigo}.webp` : null);
 // (25/12/2026) Lo que se puede coger en un súper sin cocinar: primero una propuesta entera y después la lista, para elegir. Con las cifras
 // por la misma puerta que las cadenas
 function PautaSuper({ s, toma, g, conKcal, atletaId }) {
@@ -61,9 +65,10 @@ function PautaSuper({ s, toma, g, conKcal, atletaId }) {
         {j.kcal != null && <p class="cad-cifra">{cifra(j)}, <span class="terciario">sin contar {j.sin}</span></p>}</div>
       <p class="peq">O elige. Lo que más proteína lleva para lo que suma:</p>
       <ul class="cad-lista">{p.xs.map((x) => (
-        <li key={x.nombre} class="cad-fila"><span class="cad-plato"><span class="cad-nombre">{x.nombre}{x.sinCarne && toma !== 'desayuno' && momentoDe(toma) === 'c' && <span class="cad-sin">sin carne</span>}</span>
+        <li key={x.nombre} class="cad-fila">{!CON_FOTOS ? null : !fotoSuper(x.codigo) ? <span class="cad-marco cad-vacio" aria-hidden="true"><Icono n="proteina" /></span> : <span class="cad-marco" aria-hidden="true"><img src={fotoSuper(x.codigo)} alt="" width="56" height="56" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.parentElement.hidden = true; }} /></span>}
+          <span class="cad-plato"><span class="cad-nombre">{x.nombre}{x.sinCarne && toma !== 'desayuno' && momentoDe(toma) === 'c' && <span class="cad-sin">sin carne</span>}</span>
           <span class="cad-cifra">{x.kcal != null ? <>{cifra(x)} · <span class="terciario">{x.racion}</span></> : x.racion}</span></span></li>))}</ul>
-      <p class="mini terciario">Su marca: {p.marca}. No está todo lo que venden. {p.fuente} <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts<span class="sr"> (se abre fuera de la app)</span></a>.</p>
+      <p class="mini terciario">Su marca: {p.marca}. No está todo lo que venden. {p.fuente} <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts<span class="sr"> (se abre fuera de la app)</span></a>.{CON_FOTOS && <> Las fotos son de sus colaboradores, recortadas (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0<span class="sr"> (se abre fuera de la app)</span></a>).</>}</p>
     </section>
   );
 }

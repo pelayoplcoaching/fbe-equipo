@@ -5,4 +5,10 @@ La base de datos se ofrece con la licencia ODbL 1.0 (https://opendatacommons.org
 Database Contents License (https://opendatacommons.org/licenses/dbcl/1-0/). (c) Los colaboradores de Open Food Facts.
 
 La lista resultante (qué productos, su código de barras y sus cifras por 100 g) se ofrece con la misma licencia, ODbL 1.0. La ración, el
-momento del día y las propuestas las ha elegido FBE. No se usan las fotos ni los logotipos de ninguna marca.
+momento del día y las propuestas las ha elegido FBE.
+
+Las fotos de los productos (carpeta super/, una por código de barras) son de los colaboradores de Open Food Facts y se ofrecen con la
+licencia Creative Commons Reconocimiento-CompartirIgual 3.0 (CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/). Copia del
+25/12/2026. Lo que se ha cambiado: recortarlas, reducirlas a 168 píxeles y aclarar una que estaba oscura. Las recortadas se ofrecen con la misma licencia. La original y
+quién la subió están en la página de cada producto: https://es.openfoodfacts.org/producto/<código>. Los envases y las marcas que salen en
+ellas son de sus dueños; FBE no tiene relación con ninguna.
