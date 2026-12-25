@@ -1,4 +1,8 @@
 {
+  "bh-pl200b": "BH Fitness",
+  "bh-pl290b": "BH Fitness",
+  "bh-pl325b": "BH Fitness",
+  "bh-pl340b": "BH Fitness",
   "bodytone-srx01": "Bodytone",
   "bodytone-srx03": "Bodytone",
   "bodytone-srx16": "Bodytone",
@@ -279,6 +283,7 @@
   "precor-dpl0311": "Precor",
   "precor-dpl0520": "Precor",
   "precor-dpl0521": "Precor",
+  "precor-dpl0540": "Precor",
   "precor-dpl0541": "Precor",
   "precor-dpl0543": "Precor",
   "precor-dpl0550": "Precor",
