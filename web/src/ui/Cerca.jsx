@@ -25,7 +25,7 @@ export function useCerca({ alPedir } = {}) {
 }
 export const BotonCerca = ({ cerca }) => (
   <>
-    <div class="zonas elegir"><button type="button" aria-pressed={cerca.donde ? 'true' : 'false'} aria-busy={cerca.pidiendo ? 'true' : undefined} disabled={cerca.pidiendo} onClick={cerca.tocar}><Icono n="ubicacion" /> {cerca.pidiendo ? 'Mirando dónde estás…' : 'Cerca de mí'}</button></div>
+    <div class="zonas elegir"><button type="button" class="gim-cerca" aria-pressed={cerca.donde ? 'true' : 'false'} aria-busy={cerca.pidiendo ? 'true' : undefined} disabled={cerca.pidiendo} onClick={cerca.tocar}><Icono n="ubicacion" /> {cerca.pidiendo ? 'Mirando dónde estás…' : 'Cerca de mí'}</button></div>
     {cerca.error && <p class="peq" role="alert">{cerca.error}</p>}
   </>
 );
