@@ -51,7 +51,7 @@ check(!ids('hola que tal').length && !ids('').length && !buscarPorRotulo(x, null
   const N = Object.fromEntries(x.marcas.map((m) => [m.clave, m.nombre])), no = x.maquinas.filter((y) => !buscarPorRotulo(x, [N[y.marca], y.nombre]).modelos.includes(y));
   check(!no.length, `las ${x.maquinas.length} máquinas salen con su marca y su nombre ${no.slice(0, 3).map((y) => y.nombre).join(', ')}`);
   const ui = lee('web/src/ui/QueMaquina.jsx');
-  check(/P\.leerTextoFoto/.test(ui) && /ni se guarda ni nos llega/.test(ui) && !/api\.\w*subir|upload/i.test(ui), 'la foto se lee en el iPhone y no se sube');
+  check(/P\.leerTextoFoto/.test(ui) && /ni se guarda ni nos llega/.test(ui) && /leer con la cámara la etiqueta de un envase o el nombre de una máquina/.test(lee('web/src/legal.js')) && !/api\.\w*subir|upload/i.test(ui), 'la foto se lee en el iPhone y no se sube, y la política lo dice');
 }
 
 console.log('\nEntrenar fuera de casa');
