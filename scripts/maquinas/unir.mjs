@@ -19,6 +19,7 @@ const todas = [], fuera = [];
 // Lo que el nombre no dice y se ha visto en su foto, por su código, su página o su serie y nombre
 const VISTO = {
   'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'], MG45: ['gemelo_prensa'], MNIC: ['curl_sentado'], 'technogym|Artis|Leg Curl': ['curl_sentado'],
+  M170: ['curl_sentado'], // «Prone» en su lista en inglés, pero su página dice «femoral sentado», como la L170 (el tumbado es la M030)
 };
 const mete = (marca, serie, nombre, carga, url, codigo = null) => {
   const n = nombre.replace(/\s+/g, ' ').replace(/[\u200b\u00a0]/g, '').trim(), t = VISTO[codigo] || VISTO[`${marca}|${serie}|${n}`] || VISTO[Object.keys(VISTO).find((k) => url?.endsWith(k))] || tiposDe(n, { serie, carga });

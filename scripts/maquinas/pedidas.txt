@@ -240,3 +240,245 @@
 254 gym80-4328 https://gym80.de/en/product/4328/
 255 gym80-4322 https://gym80.de/en/product/4322/
 256 gym80-4311 https://gym80.de/en/product/4311/
+
+# Segunda tanda: las pedidas el 25/12/2026, otras 200 en 20 bloques.
+
+# Bloque 21: Technogym Artis (2) y la que falta de Selection 900
+257 technogym-artis-low-row https://www.technogym.com/en-INT/product/artis-low-row_MK80EH.html
+258 technogym-artis-lat-machine https://www.technogym.com/en-INT/product/artis-lat-machine_MK12EH.html
+259 technogym-artis-squat https://www.technogym.com/en-INT/product/artis-squat_MK16EH.html
+260 technogym-artis-rear-delt-row https://www.technogym.com/en-INT/product/artis-rear-delt-row_MK46EH.html
+261 technogym-artis-arm-curl https://www.technogym.com/en-INT/product/artis-arm-curl_MK92EH.html
+262 technogym-artis-arm-extension https://www.technogym.com/en-INT/product/artis-arm-extension_MK45EH.html
+263 technogym-artis-multi-hip https://www.technogym.com/en-INT/product/artis-multi-hip_MK67EH.html
+264 technogym-artis-total-abdominal https://www.technogym.com/en-INT/product/artis-total-abdominal_MK83EH.html
+265 technogym-artis-lower-back https://www.technogym.com/en-INT/product/artis-lower-back_MK58EH.html
+266 technogym-mnzp https://www.technogym.com/en-INT/product/selection-900-total-abdominal_MNZP.html
+
+# Bloque 22: Technogym Selection 700 (2) y Biostrength (1)
+267 technogym-mnmc https://www.technogym.com/en-US/product/selection-700-dual-leg-curl-extension_MNMC.html
+268 technogym-mnkc https://www.technogym.com/en-INT/product/selection-700-delts-machine_MNKC.html
+269 technogym-mnbc https://www.technogym.com/en-INT/product/selection-700-abdominal-crunch_MNBC.html
+270 technogym-mndc https://www.technogym.com/en-INT/product/selection-700-multi-hip_MNDC.html
+271 technogym-mncc https://www.technogym.com/en-INT/product/selection-700-lower-back_MNCC.html
+272 technogym-mn6p https://www.technogym.com/en-SA/product/selection-700-dual-bicepstriceps_MN6P.html
+273 technogym-mm51 https://www.technogym.com/en-INT/product/biostrength-leg-press_MM51.html
+274 technogym-mm70 https://www.technogym.com/en-INT/product/biostrength-chest-press_MM70.html
+275 technogym-mm80 https://www.technogym.com/en-INT/product/biostrength-low-row_MM80.html
+276 technogym-mm91 https://www.technogym.com/en-INT/product/biostrength-leg-extension_MM91.html
+
+# Bloque 23: Technogym Biostrength (2)
+277 technogym-mm90 https://www.technogym.com/en-INT/product/biostrength-leg-curl_MM90.html
+278 technogym-mm71 https://www.technogym.com/en-INT/product/biostrength-vertical-traction_MM71.html
+279 technogym-mm69 https://www.technogym.com/en-INT/product/biostrength-shoulder-press_MM69.html
+280 technogym-mm13 https://www.technogym.com/en-INT/product/biostrength-pectoral_MM13.html
+281 technogym-mm31 https://www.technogym.com/en-INT/product/biostrength-reverse-fly_MM31.html
+282 technogym-mm18 https://www.technogym.com/en-INT/product/biostrength-abductor_MM18.html
+283 technogym-mm17 https://www.technogym.com/en-INT/product/biostrength-adductor_MM17.html
+284 technogym-mm92 https://www.technogym.com/en-INT/product/biostrength-arm-curl_MM92.html
+285 technogym-mm45 https://www.technogym.com/en-INT/product/biostrength-arm-extension_MM45.html
+286 technogym-mm83 https://www.technogym.com/en-INT/product/biostrength-total-abdominal_MM83.html
+
+# Bloque 24: Life Fitness Axiom (1)
+287 lifefitness-axiom-series-leg-press https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-leg-press
+288 lifefitness-axiom-series-leg-extension-leg-curl https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-leg-extension-leg-curl
+289 lifefitness-axiom-series-hip-abductor-adductor https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-hip-abductor-adductor
+290 lifefitness-axiom-series-lat-pulldown-low-row https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-lat-pulldown-low-row
+291 lifefitness-axiom-series-multi-press https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-multi-press
+292 lifefitness-axiom-series-pectoral-fly-rear-deltoid https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-pectoral-fly-rear-deltoid
+293 lifefitness-axiom-series-biceps-triceps https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-biceps-triceps
+294 lifefitness-axiom-series-abdominal-back-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-abdominal-back-extension
+295 lifefitness-axiom-series-leg-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-leg-extension
+296 lifefitness-axiom-series-leg-curl https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-leg-curl
+
+# Bloque 25: Life Fitness Axiom (2) y jaulas de poleas
+297 lifefitness-axiom-series-seated-leg-curl-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-seated-leg-curl-extension
+298 lifefitness-axiom-series-chest-press https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-chest-press
+299 lifefitness-axiom-series-shoulder-press https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-shoulder-press
+300 lifefitness-axiom-series-lat-pulldown https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-lat-pulldown
+301 lifefitness-axiom-series-seated-row https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-seated-row
+302 lifefitness-axiom-series-biceps-curl https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-biceps-curl
+303 lifefitness-axiom-series-triceps-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-triceps-extension
+304 lifefitness-axiom-series-abdominal https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/axiom-series-abdominal
+305 lifefitness-signature-series-multi-jungle-mj4 https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/signature-series-multi-jungle-mj4
+306 lifefitness-signature-series-cable-column https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/signature-series-cable-column
+
+# Bloque 26: Hammer Strength Select (2)
+307 hammer-select-hip-abduction https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-hip-abduction
+308 hammer-select-hip-adduction https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-hip-adduction
+309 hammer-select-hip-and-glute https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-hip-and-glute
+310 hammer-select-lateral-raise https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-lateral-raise
+311 hammer-select-biceps-curl https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-biceps-curl
+312 hammer-select-triceps-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-triceps-extension
+313 hammer-select-pectoral-fly https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-pectoral-fly
+314 hammer-select-assist-dip-chin https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-assist-dip-chin
+315 hammer-select-horizontal-calf https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-horizontal-calf
+316 hammer-select-abdominal-crunch https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-abdominal-crunch
+
+# Bloque 27: Hammer Strength, lo que falta de Select, MTS y poleas
+317 hammer-select-back-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-back-extension
+318 hammer-select-fixed-pulldown https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-fixed-pulldown
+319 hammer-mts-abdominal-crunch https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-mts-abdominal-crunch
+320 hammer-mts-iso-lateral-triceps-extension https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/mts-iso-lateral-triceps-extension
+321 hammer-hd-elite-pulldown https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/hd-elite-pulldown
+322 hammer-hd-elite-cable-row https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/hd-elite-cable-row
+323 hammer-hd-elite-dual-adjustable-pulley https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/hd-elite-dual-adjustable-pulley
+324 hammer-pulldown-row https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/hammer-strength-pulldown-row
+325 hammer-fixed-pad-glute-ham https://www.lifefitness.com/en-us/catalog/strength-training/benches/hammer-strength-fixed-pad-glute-ham
+326 hammer-plate-loaded-abdominal-oblique-crunch https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-abdominal-oblique-crunch
+
+# Bloque 28: Hammer Strength y Life Fitness, sueltas
+327 hammer-plate-loaded-assisted-nordic-ham https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/assisted-nordic-ham
+328 hammer-plate-loaded-glute-ham-reverse-hyper https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/glute-ham-reverse-hyper-combo
+329 hammer-plate-loaded-ground-base-multi-squat https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/ground-base-multi-squat
+330 hammer-plate-loaded-squat-high-pull https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-squat-high-pull
+331 lifefitness-plate-loaded-biceps-curl https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/life-fitness-biceps-curl
+332 lifefitness-plate-loaded-seated-dip https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/life-fitness-seated-dip
+333 lifefitness-insignia-series-hip-abductor-adductor https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/insignia-series-hip-abductor-adductor
+334 lifefitness-insignia-series-abdominal-advanced https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/insignia-series-abdominal-advanced
+335 lifefitness-signature-series-row https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/signature-series-row
+336 lifefitness-dual-adjustable-pulley-2-1 https://www.lifefitness.com/en-us/catalog/strength-training/cable-machines-functional-trainers/life-fitness-dual-adjustable-pulley-2-1
+
+# Bloque 29: Matrix Ultra (2)
+337 matrix-g7-s75 https://world.matrixfitness.com/esp/strength/single-station/g7-s75-hip-abduction
+338 matrix-g7-s74 https://world.matrixfitness.com/esp/strength/single-station/g7-s74-hip-adduction
+339 matrix-g7-s21 https://world.matrixfitness.com/esp/strength/single-station/g7-s21-lateral-raise
+340 matrix-g7-s40 https://world.matrixfitness.com/esp/strength/single-station/g7-s40-independent-biceps-curl
+341 matrix-g7-s41 https://world.matrixfitness.com/esp/strength/single-station/g7-s41-dependent-arm-curl
+342 matrix-g7-s42 https://world.matrixfitness.com/esp/strength/single-station/g7-s42-triceps-press
+343 matrix-g7-s45 https://world.matrixfitness.com/esp/strength/single-station/g7-s45-triceps-extension
+344 matrix-g7-s51 https://world.matrixfitness.com/esp/strength/single-station/g7-s51-abdominal-crunch
+345 matrix-g7-s52 https://world.matrixfitness.com/esp/strength/single-station/g7-s52-back-extension
+346 matrix-g7-s55 https://world.matrixfitness.com/esp/strength/single-station/g7-s55-rotary-torso
+
+# Bloque 30: Matrix Aura (1): pierna, abdomen y lumbar
+347 matrix-g3-s70 https://world.matrixfitness.com/esp/strength/single-station/g3-s70-leg-press
+348 matrix-g3-s71 https://world.matrixfitness.com/esp/strength/single-station/g3-s71-leg-extension
+349 matrix-g3-s72 https://world.matrixfitness.com/esp/strength/single-station/g3-s72-seated-leg-curl
+350 matrix-g3-s73 https://world.matrixfitness.com/esp/strength/single-station/g3-s73-prone-leg-curl
+351 matrix-g3-s75 https://world.matrixfitness.com/esp/strength/single-station/g3-s75-hip-abductor
+352 matrix-g3-s74 https://world.matrixfitness.com/esp/strength/single-station/g3-s74-hip-adductor
+353 matrix-g3-s77 https://world.matrixfitness.com/esp/strength/single-station/g3-s77-calf-press
+354 matrix-g3-s76 https://world.matrixfitness.com/esp/strength/single-station/g3-s76-rotary-hip
+355 matrix-g3-s52 https://world.matrixfitness.com/esp/strength/single-station/g3-s52-back-extension
+356 matrix-g3-s51 https://world.matrixfitness.com/esp/strength/single-station/g3-s51-abdominal-crunch
+
+# Bloque 31: Matrix Aura (2): torso
+357 matrix-g3-s13 https://world.matrixfitness.com/esp/strength/single-station/g3-s13-converging-chest-press
+358 matrix-g3-s12 https://world.matrixfitness.com/esp/strength/single-station/g3-s12-pectoral-fly
+359 matrix-g3-s23 https://world.matrixfitness.com/esp/strength/single-station/g3-s23-converging-shoulder-press
+360 matrix-g3-s21 https://world.matrixfitness.com/esp/strength/single-station/g3-s21-lateral-raise
+361 matrix-g3-s22 https://world.matrixfitness.com/esp/strength/single-station/g3-s22-rear-delt-fly
+362 matrix-g3-s33 https://world.matrixfitness.com/esp/strength/single-station/g3-s33-diverging-lat-pulldown
+363 matrix-g3-s34 https://world.matrixfitness.com/esp/strength/single-station/g3-s34-diverging-seated-row
+364 matrix-g3-s40 https://world.matrixfitness.com/esp/strength/single-station/g3-s40-arm-curl
+365 matrix-g3-s45 https://world.matrixfitness.com/esp/strength/single-station/g3-s45-triceps-extension
+366 matrix-g3-s60 https://world.matrixfitness.com/esp/strength/single-station/g3-s60-dip-chin-assist
+
+# Bloque 32: Matrix Versa
+367 matrix-vs-s711 https://world.matrixfitness.com/esp/strength/single-station/vs-s711-leg-extension-seated-leg-curl
+368 matrix-vs-s70 https://world.matrixfitness.com/esp/strength/single-station/vs-s70-leg-press-calf-press
+369 matrix-vs-s74 https://world.matrixfitness.com/esp/strength/single-station/vs-s74-hip-abductor-adductor
+370 matrix-vs-s78 https://world.matrixfitness.com/esp/strength/single-station/vs-s78-glute
+371 matrix-vs-s22 https://world.matrixfitness.com/esp/strength/single-station/vs-s22-pectoral-fly-rear-delt
+372 matrix-vs-s131 https://world.matrixfitness.com/esp/strength/single-station/vs-s131-multi-press
+373 matrix-vs-s331 https://world.matrixfitness.com/esp/strength/single-station/vs-s331-lat-pulldown-seated-row
+374 matrix-vs-s401 https://world.matrixfitness.com/esp/strength/single-station/vs-s401-bicep-tricep
+375 matrix-vs-s531 https://world.matrixfitness.com/esp/strength/single-station/vs-s531-abdominal-back-extension
+376 matrix-vs-s601 https://world.matrixfitness.com/esp/strength/single-station/vs-s601-chin-dip-assist
+
+# Bloque 33: Precor Discovery (1)
+377 precor-dpl0601 https://www.precor.com/en-US/products/DPL0601
+378 precor-dpl0603 https://www.precor.com/en-US/products/DPL0603
+379 precor-dpl0624 https://www.precor.com/en-US/products/DPL0624
+380 precor-dpl0562 https://www.precor.com/en-US/products/DPL0562
+381 precor-dpl0560 https://www.precor.com/en-US/products/DPL0560
+382 precor-dpl0561 https://www.precor.com/en-US/products/DPL0561
+383 precor-dpl0616 https://www.precor.com/en-US/products/DPL0616
+384 precor-dpl0540 https://www.precor.com/en-US/products/DPL0540
+385 precor-dpl0541 https://www.precor.com/en-US/products/DPL0541
+386 precor-dpl0550 https://www.precor.com/en-US/products/DPL0550
+
+# Bloque 34: Precor Discovery (2) y Resolute (1)
+387 precor-dpl0543 https://www.precor.com/en-US/products/DPL0543
+388 precor-dpl0305 https://www.precor.com/en-US/products/DPL0305
+389 precor-dpl0308 https://www.precor.com/en-US/products/DPL0308
+390 precor-dpl0309 https://www.precor.com/en-US/products/DPL0309
+391 precor-dpl0311 https://www.precor.com/en-US/products/DPL0311
+392 precor-dpl0520 https://www.precor.com/en-US/products/DPL0520
+393 precor-dpl0521 https://www.precor.com/en-US/products/DPL0521
+394 precor-dpl0802 https://www.precor.com/en-US/products/DPL0802
+395 precor-resolute-leg-press https://www.precor.com/en-US/products/RSL0602
+396 precor-resolute-leg-extension https://www.precor.com/en-US/products/RSL0605
+
+# Bloque 35: Precor Resolute (2)
+397 precor-resolute-seated-leg-curl https://www.precor.com/en-US/products/RSL0619
+398 precor-resolute-prone-leg-curl https://www.precor.com/en-US/products/RSL0606
+399 precor-resolute-inner-outer-thigh https://www.precor.com/en-US/products/RSL0626
+400 precor-resolute-glute-extension https://www.precor.com/en-US/products/RSL0618
+401 precor-resolute-converging-chest-press https://www.precor.com/en-US/products/RSL0414
+402 precor-resolute-rear-delt-pec-fly https://www.precor.com/en-US/products/RSL0505
+403 precor-resolute-converging-shoulder-press https://www.precor.com/en-US/products/RSL0515
+404 precor-resolute-diverging-lat-pulldown https://www.precor.com/en-US/products/RSL0314
+405 precor-resolute-diverging-seated-row https://www.precor.com/en-US/products/RSL0310
+406 precor-resolute-lateral-raise https://www.precor.com/en-US/products/RSL0504
+
+# Bloque 36: Bodytone Solid Rock (2): pierna
+407 bodytone-srx59 https://pro.bodytone.eu/products/srx59-linear-leg-press
+408 bodytone-srx54 https://pro.bodytone.eu/products/srx54-vertical-leg-press
+409 bodytone-solid-rock-leg-hack-squat https://pro.bodytone.eu/products/solid-rock-leg-hack-squat
+410 bodytone-srx64 https://pro.bodytone.eu/products/srx58-pendulum-squat-copia
+411 bodytone-solid-rock-squats https://pro.bodytone.eu/products/solid-rock-squats
+412 bodytone-srx53 https://pro.bodytone.eu/products/srx53-iso-lateral-leg-curl
+413 bodytone-solid-rock-leg-extension https://pro.bodytone.eu/products/solid-rock-leg-extension
+414 bodytone-srx56 https://pro.bodytone.eu/products/srx56-standing-hip-abductor
+415 bodytone-srx62 https://pro.bodytone.eu/products/srx62-standing-hip-thrust
+416 bodytone-srx50 https://pro.bodytone.eu/products/srx50-standing-calf-squat
+
+# Bloque 37: Bodytone Solid Rock (3): torso
+417 bodytone-srx02 https://pro.bodytone.eu/products/srx02-isolated-chest-press
+418 bodytone-solid-rock-incline-chest-press https://pro.bodytone.eu/products/solid-rock-incline-chest-press
+419 bodytone-srx04 https://pro.bodytone.eu/products/srx04-pectoral-fly
+420 bodytone-srx14 https://pro.bodytone.eu/products/srx14-rotary-lat-pulldown
+421 bodytone-srx15 https://pro.bodytone.eu/products/srx15-iso-lateral-seated-row
+422 bodytone-srx11 https://pro.bodytone.eu/products/srx11-linear-rowing
+423 bodytone-srx12 https://pro.bodytone.eu/products/srx12-pullover-machine
+424 bodytone-solid-rock-shoulder-press https://pro.bodytone.eu/products/solid-rock-shoulder-press
+425 bodytone-srx24 https://pro.bodytone.eu/products/srx24-standing-lateral-raise
+426 bodytone-srx30 https://pro.bodytone.eu/products/srx30-biceps-curl
+
+# Bloque 38: Panatta (2): pierna
+427 panatta-1fw087 https://www.panattasport.com/en/free-weight-special/super-hack-squat/
+428 panatta-1fw086 https://www.panattasport.com/en/free-weight-special/super-leg-press-45/
+429 panatta-1fw095 https://www.panattasport.com/en/free-weight-special/belt-squat/
+430 panatta-1fw097 https://www.panattasport.com/en/free-weight-special/hip-thrust-2/
+431 panatta-1fw181 https://www.panattasport.com/en/product/1FW181.html
+432 panatta-1fw183 https://www.panattasport.com/en/free-weight-special/seated-leg-curling-2/
+433 panatta-1fw182 https://www.panattasport.com/en/free-weight-special/leg-curling-2/
+434 panatta-1fw099 https://www.panattasport.com/en/free-weight-special/standing-abductor
+435 panatta-1fw088 https://www.panattasport.com/en/free-weight-special/super-seated-calf/
+436 panatta-1fw096 https://www.panattasport.com/en/free-weight-special/reverse-hyperextension/
+
+# Bloque 39: Panatta (3): torso
+437 panatta-1fw036 https://www.panattasport.com/en/free-weight-special/super-vertical-chest-press/
+438 panatta-1fw035 https://www.panattasport.com/en/free-weight-special/super-inclined-chest-press/
+439 panatta-1fw003 https://www.panattasport.com/en/free-weight-special/super-high-row/
+440 panatta-1fw139 https://www.panattasport.com/en/free-weight-special/pullover-machine-2/
+441 panatta-1fw027 https://www.panattasport.com/en/free-weight-special/lateral-deltoids-2/
+442 panatta-1fw026 https://www.panattasport.com/en/free-weight-special/back-deltoids/
+443 panatta-1fw117 https://www.panattasport.com/en/free-weight-special/super-peck-back/
+444 panatta-1fw351 https://www.panattasport.com/en/free-weight-special/curling-machine-2/
+445 panatta-1fw452 https://www.panattasport.com/en/prodotto/three-angles-triceps-machine/
+446 panatta-1fw121 https://www.panattasport.com/en/free-weight-special/power-smith-machine-dual-system/
+
+# Bloque 40: BH Fitness PL
+447 bh-pl200b https://bh.fitness/en/equipment/pl-series/strength/pl-200/
+448 bh-pl325b https://bh.fitness/en/equipment/pl-series/pendulum-squat-pl325b/
+449 bh-pl340b https://bh.fitness/en/equipment/pl-series/strength/pl340/
+450 bh-pl320b https://bh.fitness/en/equipment/pl-series/strength/pl320b-belt-squat-bhfitness/
+451 bh-pl845b https://bh.fitness/en/equipment/pl-series/strength/pl845b-super-squat/
+452 bh-pl250b https://bh.fitness/en/equipment/pl-series/strength/pl250b-squat-lunge-bhfitness/
+453 bh-pl330b https://bh.fitness/en/equipment/pl-series/strength/pl330b-rear-kick-bh-fitness/
+454 bh-pl255b https://bh.fitness/en/equipment/pl-series/strength/standing-abductor/
+455 bh-pl700b https://bh.fitness/en/equipment/pl-series/strength/rack-pl700/
+456 bh-pl290b https://bh.fitness/en/equipment/pl-series/strength/rack-pl290/
