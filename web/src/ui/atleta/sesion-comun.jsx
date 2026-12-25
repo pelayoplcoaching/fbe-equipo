@@ -20,6 +20,7 @@ import { sonarVozCoach, vocesListas } from '../voces-coach.js';
 import { Placas } from '../Herramientas.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { num } from '../../logica/calculos.js';
+import { claseDeBarra } from '../../logica/barras.js';
 import { discosCon } from '../../logica/teclado.js';
 import { Travesia } from './TravesiaTarjeta.jsx';
 import { Apuntes } from './ApuntesTarjeta.jsx';
@@ -442,7 +443,7 @@ export function AhoraToca({ ahora, alTocar, discoMinimo = undefined }) {
           {a.anterior && <span><small>ant.</small> <span class="num">{a.anterior}</span></span>}
         </span>
       )}
-      {a.discos && <span class="ahora-discos"><Placas kg={vista(a.kg)} discos={discosCon(discoMinimo)} /></span>}
+      {a.discos && <span class="ahora-discos"><Placas kg={vista(a.kg)} barra={a.barra} discos={discosCon(discoMinimo)} /></span>}
       {a.nota && <span class="ahora-nota"><Icono n={a.notaRecuerda ? 'chincheta' : 'mensaje'} /><span>{a.notaRecuerda ? 'Recuerda: ' : ''}{a.nota}</span></span>}
       <span class="sr">. Toca para ir a esa serie</span>
     </button>
@@ -458,7 +459,7 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
   // Pautado serie a serie: cada serie trae lo suyo del coach (sin sugerencia de la app, que es para series iguales)
   const detalle = tieneDetalle(prescripcion);
   const sugerencia = progresionAuto && !detalle ? sugerenciaProgresion(prescripcion, ultimas?.series, { nombre: ej.nombre, foco, pautaAnterior: ultimas?.pauta }) : null;
-  const barra = esBarra(ej.nombre);
+  const barra = !!claseDeBarra(ej.nombre);
   const top = esTopBackoff(prescripcion);
   const deLaTop = propuestaSerie(prescripcion, ultimas?.series, 1, { sugerencia, pautaAnterior: ultimas?.pauta });
   // v0.112: con las libras puestas, lo que propone la app (no lo que ya hizo hoy) se redondea a lo que se carga en libras
@@ -500,7 +501,7 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
   };
   return {
     ej, prescripcion, sugerencia, barra, top, detalle,
-    conAproximacion: barra || (ej.tipo || []).includes('basico'),
+    conAproximacion: esBarra(ej.nombre) || (ej.tipo || []).includes('basico'),
     // Para la aproximación: la serie más pesada que le toca
     kgTrabajo: detalle && prescripcion.series_detalle.some((x) => x.kg != null) ? Math.max(...prescripcion.series_detalle.map((x) => x.kg ?? 0)) : deLaTop.kg,
     propuesta,

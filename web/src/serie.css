@@ -149,3 +149,12 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 
 /* (534, v0.303) "RIR 2" y "RPE 8" se explican al mantenerlos pulsados: el dedo no selecciona el texto ni saca el menu */
 [data-sj-explica]:not(#n):not(#n):not(#n) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* (25/12/2026) Cuanto pesa cada barra, en la calculadora (ui/Herramientas.jsx) */
+.barras-todas:not(#n):not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-8); }
+.barras-todas:not(#n):not(#n) > summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; list-style: none; }
+.barras-todas:not(#n):not(#n) > summary::-webkit-details-marker { display: none; }
+.barras-todas:not(#n):not(#n) > summary::after { content: "+"; font-size: var(--letra-20); color: var(--tinta-3); }
+.barras-todas:not(#n):not(#n)[open] > summary::after { content: "\2212"; }
+.barras-todas:not(#n):not(#n) li { padding-block: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+.barras-cab:not(#n):not(#n) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-4) var(--esp-12); }

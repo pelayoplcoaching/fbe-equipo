@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Cargando, Vacio } from '../comunes.jsx';
 import { DibujoMaquina, HojaMaquina, Modelos } from '../Maquina.jsx';
+import { HojaQueMaquina } from '../QueMaquina.jsx';
+import { pluginNativo } from '../nativo.js';
 import { buscarMaquinas, ejerciciosDe, porZonas } from '../../logica/maquinas.js';
 import { cargarMaquinas } from '../../datos/api-maquinas.js';
 import { vibrar } from '../hapticos.js';
@@ -18,6 +20,7 @@ export function Maquinas({ alEjercicio }) {
   const [q, setQ] = useState('');
   const [marca, setMarca] = useState('');
   const [ver, setVer] = useState(null);           // { tipos, modelo }
+  const [cual, setCual] = useState(false);        // «¿Qué máquina es esta?», con una foto a su nombre
   const x = c.datos, biblioteca = b.datos || null;
   const zonas = useMemo(() => (x ? porZonas(x, marca || null) : []), [x, marca]);
   const ejs = useMemo(() => new Map(zonas.flatMap((z) => z.tipos).map((t) => [t.clave, biblioteca ? ejerciciosDe(t.clave, biblioteca).length : null])), [zonas, biblioteca]);
@@ -32,6 +35,8 @@ export function Maquinas({ alEjercicio }) {
         <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar máquina" placeholder="Nombre, marca o código" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
         <select class="entrada" aria-label="Marca" value={marca} onChange={(e) => setMarca(e.currentTarget.value)}><option value="">Las {x.marcas.length} marcas ({miles(x.maquinas.length)})</option>{x.marcas.map((m) => <option key={m.clave} value={m.clave}>{m.nombre} ({m.n})</option>)}</select>
       </div>
+      {/* (el buscador de arriba ya vale para escribirlo: aquí solo hace falta en el iPhone, que lee la foto) */}
+      {pluginNativo('FbeApp')?.leerTextoFoto && <button type="button" class="btn btn-peq maq-otras" onClick={() => setCual(true)}><Icono n="camara" /> ¿Qué máquina es esta?</button>}
       {buscando ? (
         <>
           <p class="peq secundario" role="status">{!xs.length ? 'No sale ninguna con esa búsqueda.' : xs.length > MAX ? `Salen ${MAX} de ${miles(xs.length)}. Escribe algo más.` : xs.length === 1 ? 'Sale una.' : `Salen ${xs.length}.`}</p>
@@ -50,6 +55,7 @@ export function Maquinas({ alEjercicio }) {
         </section>
       ))}
       <p class="mini terciario">Los nombres son los de cada marca, de sus catálogos (diciembre de 2026). FBE no tiene relación con ninguna.</p>
+      {cual && <HojaQueMaquina alCerrar={() => setCual(false)} alEjercicio={(e, todos) => alEjercicio(e, biblioteca || todos)} />}
       {ver && <HojaMaquina key={ver.modelo?.id || ver.tipos.join()} {...ver} ejercicios={biblioteca} alEjercicio={(e) => alEjercicio(e, biblioteca)} alCerrar={() => setVer(null)} />}
     </div>
   );

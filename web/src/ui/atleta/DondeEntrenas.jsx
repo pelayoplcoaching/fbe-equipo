@@ -6,6 +6,8 @@ import { LUGARES_ENTRENO, MATERIAL_PERFIL, PERFILES_DEFECTO, textoAdaptacion } f
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenLugar } from '../../logica/imagenes.js';
 import { useDeViaje } from './Viaje.jsx';
+import { perezoso } from '../perezoso.jsx';
+const HojaEntrenarFuera = perezoso(() => import('../EntrenarFuera.jsx'), 'HojaEntrenarFuera', { mientras: null });
 
 // (ilustraciones vivas) La franja del sitio elegido. Al cambiar de sitio, la imagen nueva se funde encima de la anterior
 // cuando ha cargado (no se precarga nada: se pide al elegirla, como siempre); la anterior se quita al acabar el fundido.
@@ -40,6 +42,7 @@ export function DondeEntrenas({ atletaId, lugar, cambios = {}, sinAlternativa = 
   const sinCoach = useSinCoach();
   const [perfiles, setPerfiles] = usePreferencia(`fbe-material-${atletaId}`, PERFILES_DEFECTO);
   const [editar, setEditar] = useState(null);
+  const [buscar, setBuscar] = useState(false);     // gimnasios, parques y pistas de donde está
   const nombre = Object.fromEntries(LUGARES_ENTRENO);
   // (perfil, tanda 4, migración 073) el material también se guarda en su perfil (lo ve su coach y vale en todos sus
   // móviles): si allí hay otro, manda el de allí; al cambiarlo aquí, se guarda allí también
@@ -72,6 +75,8 @@ export function DondeEntrenas({ atletaId, lugar, cambios = {}, sinAlternativa = 
       {lugar === 'gimnasio'
         ? <span class="mini terciario">Fuera del gimnasio, la app cambia lo que no puedas hacer con tu material por {sinCoach ? 'su alternativa' : 'las alternativas que ha marcado tu coach'}.</span>
         : <span class="mini terciario">{textoAdaptacion({ cambios, sinAlternativa }, lugar)}. {sinCoach ? 'Solo por las alternativas de cada ejercicio.' : 'Solo por las alternativas de tu coach; él verá el cambio en tu registro.'}</span>}
+      {lugar === 'viaje' && <button type="button" class="btn-texto viaje-material" onClick={() => setBuscar(true)}><Icono n="ubicacion" /> Gimnasios, parques y pistas donde estás</button>}
+      {buscar && <HojaEntrenarFuera alCerrar={() => setBuscar(false)} />}
       {editar && (
         <Hoja titulo={`Tu material ${editar === 'casa' ? 'en casa' : 'de viaje'}`} alCerrar={() => setEditar(null)}>
           <fieldset class="pila-s material-perfil">

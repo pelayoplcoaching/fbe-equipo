@@ -3,6 +3,7 @@ El directorio de gimnasios (gimnasios/) se ha hecho juntando estas fuentes:
 - Las webs de las cadenas y de los propios gimnasios (nombre, dirección, horario y lo que publican de sus instalaciones), leídas en
   diciembre de 2026 respetando su robots.txt.
 - OpenStreetMap, (c) los colaboradores de OpenStreetMap, licencia ODbL 1.0: https://www.openstreetmap.org/copyright
+  De ahí salen también los parques con barras, las zonas de ejercicio al aire libre y las pistas de atletismo (gimnasios/fuera-…json).
 - Overture Maps Foundation, tema Places, versión 2026-12-16.0 (CDLA-Permissive-2.0; las fichas de Foursquare, Apache-2.0):
   https://docs.overturemaps.org/attribution/
 - All the Places (CC0): https://www.alltheplaces.xyz/

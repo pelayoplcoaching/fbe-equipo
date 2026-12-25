@@ -346,7 +346,7 @@ if (salida && !ops.includes('--webs')) {
     const o = {}; for (const g of vivos) if (g.mun.prov === p) { const d = { ...(g.h ? { h: g.h } : {}), ...(g.web && !/^https?:\/\/(www\.)?(facebook|instagram)/.test(g.web) ? { w: g.web.replace(/^http:\/\//, 'https://').replace(/^(?!https)/, 'https://') } : {}), ...(TIPO(g) ? { t: TIPO(g) } : {}), ...(g.m ? { m: g.m } : {}) }; if (Object.keys(d).length) o[g.id] = d; }
     writeFileSync(`${salida}/p/${i}-${version}.json`, JSON.stringify(o));
   }
-  writeFileSync(new URL('../../web/src/datos/gimnasios-version.json', import.meta.url), `${JSON.stringify({ v: version, n: vivos.length })}\n`);
+  writeFileSync(new URL('../../web/src/datos/gimnasios-version.json', import.meta.url), `${JSON.stringify({ ...JSON.parse(readFileSync(new URL('../../web/src/datos/gimnasios-version.json', import.meta.url), 'utf8')), v: version, n: vivos.length })}\n`);
   console.log('escrito', version, vivos.length);
 }
 console.log(Object.entries(cuenta).map(([k, v]) => `${k}: ${v}`).join('\n')); console.log('fichas:', vivos.length, 'con duda:', vivos.filter((g) => g.duda).length, 'cadena:', vivos.filter((g) => g.cadena).length, 'horario:', vivos.filter((g) => g.h).length, 'web:', vivos.filter((g) => g.web).length, 'cp:', vivos.filter((g) => g.cp).length, 'dir:', vivos.filter((g) => g.dir).length, 'material:', vivos.filter((g) => g.m?.hay?.length).length);

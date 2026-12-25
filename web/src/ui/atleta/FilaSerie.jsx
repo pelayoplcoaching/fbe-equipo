@@ -19,6 +19,7 @@ import { Icono, useApp, pistaHecha } from '../comunes.jsx';
 import { guardarPreferencia } from '../preferencias.js';
 import { sinMovimiento } from '../transiciones.js';
 import { Placas } from '../Herramientas.jsx';
+import { barraDeEjercicio } from '../../logica/barras.js';
 import { num } from '../../logica/calculos.js';
 import { nombrePeso, etiquetaPeso } from '../../logica/unidades.js';
 import { RPES, aNumero, problemaSerie } from './sesion-comun.jsx';
@@ -42,6 +43,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
   const { aviso } = useApp();
   const { kg, reps, rpe } = valores;
   const app = !!teclado?.app;
+  const suBarra = barra ? teclado?.barraDe?.(nombre) ?? barraDeEjercicio(nombre) : null;   // (25/12/2026) qué barra es y cuánto pesa la suya
   const valoresDe = (k = kg, r = reps, e = rpe) => ({
     kg: aNumero(k) ?? propuesta.kg ?? null,
     reps: aNumero(r) ?? propuesta.reps ?? null,
@@ -340,7 +342,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
         {mejora && hecha && !record && <div class="serie-mejora" aria-hidden="true"><Icono n="arriba" /><span class="num">{mejora}</span><span>que la última vez</span></div>}
       </div>
       {record && <div class="record-serie"><Icono n="trofeo" /><span><strong>Récord</strong>: <b class="record-cifra">{record.texto}</b></span></div>}
-      {activa && barra && !hecha && <div class="serie-discos"><Placas kg={aNumero(kg) ?? propuesta.kg} discos={teclado ? discosCon(teclado.discoMinimo) : undefined} /></div>}
+      {activa && suBarra?.kg && !hecha && <div class="serie-discos"><Placas kg={aNumero(kg) ?? propuesta.kg} barra={suBarra.kg} discos={teclado ? discosCon(teclado.discoMinimo) : undefined} /></div>}
       {/* (belleza 518) por tiempo: en la serie que toca, el botón que cuenta los segundos y los deja escritos */}
       {activa && porTiempo && !hecha && <CuentaTiempo objetivo={propuesta.reps ?? null} alParar={(seg) => cambiar('reps', String(seg))} />}
       {pendiente && hecha && <div class="pendiente-envio">Serie {numero} guardada en el móvil; se enviará al volver la conexión.</div>}
@@ -348,8 +350,8 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
         <Teclado enCapa campo={campo} clave={`${numero}`} texto={campo === 'rpe' ? '' : valores[campo]} rpe={rpe} base={campo === 'kg' ? kgBase : propuesta.reps ?? null}
           paso={paso} serie={serieTxt} anterior={anterior != null ? `${num(anterior, 2)} ${etiquetaPeso()}` : null} objetivo={propuesta.rpe != null ? `RPE ${num(propuesta.rpe)}` : objetivoEsfuerzo}
           final={finalDe(campo)} alTexto={(t) => escribir(campo, t)} alRpe={elegirRpe} alSiguiente={() => siguienteDe(campo)} alCerrar={cerrar}
-          ancla={() => fila.current} dentro={dentro} barra={barra} discoMinimo={teclado.discoMinimo} alDisco={teclado.alDisco && conDiscos ? teclado.alDisco : null}
-          lugar={teclado.lugar} alCalculadora={barra && teclado.alCalculadora ? teclado.alCalculadora : null} alMovil={alMovil} sobran={sobran} porTiempo={porTiempo} zona={zona} alEscala={porTiempo ? null : teclado.alEscala || null} />
+          ancla={() => fila.current} dentro={dentro} barra={suBarra} alBarra={teclado.alBarra ? (n) => teclado.alBarra(nombre, n) : null} discoMinimo={teclado.discoMinimo} alDisco={teclado.alDisco && conDiscos ? teclado.alDisco : null}
+          lugar={teclado.lugar} alCalculadora={suBarra && teclado.alCalculadora ? (n) => teclado.alCalculadora(n, nombre) : null} alMovil={alMovil} sobran={sobran} porTiempo={porTiempo} zona={zona} alEscala={porTiempo ? null : teclado.alEscala || null} />
       )}
     </>
   );

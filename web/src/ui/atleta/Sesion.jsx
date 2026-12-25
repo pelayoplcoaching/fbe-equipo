@@ -44,7 +44,8 @@ import { pasoPeso, tipoCarga, pideRpe, rpeReloj, rpeDeFuera, discoMinimoValido, 
 import { zonaReps } from '../../logica/regla.js';
 import { escalaArrastrable } from '../arrastrar-escala.js';
 import { fotoTarjetas, viajarTarjetas, girarTarjeta } from './viaje-tarjetas.js';
-import { enLibras, vista, deVista, pesoTxt } from '../../logica/unidades.js';
+import { enLibras, vista, deVista, pesoTxt, etiquetaPeso } from '../../logica/unidades.js';
+import { barraDeEjercicio, conBarra, enVista } from '../../logica/barras.js';
 import { textoAjuste } from '../../logica/ajuste-vivo.js';
 import { propagarCambio, aplicarPropagacion, deshacerPropagacion, textoPropagacion } from '../../logica/propagar.js';
 import { ahoraToca, serieQueToca } from '../../logica/ahora-toca.js';
@@ -69,7 +70,7 @@ import { propuestaDelDia, aplicarPropuesta, esSemanaDeVuelta } from '../../logic
 import { planMinimoDe, propuestaPlanMinimo } from '../../logica/constancia.js';
 import { aplicarCorta } from '../../logica/sesion-corta.js';
 import { useUnToque } from './como-llegas-on.js';
-import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuperserie, etiquetasSuperserie, descansoGrupo, trasSerie, recordsDeSesion, NOMBRE_PRIORIDAD, NOMBRE_INTENCION, NOMBRE_GRUPO, NOMBRE_TIPO_SESION,
+import { pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuperserie, etiquetasSuperserie, descansoGrupo, trasSerie, recordsDeSesion, NOMBRE_PRIORIDAD, NOMBRE_INTENCION, NOMBRE_GRUPO, NOMBRE_TIPO_SESION,
   descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada, descansoTipo, descansoVuelta } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
@@ -314,6 +315,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.63: el teclado de la app (un ajuste del móvil) y el disco más pequeño de cada sitio (gimnasio, casa, viaje), en el móvil
   const tecladoApp = useTecladoApp();
   const [discosLugar, setDiscosLugar] = usePreferencia(`fbe-discos-${atleta.id}`, {});
+  const [barrasDichas, setBarrasDichas] = usePreferencia(`fbe-barras-${atleta.id}`, {});   // (25/12/2026) { ejercicio: lo que pesa su barra, en kilos }
   // v0.64 (4): el orden de los ejercicios de esta sesión, si el atleta lo ha cambiado («Máquina ocupada · hacerlo luego» o
   // «Cambiar el orden»): solo en este móvil y para esta sesión (la pauta del coach no cambia); null = el del coach
   const [ordenSes, setOrdenSes] = usePreferencia(`fbe-orden-${id}`, null);
@@ -827,7 +829,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const ahora = descanso && !sesion.completada ? ahoraToca({
     ejercicios: ejerciciosConExtras, hechas, proxima, completada: sesion.completada, tras: descanso.tras, etiquetas,
     propuestaDe: (pe, k) => propuestaDe(pe, k), nombreDe: (x) => actualDe(x).nombre, ultimasDe,
-    recordatoriosDe: (x) => tecnica037.datos?.recs?.[actualDe(x).id] || [], barraDe: (x) => esBarra(actualDe(x).nombre), imagenDe: (x) => imagenEjercicio(actualDe(x)),
+    recordatoriosDe: (x) => tecnica037.datos?.recs?.[actualDe(x).id] || [], barraDe: (x) => barraDeEjercicio(actualDe(x).nombre, barrasDichas)?.kg || 0, imagenDe: (x) => imagenEjercicio(actualDe(x)),
   }) : null;
   // (apuntes) el ejercicio del que se está descansando (el que hace de verdad, si lo cambió por una variante), con lo suyo
   // de ahora: lo que le toca y lo que hizo la última vez (si la serie que viene es del mismo ejercicio), su vídeo, sus
@@ -843,7 +845,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const discoMinimo = discoMinimoValido(discosLugar?.[lugar]) ? Number(discosLugar[lugar]) : DISCO_MINIMO_DEFECTO;
   const teclado = { app: tecladoApp, discoMinimo, lugar,
     alDisco: (d) => { setDiscosLugar({ ...(discosLugar || {}), [lugar]: d }); aviso(`Disco más pequeño ${lugar === 'casa' ? 'en casa' : lugar === 'viaje' ? 'de viaje' : 'en el gimnasio'}: ${num(d, 2)} kg`); },
-    alCalculadora: (kg) => setCalculadora({ kg }),
+    barraDe: (nombre) => barraDeEjercicio(nombre, barrasDichas),
+    alBarra: (nombre, kg) => { setBarrasDichas(conBarra(barrasDichas, nombre, kg)); aviso(`${nombre}: barra de ${num(enVista(kg), 1)} ${etiquetaPeso()}`); },
+    alCalculadora: (kg, nombre = null) => setCalculadora({ kg, nombre }),
     // (capítulo de esfuerzo) el «?» del teclado del esfuerzo
     alEscala: () => setEscala(true) };
   // (belleza 530 y 531, v0.298) «A lo que toca»: lleva la vista a la serie que toca (abre su ejercicio si está plegado),
@@ -1421,7 +1425,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       {escala && <HojaEscala alCerrar={() => setEscala(false)} />}
       {referencia.resultado && <ResultadoReferencia resultado={referencia.resultado} alCerrar={referencia.cerrar} alContestar={referencia.contestar} />}
       {calculadora && <Calculadora inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
-        discos={discosCon(discoMinimo)} alCerrar={() => setCalculadora(false)} />}
+        discos={discosCon(discoMinimo)} suya={calculadora.nombre ? barraDeEjercicio(calculadora.nombre, barrasDichas) : null} alBarra={calculadora.nombre ? (n) => teclado.alBarra(calculadora.nombre, n) : null} alCerrar={() => setCalculadora(false)} />}
       {ordenando && (
         <OrdenarSesion ejercicios={ejercicios} hechas={hechas} etiquetas={etiquetas} nombreDe={(x) => actualDe(x).nombre}
           alMover={(o) => cambiarOrden(o, { deshacer: false })}
@@ -1885,7 +1889,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       {/* (3/12/2026, técnica 1) desde «Es nuevo para ti»: su ficha, en «Técnica» */}
       {hoja === 'ficha-tecnica' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="tecnica" alCerrar={() => setHoja(null)} />}
       {hoja === 'tempo' && <Metronomo tempo={tempo} nombre={ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setHoja(null)} />}
-      {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} alCerrar={() => setHoja(null)} />}
+      {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} suya={teclado.barraDe(ej.nombre)} alCerrar={() => setHoja(null)} />}
     </article>
   );
 }

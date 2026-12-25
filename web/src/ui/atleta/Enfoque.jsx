@@ -3,12 +3,13 @@ import { notaRpe } from '../../logica/sonido.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Disco, useApp, Capa } from '../comunes.jsx';
 import { Placas } from '../Herramientas.jsx';
+import { barraDeEjercicio } from '../../logica/barras.js';
 import { pauta, num, mmss, textoSerie, trasSerie, duracionEstimada, NOMBRE_PRIORIDAD, textoObjetivo } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { Teclado, usarTecladoMovil } from './Teclado.jsx';
 import { pasoPeso, pideRpe, siguienteCampo, discosCon, tipoCarga } from '../../logica/teclado.js';
 import { zonaReps } from '../../logica/regla.js';
-import { enLibras, vista, pesoTxt, nombrePeso, barraVista } from '../../logica/unidades.js';
+import { enLibras, vista, pesoTxt, nombrePeso } from '../../logica/unidades.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { aNumero, problemaSerie, prepararEjercicio, NotaFijada, Temporizador, useAhora, prepararAudio } from './sesion-comun.jsx';
 import { Metronomo } from './Metronomo.jsx';
@@ -112,6 +113,7 @@ function EnfoquePantalla({
 
   const paso = pasoPeso({ nombre: info.ej.nombre, valor: aNumero(kg) ?? prop?.kg ?? 0, discoMinimo: teclado?.discoMinimo });
   const conRpe = prop?.rpe != null || pideRpe(info.prescripcion);
+  const suBarra = info.barra ? teclado?.barraDe?.(info.ej.nombre) ?? barraDeEjercicio(info.ej.nombre) : null;
   const dentroT = (el) => !!el && (el === refKg.current || el === refReps.current);
   const entrarT = (c) => (ev) => { if (app) setCampoT(c); else ev.currentTarget.select(); };
   const salirT = (ev) => {
@@ -243,7 +245,7 @@ function EnfoquePantalla({
             {info.prescripcion.carga_sugerida_kg == null && pesoAnterior(ultimas, numero) != null && (
               <div class="enfoque-anterior">La última vez, en esta serie: <b class="num">{pesoTxt(pesoAnterior(ultimas, numero), 2)}</b></div>
             )}
-            {info.barra && (aNumero(kg) ?? prop?.kg) > barraVista() && <div class="enfoque-discos"><Placas kg={aNumero(kg) ?? prop?.kg} discos={teclado ? discosCon(teclado.discoMinimo) : undefined} /></div>}
+            {suBarra?.kg && (aNumero(kg) ?? prop?.kg) > suBarra.kg && <div class="enfoque-discos"><Placas kg={aNumero(kg) ?? prop?.kg} barra={suBarra.kg} discos={teclado ? discosCon(teclado.discoMinimo) : undefined} /></div>}
             <div class="paso-grande">
               <span class="etq">Repeticiones</span>
               <button type="button" onClick={() => sumarReps(-1)} aria-label="Una repetición menos"><Icono n="menos" /></button>
@@ -286,7 +288,7 @@ function EnfoquePantalla({
           objetivo={prop?.rpe != null ? `RPE ${num(prop.rpe)}` : pa.esfuerzo} final={siguienteCampo(campoT, { conRpe }) === 'hecho' ? (previa ? 'guardar' : 'hecha') : null}
           alTexto={(t) => (campoT === 'kg' ? setKg(t) : setReps(t))} alRpe={(v) => setRpe(v)} alSiguiente={siguienteT} alCerrar={cerrarT}
           ancla={() => (campoT === 'reps' ? refReps.current : refKg.current)?.closest('.paso-grande')} dentro={dentroT}
-          barra={info.barra} discoMinimo={teclado.discoMinimo} alDisco={tipoCarga(info.ej.nombre) === 'discos' ? teclado.alDisco : null} lugar={teclado.lugar} alCalculadora={info.barra ? teclado.alCalculadora : null} alMovil={movilT} zona={zonaReps(e, prop)} alEscala={teclado.alEscala || null} />
+          barra={suBarra} alBarra={teclado.alBarra ? (n) => teclado.alBarra(info.ej.nombre, n) : null} discoMinimo={teclado.discoMinimo} alDisco={tipoCarga(info.ej.nombre) === 'discos' ? teclado.alDisco : null} lugar={teclado.lugar} alCalculadora={suBarra ? (n) => teclado.alCalculadora(n, info.ej.nombre) : null} alMovil={movilT} zona={zonaReps(e, prop)} alEscala={teclado.alEscala || null} />
       )}
       {metro && tempo && <Metronomo tempo={tempo} nombre={info.ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setMetro(false)} />}
       <footer class="enfoque-pie">

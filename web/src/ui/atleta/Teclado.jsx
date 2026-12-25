@@ -19,7 +19,8 @@ import { sonarFBE } from '../sonido.js';
 import { notaRpe } from '../../logica/sonido.js';
 import { num } from '../../logica/calculos.js';
 import { RPE_TECLADO, DISCOS_MINIMOS, pulsarTecla, sumarPaso, anuncioValor, discosCon } from '../../logica/teclado.js';
-import { enLibras, nombrePeso, barraVista, etiquetaPeso } from '../../logica/unidades.js';
+import { enLibras, nombrePeso, etiquetaPeso } from '../../logica/unidades.js';
+import { KG_BARRA, enVista } from '../../logica/barras.js';
 import { etiquetaRpeSobran, sobranDeRpe } from '../../logica/esencial.js';
 // (5/12/2026, belleza 6) el color de un esfuerzo, en el propio elemento: --esf con su paso de la escala (de 6 a 10). Va aquí
 // y no en un módulo compartido (partía el código en otro trozo); sin plantilla de texto, que el reparto de estilos lee como
@@ -68,7 +69,7 @@ const nombreDe = (c, porTiempo = false) => (c === 'kg' ? nombrePeso(undefined, {
 // serie), 'listo' (una serie ya hecha: Siguiente cierra; nunca la desmarca), 'guardar' (el modo enfoque, corrigiendo una
 // serie: la guarda) o null (hay otro campo después);
 // ancla: () => la fila (para subirla sobre el teclado); dentro(el): si el foco o el toque están en los campos de la fila;
-// barra: se carga con barra (discos por lado); discoMinimo, alDisco(d), lugar: el disco más pequeño de ese gimnasio;
+// barra: { clase, kg }, la suya (kg null: aún no ha dicho cuánto pesa) y alBarra(kg), para decirlo; discoMinimo, alDisco(d), lugar: el disco más pequeño de ese gimnasio;
 // alCalculadora(kg): abre la calculadora (discos por lado y 1RM). zona: [de, a], las repeticiones de tu pauta (en verde en
 // la regla). enCapa: en su capa de <body> (en la sesión) o dentro
 // de quien lo pinta (el modo enfoque, que es un diálogo modal: fuera de él, el lector de pantalla no lo vería).
@@ -77,13 +78,14 @@ export function Teclado(props) {
 }
 
 function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, serie = '', anterior = null, objetivo = null, final = null,
-  alTexto, alRpe, alSiguiente, alCerrar, ancla, dentro, barra = false, discoMinimo = 1.25, alDisco: alDiscoKg = null, lugar = 'gimnasio', alCalculadora = null, alMovil = null, clave = '', sobran = false, porTiempo = false, zona = null, alEscala = null }) {
+  alTexto, alRpe, alSiguiente, alCerrar, ancla, dentro, barra = null, alBarra = null, discoMinimo = 1.25, alDisco: alDiscoKg = null, lugar = 'gimnasio', alCalculadora = null, alMovil = null, clave = '', sobran = false, porTiempo = false, zona = null, alEscala = null }) {
   // (v0.112) en libras, los discos son los de libras (el más pequeño, 2,5 lb): sin elegir el disco más pequeño
   const alDisco = enLibras() ? null : alDiscoKg;
   const raiz = useRef(null);
   const [nuevo, setNuevo] = useState(true);
   const [anuncio, setAnuncio] = useState('');
   const [eligeDisco, setEligeDisco] = useState(false);
+  const [eligeBarra, setEligeBarra] = useState(false);
   const [entrada] = useState(() => Date.now() - ultimoCierre > 250);
   // Al abrir otro campo (o la misma fila otra vez), lo que se teclee sustituye a lo que hay
   useEffect(() => { setNuevo(true); setEligeDisco(false); }, [clave, campo]);
@@ -165,15 +167,26 @@ function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, s
       </div>
       {campo === 'kg' && (barra || alDisco) && (
         <div class="teclado-discos">
-          {barra && Number.isFinite(kgAhora) && kgAhora > barraVista() ? <Placas kg={kgAhora} discos={discosCon(discoMinimo)} /> : <span class="terciario mini">{barra ? `Barra de ${barraVista()} ${etiquetaPeso()}` : ''}</span>}
+          {barra?.kg && Number.isFinite(kgAhora) && kgAhora > barra.kg ? <Placas kg={kgAhora} barra={barra.kg} discos={discosCon(discoMinimo)} /> : <span class="terciario mini">{barra && !barra.kg ? 'Di cuánto pesa y salen los discos' : ''}</span>}
           <span class="teclado-discos-acc">
-            {alDisco && <button type="button" tabIndex={-1} class="teclado-chip" aria-expanded={eligeDisco ? 'true' : 'false'} onClick={() => setEligeDisco(!eligeDisco)}
+            {barra && alBarra && <button type="button" tabIndex={-1} class="teclado-chip" data-barra="" aria-expanded={eligeBarra ? 'true' : 'false'} onClick={() => { setEligeDisco(false); setEligeBarra(!eligeBarra); }}
+              aria-label={barra.kg ? `Barra de ${num(barra.kg, 1)} ${nombrePeso()}. Cambiar` : '¿Cuánto pesa la barra?'}>{barra.kg ? `Barra de ${num(barra.kg, 1)}` : '¿Qué barra?'}</button>}
+            {alDisco && <button type="button" tabIndex={-1} class="teclado-chip" aria-expanded={eligeDisco ? 'true' : 'false'} onClick={() => { setEligeBarra(false); setEligeDisco(!eligeDisco); }}
               aria-label={`Discos de ${num(discoMinimo, 2)}: tu disco más pequeño ${nombreLugar}, ${num(discoMinimo, 2)} kg. Cambiar`}>Discos de {num(discoMinimo, 2)}</button>}
             {alCalculadora && <button type="button" tabIndex={-1} class="teclado-chip" onClick={() => alCalculadora(Number.isFinite(kgAhora) ? kgAhora : null)} aria-label="Discos: abrir la calculadora de discos"><Icono n="calculadora" /> Discos</button>}
           </span>
         </div>
       )}
-      {campo === 'kg' && eligeDisco && alDisco ? (
+      {campo === 'kg' && eligeBarra && barra && alBarra ? (
+        <div class="teclado-elige-disco" role="group" aria-label="Lo que pesa la barra">
+          <span class="peq secundario">{barra.clase === 'olimpica' ? 'Lo que pesa la barra que usas en este ejercicio:' : 'Lo que pesa la tuya. Suele ir grabado en un extremo:'}</span>
+          <div class="teclado-rpe">
+            {KG_BARRA[barra.clase].map((n) => (
+              <button key={n} type="button" tabIndex={-1} class="tecla" aria-pressed={barra.kg === enVista(n) ? 'true' : 'false'} onClick={() => { tocar(); alBarra(n); setEligeBarra(false); }}>{num(enVista(n), 1)} {etiquetaPeso()}</button>
+            ))}
+          </div>
+        </div>
+      ) : campo === 'kg' && eligeDisco && alDisco ? (
         <div class="teclado-elige-disco" role="group" aria-label={`Tu disco más pequeño ${nombreLugar}`}>
           <span class="peq secundario">El disco más pequeño que tienes {nombreLugar} (los −/+ suben uno por lado):</span>
           <div class="teclado-rpe">

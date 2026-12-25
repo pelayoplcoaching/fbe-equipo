@@ -1,11 +1,13 @@
 // Comer fuera (v0.174, migración 079; aparte del arranque desde el 24/12/2026): la hoja de apuntarla y su pauta, según el tipo de sitio
-// (logica/fuera-sitios.js) o la cadena (logica/cadenas-fuera.js).
+// (logica/fuera-sitios.js), la cadena (logica/cadenas-fuera.js) o el súper, para comer sin cocinar (logica/super-fuera.js).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Hoja, Icono, Segmentos } from './comunes.jsx';
 import { NOMBRE_TOMA, ordenarTomas } from '../logica/comidas.js';
 import { pautaFuera, proteinaPorComida, FUERA_POR_SITIO, SITIOS_FUERA, sitioDeTexto, nombreDeSitio, esComidaPrincipal } from '../logica/platos.js';
 import { pautaDeSitio, CIERRE_FUERA } from '../logica/fuera-sitios.js';
 import { CADENAS, cadenaDeTexto, cadenaPorId, pautaDeCadena } from '../logica/cadenas-fuera.js';
+import { momentoDe, pautaDeSuper, superDeTexto, superPorId } from '../logica/super-fuera.js';
+import SUPER from '../datos/super.json';
 import { objetivoDelDia } from '../logica/nutricion.js';
 import { hoyISO } from '../logica/fechas.js';
 // (24/12/2026) la foto de cada plato de las cadenas (genéricas, sin marca: orientativas), con este trozo
@@ -44,12 +46,36 @@ function PautaCadena({ cadena, g, conKcal, atletaId }) {
   );
 }
 
+// (25/12/2026) Lo que se puede coger en un súper sin cocinar: primero una propuesta entera y después la lista, para elegir. Con las cifras
+// por la misma puerta que las cadenas
+function PautaSuper({ s, toma, g, conKcal, atletaId }) {
+  const { api } = useApp();
+  const tca = useCarga(() => (conKcal && api.esencialTca ? api.esencialTca(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId, conKcal]);
+  const cifras = conKcal && !tca.cargando && tca.datos !== true;
+  const p = pautaDeSuper(s, { momento: momentoDe(toma), cifras, g, visto: SUPER.visto }), j = p.juntos;
+  return (
+    <section class="panel panel-pad pila-s pauta-fuera cad-super" aria-labelledby="pauta-fuera-t">
+      <h3 id="pauta-fuera-t" class="h-panel">{p.titulo}</h3>
+      <div class="cad-juntos"><p class="peq"><b>Si no quieres pensar:</b></p>
+        <ul class="cad-cosas">{j.cosas.map((x) => <li key={x.nombre}>{x.nombre}: <span class="secundario">{x.racion}</span></li>)}<li>{j.con}</li></ul>
+        {j.kcal != null && <p class="cad-cifra">{cifra(j)}, <span class="terciario">sin contar {j.sin}</span></p>}</div>
+      <p class="peq">O elige. Lo que más proteína lleva para lo que suma:</p>
+      <ul class="cad-lista">{p.xs.map((x) => (
+        <li key={x.nombre} class="cad-fila"><span class="cad-plato"><span class="cad-nombre">{x.nombre}{x.sinCarne && toma !== 'desayuno' && momentoDe(toma) === 'c' && <span class="cad-sin">sin carne</span>}</span>
+          <span class="cad-cifra">{x.kcal != null ? <>{cifra(x)} · <span class="terciario">{x.racion}</span></> : x.racion}</span></span></li>))}</ul>
+      <p class="mini terciario">Su marca: {p.marca}. No está todo lo que venden. {p.fuente} <a href="https://es.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts<span class="sr"> (se abre fuera de la app)</span></a>.</p>
+    </section>
+  );
+}
+
 // La pauta corta de comer fuera (en la hoja de apuntarla y al abrir esa comida). sitio: el tipo de sitio elegido; cadena: la elegida;
 // texto: lo escrito al apuntarla (de ahí salen los dos al abrirla después)
-export function PautaFuera({ toma, plan = null, tomas = [], sitio = null, cadena = null, texto = null, atletaId = null }) {
+export function PautaFuera({ toma, plan = null, tomas = [], sitio = null, cadena = null, elSuper = null, texto = null, atletaId = null }) {
   const { atleta } = useApp();
   const elSitio = FUERA_POR_SITIO ? (sitio || sitioDeTexto(texto)) : null;
   const o = objetivoDelDia(plan, true), g = proteinaPorComida(o?.proteina, tomas);
+  const s = elSuper || superDeTexto(SUPER.supers, texto);
+  if (s) return <PautaSuper s={s} toma={toma} g={g} conKcal={!!o?.kcal} atletaId={atletaId || atleta?.id} />;
   const c = esComidaPrincipal(toma) ? cadena || cadenaDeTexto(texto) : null;
   if (c) return <PautaCadena cadena={c} g={g} conKcal={!!o?.kcal} atletaId={atletaId || atleta?.id} />;
   const p = pautaFuera({ toma, proteina: g, sitio: elSitio, deSitio: pautaDeSitio });
@@ -61,7 +87,7 @@ export function PautaFuera({ toma, plan = null, tomas = [], sitio = null, cadena
   );
 }
 
-const SITIOS = [...SITIOS_FUERA, ['cadena', 'Una cadena']];
+const SITIOS = [...SITIOS_FUERA, ['cadena', 'Una cadena'], ['super', 'Un súper']];
 // Comer fuera: la pauta y el botón de apuntarla (cuenta como hecha)
 export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = null, alCerrar, alGuardado }) {
   const { api, aviso, atleta: yo } = useApp();
@@ -73,12 +99,15 @@ export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = nul
   const [idCadena, setIdCadena] = useState(null);
   const conSitios = FUERA_POR_SITIO && esComidaPrincipal(laToma);
   const cadena = conSitios && sitio === 'cadena' ? cadenaPorId(idCadena) : null;
+  // (25/12/2026) el súper vale para cualquier comida del día: es comer sin cocina
+  const [idSuper, setIdSuper] = useState(null);
+  const elSuper = sitio === 'super' ? superPorId(SUPER.supers, idSuper) : null;
   const [ocupado, una] = useUnaVez();
   // Un día que aún no ha llegado se apunta sin hacer (la marcará ese día)
   const futura = fecha > hoyISO();
   const guardar = () => una(async () => {
     try {
-      await api.apuntarFuera(atletaId, { fecha, toma: laToma, texto: texto.trim() || (conSitios && (cadena?.nombre || nombreDeSitio(sitio))) || '', hecho: !futura });
+      await api.apuntarFuera(atletaId, { fecha, toma: laToma, texto: texto.trim() || (sitio === 'super' ? elSuper?.nombre || 'Del súper' : conSitios && (cadena?.nombre || nombreDeSitio(sitio))) || '', hecho: !futura });
       aviso(futura ? 'Apuntada en tu menú' : 'Apuntada: cuenta como hecha', 'ok');
       alGuardado?.(); alCerrar();
     } catch (e) { aviso(e.message, 'error'); }
@@ -87,10 +116,12 @@ export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = nul
     <Hoja titulo="Como fuera" alCerrar={alCerrar}>
       <div class="pila">
         {opciones.length > 1 && <Segmentos etiqueta="Qué comida es" clase="plato-tomas" opciones={opciones.map((t) => [t, NOMBRE_TOMA[t]])} valor={laToma} alCambiar={(v) => v && setLaToma(v)} />}
-        {conSitios && <Segmentos etiqueta="Qué tipo de sitio es" clase="plato-tomas plato-sitios" opciones={SITIOS} valor={sitio} alCambiar={(v) => setSitio(v || null)} />}
+        {conSitios ? <Segmentos etiqueta="Qué tipo de sitio es" clase="plato-tomas plato-sitios" opciones={SITIOS} valor={sitio} alCambiar={(v) => setSitio(v || null)} />
+          : <button type="button" class="btn" onClick={() => setSitio(sitio === 'super' ? null : 'super')}>{sitio === 'super' ? 'No es del súper' : 'Coger algo en un súper'}</button>}
+        {sitio === 'super' && <Segmentos etiqueta="Qué súper es" clase="plato-tomas plato-sitios" opciones={SUPER.supers.map((x) => [x.id, x.nombre])} valor={idSuper} alCambiar={(v) => setIdSuper(v || null)} />}
         {conSitios && sitio === 'cadena' && <Segmentos etiqueta="Qué cadena es" clase="plato-tomas plato-sitios" opciones={CADENAS.map((c) => [c.id, c.nombre])} valor={idCadena} alCambiar={(v) => setIdCadena(v || null)} />}
         {conSitios && sitio === 'cadena' && !cadena && hayImagen('cadenas-cabecera') && <span class="cad-bandeja" aria-hidden="true"><Imagen id="cadenas-cabecera" tamanos="(min-width: 700px) 600px, 100vw" inmediata /></span>}
-        <PautaFuera toma={laToma} plan={plan} tomas={tomas} sitio={conSitios && sitio !== 'cadena' ? sitio : null} cadena={cadena} atletaId={atletaId} />
+        <PautaFuera toma={laToma} plan={plan} tomas={tomas} sitio={conSitios && sitio !== 'cadena' && sitio !== 'super' ? sitio : null} cadena={cadena} elSuper={elSuper} atletaId={atletaId} />
         <label class="campo"><span class="etq">Dónde o qué <span class="terciario">(si quieres)</span></span>
           <input class="entrada" maxLength={120} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Cena con amigos, menú del día, boda…" /></label>
         <button type="button" class="btn btn-primario" disabled={ocupado} onClick={guardar}><Icono n="hecho" /> {futura ? 'Apuntarla en el menú' : 'Apuntarla como hecha'}</button>

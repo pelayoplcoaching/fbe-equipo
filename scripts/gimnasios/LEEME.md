@@ -10,6 +10,12 @@ Cómo se hace la lista de `web/gimnasios/` (24/12/2026). No hay datos de atletas
    lista de webs por leer. Al rehacerla, `ANTES=<el buscar-….json de antes>` conserva las claves: el gimnasio que eligió cada atleta
    sigue siendo el mismo. Borra la versión anterior y pone la fecha en `web/src/datos/gimnasios-version.json`.
 3. **Mapa**: `GEO=… node scripts/gimnasios/mapa.mjs` (solo si cambian los trazos).
+4. **Parques y pistas** (25/12/2026): paso `parques` en la rama `gimnasios` (OpenStreetMap; si contesta «429», esperar un rato y repetir: lo
+   que falla deja lo de antes) y aquí `GEO=… node scripts/gimnasios/parques.mjs <gimnasios-datos/parques> <aaaammdd>`; la fecha va en `fuera`,
+   en `web/src/datos/gimnasios-version.json`, y se borra el `fuera-….json` anterior. Solo dice «Barras» donde el mapa lo dice; «Vuelta de
+   unos 400 m», por lo que mide la pista de punta a punta.
+
+El paso `super` recoge los productos de los supermercados (Open Food Facts): lo usa `scripts/super/elegir.py`.
 
 Quién manda: la web de la cadena, luego lo copiado a mano (`a-mano.json`), All the Places, OpenStreetMap y Overture. Las marcas, las que
 han comprado a otras y cuáles dan su lista entera, en `marcas.mjs`; lo que cada cadena dice tener en todos sus clubes, con su página, en

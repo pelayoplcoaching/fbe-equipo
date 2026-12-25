@@ -178,3 +178,8 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 .producto-mini { width: 44px; height: 44px; flex: none; border-radius: var(--r-s); object-fit: cover; background: var(--color-imagen, var(--hoja-2)); }
 .producto-fila-txt { flex: 1; min-width: 0; }
 .producto-foto.producto-foto-ilu { object-fit: cover; background: var(--color-imagen, var(--hoja-2)); }
+/* (25/12/2026) El super: la propuesta entera, delante de la lista */
+.cad-juntos:not(#n) { display: grid; gap: var(--esp-4); padding: var(--esp-12); border-radius: var(--r-14); background: var(--morado-suave); }
+.cad-juntos:not(#n) p { margin: 0; }
+.cad-super:not(#n) .cad-cifra { white-space: normal; overflow-wrap: anywhere; }
+.cad-cosas:not(#n) { margin: 0; padding-inline-start: var(--esp-18); display: grid; gap: var(--esp-2); overflow-wrap: anywhere; }

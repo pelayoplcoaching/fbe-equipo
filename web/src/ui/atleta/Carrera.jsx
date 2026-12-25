@@ -29,6 +29,7 @@ import { esPorSuCuenta, sinTuCoach } from '../../logica/esencial.js';
 import { pautaDeCarrera, leerSemaforo, guardarSemaforo } from './carrera-pauta.js';
 // (1.0.5, punto 9) FBE Esencial: su salida de la semana y dejar el plan (aparte, fuera del arranque)
 const SalidaEsencial = perezoso(() => import('./CarreraEsencial.jsx'), 'SalidaEsencial', { mientras: null });
+const HojaEntrenarFuera = perezoso(() => import('../EntrenarFuera.jsx'), 'HojaEntrenarFuera', { mientras: null });
 const DejarCarrera = perezoso(() => import('./CarreraEsencial.jsx'), 'DejarCarrera', { mientras: null });
 
 const DIA_CORTO = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 7: 'D' };
@@ -56,6 +57,8 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
   // (v0.224) el modo guiado: tramo a tramo, con la voz y el cronómetro (no en ámbar: hoy va suave y sin series)
   const [guia, setGuia] = useState(false);
   const guiable = !completada && !ambar && tramosGuiados(pauta).length > 1;
+  // (25/12/2026) para las series y los tests, dónde hay una pista de atletismo
+  const [pistas, setPistas] = useState(false), dePista = !completada && !ambar && ['calidad', 'test'].includes(pauta.tipo);
   return (
     <div class="detalle-carrera pila-s">
       <div class="fila-envolver">
@@ -69,6 +72,8 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
       <ListaPartes partes={pauta.partes || []} zonas={zonas} ambar={ambar && !completada} />
       {guiable && <button type="button" class="btn btn-peq gser-abrir" onClick={() => setGuia(true)} aria-haspopup="dialog"><Icono n="intervalos" /> Guiarme por las partes</button>}
       {!completada && <AlReloj pauta={pauta} perfil={carrera.datos?.perfil || null} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.titulo ? ` · ${pauta.titulo}` : ''}` : 'Tu salida'} />}
+      {dePista && <button type="button" class="btn btn-peq gser-abrir" onClick={() => setPistas(true)} aria-haspopup="dialog"><Icono n="ubicacion" /> Buscar una pista de atletismo</button>}
+      {pistas && <HojaEntrenarFuera inicial="pistas" alCerrar={() => setPistas(false)} />}
       {guia && <GuiaCarrera pauta={pauta} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.zona ? ` · ${textoZona(pauta.zona, pauta.zona_hasta, null)}` : ''}` : 'Tu sesión'} alCerrar={() => setGuia(false)} />}
       {!completada && !hecho && (
         <div class="semaforo-carrera pila-s" role="group" aria-labelledby={`sem-${sesionId}`}>
