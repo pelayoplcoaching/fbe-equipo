@@ -665,10 +665,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/bic-curl-maquina--inicio-192.a9e50994.webp",
-      "512": "imagenes/posicion/bic-curl-maquina--inicio-512.f6ff789b.webp"
+      "192": "imagenes/posicion/bic-curl-maquina--inicio-192.e6b6191d.webp",
+      "512": "imagenes/posicion/bic-curl-maquina--inicio-512.fb7d9def.webp"
     },
-    "color": "#473477"
+    "color": "#473475"
   },
   "bic-curl-martillo--inicio": {
     "proporcion": [
@@ -962,10 +962,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/cua-pendulum-squat--inicio-192.b3214043.webp",
-      "512": "imagenes/posicion/cua-pendulum-squat--inicio-512.139aad19.webp"
+      "192": "imagenes/posicion/cua-pendulum-squat--inicio-192.75f4c557.webp",
+      "512": "imagenes/posicion/cua-pendulum-squat--inicio-512.74753bde.webp"
     },
-    "color": "#3c2d63"
+    "color": "#3c2868"
   },
   "cua-pistol--final": {
     "proporcion": [
@@ -1028,10 +1028,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/cua-prensa-unilateral--inicio-192.ec38a01a.webp",
-      "512": "imagenes/posicion/cua-prensa-unilateral--inicio-512.c79b0bc2.webp"
+      "192": "imagenes/posicion/cua-prensa-unilateral--inicio-192.fab540bd.webp",
+      "512": "imagenes/posicion/cua-prensa-unilateral--inicio-512.33883d4b.webp"
     },
-    "color": "#4a2d7f"
+    "color": "#492c7e"
   },
   "cua-sentadilla-a-un-banco--inicio": {
     "proporcion": [
@@ -1594,6 +1594,17 @@
     },
     "color": "#412b6d"
   },
+  "cue-extension-disco--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/cue-extension-disco--inicio-192.5a47bc10.webp",
+      "512": "imagenes/posicion/cue-extension-disco--inicio-512.bb026e09.webp"
+    },
+    "color": "#3f2b6c"
+  },
   "cue-flexion-disco--inicio": {
     "proporcion": [
       1,
@@ -1831,10 +1842,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/del-laterales-sentado--inicio-192.0c847bad.webp",
-      "512": "imagenes/posicion/del-laterales-sentado--inicio-512.d38893f9.webp"
+      "192": "imagenes/posicion/del-laterales-sentado--inicio-192.62101f0d.webp",
+      "512": "imagenes/posicion/del-laterales-sentado--inicio-512.48c2bf7d.webp"
     },
-    "color": "#43336b"
+    "color": "#44346b"
   },
   "del-laterales-tumbado-inclinado--final": {
     "proporcion": [
@@ -2128,10 +2139,21 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/del-viking-press--inicio-192.25625315.webp",
-      "512": "imagenes/posicion/del-viking-press--inicio-512.5e583b1d.webp"
+      "192": "imagenes/posicion/del-viking-press--inicio-192.d9e4deca.webp",
+      "512": "imagenes/posicion/del-viking-press--inicio-512.8480a958.webp"
     },
-    "color": "#432e6e"
+    "color": "#432d6e"
+  },
+  "esp-dominadas-asistidas-goma--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-dominadas-asistidas-goma--final-192.bcda9a5a.webp",
+      "512": "imagenes/posicion/esp-dominadas-asistidas-goma--final-512.acd8b1b4.webp"
+    },
+    "color": "#382769"
   },
   "esp-dominadas-asistidas-maquina--inicio": {
     "proporcion": [
@@ -2144,16 +2166,27 @@
     },
     "color": "#3e2e65"
   },
+  "esp-dominadas-excentricas--final": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-dominadas-excentricas--final-192.4f1037da.webp",
+      "512": "imagenes/posicion/esp-dominadas-excentricas--final-512.3cd87723.webp"
+    },
+    "color": "#3a2a68"
+  },
   "esp-dominadas-neutras--inicio": {
     "proporcion": [
       1,
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/esp-dominadas-neutras--inicio-192.66317aab.webp",
-      "512": "imagenes/posicion/esp-dominadas-neutras--inicio-512.28ef88f1.webp"
+      "192": "imagenes/posicion/esp-dominadas-neutras--inicio-192.112a481d.webp",
+      "512": "imagenes/posicion/esp-dominadas-neutras--inicio-512.b962b981.webp"
     },
-    "color": "#392a5e"
+    "color": "#3a2c5d"
   },
   "esp-dominadas-pronas--inicio": {
     "proporcion": [
@@ -2375,6 +2408,17 @@
     },
     "color": "#3d2070"
   },
+  "esp-pullover-maquina--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-pullover-maquina--inicio-192.d02f2878.webp",
+      "512": "imagenes/posicion/esp-pullover-maquina--inicio-512.53527298.webp"
+    },
+    "color": "#4a3675"
+  },
   "esp-pullover-polea-cuerda--inicio": {
     "proporcion": [
       1,
@@ -2484,6 +2528,17 @@
       "512": "imagenes/posicion/esp-remo-goma-sentado--inicio-512.2250ecaa.webp"
     },
     "color": "#482f7a"
+  },
+  "esp-remo-invertido-multipower--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-invertido-multipower--inicio-192.ddc70db2.webp",
+      "512": "imagenes/posicion/esp-remo-invertido-multipower--inicio-512.e5b4c3d3.webp"
+    },
+    "color": "#3b2961"
   },
   "esp-remo-kettlebell--inicio": {
     "proporcion": [
@@ -2601,10 +2656,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-192.9f357cb0.webp",
-      "512": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-512.22a6382e.webp"
+      "192": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-192.24b5bb4a.webp",
+      "512": "imagenes/posicion/esp-remo-unilateral-maquina--inicio-512.168e3297.webp"
     },
-    "color": "#4f397b"
+    "color": "#50397b"
   },
   "esp-seal-row--inicio": {
     "proporcion": [
@@ -2792,6 +2847,17 @@
       "512": "imagenes/posicion/glu-abduccion-goma-sentado--inicio-512.f3d61ed4.webp"
     },
     "color": "#3b236a"
+  },
+  "glu-abduccion-polea--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-abduccion-polea--inicio-192.da79cb17.webp",
+      "512": "imagenes/posicion/glu-abduccion-polea--inicio-512.85220dd2.webp"
+    },
+    "color": "#392267"
   },
   "glu-abduccion-tumbado--final": {
     "proporcion": [
@@ -3178,6 +3244,17 @@
     },
     "color": "#392866"
   },
+  "glu-reverse-hyper-banco--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/glu-reverse-hyper-banco--inicio-192.33fc72eb.webp",
+      "512": "imagenes/posicion/glu-reverse-hyper-banco--inicio-512.bc352758.webp"
+    },
+    "color": "#3a2765"
+  },
   "glu-reverse-hyper-maquina--inicio": {
     "proporcion": [
       1,
@@ -3243,6 +3320,17 @@
       "512": "imagenes/posicion/glu-zancadas-atras-deficit--inicio-512.7fb5e57c.webp"
     },
     "color": "#38226a"
+  },
+  "isq-buenos-dias--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/isq-buenos-dias--inicio-192.e6895ae0.webp",
+      "512": "imagenes/posicion/isq-buenos-dias--inicio-512.3d07f893.webp"
+    },
+    "color": "#3c2c63"
   },
   "isq-buenos-dias-barra--final": {
     "proporcion": [
@@ -3706,6 +3794,17 @@
     },
     "color": "#3f2279"
   },
+  "lum-hiperextensiones-horizontal--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/lum-hiperextensiones-horizontal--inicio-192.8ac0416a.webp",
+      "512": "imagenes/posicion/lum-hiperextensiones-horizontal--inicio-512.e84acd6a.webp"
+    },
+    "color": "#3e1d78"
+  },
   "lum-superman--final": {
     "proporcion": [
       1,
@@ -3760,6 +3859,17 @@
       "512": "imagenes/posicion/pec-aperturas-polea-tumbado--final-512.e3a38e97.webp"
     },
     "color": "#4a3373"
+  },
+  "pec-cruce-inclinado-polea-baja--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/pec-cruce-inclinado-polea-baja--inicio-192.42ccb31f.webp",
+      "512": "imagenes/posicion/pec-cruce-inclinado-polea-baja--inicio-512.5eab3ffe.webp"
+    },
+    "color": "#463370"
   },
   "pec-cruce-media-altura--inicio": {
     "proporcion": [
