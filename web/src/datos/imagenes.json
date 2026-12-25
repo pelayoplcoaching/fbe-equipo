@@ -447,8 +447,8 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/adu-maquina-sentado-192.7864010e.webp",
-      "512": "imagenes/ejercicio/adu-maquina-sentado-512.c3a65775.webp"
+      "192": "imagenes/ejercicio/adu-maquina-sentado-192.6ee8eab6.webp",
+      "512": "imagenes/ejercicio/adu-maquina-sentado-512.db603d46.webp"
     },
     "color": "#4a3a78"
   },
@@ -876,10 +876,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/bic-curl-arana-192.6bd209f5.webp",
-      "512": "imagenes/ejercicio/bic-curl-arana-512.11294c9e.webp"
+      "192": "imagenes/ejercicio/bic-curl-arana-192.42cd8b1b.webp",
+      "512": "imagenes/ejercicio/bic-curl-arana-512.e41e2efe.webp"
     },
-    "color": "#413465"
+    "color": "#3f3166"
   },
   "bic-curl-arrastre": {
     "proporcion": [
@@ -2436,10 +2436,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/cua-prensa-unilateral-192.2a199b2e.webp",
-      "512": "imagenes/ejercicio/cua-prensa-unilateral-512.bc3d45c2.webp"
+      "192": "imagenes/ejercicio/cua-prensa-unilateral-192.279b15c7.webp",
+      "512": "imagenes/ejercicio/cua-prensa-unilateral-512.876d91e9.webp"
     },
-    "color": "#4a2d7d"
+    "color": "#492c7d"
   },
   "cua-sentadilla-a-un-banco": {
     "proporcion": [
@@ -3432,10 +3432,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/esp-dominadas-asistidas-goma-192.91658965.webp",
-      "512": "imagenes/ejercicio/esp-dominadas-asistidas-goma-512.cd71b57d.webp"
+      "192": "imagenes/ejercicio/esp-dominadas-asistidas-goma-192.fc294ec3.webp",
+      "512": "imagenes/ejercicio/esp-dominadas-asistidas-goma-512.5da73c03.webp"
     },
-    "color": "#3c2c61"
+    "color": "#382768"
   },
   "esp-dominadas-asistidas-maquina": {
     "proporcion": [
@@ -3454,10 +3454,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/esp-dominadas-excentricas-192.aa74bca6.webp",
-      "512": "imagenes/ejercicio/esp-dominadas-excentricas-512.40a61949.webp"
+      "192": "imagenes/ejercicio/esp-dominadas-excentricas-192.e605fbda.webp",
+      "512": "imagenes/ejercicio/esp-dominadas-excentricas-512.a26d3825.webp"
     },
-    "color": "#392a5c"
+    "color": "#3c2c69"
   },
   "esp-dominadas-neutras": {
     "proporcion": [
@@ -3806,10 +3806,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/esp-remo-invertido-multipower-192.f6140788.webp",
-      "512": "imagenes/ejercicio/esp-remo-invertido-multipower-512.bf5321a8.webp"
+      "192": "imagenes/ejercicio/esp-remo-invertido-multipower-192.984dafac.webp",
+      "512": "imagenes/ejercicio/esp-remo-invertido-multipower-512.b4e54b7e.webp"
     },
-    "color": "#3b2c60"
+    "color": "#3d2b62"
   },
   "esp-remo-kettlebell": {
     "proporcion": [
@@ -4123,10 +4123,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/gem-prensa-192.d54219ae.webp",
-      "512": "imagenes/ejercicio/gem-prensa-512.6db352f2.webp"
+      "192": "imagenes/ejercicio/gem-prensa-192.47bc1844.webp",
+      "512": "imagenes/ejercicio/gem-prensa-512.0265374e.webp"
     },
-    "color": "#46366c"
+    "color": "#46346f"
   },
   "gem-prensa-unilateral": {
     "proporcion": [
@@ -4134,10 +4134,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/gem-prensa-unilateral-192.e99c4e17.webp",
-      "512": "imagenes/ejercicio/gem-prensa-unilateral-512.502865c7.webp"
+      "192": "imagenes/ejercicio/gem-prensa-unilateral-192.7fab6b2a.webp",
+      "512": "imagenes/ejercicio/gem-prensa-unilateral-512.dbe5d3e5.webp"
     },
-    "color": "#47366c"
+    "color": "#46346a"
   },
   "gem-sentado-maquina": {
     "proporcion": [
@@ -4255,10 +4255,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/glu-abduccion-polea-192.8b55a27a.webp",
-      "512": "imagenes/ejercicio/glu-abduccion-polea-512.12e44c92.webp"
+      "192": "imagenes/ejercicio/glu-abduccion-polea-192.f9c071b5.webp",
+      "512": "imagenes/ejercicio/glu-abduccion-polea-512.cc8d61ee.webp"
     },
-    "color": "#3c2668"
+    "color": "#392266"
   },
   "glu-abduccion-tumbado": {
     "proporcion": [
@@ -5722,10 +5722,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/isq-buenos-dias-192.cc5f259c.webp",
-      "512": "imagenes/ejercicio/isq-buenos-dias-512.8a152676.webp"
+      "192": "imagenes/ejercicio/isq-buenos-dias-192.5c3f60e5.webp",
+      "512": "imagenes/ejercicio/isq-buenos-dias-512.004366b1.webp"
     },
-    "color": "#453667"
+    "color": "#3f2e65"
   },
   "isq-buenos-dias-barra": {
     "proporcion": [
@@ -7064,10 +7064,10 @@
       1
     ],
     "archivos": {
-      "192": "imagenes/ejercicio/pec-cruce-inclinado-polea-baja-192.eec4592a.webp",
-      "512": "imagenes/ejercicio/pec-cruce-inclinado-polea-baja-512.1f3d8184.webp"
+      "192": "imagenes/ejercicio/pec-cruce-inclinado-polea-baja-192.77613f64.webp",
+      "512": "imagenes/ejercicio/pec-cruce-inclinado-polea-baja-512.f602abc0.webp"
     },
-    "color": "#4a3771"
+    "color": "#493472"
   },
   "pec-cruce-media-altura": {
     "proporcion": [

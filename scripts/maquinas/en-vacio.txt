@@ -1,0 +1,115 @@
+# Lo que pesa cada máquina de discos sin discos (la palanca, el carro o la barra guiada), según su marca. unir.mjs lo pone en la lista.
+# Leído el 24/12/2026 en la ficha de cada modelo: «Starting Resistance» (Hammer Strength, Life Fitness), «Resistencia inicial» (Matrix),
+# «Starting Weight» (Precor) y las dos que lo dicen de Nautilus. Los kilos son los que escribe la marca; las libras, para comprobarlos.
+#   clave | kilos (o de-a) | libras | «brazo», si la marca lo da por brazo, o de qué depende
+# Fuera a propósito: Abdominal Oblique Crunch de Hammer (suma el 10 % del peso de quien la usa) y Assisted Nordic Ham (es una ayuda).
+# En las fichas miradas de Bodytone, BH y gym80 no sale. De Life Fitness no lo dan cinco; de Matrix, siete (y de otras cuatro, pl75, pl76, pl81 y
+# pl82, la ficha llegó sin datos); de Nautilus, casi ninguna. Technogym y Panatta no dejan leer su web a un programa.
+hammer-smith-machine | 13.6 | 30
+hammer-plate-loaded-belt-squat | 28-34 | 62-76 | según el anclaje
+hammer-plate-loaded-hack-squat | 57 | 125 | brazo
+hammer-plate-loaded-linear-leg-press | 53 | 118
+hammer-plate-loaded-leg-press | 9.5 | 21
+hammer-plate-loaded-iso-lateral-horizontal-bench-press | 8.2 | 18 | brazo
+lifefitness-plate-loaded-linear-leg-press | 47 | 103
+hammer-plate-loaded-super-squat-press | 29 | 65 | brazo
+hammer-plate-loaded-4-way-neck | 0.9 | 2
+hammer-plate-loaded-combo-decline | 0.9 | 2
+hammer-plate-loaded-glute-drive | 20 | 45
+hammer-plate-loaded-glute-ham-reverse-hyper | 3 | 6.5 | brazo
+hammer-plate-loaded-gripper | 6.3 | 14 | brazo
+hammer-plate-loaded-ground-base-combo-incline | 0.5 | 1 | brazo
+hammer-plate-loaded-ground-base-jammer | 3.6 | 8 | brazo
+hammer-plate-loaded-ground-base-multi-squat | 20 | 45
+hammer-plate-loaded-iso-lateral-bench-press | 3.2 | 7 | brazo
+hammer-plate-loaded-iso-lateral-chest-back | 3 | 7 | brazo
+hammer-plate-loaded-iso-lateral-d-y-row | 1.4 | 3 | brazo
+hammer-plate-loaded-iso-lateral-decline-chest-press | 3 | 6 | brazo
+hammer-plate-loaded-iso-lateral-front-lat-pulldown | 0.5 | 1 | brazo
+hammer-plate-loaded-iso-lateral-high-row | 0.9 | 2 | brazo
+hammer-plate-loaded-iso-lateral-incline-press | 3.6 | 8 | brazo
+hammer-plate-loaded-iso-lateral-kneeling-leg-curl | 3.6 | 8 | brazo
+hammer-plate-loaded-iso-lateral-leg-curl | 0.9 | 2 | brazo
+hammer-plate-loaded-iso-lateral-leg-extension | 1.8 | 4 | brazo
+hammer-plate-loaded-iso-lateral-leg-press | 6.3 | 14
+hammer-plate-loaded-iso-lateral-low-row | 3.6 | 8 | brazo
+hammer-plate-loaded-iso-lateral-row | 5.4 | 12 | brazo
+hammer-plate-loaded-iso-lateral-shoulder-press | 4.5 | 10 | brazo
+hammer-plate-loaded-iso-lateral-super-incline-press | 5 | 11 | brazo
+hammer-plate-loaded-iso-lateral-t-bar-row | 10 | 23 | brazo
+hammer-plate-loaded-iso-lateral-wide-chest | 0.9 | 2
+hammer-plate-loaded-iso-lateral-wide-pulldown | 0.9 | 2 | brazo
+hammer-plate-loaded-lateral-raise | 0.5 | 1 | brazo
+hammer-plate-loaded-leg-extension | 1.8 | 4 | brazo
+hammer-plate-loaded-pendulum-x-squat | 37 | 81 | brazo
+hammer-plate-loaded-pullover | 8.2 | 18
+hammer-plate-loaded-reverse-v-squat | 34 | 75 | brazo
+hammer-plate-loaded-seated-biceps | 2 | 4
+hammer-plate-loaded-seated-calf-raise | 27 | 60
+hammer-plate-loaded-seated-dip | 2 | 4 | brazo
+hammer-plate-loaded-seated-leg-curl | 1 | 3
+hammer-plate-loaded-seated-standing-shrug | 11 | 25
+hammer-plate-loaded-squat-high-pull | 5 | 12 | brazo
+hammer-plate-loaded-squat-lunge | 20 | 45
+hammer-plate-loaded-super-fly | 6.3 | 14 | brazo
+hammer-plate-loaded-super-horizontal-calf | 9.1 | 20
+hammer-plate-loaded-t-bar-row | 18 | 40
+hammer-plate-loaded-tibia-dorsi-flexion | 1.4 | 3
+hammer-plate-loaded-v-squat | 25 | 54
+hammer-plate-loaded-vertical-smith-machine | 13.6 | 30
+hammer-plate-loaded-combo-twist | 3.6 | 8 | brazo
+hammer-plate-loaded-ground-base-twist-left | 5 | 12 | brazo
+hammer-plate-loaded-twist-right | 5 | 12 | brazo
+lifefitness-smith-machine | 9 | 20
+lifefitness-plate-loaded-decline-chest-press | 3 | 6 | brazo
+lifefitness-plate-loaded-high-row | 1 | 3
+lifefitness-plate-loaded-incline-press | 5 | 11 | brazo
+lifefitness-plate-loaded-kneeling-leg-curl | 3 | 6 | brazo
+lifefitness-plate-loaded-pulldown | 4.5 | 10 | brazo
+lifefitness-plate-loaded-shoulder-press | 4.5 | 10 | brazo
+matrix-mg-pl36 | 20.4 | 45
+matrix-mg-pl71 | 47.6 | 105
+matrix-mg-pl70 | 75.7 | 167
+matrix-mg-pl62 | 11.3 | 25
+matrix-mg-pl12 | 6.8 | 15
+matrix-mg-pl78 | 22.7 | 50
+matrix-mg-pl37 | 2.3 | 5
+matrix-mg-pl38 | 5.4 | 12
+matrix-mg-pl80 | 55 | 120
+matrix-mg-pl73 | 13.5 | 30
+matrix-mg-pl34 | 11.3 | 25
+matrix-mg-pl23 | 5.4 | 12
+matrix-mg-pl14 | 5.4 | 12
+matrix-mg-pl72 | 6.8 | 15
+matrix-mg-pl77 | 11.3 | 25
+matrix-mg-pl35 | 20.4 | 45
+matrix-mg-pl79 | 16.3 | 36
+matrix-mg-pl22 | 4.5 | 10
+matrix-mg-pl41 | 13.5 | 30
+matrix-mg-pl21 | 3.2 | 7
+matrix-mg-pl13 | 4.5 | 10
+matrix-mg-pl15 | 6.8 | 15
+matrix-mg-405 | 7 | 15
+precor-dpl0601 | 62 | 136
+precor-dpl0603 | 40 | 89
+precor-dpl0520 | 5.4 | 12
+precor-dpl0616 | 11 | 25
+precor-dpl0540 | 5.5 | 12
+precor-dpl0543 | 5.5 | 12
+precor-dpl0311 | 18 | 40
+precor-dpl0541 | 5.5 | 12
+precor-dpl0561 | 5 | 11
+precor-dpl0560 | 5.9 | 13
+precor-dpl0308 | 6.5 | 15
+precor-dpl0305 | 2.5 | 5
+precor-dpl0521 | 3.6 | 8
+precor-dpl0309 | 4.5 | 10
+precor-dpl0550 | 4.5 | 10
+precor-dpl0802 | 16 | 35
+precor-dpl0624 | 18 | 40
+precor-dpl0562 | 46-66 | 102-145 | según hacia dónde te pongas
+precor-glutebuilder-belt-squat-step-up | 15 | 33.5
+precor-glutebuilder-glute-press | 18 | 40
+precor-glutebuilder-hip-thrust-elite | 30 | 66
+nautilus-leverage-incline-lever-row | 15.8 | 35
+nautilus-smith-machine | 5.5 | 12

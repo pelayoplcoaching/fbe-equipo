@@ -42,11 +42,11 @@ const pautaDeSitioNula = (f) => f('chino') === null && f(null) === null;
   check(P.sitioDeTexto('Italiano') === 'italiano' && P.sitioDeTexto('  JAPONES con Marta') === 'japones' && P.sitioDeTexto('Menú del día, en el trabajo') === 'menu' && P.sitioDeTexto('tapas y raciones') === 'tapas'
     && P.sitioDeTexto('Cena con amigos') === null && P.sitioDeTexto('Comida fuera') === null && P.sitioDeTexto('') === null && P.sitioDeTexto('Italianos') === null
     && P.nombreDeSitio('rapida') === 'Hamburguesa o bocadillo' && P.nombreDeSitio('x') === null, 'al abrirla después, el sitio sale de lo que quedó escrito');
-  const ui = readFileSync(new URL('../web/src/ui/Platos.jsx', import.meta.url), 'utf8'), logica = readFileSync(new URL('../web/src/logica/platos.js', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../web/src/ui/ComerFuera.jsx', import.meta.url), 'utf8'), platos = readFileSync(new URL('../web/src/ui/Platos.jsx', import.meta.url), 'utf8'), logica = readFileSync(new URL('../web/src/logica/platos.js', import.meta.url), 'utf8');
   check(P.FUERA_POR_SITIO === true && /const conSitios = FUERA_POR_SITIO && esComidaPrincipal\(laToma\)/.test(ui) && /const elSitio = FUERA_POR_SITIO \? \(sitio \|\| sitioDeTexto\(texto\)\) : null/.test(ui),
     'encendido (Pelayo aprobó los textos el 10/12/2026), y con un solo interruptor para apagarlo');
-  check(/import\('\.\.\/logica\/fuera-sitios\.js'\)/.test(ui) && !/fuera-sitios/.test(ui.split('\n').filter((l) => /^import /.test(l)).join('\n')) && !/De segundo, la prote/.test(logica),
-    'sus textos van en su propio trozo: no pesan al abrir la app');
+  check(/import\('\.\/ComerFuera\.jsx'\), 'HojaFuera'/.test(platos) && /import\('\.\/ComerFuera\.jsx'\), 'PautaFuera'/.test(platos) && !/fuera-sitios|cadenas-fuera/.test(platos) && !/De segundo, la prote/.test(logica),
+    'la hoja, sus textos y las cadenas van en su propio trozo: no pesan al abrir la app');
 }
 check(Object.keys(P.fotosPorDia([{ fecha: '2026-11-16', entrada_id: 'a' }, { fecha: '2026-11-16', entrada_id: 'b' }, { fecha: '2026-11-17', entrada_id: 'c' }])).length === 2, 'las fotos de la semana, por días');
 {

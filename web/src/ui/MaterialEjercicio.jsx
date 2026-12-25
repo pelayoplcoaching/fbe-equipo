@@ -6,7 +6,7 @@ import { useApp, useCarga, Icono } from './comunes.jsx';
 import { Imagen } from './Imagen.jsx';
 import { HojaMaquina, DibujoMaquina } from './Maquina.jsx';
 import { anadirImagenes } from '../logica/imagenes.js';
-import { tipoMaquina } from '../logica/maquinas.js';
+import { kilosVacio, tipoMaquina } from '../logica/maquinas.js';
 import { PIEZAS, imagenPieza, maquinasPara, materialDeEjercicio } from '../logica/piezas.js';
 import { cargarMaquinas, fotoMaquina } from '../datos/api-maquinas.js';
 import { copia } from '../datos/copia.js';
@@ -75,6 +75,7 @@ function EnMaquina({ tipos, suyas, alVer }) {
           {fotoMaquina(y) ? <img class="mat-img" src={fotoMaquina(y, true)} alt="" width="112" height="88" loading="lazy" /> : <DibujoMaquina tipos={y.tipos} clase="mat-img mat-dibujo" tamanos="112px" />}
           <span class="mat-n">{marca(y)}<span class="mini secundario">{y.nombre}</span></span>
           {suyas.includes(y.id) && <span class="mat-tuya"><Icono n="hecho" width="16" height="16" /> La de tu gimnasio</span>}
+          {suyas.includes(y.id) && y.vacio && <span class="mini secundario">Sin discos, {kilosVacio(y)}</span>}
         </button></li>
       ))}</ul>
       <button type="button" class="btn-texto mat-todas" onClick={() => { vibrar('elegir'); alVer({ tipos }); }}>Ver las {v.total} máquinas donde se hace</button>

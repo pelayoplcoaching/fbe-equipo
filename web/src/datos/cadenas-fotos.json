@@ -1,0 +1,57 @@
+{
+ "mcdonalds": {
+  "Hamburguesa": "cadena-hamburguesa",
+  "Cuarto de Libra": "cadena-hamburguesa-queso",
+  "Doble Cheeseburger": "cadena-hamburguesa-doble-queso",
+  "9 McNuggets": "cadena-nuggets",
+  "Ensalada César": "cadena-ensalada-cesar",
+  "Ensalada de la huerta": "cadena-ensalada-verde",
+  "Patatas fritas pequeñas": "cadena-patatas-fritas"
+ },
+ "fiveguys": {
+  "Hamburguesa pequeña": "cadena-hamburguesa",
+  "Hamburguesa pequeña con queso": "cadena-hamburguesa-queso",
+  "Hamburguesa": "cadena-hamburguesa-doble",
+  "Hamburguesa pequeña con beicon y queso": "cadena-hamburguesa-beicon",
+  "Sándwich vegetal con queso": "cadena-sandwich-vegetal-queso",
+  "Patatas mini": "cadena-patatas-fritas",
+  "Champiñones a la plancha": "cadena-champinones-plancha"
+ },
+ "burgerking": {
+  "Doble Cheeseburger": "cadena-hamburguesa-doble-queso",
+  "Whopper": "cadena-hamburguesa-completa",
+  "Whopper Vegetal": "cadena-hamburguesa-vegetal",
+  "9 King Nuggets": "cadena-nuggets",
+  "6 alitas de pollo": "cadena-alitas",
+  "Ensalada con queso de cabra": "cadena-ensalada-queso-cabra",
+  "Patatas fritas pequeñas": "cadena-patatas-fritas",
+  "5 aros de cebolla": "cadena-aros-cebolla"
+ },
+ "kfc": {
+  "Burger La Clásica": "cadena-hamburguesa-pollo",
+  "5 tiras de pechuga Receta Original": "cadena-tiras-pollo",
+  "3 tiras de pechuga Receta Original": "cadena-tiras-pollo",
+  "2 piezas de pollo Receta Original": "cadena-pollo-frito",
+  "Ensalada Original": "cadena-ensalada-pollo-crujiente",
+  "Ensalada pequeña": "cadena-ensalada-verde",
+  "Patatas fritas pequeñas": "cadena-patatas-fritas",
+  "Mazorca": "cadena-mazorca",
+  "Tarrina de arroz": "cadena-arroz-tarrina"
+ },
+ "telepizza": {
+  "Alitas de pollo barbacoa": "cadena-alitas-barbacoa",
+  "Tiras crujientes de pollo": "cadena-tiras-pollo",
+  "Pizza 4 quesos": "cadena-pizza-4-quesos",
+  "Pizza hawaiana": "cadena-pizza-hawaiana",
+  "Pizza barbacoa": "cadena-pizza-barbacoa",
+  "Pizza de la huerta": "cadena-pizza-huerta"
+ },
+ "subway": {
+  "Ensalada César": "cadena-ensalada-cesar",
+  "Pechuga de pollo": "cadena-bocadillo-pollo",
+  "Pollo teriyaki": "cadena-bocadillo-teriyaki",
+  "Pavo": "cadena-bocadillo-pavo",
+  "BBQ Rotisserie-Style Chicken": "cadena-bocadillo-pollo-barbacoa",
+  "Filete vegano": "cadena-bocadillo-vegano"
+ }
+}

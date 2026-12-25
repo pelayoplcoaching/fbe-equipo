@@ -8,7 +8,7 @@ import { CUANTOS_GIMNASIOS, cargarGimnasios, gimnasioPorId, guardarGimnasio, lee
 import { hoyISO } from '../logica/fechas.js';
 import { vibrar } from './hapticos.js';
 import { perezoso } from './perezoso.jsx';
-import { tiposDeEquipo } from '../logica/maquinas.js';
+import { kilosVacio, tiposDeEquipo } from '../logica/maquinas.js';
 import { cargarMaquinas } from '../datos/api-maquinas.js';
 const HojaMaquina = perezoso(() => import('./Maquina.jsx'), 'HojaMaquina', { mientras: null });
 const FichaEjercicio = perezoso(() => import('./FichaEjercicio.jsx'), 'FichaEjercicio', { mientras: null });
@@ -224,7 +224,7 @@ function TusMaquinas({ d, alGuardar }) {
     <div><h3 class="gim-t">Tus máquinas</h3>
       <p class="peq secundario">Toca una para ver qué puedes hacer en ella. Si sabes cuál es, dilo: a tu coach le ayuda con los kilos.</p>
       <ul class="lista gim-lista">{suyas.map(([k, n]) => { const y = x.datos?.porId.get(dichas[k]); return (
-        <li key={k}><button type="button" class="gim-fila gim-maq" data-casilla={k} onClick={() => { vibrar('elegir'); setAbierta(k); }}><span><strong>{n}</strong>{y && <span class="peq secundario">{x.datos.marcas.find((m) => m.clave === y.marca).nombre} {y.nombre}</span>}</span><Icono n="derecha" /></button></li>); })}</ul>
+        <li key={k}><button type="button" class="gim-fila gim-maq" data-casilla={k} onClick={() => { vibrar('elegir'); setAbierta(k); }}><span><strong>{n}</strong>{y && <span class="peq secundario">{x.datos.marcas.find((m) => m.clave === y.marca).nombre} {y.nombre}{y.vacio && `. Sin discos, ${kilosVacio(y)}`}</span>}</span><Icono n="derecha" /></button></li>); })}</ul>
       {abierta && <HojaMaquina tipos={tiposDeEquipo(abierta)} titulo={suyas.find(([k]) => k === abierta)?.[1]} ejercicios={b.datos} elegida={dichas[abierta] || null} alEjercicio={setFicha} alCerrar={() => setAbierta(null)}
         alElegir={(y) => { const { [abierta]: _, ...resto } = dichas; alGuardar(y ? { ...resto, [abierta]: y.id } : resto); setAbierta(null); }} />}
       {ficha && <FichaEjercicio atletaId={atleta.id} ejercicio={ficha} inicial="tecnica" alCerrar={() => setFicha(null)} />}
@@ -235,7 +235,7 @@ function TusMaquinas({ d, alGuardar }) {
 function MaquinasDichas({ d }) {
   const x = useCarga(() => cargarMaquinas().catch(() => null), []);
   const xs = EQUIPO.map(([k, n]) => [n, x.datos?.porId.get(d.maquinas[k])]).filter(([, y]) => y);
-  return xs.length ? <div><h3 class="gim-t">Cuáles son</h3><ul class="gim-cuales">{xs.map(([n, y]) => <li key={n} class="peq">{n}: <a href={y.url} target="_blank" rel="noopener">{x.datos.marcas.find((m) => m.clave === y.marca).nombre} {y.nombre}</a></li>)}</ul></div> : null;
+  return xs.length ? <div><h3 class="gim-t">Cuáles son</h3><ul class="gim-cuales">{xs.map(([n, y]) => <li key={n} class="peq">{n}: <a href={y.url} target="_blank" rel="noopener">{x.datos.marcas.find((m) => m.clave === y.marca).nombre} {y.nombre}</a>{y.vacio && `. Sin discos, ${kilosVacio(y)}`}</li>)}</ul></div> : null;
 }
 // Lo que ha marcado: qué hay y qué no
 export function Resumen({ d, coach = false }) {

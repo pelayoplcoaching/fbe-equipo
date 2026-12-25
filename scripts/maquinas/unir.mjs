@@ -16,8 +16,12 @@ export const MARCAS = [
 ];
 const titulo = (s) => s.toLowerCase().replace(/(^|[\s/(-])([a-zà-ú])/g, (_, a, b) => a + b.toUpperCase()).replace(/\b(With|And|For|Of|Without)\b/g, (w) => w.toLowerCase()).replace(/\b(Ez|Iso|Ftm|Ab)\b/g, (w) => (w === 'Ab' ? w : w.toUpperCase()));
 const todas = [], fuera = [];
+// Lo que el nombre no dice y se ha visto en su foto, por su código, su página o su serie y nombre
+const VISTO = {
+  'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'], MG45: ['gemelo_prensa'], MNIC: ['curl_sentado'], 'technogym|Artis|Leg Curl': ['curl_sentado'],
+};
 const mete = (marca, serie, nombre, carga, url, codigo = null) => {
-  const n = nombre.replace(/\s+/g, ' ').replace(/[\u200b\u00a0]/g, '').trim(), t = tiposDe(n, { serie, carga });
+  const n = nombre.replace(/\s+/g, ' ').replace(/[\u200b\u00a0]/g, '').trim(), t = VISTO[codigo] || VISTO[`${marca}|${serie}|${n}`] || VISTO[Object.keys(VISTO).find((k) => url?.endsWith(k))] || tiposDe(n, { serie, carga });
   if (!t.length) { fuera.push(`${marca} | ${serie} | ${n}`); return; }
   if (todas.some((x) => x.marca === marca && x.serie === serie && x.nombre.toLowerCase() === n.toLowerCase())) return;
   todas.push({ marca, serie, nombre: n, carga, url, codigo, tipos: t });
@@ -49,6 +53,7 @@ for (const u of new Set([...MATRIX].map((x) => x.replace(/#.*/, '')).filter((x) 
   if (m[1] === 'free-weights' && !/smith|glute-ham/.test(m[2])) continue;
   if (p[1] === 'g7' && /^s\d+b$/.test(p[2])) continue;   // (la misma sin pantalla)
   const cod = `${p[1]}-${p[2]}`.toUpperCase();
+  if (cod === 'G7-S22') p[4] = 'pectoral-fly-rear-delt';   // (en la web dice solo «pectoral fly», pero su pegatina pone las dos)
   mete('matrix', SERIE_MATRIX[p[1]], titulo(p[4].replace(/-/g, ' ').replace('tbar', 't-bar').replace(/^(18|30)$/, 'functional trainer')).replace(/(Pectoral Fly) (Rear Delt)|(Leg Extension) (Leg Curl|Seated Leg Curl)|(Lat Pulldown) (Seated Row)|(Bicep) (Tricep)|(Abdominal) (Back Extension)|(Leg Press) (Calf Press)|(Hip Abductor) (Adductor)/, (x, ...g) => g.slice(0, 14).filter(Boolean).join(' / ')),
     m[1] === 'plate-loaded' ? 'discos' : m[1] === 'multi-station' ? 'cable' : m[1] === 'single-station' ? 'placas' : null, (MATRIX.has(u.replace('/eng/', '/esp/')) ? u.replace('/eng/', '/esp/') : u).replace('http://', 'https://'), cod);
 }
@@ -94,7 +99,8 @@ for (const l of readFileSync(join(aqui, 'a-mano.txt'), 'utf8').split('\n')) {
 }
 
 // Un «Leg Curl» a secas: si en su serie hay otro que dice «tumbado», es el sentado; y al revés. Si no, no se sabe (y se dice)
-for (const x of todas.filter((y) => y.tipos.includes('curl_pierna') && y.marca !== 'bodytone' && y.serie)) {
+// (las que hacen extensión y curl en la misma, no: ahí el descarte no dice nada de la postura)
+for (const x of todas.filter((y) => y.tipos.includes('curl_pierna') && !y.tipos.includes('legext') && y.marca !== 'bodytone' && y.serie)) {
   const hay = (t) => todas.some((y) => y.marca === x.marca && y.serie === x.serie && y.tipos.length === 1 && y.tipos[0] === t);
   const es = hay('curl_tumbado') && !hay('curl_sentado') ? 'curl_sentado' : hay('curl_sentado') && !hay('curl_tumbado') ? 'curl_tumbado' : null;
   if (es) x.deSerie = es;
@@ -116,7 +122,16 @@ if (existsSync(dirFotos)) {
   const c = existsSync(join(dirFotos, 'creditos.json')) ? JSON.parse(readFileSync(join(dirFotos, 'creditos.json'), 'utf8')) : {};
   for (const f of readdirSync(dirFotos).filter((x) => x.endsWith('.webp'))) { const k = f.slice(0, -5); if (!vistos.has(k)) throw new Error(`la foto ${f} no es de ninguna máquina`); if (!c[k]) throw new Error(`falta de quién es la foto ${f}`); if (!existsSync(join(dirFotos, 'mini', f))) throw new Error(`falta la pequeña de ${f}`); fotos[k] = c[k]; }
 }
-writeFileSync(join(raiz, `web/maquinas/lista-${V}.json`), JSON.stringify({ v: V, marcas: MARCAS, series, urls, fotos, m }));
+// Lo que pesa cada una sin discos, según su marca (en-vacio.txt) → { clave: [de, a, 'brazo' o de qué depende] }, sin lo que sobre
+const vacio = {};
+for (const l of readFileSync(join(aqui, 'en-vacio.txt'), 'utf8').split('\n')) {
+  if (!l.trim() || l.startsWith('#')) continue;
+  const [k, kg, , como = ''] = l.split('|').map((x) => x.trim()), [de, a = de] = kg.split('-').map(Number);
+  if (!vistos.has(k)) throw new Error(`en-vacio.txt: ${k} no es de ninguna máquina`);
+  if (vacio[k] || !(de > 0) || !(a >= de)) throw new Error(`en-vacio.txt: revisa ${k}`);
+  vacio[k] = como ? [de, a, como] : a > de ? [de, a] : [de];
+}
+writeFileSync(join(raiz, `web/maquinas/lista-${V}.json`), JSON.stringify({ v: V, marcas: MARCAS, series, urls, fotos, vacio, m }));
 writeFileSync(join(raiz, 'web/src/datos/maquinas-version.json'), `${JSON.stringify({ v: V, n: m.length })}\n`);
 const cuenta = (f) => Object.entries(todas.reduce((o, x) => { for (const k of [].concat(f(x))) o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
 console.log(`${m.length} máquinas\npor marca: ${cuenta((x) => x.marca)}\npor tipo: ${cuenta((x) => x.tipos)}`);

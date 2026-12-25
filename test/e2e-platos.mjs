@@ -109,10 +109,32 @@ export async function probarPlatos({ navegador, check, base = 'http://localhost:
     await d.locator('.pauta-fuera', { hasText: 'En un italiano, sin salirte del plan' }).waitFor({ timeout: 8000 });
     const pautaIt = await d.locator('.pauta-fuera').textContent();
     const sitiosMal = await d.evaluate((el) => { const r = el.getBoundingClientRect(); return [...el.querySelectorAll('.plato-sitios button')].filter((x) => { const b = x.getBoundingClientRect(); return b.height < 43.5 || b.right > r.right + 0.5 || b.left < r.left - 0.5; }).length; });
-    check(nSitios === 5 && await d.locator('.pauta-fuera-lista li').count() === 5 && /La pasta y la pizza ya son el hidrato/.test(pautaIt) && /Busca unos \d+ g\./.test(pautaIt) && /una comida no cambia la semana/.test(pautaIt) && sitiosMal === 0,
-      'comer fuera, por tipo de sitio: cinco para elegir y, en un italiano, la pauta con lo que hay en su carta (sus gramos y el mismo cierre)');
+    check(nSitios === 6 && await d.locator('.pauta-fuera-lista li').count() === 5 && /La pasta y la pizza ya son el hidrato/.test(pautaIt) && /Busca unos \d+ g\./.test(pautaIt) && /una comida no cambia la semana/.test(pautaIt) && sitiosMal === 0,
+      'comer fuera, por tipo de sitio: cinco y «Una cadena» para elegir y, en un italiano, la pauta con lo que hay en su carta (sus gramos y el mismo cierre)');
     await axeEn(p, '[role=dialog]', errores, 'como fuera, en un italiano');
     await foto('platos-3b-fuera-italiano');
+    // (24/12/2026) y por cadenas: con las cifras de su propia tabla (Ana cuenta kcal), de cuándo son y dónde se miran
+    await d.locator('.plato-sitios').first().getByRole('button', { name: 'Una cadena', exact: true }).click();
+    const cadenas = d.getByRole('group', { name: 'Qué cadena es' });
+    await cadenas.waitFor();
+    const nCadenas = await cadenas.locator('button').count();
+    const cargadas = (sel) => d.evaluate((el, q) => { const xs = [...el.querySelectorAll(q)]; return xs.length > 0 && xs.every((x) => x.complete && x.naturalWidth > 0) ? xs.length : 0; }, sel);
+    const esperar = async (sel, n) => { for (let i = 0; i < 40 && await cargadas(sel) !== n; i++) await p.waitForTimeout(150); return cargadas(sel); };
+    const bandeja = await esperar('.cad-bandeja img', 1);
+    await foto('platos-3b2-fuera-cadenas');
+    await cadenas.getByRole('button', { name: "McDonald's", exact: true }).click();
+    await d.locator('.pauta-fuera .cad-cifra').first().waitFor({ timeout: 8000 });
+    const pautaMc = await d.locator('.pauta-fuera').textContent();
+    const cadMal = await d.evaluate((el) => { const r = el.getBoundingClientRect(); return [...el.querySelectorAll('.cad-fila, .cad-cifra, .plato-sitios button')].filter((x) => { const b = x.getBoundingClientRect(); return b.right > r.right + 0.5 || b.left < r.left - 0.5; }).length; });
+    check(nCadenas === 6 && /En McDonald's, sin salirte del plan/.test(pautaMc) && /Cuarto de Libra/.test(pautaMc) && /33 g prot\. · 547 kcal/.test(pautaMc) && /Buscas unos \d+ g de proteína en esta comida/.test(pautaMc) && /McDonald's España \(24\/12\/2026\)/.test(pautaMc)
+      && /^https:\/\/mcdonalds\.es\//.test(await d.locator('.pauta-fuera a').getAttribute('href')) && cadMal === 0, 'comer fuera, por cadenas: seis, y en cada una qué pedir, con la proteína y las kcal de su tabla');
+    check(bandeja === 1 && await esperar('.cad-marco img', 7) === 7 && await d.locator('.cad-bandeja').count() === 0 && /Las fotos son orientativas/.test(pautaMc), 'con su foto cada plato (las siete cargan) y, antes de elegir, la de la bandeja');
+    await axeEn(p, '[role=dialog]', errores, 'como fuera, en una cadena');
+    await foto('platos-3c-fuera-cadena');
+    await cadenas.getByRole('button', { name: 'Telepizza', exact: true }).click();
+    await d.locator('.pauta-fuera', { hasText: 'por cada 100 g' }).waitFor({ timeout: 8000 });
+    check(!/Buscas unos/.test(await d.locator('.pauta-fuera').textContent()), 'y donde la tabla es por 100 g, lo dice y no hace la cuenta');
+    await foto('platos-3d-fuera-cadena-100g');
     await d.locator('input.entrada').fill('Cena con amigos');
     await d.getByRole('button', { name: 'Apuntarla como hecha' }).click();
     await d.waitFor({ state: 'hidden', timeout: 8000 });

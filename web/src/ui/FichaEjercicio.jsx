@@ -9,6 +9,7 @@ import { fmtCorta, hoyISO } from '../logica/fechas.js';
 import { pesoNum, pesoTxt, etiquetaPeso, difVista } from '../logica/unidades.js';
 import { BotonModelo } from './tecnica/Modelos.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
+import { PosicionesEjercicio, dosPosiciones } from './PosicionesEjercicio.jsx';
 import { imagenGrupo, imagenEjercicio } from '../logica/imagenes.js';
 import { HojaCompartir } from './compartir-perezoso.jsx';
 import { datosComparativa } from '../logica/compartir.js';
@@ -33,14 +34,16 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
   const d = h.datos;
   // (v0.59) y los vídeos modelo de tu coach (037)
   const modelos = useCarga(() => api.videosModelo([ejercicio.id]).catch(() => []), [ejercicio.id]);
-  const tecnica = !!(ejercicio.instrucciones || ejercicio.errores || ejercicio.video_url || modelos.datos?.length || conFicha);
+  // (imágenes, ejercicios) la figura en el momento clave del ejercicio; tocarla la abre en grande
+  const imgEj = hayImagen(imagenEjercicio(ejercicio)) ? imagenEjercicio(ejercicio) : null;
+  // (24/12/2026) si ya tiene su segundo dibujo, se ve cómo empieza y cómo acaba la repetición
+  const dos = imgEj ? dosPosiciones(imgEj) : null;
+  const tecnica = !!(ejercicio.instrucciones || ejercicio.errores || ejercicio.video_url || modelos.datos?.length || conFicha || dos);
   const [vista, setVista] = useState(inicial);
   const pestanas = [['graficas', 'Gráficas'], ['records', 'Récords'], ['historial', 'Historial'], ...(tecnica ? [['tecnica', 'Técnica']] : []), ['material', 'Material']];
   // (imágenes) si el ejercicio llega sin sus grupos (desde la vitrina de récords), los de sus series
   const gruposEj = ejercicio.grupos_musculares?.length ? ejercicio.grupos_musculares : (d?.series?.find((s) => s.grupos?.length)?.grupos || []);
   const grupos = gruposEj.map((g) => NOMBRE_GRUPO[g]).filter(Boolean).join(', ');
-  // (imágenes, ejercicios) la figura en el momento clave del ejercicio; tocarla la abre en grande
-  const imgEj = hayImagen(imagenEjercicio(ejercicio)) ? imagenEjercicio(ejercicio) : null;
   const [grande, setGrande] = useState(false);
   return (
     <Hoja titulo={ejercicio.nombre} alCerrar={alCerrar} ancho={680} medio clase="ficha-ejercicio">
@@ -61,15 +64,15 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
       ) : <p class="ficha-ej-cab peq secundario"><PictoEjercicio ejercicio={ejercicio} clase="picto-grande" /><span>{grupos || 'Sin grupo muscular'}</span></p>}
       {grande && imgEj && (
         <Hoja titulo={ejercicio.nombre} alCerrar={() => setGrande(false)} ancho={560}>
-          <Imagen id={imgEj} clase="ficha-ej-grande" tamanos="(min-width: 600px) 512px, 92vw" prioridad />
-          <p class="mini secundario">La posición clave del ejercicio. Para la técnica completa, el vídeo{ejercicio.video_url ? ' de la pestaña Técnica' : sinCoach ? ' del ejercicio' : ' de tu coach'}.</p>
+          {dos ? <PosicionesEjercicio id={imgEj} /> : <Imagen id={imgEj} clase="ficha-ej-grande" tamanos="(min-width: 600px) 512px, 92vw" prioridad />}
+          <p class="mini secundario">{dos ? '' : 'La posición clave del ejercicio. '}Para la técnica completa, el vídeo{ejercicio.video_url ? ' de la pestaña Técnica' : sinCoach ? ' del ejercicio' : ' de tu coach'}.</p>
         </Hoja>
       )}
       <QueTrabaja ejercicio={ejercicio} />
       <Pestanas opciones={pestanas} valor={vista} alCambiar={setVista} etiqueta="Ficha del ejercicio" clase="pestanas-ficha" idBase="fej" />
       <div class="pestana-panel" role="tabpanel" id="fej-panel" aria-labelledby={`fej-${vista}`} key={vista}>
         {vista === 'material' ? <MaterialEjercicio ejercicio={ejercicio} atletaId={atletaId} titulo={null} />
-          : vista === 'tecnica' ? <Tecnica ejercicio={ejercicio} modelos={modelos.datos || []} fbe={conFicha ? fbe.datos : null} />
+          : vista === 'tecnica' ? <Tecnica ejercicio={ejercicio} modelos={modelos.datos || []} fbe={conFicha ? fbe.datos : null} posiciones={dos ? imgEj : null} />
           : h.cargando && !d ? <Siluetas forma="grafica" texto="Cargando el ejercicio" />
             : !d?.sesiones.length ? <Vacio icono="historial" imagen="vacio-historial" titulo="Aún no hay series de este ejercicio" />
               : vista === 'graficas' ? <Graficas d={d} nombre={ejercicio.nombre} compartir={compartir} />
@@ -174,7 +177,7 @@ function Historial({ d }) {
   );
 }
 
-function Tecnica({ ejercicio: e, modelos = [], fbe = null }) {
+function Tecnica({ ejercicio: e, modelos = [], fbe = null, posiciones = null }) {
   const sinCoach = useSinCoach();
   const [guia, setGuia] = useState(null);
   const yt = !!e.video_url && esYoutube(e.video_url);
@@ -184,6 +187,7 @@ function Tecnica({ ejercicio: e, modelos = [], fbe = null }) {
       {/* (057) el vídeo, arriba cuando hay ficha (la ficha es larga); después, la ficha de sus guías */}
       {/* (YouTube) el vídeo de técnica se ve aquí, con su tramo, cámara lenta y las marcas de tiempo de las notas */}
       {yt && <VideoYoutube url={e.video_url} titulo={`Técnica: ${e.nombre}`} notas={[e.instrucciones, e.errores].filter(Boolean).join('\n')} />}
+      {posiciones && <PosicionesEjercicio id={posiciones} />}
       {fbe && (modelos.length > 0 || (e.video_url && !yt)) && (
         <div class="fila-envolver">
           {modelos.length > 0 && <BotonModelo ejercicio={e} modelos={modelos} clase="btn" />}
