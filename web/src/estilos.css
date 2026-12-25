@@ -4498,7 +4498,7 @@ video.respuesta-video { display: block; width: 100%; max-width: 280px; max-heigh
 .teclado-icono svg { width: var(--ico-22); height: var(--ico-22); }
 .teclado-discos { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); min-height: 36px; flex-wrap: wrap; }
 .teclado-discos .discos-ayuda { font-size: var(--letra-13); }
-.teclado-discos-acc { display: flex; gap: var(--esp-6); margin-left: auto; }
+.teclado-discos-acc { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin-left: auto; }
 .teclado-chip { min-height: 36px; padding: 0 var(--esp-12); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: var(--tinta); font-weight: 600; font-size: var(--letra-13-5); display: inline-flex; align-items: center; gap: var(--esp-6); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .teclado-chip svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
 .teclado-chip[aria-expanded="true"] { border-color: var(--morado); color: var(--morado); }

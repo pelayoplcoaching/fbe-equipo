@@ -1,0 +1,8 @@
+Los productos de supermercado de «Como fuera» (datos/super.json) salen de Open Food Facts, copia del 25/12/2026:
+https://es.openfoodfacts.org
+
+La base de datos se ofrece con la licencia ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) y cada contenido con la
+Database Contents License (https://opendatacommons.org/licenses/dbcl/1-0/). (c) Los colaboradores de Open Food Facts.
+
+La lista resultante (qué productos, su código de barras y sus cifras por 100 g) se ofrece con la misma licencia, ODbL 1.0. La ración, el
+momento del día y las propuestas las ha elegido FBE. No se usan las fotos ni los logotipos de ninguna marca.

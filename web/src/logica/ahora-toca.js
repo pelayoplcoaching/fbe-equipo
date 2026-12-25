@@ -4,7 +4,7 @@
 // curso» (serieQueToca, antes dentro de Sesion.jsx); los kilos, los mismos que la pantalla de bloqueo (la propuesta de
 // la serie). Funciones puras, probadas en test/logica.test.mjs.
 import { esTopBackoff, num, textoSerie } from './calculos.js';
-import { pesoTxt, vista, barraVista } from './unidades.js';
+import { pesoTxt, vista } from './unidades.js';
 
 // La serie que toca: la que dijo la última serie marcada (si sigue sin hacer y es de las pautadas) o la primera sin hacer
 // de la sesión, en orden. hechas: { sesion_ejercicio_id: { numero: serie } }. null si no queda ninguna (o está terminada).
@@ -38,10 +38,10 @@ export function nombreSerie(se, numero) {
 // última serie marcada; tras: el ejercicio tras el que se descansa (para saber si lo siguiente es otro ejercicio).
 // propuestaDe(se, numero): { kg, reps, rpe? } (la de la sesión); nombreDe(se): el ejercicio que se está haciendo (con la
 // alternativa, si se cambió); ultimasDe(se): su última vez ({ fecha, series }); recordatoriosDe(se): los «Recuerda» de tu
-// coach para ese ejercicio; barraDe(se): si se carga con barra (para los discos por lado); imagenDe(se): el id de su
+// coach para ese ejercicio; barraDe(se): lo que pesa su barra, en la unidad de la app, o 0 si no lleva (para los discos por lado); imagenDe(se): el id de su
 // miniatura (para «Siguiente ejercicio»).
 export function ahoraToca({ ejercicios = [], hechas = {}, proxima = null, completada = false, tras = null, etiquetas = {},
-  propuestaDe = () => null, nombreDe = (se) => se?.ejercicio?.nombre || '', ultimasDe = () => null, recordatoriosDe = () => [], barraDe = () => false, imagenDe = () => null } = {}) {
+  propuestaDe = () => null, nombreDe = (se) => se?.ejercicio?.nombre || '', ultimasDe = () => null, recordatoriosDe = () => [], barraDe = () => 0, imagenDe = () => null } = {}) {
   const sig = serieQueToca(ejercicios, hechas, proxima, { completada });
   if (!sig) return null;
   const se = ejercicios.find((x) => x.id === sig.id);
@@ -56,6 +56,7 @@ export function ahoraToca({ ejercicios = [], hechas = {}, proxima = null, comple
   const nota = (recs[0]?.texto || se.notas_coach || '').trim() || null;
   const nombre = nombreDe(se);
   const etiqueta = etiquetas[se.id] || null;
+  const laBarra = Number(barraDe(se)) || 0;
   const otro = !!tras && tras !== se.id;
   const esfuerzo = objetivoEsfuerzo(se, prop);
   const serie = nombreSerie(se, sig.numero);
@@ -66,7 +67,7 @@ export function ahoraToca({ ejercicios = [], hechas = {}, proxima = null, comple
     carga, esfuerzo, anterior ? `La última vez, ${anterior}` : null, nota ? `${recs.length ? 'Recuerda' : 'Nota'}: ${nota}` : null].filter(Boolean).join('. ');
   return {
     id: se.id, numero: sig.numero, nombre, etiqueta, serie, otroEjercicio: otro, kg, reps, carga, esfuerzo, anterior,
-    nota, notaRecuerda: recs.length > 0 && !!recs[0]?.texto, discos: !!barraDe(se) && kg != null && vista(kg) > barraVista(), texto,
+    nota, notaRecuerda: recs.length > 0 && !!recs[0]?.texto, discos: laBarra > 0 && kg != null && vista(kg) > laBarra, barra: laBarra, texto,
     // (belleza 152) si lo siguiente es otro ejercicio, su miniatura (el id de su imagen, o null)
     imagen: otro ? imagenDe(se) || null : null,
   };

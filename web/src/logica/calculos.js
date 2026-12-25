@@ -458,7 +458,8 @@ export function aproximaciones(kgTrabajo, repsTrabajo = 5, { barra = 20, paso = 
   if (repsTrabajo >= 8) plan = plan.filter(([p]) => p < 0.85);
   const out = [];
   for (const [p, reps] of plan) {
-    const c = p === 0 ? barra : Math.max(minimo, Math.round((kg * p) / paso) * paso);
+    // (25/12/2026) de salto en salto desde la barra: con una de 12 kg, 12, 17, 22… que es lo que se puede cargar
+    const c = p === 0 ? barra : Math.max(minimo, barra + Math.round((kg * p - barra) / paso) * paso);
     if (c >= kg || out.some((x) => x.kg === c)) continue;
     out.push({ kg: c, reps, discos: barra ? discosPorLado(c, barra) : null });
   }

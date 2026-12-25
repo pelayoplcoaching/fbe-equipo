@@ -44,7 +44,7 @@ function useCarreraMia() {
 }
 
 // ---------- dentro de la sesión ----------
-export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hecho = null }) {
+export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hecho = null, alPistas = null }) {
   const { atleta } = useApp();
   const carrera = useCarreraMia();
   // (v0.219) con su ritmo umbral, cada zona dice también su ritmo; sin pulsómetro, las zonas de ritmo
@@ -56,6 +56,8 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
   // (v0.224) el modo guiado: tramo a tramo, con la voz y el cronómetro (no en ámbar: hoy va suave y sin series)
   const [guia, setGuia] = useState(false);
   const guiable = !completada && !ambar && tramosGuiados(pauta).length > 1;
+  // (25/12/2026) para las series y los tests, dónde hay pistas de atletismo
+  const dePista = !!alPistas && !completada && !ambar && ['calidad', 'test'].includes(pauta.tipo);
   return (
     <div class="detalle-carrera pila-s">
       <div class="fila-envolver">
@@ -69,6 +71,7 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
       <ListaPartes partes={pauta.partes || []} zonas={zonas} ambar={ambar && !completada} />
       {guiable && <button type="button" class="btn btn-peq gser-abrir" onClick={() => setGuia(true)} aria-haspopup="dialog"><Icono n="intervalos" /> Guiarme por las partes</button>}
       {!completada && <AlReloj pauta={pauta} perfil={carrera.datos?.perfil || null} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.titulo ? ` · ${pauta.titulo}` : ''}` : 'Tu salida'} />}
+      {dePista && <button type="button" class="btn btn-peq gser-abrir" onClick={alPistas} aria-haspopup="dialog"><Icono n="ubicacion" /> Pistas de atletismo</button>}
       {guia && <GuiaCarrera pauta={pauta} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.zona ? ` · ${textoZona(pauta.zona, pauta.zona_hasta, null)}` : ''}` : 'Tu sesión'} alCerrar={() => setGuia(false)} />}
       {!completada && !hecho && (
         <div class="semaforo-carrera pila-s" role="group" aria-labelledby={`sem-${sesionId}`}>

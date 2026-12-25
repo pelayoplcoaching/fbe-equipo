@@ -3,7 +3,7 @@
 // lo que hay lo marca quien entrena allí.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Segmentos, Cargando, Hoja, Vacio } from '../comunes.jsx';
-import { BuscarGimnasio, DatosGimnasio, Resumen } from '../Gimnasio.jsx';
+import { BuscarGimnasio, EntrenarFuera, DatosGimnasio, Resumen } from '../Gimnasio.jsx';
 import { gimnasioPorId, gimnasiosDeTodos, gimnasioParaCoach } from '../../datos/api-gimnasios.js';
 import { NOMBRE_EQUIPO, EQUIPO, porGimnasio } from '../../logica/gimnasios.js';
 import { fmtCorta } from '../../logica/fechas.js';
@@ -58,7 +58,7 @@ function MapaProvincias({ provincias, cuentas, alElegir }) {
 }
 
 // (la barra de arriba ya dice «Gimnasios»)
-const VISTAS = [['suyos', 'Los de tus atletas'], ['todos', 'Directorio']];
+const VISTAS = [['suyos', 'Los de tus atletas'], ['todos', 'Directorio'], ['fuera', 'Parques y pistas']];
 export function Gimnasios() {
   const { backend } = useApp();
   const c = useCarga(() => gimnasiosDeTodos(backend), []);
@@ -71,6 +71,7 @@ export function Gimnasios() {
     <div class="pila">
       <Segmentos etiqueta="Qué gimnasios" opciones={VISTAS} valor={vista} alCambiar={(v) => v && setVista(v)} />
       {vista === 'todos' ? <div class="panel panel-pad"><BuscarGimnasio filtros mapa={MapaProvincias} alElegir={(g) => setVer({ id: g.id, nombre: g.nombre, g, quienes: de[g.id] || [] })} /></div>
+        : vista === 'fuera' ? <div class="panel panel-pad"><EntrenarFuera inicial="parques" solo={['parques', 'pistas']} /></div>
         : c.error ? <div class="error" role="alert">{c.error.message}</div> : !c.datos ? <Cargando />
           : !lista.length ? <Vacio icono="ubicacion" titulo="Nadie ha dicho todavía dónde entrena">Lo eligen en su perfil, en «Tu gimnasio», y en el cuestionario del bloque.</Vacio>
             : (

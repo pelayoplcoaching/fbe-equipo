@@ -14,7 +14,7 @@ const DetalleCarreraSesion = perezoso(() => import('./Carrera.jsx'), 'DetalleCar
 const Cadencia = perezoso(() => import('./Musica.jsx'), 'Cadencia', { mientras: null });
 
 // Qué toca, cuánto y a qué esfuerzo; y, hecha, lo que se hizo
-export function TarjetaCardio({ pauta, hecho, completada, sesionId = null }) {
+export function TarjetaCardio({ pauta, hecho, completada, sesionId = null, alPistas = null }) {
   const h = cardioHechoValido(hecho) ? hecho : null;
   const kmTxt = (k) => num(k, k % 1 ? 1 : 0);
   return (
@@ -30,7 +30,7 @@ export function TarjetaCardio({ pauta, hecho, completada, sesionId = null }) {
           </div>
         </div>
         {/* (v0.133) la carrera: tipo, zona con sus pulsaciones, las partes y el semáforo antes de salir */}
-        {pautaDeCarrera(pauta) && sesionId && <DetalleCarreraSesion pauta={pauta} sesionId={sesionId} completada={completada} hecho={h} />}
+        {pautaDeCarrera(pauta) && sesionId && <DetalleCarreraSesion pauta={pauta} sesionId={sesionId} completada={completada} hecho={h} alPistas={alPistas} />}
         {pauta.esfuerzo && <p class="peq">Esfuerzo {num(pauta.esfuerzo)} de 10: {palabrasEsfuerzo(pauta.esfuerzo)}.</p>}
         {/* (v0.142) si sale fuera y eligió su zona en Hoy: el tiempo de ahora y sus avisos (calor, frío, lluvia, viento, aire) */}
         {!h && !completada && deFuera(pauta) && <TiempoSesion modalidad={pauta.modalidad} />}

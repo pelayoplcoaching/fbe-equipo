@@ -86,6 +86,7 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     await p.getByRole('combobox', { name: 'Provincia' }).selectOption({ index: 1 + (await p.getByRole('combobox', { name: 'Provincia' }).locator('option').allTextContents()).slice(1).findIndex((t) => /^Asturias/.test(t)) });
     const lista = p.locator('.gim-lista .gim-fila'); await lista.first().waitFor();
     check((await lista.allTextContents()).every((t) => /Asturias/.test(t)), 'una provincia, sus gimnasios');
+    await p.getByRole('button', { name: 'Parques y pistas' }).click(); await p.getByRole('searchbox', { name: 'Dónde' }).fill('oviedo'); await p.locator('[data-fuera]').first().waitFor({ timeout: 10000 }); await revisar('coach-fuera'); await p.getByRole('button', { name: 'Directorio' }).click(); await p.locator('.gim-mapa svg').waitFor({ timeout: 15000 });
     await p.getByRole('searchbox', { name: 'Buscar gimnasio' }).fill('mieres'); await lista.first().click(); await p.getByRole('dialog').getByRole('link', { name: /Google Maps/ }).waitFor(); await revisar('coach-ficha'); await p.keyboard.press('Escape');
     await p.evaluate(() => { location.hash = '#atletas'; }); await p.getByText('Ana López').first().click(); await p.waitForTimeout(800);
     const pest = p.getByRole('tab', { name: 'Objetivos' }); if (await pest.count()) await pest.click(); else await p.getByRole('button', { name: 'Objetivos' }).first().click();
@@ -98,6 +99,10 @@ export async function probarGimnasios({ navegador, check, base = 'http://localho
     if (!(await fila.waitFor({ timeout: 6000 }).then(() => true, () => false))) { await p.getByRole('button', { name: /perfil/i }).first().click(); await fila.waitFor({ timeout: 8000 }); }
     check((await fila.textContent()).includes(nombre), 'en su perfil, «Tu gimnasio»');
     await fila.click(); const g = p.getByRole('dialog').last(); await g.getByRole('button', { name: 'Cambiar qué hay' }).waitFor({ timeout: 8000 }); await revisar('mio');
+    // (25/12/2026) y si va a estar fuera: gimnasios, parques con barras y pistas de atletismo de donde sea
+    await g.getByRole('button', { name: 'Voy a estar fuera unos días' }).click(); const fu = p.getByRole('dialog', { name: 'Entrenar fuera de casa' }); await fu.waitFor(); await fu.getByRole('button', { name: 'Parques', exact: true }).click(); await fu.getByRole('searchbox', { name: 'Dónde' }).fill('salamanca'); await fu.locator('[data-fuera]').first().waitFor({ timeout: 10000 });
+    check(await fu.locator('[data-fuera]').first().getAttribute('data-fuera') === 'b' && /Barras/.test(await fu.locator('[data-fuera]').first().textContent()) && /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=4\d/.test(await fu.locator('[data-fuera]').first().getAttribute('href')), 'si va a estar fuera: los parques de allí, delante los que tienen barras, y se abren en el mapa'); await revisar('fuera-parques');
+    await fu.getByRole('button', { name: 'Pistas', exact: true }).click(); await fu.locator('[data-fuera=p]').first().waitFor(); check(/pista|municipal/i.test(await fu.textContent()), 'y las pistas de atletismo, con el aviso de mirar si se puede entrar'); await revisar('fuera-pistas'); await p.keyboard.press('Escape'); await fu.waitFor({ state: 'detached' });
     await g.getByRole('button', { name: 'Entreno en otro' }).click(); await g.getByRole('searchbox').fill('Box del garaje'); await g.getByRole('button', { name: /lo escribo yo$/ }).click();
     check((await g.getByLabel('Cómo se llama').inputValue()) === 'Box del garaje', 'al escribirlo a mano, empieza por lo que ha buscado');
     await g.getByLabel(/^Ciudad \(y país/).fill('Mieres'); await revisar('a-mano'); await g.getByRole('button', { name: 'Guardar' }).click();
