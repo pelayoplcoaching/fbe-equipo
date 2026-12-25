@@ -6,6 +6,8 @@ import { useApp, useCarga, Hoja, Icono, Segmentos, Cargando } from './comunes.js
 import { EQUIPO, GRUPOS_EQUIPO, KG_MANCUERNAS, LARGO_GIMNASIO, TIPO_GIMNASIO, buscarGimnasios, dondeEsta, enMapas, horarioLegible, loPublicado } from '../logica/gimnasios.js';
 import { CUANTOS_GIMNASIOS, cargarGimnasios, gimnasioPorId, guardarGimnasio, leerGimnasio, masDelGimnasio } from '../datos/api-gimnasios.js';
 import { hoyISO } from '../logica/fechas.js';
+import { aCuanto, cercaDe, conPuntoFiable } from '../logica/cerca.js';
+import { BotonCerca, textoCerca, useCerca } from './Cerca.jsx';
 import { vibrar } from './hapticos.js';
 import { perezoso } from './perezoso.jsx';
 import { kilosVacio, tiposDeEquipo } from '../logica/maquinas.js';
@@ -32,36 +34,38 @@ export function BuscarGimnasio({ alElegir, alNoEsta = null, filtros = false, emp
   const x = lista.datos;
   // (con una cadena elegida, los de esa cadena en cada provincia)
   const cuentas = useMemo(() => { const n = (x?.provincias || []).map(() => 0); if (x && filtros) for (const g of x.g) if (!cadena || g.cadena === cadena) n[g.prov] += 1; return n; }, [x, cadena]);
-  const hay = q.trim().length > 1 || cadena || provincia !== '';
-  const xs = useMemo(() => (x && hay ? buscarGimnasios(x, q, { max: 40, cadena: cadena || null, provincia: provincia === '' ? null : Number(provincia) }) : []), [x, q, cadena, provincia]);
+  const cerca = useCerca({ alPedir: () => { setQ(''); setProvincia(''); } }), { donde } = cerca;
+  const hay = donde || q.trim().length > 1 || cadena || provincia !== '';
+  const xs = useMemo(() => (x && donde ? cercaDe(donde, conPuntoFiable(x.g), { vale: cadena ? (g) => g.cadena === cadena : null }) : x && hay ? buscarGimnasios(x, q, { max: 40, cadena: cadena || null, provincia: provincia === '' ? null : Number(provincia) }) : []), [x, q, cadena, provincia, donde]);
   useEffect(() => { if (!filtros) campo.current?.focus({ preventScroll: true }); }, []);
   // (lo que puso como su gimnasio en el equipo, ya escrito; si así no sale ninguno, en blanco)
   useEffect(() => { if (x && empieza && q === empieza && !buscarGimnasios(x, empieza, { max: 1 }).total) setQ(''); }, [x]);
   return (
     <div class="pila gim-buscar">
       <div class="buscador"><Icono n="buscar" />
-        <input ref={campo} class="entrada" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar gimnasio" placeholder="Nombre, ciudad o calle" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
+        <input ref={campo} class="entrada" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar gimnasio" placeholder="Nombre, ciudad o calle" value={q} onInput={(e) => { cerca.quitar(); setQ(e.currentTarget.value); }} /></div>
+      <BotonCerca cerca={cerca} />
       {/* (Pelayo, 24/12: algunas atletas entrenan fuera de España) Escribirlo a mano, a la vista desde el principio y siempre en el mismo sitio */}
       {alNoEsta && <button type="button" class="btn-texto gim-todo gim-texto" onClick={() => alNoEsta(q.trim())}>No sale o es de otro país: lo escribo yo</button>}
       {filtros && x && (
         <div class="gim-filtros">
           <select class="entrada" aria-label="Cadena" value={cadena} onChange={(e) => setCadena(e.currentTarget.value)}>
             <option value="">Todas las cadenas</option>{Object.entries(x.cadenas).map(([k, [n, c]]) => <option key={k} value={k}>{n} ({c})</option>)}</select>
-          <select class="entrada" aria-label="Provincia" value={provincia} onChange={(e) => setProvincia(e.currentTarget.value)}>
+          <select class="entrada" aria-label="Provincia" value={provincia} onChange={(e) => { cerca.quitar(); setProvincia(e.currentTarget.value); }}>
             <option value="">Toda España</option>{x.provincias.map((p, i) => <option key={p} value={i}>{p} ({miles(cuentas[i])})</option>)}</select>
         </div>
       )}
-      {Mapa && x && !q.trim() && (provincia === '' ? <Mapa provincias={x.provincias} cuentas={cuentas} alElegir={(i) => { vibrar('elegir'); setProvincia(String(i)); }} />
+      {Mapa && x && !donde && !q.trim() && (provincia === '' ? <Mapa provincias={x.provincias} cuentas={cuentas} alElegir={(i) => { vibrar('elegir'); setProvincia(String(i)); }} />
         : <button type="button" class="btn btn-peq gim-todo" onClick={() => setProvincia('')}>Volver al mapa</button>)}
       {lista.error ? <div class="error" role="alert">{lista.error.message} <button type="button" class="btn btn-peq" onClick={() => lista.recargar()}>Probar otra vez</button></div>
         : !x ? <Cargando texto="Bajando la lista" />
           : !hay ? <p class="peq secundario">{miles(CUANTOS_GIMNASIOS)} gimnasios de toda España. Escribe el nombre y la ciudad: «Basic-Fit Oviedo».</p>
             : (
               <>
-                <p class="peq secundario" role="status">{!xs.total ? 'No sale ninguno con esa búsqueda.' : xs.total > xs.length ? `Salen ${xs.length} de ${miles(xs.total)}. Añade la ciudad o la calle.` : xs.total === 1 ? 'Sale uno.' : `Salen ${xs.total}.`}</p>
+                <p class="peq secundario" role="status">{donde ? <>{textoCerca(xs, 40)} Dónde estás no sale de tu móvil.</> : !xs.total ? 'No sale ninguno con esa búsqueda.' : xs.total > xs.length ? `Salen ${xs.length} de ${miles(xs.total)}. Añade la ciudad o la calle.` : xs.total === 1 ? 'Sale uno.' : `Salen ${xs.total}.`}</p>
                 {xs.length > 0 && <ul class="lista gim-lista">{xs.map((g) => (
                   <li key={g.id}><button type="button" class="gim-fila" data-gim={g.id} onClick={() => { vibrar('elegir'); alElegir(g); }}>
-                    <Icono n="ubicacion" /><span><strong>{g.nombre}</strong><span class="peq secundario">{dondeEsta(g)}</span></span><Icono n="derecha" />
+                    <Icono n="ubicacion" /><span><strong>{g.nombre}</strong><span class="peq secundario">{g.m != null && `${aCuanto(g.m)} · `}{dondeEsta(g)}</span></span><Icono n="derecha" />
                   </button></li>
                 ))}</ul>}
               </>

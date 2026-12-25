@@ -16,6 +16,8 @@
 .gim-horario:not(#n):not(#n) dd { margin: 0; margin-inline-start: auto; text-align: end; }
 .gim-chips:not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
 .gim-todo:not(#n):not(#n) { justify-self: start; }
+/* (25/12/2026) «Cerca de mi», con su icono al centro de la letra */
+.gim-buscar:not(#n):not(#n) .elegir button { display: inline-flex; align-items: center; gap: var(--esp-6); }
 .gim-texto:not(#n):not(#n) { text-align: start; padding-inline: 0; }
 .gim-de:not(#n):not(#n) { margin: 0; padding: 0; list-style: none; }
 .gim-cab:not(#n):not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-10); align-items: start; overflow-wrap: anywhere; }

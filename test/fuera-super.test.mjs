@@ -4,6 +4,7 @@ import { momentoDe, pautaDeSuper, superDeTexto, superPorId } from '../web/src/lo
 import { buscarPorRotulo, marcaDeTexto } from '../web/src/logica/que-maquina.js';
 import { abrirMaquinas } from '../web/src/logica/maquinas.js';
 import { abrirFuera, buscarFuera, dondeFuera, enMapaFuera, queTiene, tituloFuera } from '../web/src/logica/fuera-gimnasio.js';
+import { aCuanto, cercaDe, conPuntoFiable, metrosEntre } from '../web/src/logica/cerca.js';
 let ok = 0, fallos = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 const R = new URL('../', import.meta.url), lee = (f) => readFileSync(new URL(f, R), 'utf8');
 
@@ -63,6 +64,18 @@ check(!F.sitios.some((s) => /armada|militar|velodromo|crossfit|pilates|undefined
   check(ma[0].clase === 'b' && ma.conBarras > 0 && queTiene(ma[0]).includes('Barras'), 'delante, los que tienen barras seguro');
   check(!buscarFuera(F, 'xyzxyz', ['b']).length && !buscarFuera(F, '', ['b']).length, 'sin nada que buscar, nada');
   check(tituloFuera({ nombre: '', calle: 'Calle Mayor', clase: 'e' }) === 'Calle Mayor' && tituloFuera({ nombre: '', calle: 'Calle Mayor', clase: 'p' }) === 'Pista de atletismo' && dondeFuera({ nombre: '', calle: 'Calle Mayor', clase: 'e', municipio: 'Mieres', provincia: 'Asturias' }) === 'Mieres (Asturias)' && dondeFuera({ nombre: 'Parque', calle: 'Calle Mayor', clase: 'e', municipio: 'Madrid', provincia: 'Madrid' }) === 'Calle Mayor, Madrid', 'el que no tiene nombre, por su calle');
-  check(enMapaFuera({ lat: 43.1, lon: -5.7 }) === 'https://www.google.com/maps/search/?api=1&query=43.1,-5.7' && !/geolocation/.test(lee('web/src/ui/EntrenarFuera.jsx')) && /colaboradores de OpenStreetMap/.test(lee('web/src/ui/EntrenarFuera.jsx')), 'se abre en el mapa, no usa la ubicación y dice de quién son los datos');
+  check(enMapaFuera({ lat: 43.1, lon: -5.7 }) === 'https://www.google.com/maps/search/?api=1&query=43.1,-5.7' && !/geolocation/.test(lee('web/src/ui/EntrenarFuera.jsx')) && /colaboradores de OpenStreetMap/.test(lee('web/src/ui/EntrenarFuera.jsx')), 'se abre en el mapa y dice de quién son los datos');
+}
+{
+  const sol = { lat: 40.4169, lon: -3.7035 }, giralda = { lat: 37.3861, lon: -5.9926 };
+  const b = cercaDe(sol, F.sitios, { max: 10, vale: (s) => s.clase === 'b' }), nada = cercaDe({ lat: 48.85, lon: 2.35 }, F.sitios);
+  check(Math.abs(metrosEntre(sol, giralda) - 390000) < 6000 && b.length === 10 && b.total > 10 && b.every((s, i) => s.clase === 'b' && (!i || s.m >= b[i - 1].m)), '«Cerca de mí»: por distancia, y de Madrid a Sevilla, 390 km en línea recta');
+  check(!nada.length && nada.total === 0 && !cercaDe(sol, [{ nombre: 'sin sitio en el mapa', lat: null, lon: null }]).length, 'desde París no hay nada cerca, y lo que no tiene sitio en el mapa no sale');
+  check(aCuanto(12) === 'a 50 m' && aCuanto(326) === 'a 350 m' && aCuanto(990) === 'a 1 km' && aCuanto(1234) === 'a 1,2 km' && aCuanto(2010) === 'a 2 km' && aCuanto(23400) === 'a 23 km', 'dicho en metros o en kilómetros');
+  const { abrirIndice } = await import('../web/src/logica/gimnasios.js'), I = abrirIndice(JSON.parse(lee(`web/gimnasios/buscar-${V.v}.json`))), bien = conPuntoFiable(I.g), t0 = performance.now(); conPuntoFiable(I.g); const ms = performance.now() - t0;
+  const fuera = I.g.filter((g) => g.lat && !bien.includes(g)), del = cercaDe(sol, bien, { max: 5 });
+  check(fuera.length > 80 && fuera.length < 200 && fuera.some((g) => g.nombre === 'CrossFit Valdemoro') && !del.some((g) => /Valdemoro/.test(g.nombre)) && del[0].m < 300 && ms < 400, `los que tienen el punto en otro sitio (${fuera.length}) no salen por distancia (${Math.round(ms)} ms)`);
+  const l = lee('web/src/legal.js'), n = lee('web/src/logica/privacidad-novedades.js'), ce = lee('web/src/ui/Cerca.jsx') + lee('web/src/logica/cerca.js');
+  check(/Si tocas «Cerca de mí»/.test(l) && /Si tocas «Cerca de mí»/.test(n) && !/no usa tu ubicación/.test(l + n) && !/localStorage|guardarPreferencia|api\.|fetch/.test(ce), 'la política lo cuenta y es verdad: ni se guarda ni se manda');
 }
 console.log(`\n${ok} correctas, ${fallos} fallidas`); process.exit(fallos ? 1 : 0);

@@ -382,7 +382,7 @@ console.log('Cómo va enchufado');
     conApp(null);
     const vieja = await motivo();
     globalThis.Capacitor = antes;
-    check(r.lat === 40.48 && r.lon === -3.69 && sin === 'permiso' && raro === 'sin-sitio' && vieja === 'no-hay', 'con permiso, sin permiso, sin sitio y en una app de antes');
+    check(r.lat === 40.48 && r.lon === -3.69 && sin === 'permiso' && raro === 'sin-sitio' && vieja === 'app', 'con permiso, sin permiso, sin sitio y en una app de antes');
   }
   const wf = leer('.github/workflows/ios.yml');
   check(wf.includes('group: ios-${{ github.ref }}') && wf.includes('CODE_SIGNING_ALLOWED=NO') && !wf.includes('group: pages'), 'se compila en un Mac de GitHub, sin firmar, y nunca cancela la publicación de la web');

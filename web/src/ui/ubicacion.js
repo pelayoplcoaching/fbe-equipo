@@ -1,7 +1,7 @@
 // (25/12/2026) Dónde está el móvil, una sola vez y solo cuando la persona toca un botón que lo pide → { lat, lon }. En la app de iPhone lo
-// da el propio iPhone (Ubicacion, en FbeAppPlugin.swift): dentro de la app, el navegador no puede pedir el permiso. En una app de iPhone de
-// antes de la 1.0.13, y en cualquier otro sitio, el navegador. Si no se puede, un error con «motivo»: 'permiso', 'no-hay' o 'sin-sitio'.
-import { pluginNativo } from './nativo.js';
+// da el propio iPhone (Ubicacion, en FbeAppPlugin.swift): dentro de la app, el navegador no puede pedir el permiso. En Android y en la
+// web, el navegador. Si no se puede, un error con «motivo»: 'permiso', 'app' (una app de iPhone de antes de la 1.0.13), 'no-hay' o 'sin-sitio'.
+import { esApp, esAppAndroid, pluginNativo } from './nativo.js';
 
 const mal = (motivo) => Object.assign(new Error(motivo), { motivo });
 export async function pedirUbicacion() {
@@ -13,6 +13,7 @@ export async function pedirUbicacion() {
     } catch (e) { throw mal(e?.code === 'permiso' ? 'permiso' : 'sin-sitio'); }
     throw mal('sin-sitio');
   }
+  if (esApp() && !esAppAndroid()) throw mal('app');
   if (typeof navigator === 'undefined' || !navigator.geolocation) throw mal('no-hay');
   return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(
     (p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }),

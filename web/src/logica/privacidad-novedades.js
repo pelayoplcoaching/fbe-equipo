@@ -16,8 +16,9 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 export const NOVEDADES_PRIVACIDAD = [
   // 2026-12.88: «Tu cromo» (sale el 27/12/2026), sin migración
   ['perfil', 'Tu cromo', 'Unas preguntas sobre ti y tus gustos, todas opcionales. Las ve solo tu coach; el equipo, lo que tú enciendas.', '2026-12.88'],
+  ['ubicacion', 'Cerca de ti', 'Si tocas «Cerca de mí», el móvil te pide permiso y ordena los gimnasios, los parques y las pistas por distancia. Dónde estás no sale del móvil ni se guarda.', '2026-12.88'],
   // 2026-12.87: «Tu gimnasio» (24/12/2026), sin migración
-  ['ubicacion', 'Tu gimnasio', 'Puedes decir dónde entrenas y qué hay allí. Lo ve solo tu coach. Lo que buscas no sale del móvil y la app no usa tu ubicación.', '2026-12.87'],
+  ['ubicacion', 'Tu gimnasio', 'Puedes decir dónde entrenas y qué hay allí. Lo ve solo tu coach. Lo que buscas no sale del móvil.', '2026-12.87'],
   // 2026-12.85: los subtítulos y tus ejercicios en el iPhone (1.0.12), sin migración (Pelayo, 22/12/2026 a las 12:49: «visto bueno a todo»)
   ['movil', 'Subtítulos y tus ejercicios, en tu iPhone', 'Los subtítulos de los vídeos de tu coach los hace tu iPhone, y tus ejercicios se guardan en él para el widget, Siri y el buscador. Nada de eso sale del móvil y se borra al cerrar sesión.', '2026-12.85'],
   // 2026-12.84: las notas de voz de tres minutos y su resumen en el iPhone, con la 157 (Pelayo, 21/12/2026 a las 21:15: «Adelante con todos sisi»)

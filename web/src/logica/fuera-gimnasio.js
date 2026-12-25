@@ -1,6 +1,6 @@
 // (25/12/2026, encargo de Pelayo) Dónde entrenar fuera, sin gimnasio: los parques con barras, las zonas de ejercicio al aire libre y las
 // pistas de atletismo de España, de OpenStreetMap (scripts/gimnasios/parques.mjs → web/gimnasios/fuera-<fecha>.json). Se busca por el
-// pueblo, el parque o la calle, en el propio móvil: no usa la ubicación.
+// pueblo, el parque o la calle, en el propio móvil, o por distancia (logica/cerca.js).
 import { normal } from './busqueda.js';
 
 const palabras = (t) => normal(t).split(/[^a-z0-9]+/).filter(Boolean);

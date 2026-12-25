@@ -99,7 +99,7 @@ export function ElegirZona({ alElegir }) {
     try { const donde = await pedirUbicacion(); setPidiendo(false); alElegir({ ...donde, origen: 'ubicacion' }); }
     catch (e) {
       setPidiendo(false);
-      setError(e.motivo === 'no-hay' ? 'Este navegador no da la ubicación: escribe tu ciudad.' : e.motivo === 'permiso' ? 'La app no tiene permiso para tu ubicación. Puedes escribir tu ciudad.' : 'No se ha podido saber dónde estás. Prueba a escribir tu ciudad.');
+      setError(e.motivo === 'no-hay' ? 'Este navegador no da la ubicación: escribe tu ciudad.' : e.motivo === 'app' ? 'Para esto hace falta la última versión de la app. Mientras, escribe tu ciudad.' : e.motivo === 'permiso' ? 'La app no tiene permiso para tu ubicación. Puedes escribir tu ciudad.' : 'No se ha podido saber dónde estás. Prueba a escribir tu ciudad.');
     }
   };
   const buscar = async (ev) => {
