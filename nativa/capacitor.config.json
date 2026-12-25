@@ -17,7 +17,8 @@
       "@capacitor/share",
       "@capacitor/splash-screen",
       "@capacitor/status-bar",
-      "@capgo/capacitor-health"
+      "@capgo/capacitor-health",
+      "@capgo/capacitor-updater"
     ]
   },
   "plugins": {
@@ -35,7 +36,10 @@
     },
     "CapacitorUpdater": {
       "autoUpdate": false,
-      "appReadyTimeout": 10000,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 20000,
       "autoDeletePrevious": true,
       "resetWhenUpdate": true
     },

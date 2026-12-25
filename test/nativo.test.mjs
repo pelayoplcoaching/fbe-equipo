@@ -26,13 +26,13 @@ console.log('Dentro de la app');
   const { plataformaApp, esAppAndroid } = await import('../web/src/ui/nativo.js');
   check(plataformaApp() === null && !esAppAndroid() && pluginNativo('Haptics') === H, 'una carcasa sin getPlatform sigue siendo la del iPhone');
   globalThis.Capacitor.getPlatform = () => 'ios';
-  globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
+  globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.CapacitorUpdater = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
   check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
   globalThis.Capacitor.getPlatform = () => 'android';
-  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeWidgets', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null) && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
-    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone ni actualizaciones de la web; Salud, con Health Connect');
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeWidgets'].every((n) => pluginNativo(n) === null) && pluginNativo('CapacitorUpdater') === globalThis.Capacitor.Plugins.CapacitorUpdater && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
+    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone; se pone al día sola, como la del iPhone, y Salud va con Health Connect');
   check(pluginNativo('PushNotifications') === globalThis.Capacitor.Plugins.PushNotifications, 'los avisos del servidor, si la compilación los trae (solo con Firebase)');
-  delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
+  delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.CapacitorUpdater; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
   const { comoInstalada } = await import('../web/src/ui/nativo.js');
   check(comoInstalada() && navigator.standalone === true, 'y se porta como instalada (sin avisos de «Añadir a la pantalla de inicio»)');
   const { golpes, vibrarNativo, fuerza } = await import('../web/src/ui/hapticos-nativo.js');
@@ -319,6 +319,10 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
   const build = leer('scripts/build.mjs'), cfg = JSON.parse(leer('nativa/capacitor.config.json')), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
   check(build.includes('writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));') && cfg.plugins?.CapacitorUpdater?.autoUpdate === false && pkg.dependencies['@capgo/capacitor-updater'] === '8.54.2' && spm.includes('CapgoCapacitorUpdater'),
     'el manifiesto sale con cada publicación, y el plugin va en modo propio (sin su servicio)');
+  // (25/12/2026) El plugin manda de serie, en cada arranque, un número al azar del móvil y la versión a los servidores de quien
+  // lo hace (plugin.capgo.app), aunque no se use su servicio: con las direcciones vacías no manda nada
+  check(['statsUrl', 'updateUrl', 'channelUrl'].every((k) => cfg.plugins.CapacitorUpdater[k] === ''), 'y no manda nada a los servidores del plugin (estadísticas, canales y actualizaciones, sin dirección)');
+  check(cfg.android.includePlugins.includes('@capgo/capacitor-updater'), 'la app de Android también lleva el actualizador');
   // (11/12/2026) Dentro de la app la página es capacitor://localhost: 'self' no es la web publicada, y sin su dirección en
   // connect-src el navegador bloqueaba la lectura del manifiesto (la app nunca veía la versión nueva).
   const { WEB_APP } = await import('../web/src/logica/version-nativa.js');

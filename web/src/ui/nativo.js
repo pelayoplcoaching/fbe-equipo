@@ -7,13 +7,14 @@ export const esApp = () => { try { return !!globalThis.Capacitor?.isNativePlatfo
 // (Android, rama app-android) La app de Android es la misma carcasa: 'ios' o 'android' dentro de la app, null en la web
 export const plataformaApp = () => { try { return esApp() ? globalThis.Capacitor?.getPlatform?.() || null : null; } catch { return null; } };
 export const esAppAndroid = () => plataformaApp() === 'android';
-// Lo que en Android aún no hay: los plugins propios del iPhone (FbeApp, FbeWidgets) y las actualizaciones de la web sin
-// pasar por la tienda (bajarían la web publicada, que es la del iPhone). Sin ellos, la web hace lo mismo que cuando faltan en
-// una compilación vieja del iPhone: no los enseña. (Health, el plugin de Salud, en Android lee Health Connect; FbeSalud, el
-// propio, apunta entrenos y atención plena en Health Connect: nativa/android/.../FbeSaludPlugin.kt.)
+// Lo que en Android aún no hay: los plugins propios del iPhone (FbeApp, FbeWidgets). Sin ellos, la web hace lo mismo que
+// cuando faltan en una compilación vieja del iPhone: no los enseña. (Health, el plugin de Salud, en Android lee Health
+// Connect; FbeSalud, el propio, apunta entrenos y atención plena en Health Connect: nativa/android/.../FbeSaludPlugin.kt.)
+// (25/12/2026) CapacitorUpdater ya no está aquí: la app de Android también se pone al día sola (app-arranque.js). La web
+// publicada es la misma para las dos desde la v0.332.0, y Google lo permite para lo que corre en el navegador de la app.
 // (Los avisos del servidor, PushNotifications, no van en esta lista: el plugin solo entra en la compilación de Android
 // cuando hay Firebase (google-services.json, .github/workflows/android.yml); sin él no está, y la app sigue sin ellos.)
-const AUN_NO_EN_ANDROID = new Set(['FbeApp', 'FbeWidgets', 'CapacitorUpdater']);
+const AUN_NO_EN_ANDROID = new Set(['FbeApp', 'FbeWidgets']);
 export const pluginNativo = (nombre) => {
   try {
     if (!esApp() || (AUN_NO_EN_ANDROID.has(nombre) && esAppAndroid())) return null;
