@@ -5,6 +5,13 @@ name: App de iPhone (capturas de la app)
 
 on:
   workflow_dispatch:
+    inputs:
+      guion:
+        description: 'El guion (un archivo de nativa/pantallas)'
+        default: 'guion.json'
+      mac:
+        description: 'El Mac (si no hay macos-15 libres, xcode-27)'
+        default: 'macos-15'
   push:
     branches: ['app-ios-*']
     paths: ['nativa/pantallas/**', '.github/workflows/ios-pantallas.yml']
@@ -19,7 +26,7 @@ permissions:
 
 jobs:
   pantallas:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -56,6 +63,8 @@ jobs:
           fi
       - name: Las capturas
         shell: bash
+        env:
+          GUION: ${{ inputs.guion || 'guion.json' }}
         run: bash nativa/pantallas/hacer.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/pantallas"
       - name: Guardarlas en la rama capturas-pantallas (sin forzar)
         if: always()

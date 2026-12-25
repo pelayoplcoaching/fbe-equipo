@@ -88,10 +88,17 @@ identificador (`com.fuerzabasadaenevidencia.equipo`, que en Google Play tampoco 
   descanso), compartir, archivos, barra de estado, arranque y audio nativo. Los avisos del servidor
   (`@capacitor/push-notifications`) solo entran si está Firebase: la compilación de GitHub copia `android/app/google-services.json`
   del secreto `GOOGLE_SERVICES_JSON` y añade el plugin (sin él, apuntarse cerraría la app; el archivo no va al repositorio).
-  Fuera de momento: Salud (Health Connect) y las actualizaciones de la web sin pasar por la tienda (bajarían la web
-  publicada, que es la del iPhone).
+  Salud (Health Connect), desde la fase 3.
+- (25/12/2026) **Se pone al día sola, como la del iPhone** (`@capgo/capacitor-updater`): al abrirla baja lo publicado en la
+  web y lo usa la vez siguiente. Google lo permite para lo que corre en el navegador de la app (Play Console, «Device and
+  Network Abuse»); lo nativo (plugins, permisos) sigue pasando por la tienda. Quien tenga una versión anterior a esta la
+  tiene que actualizar una vez desde Google Play. La web publicada tiene que llevar este cambio ANTES de que la app salga
+  en la tienda: si no, el actualizador la da por mala a los 20 segundos y vuelve a la que venía con la app.
+- **Nada a terceros:** el plugin manda de serie, en cada arranque, un número al azar del móvil y las versiones a
+  `plugin.capgo.app`. Con `statsUrl`, `updateUrl` y `channelUrl` vacíos no manda nada. Las apps de iPhone hasta la 1.0.12
+  (y la 1.0.13 de TestFlight) se compilaron sin esto.
 - La web sabe en cuál va (`plataformaApp()`, `esAppAndroid()` en `web/src/ui/nativo.js`): en Android `pluginNativo()` no
-  da los plugins del iPhone (FbeApp, FbeSalud, FbeWidgets), ni Health, ni CapacitorUpdater, así que
+  da los plugins del iPhone (FbeApp, FbeWidgets), así que
   todo lo que depende de ellos no sale (como en una compilación vieja del iPhone). La hoja de Salud es la de la web y los
   pasos para volver a dar permiso a los avisos son los de Android. Dentro de la app no se apunta el service worker.
 - Icono y arranque: `python3 nativa/iconos-android.py` (del icono de la web pensado para Android, `icono-maskable-512.png`).

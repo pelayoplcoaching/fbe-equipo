@@ -26,13 +26,13 @@ console.log('Dentro de la app');
   const { plataformaApp, esAppAndroid } = await import('../web/src/ui/nativo.js');
   check(plataformaApp() === null && !esAppAndroid() && pluginNativo('Haptics') === H, 'una carcasa sin getPlatform sigue siendo la del iPhone');
   globalThis.Capacitor.getPlatform = () => 'ios';
-  globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
+  globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.CapacitorUpdater = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
   check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
   globalThis.Capacitor.getPlatform = () => 'android';
-  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeWidgets', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null) && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
-    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone ni actualizaciones de la web; Salud, con Health Connect');
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeWidgets'].every((n) => pluginNativo(n) === null) && pluginNativo('CapacitorUpdater') === globalThis.Capacitor.Plugins.CapacitorUpdater && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
+    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone; se pone al día sola, como la del iPhone, y Salud va con Health Connect');
   check(pluginNativo('PushNotifications') === globalThis.Capacitor.Plugins.PushNotifications, 'los avisos del servidor, si la compilación los trae (solo con Firebase)');
-  delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
+  delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.CapacitorUpdater; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
   const { comoInstalada } = await import('../web/src/ui/nativo.js');
   check(comoInstalada() && navigator.standalone === true, 'y se porta como instalada (sin avisos de «Añadir a la pantalla de inicio»)');
   const { golpes, vibrarNativo, fuerza } = await import('../web/src/ui/hapticos-nativo.js');
@@ -319,6 +319,10 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
   const build = leer('scripts/build.mjs'), cfg = JSON.parse(leer('nativa/capacitor.config.json')), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
   check(build.includes('writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));') && cfg.plugins?.CapacitorUpdater?.autoUpdate === false && pkg.dependencies['@capgo/capacitor-updater'] === '8.54.2' && spm.includes('CapgoCapacitorUpdater'),
     'el manifiesto sale con cada publicación, y el plugin va en modo propio (sin su servicio)');
+  // (25/12/2026) El plugin manda de serie, en cada arranque, un número al azar del móvil y la versión a los servidores de quien
+  // lo hace (plugin.capgo.app), aunque no se use su servicio: con las direcciones vacías no manda nada
+  check(['statsUrl', 'updateUrl', 'channelUrl'].every((k) => cfg.plugins.CapacitorUpdater[k] === ''), 'y no manda nada a los servidores del plugin (estadísticas, canales y actualizaciones, sin dirección)');
+  check(cfg.android.includePlugins.includes('@capgo/capacitor-updater'), 'la app de Android también lleva el actualizador');
   // (11/12/2026) Dentro de la app la página es capacitor://localhost: 'self' no es la web publicada, y sin su dirección en
   // connect-src el navegador bloqueaba la lectura del manifiesto (la app nunca veía la versión nueva).
   const { WEB_APP } = await import('../web/src/logica/version-nativa.js');
@@ -360,6 +364,26 @@ console.log('Cómo va enchufado');
   const plist = leer('nativa/ios/App/App/Info.plist');
   check(['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription', 'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription'].every((k) => plist.includes(`<key>${k}</key>`)) && plist.includes('<key>ITSAppUsesNonExemptEncryption</key>'),
     'los textos de los permisos (aprobados por Pelayo el 29/11) y sin cifrado propio que declarar');
+  // (1.0.13) la ubicación: el iPhone la da una vez, al tocar el botón; la web la pide por el mismo sitio en la app y en el navegador
+  const fbe = leer('nativa/ios/App/App/FbeAppPlugin.swift'), ubi = leer('web/src/ui/ubicacion.js'), tiempo = leer('web/src/ui/atleta/Tiempo.jsx');
+  check(plist.includes('<key>NSLocationWhenInUseUsageDescription</key>') && !plist.includes('NSLocationAlways') && fbe.includes('CAPPluginMethod(name: "ubicacion"') && fbe.includes('g.requestLocation()') && !fbe.includes('startUpdatingLocation'),
+    'la ubicación, solo con la app abierta y una lectura cada vez: nunca se sigue a nadie');
+  check(ubi.includes("pluginNativo('FbeApp')") && ubi.includes('navigator.geolocation.getCurrentPosition') && tiempo.includes('await pedirUbicacion()') && !tiempo.includes('navigator.geolocation'), 'y «Usar mi ubicación» la pide con lo que haya');
+  {
+    const antes = globalThis.Capacitor, { pedirUbicacion } = await import('../web/src/ui/ubicacion.js');
+    const conApp = (ubicacion) => { globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FbeApp: ubicacion ? { ubicacion } : {} } }; };
+    const motivo = () => pedirUbicacion().then(() => 'bien', (e) => e.motivo);
+    conApp(async () => ({ lat: 40.48, lon: -3.69 }));
+    const r = await pedirUbicacion();
+    conApp(async () => { throw Object.assign(new Error('Sin permiso'), { code: 'permiso' }); });
+    const sin = await motivo();
+    conApp(async () => ({}));
+    const raro = await motivo();
+    conApp(null);
+    const vieja = await motivo();
+    globalThis.Capacitor = antes;
+    check(r.lat === 40.48 && r.lon === -3.69 && sin === 'permiso' && raro === 'sin-sitio' && vieja === 'no-hay', 'con permiso, sin permiso, sin sitio y en una app de antes');
+  }
   const wf = leer('.github/workflows/ios.yml');
   check(wf.includes('group: ios-${{ github.ref }}') && wf.includes('CODE_SIGNING_ALLOWED=NO') && !wf.includes('group: pages'), 'se compila en un Mac de GitHub, sin firmar, y nunca cancela la publicación de la web');
 }

@@ -153,6 +153,7 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 .cad-lista:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
 .cad-fila:not(#n) { display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-6) 0; border-top: var(--filo-fino) solid var(--linea); font-size: var(--letra-15); }
 .cad-marco:not(#n) { flex: none; width: 56px; height: 56px; border-radius: var(--r-s); overflow: hidden; }
+.cad-vacio:not(#n) { display: grid; place-items: center; background: var(--morado-suave); color: var(--tinta-2); }
 .cad-bandeja:not(#n) { display: block; border-radius: var(--r-16); overflow: hidden; }
 .cad-marco:not(#n) img, .cad-bandeja:not(#n) img { display: block; width: 100%; height: auto; background: var(--color-imagen); }
 .cad-plato:not(#n) { flex: 1; min-width: 0; display: grid; gap: var(--esp-2); }

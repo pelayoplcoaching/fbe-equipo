@@ -1,7 +1,8 @@
 // (25/12/2026, encargo de Pelayo) Lo que se puede coger en un súper y comer sin cocinar (en un hotel, de viaje, en el trabajo): lo que más
 // proteína lleva para lo que suma, por supermercado y por momento del día, y una propuesta entera de cada uno. Los productos los elige
 // scripts/super/elegidos.txt y las cifras salen de Open Food Facts por el código de barras (scripts/super/elegir.py → datos/super.json).
-// Sin plan que cuente kcal, o con antecedente de TCA, salen sin cifras, como las cadenas (logica/cadenas-fuera.js). Sin logotipos ni fotos.
+// Sin plan que cuente kcal, o con antecedente de TCA, salen sin cifras, como las cadenas (logica/cadenas-fuera.js). Su foto es la de Open Food Facts
+// (CC BY-SA 3.0; Pelayo, 25/12: «Añade las fotos libres si»), recortada con scripts/super/fotos.py: web/super/<código>.webp.
 //   producto: [nombre, ración, gramos, kcal, proteína, grasa, hidratos (por 100 g), cuándo ('d' 'm' 'c'; 'v' sin carne ni pescado), código]
 //   juntos: [cuándo, [qué productos], [con qué más, cómo se dice que eso no se cuenta]]
 const llano = (t) => String(t || '').normalize('NFD').replace(/[^\p{L}\p{N}\s]/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -20,7 +21,7 @@ const deRacion = ([, , g, k, p]) => ({ kcal: (k * g) / 100, proteina: (p * g) / 
 // → { titulo, marca, juntos: { cosas, con, sin, proteina, kcal, llega }, xs: [{ nombre, racion, sinCarne, proteina, kcal, llega }], fuente }
 export function pautaDeSuper(s, { momento = 'c', cifras = false, g = null, visto = '' } = {}) {
   const llega = (p) => cifras && !!g && p >= g * 0.9;
-  const fila = (x) => { const r = deRacion(x); return { nombre: x[0], racion: x[1], sinCarne: x[7].includes('v'), ...(cifras ? { proteina: Math.round(r.proteina), kcal: Math.round(r.kcal), llega: llega(r.proteina) } : {}) }; };
+  const fila = (x) => { const r = deRacion(x); return { nombre: x[0], racion: x[1], sinCarne: x[7].includes('v'), codigo: x[8], ...(cifras ? { proteina: Math.round(r.proteina), kcal: Math.round(r.kcal), llega: llega(r.proteina) } : {}) }; };
   const [, ix, [con, sin]] = s.juntos.find(([c]) => c === momento), suma = ix.map((i) => deRacion(s.xs[i])).reduce((a, b) => ({ kcal: a.kcal + b.kcal, proteina: a.proteina + b.proteina }));
   return {
     titulo: `En ${s.nombre}, para ${PARA[momento]} sin cocinar`, marca: s.marca,

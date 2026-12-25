@@ -209,6 +209,41 @@ await intenta('coach', async () => {
   await foto('09-coach-ficha');
 });
 
+// (25/12/2026) Ponerse al día sola: baja la web publicada con el actualizador, se cierra y se abre la app, y tiene que seguir
+// con ella pasados los 20 segundos en los que, si no arranca bien, vuelve a la que traía
+await intenta('actualizar', async () => {
+  const bajada = await page.evaluate(async () => {
+    const U = window.Capacitor?.Plugins?.CapacitorUpdater;
+    if (!U) return { plugin: false };
+    const t = Date.now();
+    try {
+      const url = 'https://atletas.fuerzabasadaenevidencia.com/app/manifiesto.json';
+      const m = await fetch(url, { cache: 'no-store' }).then((r) => r.json());
+      const b = await U.download({ url, version: `prueba-${m.version}`, manifest: m.archivos });
+      await U.next({ id: b.id });
+      return { plugin: true, version: b.version, app: m.app, archivos: m.archivos.length, segundos: Math.round((Date.now() - t) / 1000) };
+    } catch (e) { return { plugin: true, error: String(e?.message || e).slice(0, 300) }; }
+  });
+  informe.actualizar = { bajada };
+  paso(`actualizador, bajar la publicada: ${JSON.stringify(bajada)}`);
+  if (!bajada.plugin || bajada.error) { fallo('la app de Android no puede bajar la web publicada'); return; }
+  const cual = () => page.evaluate(async () => { const c = await window.Capacitor.Plugins.CapacitorUpdater.current(); return { version: c?.bundle?.version, estado: c?.bundle?.status, pinta: (document.getElementById('app') || document.body).innerText.length }; });
+  // (el actualizador la pone al salir de la app, no al cerrarla de golpe: primero a la pantalla de inicio, como hace todo el mundo)
+  await device.shell('input keyevent HOME');
+  await espera(8000);
+  await device.shell(`am force-stop ${PKG}`);
+  await espera(1500);
+  await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+  await espera(12000); await enganchar();
+  informe.actualizar.alAbrir = await cual();
+  paso(`al abrirla otra vez: ${JSON.stringify(informe.actualizar.alAbrir)}`);
+  await espera(35000); await enganchar();
+  informe.actualizar.despues = await cual();
+  paso(`un rato después: ${JSON.stringify(informe.actualizar.despues)}`);
+  await foto('11-actualizada');
+  if (informe.actualizar.despues.version !== bajada.version || !(informe.actualizar.despues.pinta > 40)) fallo('la web bajada no se queda puesta');
+});
+
 // Girar el móvil (las capturas en horizontal, para ver los márgenes de la cámara)
 await intenta('horizontal', async () => {
   await device.shell('settings put system accelerometer_rotation 0');

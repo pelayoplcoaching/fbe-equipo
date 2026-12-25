@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.372': {
+    // (23/12/2026: la cuenta del descanso y el pie del modo enfoque con el cristal del iPhone, solo en la app 1.0.13 y con «Barra
+    // de cristal» encendida. Sin hoja: esta en pruebas)
+  },
   '0.371': {
     // (23/12/2026: la camara de tecnica tras la validacion con videos reales: «Buscarlo solo» pide un circulo mas completo.
     // Sin hoja: es una ayuda experimental y no hay frase nueva)

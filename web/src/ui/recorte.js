@@ -37,6 +37,9 @@ const esperar = (el, ev, ms = 15000) => new Promise((ok, mal) => {
   el.addEventListener('error', fallo, { once: true });
 });
 
+// (23/12/2026) Lo mismo con una promesa que el móvil podría no cumplir nunca (arrancar el vídeo, cerrar la grabación)
+const comoMucho = (p, ms) => { let t; return Promise.race([p, new Promise((_, mal) => { t = setTimeout(() => mal(new Error('El vídeo se ha atascado al recortarlo')), ms); })]).finally(() => clearTimeout(t)); };
+
 // Se llama dentro del propio toque en «Enviar» (antes de cualquier espera): en iPhone, con el modo de bajo consumo,
 // un vídeo solo se puede reproducir si se arranca con el gesto de la persona. Se arranca y se para: queda desbloqueado.
 export function prepararVideo(archivo) {
@@ -116,7 +119,7 @@ export async function recortarVideo(archivo, { inicio = 0, fin, alProgreso = () 
       const reanudar = () => {
         if (acabado || !pausado) return Promise.resolve();
         if (reanudando) return reanudando; // un toque en «Continuar» mientras ya se está reanudando
-        reanudando = v.play().then(() => {
+        reanudando = comoMucho(v.play(), 12000).then(() => {
           if (acabado) return;
           try {
             if (!arrancado) { recorder.start(); arrancado = true; v.addEventListener('pause', alPausar); }
@@ -125,7 +128,7 @@ export async function recortarVideo(archivo, { inicio = 0, fin, alProgreso = () 
           } catch { acabar(new Error('No se ha podido seguir preparando el vídeo: vuelve a enviarlo')); return; }
           pausado = false; quieto = Date.now(); gen++;
           alPausa(false); paso(gen);
-        }, () => { if (!acabado) alPausa(true); /* sigue en pausa: hará falta tocar «Continuar» */ })
+        }, () => { if (!acabado) { v.pause(); alPausa(true); } /* sigue en pausa: hará falta tocar «Continuar» */ })
           .finally(() => { reanudando = null; });
         return reanudando;
       };
@@ -158,7 +161,7 @@ export async function recortarVideo(archivo, { inicio = 0, fin, alProgreso = () 
       // La grabación empieza cuando el vídeo ya se mueve (si no, el principio sería un fotograma quieto)
       if (document.visibilityState !== 'hidden') reanudar();
     });
-    if (recorder.state !== 'inactive') { recorder.stop(); await parado; }
+    if (recorder.state !== 'inactive') { recorder.stop(); await comoMucho(parado, 12000); }
     if (cancelado) throw cancelado;
     const base = tipo.split(';')[0];
     const blob = new Blob(trozos, { type: base });
