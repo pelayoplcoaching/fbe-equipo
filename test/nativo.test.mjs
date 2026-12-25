@@ -364,6 +364,26 @@ console.log('Cómo va enchufado');
   const plist = leer('nativa/ios/App/App/Info.plist');
   check(['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription', 'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription'].every((k) => plist.includes(`<key>${k}</key>`)) && plist.includes('<key>ITSAppUsesNonExemptEncryption</key>'),
     'los textos de los permisos (aprobados por Pelayo el 29/11) y sin cifrado propio que declarar');
+  // (1.0.13) la ubicación: el iPhone la da una vez, al tocar el botón; la web la pide por el mismo sitio en la app y en el navegador
+  const fbe = leer('nativa/ios/App/App/FbeAppPlugin.swift'), ubi = leer('web/src/ui/ubicacion.js'), tiempo = leer('web/src/ui/atleta/Tiempo.jsx');
+  check(plist.includes('<key>NSLocationWhenInUseUsageDescription</key>') && !plist.includes('NSLocationAlways') && fbe.includes('CAPPluginMethod(name: "ubicacion"') && fbe.includes('g.requestLocation()') && !fbe.includes('startUpdatingLocation'),
+    'la ubicación, solo con la app abierta y una lectura cada vez: nunca se sigue a nadie');
+  check(ubi.includes("pluginNativo('FbeApp')") && ubi.includes('navigator.geolocation.getCurrentPosition') && tiempo.includes('await pedirUbicacion()') && !tiempo.includes('navigator.geolocation'), 'y «Usar mi ubicación» la pide con lo que haya');
+  {
+    const antes = globalThis.Capacitor, { pedirUbicacion } = await import('../web/src/ui/ubicacion.js');
+    const conApp = (ubicacion) => { globalThis.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FbeApp: ubicacion ? { ubicacion } : {} } }; };
+    const motivo = () => pedirUbicacion().then(() => 'bien', (e) => e.motivo);
+    conApp(async () => ({ lat: 40.48, lon: -3.69 }));
+    const r = await pedirUbicacion();
+    conApp(async () => { throw Object.assign(new Error('Sin permiso'), { code: 'permiso' }); });
+    const sin = await motivo();
+    conApp(async () => ({}));
+    const raro = await motivo();
+    conApp(null);
+    const vieja = await motivo();
+    globalThis.Capacitor = antes;
+    check(r.lat === 40.48 && r.lon === -3.69 && sin === 'permiso' && raro === 'sin-sitio' && vieja === 'no-hay', 'con permiso, sin permiso, sin sitio y en una app de antes');
+  }
   const wf = leer('.github/workflows/ios.yml');
   check(wf.includes('group: ios-${{ github.ref }}') && wf.includes('CODE_SIGNING_ALLOWED=NO') && !wf.includes('group: pages'), 'se compila en un Mac de GitHub, sin firmar, y nunca cancela la publicación de la web');
 }

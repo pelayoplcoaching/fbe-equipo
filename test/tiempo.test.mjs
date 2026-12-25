@@ -75,7 +75,7 @@ console.log('En la app');
 const html = readFileSync(join(raiz, 'web/index.html'), 'utf8');
 check(HOSTS_TIEMPO.every((h) => new RegExp(`connect-src[^;]*${h.replace(/[./]/g, '\\$&')}`).test(html)), 'la política de seguridad deja hablar con Open-Meteo (previsión, aire y buscador)');
 const ui = readFileSync(join(raiz, 'web/src/ui/atleta/Tiempo.jsx'), 'utf8');
-check(/fbe-tiempo-zona:\$\{/.test(ui) && /credentials: 'omit'/.test(ui) && /referrerPolicy: 'no-referrer'/.test(ui) && /enableHighAccuracy: false/.test(ui) && !/api\.(insert|update|rpc)/.test(ui), 'la zona, en el móvil por cuenta; sin cookies ni referencia; ubicación aproximada; nada a la base');
+check(/fbe-tiempo-zona:\$\{/.test(ui) && /credentials: 'omit'/.test(ui) && /referrerPolicy: 'no-referrer'/.test(ui) && /enableHighAccuracy: false/.test(readFileSync(join(raiz, 'web/src/ui/ubicacion.js'), 'utf8')) && !/api\.(insert|update|rpc)/.test(ui), 'la zona, en el móvil por cuenta; sin cookies ni referencia; ubicación aproximada; nada a la base');
 check(/removeItem\(CLAVE_CACHE\)/.test(ui) && /Quitar el tiempo/.test(ui), '«Quitar el tiempo» borra la zona y la previsión del móvil');
 const hoy = readFileSync(join(raiz, 'web/src/ui/atleta/Hoy.jsx'), 'utf8');
 check(/tiempo: \(e\.tipo === 'entreno' && deFuera\(siguiente\?\.cardio\)\) \|\| \(conCarrera\(atleta\) && !propio\)/.test(hoy) && /<Plegable id="tiempo"/.test(hoy), 'en Hoy, solo si lo que toca es cardio de fuera o si corre');

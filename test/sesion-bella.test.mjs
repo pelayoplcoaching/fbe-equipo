@@ -84,6 +84,7 @@ check((comun.match(/data-sd-diez=\{quedan > 0 && segundo <= 10 && !pausado \? ''
 check(/data-sd-diez=\{quedan > 0 && Math\.ceil\(quedan\) <= 10 && !pausado/.test(grande) && /data-sd-pausa=/.test(grande), 'y el reloj a pantalla completa');
 check(/\[class~="pildora-descanso"\]:not\(#s[^{]*\{ width: max-content; \}/.test(c), '(1057) la pastilla mide lo que su texto: «Te toca: Back-off 1 · 14 kg × 10» ya no se corta');
 check(/\.fin [^{]*\.cuenta:not\(#s[^{]*\{ font-size: min\(calc\(var\(--letra-22\) \* 2\), 11vw\); \}/.test(c), '(1037) «¡Vamos!» cabe dentro del aro');
+check(/\.fin\.en-enfoque [^{]*\.cuenta:not\(#s[^{]*\{ font-size: clamp\(1\.5rem, 8vw, 2rem\); \}/.test(c), 'y en el del modo enfoque, que es más pequeño (9,5 rem)');
 check(/const cambiarRespira = \(\) => \{ const v = !respira; vibrar\('elegir'\);/.test(comun) && /const jugar = \(\) => \{ vibrar\('toque'\);/.test(comun) && /const aprender = \(\) => \{ vibrar\('toque'\);/.test(comun) && (comun.match(/vibrar\('toque'\); alCambiar\(null\);/g) || []).length === 2 && /const cerrarCartel = \(\) => \{ vibrar\('toque'\);/.test(comun), 'Respira, Jugar, Aprender, Saltar y salir del reloj grande, en la mano');
 
 console.log('\nLa cuenta');

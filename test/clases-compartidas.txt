@@ -474,7 +474,7 @@ eliminada: estilos.css mensajes-a.css
 empezar-musica: diseno.css personal.css
 en-curso: belleza.css diseno.css estilos.css progreso-visual.css sesion-bella-a.css sesion-bella-c.css
 en-editor: coach-programar.css estilos.css
-en-enfoque: diseno.css estilos.css
+en-enfoque: diseno.css estilos.css sesion-bella-c.css
 en-medio: estilos.css pulido.css
 en-sesion: capitulos.css estilos.css
 en-tabla: atletas-lista.css coach-revisar.css
@@ -489,9 +489,9 @@ encurso-tarjeta: diseno.css estilos.css
 enfoque: diseno.css estilos.css sesion-bella-b.css
 enfoque-cab: diseno.css estilos.css
 enfoque-completo: diseno.css estilos.css
-enfoque-cuerpo: diseno.css estilos.css
+enfoque-cuerpo: ambas-a.css diseno.css estilos.css
 enfoque-despues: estilos.css vista-c.css
-enfoque-pie: diseno.css estilos.css
+enfoque-pie: ambas-a.css diseno.css estilos.css
 enfoque-puntos: diseno.css estilos.css
 enfoque-serie-n: belleza-a.css diseno.css estilos.css sesion-bella-b.css
 enfoque-series: diseno.css estilos.css
@@ -952,7 +952,7 @@ picto-grande: diseno.css estilos.css
 pila: belleza-c.css coach-programar.css estilos.css
 pila-s: ambas-a.css diseno.css estilos.css personal.css
 pila-xs: belleza-a.css capitulos.css carrera.css diseno.css equipo-belleza.css estilos.css hoy-bello.css perfil.css personal.css viaje.css
-pildora-descanso: diseno.css estilos.css
+pildora-descanso: ambas-a.css diseno.css estilos.css
 pildora-subida: diseno.css estilos.css
 pip-lleno: diseno.css estilos.css
 pip-vacio: diseno.css estilos.css

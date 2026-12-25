@@ -7811,8 +7811,9 @@ if (parte('Volver a abrir la app el mismo día')) try {
 cerrarParte();
 // (App de iPhone 1.0.12) la barra de abajo con el cristal del iPhone, con un plugin de mentira
 if (parte('App de iPhone: la barra de cristal')) try {
-  const { probarCristal } = await import('./e2e-cristal.mjs');
+  const { probarCristal, probarPiezas } = await import('./e2e-cristal.mjs');
   await probarCristal({ navegador, check });
+  await probarPiezas({ navegador, check });
 } catch (e) {
   fallos++;
   console.log('  ✗ la barra de cristal:', e.message.split('\n').slice(0, 8).join('\n      '));

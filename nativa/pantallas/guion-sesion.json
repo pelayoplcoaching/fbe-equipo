@@ -1,0 +1,20 @@
+[
+  {"nombre": "s00-puerta", "js": "localStorage.setItem('fbe-primeros-pasos-oculto','true');localStorage.setItem('fbe-escena-200','1');localStorage.setItem('fbe-ajustes',JSON.stringify({cristal:true}));location.replace('/?demo')", "hasta": "button.persona", "pausa": 2},
+  {"nombre": "s01-hoy", "js": "toca('button.persona','Ana');setTimeout(esc,2500);setTimeout(esc,3200);setTimeout(esc,3900);setTimeout(esc,4600)", "hasta": "nav.tabs", "pausa": 6},
+  {"nombre": "s02-sesion", "js": "scrollTo(0,0);toca('button','Empezar sesión')", "pausa": 4},
+  {"nombre": "s03-series", "js": "toca('.portada-empezar button, .portada-sesion button','Empezar');setTimeout(esc,1500);setTimeout(()=>toca('button','Ahora no'),2200)", "hasta": ".ejercicio", "pausa": 5},
+  {"nombre": "s04-cuenta", "js": "document.querySelector('[aria-label=\"Marcar la serie 1 como hecha\"]')?.click();setTimeout(()=>scrollTo(0,900),900)", "hasta": "[data-cristal=\"descanso\"]", "pausa": 2.5},
+  {"nombre": "s05-cuenta-bajando", "js": "scrollTo(0,1500)", "pausa": 1.5},
+  {"nombre": "s06-cuenta-fin-de-pagina", "js": "scrollTo(0,document.documentElement.scrollHeight)", "pausa": 1.5},
+  {"nombre": "s07-diez", "js": "scrollTo(0,document.documentElement.scrollHeight);const b=()=>[...document.querySelectorAll('.temporizador button')].find(x=>/quitar 15/.test(x.textContent));const q=()=>{const f=Number(document.querySelector('[data-cristal=\"descanso\"]')?.dataset.fin);if(f&&f-Date.now()>26000){b()?.click();setTimeout(q,250)}};q()", "hasta": "[data-sd-diez]", "pausa": 0.2},
+  {"nombre": "s08-toca", "hasta": "[data-pst=\"toca\"],[data-pst=\"otro\"]", "pausa": 0.8},
+  {"nombre": "s09-enfoque", "js": "setTimeout(()=>{scrollTo(0,0);document.querySelector('[aria-label=\"Modo enfoque\"]')?.click()||toca('button','Modo enfoque')},500)", "hasta": "[data-cristal=\"pie\"]", "pausa": 2.5},
+  {"nombre": "s10-enfoque-bajando", "js": "document.querySelector('.enfoque-cuerpo').scrollTop=140", "pausa": 1.5},
+  {"nombre": "s11-enfoque-siguiente", "js": "document.querySelectorAll('[data-cristal=\"pie\"] button')[1].click()", "pausa": 2},
+  {"nombre": "s12-enfoque-teclas", "js": "document.querySelector('.enfoque input')?.focus();document.querySelector('.enfoque input')?.click()", "pausa": 2},
+  {"nombre": "s13-enfoque-oscuro", "tema": "dark", "js": "[...document.querySelectorAll('.enfoque button')].find(b=>/Ocultar el teclado/.test(b.getAttribute('aria-label')||b.textContent))?.click()", "pausa": 2},
+  {"nombre": "s14-cuenta-oscuro", "tema": "dark", "js": "document.querySelector('[aria-label=\"Salir del modo enfoque\"]')?.click();setTimeout(()=>document.querySelector('[aria-label=\"Marcar la serie 2 como hecha\"]')?.click(),900);setTimeout(()=>scrollTo(0,document.documentElement.scrollHeight),2200)", "hasta": "[data-cristal=\"descanso\"]", "pausa": 2.5},
+  {"nombre": "s15-hoja-encima", "tema": "dark", "js": "toca('.ejercicio button','Más')", "pausa": 2},
+  {"nombre": "s16-hoja-fuera", "tema": "dark", "js": "esc()", "pausa": 1.5},
+  {"nombre": "s17-toca-oscuro", "tema": "dark", "js": "const b=()=>[...document.querySelectorAll('.temporizador button')].find(x=>/quitar 15/.test(x.textContent));const q=()=>{const f=Number(document.querySelector('[data-cristal=\"descanso\"]')?.dataset.fin);if(f&&f-Date.now()>26000){b()?.click();setTimeout(q,250)}};q()", "hasta": "[data-pst=\"toca\"],[data-pst=\"otro\"]", "pausa": 0.6}
+]

@@ -44,7 +44,7 @@ export function leerBarra(nav) {
 
 let quitar = null;
 function instalar() {
-  let nav = null, mira = null, raf = 0, ultimo = '', botones = [], escucha = null, fuera = false;
+  let nav = null, mira = null, raf = 0, ultimo = '', botones = [], escucha = null, fuera = false, piezas = null;
   const mandar = (o) => {
     const j = JSON.stringify(o);
     if (j === ultimo || fuera) return;
@@ -54,6 +54,7 @@ function instalar() {
   const mirar = () => {
     raf = 0;
     if (fuera) return;
+    piezas?.mirar();
     const n = document.querySelector('nav.tabs');
     if (n !== nav) { mira?.disconnect(); nav = n; if (nav) { mira = new MutationObserver(pedir); mira.observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'class'], characterData: true }); } }
     const r = nav?.getBoundingClientRect();
@@ -80,7 +81,11 @@ function instalar() {
     ultimo = ''; luego();   // (si no ha cambiado de pestaña, como con «Más», vuelve a marcar la de ahora)
   })).then((h) => { if (fuera) h?.remove?.(); else escucha = h; }).catch(() => {});
   mirar();
+  // (1.0.13) y, si esta app sabe, la cuenta del descanso y el pie del enfoque (piezas-cristal.js); en la 1.0.12, los de la web
+  Promise.resolve(P()?.cristalPiezas?.({ consulta: true })).then((r) => (r?.ok === true ? import('./piezas-cristal.js') : null))
+    .then((m) => { if (m && !fuera) { piezas = m.crearPiezas({ plugin: P, pedir }); pedir(); } }).catch(() => {});
   return () => {
+    piezas?.quitar();
     P()?.barraCristal({ ver: false }).catch(() => {});
     fuera = true; cancelAnimationFrame(raf); mira?.disconnect(); raiz.disconnect(); escucha?.remove?.();
     EV.forEach(([e, f]) => window.removeEventListener(e, f, { capture: true }));

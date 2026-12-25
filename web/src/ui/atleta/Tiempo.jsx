@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, Icono } from '../comunes.jsx';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
+import { pedirUbicacion } from '../ubicacion.js';
 import {
   zonaLimpia, urlPrevision, urlAire, urlBuscar, leerPrevision, conAire, leerBusqueda, ahoraTiempo, horasDeHoy, mejorHora, avisosTiempo,
   cielo, textoAire, resumenTiempo,
@@ -93,14 +94,13 @@ export function ElegirZona({ alElegir }) {
   const [texto, setTexto] = useState('');
   const [resultados, setResultados] = useState(null);
   const [error, setError] = useState('');
-  const usarUbicacion = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) { setError('Este navegador no da la ubicación: escribe tu ciudad.'); return; }
+  const usarUbicacion = async () => {
     setPidiendo(true); setError('');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => { setPidiendo(false); alElegir({ lat: pos.coords.latitude, lon: pos.coords.longitude, origen: 'ubicacion' }); },
-      (e) => { setPidiendo(false); setError(e?.code === 1 ? 'La app no tiene permiso para tu ubicación. Puedes escribir tu ciudad.' : 'No se ha podido saber dónde estás. Prueba a escribir tu ciudad.'); },
-      { enableHighAccuracy: false, maximumAge: 30 * 60 * 1000, timeout: 12000 },
-    );
+    try { const donde = await pedirUbicacion(); setPidiendo(false); alElegir({ ...donde, origen: 'ubicacion' }); }
+    catch (e) {
+      setPidiendo(false);
+      setError(e.motivo === 'no-hay' ? 'Este navegador no da la ubicación: escribe tu ciudad.' : e.motivo === 'permiso' ? 'La app no tiene permiso para tu ubicación. Puedes escribir tu ciudad.' : 'No se ha podido saber dónde estás. Prueba a escribir tu ciudad.');
+    }
   };
   const buscar = async (ev) => {
     ev.preventDefault();

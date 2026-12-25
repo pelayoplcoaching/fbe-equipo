@@ -404,7 +404,7 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
       {juego && atleta?.id && <Travesia atletaId={atleta.id} sesion={sesionId} fin={fin} pausa={pausado ? pausa : null} total={total} despues={texto} empuje={empuje} alCerrar={cerrarJuego} />}
       {/* (fuera de la tarjeta: con su latido al sonar, una «fixed» dentro se movería con ella) */}
       {conPildora && fuera && (
-        <button ref={pastilla} type="button" class={`pildora-descanso pst-forma ${quedan <= 0 ? 'fin' : ''}`} data-pst={forma.estado} data-sd-diez={quedan > 0 && segundo <= 10 && !pausado ? '' : undefined} onClick={volver} aria-live="off"
+        <button ref={pastilla} type="button" data-cristal="descanso" class={`pildora-descanso pst-forma ${quedan <= 0 ? 'fin' : ''}`} data-pst={forma.estado} data-fin={pausado || quedan <= 0 ? undefined : fin} data-total={total} data-sd-diez={quedan > 0 && segundo <= 10 && !pausado ? '' : undefined} onClick={volver} aria-live="off"
           aria-label={quedan > 0 ? 'Descanso en curso, toca para volver' : 'Descanso terminado, toca para volver'}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle class="carril" cx="12" cy="12" r={r2} />

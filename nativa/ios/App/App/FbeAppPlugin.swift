@@ -1,5 +1,6 @@
 import Foundation
 import Capacitor
+import CoreLocation
 import CoreSpotlight
 import Intents
 import AVFoundation
@@ -50,6 +51,10 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ejerciciosSiri", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) la barra de abajo con el cristal del iPhone (BarraCristal, en ViewController.swift)
         CAPPluginMethod(name: "barraCristal", returnType: CAPPluginReturnPromise),
+        // (1.0.13, 23/12/2026) la cuenta del descanso y el pie del modo enfoque, con el cristal del iPhone (Cristal.swift)
+        CAPPluginMethod(name: "cristalPiezas", returnType: CAPPluginReturnPromise),
+        // (1.0.13, 25/12/2026) dónde está el móvil, una vez y solo al tocar su botón (Ubicacion, al final de este archivo)
+        CAPPluginMethod(name: "ubicacion", returnType: CAPPluginReturnPromise),
         // (1.0.12, 21/12/2026) los subtítulos de un vídeo, en el propio iPhone
         CAPPluginMethod(name: "vozSubtitular", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
@@ -721,6 +726,23 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["ok": true])
         }
     }
+    /// (1.0.13) cristalPiezas({ consulta }) → { ok }: si se puede. cristalPiezas({ descanso, pie }): cada una con lo que dice y dónde
+    /// está (PastillaDescanso.Datos y PieEnfoque.Datos, en Cristal.swift), o sin ella para quitarla
+    @objc func cristalPiezas(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { call.resolve(["ok": false]); return }
+        if call.getBool("consulta") == true { call.resolve(["ok": true]); return }
+        let descanso = call.getObject("descanso"), pie = call.getObject("pie")
+        DispatchQueue.main.async { [weak self] in
+            let c = PiezasCristal.shared
+            if c.alTocar == nil { c.alTocar = { [weak self] id in self?.notifyListeners("cristalToca", data: ["id": id]) } }
+            if let v = self?.bridge?.viewController?.view { c.poner(en: v, descanso: descanso, pie: pie) }
+            call.resolve(["ok": true])
+        }
+    }
+    /// (1.0.13) ubicacion() → { lat, lon }. Sin permiso, falla con el código «permiso»; si no se sabe, con «sin-sitio»
+    @objc func ubicacion(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { Ubicacion.shared.pedir(call) }
+    }
     private static func colorDe(_ hex: String) -> UIColor? {
         guard hex.count == 7, hex.hasPrefix("#"), let n = UInt32(hex.dropFirst(), radix: 16) else { return nil }
         return UIColor(red: CGFloat((n >> 16) & 255) / 255, green: CGFloat((n >> 8) & 255) / 255, blue: CGFloat(n & 255) / 255, alpha: 1)
@@ -1109,5 +1131,49 @@ final class VozNativa: NSObject, AVAudioRecorderDelegate {
     /// Al llegar al máximo (record(forDuration:)), para sola: la web lo ve al pedir el nivel o al volver y para
     func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
         DispatchQueue.main.async { if self.grabadora === recorder, !flag { self.alCortar?() } }
+    }
+}
+
+/// (1.0.13, 25/12/2026) Dónde está el móvil: una sola lectura, cuando la persona toca el botón que la pide (el tiempo de su zona). La
+/// web no podía pedirla dentro de la app: el iPhone no enseñaba el permiso. Aquí no se guarda nada ni se sigue a nadie: se lee, se
+/// contesta y se apaga. Con cien metros de margen basta.
+final class Ubicacion: NSObject, CLLocationManagerDelegate {
+    static let shared = Ubicacion()
+    private var gestor: CLLocationManager?
+    private var esperan: [CAPPluginCall] = []
+    private var mirando = false
+
+    func pedir(_ call: CAPPluginCall) {
+        esperan.append(call)
+        if gestor == nil {
+            let g = CLLocationManager()
+            g.desiredAccuracy = kCLLocationAccuracyHundredMeters
+            gestor = g
+            g.delegate = self
+        }
+        seguir()
+    }
+    private func seguir() {
+        guard let g = gestor, !esperan.isEmpty else { return }
+        switch g.authorizationStatus {
+        case .notDetermined: g.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways:
+            if !mirando { mirando = true; g.requestLocation() }
+        default: acabar { $0.reject("Sin permiso", "permiso") }
+        }
+    }
+    private func acabar(_ contestar: (CAPPluginCall) -> Void) {
+        let de = esperan
+        esperan = []; mirando = false
+        de.forEach(contestar)
+    }
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) { seguir() }
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let c = locations.last?.coordinate else { return }
+        acabar { $0.resolve(["lat": c.latitude, "lon": c.longitude]) }
+    }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        let no = (error as? CLError)?.code == .denied
+        acabar { $0.reject(no ? "Sin permiso" : "No se sabe dónde está", no ? "permiso" : "sin-sitio") }
     }
 }
