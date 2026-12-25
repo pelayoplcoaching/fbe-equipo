@@ -4049,7 +4049,7 @@ console.log('\nv0.63: el teclado de la app, el cambio que pasa a las series sigu
     && AT.serieQueToca(EJ, {}, null, { completada: true }) === null && AT.serieQueToca(EJ, { a: { 1: 1, 2: 1, 3: 1 }, b: { 1: 1, 2: 1 } }) === null,
     'la serie que toca, la misma regla que la sesión y la píldora: la que dijo la última marcada si sigue sin hacer; si no, la primera sin hacer; nada al acabar');
   const opc = (o = {}) => ({ ejercicios: EJ, hechas: { a: { 1: {}, 2: {} } }, tras: 'a', propuestaDe: (se, k) => (se.id === 'a' ? { kg: 80, reps: 6 } : { kg: 60, reps: 10 }),
-    ultimasDe: (se) => (se.id === 'a' ? { series: [{ numero: 3, kg: 77.5, reps: 6, rpe: 8 }] } : null), recordatoriosDe: (se) => (se.id === 'a' ? [{ texto: 'Codos a 45°' }] : []), barraDe: () => true, ...o });
+    ultimasDe: (se) => (se.id === 'a' ? { series: [{ numero: 3, kg: 77.5, reps: 6, rpe: 8 }] } : null), recordatoriosDe: (se) => (se.id === 'a' ? [{ texto: 'Codos a 45°' }] : []), barraDe: () => 20, ...o });
   const t1 = AT.ahoraToca(opc());
   check(t1.id === 'a' && t1.numero === 3 && t1.serie === 'Serie 3 de 3' && t1.kg === 80 && t1.reps === 6 && t1.carga === '80 kg × 6' && t1.esfuerzo === 'RPE 8' && t1.anterior === '77,5×6 @8'
     && t1.nota === 'Codos a 45°' && t1.notaRecuerda && t1.discos && !t1.otroEjercicio && t1.nombre === 'Press banca'

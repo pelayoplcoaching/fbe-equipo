@@ -4,6 +4,7 @@
 import VERSION from './gimnasios-version.json';
 import { listaAparte } from './lista-aparte.js';
 import { estadosArbol, guardarArbol } from './api-arbol.js';
+import { abrirFuera } from '../logica/fuera-gimnasio.js';
 import { CLAVE_GIMNASIO, limpiarGimnasio, abrirIndice, conLoDeOtros } from '../logica/gimnasios.js';
 
 export const CUANTOS_GIMNASIOS = VERSION.n;
@@ -15,6 +16,12 @@ const provincias = new Map();
 export function cargarGimnasios() {
   if (!indice) { indice = traer(`${LISTA}.json`).then(abrirIndice); indice.catch(() => { indice = null; }); }
   return indice;
+}
+// (25/12/2026) Los parques con barras y las pistas de atletismo (scripts/gimnasios/parques.mjs)
+let fuera = null;
+export function cargarFuera() {
+  if (!fuera) { fuera = traer(`${['fuera', VERSION.fuera].join('-')}.json`).then(abrirFuera); fuera.catch(() => { fuera = null; }); }
+  return fuera;
 }
 // Lo demás de uno: { h: horario, w: web, t: tipo, m: lo que publica del material, deCadena: lo que dice su cadena de todos sus clubes }
 export async function masDelGimnasio(g) {

@@ -39,3 +39,6 @@ ul.gim-leyenda:not(#n):not(#n) { display: flex; flex-wrap: wrap; justify-content
 .gim-maq:not(#n):not(#n) { grid-template-columns: minmax(0, 1fr) auto; }
 .gim-maq:not(#n):not(#n) > svg:last-child { color: var(--tinta-3); }
 ul.gim-cuales:not(#n):not(#n) { display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+/* (25/12/2026) Entrenar fuera de casa (ui/EntrenarFuera.jsx) */
+a.gim-fila:not(#n):not(#n) { color: inherit; text-decoration: none; }
+.gim-tiene:not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-4); margin-top: var(--esp-2); }

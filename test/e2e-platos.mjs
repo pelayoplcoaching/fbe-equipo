@@ -109,8 +109,8 @@ export async function probarPlatos({ navegador, check, base = 'http://localhost:
     await d.locator('.pauta-fuera', { hasText: 'En un italiano, sin salirte del plan' }).waitFor({ timeout: 8000 });
     const pautaIt = await d.locator('.pauta-fuera').textContent();
     const sitiosMal = await d.evaluate((el) => { const r = el.getBoundingClientRect(); return [...el.querySelectorAll('.plato-sitios button')].filter((x) => { const b = x.getBoundingClientRect(); return b.height < 43.5 || b.right > r.right + 0.5 || b.left < r.left - 0.5; }).length; });
-    check(nSitios === 6 && await d.locator('.pauta-fuera-lista li').count() === 5 && /La pasta y la pizza ya son el hidrato/.test(pautaIt) && /Busca unos \d+ g\./.test(pautaIt) && /una comida no cambia la semana/.test(pautaIt) && sitiosMal === 0,
-      'comer fuera, por tipo de sitio: cinco y «Una cadena» para elegir y, en un italiano, la pauta con lo que hay en su carta (sus gramos y el mismo cierre)');
+    check(nSitios === 7 && await d.locator('.pauta-fuera-lista li').count() === 5 && /La pasta y la pizza ya son el hidrato/.test(pautaIt) && /Busca unos \d+ g\./.test(pautaIt) && /una comida no cambia la semana/.test(pautaIt) && sitiosMal === 0,
+      'comer fuera, por tipo de sitio: cinco, «Una cadena» y «Un súper» para elegir y, en un italiano, la pauta con lo que hay en su carta (sus gramos y el mismo cierre)');
     await axeEn(p, '[role=dialog]', errores, 'como fuera, en un italiano');
     await foto('platos-3b-fuera-italiano');
     // (24/12/2026) y por cadenas: con las cifras de su propia tabla (Ana cuenta kcal), de cuándo son y dónde se miran
@@ -135,6 +135,13 @@ export async function probarPlatos({ navegador, check, base = 'http://localhost:
     await d.locator('.pauta-fuera', { hasText: 'por cada 100 g' }).waitFor({ timeout: 8000 });
     check(!/Buscas unos/.test(await d.locator('.pauta-fuera').textContent()), 'y donde la tabla es por 100 g, lo dice y no hace la cuenta');
     await foto('platos-3d-fuera-cadena-100g');
+    // (25/12/2026) y en un súper, para comer sin cocinar: una propuesta entera y la lista, con su ración
+    await d.locator('.plato-sitios').first().getByRole('button', { name: 'Un súper', exact: true }).click();
+    await d.getByRole('group', { name: 'Qué súper es' }).getByRole('button', { name: 'Mercadona', exact: true }).click(); await d.locator('.cad-juntos .cad-cifra').waitFor({ timeout: 8000 });
+    const pautaSu = await d.locator('.pauta-fuera').textContent();
+    check(await d.getByRole('group', { name: 'Qué súper es' }).locator('button').count() === 9 && /En Mercadona, para comer o cenar sin cocinar/.test(pautaSu) && /49 g prot\. · 328 kcal, sin contar la ensalada/.test(pautaSu) && /Open Food Facts/.test(pautaSu), 'comer fuera, del súper: nueve, y en cada uno qué coger sin cocinar, con su proteína y sus kcal');
+    await axeEn(p, '[role=dialog]', errores, 'como fuera, del súper');
+    await foto('platos-3e-fuera-super');
     await d.locator('input.entrada').fill('Cena con amigos');
     await d.getByRole('button', { name: 'Apuntarla como hecha' }).click();
     await d.waitFor({ state: 'hidden', timeout: 8000 });

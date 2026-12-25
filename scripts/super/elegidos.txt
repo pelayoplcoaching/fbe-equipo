@@ -1,0 +1,183 @@
+# (25/12/2026, encargo de Pelayo) Lo que se puede coger en cada súper y comer sin cocinar, con mucha proteína para lo que suma.
+# Cada fila: código de barras | nombre | gramos de la ración | cómo se dice la ración | cuándo (d desayuno, m merienda, c comida o cena; v sin carne ni pescado)
+# Las cifras NO van aquí: las pone elegir.py de Open Food Facts por el código de barras. Las latas, por su peso escurrido.
+# «+ cuándo | códigos | con qué» es una propuesta entera: lo que suma sale de esos productos (lo de «con qué» no se cuenta: se dice «sin contar …»).
+== mercadona | Mercadona | Hacendado
+8480000209085 | Yogur natural +Proteínas | 120 | 1 yogur (120 g) | dmv
+8480000510716 | Queso fresco batido 0 % | 250 | medio bote (250 g) | dmv
+8480000609632 | Queso cottage | 100 | media tarrina (100 g) | dmcv
+8480000510747 | Queso fresco de Burgos 0 % | 125 | 2 tarrinas (125 g) | dcv
+8480000210739 | Postre con arándanos +Proteínas | 120 | 1 tarrina (120 g) | mv
+8480000223111 | Natillas de vainilla +Proteínas | 120 | 1 tarrina (120 g) | mv
+8480000676351 | Flan +Proteínas | 100 | 1 flan (100 g) | mv
+8402001025341 | Batido de vainilla +Proteínas | 330 | 1 batido (330 ml) | dmv
+8480000865267 | Pan tostado con proteínas, bajo en hidratos | 30 | 30 g | dv
+8480000310101 | Huevos cocidos | 100 | 2 huevos (unos 100 g) | dmcv
+8480000057105 | Pechuga de pavo | 100 | medio paquete (100 g) | dmc
+8480000592569 | Jamón cocido | 100 | medio paquete (100 g) | dmc
+8402001030253 | Lomo embuchado | 37.5 | 1 sobre (37,5 g) | dmc
+8480000086679 | Pechuga de pollo cocida | 100 | medio paquete (100 g) | dmc
+8480000566522 | Tiras de pollo al horno | 140 | 1 paquete (140 g) | c
+8480000180186 | Atún claro al natural | 100 | 100 g escurridos | c
+8402001009662 | Mejillones al natural | 69 | 1 lata (69 g escurridos) | mc
+8480000226129 | Taquitos de salmón ahumado | 100 | 1 paquete (100 g) | c
+8480000877239 | Salpicón de marisco | 325 | 1 tarrina (325 g) | c
+8437004621689 | Ensalada César completa | 210 | 1 ensalada (210 g) | c
+8480000865274 | Seitán | 125 | medio paquete (125 g) | cv
+8480000331366 | Altramuces | 100 | 100 g | mcv
+8480000260307 | Lentejas cocidas de bote | 200 | medio bote (200 g escurridos) | cv
++ d | 8480000510716,8480000865267 | Fruta, la fruta
++ m | 8480000209085,8480000057105 | Fruta, la fruta
++ c | 8480000566522,8480000260307 | Una ensalada de bolsa, la ensalada
+== carrefour | Carrefour | Carrefour
+8431876362053 | Yogur natural desnatado con proteína | 120 | 1 yogur (120 g) | dmv
+3560071226053 | Skyr natural 0 % | 150 | 1 tarrina (150 g) | dmv
+8431876153118 | Queso fresco batido desnatado | 250 | medio bote (250 g) | dmv
+8431876229387 | Queso de Burgos 0 % | 125 | 125 g | dcv
+8431876355802 | Natillas de vainilla Proteína Plus | 125 | 1 tarrina (125 g) | mv
+8431876280128 | Flan de clara de huevo 0 % | 160 | 1 flan (160 g) | mv
+8431876354232 | Café con leche con proteína | 250 | 1 envase (250 ml) | dmv
+8431876280173 | Queso en lonchas Proteína Plus | 50 | un tercio del paquete (50 g) | dmcv
+8431876327441 | Pan de molde Proteína Plus | 60 | 60 g | dmv
+8431876327649 | Pechuga de pavo en finas lonchas | 100 | 1 paquete (100 g) | dmc
+8431876282511 | Jamón cocido extra en finas lonchas | 100 | medio paquete (100 g) | dmc
+8431876306330 | Jamón serrano reserva | 50 | 50 g | dmc
+8431876325690 | Pechuga de pollo al natural (en lata) | 100 | 100 g escurridos | c
+8431876295221 | Atún claro al natural | 100 | 100 g escurridos | c
+8431876284461 | Salmón ahumado | 100 | 1 paquete (100 g) | c
+8431876294163 | Altramuces | 100 | 100 g | mcv
+8431876112771 | Garbanzos cocidos | 200 | medio bote (200 g escurridos) | cv
++ d | 8431876153118,8431876327441 | Fruta, la fruta
++ m | 3560071226053,8431876327649 | Fruta, la fruta
++ c | 8431876325690,8431876112771 | Una ensalada de bolsa, la ensalada
+== lidl | Lidl | Milbona, Realvalle, Nixe y Chef Select
+4335619076464 | Yogur natural High Protein | 125 | 1 yogur (125 g) | dmv
+20692230 | Skyr natural | 150 | 1 tarrina (150 g) | dmv
+20337223 | Queso fresco batido | 250 | medio bote (250 g) | dmv
+20002183 | Queso cottage | 100 | media tarrina (100 g) | dmcv
+4056489216162 | Pudin de chocolate High Protein | 200 | 1 tarrina (200 g) | mv
+4056489406662 | Batido de vainilla High Protein | 330 | 1 batido (330 ml) | dmv
+4056489889533 | Queso en lonchas High Protein | 50 | medio paquete (50 g) | dmcv
+4056489748991 | Pan High Protein | 60 | 60 g | dmv
+4056489964995 | Tortitas High Protein | 30 | 30 g | dmv
+4056489512226 | Pechuga de pavo cocida | 100 | 1 paquete (100 g) | dmc
+20125332 | Jamón cocido | 125 | medio paquete (125 g) | dmc
+20073138 | Lomo embuchado | 40 | 40 g | dmc
+4056489140085 | Jamón serrano reserva | 60 | medio paquete (60 g) | dmc
+20758882 | Tiras de pechuga de pollo | 150 | 1 paquete (150 g) | c
+4335619179035 | Atún al natural | 100 | 100 g escurridos | c
+4056489749028 | Salmón al natural | 50 | 1 lata (50 g escurridos) | c
+4056489530268 | Salmón ahumado | 100 | medio paquete (100 g) | c
+4056489067740 | Tofu ahumado | 180 | 1 paquete (180 g) | cv
+4056489443773 | Tempeh ahumado | 100 | medio paquete (100 g) | cv
+4056489408468 | Garbanzos cocidos | 200 | medio bote (200 g escurridos) | cv
++ d | 20337223,4056489964995 | Fruta, la fruta
++ m | 20692230,4056489512226 | Fruta, la fruta
++ c | 20758882,4056489408468 | Una ensalada de bolsa, la ensalada
+== dia | Dia | Dia Láctea, Nuestra Alacena y Dia
+8480017311931 | Yogur natural con proteína | 120 | 1 yogur (120 g) | dmv
+8480017730626 | Queso fresco 0 % | 125 | 2 tarrinas (125 g) | dcv
+8480017318794 | Natillas de vainilla con proteína | 125 | 1 tarrina (125 g) | mv
+8480017314963 | Batido de vainilla con proteína | 330 | 1 batido (330 ml) | dmv
+8480017023728 | Havarti light en lonchas | 50 | un cuarto del paquete (50 g) | dmv
+8410843137825 | Pechuga de pavo, 90 % de carne | 100 | 100 g | dmc
+8480017245984 | Jamón cocido extra | 75 | medio paquete (75 g) | dmc
+8480017071293 | Lomo embuchado | 60 | 1 sobre (60 g) | dmc
+8480017057730 | Jamón serrano en finas lonchas | 50 | 50 g | dmc
+8480017325136 | Tiras de pollo | 140 | 140 g | c
+8480017316790 | Pollo al natural (en lata) | 100 | 100 g escurridos | c
+8480017314772 | Atún claro al natural | 100 | 100 g escurridos | c
+8480017227416 | Salmón ahumado | 100 | 100 g | c
+8480017588098 | Lentejas cocidas | 200 | medio bote (200 g escurridos) | cv
+8480017012326 | Garbanzos cocidos | 200 | medio bote (200 g escurridos) | cv
++ d | 8480017314963,8480017023728 | Pan y fruta, el pan ni la fruta
++ m | 8480017311931,8410843137825 | Fruta, la fruta
++ c | 8480017325136,8480017588098 | Una ensalada de bolsa, la ensalada
+== eroski | Eroski | Eroski
+8480010210361 | Skyr | 150 | 1 tarrina (150 g) | dmv
+8480010216400 | Queso batido con proteínas | 200 | 200 g | dmv
+8480010193442 | Queso cottage | 100 | 100 g | dmcv
+8480010194647 | Queso fresco light | 125 | medio envase (125 g) | dcv
+8480010206654 | Pudin de vainilla con proteína | 200 | 1 tarrina (200 g) | mv
+8480010206661 | Batido de chocolate con proteína | 330 | 1 batido (330 ml) | dmv
+8480010286120 | Pechuga de pavo cocida y ahumada | 100 | 100 g | dmc
+8480010348118 | Jamón cocido | 100 | 100 g | dmc
+8480010100822 | Jamón curado | 50 | 50 g | dmc
+8480010221060 | Lomo embuchado | 40 | 40 g | dmc
+8480010205541 | Pollo al natural (en lata) | 104 | 2 latas (104 g escurridos) | c
+8480010004403 | Atún claro al natural | 100 | 100 g escurridos | c
+8480010004434 | Atún claro en escabeche | 104 | 2 latas (104 g escurridos) | c
+8480010280289 | Salmón ahumado noruego | 100 | 1 paquete (100 g) | c
+8480010344448 | Tofu | 125 | 125 g | cv
+8480010198867 | Lentejas cocidas ecológicas | 200 | medio bote (200 g escurridos) | cv
++ d | 8480010216400,8480010286120 | Pan y fruta, el pan ni la fruta
++ m | 8480010210361,8480010348118 | Fruta, la fruta
++ c | 8480010205541,8480010198867 | Una ensalada de bolsa, la ensalada
+== consum | Consum | Consum
+8414807555489 | Yogur natural proteico 0 % | 200 | 200 g | dmv
+8414807300225 | Queso tipo Burgos 0 % | 125 | 125 g | dcv
+8414807552167 | Pudin de vainilla Proteínas Plus | 200 | 1 tarrina (200 g) | mv
+8414807551634 | Batido de chocolate Proteínas Plus | 330 | 1 batido (330 ml) | dmv
+8414807551955 | Pechuga de pavo, 90 % de carne | 70 | medio paquete (70 g) | dmc
+8414807542274 | Jamón cocido extra en finas lonchas | 80 | medio paquete (80 g) | dmc
+8414807529473 | Jamón serrano en finas lonchas | 50 | 50 g | dmc
+8414807501462 | Atún claro al natural | 100 | 100 g escurridos | c
+8414807561190 | Salmón ahumado | 100 | 100 g | c
+8414807502322 | Lentejas pardinas cocidas | 200 | 200 g escurridos | cv
+8414807502292 | Garbanzos cocidos | 200 | medio bote (200 g escurridos) | cv
++ d | 8414807555489,8414807551955 | Pan y fruta, el pan ni la fruta
++ m | 8414807551634 | Fruta, la fruta
++ c | 8414807501462,8414807502322 | Una ensalada de bolsa, la ensalada
+== alcampo | Alcampo | Auchan
+8432022001710 | Queso cottage Protein+ | 200 | 1 tarrina (200 g) | dmcv
+8432022001574 | Queso fresco batido | 250 | medio bote (250 g) | dmv
+8410285190280 | Queso fresco 0 % | 125 | 2 tarrinas (125 g) | dcv
+8432022001932 | Postre lácteo con proteína | 200 | 1 tarrina (200 g) | mv
+8432022001734 | Batido de vainilla Protein+ | 350 | 1 batido (350 g) | dmv
+8420622351076 | Pan Protein+ | 60 | 60 g | dmv
+8410843129868 | Pechuga de pavo asada | 100 | 100 g | dmc
+8437003546518 | Jamón cocido extra braseado | 125 | medio paquete (125 g) | dmc
+8425545173019 | Lomo embuchado | 60 | 1 sobre (60 g) | dmc
+8420565395151 | Jamón serrano reserva | 50 | 50 g | dmc
+8429583011241 | Atún al natural | 100 | 100 g escurridos | c
+8429583006476 | Atún claro en escabeche | 104 | 2 latas (104 g escurridos) | c
+8424289001381 | Salmón ahumado | 80 | 1 paquete (80 g) | c
+8412492598163 | Seitán | 100 | medio paquete (100 g) | cv
+8422947347017 | Tofu ahumado | 125 | medio paquete (125 g) | cv
+8412833409691 | Garbanzos cocidos | 200 | 200 g escurridos | cv
++ d | 8432022001574,8420622351076 | Fruta, la fruta
++ m | 8432022001710 | Fruta, la fruta
++ c | 8429583011241,8412833409691 | Una ensalada de bolsa, la ensalada
+== aldi | Aldi | Milsani, La Tabla y GutBio
+2004060134666 | Yogur natural High Protein | 200 | 200 g | dmv
+4068263001765 | Queso fresco batido | 250 | medio bote (250 g) | dmv
+22016645 | Queso cottage | 100 | media tarrina (100 g) | dmcv
+4065019096587 | Mousse de chocolate High Protein | 200 | 1 tarrina (200 g) | mv
+2024060091516 | Batido de vainilla High Protein | 350 | 1 batido (350 g) | dmv
+4068263056192 | Queso en lonchas light | 40 | 2 lonchas (40 g) | dmcv
+4068263058530 | Pechuga de pavo en finas lonchas | 75 | medio paquete (75 g) | dmc
+4068263058547 | Pechuga de pollo en finas lonchas | 75 | medio paquete (75 g) | dmc
+4068263012532 | Jamón cocido extra | 75 | medio paquete (75 g) | dmc
+4068263055553 | Lomo embuchado | 50 | 50 g | dmc
+24026680 | Jamón serrano reserva | 60 | medio paquete (60 g) | dmc
+4068263068911 | Pechuga de pollo al natural (en lata) | 100 | 100 g escurridos | c
+24015530 | Salmón ahumado | 100 | 100 g | c
+2000000048029 | Tofu ahumado | 125 | 1 bloque (125 g) | cv
+4068263019241 | Lentejas cocidas | 200 | 200 g escurridos | cv
++ d | 4068263001765,4068263058530 | Pan y fruta, el pan ni la fruta
++ m | 2004060134666,4068263056192 | Fruta, la fruta
++ c | 4068263068911,4068263019241 | Una ensalada de bolsa, la ensalada
+== ahorramas | Ahorramás | Alipende
+8421691768550 | Queso blanco 0 % | 125 | medio envase (125 g) | dcv
+8421691857452 | Flan de clara de huevo | 100 | 1 flan (100 g) | mv
+8421691857407 | Natillas de chocolate con proteína | 125 | 1 tarrina (125 g) | mv
+8421691432642 | Pechuga de pavo en finas lonchas | 100 | 100 g | dmc
+8421691851924 | Jamón cocido extra | 100 | medio paquete (100 g) | dmc
+8421691836624 | Atún claro al natural | 100 | 100 g escurridos | c
+8421691691049 | Salmón ahumado | 100 | 1 paquete (100 g) | c
+8412492598163 | Seitán | 100 | medio paquete (100 g) | cv
+8421691693111 | Lentejas cocidas | 200 | medio bote (200 g escurridos) | cv
+8421691601307 | Garbanzos cocidos | 215 | 1 bote pequeño (215 g escurridos) | cv
++ d | 8421691768550,8421691432642 | Pan y fruta, el pan ni la fruta
++ m | 8421691857452,8421691851924 | Fruta, la fruta
++ c | 8421691836624,8421691693111 | Una ensalada de bolsa, la ensalada

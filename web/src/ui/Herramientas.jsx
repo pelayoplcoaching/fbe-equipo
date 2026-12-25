@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Hoja, Paso, Segmentos } from './comunes.jsx';
 import { e1rm, tablaRpe, RPE_TABLA, discosPorLado, aproximaciones, num } from '../logica/calculos.js';
 import { enLibras, etiquetaPeso, nombrePeso, barraVista, DISCOS_LB, vista, pesoTxt } from '../logica/unidades.js';
+import { KG_BARRA, enVista } from '../logica/barras.js';
 
 const COLOR_PLACA = { 25: 'var(--disco-rojo)', 20: 'var(--disco-azul)', 15: 'var(--disco-amarillo)', 10: 'var(--disco-verde)' };
 // (v0.112) los de libras, con los colores de los de competición en libras: 55 rojo, 45 azul, 35 amarillo, 25 verde
@@ -30,11 +31,13 @@ export function Placas({ kg, barra = undefined, etiqueta = 'Por lado', discos = 
 
 // Calculadora: 1RM estimado de una serie, tabla de cargas por repeticiones y RPE, y discos para una carga
 // v0.112: en la unidad de la app (inicial.kg ya viene en ella): en libras, saltos de 5 y barra de 45
-export function Calculadora({ inicial = {}, alCerrar, discos = undefined }) {
+// (25/12/2026) delEjercicio: la barra del ejercicio desde el que se abre ({ clase, kg }); alBarra(kg): recordarla para ese ejercicio
+export function Calculadora({ inicial = {}, alCerrar, discos = undefined, delEjercicio = null, alBarra = null, pie = null }) {
   const lb = enLibras();
   const u = etiquetaPeso();
   const salto = lb ? 5 : 2.5;
-  const barra = barraVista();
+  const [clase, setClase] = useState(delEjercicio?.clase || 'olimpica');
+  const [barra, setBarra] = useState(delEjercicio?.kg || enVista(KG_BARRA[delEjercicio?.clase || 'olimpica'][0]));
   const [kg, setKg] = useState(inicial.kg ?? (lb ? 135 : 60));
   const [reps, setReps] = useState(inicial.reps ?? 5);
   const [rpe, setRpe] = useState(inicial.rpe ?? 8);
@@ -67,20 +70,28 @@ export function Calculadora({ inicial = {}, alCerrar, discos = undefined }) {
         </section>
       )}
       <section class="pila-s">
-        <h3 class="peq secundario">Discos para una carga (barra de {barra} {u})</h3>
+        <h3 class="peq secundario">Discos para una carga</h3>
+        <Segmentos etiqueta="Qué barra es" valor={clase} opciones={BARRA_CALC} alCambiar={(k) => { if (!k) return; setClase(k); const n = enVista(KG_BARRA[k][0]); setBarra(n); setCarga((v) => Math.max(v, n)); }} />
+        <div class="campo"><span class="etq" id="calc-pesa">Peso de la barra</span>
+          <Segmentos etiqueta="Peso de la barra" valor={barra} opciones={KG_BARRA[clase].map((n) => [enVista(n), `${num(enVista(n), 1)} ${u}`])} alCambiar={(n) => { if (!n) return; setBarra(n); setCarga((v) => Math.max(v, n)); alBarra?.(KG_BARRA[clase].find((x) => enVista(x) === n)); }} />
+          {clase !== 'olimpica' && <span class="peq secundario">Suele ir grabado en un extremo. ¿No lo pone? Pésala una vez.</span>}</div>
         <Paso id="calc-carga" valor={carga} paso={salto} min={barra} max={lb ? 1100 : 500} dec={2} etiqueta="carga total en la barra" alCambiar={(v) => setCarga(v ?? barra)} />
-        {discosPorLado(carga, barra, lb ? DISCOS_LB : discos) ? <Placas kg={carga} discos={discos} /> : <p class="peq secundario">Con discos estándar no se puede cargar exacto: prueba con un múltiplo de {num(salto, 1)} {u}.</p>}
+        {discosPorLado(carga, barra, lb ? DISCOS_LB : discos) ? <Placas kg={carga} barra={barra} discos={discos} /> : <p class="peq secundario">Con discos estándar no se puede cargar exacto: prueba con {num(barra, 1)} más un múltiplo de {num(salto, 1)} {u}.</p>}
+        {pie}
       </section>
     </Hoja>
   );
 }
 
+const BARRA_CALC = [['olimpica', 'Olímpica'], ['z', 'Barra Z'], ['hex', 'Hexagonal'], ['safety', 'Safety']];
 // Series de aproximación hasta la carga de trabajo, con sus discos
 // v0.112: kg en kilos (la carga de trabajo); la lista se hace en la unidad de la app (en libras, de 5 en 5 y barra de 45)
-export function Aproximacion({ nombre, kg, reps, conBarra = true, alCerrar }) {
+export function Aproximacion({ nombre, kg, reps, conBarra: lleva = true, delEjercicio = null, alCerrar }) {
   const [hechas, setHechas] = useState(new Set());
   const lb = enLibras();
-  const lista = aproximaciones(vista(kg), reps, conBarra ? (lb ? { barra: 45, paso: 5 } : {}) : { barra: 0, paso: lb ? 5 : /mancuerna/i.test(nombre) ? 2 : 2.5 });
+  // (con una barra que no ha dicho cuánto pesa, sin discos: solo los kilos de cada una)
+  const conBarra = lleva && (!delEjercicio || !!delEjercicio.kg), pesa = delEjercicio?.kg || barraVista();
+  const lista = aproximaciones(vista(kg), reps, conBarra ? { barra: pesa, paso: lb ? 5 : 2.5 } : { barra: 0, paso: lb ? 5 : /mancuerna/i.test(nombre) ? 2 : 2.5 });
   return (
     <Hoja titulo="Series de aproximación" alCerrar={alCerrar}>
       <p class="peq secundario">{nombre}: hasta {pesoTxt(kg, 2)} × {reps}. Descansa lo justo entre ellas (1–2 min) y no las registres.</p>
@@ -90,7 +101,7 @@ export function Aproximacion({ nombre, kg, reps, conBarra = true, alCerrar }) {
             <li key={i}>
               <label class="casilla">
                 <input type="checkbox" checked={hechas.has(i)} onChange={() => setHechas((h) => { const n = new Set(h); if (n.has(i)) n.delete(i); else { n.add(i); sonarFBE('aproximacion', { n: i + 1 }); } return n; })} />
-                <span><strong class="num">{num(a.kg, 2)} {etiquetaPeso()} × {a.reps}</strong>{conBarra && <Placas kg={a.kg} etiqueta="" />}</span>
+                <span><strong class="num">{num(a.kg, 2)} {etiquetaPeso()} × {a.reps}</strong>{conBarra && <Placas kg={a.kg} barra={pesa} etiqueta="" />}</span>
               </label>
             </li>
           ))}

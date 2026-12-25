@@ -3,143 +3,143 @@
 # «= marca | serie | placas, discos o cable | página de la serie en la web de la marca». Debajo, una por línea: código y nombre (o solo «- nombre») y, si se sabe, su propia página.
 
 = technogym | Pure Strength | discos | https://www.technogym.com/en-INT/category/pure-strength/
-MG05 Chest Press
-MG10 Wide Chest Press
-MG15 Incline Chest Press
-MG35 Shoulder Press
-MG20 Pulldown
-MG90 Pullover
-MG25 Low Row
-MG30 Row
-PG12 T-Bar Row
-MG60 Biceps
+MG05 Chest Press https://www.technogym.com/en-INT/product/pure-strength-chest-press_MG05.html
+MG10 Wide Chest Press https://www.technogym.com/en-INT/product/pure-strength-wide-chest-press_MG10.html
+MG15 Incline Chest Press https://www.technogym.com/en-INT/product/pure-strength-incline-chest-press_MG15.html
+MG35 Shoulder Press https://www.technogym.com/en-INT/product/pure-strength-shoulder-press_MG35.html
+MG20 Pulldown https://www.technogym.com/en-INT/product/pure-strength-pulldown_MG20.html
+MG90 Pullover https://www.technogym.com/en-INT/product/pure-strength-pullover_MG90.html
+MG25 Low Row https://www.technogym.com/en-INT/product/pure-strength-low-row_MG25.html
+MG30 Row https://www.technogym.com/en-INT/product/pure-strength-row_MG30.html
+PG12 T-Bar Row https://www.technogym.com/en-INT/product/pure-strength-t-bar-row_PG12.html
+MG60 Biceps https://www.technogym.com/en-INT/product/pure-strength-biceps_MG60.html
 MG50 Leg Press https://www.technogym.com/en-INT/product/pure-strength-leg-press_MG50.html
 MG75 Linear Leg Press https://www.technogym.com/en-US/product/pure-strength-linear-leg-press_MG75.html
-MG86 Belt Squat
+MG86 Belt Squat https://www.technogym.com/en-INT/product/pure-strength-belt-squat_MG86.html
 MG85 Hack Squat https://www.technogym.com/en-US/product/pure-strength-hack-squat_MG8500-NBGJV0.html
-MG87 Deadlift
-MG65 Leg Extension
-MG70 Standing Leg Curl
-MG45 Calf
-MG46 Seated Calf
-MG40 Rear Kick
+MG87 Deadlift https://www.technogym.com/en-INT/product/pure-strength-deadlift_MG87.html
+MG65 Leg Extension https://www.technogym.com/en-INT/product/pure-strength-leg-extension_MG65.html
+MG70 Standing Leg Curl https://www.technogym.com/en-INT/product/pure-strength-standing-leg-curl_MG70.html
+MG45 Calf https://www.technogym.com/en-INT/product/pure-strength-calf_MG45.html
+MG46 Seated Calf https://www.technogym.com/en-INT/product/pure-strength-seated-calf_MG46.html
+MG40 Rear Kick https://www.technogym.com/en-INT/product/pure-strength-rear-kick_MG40.html
 MG80 Hip Thrust https://www.technogym.com/en-INT/product/pure-strength-hip-thrust_MG80.html
 MG95 Standing Abductor https://www.technogym.com/en-US/product/pure-strength-standing-abductor_MG95.html
-MG55 Seated Dip
+MG55 Seated Dip https://www.technogym.com/en-INT/product/pure-strength-seated-dip_MG55.html
 PG02 GHD Bench
 
 = technogym | Selection 700 | placas | https://www.technogym.com/en-US/category/selection-700/
-MNFC Chest Press
-MNEC Shoulder Press
-MNKC Delts Machine
-MNNC Dual Pectoral / Reverse Fly
-MN6P Dual Biceps / Triceps
-MNGC Vertical Traction
-MNLC Lat Machine
-MNHC Low Row
-MNAC Leg Press
-MNJC Leg Extension
-MNMC Dual Leg Curl / Extension
-MNIC Leg Curl
-MNDC Multi Hip
-MNOC Dual Abductor / Adductor
-MNBC Abdominal Crunch
-MNCC Lower Back
+MNFC Chest Press https://www.technogym.com/en-INT/product/selection-700-chest-press_MNFC.html
+MNEC Shoulder Press https://www.technogym.com/en-INT/product/selection-700-shoulder-press_MNEC.html
+MNKC Delts Machine https://www.technogym.com/en-INT/product/selection-700-delts-machine_MNKC.html
+MNNC Dual Pectoral / Reverse Fly https://www.technogym.com/en-INT/product/selection-700-dual-pectoral-reverse-fly_MNNC.html
+MN6P Dual Biceps / Triceps https://www.technogym.com/en-SA/product/selection-700-dual-bicepstriceps_MN6P.html
+MNGC Vertical Traction https://www.technogym.com/en-INT/product/selection-700-vertical-traction_MNGC.html
+MNLC Lat Machine https://www.technogym.com/en-INT/product/selection-700-lat-machine_MNLC.html
+MNHC Low Row https://www.technogym.com/en-INT/product/selection-700-low-row_MNHC.html
+MNAC Leg Press https://www.technogym.com/en-INT/product/selection-700-leg-press_MNAC.html
+MNJC Leg Extension https://www.technogym.com/en-INT/product/selection-700-leg-extension_MNJC.html
+MNMC Dual Leg Curl / Extension https://www.technogym.com/en-US/product/selection-700-dual-leg-curl-extension_MNMC.html
+MNIC Leg Curl https://www.technogym.com/en-INT/product/selection-700-leg-curl_MNIC.html
+MNDC Multi Hip https://www.technogym.com/en-INT/product/selection-700-multi-hip_MNDC.html
+MNOC Dual Abductor / Adductor https://www.technogym.com/en-INT/product/selection-700-dual-abductor-adductor_MNOC.html
+MNBC Abdominal Crunch https://www.technogym.com/en-INT/product/selection-700-abdominal-crunch_MNBC.html
+MNCC Lower Back https://www.technogym.com/en-INT/product/selection-700-lower-back_MNCC.html
 
 = technogym | Selection 900 | placas | https://www.technogym.com/en-US/category/selection-900/
-MNFP Chest Press
-MNTP Pectoral
-MNEP Shoulder Press
-MNKP Delts Machine
-MN3P Multi Flight
-MNXP Reverse Fly
-MNRP Arm Curl
-MNSP Arm Extension
-MNHP Low Row
-MN1P Upper Back
-MNWP Pulley
-MNLP Lat Machine
-MNVP Pulldown
-MNGP Vertical Traction
+MNFP Chest Press https://www.technogym.com/en-INT/product/selection-900-chest-press_MNFP.html
+MNTP Pectoral https://www.technogym.com/en-INT/product/selection-900-pectoral_MNTP.html
+MNEP Shoulder Press https://www.technogym.com/en-INT/product/selection-900-shoulder-press_MNEP.html
+MNKP Delts Machine https://www.technogym.com/en-INT/product/selection-900-delts-machine_MNKP.html
+MN3P Multi Flight https://www.technogym.com/en-INT/product/selection-900-multi-flight_MN3P.html
+MNXP Reverse Fly https://www.technogym.com/en-INT/product/selection-900-reverse-fly_MNXP.html
+MNRP Arm Curl https://www.technogym.com/en-INT/product/selection-900-arm-curl_MNRP.html
+MNSP Arm Extension https://www.technogym.com/en-INT/product/selection-900-arm-extension_MNSP.html
+MNHP Low Row https://www.technogym.com/en-INT/product/selection-900-low-row_MNHP.html
+MN1P Upper Back https://www.technogym.com/en-INT/product/selection-900-upper-back_MN1P.html
+MNWP Pulley https://www.technogym.com/en-INT/product/selection-900-pulley_MNWP.html
+MNLP Lat Machine https://www.technogym.com/en-INT/product/selection-900-lat-machine_MNLP.html
+MNVP Pulldown https://www.technogym.com/en-INT/product/selection-900-pulldown_MNVP.html
+MNGP Vertical Traction https://www.technogym.com/en-INT/product/selection-900-vertical-traction_MNGP.html
 MNAP Leg Press https://www.technogym.com/gb/leg-press-selection-900.html
 MNJP Leg Extension https://www.technogym.com/en-INT/product/selection-900-leg-extension_MNJP.html
 MNIP Leg Curl https://www.technogym.com/en-CH/product/selection-900-leg-curl_MNIP.html
-MNUP Prone Leg Curl
-MN5P Standing Calf
-MN4P Glute Press
-MN2P Hip Thrust
-MNDP Multi Hip
+MNUP Prone Leg Curl https://www.technogym.com/en-INT/product/selection-900-prone-leg-curl_MNUP.html
+MN5P Standing Calf https://www.technogym.com/en-INT/product/selection-900-standing-calf_MN5P.html
+MN4P Glute Press https://www.technogym.com/en-INT/product/selection-900-glute-press_MN4P.html
+MN2P Hip Thrust https://www.technogym.com/en-INT/product/selection-900-hip-thrust_MN2P.html
+MNDP Multi Hip https://www.technogym.com/en-INT/product/selection-900-multi-hip_MNDP.html
 MNPP Abductor https://www.technogym.com/en-INT/product/selection-900-abductor_MNPP.html
-MNQP Adductor
-MNBP Abdominal Crunch
-MNZP Total Abdominal
-MNCP Lower Back
-MNYP Rotary Torso
+MNQP Adductor https://www.technogym.com/en-INT/product/selection-900-adductor_MNQP.html
+MNBP Abdominal Crunch https://www.technogym.com/en-INT/product/selection-900-abdominal-crunch_MNBP.html
+MNZP Total Abdominal https://www.technogym.com/en-INT/product/selection-900-total-abdominal_MNZP.html
+MNCP Lower Back https://www.technogym.com/en-INT/product/selection-900-lower-back_MNCP.html
+MNYP Rotary Torso https://www.technogym.com/en-INT/product/selection-900-rotary-torso_MNYP.html
 
 = technogym | Artis | placas | https://www.technogym.com/en-INT/category/artis/
-- Chest Press
-- Pectoral
-- Shoulder Press
-- Rear Delt Row
-- Lat Machine
-- Vertical Traction
-- Low Row
-- Arm Curl
-- Arm Extension
-- Leg Press
-- Squat
-- Leg Extension
-- Leg Curl
-- Multi Hip
-- Abductor
-- Adductor
-- Total Abdominal
-- Lower Back
-- Rotary Torso
+- Chest Press https://www.technogym.com/en-INT/product/artis-chest-press_MK70EH.html
+- Pectoral https://www.technogym.com/en-INT/product/artis-pectoral_MK13EH.html
+- Shoulder Press https://www.technogym.com/en-INT/product/artis-shoulder-press_MK69EH.html
+- Rear Delt Row https://www.technogym.com/en-INT/product/artis-rear-delt-row_MK46EH.html
+- Lat Machine https://www.technogym.com/en-INT/product/artis-lat-machine_MK12EH.html
+- Vertical Traction https://www.technogym.com/en-INT/product/artis-vertical-traction_MK71EH.html
+- Low Row https://www.technogym.com/en-INT/product/artis-low-row_MK80EH.html
+- Arm Curl https://www.technogym.com/en-INT/product/artis-arm-curl_MK92EH.html
+- Arm Extension https://www.technogym.com/en-INT/product/artis-arm-extension_MK45EH.html
+- Leg Press https://www.technogym.com/en-INT/product/artis-leg-press_MK51EH.html
+- Squat https://www.technogym.com/en-INT/product/artis-squat_MK16EH.html
+- Leg Extension https://www.technogym.com/en-INT/product/artis-leg-extension_MK91EH.html
+- Leg Curl https://www.technogym.com/en-INT/product/artis-leg-curl_MK90EH.html
+- Multi Hip https://www.technogym.com/en-INT/product/artis-multi-hip_MK67EH.html
+- Abductor https://www.technogym.com/en-INT/product/artis-abductor_MK18EH.html
+- Adductor https://www.technogym.com/en-INT/product/artis-adductor_MK17EH.html
+- Total Abdominal https://www.technogym.com/en-INT/product/artis-total-abdominal_MK83EH.html
+- Lower Back https://www.technogym.com/en-INT/product/artis-lower-back_MK58EH.html
+- Rotary Torso https://www.technogym.com/en-INT/product/artis-rotary-torso_MK50EH.html
 
 = technogym | Biostrength | motor | https://www.technogym.com/en-US/category/biostrength/
-MM70 Chest Press
-MM13 Pectoral
-MM69 Shoulder Press
-MM31 Reverse Fly
-MM71 Vertical Traction
-MM80 Low Row
-MM92 Arm Curl
-MM45 Arm Extension
-MM51 Leg Press
-MM91 Leg Extension
-MM90 Leg Curl
-MM18 Abductor
-MM17 Adductor
-MM83 Total Abdominal
-MM58 Lower Back
+MM70 Chest Press https://www.technogym.com/en-INT/product/biostrength-chest-press_MM70.html
+MM13 Pectoral https://www.technogym.com/en-INT/product/biostrength-pectoral_MM13.html
+MM69 Shoulder Press https://www.technogym.com/en-INT/product/biostrength-shoulder-press_MM69.html
+MM31 Reverse Fly https://www.technogym.com/en-INT/product/biostrength-reverse-fly_MM31.html
+MM71 Vertical Traction https://www.technogym.com/en-INT/product/biostrength-vertical-traction_MM71.html
+MM80 Low Row https://www.technogym.com/en-INT/product/biostrength-low-row_MM80.html
+MM92 Arm Curl https://www.technogym.com/en-INT/product/biostrength-arm-curl_MM92.html
+MM45 Arm Extension https://www.technogym.com/en-INT/product/biostrength-arm-extension_MM45.html
+MM51 Leg Press https://www.technogym.com/en-INT/product/biostrength-leg-press_MM51.html
+MM91 Leg Extension https://www.technogym.com/en-INT/product/biostrength-leg-extension_MM91.html
+MM90 Leg Curl https://www.technogym.com/en-INT/product/biostrength-leg-curl_MM90.html
+MM18 Abductor https://www.technogym.com/en-INT/product/biostrength-abductor_MM18.html
+MM17 Adductor https://www.technogym.com/en-INT/product/biostrength-adductor_MM17.html
+MM83 Total Abdominal https://www.technogym.com/en-INT/product/biostrength-total-abdominal_MM83.html
+MM58 Lower Back https://www.technogym.com/en-INT/product/biostrength-lower-back_MM58.html
 
 = technogym | Cable Stations | cable | https://www.technogym.com/en-INT/category/selectorized-strength-machines/
-MB43 Dual Adjustable Pulley Performance
-MB44 Dual Adjustable Pulley Fitness
+MB43 Dual Adjustable Pulley Performance https://www.technogym.com/en-INT/product/dual-adjustable-pulley-performance_MB43.html
+MB44 Dual Adjustable Pulley Fitness https://www.technogym.com/en-INT/product/dual-adjustable-pulley-fitness_MB44.html
 
 = panatta | Freeweight Special | discos | https://www.panattasport.com/en/free-weight-special/
-1FW001 Super Lat Machine Convergent
-1FW101 Super Lat Pulldown Circular
-1FW002 Super Low Row
-1FW003 Super High Row
+1FW001 Super Lat Machine Convergent https://www.panattasport.com/en/free-weight-special/super-lat-machine-convergent/
+1FW101 Super Lat Pulldown Circular https://www.panattasport.com/en/free-weight-special/super-lat-pulldown-circular/
+1FW002 Super Low Row https://www.panattasport.com/en/free-weight-special/super-low-row/
+1FW003 Super High Row https://www.panattasport.com/en/free-weight-special/super-high-row/
 1FW102 Super Power Row
-1FW104 Super Rowing
-1FW204 Super Rowing Circular
+1FW104 Super Rowing https://www.panattasport.com/en/free-weight-special/super-rowing/
+1FW204 Super Rowing Circular https://www.panattasport.com/en/free-weight-special/super-rowing-machine-circular/
 1FW007 T-Bar Row
 1FW105 Front Dorsy Bar
 1FW039 Super Pullover Machine
-1FW139 Pullover Machine
+1FW139 Pullover Machine https://www.panattasport.com/en/free-weight-special/pullover-machine-2/
 1FW025 Super Deltoid Press
-1FW026 Back Deltoids
-1FW027 Lateral Deltoids
-1FW029 Viking Press and Calf
-1FW117 Super Peck Back
+1FW026 Back Deltoids https://www.panattasport.com/en/free-weight-special/back-deltoids/
+1FW027 Lateral Deltoids https://www.panattasport.com/en/free-weight-special/lateral-deltoids-2/
+1FW029 Viking Press and Calf https://www.panattasport.com/en/free-weight-special/viking-press-and-calf/
+1FW117 Super Peck Back https://www.panattasport.com/en/free-weight-special/super-peck-back/
 1FW033 Super Inclined Bench Press
-1FW035 Super Inclined Chest Press
-1FW036 Super Vertical Chest Press
-1FW037 Super Horizontal Bench Press
-1FW041 Super Declined Chest Press
+1FW035 Super Inclined Chest Press https://www.panattasport.com/en/free-weight-special/super-inclined-chest-press/
+1FW036 Super Vertical Chest Press https://www.panattasport.com/en/free-weight-special/super-vertical-chest-press/
+1FW037 Super Horizontal Bench Press https://www.panattasport.com/en/free-weight-special/super-horizontal-bench-press/
+1FW041 Super Declined Chest Press https://www.panattasport.com/en/free-weight-special/super-declined-chest-press/
 1FW042 Super Horizontal Multi Press
 1FW045 Super Vertical Multi Press
 1FW038 Super Upper Chest Flight Machine
@@ -147,45 +147,45 @@ MB44 Dual Adjustable Pulley Fitness
 1FW044 Super Lower Chest Flight Machine
 1FW040 Dips Press Dual System
 1FW140 Dips Press
-1FW053 Super French Press Machine
+1FW053 Super French Press Machine https://www.panattasport.com/en/free-weight-special/super-french-press-machine/
 1FW054 Alternate Preacher Curl Machine
 1FW055 Alternate Arm Curl 120
 1FW056 Alternate Arm Curl 45
 1FW251 Alternate Curling Machine
-1FW351 Curling Machine
+1FW351 Curling Machine https://www.panattasport.com/en/free-weight-special/curling-machine-2/
 1FW451 Three Angles Biceps Machine
 1FW551 Four Angle Biceps Machine
 1FW252 Alternate Triceps Machine
 1FW352 Triceps Machine
-1FW452 Three Angles Triceps Machine
-1FW065 Total Core Crunch Machine
-1FW079 Super Lunge Machine
-1FW080 Super Pendulum Squat
-1FW084 Super Power Squat
+1FW452 Three Angles Triceps Machine https://www.panattasport.com/en/prodotto/three-angles-triceps-machine/
+1FW065 Total Core Crunch Machine https://www.panattasport.com/en/free-weight-special/total-core-crunch-machine/
+1FW079 Super Lunge Machine https://www.panattasport.com/en/free-weight-special/super-lunge-machine/
+1FW080 Super Pendulum Squat https://www.panattasport.com/en/free-weight-special/super-pendulum-squat/
+1FW084 Super Power Squat https://www.panattasport.com/en/product/1FW084.html
 1FW085 Super Leg Press Bridge
-1FW086 Super Leg Press 45°
-1FW090 Super Leg Press 45° Dual System
-1FW100 Super Horizontal Leg Press Dual System
+1FW086 Super Leg Press 45° https://www.panattasport.com/en/free-weight-special/super-leg-press-45/
+1FW090 Super Leg Press 45° Dual System https://www.panattasport.com/en/free-weight-special/super-leg-press-45-dual-system/
+1FW100 Super Horizontal Leg Press Dual System https://www.panattasport.com/en/free-weight-special/super-horizontal-leg-press-dual-system/
 1FW093 Super Vertical Leg Press
-1FW193 Vertical Leg Press
-1FW087 Super Hack Squat
-1FW091 Super Squat Machine
-1FW095 Belt Squat
-1FW181 Leg Extension
-1FW281 Alternate Leg Extension
+1FW193 Vertical Leg Press https://www.panattasport.com/en/free-weight-special/vertical-leg-press/
+1FW087 Super Hack Squat https://www.panattasport.com/en/free-weight-special/super-hack-squat/
+1FW091 Super Squat Machine https://www.panattasport.com/en/free-weight-special/super-squat-machine/
+1FW095 Belt Squat https://www.panattasport.com/en/free-weight-special/belt-squat/
+1FW181 Leg Extension https://www.panattasport.com/en/product/1FW181.html
+1FW281 Alternate Leg Extension https://www.panattasport.com/en/free-weight-special/alternate-leg-extension/
 1FW082 Alternate Leg Curling
-1FW182 Leg Curling
-1FW183 Seated Leg Curling
+1FW182 Leg Curling https://www.panattasport.com/en/free-weight-special/leg-curling-2/
+1FW183 Seated Leg Curling https://www.panattasport.com/en/free-weight-special/seated-leg-curling-2/
 1FW294 Kneeling Leg Curling
-1FW088 Super Seated Calf
-1FW089 Donkey Calf
-1FW092 Super Calf Hack
-1FW096 Reverse Hyperextension
-1FW097 Hip Thrust
-1FW099 Standing Abductor
-1FW199 3D Abductor
-1FW121 Power Smith Machine Dual System
-1FW122 Power Smith Dual System Upper
+1FW088 Super Seated Calf https://www.panattasport.com/en/free-weight-special/super-seated-calf/
+1FW089 Donkey Calf https://www.panattasport.com/en/free-weight-special/donkey-calf
+1FW092 Super Calf Hack https://www.panattasport.com/en/free-weight-special/super-calf-hack/
+1FW096 Reverse Hyperextension https://www.panattasport.com/en/free-weight-special/reverse-hyperextension/
+1FW097 Hip Thrust https://www.panattasport.com/en/free-weight-special/hip-thrust-2/
+1FW099 Standing Abductor https://www.panattasport.com/en/free-weight-special/standing-abductor
+1FW199 3D Abductor https://www.panattasport.com/en/free-weight-special/3d-abductor/
+1FW121 Power Smith Machine Dual System https://www.panattasport.com/en/free-weight-special/power-smith-machine-dual-system/
+1FW122 Power Smith Dual System Upper https://www.panattasport.com/en/free-weight-special/power-smith-dual-system-upper/
 
 = panatta | Freeweight HP | discos | https://www.panattasport.com/es/freeweight-hp/
 1HP501 Lat Machine Convergent
@@ -259,7 +259,7 @@ MB44 Dual Adjustable Pulley Fitness
 1FO080 Pendulum Squat
 1FO085 Leg Press Bridge
 1FO086 Leg Press 45°
-1FO087 Hack Squat
+1FO087 Hack Squat https://www.panattasport.com/en/freeweight-one/hack-squat/
 1FO091 Squat and Calf Machine
 1FO181 Leg Extension
 1FO183 Seated Leg Curling
@@ -271,7 +271,7 @@ MB44 Dual Adjustable Pulley Fitness
 1FO120 Power Smith Machine Multi Angles
 
 = panatta | Fit Evo | placas | https://www.panattasport.com/en/fit-evo/lat-pulldown/
-1FE001 Lat Pulldown
+1FE001 Lat Pulldown https://www.panattasport.com/en/fit-evo/lat-pulldown/
 1FE002 Lat Pulldown Circular
 1FE007 Lat Pulldown Convergent
 1FE003 Pulley Row
@@ -404,30 +404,30 @@ MB44 Dual Adjustable Pulley Fitness
 1SCD060 Dual Abdominal / Lower Back
 
 = precor | Resolute | placas | https://www.precor.com/en-US/strength/selectorized/resolute
-- Biceps Curl
-- Triceps Extension
-- Seated Dip
-- Diverging Seated Row
-- Diverging Lat Pulldown
-- Diverging Low Row
-- Converging Chest Press
-- Standing Lateral Raise
-- Lateral Raise
-- Rear Delt / Pec Fly
-- Converging Shoulder Press
-- Seated Calf Extension
-- Leg Press
-- Leg Extension
-- Prone Leg Curl
-- Seated Leg Curl
-- Inner Thigh
-- Outer Thigh
-- Inner / Outer Thigh
-- Glute Extension
-- Back Extension
-- Abdominal
-- Rotary Torso
-- Standing Calf Raise
+- Biceps Curl https://www.precor.com/en-US/products/RSL0204
+- Triceps Extension https://www.precor.com/en-US/products/RSL0208
+- Seated Dip https://www.precor.com/en-US/products/RSL0215
+- Diverging Seated Row https://www.precor.com/en-US/products/RSL0310
+- Diverging Lat Pulldown https://www.precor.com/en-US/products/RSL0314
+- Diverging Low Row https://www.precor.com/en-US/products/RSL0324
+- Converging Chest Press https://www.precor.com/en-US/products/RSL0414
+- Standing Lateral Raise https://www.precor.com/en-US/products/RSL0502
+- Lateral Raise https://www.precor.com/en-US/products/RSL0504
+- Rear Delt / Pec Fly https://www.precor.com/en-US/products/RSL0505
+- Converging Shoulder Press https://www.precor.com/en-US/products/RSL0515
+- Seated Calf Extension https://www.precor.com/en-US/products/RSL0623
+- Leg Press https://www.precor.com/en-US/products/RSL0602
+- Leg Extension https://www.precor.com/en-US/products/RSL0605
+- Prone Leg Curl https://www.precor.com/en-US/products/RSL0606
+- Seated Leg Curl https://www.precor.com/en-US/products/RSL0619
+- Inner Thigh https://www.precor.com/en-US/products/RSL0620
+- Outer Thigh https://www.precor.com/en-US/products/RSL0621
+- Inner / Outer Thigh https://www.precor.com/en-US/products/RSL0626
+- Glute Extension https://www.precor.com/en-US/products/RSL0618
+- Back Extension https://www.precor.com/en-US/products/RSL0313
+- Abdominal https://www.precor.com/en-US/products/RSL0714
+- Rotary Torso https://www.precor.com/en-US/products/RSL0315
+- Standing Calf Raise https://www.precor.com/en-US/products/RSL0653
 
 = precor | Vitality | placas | https://www.precor.com/en-US/strength/selectorized/vitality
 - Biceps Curl / Triceps Extension
@@ -455,76 +455,81 @@ MB44 Dual Adjustable Pulley Fitness
 - Hip Thrust Elite
 
 = bh | PL Series | discos | https://bh.fitness/en/equipments/strength/pl-series/
-PL845B Super Squat
-PL250B Squat Lunge
-PL330B Rear Kick
-PL320B Belt Squat
-PL340B Hip Thrust
-PL290B T-Bar Row
-PL210B Seated Calf
-PL300B Seated Row
-PL150B Seated Triceps
-PL700B Leg Press
-PL200B Hack Squat
-PL750B Hack Squat
-PL170B Leg Curl
-PL110B Lat Pulley
-PL070B Chest Press
-PL075B Incline Chest Press
-PL080B Multi-Position Press
-PL090B Shoulder Press
-PL010B Leg Extension
+PL845B Super Squat https://bh.fitness/en/equipment/pl-series/strength/pl845b-super-squat/
+PL250B Squat Lunge https://bh.fitness/en/equipment/pl-series/strength/pl250b-squat-lunge-bhfitness/
+PL330B Rear Kick https://bh.fitness/en/equipment/pl-series/strength/pl330b-rear-kick-bh-fitness/
+PL320B Belt Squat https://bh.fitness/en/equipment/pl-series/strength/pl320b-belt-squat-bhfitness/
+PL340B Hip Thrust https://bh.fitness/en/equipment/pl-series/strength/pl340/
+PL290B T-Bar Row https://bh.fitness/en/equipment/pl-series/strength/rack-pl290/
+PL210B Seated Calf https://bh.fitness/en/equipment/pl-series/strength/rack-pl210/
+PL300B Seated Row https://bh.fitness/en/equipment/pl-series/strength/rack-pl300/
+PL150B Seated Triceps https://bh.fitness/en/equipment/pl-series/strength/rack-pl150/
+PL700B Leg Press https://bh.fitness/en/equipment/pl-series/strength/rack-pl700/
+PL200B Hack Squat https://bh.fitness/en/equipment/pl-series/strength/pl-200/
+PL750B Hack Squat https://bh.fitness/en/equipment/pl-series/hack-squat-pl750b/
+PL170B Leg Curl https://bh.fitness/en/equipment/pl-series/strength/rack-pl170/
+PL110B Lat Pulley https://bh.fitness/en/equipment/pl-series/strength/rack-pl110/
+PL070B Chest Press https://bh.fitness/en/equipment/pl-series/strength/rack-pl070/
+PL075B Incline Chest Press https://bh.fitness/en/equipment/pl-series/strength/rack-pl075/
+PL080B Multi-Position Press https://bh.fitness/en/equipment/pl-series/pl080/
+PL090B Shoulder Press https://bh.fitness/en/equipment/pl-series/strength/rack-pl090/
+PL010B Leg Extension https://bh.fitness/en/equipment/pl-series/strength/rack-pl010/
+PL325B Pendulum Squat https://bh.fitness/en/equipment/pl-series/pendulum-squat-pl325b/
+PL255B Standing Abductor https://bh.fitness/en/equipment/pl-series/strength/standing-abductor/
+PL490 Standing Lateral Raises https://bh.fitness/en/equipment/pl-series/strength/pl490-standing-lateral-raises/
+PL310B Rotational Abdominal Crunch https://bh.fitness/en/equipment/pl-series/strength/rotational-abdominal-crunch-bhfitness/
+PL130B Biceps https://bh.fitness/en/equipment/pl-series/strength/rack-pl130/
 
 = bh | Inertia | placas | https://bh.fitness/en/equipments/strength/inertia-strength/
-L020B Leg Extension / Curl
-L170B Seated Leg Curl
-L030B Lying Leg Curl
-L050B Leg Press
-L010B Leg Extension
-L210B Seated Calf
-L330B Gluteus
-L340B Total Hip
-L250B Abduction / Adduction
-L610B Abdominal / Lower Back
-L510B Lower Back
-L430B Twister
-L310B Abdominal
-L490B Deltoid Raise
-L090B Shoulder Press
-L080B Chest / Shoulder Press
-L070B Chest Press
-L270B Butterfly
-L410B Rear Deltoid / Peck Deck
-L110B Lat Pulley
-L550B Lat Pull / Row
-L450B Assisted Kneeling Chin and Dip
-L290B Seated Row
-L160B Horizontal Triceps
-L150B Seated Triceps
-L140B Biceps / Triceps
-L130B Biceps
+L020B Leg Extension / Curl https://bh.fitness/en/equipment/tr-series/strength/leg-curl-l020/
+L170B Seated Leg Curl https://bh.fitness/en/equipment/tr-series/strength/femoral-seated-l170/
+L030B Lying Leg Curl https://bh.fitness/en/equipment/tr-series/strength/femoral-lying-l030/
+L050B Leg Press https://bh.fitness/en/equipment/tr-series/strength/leg-press-l050/
+L010B Leg Extension https://bh.fitness/en/equipment/tr-series/strength/cuadriceps-extension-l010/
+L210B Seated Calf https://bh.fitness/en/equipment/tr-series/strength/twins-seated-l210/
+L330B Gluteus https://bh.fitness/en/equipment/tr-series/strength/glute-l330/
+L340B Total Hip https://bh.fitness/en/equipment/tr-series/strength/multilayer-l340/
+L250B Abduction / Adduction https://bh.fitness/en/equipment/tr-series/strength/abductors-adductors-l250/
+L610B Abdominal / Lower Back https://bh.fitness/en/equipment/tr-series/strength/ambdominal-lumbar-l610/
+L510B Lower Back https://bh.fitness/en/equipment/tr-series/strength/lumbar-machine-l510/
+L430B Twister https://bh.fitness/en/equipment/tr-series/strength/twister-l430/
+L310B Abdominal https://bh.fitness/en/equipment/tr-series/strength/sitting-abdominal-l310/
+L490B Deltoid Raise https://bh.fitness/en/equipment/tr-series/strength/side-lifting-l490/
+L090B Shoulder Press https://bh.fitness/en/equipment/tr-series/strength/press-shoulder-l090/
+L080B Chest / Shoulder Press https://bh.fitness/en/equipment/tr-series/strength/press-chest-shoulder-l080/
+L070B Chest Press https://bh.fitness/en/equipment/tr-series/strength/press-vertical-l070/
+L270B Butterfly https://bh.fitness/en/equipment/tr-series/strength/chest-contractor-l270/
+L410B Rear Deltoid / Peck Deck https://bh.fitness/en/equipment/tr-series/strength/deltoid-contractor-l410/
+L110B Lat Pulley https://bh.fitness/en/equipment/tr-series/strength/lat-pulldowb-l110/
+L550B Lat Pull / Row https://bh.fitness/en/equipment/tr-series/strength/high-pulley-l550/
+L450B Assisted Kneeling Chin and Dip https://bh.fitness/en/equipment/tr-series/strength/pull-up-bar-l450/
+L290B Seated Row https://bh.fitness/en/equipment/tr-series/strength/rowing-machine-l290/
+L160B Horizontal Triceps https://bh.fitness/en/equipment/tr-series/strength/triceps-machine-l160/
+L150B Seated Triceps https://bh.fitness/en/equipment/tr-series/strength/triceps-machine-l150/
+L140B Biceps / Triceps https://bh.fitness/en/equipment/tr-series/strength/biceps-machine-l140/
+L130B Biceps https://bh.fitness/en/equipment/tr-series/strength/biceps-machine-l130/
 L350BB Multipower
 
 = bh | Movemia | placas | https://bh.fitness/en/equipments/strength/movemia-strength/
-M070 Chest Press
-M090 Shoulder Press
-M270 Butterfly
-M420 Pec Fly / Rear Delt
-M450 Assisted Chin and Dip
-M160 Triceps
-M290 Low Row
-M550 Lat Pulldown
-M130 Biceps
-M310 Abdominal
-M510 Lower Back
-M010 Leg Extension
-M030 Lying Leg Curl
-M170 Prone Leg Curl
-M050 Leg Press
-M250 Abductor / Adductor
-M490 Deltoid Raise
-M330 Gluteus
-M230 Calf Raise
+M070 Chest Press https://bh.fitness/en/equipment/movemia-strength/strength/m070-press-de-pecho-y-triceps/
+M090 Shoulder Press https://bh.fitness/en/equipment/movemia-strength/strength/m090-prensa-de-hombros/
+M270 Butterfly https://bh.fitness/en/equipment/movemia-strength/strength/m270-contractor-pectoral/
+M420 Pec Fly / Rear Delt https://bh.fitness/en/equipment/movemia-strength/strength/m420-deltoides-posterior-contractor-pectoral/
+M450 Assisted Chin and Dip https://bh.fitness/en/equipment/movemia-strength/strength/m450-dominadas-y-fondos-asistidas/
+M160 Triceps https://bh.fitness/en/equipment/movemia-strength/strength/m160-triceps-sentado/
+M290 Low Row https://bh.fitness/en/equipment/movemia-strength/strength/m290-remo-sentado/
+M550 Lat Pulldown https://bh.fitness/en/equipment/movemia-strength/strength/m550-lat-pulldown/
+M130 Biceps https://bh.fitness/en/equipment/movemia-strength/strength/m130-biceps/
+M310 Abdominal https://bh.fitness/en/equipment/movemia-strength/strength/m310-abdominal/
+M510 Lower Back https://bh.fitness/en/equipment/movemia-strength/strength/m510-lower-back/
+M010 Leg Extension https://bh.fitness/en/equipment/movemia-strength/strength/m010-extension-de-piernas/
+M030 Lying Leg Curl https://bh.fitness/en/equipment/movemia-strength/strength/m030-femoral-tumbado/
+M170 Prone Leg Curl https://bh.fitness/en/equipment/movemia-strength/strength/m170-femoral-sentado/
+M050 Leg Press https://bh.fitness/en/equipment/movemia-strength/strength/m050-prensa-de-piernas/
+M250 Abductor / Adductor https://bh.fitness/en/equipment/movemia-strength/strength/m250-abductor-adductor/
+M490 Deltoid Raise https://bh.fitness/en/equipment/movemia-strength/strength/m490-deltoid-raise/
+M330 Gluteus https://bh.fitness/en/equipment/movemia-strength/strength/m330-gluteos/
+M230 Calf Raise https://bh.fitness/en/equipment/movemia-strength/strength/m230-gemelos-de-pie/
 
 = bh | PLR Studio | discos | https://bh.fitness/en/equipments/strength/plr-studio-en/
 PLR140 Triceps / Biceps Dual
@@ -538,7 +543,7 @@ PLR300 Seated Row
 PLR010 Leg Extension
 
 = bh | Multiestaciones | cable | https://bh.fitness/en/equipments/strength/
-M370 Dual Adjustable Pulley
+M370 Dual Adjustable Pulley https://bh.fitness/en/equipment/movemia-strength/strength/multifunctional-station-m370/
 L535B Ergolina
 L540B Double Ergolina
 L480 4 Stations
@@ -546,24 +551,24 @@ L485B 5 Stations
 L480x2 8 Stations
 
 = precor | Discovery | discos | https://www.precor.com/strength/plate-loaded/discovery/all
-DPL0802 Smith Machine
-DPL0603 Hack Squat
-DPL0601 Angled Leg Press
-DPL0624 Squat Machine
-DPL0562 Pro Squat
-DPL0560 Leg Extension
-DPL0561 Leg Curl
-DPL0616 Calf Raise
-DPL0550 Shoulder Press
-DPL0540 Chest Press
-DPL0543 Decline Chest Press
-DPL0541 Incline Press
-DPL0520 Biceps Curl
-DPL0521 Seated Dip
-DPL0305 Pulldown
-DPL0308 Low Row
-DPL0309 Seated Row
-DPL0311 Incline Lever Row
+DPL0802 Smith Machine https://www.precor.com/en-US/products/DPL0802
+DPL0603 Hack Squat https://www.precor.com/en-US/products/DPL0603
+DPL0601 Angled Leg Press https://www.precor.com/en-US/products/DPL0601
+DPL0624 Squat Machine https://www.precor.com/en-US/products/DPL0624
+DPL0562 Pro Squat https://www.precor.com/en-US/products/DPL0562
+DPL0560 Leg Extension https://www.precor.com/en-US/products/DPL0560
+DPL0561 Leg Curl https://www.precor.com/en-US/products/DPL0561
+DPL0616 Calf Raise https://www.precor.com/en-US/products/DPL0616
+DPL0550 Shoulder Press https://www.precor.com/en-US/products/DPL0550
+DPL0540 Chest Press https://www.precor.com/en-US/products/DPL0540
+DPL0543 Decline Chest Press https://www.precor.com/en-US/products/DPL0543
+DPL0541 Incline Press https://www.precor.com/en-US/products/DPL0541
+DPL0520 Biceps Curl https://www.precor.com/en-US/products/DPL0520
+DPL0521 Seated Dip https://www.precor.com/en-US/products/DPL0521
+DPL0305 Pulldown https://www.precor.com/en-US/products/DPL0305
+DPL0308 Low Row https://www.precor.com/en-US/products/DPL0308
+DPL0309 Seated Row https://www.precor.com/en-US/products/DPL0309
+DPL0311 Incline Lever Row https://www.precor.com/en-US/products/DPL0311
 
 = precor | Resolute | cable | https://www.precor.com/en-US/strength/cable-stations/RDAP
 - Dual Adjustable Pulley
