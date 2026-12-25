@@ -1,0 +1,25 @@
+{
+ "copia": "Fri, 25 Dec 2026 10:05:04 GMT",
+ "leidos": 4984087,
+ "espana": 364655,
+ "guardados": 39171,
+ "cuenta": {
+  "mercadona": 13323,
+  "carrefour": 8254,
+  "lidl": 3826,
+  "dia": 2918,
+  "eroski": 2983,
+  "consum": 1943,
+  "alcampo": 2815,
+  "aldi": 1873,
+  "ahorramas": 1394
+ },
+ "faltan": [],
+ "columnas": [
+  "quantity",
+  "serving_quantity",
+  "product_quantity",
+  "unique_scans_n",
+  "popularity_tags"
+ ]
+}
