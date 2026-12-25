@@ -159,7 +159,7 @@ check(exp9.comunidad?.compromisos?.length === 1 && exp9.comunidad?.se_de?.join()
 console.log('\nLa política, las novedades y los estilos');
 const med = PRIVACIDAD.find((x) => x[0] === 'La comunidad, a tu medida')?.[1] || '';
 check(legal.VERSION_LEGAL >= '2026-12.75' && legal.VERSION_LEGAL_SIN_149 === '2026-12.74' && /Si haces un compromiso, el equipo lo ve con tu nombre/.test(med) && /«Sé de esto»/.test(med), 'la política: la 2026-12.75 (sin la 149, la 2026-12.74), con la frase nueva');
-check(PN.NOVEDADES_PRIVACIDAD[12][3] === '2026-12.75' && PN.NOVEDADES_PRIVACIDAD[12][2].length <= 260 && PN.novedadesDesde('2026-12.74', '2026-12.75').length === 1, 'y su aviso corto');
+check(PN.NOVEDADES_PRIVACIDAD[13][3] === '2026-12.75' && PN.NOVEDADES_PRIVACIDAD[13][2].length <= 260 && PN.novedadesDesde('2026-12.74', '2026-12.75').length === 1, 'y su aviso corto');
 check(NOVEDADES['0.350'].atleta.length <= 3 && [...NOVEDADES['0.350'].atleta, ...NOVEDADES['0.350'].coach].every((f) => f.length <= 140), 'las novedades de la 0.350, cortas');
 const css = readFileSync(new URL('../web/src/comunidad-1219.css', import.meta.url), 'utf8').split('/* (149, 20/12/2026)')[1] || '';
 const ui = readFileSync(new URL('../web/src/ui/Comunidad149.jsx', import.meta.url), 'utf8');

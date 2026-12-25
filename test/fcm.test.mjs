@@ -243,7 +243,7 @@ console.log('La política 2026-12.66 (aprobada el 12/12/2026 y, la frase de los 
   check(legal.PRIVACIDAD[i - 1]?.[0] === 'La app de iPhone' && and.startsWith('Si conectas Health Connect, la app lee en tu móvil tus pasos, tu sueño, tu pulso en reposo y tu variabilidad (HRV)')
     && and.includes('apunta solo la modalidad y los minutos') && and.includes('se guarda también en Health Connect, una vez al día') && and.includes('puedes quitarle el permiso cuando quieras desde Health Connect.') && and.endsWith('la respiración y la meditación de tus protocolos, como atención plena (la duración).'),
     '«La app de Android», el párrafo aprobado, detrás de «La app de iPhone»');
-  check(PN.NOVEDADES_PRIVACIDAD[21][3] === '2026-12.66' && PN.NOVEDADES_PRIVACIDAD[21][2].length <= 260 && PN.novedadesDesde('2026-12.65', '2026-12.66').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[22][3] === '2026-12.66' && PN.NOVEDADES_PRIVACIDAD[22][2].length <= 260 && PN.novedadesDesde('2026-12.65', '2026-12.66').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');

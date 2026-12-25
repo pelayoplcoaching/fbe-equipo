@@ -199,7 +199,7 @@ console.log('La política (2026-12.79)');
   const par = PRIVACIDAD.find((x) => x[0] === 'Los mensajes desde el aviso')?.[1] || '';
   check(LV.VERSION_LEGAL === '2026-12.88' && LV.VERSION_LEGAL_SIN_153 === '2026-12.78', 'la vigente, la 2026-12.79; sin la 153, la 2026-12.78');
   check(/caduca a los 7 días/.test(par) && /no a través de Apple/.test(par) && /llavero un permiso de 30 días/.test(par) && /se borra al cerrar sesión/.test(par) && /solo en ese dispositivo/.test(par), 'cuenta el vale del aviso, lo de ver el mensaje, la llave del móvil y «Recuérdamelo»');
-  check(PN.NOVEDADES_PRIVACIDAD[8][3] === '2026-12.79' && PN.NOVEDADES_PRIVACIDAD[8][2].length <= 260 && PN.novedadesDesde('2026-12.78', '2026-12.79').length === 1, 'y su aviso corto');
+  check(PN.NOVEDADES_PRIVACIDAD[9][3] === '2026-12.79' && PN.NOVEDADES_PRIVACIDAD[9][2].length <= 260 && PN.novedadesDesde('2026-12.78', '2026-12.79').length === 1, 'y su aviso corto');
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
   const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
   const { crearApi } = await import('../web/src/datos/api.js');

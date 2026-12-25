@@ -148,7 +148,7 @@ console.log('\nLa política (2026-12.83, y la 2026-12.82 de la 1.0.11)');
   check(LV.VERSION_LEGAL === '2026-12.88' && LV.VERSION_LEGAL_SIN_156 === '2026-12.82', 'la vigente, la 2026-12.83; sin la 156, la 2026-12.82');
   const sec = (t) => legal.PRIVACIDAD.find((x) => x[0] === t)?.[1] || '';
   check(sec('Lo que se ve de ti en el chat').includes(W14) && sec('Los mensajes desde el aviso').includes(W13), 'las dos frases, tal cual las aprobó Pelayo, en su apartado');
-  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.83' && PN.NOVEDADES_PRIVACIDAD[4][2] === W14 && PN.NOVEDADES_PRIVACIDAD[5][3] === '2026-12.82' && PN.NOVEDADES_PRIVACIDAD[5][2] === W13
+  check(PN.NOVEDADES_PRIVACIDAD[5][3] === '2026-12.83' && PN.NOVEDADES_PRIVACIDAD[5][2] === W14 && PN.NOVEDADES_PRIVACIDAD[6][3] === '2026-12.82' && PN.NOVEDADES_PRIVACIDAD[6][2] === W13
     && PN.NOVEDADES_PRIVACIDAD.slice(0, 3).every((x) => x[2].length <= 260), 'y sus avisos cortos');
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
   const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');

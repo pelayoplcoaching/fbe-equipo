@@ -219,7 +219,7 @@ check(/de 1 a 120 meses/.test(await error(() => c5.crearClub({ titulo: 'Diez añ
 console.log('\nLa política');
 const med = (PRIVACIDAD.find((x) => /La comunidad, a tu medida/.test(x[0])) || [])[1] || '';
 check(legal.VERSION_LEGAL_SIN_146 === '2026-12.71' && legal.VERSION_LEGAL_SIN_145 === '2026-12.70' && /cuántos vídeos has mandado a tu coach/.test(med) && /En los clubes del equipo sales con tu nombre/.test(med)
-  && med.indexOf('clubes del equipo') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN.NOVEDADES_PRIVACIDAD[16][3] === '2026-12.71' && PN.NOVEDADES_PRIVACIDAD[16][2].length <= 260,
+  && med.indexOf('clubes del equipo') < med.indexOf('Todo esto va en «Descargar mis datos»') && PN.NOVEDADES_PRIVACIDAD[17][3] === '2026-12.71' && PN.NOVEDADES_PRIVACIDAD[17][2].length <= 260,
   'la política 2026-12.71, con su párrafo y su novedad corta');
 
 console.log(`\n${ok} correctas, ${fallos} fallos`);
