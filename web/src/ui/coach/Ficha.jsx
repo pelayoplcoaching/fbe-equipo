@@ -38,6 +38,7 @@ import { HabitosCoach } from './HabitosCoach.jsx';
 import { SuplementosCoach } from './SuplementosCoach.jsx';
 import { ProtocolosCoach } from './ProtocolosCoach.jsx';
 import { PausaCoach } from '../Pausas.jsx';
+import { leerBaja, textoBaja } from '../../datos/baja-esencial.js';
 import { CuestionarioCoach, CheckinAMedida, ParaProgramar, LoQueUsa, EsencialCoach } from './CuestionarioCoach.jsx';
 import { respuestasDe } from '../../logica/preguntas.js';
 import { NIVELES, NOMBRE_NIVEL, AYUDA_NIVEL, conNutricion, conEntrenamiento, SERVICIOS, servicioDe, CAMPOS_SERVICIO } from '../../logica/nivel.js';
@@ -129,7 +130,7 @@ export function Ficha({ atletaId, alVolver, pestanaInicial = 'programa', alCambi
         {irA && <VecinosFicha lista={lista} atletaId={atletaId} nombreDe={nombreDe} ir={(id) => irA(id, pest)} />}
       </CabeceraGrande>
       {/* (pulido 2.3) las cifras de arriba guardan su sitio mientras llega la ficha: las pestañas no bajan */}
-      <Reserva id="ficha-chips" cargando={!a && !ficha.error}>{a && <ChipsFicha r={r} cargando={resumen.cargando && !r} />}</Reserva>
+      <Reserva id="ficha-chips" cargando={!a && !ficha.error}>{a && <ChipsFicha atleta={a} r={r} cargando={resumen.cargando && !r} />}</Reserva>
       <ErrorCaja error={ficha.error} reintentar={ficha.recargar} />
       <SeccionesFicha opciones={a ? pestanasFicha(a) : PESTANAS} valor={pest} alCambiar={setPest} />
       {!a ? <Siluetas forma="tarjetas" n={3} texto="Cargando la ficha" /> : (
@@ -160,7 +161,7 @@ export function Ficha({ atletaId, alVolver, pestanaInicial = 'programa', alCambi
 }
 
 // v0.49: las tres cifras que más dicen de un vistazo: cumplimiento (4 semanas), peso y última actividad
-function ChipsFicha({ r, cargando }) {
+function ChipsFicha({ atleta, r, cargando }) {
   if (cargando) return <div class="ficha-chips" aria-hidden="true"><span class="sil" style="width:88px;height:30px;border-radius:999px" /><span class="sil" style="width:110px;height:30px;border-radius:999px" /><span class="sil" style="width:96px;height:30px;border-radius:999px" /></div>;
   if (!r) return null;
   const pct = r.cumplimiento?.series?.pct;
@@ -168,11 +169,19 @@ function ChipsFicha({ r, cargando }) {
   return (
     <ul class="ficha-chips" aria-label="Resumen del atleta">
       <li class={`chip estado-chip estado-${est}`}><span class="punto-estado" aria-hidden="true" />{NOMBRE_ESTADO[est]}</li>
+      <ChipBaja atleta={atleta} />
       <li class={`chip num ${pct == null ? '' : pct >= 90 ? 'ok' : pct >= 75 ? '' : 'aviso'}`} title="Series pautadas hechas en las 4 últimas semanas"><Icono n="diana" />{pct == null ? 'Sin cumplimiento aún' : `${pct} % cumplido`}</li>
       <li class="chip num"><Icono n="bascula" />{r.peso ? (r.peso.ritmo ? `${signo(r.peso.ritmo.kgSemana, 2)} kg/sem` : `${num(r.peso.kg)} kg`) : 'Sin pesos'}<ChispaPeso puntos={r.chispas?.peso} /></li>
       <li class="chip"><Icono n="reloj" />{r.ultimaSerie ? `Entrenó ${hace(r.ultimaSerie)}` : 'Sin series aún'}</li>
     </ul>
   );
+}
+
+// (25/12/2026) Quien ya se ha dado de baja de FBE Esencial y sigue hasta el final de lo que pagó: hasta qué día
+function ChipBaja({ atleta }) {
+  const { backend } = useApp();
+  const dia = useCarga(() => leerBaja(backend, atleta), [atleta.id, atleta.perfil_id, atleta.modalidad]).datos;
+  return dia ? <li class="chip aviso chip-baja"><Icono n="calendario" />{textoBaja(dia)}</li> : null;
 }
 
 function Programa({ atleta }) {

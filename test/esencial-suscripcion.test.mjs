@@ -108,5 +108,36 @@ console.log('Ajustes, Hoy y la base');
   check(/^[\x00-\x7F]*$/.test(nuevo) && !/@keyframes|animation:/.test(nuevo) && /\.esc-capturas:not\(#n\) \{[^}]*scroll-snap-type: x mandatory/.test(nuevo), 'sus estilos: ASCII, sin animaciones y con el dedo');
 }
 
+// (25/12/2026) En la ficha que ve el coach: «Se da de baja el 11 de enero», de quien ya se ha dado de baja y sigue hasta el
+// final de lo pagado (en la web, con Stripe, o con Apple)
+console.log('La baja que ya está puesta, en su ficha');
+{
+  const { bajaPrevista, leerBaja, textoBaja } = await import('../web/src/datos/baja-esencial.js');
+  const hoy = '2026-12-25', web = (x = {}) => ({ estado: 'activa', baja_al_final: true, fin_periodo: '2027-01-11T08:00:00+00:00', ...x });
+  const apple = (x = {}) => ({ producto: 'fbe.esencial.nutricion.mensual', estado: 'activa', caduca_en: '2027-01-20T10:00:00+00:00', renueva: false, creada_en: '2026-12-20T10:00:00+00:00', ...x });
+  check(bajaPrevista([web()], [], hoy) === '2027-01-11' && bajaPrevista([web({ estado: 'impago' })], [], hoy) === '2027-01-11', 'de la web: el día en que acaba');
+  check(bajaPrevista([web({ fin_periodo: '2027-01-10T23:30:00+00:00' })], [], hoy) === '2027-01-11', 'el día, en Madrid');
+  check(bajaPrevista([], [apple()], hoy) === '2027-01-20', 'de Apple: el día en que acaba');
+  check([[[web({ baja_al_final: false })], []], [[], [apple({ renueva: true })]], [[web({ estado: 'baja' })], []], [[web({ estado: 'pendiente' })], []], [[web({ fin_periodo: null })], []], [[], []], [null, null]]
+    .every(([s, a]) => bajaPrevista(s, a, hoy) === null), 'sin baja puesta, ya dada de baja o sin fecha: nada');
+  check(bajaPrevista([web({ fin_periodo: '2026-12-24T08:00:00+00:00' })], [], hoy) === null && bajaPrevista([web({ fin_periodo: '2026-12-25T08:00:00+00:00' })], [], hoy) === '2026-12-25', 'pasada su fecha, nada; el mismo día, sí');
+  check(bajaPrevista([web(), web({ baja_al_final: false })], [], hoy) === null && bajaPrevista([web()], [apple({ renueva: true })], hoy) === null, 'si tiene otra que sigue, no se va');
+  check(bajaPrevista([web()], [apple()], hoy) === '2027-01-20', 'con dos que acaban, la última');
+  const pedido = [], b = { select: async (t, f) => { pedido.push([t, f]); return t === 'stripe_suscripciones' ? [web()] : []; } };
+  check(await leerBaja(b, { id: 'a1', perfil_id: 'p1', modalidad: 'por_su_cuenta' }, hoy) === '2027-01-11' && pedido.length === 2
+    && pedido[0][1].eq.atleta_id === 'a1' && pedido[1][1].eq.usuario_id === 'p1' && !/email|cliente|nombre/.test(pedido.map((x) => x[1].cols).join()), 'se lee lo suyo y solo lo que hace falta');
+  pedido.length = 0;
+  check(await leerBaja(b, { id: 'a1', perfil_id: null, modalidad: 'por_su_cuenta' }, hoy) === '2027-01-11' && pedido.length === 1, 'sin activar su cuenta: solo lo de la web');
+  pedido.length = 0;
+  check(await leerBaja(b, { id: 'a1', perfil_id: 'p1', modalidad: 'seguimiento' }, hoy) === null && !pedido.length, 'de quien no es de FBE Esencial no se pide nada');
+  check(await leerBaja({ select: async () => { throw Object.assign(new Error("Could not find the table 'public.stripe_suscripciones' in the schema cache"), { code: 'PGRST205' }); } }, { id: 'a1', perfil_id: 'p1', modalidad: 'por_su_cuenta' }, hoy) === null, 'sin esas tablas, nada');
+  const fallo = await leerBaja({ select: async () => { throw new Error('Failed to fetch'); } }, { id: 'a1', perfil_id: 'p1', modalidad: 'por_su_cuenta' }, hoy).then(() => false, () => true);
+  check(fallo, 'si falla la conexión, no se da por leído');
+  const f = leer('web/src/ui/coach/Ficha.jsx'), mem = leer('web/src/datos/backend-memoria.js');
+  check(textoBaja('2027-01-11', hoy) === 'Se da de baja el 11 de enero' && textoBaja('2027-12-20', hoy) === 'Se da de baja el 20 de diciembre de 2027', 'la frase, con el año solo si queda lejos');
+  check(/\{textoBaja\(dia\)\}/.test(f) && /<ChipBaja atleta=\{atleta\} \/>/.test(f), 'el aviso, en la cabecera de su ficha');
+  check(/t === 'stripe_suscripciones' && !esCoach\(\)/.test(mem), 'en la demo, como en la base: cada uno ve solo la suya');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

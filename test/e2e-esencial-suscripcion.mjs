@@ -44,7 +44,7 @@ function capacitor(plataforma = 'ios') {
   };
 }
 
-export async function probarEsencialSuscripcion({ navegador, check, base = 'http://localhost:4174' }) {
+export async function probarEsencialSuscripcion({ navegador, check, base = 'http://localhost:4174', capturas = null }) {
   const errores = [];
   const cerrar = async (p) => {
     for (let i = 0; i < 8; i++) {
@@ -234,6 +234,44 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
       check(/Desde la app no se puede abrir\. Entra en atletas\.fuerzabasadaenevidencia\.com desde el navegador, con tu cuenta, y en Respuestas busca «baja»\./.test(ht)
         && await hb.locator('a[href^="mailto:"]').count() === 1 && await sinStripe(hb),
         '«Tu suscripción»: cómo llegar desde el navegador y el correo de contacto, sin el portal de Stripe');
+    } finally { await ctx.close(); }
+  }
+  // ---------- (25/12/2026) El coach: en la ficha de Tomás, «Se da de baja el…» si ya ha puesto la baja en Stripe
+  for (const [ancho, alto] of [[390, 844], [1280, 860]]) {
+    const ctx = await navegador.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 600, hasTouch: ancho < 600, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errores.push(e.message));
+    const entrar = async (baja) => {
+      await p.goto(`${base}/?demo=esencial`);
+      const coach = p.getByRole('button', { name: /Coach\s*Panel de atletas/i }).first(), titulo = p.getByRole('heading', { name: 'Atletas' }).first();
+      await coach.or(titulo).first().waitFor({ timeout: 30000 });
+      if (await coach.isVisible().catch(() => false)) await coach.click();
+      await titulo.waitFor({ timeout: 30000 });
+      await p.waitForTimeout(1200);
+      await p.evaluate((b) => {
+        const d = JSON.parse(localStorage.getItem('fbe-demo-esencial-v2') || '{}'), a = (d.atletas || []).find((x) => /^Tomás/.test(x.nombre));
+        d.stripe_suscripciones = [{ id: 'sub_prueba123', atleta_id: a.id, estado: 'activa', baja_al_final: b, fin_periodo: new Date(Date.now() + 17 * 864e5).toISOString() }];
+        d.apple_suscripciones = [];
+        localStorage.setItem('fbe-demo-esencial-v2', JSON.stringify(d));
+      }, baja);
+      await p.reload();
+      await titulo.waitFor({ timeout: 30000 });
+      await cerrar(p);
+      await p.getByText('Tomás Rey').first().click();
+      await p.locator('.ficha-chips .estado-chip').waitFor({ timeout: 20000 });
+      await p.waitForTimeout(800);
+    };
+    try {
+      await entrar(true);
+      const chip = p.locator('.ficha-chips .chip-baja');
+      const sale = await chip.waitFor({ timeout: 8000 }).then(() => true, () => false);
+      const dia = await p.evaluate(() => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' }).format(new Date(Date.now() + 17 * 864e5)));
+      const t = sale ? (await chip.textContent()).trim() : '';
+      check(t === `Se da de baja el ${dia}`, `(${ancho}) el coach, en la cabecera de su ficha: «${t}»`);
+      check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `(${ancho}) y nada se sale de la pantalla`);
+      if (capturas) await p.screenshot({ path: `${capturas}/baja-${ancho}.png` });
+      await entrar(false);
+      check(await chip.count() === 0, `(${ancho}) si se arrepiente, ya no sale`);
     } finally { await ctx.close(); }
   }
   check(!errores.length, `sin errores${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
