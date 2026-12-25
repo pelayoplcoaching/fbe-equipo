@@ -18,7 +18,8 @@ const titulo = (s) => s.toLowerCase().replace(/(^|[\s/(-])([a-zà-ú])/g, (_, a,
 const todas = [], fuera = [];
 // Lo que el nombre no dice y se ha visto en su foto, por su código, su página o su serie y nombre
 const VISTO = {
-  'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'], MG45: ['gemelo_prensa'], MNIC: ['curl_sentado'], 'selectorized/axiom-series-leg-curl': ['curl_tumbado'], 'plate-loaded/plate-loaded-abdominal-oblique-crunch': ['crunch'], MNMC: ['legext', 'curl_sentado'], MM90: ['curl_sentado'], 'technogym|Artis|Leg Curl': ['curl_sentado'],
+  'plate-loaded/life-fitness-calf-raise': ['gemelo_sentado'], MG45: ['gemelo_prensa'], MNIC: ['curl_sentado'], 'selectorized/axiom-series-leg-curl': ['curl_tumbado'], 'plate-loaded/plate-loaded-abdominal-oblique-crunch': ['crunch'], 'G7-S42': ['fondos'], 'selectorized/insignia-series-triceps-press': ['fondos'], // «Triceps Press»: se empuja hacia abajo sentado, como en unos fondos
+  MNMC: ['legext', 'curl_sentado'], MM90: ['curl_sentado'], 'technogym|Artis|Leg Curl': ['curl_sentado'],
   M170: ['curl_sentado'], // «Prone» en su lista en inglés, pero su página dice «femoral sentado», como la L170 (el tumbado es la M030)
 };
 const mete = (marca, serie, nombre, carga, url, codigo = null) => {
