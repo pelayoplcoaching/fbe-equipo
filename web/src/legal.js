@@ -199,7 +199,8 @@
 // el coach). Solo con la 142 (api.comunidad142()); sin ella, la 2026-12.68 (VERSION_LEGAL_SIN_142).
 // Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (27/12/2026) 2026-12.88: los ajustes de las máquinas y «Cerca de mí», en «Tu gimnasio», y «Tu cromo»: las preguntas sobre él y sus gustos, quién las ve y lo que ve el equipo si lo enciende. Sin
-// migración (va en esencial_arbol, 123). Texto propuesto en el doc «claude/cuestionario-segunda-parte-cromo.md».
+// migración (va en esencial_arbol, 123). Texto propuesto en el doc «claude/cuestionario-segunda-parte-cromo.md». La frase de «Cerca de mí», aprobada
+// por Pelayo el 25/12/2026 a las 17:33 («Ok a las frases»).
 // (24/12/2026) 2026-12.87: «Tu gimnasio»: en qué gimnasio entrena, qué hay allí y quién lo ve; el buscador no manda nada. Sin migración
 // (va en esencial_arbol, 123). La 2026-12.86 no llegó a publicarse.
 // (iPhone 1.0.12, 22/12/2026) 2026-12.85: «La app de iPhone»: los subtítulos de los vídeos del coach, lo que se deja en el móvil para
