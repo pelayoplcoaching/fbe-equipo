@@ -93,11 +93,14 @@ export function desdeEvento(ev, hoy = fechaMadrid()) {
   if (!/^sub_/.test(String(o.id || ''))) return null;
   const linea = o.items?.data?.[0] || {};
   const pm = (linea.price || linea.plan)?.metadata || {};
-  const fin = o.current_period_end ?? linea.current_period_end ?? null;
+  // La baja: antes, Stripe marcaba cancel_at_period_end; ahora, al darse de baja en su portal, deja eso en false y pone la fecha en
+  // cancel_at (visto el 25/12/2026). Vale cualquiera de los dos; si hay fecha, es hasta cuándo sigue
+  const corte = Number(o.cancel_at) > 0 ? o.cancel_at : null;
+  const fin = corte ?? o.current_period_end ?? linea.current_period_end ?? null;
   return {
     sub: o.id, cliente: id(o.customer), nivel: nivelDe(pm) || nivelDe(m), pago: pagoDe(pm) || pagoDe(m), estado_stripe: texto(o.status, 40),
     evento: instante(ev.created) || new Date().toISOString(), inicio: inicioDe(m, o.billing_cycle_anchor, hoy),
-    fin_periodo: instante(fin), baja_al_final: !!o.cancel_at_period_end,
+    fin_periodo: instante(fin), baja_al_final: !!(o.cancel_at_period_end || corte),
   };
 }
 

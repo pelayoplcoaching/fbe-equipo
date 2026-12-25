@@ -56,6 +56,13 @@ console.log('\nQué avisos cuentan y qué se saca de ellos');
     'la suscripción (customer.subscription.*): su estado, cuándo lo dijo Stripe, hasta cuándo está pagada y si se da de baja al final');
   check(desdeEvento(sus('customer.subscription.deleted', { status: 'canceled' }), hoy).estado_stripe === 'canceled' && desdeEvento(sus('customer.subscription.created'), hoy).estado_stripe === 'active',
     'la creada y la borrada, también');
+  // (25/12/2026, la reserva de prueba de Pelayo) la baja hecha en el portal de Stripe: cancel_at_period_end se queda en false y lo que
+  // pone es la fecha, cancel_at
+  const fin11 = ancla('2027-01-11T08:00:00Z'), baja = (x) => { const y = desdeEvento(sus('customer.subscription.updated', x), hoy); return [y.baja_al_final, y.fin_periodo.slice(0, 16)].join(' '); };
+  check(baja({ cancel_at_period_end: false, cancel_at: fin11, items: { data: [{ current_period_end: fin11 }] } }) === 'true 2027-01-11T08:00', 'la baja del portal (solo cancel_at): se da de baja, y hasta cuándo');
+  check(baja({ cancel_at_period_end: true, cancel_at: null }) === 'true 2027-02-11T08:00' && baja({ cancel_at_period_end: true, cancel_at: ancla('2027-02-11T08:00:00Z') }) === 'true 2027-02-11T08:00', 'la baja de antes (cancel_at_period_end), con fecha o sin ella, igual');
+  check(baja({ cancel_at: ancla('2027-03-20T08:00:00Z') }) === 'true 2027-03-20T08:00', 'si la fecha de la baja no es la del periodo, manda la de la baja');
+  check(baja({ cancel_at_period_end: false, cancel_at: null }) === 'false 2027-02-11T08:00' && baja({}) === 'false 2027-02-11T08:00', 'si se arrepiente (los dos vacíos), deja de estar de baja');
   const cambio = desdeEvento(sus('customer.subscription.updated', { items: { data: [{ current_period_end: 1, price: { id: 'price_1UfNOxAf1PxT1FDleKe1AY3C', metadata: { programa: 'esencial', nivel: 'nut', pago: 'a' } } }] } }), hoy);
   check(cambio.nivel === 'nut' && cambio.pago === 'a', 'si cambia de plan en el portal, el nivel y el pago salen del precio nuevo (los datos de la suscripción no cambian)');
   check(desdeEvento(sus('invoice.paid'), hoy) === null && desdeEvento(sus('customer.subscription.updated', { metadata: {} }), hoy) === null && desdeEvento({}, hoy) === null,
@@ -175,6 +182,15 @@ else {
   await b.auth.registrar('lucia@correo.es', 'clave-lucia', 'Lucía');
   await api.canjearCodigo(codigo);
   check((await ficha('lucia@correo.es')).estado === 'activo', 'con el código del correo, entra');
+
+  // La baja en el portal: queda apuntada con su día y ella sigue dentro; si se arrepiente, se quita
+  const fila = async () => (await su("select estado, baja_al_final, to_char(fin_periodo at time zone 'Europe/Madrid', 'YYYY-MM-DD HH24:MI') fin from stripe_suscripciones where id = $1", [SUB]))[0];
+  const fin = Math.floor(Date.UTC(2027, 0, 11, 8) / 1000), periodo = { items: { data: [{ current_period_end: fin }] } };
+  await mandar(sus('active', 12, { ...periodo, cancel_at: fin }));
+  const dada = await fila();
+  check(dada.baja_al_final === true && dada.estado === 'activa' && dada.fin === '2027-01-11 09:00' && (await ficha('lucia@correo.es')).estado === 'activo', 'se da de baja en el portal de Stripe: la app lo apunta con su día, y ella sigue dentro hasta entonces');
+  await mandar(sus('active', 14, { ...periodo, cancel_at: null }));
+  check((await fila()).baja_al_final === false, 'se arrepiente: ya no consta la baja');
 
   r = await mandar(sus('past_due', 20));
   check(r.cuerpo.pausa === true && (await ficha('lucia@correo.es')).estado === 'pausado', 'falla el cobro: su plan, en pausa');
