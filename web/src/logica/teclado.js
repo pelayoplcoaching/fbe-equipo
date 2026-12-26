@@ -85,7 +85,8 @@ export function rpesBloqueo(objetivo) {
   const ini = Math.min(Math.max(c - 1, 6), 8);
   return [0, 0.5, 1, 1.5, 2].map((d) => ini + d);
 }
-export const rpeDeFuera = (v) => (RPE_TECLADO.includes(Number(v)) ? Number(v) : '');
+// (26/12/2026) Con la corona aún girando, el reloj podía mandar 7,96: es un 8 (antes se perdía)
+export const rpeDeFuera = (v) => (v != null && v !== '' && Number(v) >= 6 && Number(v) <= 10 ? Math.round(Number(v) * 2) / 2 : '');
 
 // Lo que admite cada campo mientras se escribe: kilos con hasta 4 cifras y 2 decimales (hasta 1500); repeticiones
 // enteras, hasta 200 (lo mismo que problemaSerie)

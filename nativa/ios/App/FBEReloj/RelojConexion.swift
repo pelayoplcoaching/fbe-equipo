@@ -362,6 +362,17 @@ struct SesionVivaReloj: Equatable {
     }
 }
 
+/// (26/12/2026, vídeo de Pelayo) Mientras gira, la corona da valores de por medio (7,06, 7,58, 7,99) y solo al parar se queda
+/// en uno de los suyos. Esto los deja siempre en uno que se puede marcar: cambia al pasar de la mitad del paso, de `antes` al
+/// punto más cercano de la escala. La prueba lo ejecuta tal cual (test/reloj-rpe.test.mjs)
+enum PuntoCorona {
+    static func fijar(_ v: Double, antes: Double, paso: Double, desde: Double, hasta: Double) -> Double {
+        guard paso > 0, abs(v - antes) >= paso / 2 else { return antes }
+        let n = ((v - desde) / paso).rounded()
+        return min(hasta, max(desde, desde + n * paso))
+    }
+}
+
 /// (nativas 5) Una serie del plan: su marca, el ejercicio, cómo se llama («Serie 2 de 4»), lo propuesto, el descanso de
 /// detrás y el tempo
 struct PasoReloj: Equatable {

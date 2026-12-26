@@ -830,6 +830,10 @@ struct SerieHechaReloj: View {
     @EnvironmentObject var conexion: ConexionReloj
     @State private var kg: Double = 0
     @State private var reps: Double = 0
+    /// (26/12/2026) por dónde va la corona, con lo de por medio; lo que se enseña y se manda es kg, reps y rpe (PuntoCorona)
+    @State private var kgCorona: Double = 0
+    @State private var repsCorona: Double = 0
+    @State private var rpeCorona: Double = 8
     @State private var cambiaKg = false
     @State private var enviada: String?
     @State private var pideRpe = false
@@ -849,7 +853,7 @@ struct SerieHechaReloj: View {
             leer()
             #if DEBUG
             // (capturas de repaso: -capturas rpe) con la pregunta ya abierta
-            if ConexionReloj.abrirRpe, let r = vivo.rpe { rpe = r; pideRpe = true }
+            if ConexionReloj.abrirRpe, let r = vivo.rpe { rpe = r; rpeCorona = r; pideRpe = true }
             #endif
         }
         .onChange(of: vivo.marca) { _, _ in leer() }
@@ -869,13 +873,15 @@ struct SerieHechaReloj: View {
             }
             .frame(maxWidth: .infinity)
             .focusable()
-            .digitalCrownRotation(cambiaKg && conKg ? $kg : $reps, from: 0, through: cambiaKg && conKg ? 1000 : 100,
+            .digitalCrownRotation(cambiaKg && conKg ? corona($kgCorona, $kg, paso: paso, desde: 0, hasta: 1000)
+                                                    : corona($repsCorona, $reps, paso: 1, desde: 0, hasta: 100), from: 0, through: cambiaKg && conKg ? 1000 : 100,
                                   by: cambiaKg && conKg ? paso : 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
             Button {
                 guard let m = vivo.marca else { return }
                 // (16/12/2026) con RPE en la pauta, antes de mandarla se pregunta (empieza en el de la pauta)
                 if let r = vivo.rpe {
                     rpe = r
+                    rpeCorona = r
                     WKInterfaceDevice.current().play(.click)
                     withAnimation(quieto ? nil : .smooth(duration: 0.25)) { pideRpe = true }
                     return
@@ -905,7 +911,7 @@ struct SerieHechaReloj: View {
                     .frame(maxWidth: .infinity, minHeight: 68)
                     .focusable()
                     .focused($focoRpe)
-                    .digitalCrownRotation($rpe, from: 6, through: 10, by: 0.5, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+                    .digitalCrownRotation(corona($rpeCorona, $rpe, paso: 0.5, desde: 6, hasta: 10), from: 6, through: 10, by: 0.5, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("RPE \(numero(rpe))")
                     .accessibilityHint("Gira la corona para cambiarlo")
@@ -915,6 +921,7 @@ struct SerieHechaReloj: View {
                         case .decrement: rpe = max(6, rpe - 0.5)
                         default: break
                         }
+                        rpeCorona = rpe
                     }
                 // (belleza 2 · 6) la escala de 6 a 10 al lado, que sube con la corona
                 EscalaRpe(valor: rpe)
@@ -964,6 +971,17 @@ struct SerieHechaReloj: View {
         cambiaKg = false
         pideRpe = false
         rpe = vivo.rpe ?? 8
+        kgCorona = kg
+        repsCorona = reps
+        rpeCorona = rpe
+    }
+    /// La corona mueve `cruda` y, solo al llegar a otro punto de la escala, cambia `fija`
+    private func corona(_ cruda: Binding<Double>, _ fija: Binding<Double>, paso: Double, desde: Double, hasta: Double) -> Binding<Double> {
+        Binding(get: { cruda.wrappedValue }, set: { v in
+            cruda.wrappedValue = v
+            let punto = PuntoCorona.fijar(v, antes: fija.wrappedValue, paso: paso, desde: desde, hasta: hasta)
+            if punto != fija.wrappedValue { fija.wrappedValue = punto }
+        })
     }
     private func numero(_ v: Double) -> String { PasoReloj.cifraKg(v) }
     private func cifra(_ texto: String, ud: String, activa: Bool, tocar: @escaping () -> Void) -> some View {
