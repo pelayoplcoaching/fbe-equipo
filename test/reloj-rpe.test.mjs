@@ -33,7 +33,9 @@ console.log('\n1 · El RPE con el que empieza la corona');
   check(rpeReloj({ rpe_objetivo: 7 }, { rpe: 8.5 }) === 8.5 && rpeReloj({}, { rpe: 9 }) === 9, 'el de lo propuesto para esa serie manda (y con él también lo pide)');
   check(rpeReloj({ rpe_objetivo: 5 }) === 6 && rpeReloj({ rir_objetivo: -1 }) === 10 && rpeReloj({ rpe_objetivo: 7.3 }) === 7.5, 'dentro de la escala: de 6 a 10, de medio en medio');
   check(rpeReloj({ rpe_objetivo: 'alto' }) === 8, 'si no se entiende el objetivo, en 8');
-  check(RPE_TECLADO.every((v) => rpeDeFuera(v) === v) && rpeDeFuera(8.3) === '' && rpeDeFuera(11) === '' && rpeDeFuera(null) === '' && rpeDeFuera(undefined) === '', 'lo que llega del reloj solo se apunta si es de la escala (si no, sin RPE)');
+  check(RPE_TECLADO.every((v) => rpeDeFuera(v) === v) && rpeDeFuera(11) === '' && rpeDeFuera(5.9) === '' && rpeDeFuera(10.1) === '' && rpeDeFuera('') === '' && rpeDeFuera('alto') === '' && rpeDeFuera(null) === '' && rpeDeFuera(undefined) === '', 'lo que llega del reloj solo se apunta si es de la escala (si no, sin RPE)');
+  // (26/12/2026, vídeo de Pelayo) con la corona aún girando llegaba 7,96: no se pierde, es un 8
+  check(rpeDeFuera(7.96) === 8 && rpeDeFuera(7.58) === 7.5 && rpeDeFuera(7.06) === 7 && rpeDeFuera(9.99) === 10 && rpeDeFuera(6.01) === 6, 'si llega a medio girar, el punto de la escala más cercano');
 }
 
 console.log('\n2 · Las series que se lleva el reloj, con su RPE');
@@ -116,11 +118,30 @@ console.log('\n5 · El iPhone y el reloj (compilación nueva)');
   check(/if let r = call\.getDouble\("rpe"\), r >= 6, r <= 10 \{ v\["rpe"\] = r \}/.test(wp) && /p\["r"\] = r/.test(pu), 'el iPhone pasa al reloj el RPE de la serie y el de cada una de las que vienen');
   check(/rpe: m\["rpe"\] as\? Double\)/.test(pu) && /rpe: userInfo\["rpe"\] as\? Double\)/.test(pu) && /if let rpe, rpe >= 6, rpe <= 10 \{ x\["rpe"\] = rpe \}/.test(de), 'y guarda el que llega del reloj (con o sin el iPhone a mano)');
   check(/var rpe: Double\?/.test(rc) && /v\.rpe = p\.r/.test(rc) && /func mandarHecha\(marca: String, kg: Double\?, reps: Int, rpe: Double\? = nil\)/.test(rc) && /if let rpe \{ m\["rpe"\] = rpe \}/.test(rc), 'el reloj lo lee, lo sigue en las series de después y lo manda con «Hecha»');
-  check(rv.includes('Text("¿Qué RPE?")') && rv.includes('Text("Saltar")') && /\.digitalCrownRotation\(\$rpe, from: 6, through: 10, by: 0\.5/.test(rv), '«¿Qué RPE?» con la corona, de 6 a 10 de medio en medio, y «Saltar» (textos aprobados)');
+  check(rv.includes('Text("¿Qué RPE?")') && rv.includes('Text("Saltar")') && /\.digitalCrownRotation\(corona\(\$rpeCorona, \$rpe, paso: 0\.5, desde: 6, hasta: 10\), from: 6, through: 10, by: 0\.5/.test(rv), '«¿Qué RPE?» con la corona, de 6 a 10 de medio en medio, y «Saltar» (textos aprobados)');
   check(/if let r = vivo\.rpe \{/.test(rv) && rv.includes('mandar(m, rpe: rpe)') && rv.includes('mandar(m, rpe: nil)') && rv.includes('.accessibilityLabel("Hecha")'), 'si le llega un RPE (desde el 23/12, en todas); el check la apunta con él y «Saltar», sin él');
   check(rv.includes('import WatchKit') && rv.includes('.accessibilityAdjustableAction'), 'con VoiceOver, también se cambia (arriba y abajo)');
   check(rv.includes('lector.scrollTo(SerieHechaReloj.idRpe, anchor: .bottom)') && rv.includes('.id(Self.idRpe)'), 'al abrirse, la pantalla baja hasta tenerla entera a la vista (con el check y «Saltar»)');
   check(leer('.github/workflows/ios-capturas-reloj.yml').includes('for escena in hoy descanso serie hecha vacio rpe lista pulso; do') && rc.includes('case "rpe":'), 'una captura de repaso con la pregunta abierta');
+}
+
+console.log('\n6 · Mientras gira la corona, solo los puntos que se pueden marcar (26/12/2026)');
+{
+  const rv = leer('nativa/ios/App/FBEReloj/RelojVistas.swift'), rc = leer('nativa/ios/App/FBEReloj/RelojConexion.swift');
+  // (el cálculo del reloj, tal cual está escrito en Swift, pasado a JavaScript)
+  const cuerpo = rc.match(/static func fijar\(_ v: Double, antes: Double, paso: Double, desde: Double, hasta: Double\) -> Double \{\n([\s\S]*?)\n    \}/)?.[1] || 'return NaN';
+  const js = cuerpo.replace(/guard (.+?), (.+?) else \{ return antes \}/, 'if (!($1 && $2)) return antes;').replace(/let (\w+) = \((.+)\)\.rounded\(\)/, 'const $1 = Math.sign($2) * Math.round(Math.abs($2));')
+    .replace(/\b(abs|min|max)\(/g, 'Math.$1(').replace(/Math\.Math\./g, 'Math.');
+  const fijar = new Function('v', 'antes', 'paso', 'desde', 'hasta', js);
+  // girar: de un valor a otro en muchos pasitos, como la corona, y todo lo que se ha visto por el camino
+  const girar = (de, a, paso, desde, hasta) => { let f = de; const vistos = [f]; for (let k = 1; k <= 400; k++) { f = fijar(de + ((a - de) * k) / 400, f, paso, desde, hasta); if (f !== vistos[vistos.length - 1]) vistos.push(f); } return vistos; };
+  check(girar(7.5, 10, 0.5, 6, 10).join() === '7.5,8,8.5,9,9.5,10' && girar(8, 6, 0.5, 6, 10).join() === '8,7.5,7,6.5,6', 'el RPE pasa de medio en medio, sin nada entre medias');
+  check(girar(12, 8, 1, 0, 100).join() === '12,11,10,9,8' && girar(60, 65, 2.5, 0, 1000).join() === '60,62.5,65', 'las repeticiones, de una en una, y los kilos, de disco en disco');
+  check(girar(16, 20, 2.5, 0, 1000).join() === '16,17.5,20' && girar(16, 12, 2.5, 0, 1000).join() === '16,15,12.5', 'con unos kilos fuera de la escala (16), nunca salta hacia el lado contrario');
+  check(fijar(16.4, 16, 2.5, 0, 1000) === 16 && fijar(8.2, 8, 0.5, 6, 10) === 8, 'un roce de la corona no cambia nada');
+  check(fijar(10.4, 9.5, 0.5, 6, 10) === 10 && fijar(5.2, 6.5, 0.5, 6, 10) === 6 && fijar(9, 8, 0, 6, 10) === 8, 'y no se sale de la escala');
+  check((rv.match(/\.digitalCrownRotation\(/g) || []).length === 2 && !/digitalCrownRotation\([^\n]*\?\s*\$kg\b/.test(rv) && /corona\(\$kgCorona, \$kg, paso: paso/.test(rv) && /corona\(\$repsCorona, \$reps, paso: 1/.test(rv), 'ninguna cifra va atada directamente a la corona (ni los kilos ni las repeticiones)');
+  check(/cifra\(numero\(kg\)/.test(rv) && /Text\(numero\(rpe\)\)/.test(rv) && /mandar\(m, rpe: rpe\)/.test(rv) && /kg: conKg \? kg : nil, reps: Int\(reps\), rpe: rpe\)/.test(rv), 'lo que se enseña y lo que se manda es lo fijado');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
