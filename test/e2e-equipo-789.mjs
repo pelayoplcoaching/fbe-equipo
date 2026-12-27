@@ -68,6 +68,8 @@ export async function probarEquipo789({ navegador, check, base = 'http://localho
   await g.locator('.sng-resto summary').click();
   check(/Molestia 2 de 5/.test(await g.locator('.sng-resto').textContent()) && !/Programa la semana/.test(await g.textContent()), 'el porqué de cada uno (y lo que es trabajo del coach no cuenta)');
   await revisar('la revisión, sin nadie en el grupo');
+  check((await g.locator('img.sng-foto').getAttribute('data-imagen')) === 'coach-sin-novedad-nadie', 'con su imagen, según haya grupo o no');
+  await foto('equipo789-nadie');
   await g.getByRole('button', { name: 'Qué es «sin novedad»' }).click();
   const nor = p.locator('.sng-norma');
   await nor.waitFor();
@@ -85,6 +87,7 @@ export async function probarEquipo789({ navegador, check, base = 'http://localho
   check(nombres.includes('Ana López') && !nombres.includes('Rubén Martín') && !nombres.includes('Marta Gil'), 'el grupo cambia al momento: entra quien cumple, y no quien tiene molestias ni quien va siempre uno a uno');
   check(/me ha costado bastante/.test(await g.locator('[data-sng]', { hasText: 'Ana López' }).innerText().catch(() => '')) && !(await p.locator('.revision-lista > .revision-fila', { hasText: 'Ana López' }).count()), 'lo que ha escrito se lee en el propio grupo, y en la lista de abajo ya no se repite');
   await revisar('la revisión, con el grupo');
+  check((await g.locator('img.sng-foto').getAttribute('data-imagen')) === 'coach-sin-novedad', 'y con grupo, la de las luces verdes');
   await foto('equipo789-grupo');
   const antes = nombres.length;
   await g.locator('[data-sng]', { hasText: 'Lucía Ferrer' }).getByRole('checkbox').uncheck();
@@ -118,7 +121,9 @@ export async function probarEquipo789({ navegador, check, base = 'http://localho
   check(/10\.1186\/s40798-020-00260-z/.test(await q.textContent()), 'cómo se calcula, con su fuente');
   await q.scrollIntoViewIfNeeded();
   await revisar('qué le ha funcionado');
+  check((await q.locator('img[data-imagen=coach-que-funciona]').count()) === 1, 'con su imagen');
   await foto('equipo789-funciona');
+  if (capturas) { await q.locator('img').first().scrollIntoViewIfNeeded(); await foto('equipo789-funciona-arriba'); }
   await p.keyboard.press('Escape');
   await p.waitForTimeout(400);
   await irASeccion(p, 'Atletas');
@@ -129,6 +134,7 @@ export async function probarEquipo789({ navegador, check, base = 'http://localho
   const comun = dialogo().locator('.qf-abrir').first();
   if (await comun.count()) { await comun.click(); check((await dialogo().locator('.qf-dentro li').count()) >= 3, 'un ejercicio que comparten tres: quién sube y con cuántas series'); }
   await revisar('qué ha funcionado en el equipo');
+  await foto('equipo789-equipo');
   await p.keyboard.press('Escape');
   await ctx.close();
 
@@ -144,6 +150,7 @@ export async function probarEquipo789({ navegador, check, base = 'http://localho
   await p.locator('#pq-que').fill('el campeonato');
   check(await hasta(async () => /lo ideal son 22: se acorta el principio/.test(await dialogo().innerText())) && /Descarga final/.test(await dialogo().locator('.plan-previa').innerText()), 'el camino se ve antes de guardar, y si falta tiempo se acorta por el principio');
   await revisar('preparar una fecha');
+  check((await dialogo().locator('img[data-imagen=coach-fecha-fuerza]').count()) === 1, 'con la imagen de lo que prepara');
   await foto('equipo789-camino');
   await dialogo().getByRole('button', { name: 'Crear el camino' }).click();
   await p.locator('[data-prueba-abrir]').waitFor();

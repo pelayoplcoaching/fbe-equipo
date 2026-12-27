@@ -3603,5 +3603,161 @@
       "1080": "imagenes/nat/videos-bloqueada-1080.34378ac1.webp"
     },
     "color": "#382c5e"
+  },
+  "coach-descarga-final": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-descarga-final-240.c529eea8.webp",
+      "720": "imagenes/coach/coach-descarga-final-720.a063a83b.webp",
+      "1080": "imagenes/coach/coach-descarga-final-1080.d5a02c9b.webp"
+    },
+    "color": "#332856"
+  },
+  "coach-fecha-fuerza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-fecha-fuerza-240.8f3f6e99.webp",
+      "720": "imagenes/coach/coach-fecha-fuerza-720.f7b01fba.webp",
+      "1080": "imagenes/coach/coach-fecha-fuerza-1080.357e9048.webp"
+    },
+    "color": "#392e60"
+  },
+  "coach-fecha-hibrida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-fecha-hibrida-240.b39e0c40.webp",
+      "720": "imagenes/coach/coach-fecha-hibrida-720.7e127b25.webp",
+      "1080": "imagenes/coach/coach-fecha-hibrida-1080.792ac2af.webp"
+    },
+    "color": "#34275b"
+  },
+  "coach-fecha-oposicion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-fecha-oposicion-240.a507a66d.webp",
+      "720": "imagenes/coach/coach-fecha-oposicion-720.4e75a2c2.webp",
+      "1080": "imagenes/coach/coach-fecha-oposicion-1080.268d2ec6.webp"
+    },
+    "color": "#3b2d64"
+  },
+  "coach-fecha": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-fecha-240.c03fdefa.webp",
+      "720": "imagenes/coach/coach-fecha-720.03a6bf87.webp",
+      "1080": "imagenes/coach/coach-fecha-1080.3703eedc.webp"
+    },
+    "color": "#413261"
+  },
+  "coach-funciona-equipo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-funciona-equipo-240.4864ab0b.webp",
+      "720": "imagenes/coach/coach-funciona-equipo-720.15d73c79.webp",
+      "1080": "imagenes/coach/coach-funciona-equipo-1080.69302356.webp"
+    },
+    "color": "#302254"
+  },
+  "coach-funciona-vacio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-funciona-vacio-240.051b7e3d.webp",
+      "720": "imagenes/coach/coach-funciona-vacio-720.81e3206d.webp",
+      "1080": "imagenes/coach/coach-funciona-vacio-1080.6ba5781f.webp"
+    },
+    "color": "#392d5c"
+  },
+  "coach-intentos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-intentos-240.d16e3615.webp",
+      "720": "imagenes/coach/coach-intentos-720.7e1e757c.webp",
+      "1080": "imagenes/coach/coach-intentos-1080.1a82c802.webp"
+    },
+    "color": "#3f2e60"
+  },
+  "coach-marcas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-marcas-240.7b3a4577.webp",
+      "720": "imagenes/coach/coach-marcas-720.4938ceef.webp",
+      "1080": "imagenes/coach/coach-marcas-1080.859835fe.webp"
+    },
+    "color": "#483966"
+  },
+  "coach-que-funciona": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-que-funciona-240.099da17a.webp",
+      "720": "imagenes/coach/coach-que-funciona-720.c4945e12.webp",
+      "1080": "imagenes/coach/coach-que-funciona-1080.303f7019.webp"
+    },
+    "color": "#362854"
+  },
+  "coach-sin-novedad-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-sin-novedad-hecho-240.d4c40056.webp",
+      "720": "imagenes/coach/coach-sin-novedad-hecho-720.6b8b2b79.webp",
+      "1080": "imagenes/coach/coach-sin-novedad-hecho-1080.e56f40a1.webp"
+    },
+    "color": "#3b2e5c"
+  },
+  "coach-sin-novedad-nadie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-sin-novedad-nadie-240.3cea8a52.webp",
+      "720": "imagenes/coach/coach-sin-novedad-nadie-720.00d4c1c4.webp",
+      "1080": "imagenes/coach/coach-sin-novedad-nadie-1080.af27958d.webp"
+    },
+    "color": "#392d63"
+  },
+  "coach-sin-novedad": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/coach/coach-sin-novedad-240.b46fe65a.webp",
+      "720": "imagenes/coach/coach-sin-novedad-720.60391dde.webp",
+      "1080": "imagenes/coach/coach-sin-novedad-1080.c00325f8.webp"
+    },
+    "color": "#39345b"
   }
 }

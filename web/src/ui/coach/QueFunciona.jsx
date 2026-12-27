@@ -74,7 +74,7 @@ export function QueFunciona({ atletaId, bloqueId, terminado = false }) {
   const nombre = at.datos || '';
   return (
     <section class="pila-s qf" data-que-funciona="">
-      {terminado && <Imagen id={hayAlgo ? 'coach-que-funciona' : 'coach-funciona-vacio'} clase="franja-ilu qf-franja" tamanos="(min-width: 720px) 640px, 92vw" />}
+      <Imagen id={hayAlgo ? 'coach-que-funciona' : 'coach-funciona-vacio'} clase="franja-ilu qf-franja" tamanos="(min-width: 720px) 640px, 92vw" />
       <h3>{terminado ? 'Qué le ha funcionado' : 'Qué le está funcionando'}</h3>
       <p class="peq">{fraseFunciona(r)}</p>
       {hayAlgo && (
