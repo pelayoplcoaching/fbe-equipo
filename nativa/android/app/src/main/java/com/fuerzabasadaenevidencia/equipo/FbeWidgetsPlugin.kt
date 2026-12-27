@@ -52,7 +52,7 @@ class FbeWidgetsPlugin : Plugin() {
 
     @PluginMethod
     fun poner(call: PluginCall) {
-        val clase = FbeWidgets.CLASES[call.getString("cual")]
+        val clase = FbeWidgets.CLASES[call.getString("cual") ?: ""]
         if (clase == null) { call.reject("No hay un widget con ese nombre"); return }
         val m = AppWidgetManager.getInstance(context)
         val ok = try { m.isRequestPinAppWidgetSupported && m.requestPinAppWidget(ComponentName(context, clase), null, null) } catch (_: Throwable) { false }

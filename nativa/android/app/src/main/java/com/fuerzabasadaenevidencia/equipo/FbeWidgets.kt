@@ -202,7 +202,8 @@ object FbeWidgets {
     private fun sinDatos(ctx: Context) = if (WidgetsAlmacen.soloCoach(ctx)) "Entra en tu modo atleta para ver lo tuyo." else ctx.getString(R.string.w_abre)
 
     private fun hoy(ctx: Context, d: JSONObject?, ancho: Int, alto: Int): RemoteViews {
-        val h = d?.optJSONObject("hoy") ?: return aviso(ctx, R.string.w_hoy_nombre, sinDatos(ctx), "hoy")
+        if (d == null) return aviso(ctx, R.string.w_hoy_nombre, sinDatos(ctx), "hoy")
+        val h = d.optJSONObject("hoy") ?: return aviso(ctx, R.string.w_hoy_nombre, sinDatos(ctx), "hoy")
         val cosas = lista(d)
         val doble = ancho >= 250 && cosas.isNotEmpty()
         val v = RemoteViews(ctx.packageName, if (doble) R.layout.widget_hoy_ancho else R.layout.widget_hoy)
