@@ -43,6 +43,7 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   referencia_permisos: 'atleta_id', esencial_arbol: 'atleta_id,clave',
   plan_fecha_clave: 'atleta_id',
   plan_pruebas: 'atleta_id',
+  apuntes_permiso: 'atleta_id',   // (160)
   // (133) las suscripciones de FBE Esencial compradas en la app de iPhone (una fila por compra original de Apple)
   apple_suscripciones: 'original_id', apple_tokens: 'usuario_id',
   esencial_votos: 'pregunta_id,atleta_id', rachas_miembros: 'racha_id,atleta_id', rachas_toques: 'racha_id,de_id,para_id,lunes' };

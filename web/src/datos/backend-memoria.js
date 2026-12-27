@@ -133,6 +133,10 @@ const DEFECTOS = {
   plan_fases: () => ({ nota: null, creada_en: ahora() }),
   plan_fecha_clave: () => ({ actualizado_en: ahora() }),
   plan_pruebas: () => ({ actualizado_en: ahora() }),   // (159)
+  // (160) tu tensión y tus analíticas
+  apuntes_permiso: () => ({ dado_en: ahora(), ve_coach: false, actualizado_en: ahora() }),
+  tension_tomas: () => ({ hora: null, pulso: null, nota: null, creado_en: ahora() }),
+  analiticas: () => ({ nota: null, creado_en: ahora() }),
   recetas_atleta: () => ({ factor: 1, orden: 0, nota: null, favorita: false, cambio_pedido_en: null, cambio_nota: null, creada_en: ahora() }),
   comidas_atleta: () => ({ tomas: ['desayuno', 'comida', 'merienda', 'cena'], opcional: null, actualizado_en: ahora() }),
   // Migración 023: los días sin su comida opcional
@@ -185,7 +189,7 @@ const CASCADA = {
     ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['chat_eventos', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
-    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['carrera_peticiones', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id'], ['plan_pruebas', 'atleta_id']],
+    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['carrera_peticiones', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id'], ['apuntes_permiso', 'atleta_id'], ['tension_tomas', 'atleta_id'], ['analiticas', 'atleta_id'], ['plan_pruebas', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
   guias: [['fichas_ejercicio', 'guia_id'], ['comunidad_semana_elegida', 'guia_id']],
@@ -228,8 +232,9 @@ const cumple = (fila, f = {}) => {
 };
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
+const entero160 = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['comunidad_ayudantes', 'comunidad_juntos_miembros', 'comunidad_pareja_apuntados', 'comunidad_parejas_mes', 'comunidad_capsulas', 'comunidad_compromiso_animos', 'comunidad_semana_elegida', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'plan_pruebas', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['apuntes_permiso', 'comunidad_ayudantes', 'comunidad_juntos_miembros', 'comunidad_pareja_apuntados', 'comunidad_parejas_mes', 'comunidad_capsulas', 'comunidad_compromiso_animos', 'comunidad_semana_elegida', 'comunidad_evento_codigos', 'comunidad_evento_presentes', 'comunidad_evento_intentos', 'esencial_orla', 'comunidad_reto_mensajes', 'comunidad_club_miembros', 'comunidad_dia_preguntas', 'comunidad_dia_respuestas', 'comunidad_pulso', 'comunidad_pulso_hecho', 'comunidad_amigo_apuntados', 'comunidad_amigo_parejas', 'conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'plan_pruebas', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'comunidad_retos_amigos_miembros', 'comunidad_seguidos', 'comunidad_competicion_suerte', 'comunidad_servido', 'comunidad_video_propuestas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -302,6 +307,23 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const buscar = (t, id) => tabla(t).find((x) => x.id === id);
   const miPerfil = () => tabla('perfiles').find((p) => p.id === sesion?.user.id);
   const deBaja = () => !esCoach() && tabla('atletas').some((a) => a.perfil_id === sesion?.user.id && a.estado === 'baja');
+  // (160) la tensión y las analíticas: quién las ve, y las escrituras (solo su atleta; sin el permiso, nada; al retirarlo se va todo)
+  const T160 = ['apuntes_permiso', 'tension_tomas', 'analiticas'];
+  const veApuntes = (id) => tabla('apuntes_permiso').some((p) => p.atleta_id === id && (id === miAtletaId() || (p.ve_coach && esCoach())));
+  const sinRls = () => new Error('new row violates row-level security policy');
+  function apuntar160(t, fila, antes = null) {
+    if (!miAtletaId() || fila.atleta_id !== miAtletaId()) throw sinRls();
+    if (t !== 'apuntes_permiso') {
+      if (deBaja()) throw new Error('Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada');
+      if (!tabla('apuntes_permiso').some((p) => p.atleta_id === fila.atleta_id)) throw new Error(`insert or update on table "${t}" violates foreign key constraint "${t}_atleta_id_fkey"`);
+    }
+    const x = antes ? { ...antes, ...copia(fila) } : { ...(t === 'apuntes_permiso' ? {} : { id: uuid() }), ...DEFECTOS[t](), ...copia(fila) };
+    comprobarChecks(t, x);
+    if (antes) return Object.assign(antes, x);
+    if (t === 'apuntes_permiso' && tabla(t).some((p) => p.atleta_id === x.atleta_id)) throw new Error('duplicate key value violates unique constraint "apuntes_permiso_pkey"');
+    tabla(t).push(x);
+    return x;
+  }
   const ESCRIBE_ATLETA = ['series', 'pesos', 'checkins', 'molestias', 'medidas', 'marcas', 'comentarios', 'archivos', 'sesiones', 'notas_ejercicio', 'registros_habito', 'registros_nutricion', 'cuestionarios', 'menu_comidas', 'comidas_atleta', 'recetas_atleta', 'menu_dias', 'recetas_favoritas', 'comunidad_posts', 'comunidad_comentarios', 'conceptos_leidos', 'series_referencia'];
   const comprobarAlta = (t) => {
     if (ESCRIBE_ATLETA.includes(t) && deBaja()) throw new Error('Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada');
@@ -530,6 +552,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 126: las fases, solo el coach (el atleta las ve sin notas con plan_anual_mio); la fecha clave, también él
     plan_fases: () => esCoach(),
     plan_pruebas: () => esCoach(),
+    // Como la 160: el atleta, lo suyo; el coach, solo si el atleta lo ha encendido
+    apuntes_permiso: (x) => veApuntes(x.atleta_id), tension_tomas: (x) => veApuntes(x.atleta_id), analiticas: (x) => veApuntes(x.atleta_id),
     plan_fecha_clave: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     // Como la 059: el canal, los atletas si está activo; lo visto, cada atleta lo suyo y el coach todo
     youtube_canal: (x) => esCoach() || (!!miAtletaId() && x.activo !== false),
@@ -1600,6 +1624,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     plan_fases: (f) => ['musculo', 'fuerza', 'definicion', 'mantenimiento', 'prueba', 'transicion', 'especializacion', 'otra'].includes(f.tipo)
       && String(f.nombre || '').trim().length >= 1 && String(f.nombre).trim().length <= 60 && esFecha(f.desde) && esFecha(f.hasta) && f.hasta >= f.desde
       && (Date.parse(`${f.hasta}T12:00:00Z`) - Date.parse(`${f.desde}T12:00:00Z`)) / 864e5 <= 371 && (f.nota == null || String(f.nota).length <= 600),
+    // Como la 160
+    apuntes_permiso: (f) => String(f.version || '').length >= 1 && String(f.version).length <= 40,
+    tension_tomas: (f) => esFecha(f.fecha) && entero160(f.sistolica, 40, 300) && entero160(f.diastolica, 20, 200) && f.sistolica > f.diastolica && (f.pulso == null || entero160(f.pulso, 20, 250))
+      && (f.nota == null || (String(f.nota).length >= 1 && String(f.nota).length <= 200)),
+    analiticas: (f) => esFecha(f.fecha) && Array.isArray(f.valores) && f.valores.length >= 1 && f.valores.length <= 60 && JSON.stringify(f.valores).length <= 20000 && (f.nota == null || (String(f.nota).length >= 1 && String(f.nota).length <= 500)),
     // Como la 159
     plan_pruebas: (f) => !!f.prueba && typeof f.prueba === 'object' && !Array.isArray(f.prueba) && ['fuerza', 'hyrox', 'oposicion'].includes(f.prueba.tipo) && JSON.stringify(f.prueba).length <= 20000,
     plan_fecha_clave: (f) => esFecha(f.fecha) && String(f.que || '').trim().length >= 1 && String(f.que).trim().length <= 60,
@@ -5749,12 +5778,19 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (para probar «!» con «Reintentar» y «Eliminar» en la demo: localStorage «fbe-demo-rechazar» = 1 rechaza el siguiente)
       if (t === 'comentarios') { let r = null; try { r = localStorage.getItem('fbe-demo-rechazar'); if (r) localStorage.removeItem('fbe-demo-rechazar'); } catch { /* */ } if (r) throw new Error('La demo ha rechazado este mensaje (prueba)'); }
       const lista = Array.isArray(filas) ? filas : [filas];
-      const res = lista.map((f) => insertar(t, f));
+      const res = lista.map((f) => (T160.includes(t) ? apuntar160(t, f) : insertar(t, f)));
       persistirYa();
       return copia(res);
     },
     async update(t, cambios, f) {
       sinRedDemo();
+      // Como la 160: cada atleta, lo suyo
+      if (T160.includes(t)) {
+        const filas = tabla(t).filter((x) => cumple(x, f) && !!miAtletaId() && x.atleta_id === miAtletaId());
+        for (const x of filas) apuntar160(t, { ...copia(cambios), atleta_id: cambios.atleta_id ?? x.atleta_id }, x);
+        persistirYa();
+        return copia(filas);
+      }
       // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
       if (t === 'esencial_arbol') {
         if (!esCoach()) comprobarAlta(t);
@@ -5993,6 +6029,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async upsert(t, filas, onConflict) {
       sinRedDemo();
+      if (T160.includes(t)) {   // (160)
+        const res = (Array.isArray(filas) ? filas : [filas]).map((x) => apuntar160(t, x, tabla(t).find((y) => (t === 'apuntes_permiso' ? y.atleta_id === x.atleta_id : !!x.id && y.id === x.id)) || null));
+        persistirYa();
+        return copia(res);
+      }
       // Como la 123: lo del árbol, una fila por atleta y clave (la suya, o cualquiera el coach)
       if (t === 'esencial_arbol') {
         const res = (Array.isArray(filas) ? filas : [filas]).map((fila) => {
@@ -6174,6 +6215,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async delete(t, f) {
       sinRedDemo();
+      // Como la 160: cada atleta, lo suyo; al retirar el permiso se van sus tomas y sus analíticas
+      if (T160.includes(t)) {
+        const suya = (x) => cumple(x, f) && !!miAtletaId() && x.atleta_id === miAtletaId();
+        if (t === 'apuntes_permiso' && tabla(t).some(suya)) for (const u of ['tension_tomas', 'analiticas']) db[u] = tabla(u).filter((x) => x.atleta_id !== miAtletaId());
+        db[t] = tabla(t).filter((x) => !suya(x));
+        persistirYa();
+        return [];
+      }
       // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
       if (t === 'esencial_arbol') {
         if (!esCoach()) comprobarAlta(t);
@@ -6327,6 +6376,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // (090) el resultado de una carrera: el atleta, de las suyas que ya han sido (hasta 60 días); el coach, de cualquiera
       // (091) FBE Esencial: su plan (la plantilla según su cuestionario, copiada desde su lunes, como en la base) y el visto bueno
+      if (nombre === 'tension_160') return true;   // (160) tu tensión y tus analíticas
       if (nombre === 'equipo_159') return true;   // (159) revision por excepcion y preparar una fecha
       if (nombre === 'esencial_asignar_plan') {
         const id = args?.p_atleta || miAtletaId();

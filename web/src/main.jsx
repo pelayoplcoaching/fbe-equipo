@@ -55,6 +55,7 @@ import './dos-esencial.css';
 import './revision-grupo.css';
 import './que-funciona.css';
 import './preparar-fecha.css';
+import './tension.css';
 import './panel-esencial.css';
 import './comida.css';
 import './nutricion-motor.css';

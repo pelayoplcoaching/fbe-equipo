@@ -54,6 +54,8 @@ import { estadoAtleta, NOMBRE_ESTADO } from '../../logica/visual.js';
 import { LoSuyo, ParaHablarle } from './PersonalCoach.jsx';
 import { CromoDeAtleta } from './Cromos.jsx';
 // (24/12/2026) dónde entrena y qué hay allí (con el directorio de gimnasios, que solo se baja aquí)
+// (27/12/2026) su tensión y sus analíticas, solo si te las enseña (160)
+const TensionCoach = perezoso(() => import('../TensionAnaliticas.jsx'), 'TensionCoach', { mientras: null });
 const GimnasioDeAtleta = perezoso(() => import('./Gimnasios.jsx'), 'GimnasioDeAtleta', { mientras: null });
 import { AMedida } from './AMedidaCoach.jsx';
 import { SaludDelMovil, ContactoAtleta } from './Integraciones.jsx';
@@ -445,6 +447,7 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
       <SuplementosCoach atleta={atleta} />
       {/* (115) los protocolos FBE que tiene activados (solo para mirar) */}
       <ProtocolosCoach atleta={atleta} />
+      <TensionCoach atleta={atleta} />
       <div id="seg-a-progreso" class="seg-apartado"><Reserva id="seg-progreso"><VistaProgreso key={versionVol} atletaId={atleta.id} esCoach entrenamiento={entrena} /></Reserva></div>
       {entrena && <div id="seg-a-carga" class="seg-apartado"><Reserva id="seg-carga"><CargaEntreno atletaId={atleta.id} /></Reserva></div>}
       {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de su semana en curso: reparto, calibración, señales y referencias */}

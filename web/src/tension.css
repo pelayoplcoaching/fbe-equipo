@@ -1,0 +1,35 @@
+/* (27/12/2026) "Tu tension y tus analiticas" (ui/TensionAnaliticas.jsx). Un solo color, sea cual sea el numero: la app no interpreta. */
+.tya-graf { display: grid; gap: var(--esp-6); margin: 0; min-width: 0; }
+.tya-svg { display: block; width: 100%; height: auto; max-width: 560px; }
+.tya-eje { stroke: var(--linea); stroke-width: 1; }
+.tya-num { fill: var(--tinta-2); font-size: 9px; font-variant-numeric: tabular-nums; }
+.tya-toma { stroke: var(--morado); stroke-width: 3.2; stroke-linecap: round; }
+.tya-hueco { fill: var(--tiza); }
+.tya-ses { fill: var(--tinta-2); }
+.tya-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-6) var(--esp-12); }
+.tya-lista { display: grid; margin: 0; padding: 0; list-style: none; border-block: var(--filo-fino) solid var(--linea); }
+.tya-fila { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); padding-block: var(--esp-6); min-height: 44px; }
+.tya-fila + .tya-fila { border-top: var(--filo-fino) solid var(--linea); }
+.tya-cifra { font-weight: 700; }
+.tya-txt { display: grid; gap: var(--esp-2); min-width: 0; overflow-wrap: anywhere; }
+.tya-mas { justify-self: start; }
+.tya-anal { border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); }
+.tya-sum { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); min-height: 44px; padding: var(--esp-6) var(--esp-12); cursor: pointer; list-style: none; }
+.tya-sum::-webkit-details-marker { display: none; }
+.tya-dentro { padding: 0 var(--esp-12) var(--esp-12); min-width: 0; }
+.tya-tabla-env { overflow-x: auto; }
+.tya-tabla { width: 100%; border-collapse: collapse; font-size: var(--letra-14); }
+.tya-td { padding: var(--esp-6) var(--esp-10) var(--esp-6) 0; text-align: left; vertical-align: baseline; border-bottom: var(--filo-fino) solid var(--linea); font-weight: 500; }
+.tya-th { color: var(--tinta-2); }
+.tya-res { white-space: nowrap; }
+.tya-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--esp-10); align-items: end; }
+.tya-valores { display: grid; gap: var(--esp-10); margin: 0; padding: 0; list-style: none; }
+.tya-val { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); padding: var(--esp-12); border-radius: var(--r-14); background: var(--tiza); align-items: end; }
+.tya-vn { grid-column: 1 / -1; padding-right: 44px; }
+.tya-in { padding-inline: var(--esp-8); }
+.tya-fuera { position: absolute; top: var(--esp-4); right: var(--esp-4); }
+.tya-ver { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); min-height: 44px; }
+.tya-vtxt { display: grid; gap: var(--esp-2); }
+.tya-ok { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-12); border-radius: var(--r-10); background: var(--tiza); }
+.tya-caja { margin-top: var(--esp-2); }
+.tya-hoja { max-height: 40vh; overflow: auto; margin: 0; padding: var(--esp-12) var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--tiza); white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }

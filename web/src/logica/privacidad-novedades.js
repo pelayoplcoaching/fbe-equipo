@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.89: «Tu tensión y tus analíticas», con la 160
+  ['progreso', 'Tu tensión y tus analíticas', 'Puedes apuntarlas y sacar una hoja para tu médico. Te pedimos un consentimiento solo para eso. Las ves tú y, si lo enciendes, tu coach. La app no las interpreta.', '2026-12.89'],
   // 2026-12.88: «Tu cromo» (sale el 27/12/2026), sin migración
   ['perfil', 'Tu cromo', 'Unas preguntas sobre ti y tus gustos, todas opcionales. Las ve solo tu coach; el equipo, lo que tú enciendas.', '2026-12.88'],
   ['ubicacion', 'Cerca de ti', 'Si tocas «Cerca de mí», el móvil te pide permiso y ordena los gimnasios, los parques y las pistas por distancia. Dónde estás no sale del móvil ni se guarda.', '2026-12.88'],

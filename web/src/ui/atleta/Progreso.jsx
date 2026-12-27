@@ -6,6 +6,8 @@ import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
 // (seguimiento, 17/12/2026) sus pruebas (silla, equilibrio, cintura…), de la primera vez a la última, en Cuerpo
+// (27/12/2026) su tensión y sus analíticas (con su propio permiso y la 160), junto a su entreno
+const TensionProgreso = perezoso(() => import('../TensionAnaliticas.jsx'), 'TensionProgreso', { mientras: null });
 const PruebasProgreso = perezoso(() => import('./EsencialPruebas.jsx'), 'PruebasProgreso', { mientras: null });
 // (seguimiento, 17/12/2026) tu semana base (fuerza, cardio, caminar y movilidad) de esta semana, en Resumen
 const SemanaBaseProgreso = perezoso(() => import('../SemanaBase.jsx'), 'SemanaBaseProgreso', { mientras: null });
@@ -1083,6 +1085,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           {salud && !propio && <SaludProgreso />}
           {salud && <HabitosMes />}
           {salud && conNutricion(atleta) && <NutricionProgreso />}
+          {!propio && <TensionProgreso />}
           {/* (conexiones del coach) el coach no tiene Perfil en su modo atleta: su Salud del iPhone y su calendario, aquí */}
           {propio && <div id="prog-conexiones"><Conexiones salud={salud} /></div>}
         </Grupo>

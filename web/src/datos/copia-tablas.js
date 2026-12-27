@@ -71,6 +71,10 @@ export const TABLAS_COPIA = ['perfiles', 'atletas', 'invitaciones', 'consentimie
 // Lo que no va en la copia, a propósito (no son datos que haga falta recuperar, o no se pueden leer ni hace falta)
 // (27/12/2026) «PURE»: solo lo leen las pruebas; sin la marca, viajaba en lo que descarga cada movil al abrir la app
 export const FUERA_DE_COPIA = /* @__PURE__ */ Object.freeze({
+  // (160) a propósito: son del atleta. Una copia tuya las guardaría aunque él las borre o te las quite
+  apuntes_permiso: 'el permiso de cada atleta para apuntar su tensión y sus analíticas: es suyo, no va en tu copia',
+  tension_tomas: 'la tensión que apunta cada atleta: es suya, no va en tu copia aunque te la enseñe',
+  analiticas: 'las analíticas que apunta cada atleta: son suyas, no van en tu copia aunque te las enseñe',
   fbe_migraciones: 'qué migraciones tiene la base: es de la base, no de tus datos (Cuenta te avisa si falta alguna)',
   intentos_invitacion: 'los intentos fallidos de códigos de invitación: son para frenar a quien prueba códigos al azar',
   suscripciones_push: 'las direcciones de los avisos de cada móvil: cada móvil las vuelve a dar al abrir la app',
