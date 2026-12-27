@@ -187,6 +187,9 @@ const TrasLaSesion = perezoso(() => import('./EsencialAyuda.jsx'), 'TrasLaSesion
 // ajuste de la mañana siguiente (M5) y la alternativa en rojo (M7)
 const DolorEnSesion = perezoso(() => import('./EsencialDolorSesion.jsx'), 'DolorEnSesion', { mientras: null });
 const DolorDurante = perezoso(() => import('./EsencialDolorSesion.jsx'), 'DolorDurante', { mientras: null });
+// (27/12/2026, claves 'potencia_60' y 'equilibrio_60') desde los 60: dos series rápidas antes de la pierna y dos minutos de equilibrio
+const deMayores = (n) => perezoso(() => import('./EsencialMayores.jsx'), n, { mientras: null });
+const EstadoMayores = deMayores('EstadoMayores'), PotenciaAntes = deMayores('PotenciaAntes'), Equilibrio = deMayores('Equilibrio');
 const DolorDespues = perezoso(() => import('./EsencialDolorSesion.jsx'), 'DolorDespues', { mientras: null });
 // (v0.258, P: 'como_llegas') FBE Esencial: «¿Cómo llegas hoy?» de un toque y lo que propone la app (con la 110)
 const ComoLlegas = perezoso(() => import('./ComoLlegas.jsx'), 'ComoLlegas', { mientras: null });
@@ -310,6 +313,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (v0.257) lo que dice el motor de molestias de esta sesión: { ajustes (M5), zonas (tras qué ejercicios preguntar, M4),
   // antes (cómo estaba cada zona al empezar) }
   const [dolorSes, setDolorSes] = useState(null);
+  const [mayores, setMayores] = useState(null);
   // v0.48: dónde entrena hoy (gimnasio, casa o viaje) y lo que se cambió por su material (para poder deshacerlo)
   const [lugar, setLugar] = usePreferencia(`fbe-lugar-${id}`, 'gimnasio');
   const [porLugar, setPorLugar] = usePreferencia(`fbe-lugar-cambios-${id}`, {});
@@ -668,6 +672,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const pendientesSes = Object.fromEntries(ejercicios.map((x) => [x.id, Math.max(0, x.series + (extras[x.id] || 0) - Object.keys(hechas[x.id] || {}).length)]));
   const quedanSeries = Object.values(pendientesSes).reduce((t, n) => t + n, 0);
   const quedanMin = !sesion.completada && quedanSeries > 0 ? Math.max(5, duracionEstimada(ejercicios, pendientesSes)) : null;
+  const conMayores = esPorSuCuenta(atleta) && !propio && !sesion.completada && atleta.estado !== 'baja' && (encendido('potencia_60', previaDemo) || encendido('equilibrio_60', previaDemo));
   const actualDe = (e) => (sustitutos[e.id] && ejerciciosPorId[sustitutos[e.id]]) || e.ejercicio;
   // (17/12/2026, «que sepa siempre qué hace», 3) FBE Esencial: mientras no ha visto la guía de la primera sesión (ui/atleta/EsencialSesion.jsx)
   const guiaSinVer = esPorSuCuenta(atleta) && !propio && (() => { try { return localStorage.getItem(`fbe-esencial-guia:${atleta.id}`) !== '1'; } catch { return false; } })();
@@ -1299,6 +1304,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
             if (faltan.length) cargarExtra(faltan.map((x) => x.id), faltan);
           }} />
       )}
+      {conMayores && <EstadoMayores semana={semana} pautas={ejercicios} actualDe={actualDe} porPauta={dolorSes?.zonas} suave={!!propPm || suave} previa={previaDemo} alEstado={setMayores} />}
       {/* (v0.129) la música de la portada, a mano durante la sesión */}
       {!sesion.completada && (
         <BotonMusica sesion={sesion} semana={semana} cardio={cardioValido(sesion.cardio) ? sesion.cardio : null} prep={prep} fase={faseMusica}
@@ -1364,7 +1370,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
                 if (!siempre) aviso(`Ahora: ${ej.nombre}`, 'ok', { texto: 'Deshacer', fn: () => { setSustitutos({ ...sustitutos, [e.id]: antes }); girarTarjeta(e.id); } });
               }} />
           );
-          return durante ? [tarjeta, durante] : tarjeta;
+          const antesDe = conMayores && mayores?.potencia?.id === e.id && !Object.keys(hechas[e.id] || {}).length && <PotenciaAntes key={'pot' + e.id} sesionId={sesion.id} x={mayores.potencia} />;
+          return durante || antesDe ? [antesDe, tarjeta, durante] : tarjeta;
         });
         const conReloj = descanso && !verEnfoque && g.items.some((e) => e.id === descanso.tras);
         const reloj = conReloj && <Temporizador key={`reloj-${descanso.tras}`} {...descanso} alCambiar={cambiarDescanso} toca={ahora} alToca={irASerie} discoMinimo={discoMinimo} sesionId={id} ejercicio={ejDescanso} />;
@@ -1391,6 +1398,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       {/* (un descanso sin su ejercicio en la lista, por si acaso: antes de terminar) */}
       {descanso && !verEnfoque && !ejercicios.some((e) => e.id === descanso.tras) && <Temporizador {...descanso} alCambiar={cambiarDescanso} toca={ahora} alToca={irASerie} discoMinimo={discoMinimo} sesionId={id} ejercicio={ejDescanso} />}
 
+      {conMayores && mayores?.equilibrio && todas.length > 0 && <Equilibrio sesionId={sesion.id} {...mayores.equilibrio} />}
       {/* (054) con todas las pautadas hechas, el esfuerzo de la sesión en un toque (y la duración sale sola de las series) */}
       {!sesion.completada && totalPautadas > 0 && todas.length >= totalPautadas && atleta.estado !== 'baja' && (
         <section class="panel panel-pad rpe-rapido pila-xs" aria-labelledby="rpe-rapido-t">

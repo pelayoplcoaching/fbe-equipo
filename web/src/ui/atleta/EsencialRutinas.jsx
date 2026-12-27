@@ -19,8 +19,9 @@ import IMAGENES_RUTINAS from '../../datos/imagenes-rutinas.json';
 import { Arte } from './EsencialArte.jsx';
 import { CasillaCasa } from './CasillaCasa.jsx';
 import { SesionesCortas } from './EsencialCortas.jsx';
-import { QueAhora, FinEspecial, TemporadaCorta, usePreviaPeriodo } from './EsencialPeriodo.jsx';   // (capítulo de periodización, entrega 4)
+import { QueAhora, FinEspecial, TemporadaCorta, usePreviaPeriodo, useBloque, MiBloque, bloqueLuego } from './EsencialPeriodo.jsx';   // (capítulo de periodización, entrega 4)
 import { encendido } from '../../logica/esencial-respuestas.js';
+import { nombreDeBloque } from '../../logica/bloques-esencial.js';
 import { CLAVE_LLEGADA } from '../../logica/esencial-llegada.js';
 
 // Las ilustraciones de las rutinas: su lista llega con este trozo (no con lo que se descarga al abrir la app)
@@ -147,7 +148,7 @@ const Franja = ({ id }) => (hayImagen(id) ? <span class="rut-marco rut-marco-fra
 // ---------- La hoja: tus gustos → tus recomendadas → la ficha → confirmar (y todo el catálogo) ----------
 // p: su programa; cuestionario: su fila; elegida: la que tiene apuntada; estado: { semanas, estancados, descarga } de su
 // rutina de ahora; abrir: { ficha: nombre } para abrirla en la ficha de una. alCambiar({ cuestionario, rutina, rehecho }).
-export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, reatascado = false, abrir = null, alCerrar, alCambiar: alCambiarFuera }) {
+export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, reatascado = false, abrir = null, porBloque = false, alCerrar, alCambiar: alCambiarFuera }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const s = situacionRutina(p, hoy);
@@ -160,7 +161,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
     experiencia: cambio && (cuestionario?.experiencia || 'ninguna') === 'ninguna' ? 'menos_1' : cuestionario?.experiencia || 'ninguna' }));
   const [g, setG] = useState(() => limpiarGustos(cuestionario?.gustos || {}, cuestionario || {}));
   const preguntas = preguntasGustos(c);
-  const [paso, setPaso] = useState(() => (abrir?.ficha ? { ficha: abrir.ficha, desde: null } : !cambio && gustosCompletos(g, c) ? 'recomendadas' : 'gustos'));
+  const [paso, setPaso] = useState(() => (abrir?.confirmar ? { confirmar: abrir.confirmar, desde: null } : abrir?.ficha ? { ficha: abrir.ficha, desde: null } : !cambio && gustosCompletos(g, c) ? 'recomendadas' : 'gustos'));
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
   const cat = useCarga(() => api.esencialCatalogo().catch(() => []), [atleta.id], { recuerdo: 'esencial-catalogo' });
@@ -379,7 +380,8 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
   const av = todas.find((x) => x.rutina.nombre === nombre)?.aviso || null;
   const esLaSuya = nombre === actual;
   const temporada = DE_TEMPORADA.includes(r.familia);
-  const volver = () => ir(paso.desde || 'recomendadas');
+  // (27/12/2026, los bloques) desde «Tu siguiente bloque», volver es volver a él
+  const volver = () => (porBloque && !paso.desde ? alCerrar() : ir(paso.desde || 'recomendadas'));
 
   if (paso.ficha) {
     const ficha = (cat.datos || []).find((x) => x.nombre === nombre) || null;
@@ -419,18 +421,18 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
     );
   }
 
-  return <Confirmar {...{ r, av, s, c, p, cima, estancados, reatascado, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }} />;
+  return <Confirmar {...{ r, av, s, c, p, cima, estancados, reatascado, porBloque, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }} />;
 }
 
 // --- confirmar: cuándo empieza, sus días si cambian y el consejo de las 12 semanas
-function Confirmar({ r, av, s, c, p, cima, estancados, reatascado = false, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }) {
+function Confirmar({ r, av, s, c, p, cima, estancados, reatascado = false, porBloque = false, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }) {
   // (sus días: los que eligió en este móvil o, si no, los que ya tienen puestos las sesiones de su semana)
   const guardados = leerDias(atleta.id) || (p?.actual ? diasDeSemana(p.sesiones?.[p.actual.id] || []) : null);
   const pedirDias = !guardados || guardados.length !== r.dias;
   const [dias, setDias] = useState(() => (pedirDias ? PROPUESTA_DIAS[r.dias] || [] : guardados));
   const cambiar = (d) => setDias((x) => (x.includes(d) ? x.filter((y) => y !== d) : x.length >= r.dias ? x : [...x, d].sort((a, b) => a - b)));
   const cambio = s.modo === 'cambio';
-  const bueno = !cambio || temporada || buenMomento({ semanas: s.semanas, estancados, estancado: reatascado, descarga: s.descarga });
+  const bueno = !cambio || temporada || porBloque || buenMomento({ semanas: s.semanas, estancados, estancado: reatascado, descarga: s.descarga });
   const cuando = s.modo === 'sin_plan' ? 'La app te prepara tu plan con ella.'
     : s.modo === 'previo' ? `Tu plan empieza con ella el ${fechaLarga(s.bloque.fecha_inicio)}.`
       : s.modo === 'primeras' ? 'Al acabar tus cuatro primeras semanas, sigues con ella.'
@@ -488,7 +490,7 @@ function Confirmar({ r, av, s, c, p, cima, estancados, reatascado = false, tempo
 // enHoy: solo si toca (elegir tras sus cuatro primeras semanas, un cambio pendiente, estancamiento, una de temporada o
 // su plan por empezar). cuestionario: su fila, si ya está cargada (si no, se pide).
 export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma = null, enHoy = false }) {
-  const { api, atleta, aviso } = useApp();
+  const { api, backend, atleta, aviso } = useApp();
   const previa = usePreviaPeriodo();
   const hoy = hoyISO();
   const s = situacionRutina(p, hoy);
@@ -500,6 +502,9 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
   const [hoja, setHoja] = useState(null);       // null | {} | { ficha }
   const [ocupado, una] = useUnaVez();
   const [error, setError] = useState(null);
+  // (27/12/2026, clave 'bloques') su bloque de 12 semanas; apagado (o sin la 123), «¿Y ahora qué?» como siempre
+  const conBloques = encendido('bloques', previa);
+  const bl = useBloque(p, conBloques);
   if (!s.bloque || !estado.datos?.con099) return null;
   const cuestionario = local?.cuestionario || suyo.datos || null;
   const elegida = local && 'elegida' in local ? local.elegida : estado.datos.elegida;
@@ -513,17 +518,19 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
   const despues = elegida && elegida !== s.bloque.nombre && rutinaDe(elegida) ? rutinaDe(elegida) : null;
   const anterior = temporada && s.anterior ? rutinaDe(s.anterior) : null;
   const toca = s.modo === 'previo' || (s.modo === 'primeras' && s.marcas) || !!despues || temporada
-    || (s.modo === 'cambio' && (atascada || (s.descarga && s.semanas >= 4)));
+    || (s.modo === 'cambio' && (atascada || (s.descarga && s.semanas >= 4) || (bl.b?.acaba && !bloqueLuego(atleta.id, hoy))));
   if (enHoy && !toca) return null;
   const alCambiar = (x) => {
     setLocal((l) => ({ ...(l || {}), ...(x.cuestionario ? { cuestionario: x.cuestionario } : {}), ...('rutina' in x ? { elegida: x.rutina } : {}) }));
     if (x.rehecho || x.rutina) recargarPrograma?.();
     if ('rutina' in x) estado.recargar?.(true);
   };
-  const elegir = (nombre, texto) => una(async () => {
+  // suave: la semana que viene, suave («Otro bloque con ella, empezando por una semana suave»: se decía y no se pedía)
+  const elegir = (nombre, texto, { suave = false } = {}) => una(async () => {
     setError(null);
     try {
       const res = await api.esencialElegirRutina(nombre);
+      if (suave) await import('../../datos/api-esencial.js').then((m) => m.pedirSuave(backend, atleta.id, { hoy: s.lunes })).catch(() => null);
       if (res?.preparar) await api.prepararSemanaEsencial(atleta.id).catch(() => null);
       aviso(texto);
       alCambiar({ rutina: nombre, rehecho: !!res?.rehecho });
@@ -548,16 +555,17 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
         </span>
       </div>
       {/* (5/12/2026, belleza 13.42) sus semanas con esta rutina, en una tira de doce tramos (lo recomendable es mantenerla doce) */}
-      {s.modo === 'cambio' && !temporada && s.semanas >= 1 && s.semanas <= SEMANAS_RUTINA && (
-        <i class="fbB13-tira" aria-hidden="true">{Array.from({ length: SEMANAS_RUTINA }, (_, i) => <b key={i} data-e={i + 1 < s.semanas ? 'h' : i + 1 === s.semanas ? 'a' : undefined} />)}</i>
+      {s.modo === 'cambio' && !temporada && s.semanas >= 1 && (bl.b?.semana || s.semanas) <= SEMANAS_RUTINA && (
+        <i class="fbB13-tira" aria-hidden="true">{Array.from({ length: SEMANAS_RUTINA }, (_, i) => <b key={i} data-e={i + 1 < (bl.b?.semana || s.semanas) ? 'h' : i + 1 === (bl.b?.semana || s.semanas) ? 'a' : undefined} />)}</i>
       )}
+      {s.modo === 'cambio' && !temporada && bl.b && <MiBloque p={p} b={bl.b} estado={bl.estado} cuestionario={cuestionario} estancados={estancados} enHoy={enHoy} yaDicho={!!despues} alCambiar={() => { estado.recargar?.(true); recargarPrograma?.(); }} />}
       {despues && (
         <p class="rut-despues" role="status"><span class="rut-i rut-i-mo">{ico('calendario', 18)}</span>
-          <span class="rut-despues-t">{s.modo === 'primeras' ? 'Después de tus cuatro primeras semanas' : `Desde el lunes ${sinLunes(s.lunes)}`}: <strong>{despues.titulo}</strong></span>
+          <span class="rut-despues-t">{s.modo === 'primeras' ? 'Después de tus cuatro primeras semanas' : `Desde el lunes ${sinLunes(s.lunes)}`}: <strong>{bl.b?.siguiente ? `${nombreDeBloque(bl.b.siguiente.id)}, con «${despues.titulo}»` : despues.titulo}</strong></span>
         </p>
       )}
       {/* (4/12/2026, capítulo de periodización, puntos 5 y 6) a las 12 semanas, «¿Y ahora qué?»; con una especialización, su final */}
-      {s.modo === 'cambio' && actual && !temporada && actual.familia !== 'esp' && s.semanas >= SEMANAS_RUTINA
+      {s.modo === 'cambio' && (bl.b?.acaba || bl.b?.siguiente) && !temporada ? null : s.modo === 'cambio' && !bl.b && actual && !temporada && actual.familia !== 'esp' && s.semanas >= SEMANAS_RUTINA
         ? <QueAhora s={s} estancados={estancados} cuestionario={cuestionario} rutina={actual.titulo || titulo} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} siNo={texto && <p class="peq secundario">{texto}</p>} />
         : texto && <p class="peq secundario fbB13-txt">{/* (belleza 13.43) con el icono del calendario */}<span class="rut-i rut-i-mo">{ico('calendario', 16)}</span><span>{texto}</span></p>}
       {s.modo === 'cambio' && actual?.familia === 'esp' && <FinEspecial s={s} actual={actual} anterior={(() => { const n = estado.datos.anterior || s.anterior; const r = n && rutinaDe(n); return r && r.familia !== 'esp' ? r : null; })()} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} />}

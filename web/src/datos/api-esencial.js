@@ -403,11 +403,12 @@ export async function ultimoAvisoComunidad(b, { ahora = Date.now() } = {}) {
   return x && !x.oculta && /\S/.test(String(x.texto || '')) ? { id: x.id, texto: String(x.texto), creado_en: x.creado_en } : null;
 }
 
-export async function trimestre(api, b, atletaId, { hoy = fechaMadrid() } = {}) {
+// (27/12/2026, los bloques) desde: el lunes de su bloque; sin él, desde la primera semana de su rutina, como siempre
+export async function trimestre(api, b, atletaId, { hoy = fechaMadrid(), desde = null } = {}) {
   const prog = await api.programa(atletaId);
   if (!prog?.bloque) return null;
   const [{ pautasDeSemana }, { semanaDelPlan }, d] = await Promise.all([import('../logica/motor/index.js'), import('../logica/esencial-lecciones.js'), api.bloqueCompleto(prog.bloque.id)]);
-  const propias = programadas(d, prog.bloque.id).filter((w) => String(w.fecha_inicio).slice(0, 10) <= hoy);
+  const propias = programadas(d, prog.bloque.id).filter((w) => String(w.fecha_inicio).slice(0, 10) <= hoy && (!desde || String(w.fecha_inicio).slice(0, 10) >= desde));
   if (propias.length < 2) return null;
   const primera = pautasDeSemana(d, propias[0]), ultima = pautasDeSemana(d, propias[propias.length - 1]);
   const ejercicios = porId(await api.ejerciciosPorIds(unicos(ultima.pautas.map((p) => p.ejercicio_id))));
@@ -424,7 +425,7 @@ export async function trimestre(api, b, atletaId, { hoy = fechaMadrid() } = {}) 
   const ultimoLunes = String(propias[propias.length - 1].fecha_inicio).slice(0, 10);
   // (v0.248, 68) su peso y su cintura de antes de empezar y los de ahora, si los apuntó
   const inicioPlan = (prog.bloques || []).map((x) => String(x.fecha_inicio || '').slice(0, 10)).filter(Boolean).sort()[0] || null;
-  const cuerpo = await cuerpoAntesYAhora(api, atletaId, inicioPlan).catch(() => null);
+  const cuerpo = await cuerpoAntesYAhora(api, atletaId, desde || inicioPlan).catch(() => null);
   return { semanas: semanaDelPlan(prog.bloques, ultimoLunes) || propias[propias.length - 1].numero, sesiones: (await hechas(b, atletaId)).length, filas, cuerpo };
 }
 // Sus sesiones hechas, de todos sus bloques: [{ id, fecha, rpe }], de la más antigua a la última

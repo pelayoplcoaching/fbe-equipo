@@ -208,7 +208,8 @@ export const PORQUE_DESCANSO = 'Con un día de descanso entre sesiones, para rec
 // Devuelve [{ rutina, porque: [frases], nota }] (la primera, la recomendada) y nunca menos de dos.
 // (3/12/2026, capítulo de selección) incompletas: los nombres de las que no cubren los seis movimientos básicos: para quien
 // empieza bajan en la lista (las de casa, viaje u otro deporte van por su lado)
-export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false, incompletas = null } = {}) {
+// (27/12/2026, los bloques) solo: (rutina) => ¿sirve para la meta de su bloque?; sin él, como siempre
+export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false, incompletas = null, solo = null } = {}) {
   const n = nivelDe(c.experiencia);
   const gym = enGimnasio(c);
   const mat = Array.isArray(c.material) ? c.material : [];
@@ -223,7 +224,7 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
   const conBarra = gym && g.barra === 'si' && n >= 2 && (!mat.length || mat.includes('barra'));
   // (las de novato son la continuación de «Primeras 4 semanas»: van aparte; las de corredores y de otro deporte, solo a
   // quien corre o lo hace)
-  const puede = (r) => hay(r) && !NO_ELEGIBLES.includes(r.familia) && !DE_TEMPORADA.includes(r.familia) && r.nombre !== actual
+  const puede = (r) => hay(r) && (!solo || solo(r)) && !NO_ELEGIBLES.includes(r.familia) && !DE_TEMPORADA.includes(r.familia) && r.nombre !== actual
     && r.familia !== 'novato' && (!r.para.includes('correr') || g.otro === 'correr') && (!r.para.includes('deporte') || g.otro === 'deporte')
     && r.nivel <= nEfectivo && (r.donde === 'g' ? gym && (!r.material.includes('barra') || conBarra) : !gym && r.material.every((m) => mat.includes(m)));
   const DE_SERIE = { 2: 'fullbody', 3: 'fullbody', 4: 'torso_pierna', 5: 'ppl_tp', 6: 'ppl2' };
@@ -281,7 +282,7 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
   }
   // Nunca menos de dos: si no hay más que encajen, las de siempre de su sitio (aunque no sean de sus días)
   if (out.length < 2) {
-    const reserva = RUTINAS.filter((r) => hay(r) && r.nombre !== actual && !out.some((y) => y.rutina === r) && !NO_ELEGIBLES.includes(r.familia) && !DE_TEMPORADA.includes(r.familia)
+    const reserva = RUTINAS.filter((r) => hay(r) && (!solo || solo(r)) && r.nombre !== actual && !out.some((y) => y.rutina === r) && !NO_ELEGIBLES.includes(r.familia) && !DE_TEMPORADA.includes(r.familia)
       && r.familia !== 'novato' && !r.para.includes('correr') && !r.para.includes('deporte')
       && (gym ? r.donde === 'g' && !r.material.length && r.nivel <= Math.max(1, nEfectivo) : r.donde === 'c' && !r.material.length))
       .sort((a, b) => Math.abs(a.dias - dias) - Math.abs(b.dias - dias) || a.nivel - b.nivel);

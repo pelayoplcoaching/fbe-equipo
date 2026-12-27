@@ -5,13 +5,19 @@
 // en el árbol (123), con el prefijo 'periodo'. Sin la 123, no sale nada de lo que necesita recordar.
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja } from '../comunes.jsx';
+import { perezoso } from '../perezoso.jsx';
 import { Arte, ArteMini } from './EsencialArte.jsx';
 import { CalendarioCasa } from './CalendarioCasa.jsx';
 import { fechaCorta } from '../../logica/esencial-vida.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { recomendar, rutinaDe } from '../../logica/esencial-catalogo.js';
+import { encendido } from '../../logica/esencial-respuestas.js';
 import { textoOfrecer, BOTONES_OFRECER, TEXTO_ACEPTADA, queAhora, finEspecial, CLAVE_ESPECIAL, CLAVE_TEMPORADA, MAS_ESPECIAL, enTemporada, temporadaAcabada, temporadaValida, textoTemporadaPuesta, textoEnTemporada, textoFinTemporada,
   BOTON_VOLVER_YA, PREGUNTA_TEMPORADA, TEMPORADA } from '../../logica/periodo-esencial.js';
+
+import { bloqueActual, lineaBloque, nombreDeBloque, tocaCintura, CLAVE_BLOQUE, TEXTOS_BLOQUE } from '../../logica/bloques-esencial.js';
+const HojaBloque = perezoso(() => import('./EsencialBloques.jsx'), 'default', { mientras: null });
+const HojaPruebas = perezoso(() => import('./EsencialPruebas.jsx'), 'HojaPruebas', { mientras: null });
 
 // (lo apagado se enseña en la demo con «?previa=1», como en el resto de FBE Esencial)
 export function usePreviaPeriodo() {
@@ -68,11 +74,66 @@ export function QueAhora({ s, estancados = 0, cuestionario = null, rutina = '', 
     <div class="pila-xs" data-que-ahora={q.tipo}>
       <p class="peq"><strong>{q.cabecera}</strong> {q.texto}</p>
       <span class="fila-envolver">
-        <button type="button" class="btn btn-peq btn-primario" onClick={() => (q.tipo === 'seguir' ? elegir(s.bloque.nombre, 'Sigues con tu rutina') : abrir(sig?.nombre))}>{q.boton}</button>
+        <button type="button" class="btn btn-peq btn-primario" onClick={() => (q.tipo === 'seguir' ? elegir(s.bloque.nombre, 'Sigues con tu rutina: la semana que viene, suave', { suave: true }) : abrir(sig?.nombre))}>{q.boton}</button>
         <button type="button" class="btn btn-peq" onClick={() => abrir(null)}>{q.otra}</button>
       </span>
     </div>
   );
+}
+
+// ---------- (27/12/2026, las seis mejoras de FBE Esencial, 1; clave 'bloques') Su bloque de 12 semanas ----------
+// En qué bloque está y qué semana es: { b: bloqueActual() | null, estado, recargar }. Sin la 123, o apagado, b es null y todo
+// sigue como antes («¿Y ahora qué?»)
+export function useBloque(p, si = true) {
+  const { backend, atleta } = useApp();
+  const est = useCarga(() => (si ? usaPeriodo(backend, atleta.id) : Promise.resolve(null)), [atleta.id, si]);
+  useEffect(() => {
+    const oir = () => est.recargar?.(true);
+    window.addEventListener('fbe-periodo', oir);
+    return () => window.removeEventListener('fbe-periodo', oir);
+  }, []);
+  if (!si || !est.datos) return { b: null, estado: null, listo: !si || !est.cargando };
+  const inicio = (p?.bloques || []).filter((x) => x.estado !== 'cancelado' && x.fecha_inicio).map((x) => String(x.fecha_inicio).slice(0, 10)).sort()[0] || null;
+  const estado = est.datos[CLAVE_BLOQUE] || null;
+  return { b: bloqueActual({ estado, inicio, rutina: p?.bloque?.nombre || null, hoy: hoyISO() }), estado, listo: true };
+}
+const claveLuego = (id) => `fbe-bloque-luego:${id}`;
+const leerLuego = (id) => { try { return localStorage.getItem(claveLuego(id)); } catch { return null; } };
+export const bloqueLuego = (id, hoy = hoyISO()) => { const x = leerLuego(id); return !!x && x > hoy; };
+// En «Tu rutina»: la línea del bloque y, desde su última semana, «Tu siguiente bloque». enHoy: con «Ahora no» (dos semanas)
+export function MiBloque({ p, b, estado = null, cuestionario = null, estancados = 0, enHoy = false, yaDicho = false, alCambiar = null }) {
+  const { atleta } = useApp();
+  const [hoja, setHoja] = useState(null);   // null | 'bloque' | 'cintura'
+  const [luego, setLuego] = useState(false);
+  if (!b) return null;
+  const linea = lineaBloque(b);
+  const callado = enHoy && (luego || bloqueLuego(atleta.id));
+  return (
+    <div class="pila-xs" data-mi-bloque={b.acaba ? 'acaba' : b.siguiente ? 'elegido' : 'dentro'}>
+      {linea && <p class="peq"><strong>{linea}</strong></p>}
+      {b.siguiente && !yaDicho && <p class="peq secundario">Desde el {fechaCorta(b.siguiente.desde)}: {nombreDeBloque(b.siguiente.id)}.</p>}
+      {tocaCintura(b) && !enHoy && (
+        <span class="fila-envolver"><span class="peq secundario">Esta semana, mídete la cintura: en este bloque cuenta tanto como los kilos.</span>
+          <button type="button" class="btn btn-peq" onClick={() => setHoja('cintura')}>Medirla</button></span>
+      )}
+      {b.acaba && !callado && (
+        <>
+          <p class="peq secundario">{TEXTOS_BLOQUE.acaba(b.semana)}</p>
+          <span class="fila-envolver">
+            <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja('bloque')}>Ver mi siguiente bloque</button>
+            {enHoy && <button type="button" class="btn btn-peq" onClick={() => { try { localStorage.setItem(claveLuego(atleta.id), masDias(hoyISO(), 14)); } catch { /* */ } setLuego(true); }}>Ahora no</button>}
+          </span>
+        </>
+      )}
+      {hoja === 'bloque' && <HojaBloque p={p} b={b} estado={estado} cuestionario={cuestionario} estancados={estancados} alCerrar={() => setHoja(null)} alGuardar={() => { avisarPeriodo(); alCambiar?.(); }} />}
+      {hoja === 'cintura' && <HojaPruebas p={p} inicial="cintura" alCerrar={() => setHoja(null)} />}
+    </div>
+  );
+}
+// En «Tu trimestre», en lugar de «seguir» y «cambiar de rutina», cuando su bloque acaba
+export function BloqueTrimestre({ p, cuestionario = null, recargar = null, siNo = null }) {
+  const bl = useBloque(p, encendido('bloques', usePreviaPeriodo()));
+  return bl.b?.acaba && !bl.b.siguiente ? <MiBloque p={p} b={bl.b} estado={bl.estado} cuestionario={cuestionario} alCambiar={() => recargar?.()} /> : siNo;
 }
 
 // ---------- (6) El final de una especialización ----------

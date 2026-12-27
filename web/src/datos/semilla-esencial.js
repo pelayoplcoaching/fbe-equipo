@@ -749,5 +749,56 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
   }
   t('registros_nutricion').push({ id: uuid(), atleta_id: carmen.id, fecha: hoy, kcal: 1100, proteina_g: 80, carbos_g: null, grasa_g: null, fibra_g: null, completo: false, cumplido: null, nota: null,
     actualizado_en: `${hoy}T14:00:00.000Z` });
-  return { marina, tomas, clara, ines, lucia, andres, carmen, plantilla };
+  // (27/12/2026, las seis mejoras de FBE Esencial) Rosa: 62 años, doce semanas con la misma rutina (esta es la última): «Tu
+  // siguiente bloque». Ha subido en casi todo, su cintura ha bajado y, en sus pruebas de partida, la silla y el equilibrio
+  // salieron flojos
+  const rutinaRosa = '2 días · Full body · B · Máquinas y mancuernas';
+  const iniRosa = sumarDias(lunesHoy, -77);
+  const rosa = atleta({ email: 'rosa@fbe.demo', nombre: 'Rosa Vega', alta: sumarDias(iniRosa, -6), objetivo: 'FBE Esencial · Entrenamiento', inicio: iniRosa,
+    extra: { esencial_plantilla: rutinaRosa, esencial_plantilla_en: `${sumarDias(iniRosa, -5)}T20:00:00.000Z` } });
+  cuestionario(rosa, 82, { objetivo_detalle: 'Llegar a mayor con fuerza y subir las escaleras sin pensarlo.', experiencia: '1_3', objetivo: 'salud', objetivos: ['salud', 'fuerza'],
+    gustos: { ahora: 'si', tecnica: 'si', barra: 'no', prioridad: 'salud', otro: 'no', mayor: 'si' } });
+  const plR = t('bloques').find((x) => x.es_plantilla && x.nombre === rutinaRosa);
+  if (plR) {
+    const br = copiarPlantillaEsencial(t, { plantilla: plR, atletaId: rosa.id, inicio: iniRosa, uuid, ahoraISO });
+    br.fecha_fin = sumarDias(iniRosa, 83);
+    const w1 = t('semanas').find((w) => w.bloque_id === br.id);
+    const semanasR = [w1];
+    for (let n = 2; n <= 12; n++) {
+      const nw = { ...w1, id: uuid(), numero: n, fecha_inicio: sumarDias(iniRosa, 7 * (n - 1)) };
+      t('semanas').push(nw); semanasR.push(nw);
+      for (const s of t('sesiones').filter((x) => x.semana_id === w1.id)) {
+        const ns = { ...s, id: uuid(), semana_id: nw.id };
+        t('sesiones').push(ns);
+        for (const p of t('sesion_ejercicios').filter((x) => x.sesion_id === s.id)) t('sesion_ejercicios').push({ ...p, id: uuid(), sesion_id: ns.id });
+      }
+    }
+    const ROSA = { 'Prensa de piernas': [50, 2.5], 'Peso muerto rumano con mancuernas': [8, 0.5], 'Press de pecho en máquina': [15, 0.5], 'Jalón al pecho': [20, 1], 'Remo en máquina': [20, 1], 'Sentadilla a un banco': [6, 0.5], 'Curl de bíceps con mancuernas': [5, 0] };
+    for (const w of semanasR) {
+      const k = w.numero - 1;
+      for (const s of t('sesiones').filter((x) => x.semana_id === w.id)) {
+        const dia = sumarDias(w.fecha_inicio, s.orden === 1 ? 0 : 3);
+        const hecha = dia < hoy && !(w.numero === 12 && s.orden === 2);   // (la última sesión, por hacer: ahí se ven la potencia y el equilibrio)
+        let minuto = 0;
+        for (const p of t('sesion_ejercicios').filter((x) => x.sesion_id === s.id).sort((a, b) => a.orden - b.orden)) {
+          const [base, sube] = ROSA[nombreDe[p.ejercicio_id]] || [null, 0];
+          const kg = base == null ? null : base + Math.floor((k * sube) / (sube >= 1 ? 2.5 : 1)) * (sube >= 1 ? 2.5 : 1);
+          p.carga_sugerida_kg = kg;
+          if (!hecha) continue;
+          for (let n = 1; n <= p.series; n++) {
+            minuto += 3;
+            db.series.push({ id: uuid(), sesion_ejercicio_id: p.id, atleta_id: rosa.id, numero: n, kg, reps: kg == null ? 25 + k : 12 - (n - 1), rpe: kg == null ? null : 8, rir: null, nota: null, sustituto_id: null,
+              registrada_en: new Date(`${dia}T18:${String(Math.min(59, minuto)).padStart(2, '0')}:00`).toISOString() });
+          }
+        }
+        if (hecha) Object.assign(s, { completada: true, fecha_realizada: dia, duracion_min: 42, rpe_sesion: 6, revisada_en: null });
+      }
+    }
+  }
+  for (const [d, cintura_cm] of [[-80, 94], [-3, 91.5]]) t('medidas').push({ id: uuid(), atleta_id: rosa.id, fecha: sumarDias(lunesHoy, d), cintura_cm });
+  const partidaR = sumarDias(iniRosa, -2);
+  t('pruebas_fisicas').push(
+    { id: uuid(), atleta_id: rosa.id, fecha: partidaR, prueba: 'silla', valor: 11, detalle: null, edad: 62, sexo: 'mujer', creado_en: `${partidaR}T19:00:00.000Z` },
+    { id: uuid(), atleta_id: rosa.id, fecha: partidaR, prueba: 'equilibrio', valor: 6, detalle: { intentos: [4, 6, 5.5] }, edad: 62, sexo: 'mujer', creado_en: `${partidaR}T19:05:00.000Z` });
+  return { marina, tomas, clara, ines, lucia, andres, carmen, rosa, plantilla };
 }

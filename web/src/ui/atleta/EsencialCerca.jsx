@@ -31,6 +31,8 @@ import { planVigente } from '../../logica/nutricion.js';
 
 const CentroRespuestas = perezoso(() => import('./EsencialAyuda.jsx'), 'CentroRespuestas', { mientras: null });
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
+// (27/12/2026, clave 'bloques') al acabar su bloque, el siguiente
+const BloqueTrimestre = perezoso(() => import('./EsencialPeriodo.jsx'), 'BloqueTrimestre', { mientras: null });
 // (seguimiento, 17/12/2026, punto 9) tu primer mes y tus 12 semanas, en una imagen para compartir (su dibujo, al pulsar)
 const HojaCompartir = perezoso(() => import('../Compartir.jsx'), 'HojaCompartir', { mientras: null });
 // (v0.247) «Me voy de viaje», con fechas, y sus marcas de antes y de ahora (ui/atleta/EsencialVida.jsx)
@@ -287,11 +289,16 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trime
             <PruebasTrimestre p={p} />
             <section class="pila-s" aria-labelledby="cer-sigue-t">
               <strong id="cer-sigue-t">Y ahora, ¿qué?</strong>
-              {TRIMESTRE_SIGUE.map(([id, titulo, texto]) => (
+              <BloqueTrimestre p={p} cuestionario={cuestionario} recargar={recargar} siNo={TRIMESTRE_SIGUE.filter(([id]) => id !== 'programa').map(([id, titulo, texto]) => (
                 <div key={id} class="cer-sigue">
                   <span class="pila-xs"><strong class="peq">{titulo}</strong><span class="peq secundario">{texto}</span></span>
                   {id === 'seguir' && <button type="button" class="btn btn-peq" onClick={alCerrar}>Sigo</button>}
                   {id === 'cambiar' && <button type="button" class="btn btn-peq" onClick={() => setRutinas(true)}>Ver rutinas</button>}
+                </div>
+              ))} />
+              {TRIMESTRE_SIGUE.filter(([id]) => id === 'programa').map(([id, titulo, texto]) => (
+                <div key={id} class="cer-sigue">
+                  <span class="pila-xs"><strong class="peq">{titulo}</strong><span class="peq secundario">{texto}</span></span>
                   {id === 'programa' && <a class="btn btn-peq" href={`${WEB_FBE}/programas.html`} target="_blank" rel="noopener">Verlos</a>}
                 </div>
               ))}
