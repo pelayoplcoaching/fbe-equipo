@@ -248,7 +248,7 @@ export function Acceso() {
   // app si la compra está abierta, nada (un instante): así no asoma el formulario de entrar.
   const [llegada, setLlegada] = useState(leerLlegada);
   const llegadaPosible = !enlace && !quien && conComprasApple() && (modo !== 'demo' || probarLlegada()) && (!algunaVez() || llegadaPendiente(llegada));
-  // (27/12/2026, apagado) «Tu plan antes de reservar»: desde la web, con «?miplan», las preguntas y su plan sin crear cuenta
+  // (27/12/2026) «Tu plan antes de reservar»: desde la web, con «?miplan», las preguntas y su plan sin crear cuenta
   const [planWeb] = useState(() => !enlace && pidePlan(location.search, { demo: modo === 'demo', app: esApp() }));
   const [vista, setVista] = useState(enlace ? 'activar' : planWeb ? 'preguntas' : llegadaPosible ? 'cargando' : 'entrar'); // entrar | activar | recuperar | esencial | portada | preguntas | plan
   const [respuestas, setRespuestas] = useState(() => llegada?.respuestas || null);

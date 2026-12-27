@@ -2,7 +2,7 @@
 // (o cualquier tabla parecida), sacar de ahí sus kilos para unas diez repeticiones y casarlos con los ejercicios de su
 // rutina. Uso: node test/importar-historial.test.mjs
 import { readFileSync } from 'node:fs';
-import { leerTabla, columnasDe, origenDe, fechaDe, numeroDe, leerHistorial, redondeaAbajo, kilosPara, porEjercicio, queEs, casan, emparejar, textoDe, ERRORES, SEMANAS_VALE } from '../web/src/logica/importar-historial.js';
+import { leerTabla, columnasDe, origenDe, fechaDe, numeroDe, leerHistorial, redondeaAbajo, kilosPara, porEjercicio, queEs, casan, conDosMancuernas, emparejar, textoDe, ERRORES, SEMANAS_VALE } from '../web/src/logica/importar-historial.js';
 import { APAGADO, encendido } from '../web/src/logica/esencial-respuestas.js';
 import { REVISAR_POR } from '../web/src/logica/esencial-ajustes.js';
 
@@ -55,6 +55,10 @@ check(kilosPara([{ kg: 80, reps: 8, fecha: '2026-12-12' }, { kg: 85, reps: 8, fe
 const f = kilosPara([{ kg: 100, reps: 5, rpe: 8, fecha: '2026-12-10' }]);
 check(f.kg === 87.5, `sin ellas, desde su mejor serie y dejando dos en reserva (100 × 5 con dos en reserva: ${f.kg} kg)`);
 check(kilosPara([{ kg: 20, reps: 25, fecha: '2026-12-10' }]) === null && kilosPara([]) === null, 'solo con series muy largas, no se inventa nada');
+// (como en una exportación real de Strong: la barra vacía de calentar, sin marcar)
+const cal = kilosPara([{ kg: 20, reps: 10, fecha: '2026-12-10' }, { kg: 100, reps: 3, fecha: '2026-12-10' }, { kg: 105, reps: 2, fecha: '2026-12-03' }]);
+check(cal.kg === 80 && cal.serie.kg === 105, `la barra vacía para diez no es su peso: sale de su mejor serie (${cal.kg} kg)`);
+check(kilosPara([{ kg: 40, reps: 10, fecha: '2026-12-10' }, { kg: 80, reps: 8, fecha: '2026-12-10' }]).kg === 80 && kilosPara([{ kg: 70, reps: 12, fecha: '2026-12-10' }, { kg: 100, reps: 3, fecha: '2026-12-08' }]).kg === 70, 'y las de verdad cuentan igual que antes');
 const pe = porEjercicio(h.series, HOY);
 check(pe.length === 3 && pe[0].nombre === 'Bench Press (Barbell)' && pe[0].kg === 80 && !pe[0].viejo, 'por ejercicio, el que más hizo primero');
 check(pe.find((x) => /Leg Press/.test(x.nombre)).viejo, `lo de hace más de ${SEMANAS_VALE} semanas queda marcado`);
@@ -78,6 +82,15 @@ for (const [a, b, n, q] of [
   ['Remo gironda', 'Seated Cable Row - Bar Grip', 3, 'el remo sentado en polea es la gironda'], ['Remo gironda alto', 'Seated Cable Row - Bar Grip', 1, 'y la gironda alta, otro'], ['Sentadilla Safety bar', 'Squat (Barbell)', 1, 'la barra de seguridad pesa distinto'], ['Peso muerto convencional', 'Romanian Deadlift (Barbell)', 0, 'el rumano no es el convencional'],
 ]) { const v = casan(a, b); check(v === n, `${q} (${v})`); }
 
+console.log('Con dos mancuernas');
+check(['Incline Bench Press (Dumbbell)', 'Lateral Raise (Dumbbell)', 'Curl de bíceps con mancuernas', 'Bulgarian Split Squat (Dumbbell)', 'Romanian Deadlift (Dumbbell)'].every(conDosMancuernas), 'en las que se cogen dos, se pregunta cómo las apuntaba');
+check(!['Goblet Squat (Dumbbell)', 'Dumbbell Row', 'Single Arm Row (Dumbbell)', 'Bench Press (Barbell)', 'Concentration Curl', 'Plank'].some(conDosMancuernas), 'con una sola, o sin mancuernas, no');
+const mm = [{ fecha: '2026-12-10', ejercicio: 'Incline Bench Press (Dumbbell)', kg: 60, reps: 8 }, { fecha: '2026-12-10', ejercicio: 'Bench Press (Barbell)', kg: 80, reps: 8 }];
+const [m1, m2] = [porEjercicio(mm, HOY), porEjercicio(mm, HOY, { mancuernas: 'dos' })];
+const de = (l, n) => l.find((x) => x.nombre.includes(n));
+check(de(m1, 'Incline').par && de(m1, 'Incline').kg === 60 && de(m2, 'Incline').kg === 30 && de(m2, 'Barbell').kg === 80, 'si sumaba las dos, la mitad; la barra no cambia');
+check(textoDe(de(m2, 'Incline')) === 'Incline Bench Press (Dumbbell): 60 kg entre las dos × 8, el 10 dic 2026', 'y se ve lo que apuntó');
+
 console.log('Con su rutina');
 const rutina = [{ id: 'a', nombre: 'Press banca' }, { id: 'b', nombre: 'Jalón al pecho' }, { id: 'c', nombre: 'Prensa de piernas' }, { id: 'd', nombre: 'Curl de bíceps con mancuernas' }];
 const e = emparejar(rutina, pe);
@@ -88,8 +101,8 @@ const dos = emparejar([{ id: 'a', nombre: 'Press banca' }], porEjercicio([{ fech
 check(!dos[0].seguro && dos[0].opciones.length === 2, 'con dos que dicen cosas distintas, elige él');
 check(textoDe(e[0].de) === 'Bench Press (Barbell): 80 kg × 8, el 12 dic 2026', 'y se ve de dónde sale cada peso');
 
-console.log('Apagado, y sin salir del móvil');
-check(APAGADO.has('traer_pesos') && !encendido('traer_pesos') && encendido('traer_pesos', true) && !!REVISAR_POR.traer_pesos, 'apagado hasta que Pelayo lo vea, con su sitio en «Por revisar»');
+console.log('Encendido, y sin salir del móvil');
+check(!APAGADO.has('traer_pesos') && encendido('traer_pesos') && !!REVISAR_POR.traer_pesos, 'encendido para todos (15b, 27/12/2026), con su ficha en el panel');
 const ui = readFileSync(new URL('../web/src/ui/atleta/EsencialTraerPesos.jsx', import.meta.url), 'utf8');
 check(!/fetch\(|storage|\bsubir\(|upload|apuntarKilosPartida|backend/.test(ui.replace(/\/\/.*$/gm, '')), 'la hoja lee el archivo en el móvil: ni lo sube ni guarda nada por su cuenta');
 

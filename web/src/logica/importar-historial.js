@@ -137,8 +137,12 @@ export const redondeaAbajo = (kg) => { const p = kg < 10 ? 1 : 2.5; return Math.
 // Los kilos para unas diez repeticiones con lo de ese ejercicio: si en sus últimas doce semanas apuntadas hizo series de 8 a
 // 12, el peso de la más pesada del último día que las hizo; si no, desde su mejor serie de 1 a 12 repeticiones, con el
 // 1RM estimado de siempre y dejando dos en reserva. null si solo hay series de más de doce.
+// (con una exportación real de Strong) Las de calentar no siempre vienen marcadas: la barra vacía para diez, en quien hace
+// sentadillas con 105 kg, no es su peso. Una serie cuenta si da al menos tres cuartas partes de su mejor marca de esas semanas.
+export const PARTE_DE_VERDAD = 0.75;
 export function kilosPara(series = []) {
-  const con = series.filter((s) => s.reps >= REPS_PARTIDA - 2 && s.reps <= REPS_PARTIDA + 2);
+  const marca = Math.max(0, ...series.map((s) => e1rm({ kg: s.kg, reps: s.reps }) || 0));
+  const con = series.filter((s) => s.reps >= REPS_PARTIDA - 2 && s.reps <= REPS_PARTIDA + 2 && (e1rm({ kg: s.kg, reps: s.reps }) || 0) >= marca * PARTE_DE_VERDAD);
   if (con.length) {
     const ultimo = con.reduce((m, s) => ((s.fecha || '') > m ? s.fecha : m), '');
     const mejor = con.filter((s) => (s.fecha || '') === ultimo).reduce((m, s) => (s.kg > m.kg ? s : m));
@@ -150,15 +154,25 @@ export function kilosPara(series = []) {
   const kg = redondeaAbajo(kgPara(top, REPS_PARTIDA, 2, 0.5));
   return kg > 0 ? { kg, serie: mejor } : null;
 }
-// Lo que hizo en cada ejercicio de la otra app: [{ nombre, veces, ultima, viejo, kg, serie }], de más a menos usado
-export function porEjercicio(series = [], hoy) {
+// Lo que hizo en cada ejercicio de la otra app: [{ nombre, veces, ultima, viejo, kg, serie, par }], de más a menos usado.
+// (con una exportación real de Hevy) Con mancuernas hay quien apunta el peso de una y hay quien suma las dos: aquí el peso es
+// el de una. par: va con dos mancuernas. mancuernas: 'dos' si las sumaba (la serie guarda lo que apuntó, en `apuntado`).
+export function porEjercicio(series = [], hoy, { mancuernas = 'una' } = {}) {
   const g = new Map();
-  for (const s of series) { const k = nombreLimpio(s.ejercicio); if (!k) continue; if (!g.has(k)) g.set(k, []); g.get(k).push(s); }
+  const suma = new Map();
+  const par = (n) => { if (!suma.has(n)) suma.set(n, conDosMancuernas(n)); return suma.get(n); };
+  for (const x of series) {
+    const s = mancuernas === 'dos' && par(x.ejercicio) ? { ...x, kg: x.kg / 2, apuntado: x.kg } : x;
+    const k = nombreLimpio(s.ejercicio);
+    if (!k) continue;
+    if (!g.has(k)) g.set(k, []);
+    g.get(k).push(s);
+  }
   return [...g.values()].map((l) => {
     const ultima = l.reduce((m, s) => ((s.fecha || '') > m ? s.fecha : m), '') || null;
     const cerca = ultima ? l.filter((s) => s.fecha && dias(s.fecha, ultima) <= SEMANAS_VALE * 7) : l;
     const k = kilosPara(cerca);
-    return { nombre: l[0].ejercicio, veces: l.length, ultima, viejo: !ultima || dias(ultima, hoy) > SEMANAS_VALE * 7, kg: k?.kg ?? null, serie: k?.serie ?? null };
+    return { nombre: l[0].ejercicio, veces: l.length, ultima, viejo: !ultima || dias(ultima, hoy) > SEMANAS_VALE * 7, kg: k?.kg ?? null, serie: k?.serie ?? null, par: par(l[0].ejercicio) };
   }).filter((x) => x.kg != null).sort((a, b) => b.veces - a.veces || a.nombre.localeCompare(b.nombre));
 }
 
@@ -255,6 +269,12 @@ export function queEs(nombre) {
   const matices = MATICES.filter(([, re]) => re.test(t)).map(([k]) => k);
   return { mov: m[0], materiales, matices };
 }
+// Los que se hacen con una mancuerna en cada mano: donde alguien puede haber sumado las dos
+const CON_UNA = new Set(['goblet', 'pullover', 'trasnuca', 'curl-concentrado', 'patada-triceps', 'patada-gluteo', 'pm-sumo', 'remo', 'puente', 'hip-thrust', 'crunch', 'landmine']);
+export function conDosMancuernas(nombre) {
+  const q = queEs(nombre);
+  return !!q && q.materiales.includes('mancuernas') && !q.matices.includes('unilateral') && !CON_UNA.has(q.mov);
+}
 // Cómo casan dos nombres: 3 es el mismo; 2, el mismo movimiento con algo sin decir; 1, el mismo movimiento de otra manera;
 // 0, no tienen que ver
 export function casan(a, b) {
@@ -298,4 +318,4 @@ const coma = (n) => String(n).replace('.', ',');
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const fechaCorta = (f) => { if (!f) return null; const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1]} ${y}`; };
 // «Bench Press (Barbell): 80 kg × 8, el 12 dic 2026»
-export const textoDe = (h) => (h?.serie ? `${h.nombre}: ${coma(Math.round(h.serie.kg * 10) / 10)} kg × ${h.serie.reps}${h.serie.fecha ? `, el ${fechaCorta(h.serie.fecha)}` : ''}` : h?.nombre || '');
+export const textoDe = (h) => (h?.serie ? `${h.nombre}: ${coma(Math.round((h.serie.apuntado ?? h.serie.kg) * 10) / 10)} kg${h.serie.apuntado ? ' entre las dos' : ''} × ${h.serie.reps}${h.serie.fecha ? `, el ${fechaCorta(h.serie.fecha)}` : ''}` : h?.nombre || '');

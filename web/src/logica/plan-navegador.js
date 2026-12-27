@@ -2,11 +2,11 @@
 // el plan antes de pagar (logica/esencial-llegada.js, 16/12/2026); quien reserva en la web, no. Con «?miplan» en la dirección
 // salen las mismas cuatro preguntas (nada de salud) y la misma rutina, y el botón lleva a la página de FBE Esencial. Lo que
 // contesta se queda en su navegador; si reserva y activa su cuenta ahí mismo, pasa a su cuestionario (ya lo hacía Hoy).
-// APAGADO hasta que Pelayo lo decida: hace falta su visto bueno a la frase de privacidad (la de ahora habla solo del iPhone)
-// y el enlace desde su web, que se pone en la otra conversación. En la demo se ve con «?demo=esencial&miplan».
+// Encendido el 27/12/2026 (Pelayo, formulario de las seis mejoras: 5a, «antes del 3 de enero», y 6a, la frase de privacidad).
+// Solo se llega con el enlace, que se pone en su web desde la otra conversación. En la demo, «?demo=esencial&miplan».
 import { TANDA_ESENCIAL } from './esencial-alta.js';
 
-export const PLAN_EN_NAVEGADOR = false;
+export const PLAN_EN_NAVEGADOR = true;
 export const URL_ESENCIAL = 'https://fuerzabasadaenevidencia.com/esencial';
 export function pidePlan(busqueda, { demo = false, app = false } = {}) {
   if (app || !(PLAN_EN_NAVEGADOR || demo)) return false;

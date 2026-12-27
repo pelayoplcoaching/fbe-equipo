@@ -1,4 +1,4 @@
-// (27/12/2026) Las seis mejoras de FBE Esencial, en el navegador y con la demo (las dos programadas, apagadas):
+// (27/12/2026) Las seis mejoras de FBE Esencial, en el navegador y con la demo (encendidas desde la v0.373):
 //   · 2: «?miplan»: las cuatro preguntas sin cuenta, su rutina y el botón a la página de FBE Esencial; sin «miplan», la de siempre;
 //   · 6: Andrés (ya entrena) trae sus pesos del archivo de otra app: lo mismo y reciente, marcado; lo viejo, sin marcar; se
 //     ponen en «Tus kilos de partida» y los guarda él. Un archivo que no es, y uno que no dice la unidad.
@@ -64,12 +64,7 @@ export async function probarEsencialSeis({ navegador, check, base = 'http://loca
 
   // ---------------------------------------------------------------- 6: sus pesos, de otra app
   {
-    const sin = await abrir('?demo=esencial&como=andresm');
-    await misKilos(sin.p);
-    check(!(await sin.p.getByRole('button', { name: 'Traerlos' }).count()), 'apagado: en «Tus kilos de partida» no sale');
-    await sin.ctx.close();
-
-    const { ctx, p } = await abrir('?demo=esencial&previa=1&como=andresm');
+    const { ctx, p } = await abrir('?demo=esencial&como=andresm');
     await misKilos(p);
     const kilos = p.locator('.lun-kilos');
     await kilos.locator('.lun-fila-c').first().waitFor();
@@ -109,6 +104,21 @@ export async function probarEsencialSeis({ navegador, check, base = 'http://loca
     await p.locator('.lun-kilos input').first().waitFor();
     await p.waitForFunction(() => document.querySelector('.lun-kilos input')?.value === '62,5', null, { timeout: 8000 }).catch(() => {});
     check((await p.locator('.lun-kilos input').first().inputValue()) === '62,5', 'y al guardar, se queda');
+    // con dos mancuernas hay quien apunta la suma: hasta que lo dice, ese no se marca
+    const con = de.findIndex((x) => /mancuernas/i.test(x));
+    if (con >= 0) {
+      await p.getByRole('button', { name: 'Traerlos' }).click();
+      await hoja.waitFor();
+      await subir(['Date,Exercise,Weight (kg),Reps', `${dia(5)},"${de[con]}",40,10`].join('\n'));
+      const fm = lista.locator('[data-traido]').nth(con);
+      await fm.waitFor({ timeout: 8000 });
+      check(!(await fm.locator('input[type="checkbox"]').isChecked()) && (await fm.locator('input[type="checkbox"]').isDisabled()) && /Dime arriba/.test(await fm.textContent()), `con dos mancuernas (${de[con]}), primero pregunta qué peso apuntaba`);
+      await foto(p, 'traer-4');
+      await lista.getByRole('group', { name: 'Peso con dos mancuernas' }).getByRole('button', { name: 'La suma' }).click();
+      check(/: 20 kg/.test(await fm.textContent()) && /40 kg entre las dos/.test(await fm.textContent()) && (await fm.locator('input[type="checkbox"]').isChecked()), 'si sumaba las dos, propone la mitad');
+      check(!(await desborda(p)), 'y tampoco se sale de la pantalla');
+      await foto(p, 'traer-5');
+    } else check(false, 'su rutina tiene algún ejercicio con dos mancuernas para probarlo');
     await ctx.close();
   }
   check(errores.length === 0, `sin errores de la página${errores.length ? `: ${errores.join(' | ')}` : ''}`);

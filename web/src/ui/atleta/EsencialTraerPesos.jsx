@@ -1,4 +1,4 @@
-// (27/12/2026, las seis mejoras de FBE Esencial, 6; apagado hasta que Pelayo lo vea, clave 'traer_pesos') «Traer mis pesos de
+// (27/12/2026, las seis mejoras de FBE Esencial, 6; clave 'traer_pesos', encendida para todos el 27/12) «Traer mis pesos de
 // otra app», desde «Tus kilos de partida»: elige el archivo que exporta su otra app y ve, ejercicio a ejercicio de su rutina,
 // qué hizo allí y qué peso le propone. Lo que es el mismo ejercicio y reciente sale marcado; lo dudoso, sin marcar. «Poner
 // estos pesos» solo rellena la hoja de antes: guardarlos lo hace él allí. El archivo no sale del móvil. La lógica,
@@ -16,16 +16,19 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
   const [error, setError] = useState(null);
   const [leyendo, setLeyendo] = useState(false);
   const [unidad, setUnidad] = useState('kg');
+  const [mancuernas, setMancuernas] = useState(null);   // 'una' | 'dos' | null (sin contestar: esos no se marcan)
   const [cambios, setCambios] = useState({});   // { ejercicioId: { de: nombre de allí, si: true | false } }
   const entrada = useRef(null);
   const leido = useMemo(() => (texto == null ? null : leerHistorial(texto, { unidad })), [texto, unidad]);
-  const hechos = useMemo(() => (leido && !leido.error ? porEjercicio(leido.series, hoyISO()) : []), [leido]);
+  const hechos = useMemo(() => (leido && !leido.error ? porEjercicio(leido.series, hoyISO(), { mancuernas: mancuernas || 'una' }) : []), [leido, mancuernas]);
   const pares = useMemo(() => emparejar(ejercicios, hechos), [ejercicios, hechos]);
   const filas = pares.map((p) => {
     const c = cambios[p.ejercicio.id];
     const de = c?.de ? hechos.find((h) => h.nombre === c.de) || p.de : p.de;
-    return { ...p, de, si: !!de && (c?.si ?? p.seguro) };
+    const falta = !!de?.par && !mancuernas;
+    return { ...p, de, falta, si: !!de && !falta && (c?.si ?? p.seguro) };
   });
+  const preguntaPar = filas.some((x) => x.de?.par);
   const puestos = filas.filter((x) => x.si);
   const cambiar = (id, x) => setCambios((c) => ({ ...c, [id]: { ...c[id], ...x } }));
 
@@ -33,7 +36,7 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
     const f = ev.currentTarget.files?.[0];
     ev.currentTarget.value = '';
     if (!f) return;
-    setError(null); setCambios({});
+    setError(null); setCambios({}); setMancuernas(null);
     if (f.size > TOPE_BYTES) { setError(ERRORES.grande); return; }
     setLeyendo(true);
     try {
@@ -67,16 +70,21 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
               <div class="campo"><span class="etq">El archivo no dice la unidad. ¿Cómo apuntabas el peso?</span>
                 <Segmentos etiqueta="Unidad del archivo" opciones={[['kg', 'Kilos'], ['lb', 'Libras']]} valor={unidad} alCambiar={(v) => { if (v) setUnidad(v); }} /></div>
             )}
+            {preguntaPar && (
+              <div class="campo"><span class="etq">Con dos mancuernas, ¿qué peso apuntabas?</span>
+                <Segmentos etiqueta="Peso con dos mancuernas" opciones={[['una', 'El de una'], ['dos', 'La suma']]} valor={mancuernas} alCambiar={(v) => { if (v) setMancuernas(v); }} />
+                <span class="mini secundario">Aquí se apunta el de una.</span></div>
+            )}
             <div class="tra-lista" role="list">
               {filas.map((x) => (
                 <div key={x.ejercicio.id} role="listitem" class="tra-fila" data-traido={x.ejercicio.id}>
                   {x.de ? (
                     <>
                       <label class="casilla">
-                        <input type="checkbox" checked={x.si} onChange={(ev) => cambiar(x.ejercicio.id, { si: ev.currentTarget.checked })} />
-                        <span><strong class="peq">{x.ejercicio.nombre}: {kilos(x.de.kg)}</strong></span>
+                        <input type="checkbox" checked={x.si} disabled={x.falta} onChange={(ev) => cambiar(x.ejercicio.id, { si: ev.currentTarget.checked })} />
+                        <span><strong class="peq">{x.ejercicio.nombre}{x.falta ? '' : `: ${kilos(x.de.kg)}`}</strong></span>
                       </label>
-                      <span class="mini secundario">De {textoDe(x.de)}.{x.de.viejo ? ' Es de hace más de tres meses: empieza con menos.' : !x.seguro && !cambios[x.ejercicio.id]?.de ? ' ¿Es el mismo ejercicio?' : ''}</span>
+                      <span class="mini secundario">De {textoDe(x.de)}.{x.falta ? ' Dime arriba qué peso apuntabas.' : ''}{x.de.viejo ? ' Es de hace más de tres meses: empieza con menos.' : !x.falta && !x.seguro && !cambios[x.ejercicio.id]?.de ? ' ¿Es el mismo ejercicio?' : ''}</span>
                     </>
                   ) : <span class="peq">{x.ejercicio.nombre} <span class="mini terciario">No lo encuentro: ponlo a mano.</span></span>}
                   {x.opciones.length > (x.de ? 1 : 0) && (
