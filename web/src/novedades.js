@@ -6,6 +6,9 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.376': {
+    // (27/12/2026: «Tu tensión y tus analíticas», en Progreso. Sin hoja: ya lo cuenta el aviso de la política)
+  },
   '0.375': {
     // (27/12/2026: tres cosas del panel de FBE Equipo, revision por excepcion, que le ha funcionado a cada uno y preparar una
     // fecha. Sin hoja: a los atletas no les cambia nada y Pelayo ya lo sabe)

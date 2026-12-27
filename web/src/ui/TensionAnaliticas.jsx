@@ -26,7 +26,7 @@ function useApuntes(atletaId, vuelta, entrena) {
 
 // ---------------------------------------------------------------- la gráfica: cada toma, una barra; debajo, las sesiones de cada semana
 const GW = 340, GH = 132, GS = 40, GI = 30;
-function Grafica({ tomas, sesiones, vista, hoy }) {
+function Grafica({ tomas, sesiones, vista, hoy, suya = false }) {
   const desde = sumarDias(lunesDe(hoy), 7 - 7 * Math.ceil(T.diasDeVista(vista) / 7)), hasta = hoy;
   const g = T.grafica(tomas, { desde, hasta });
   if (!g.puntos.length) return <p class="peq secundario">No hay tomas en estas fechas.</p>;
@@ -42,7 +42,7 @@ function Grafica({ tomas, sesiones, vista, hoy }) {
         {ss.map((s) => { const [a, b] = T.sitioDeSemana(s.lunes, { desde, hasta }), h = (s.n / tope) * (GS - 12); return (
           <g key={s.lunes}><rect x={X(a) + 0.8} y={GH + 8} width={Math.max(1, (b - a) * ancho - 1.6)} height={GS - 12} rx="1.5" class="tya-hueco" /><rect x={X(a) + 0.8} y={GH + GS - 4 - h} width={Math.max(1, (b - a) * ancho - 1.6)} height={h} rx="1.5" class="tya-ses" /></g>); })}
       </svg>
-      <figcaption class="mini terciario">Cada barra es una toma: de la baja a la alta, en mmHg.{ss.length ? ' Abajo, tus sesiones de cada semana.' : ''}</figcaption>
+      <figcaption class="mini terciario">Cada barra es una toma: de la baja a la alta, en mmHg.{ss.length ? ` Abajo, ${suya ? 'sus' : 'tus'} sesiones de cada semana.` : ''}</figcaption>
     </figure>
   );
 }
@@ -64,7 +64,7 @@ function Tomas({ tomas, sesiones, hoy, alTocar = null, cuantas = 3 }) {
                 {ese.length > 0 && <span class="mini terciario">Ese día: {ese.join(', ')}</span>}
                 {t.nota && <span class="mini secundario">{t.nota}</span>}
               </span>
-              {alTocar && <button type="button" class="btn-icono" aria-label={`Cambiar la toma del ${conAnio(t.fecha, hoy)}: ${T.tensionTxt(t)}`} onClick={() => alTocar(t)}><Icono n="editar" /></button>}
+              {alTocar && <button type="button" class="btn btn-icono plano" aria-label={`Cambiar la toma del ${conAnio(t.fecha, hoy)}: ${T.tensionTxt(t)}`} onClick={() => alTocar(t)}><Icono n="editar" /></button>}
             </li>
           );
         })}
@@ -115,17 +115,17 @@ function HojaToma({ atletaId, toma = null, alCerrar }) {
   return (
     <Hoja titulo={toma ? 'Tu toma' : 'Apuntar tensión'} alCerrar={() => alCerrar(false)} ancho={520}>
       <form class="pila" onSubmit={guardar} data-tya="toma">
-        <div class="tya-dos">
+        <div class="tya-tres">
           <div class="campo"><label for="tya-alta">Alta</label><input id="tya-alta" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} aria-describedby="tya-uni" value={d.sistolica} onInput={pon('sistolica')} /></div>
           <div class="campo"><label for="tya-baja">Baja</label><input id="tya-baja" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} aria-describedby="tya-uni" value={d.diastolica} onInput={pon('diastolica')} /></div>
-          <div class="campo"><label for="tya-pulso">Pulso (si quieres)</label><input id="tya-pulso" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} value={d.pulso} onInput={pon('pulso')} /></div>
+          <div class="campo"><label for="tya-pulso">Pulso</label><input id="tya-pulso" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} value={d.pulso} onInput={pon('pulso')} /></div>
         </div>
-        <p class="mini terciario" id="tya-uni">Como salen en el aparato, en mmHg.</p>
+        <p class="mini terciario" id="tya-uni">Como salen en el aparato, en mmHg. El pulso, solo si quieres.</p>
         <div class="tya-dos">
           <div class="campo"><label for="tya-dia">Día</label><input id="tya-dia" class="entrada" type="date" required max={hoy} value={d.fecha} onInput={pon('fecha')} /></div>
           <div class="campo"><label for="tya-hora">Hora</label><input id="tya-hora" class="entrada" type="time" value={d.hora} onInput={pon('hora')} /></div>
         </div>
-        <div class="campo"><label for="tya-nota">Nota (si quieres)</label><input id="tya-nota" class="entrada" maxLength={200} placeholder="recién levantado, sentado 5 minutos" value={d.nota} onInput={pon('nota')} /></div>
+        <div class="campo"><label for="tya-nota">Nota (si quieres)</label><input id="tya-nota" class="entrada" maxLength={200} placeholder="al levantarme, tras 5 minutos en reposo" value={d.nota} onInput={pon('nota')} /></div>
         {error && <p class="error" role="alert">{error}</p>}
         <span class="fila-envolver"><button class="btn btn-primario" disabled={ocupado}><Icono n="guardar" /> Guardar</button>
           {toma && (borrar ? <button type="button" class="btn btn-peligro" disabled={ocupado} onClick={quitar}><Icono n="basura" /> Sí, borrarla</button> : <button type="button" class="btn" onClick={() => setBorrar(true)}><Icono n="basura" /> Borrar</button>)}</span>
@@ -168,8 +168,8 @@ function HojaAnalitica({ atletaId, analitica = null, alCerrar }) {
                 <div class="campo tya-vn"><label for={`tya-n${i}`}>Qué es</label><input id={`tya-n${i}`} class="entrada tya-in" maxLength={60} value={x.n} onInput={pon(i, 'n')} /></div>
                 <div class="campo"><label for={`tya-v${i}`}>Resultado</label><input id={`tya-v${i}`} class="entrada num tya-in" inputMode="decimal" autocomplete="off" maxLength={20} value={x.v} onInput={pon(i, 'v')} /></div>
                 <div class="campo"><label for={`tya-u${i}`}>Unidad</label><input id={`tya-u${i}`} class="entrada tya-in" maxLength={20} value={x.u} onInput={pon(i, 'u')} /></div>
-                <div class="campo"><label for={`tya-r${i}`}>Rango del informe</label><input id={`tya-r${i}`} class="entrada tya-in" autocomplete="off" maxLength={40} value={x.r} onInput={pon(i, 'r')} /></div>
-                <button type="button" class="btn-icono tya-fuera" aria-label={`Quitar ${x.n || 'este valor'}`} onClick={() => setXs(xs.filter((_, j) => j !== i))}><Icono n="cerrar" /></button>
+                <div class="campo"><label for={`tya-r${i}`}>Rango</label><input id={`tya-r${i}`} class="entrada tya-in" autocomplete="off" maxLength={40} value={x.r} onInput={pon(i, 'r')} /></div>
+                <button type="button" class="btn btn-icono plano tya-fuera" aria-label={`Quitar ${x.n || 'este valor'}`} onClick={() => setXs(xs.filter((_, j) => j !== i))}><Icono n="cerrar" /></button>
               </li>
             ))}
           </ul>
@@ -284,7 +284,7 @@ function Cuerpo({ d, hoy, alToma = null, alAnalitica = null }) {
       {tomas.length > 0 && (
         <div class="pila-s">
           <div class="tya-cab"><h3 class="peq">Tensión</h3><Segmentos opciones={T.VISTAS.map(([k, t]) => [k, t])} valor={vista} alCambiar={(v) => { if (v) setVista(v); }} etiqueta="Cuánto tiempo ver" /></div>
-          <Grafica tomas={tomas} sesiones={sesiones} vista={vista} hoy={hoy} />
+          <Grafica tomas={tomas} sesiones={sesiones} vista={vista} hoy={hoy} suya={!alToma} />
           <Tomas tomas={tomas} sesiones={sesiones} hoy={hoy} alTocar={alToma} />
         </div>
       )}

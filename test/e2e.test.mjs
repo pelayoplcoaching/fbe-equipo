@@ -7815,6 +7815,15 @@ if (parte('Revisión por excepción, qué ha funcionado y preparar una fecha')) 
   console.log('  ✗ la revisión por excepción, qué ha funcionado y preparar una fecha:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (27/12/2026) «Tu tensión y tus analíticas»: apuntarlas, la hoja para su médico y quién las ve
+if (parte('Tu tensión y tus analíticas')) try {
+  const { probarTension } = await import('./e2e-tension.mjs');
+  await probarTension({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu tensión y tus analíticas:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (17/12/2026, ajustes y seguimiento) «Este móvil» en cuatro apartados, «Lo que la app sabe de ti», «Tu suscripción» en Cuenta,
 // tu semana base y tus pruebas en Progreso, el Perfil de FBE Esencial sin repetir, la imagen de lo que llevas y el reloj en la app
 if (parte('Ajustes y seguimiento')) try {
