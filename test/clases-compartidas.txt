@@ -498,7 +498,7 @@ enfoque-series: diseno.css estilos.css
 enfoque-titulo: diseno.css estilos.css sesion-bella-b.css
 enorme: diseno.css estilos.css
 entra: diseno.css estilos.css
-entrada: atletas-lista.css bloque-nuevo.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css perfil.css personal.css recetario-equipo.css registro-actividad.css revision.css tiempo.css visual.css
+entrada: atletas-lista.css bloque-nuevo.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css perfil.css personal.css preparar-fecha.css recetario-equipo.css registro-actividad.css revision.css tiempo.css visual.css
 entrada-menu: diseno.css estilos.css
 entrar-equipo: diseno.css estilos.css
 entrenando-ahora: diseno.css estilos.css
@@ -710,6 +710,7 @@ ico-ilu: imagenes.css nativa-belleza.css
 ico-img: imagenes.css visual.css
 ico-progreso: diseno.css estilos.css
 ico-reporte: estilos.css revision.css
+icono: estilos.css preparar-fecha.css que-funciona.css
 ideas-guia-n: capitulos.css guias.css
 ilu-acento: estilos.css vista-c.css
 ilu-relleno: belleza.css estilos.css vista-c.css
@@ -1225,7 +1226,7 @@ seg-apartado: coach-revisar.css progreso-visual.css
 seg-compacto: estilos.css personal.css
 seg-ico: ambas-e.css diseno.css
 seg-rango: ambas-d.css estilos.css
-segmentos: capitulos.css coach-revisar.css diseno.css estilos.css personal.css pulido.css radar.css sesion-bella-a.css visual.css
+segmentos: capitulos.css coach-revisar.css diseno.css estilos.css personal.css pulido.css radar.css revision-grupo.css sesion-bella-a.css visual.css
 segmentos-envolver: estilos.css visual.css
 segmentos-peq: estilos.css personal.css sesion-bella-b.css
 segmentos-servicio: ambas-a.css capitulos.css estilos.css
