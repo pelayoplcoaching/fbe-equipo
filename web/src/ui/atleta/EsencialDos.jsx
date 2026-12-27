@@ -16,6 +16,7 @@ import { conPrevia } from '../../logica/manual-ruta.js';
 import { CLAVE_DOS, avisoDos, avisoRegalo, mensajeDos, resultadoCodigo, TEXTOS_DOS as D, TEXTOS_REGALO as R, TEXTOS_CODIGO as C } from '../../logica/dos-esencial.js';
 import { dosYRegalo, invitarSegunda, separarse, usarCodigo, valeCodigo } from '../../datos/api-dos.js';
 import { invitacionDelEnlace, olvidarEnlace } from '../enlace-codigo.js';
+import { Arte } from './EsencialArte.jsx';
 
 const pila = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -62,6 +63,7 @@ export function DosRegaloHoy() {
     <>
       {codigo && (
         <section class="dos-caja" aria-label={C.titulo} data-dos="codigo">
+          <Arte id="esencial-codigo" />
           <strong>{C.titulo}</strong>
           <span class="peq">{C.cuerpo}</span>
           <span class="fila-envolver">
@@ -72,6 +74,7 @@ export function DosRegaloHoy() {
       )}
       {aDos && (
         <section class="dos-caja" aria-label={D.titulo} data-dos={aDos}>
+          <Arte id={aDos === 'invitar' ? 'esencial-dos' : 'esencial-dos-esperando'} />
           <strong>{D.titulo}</strong>
           <span class="peq">{aDos === 'invitar' ? D.sin : aDos === 'esperando' ? D.esperando(dos) : D.caducada(dos)}</span>
           <button type="button" class={aDos === 'esperando' ? 'btn btn-peq dos-bt' : 'btn btn-primario btn-peq dos-bt'} onClick={() => setHoja('dos')}>{aDos === 'invitar' ? 'Invitar a la otra persona' : aDos === 'esperando' ? 'Ver su invitación' : 'Hacer otro enlace'}</button>
@@ -79,6 +82,7 @@ export function DosRegaloHoy() {
       )}
       {aReg && !visto && leer(k) !== '1' && (
         <section class="dos-caja" aria-label={aReg === 'empieza' ? R.titulo(regalo) : R.tituloFin(aReg)} data-dos={`regalo-${aReg}`}>
+          <Arte id={aReg === 'empieza' ? 'esencial-regalo' : 'esencial-regalo-acaba'} />
           <strong>{aReg === 'empieza' ? R.titulo(regalo) : R.tituloFin(aReg)}</strong>
           <span class="peq">{aReg === 'empieza' ? R.dura(regalo) : aReg === 'acaba' ? R.acaba(regalo) : R.acabado(regalo)}</span>
           {aReg === 'empieza' ? vale : <Seguir vale={vale} />}
@@ -138,6 +142,7 @@ export function HojaDos({ dos, alCerrar, alCambiar }) {
     <Hoja titulo={D.titulo} alCerrar={alCerrar}>
       <div class="pila">
         {error && <div class="error" role="alert">{error}</div>}
+        <Arte id={soySegunda || dentro ? 'esencial-dos-dentro' : 'esencial-dos-invitar'} />
         {soySegunda || dentro ? <p class="secundario">{soySegunda ? D.segunda(dos) : D.dentro(dos)}</p> : inv ? (
           <>
             <p class="secundario">Mándaselo a {pila(inv.nombre)}. {D.mandado}</p>
@@ -188,6 +193,7 @@ export function HojaCodigo({ inicial = '', alCerrar, alUsar }) {
         </div>
       ) : (
         <form class="pila" onSubmit={usar}>
+          <Arte id="esencial-codigo" />
           {r && <div class="error" role="alert">{r.texto}</div>}
           <p class="secundario">{C.cuerpo}</p>
           <div class="campo">

@@ -9,6 +9,8 @@ import { encendido } from '../../logica/esencial-respuestas.js';
 import { suaveDe } from '../../logica/esencial-vida.js';
 import { sinPotencia, potenciaDeSesion, tocaEquilibrio, posturaDe, trasEquilibrio, TEXTOS_POTENCIA as T, POSTURAS, TURNOS, TURNO_SEG, AVISO_EQUILIBRIO, CLAVE_EQUILIBRIO } from '../../logica/mayores-esencial.js';
 import { prepararAudio, tono, vibrarAviso } from './sesion-audio.js';
+import { Arte } from './EsencialArte.jsx';
+import { ARTE_POSTURA } from '../../logica/esencial-arte.js';
 
 const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const poner = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
@@ -52,6 +54,7 @@ export function PotenciaAntes({ sesionId, x }) {
   return (
     <section class="may-caja" aria-labelledby={`may-p-${sesionId}`} data-potencia={x.id}>
       <span class="mini secundario">{x.nombre}</span>
+      <Arte id="esencial-potencia" />
       <strong id={`may-p-${sesionId}`}>{T.titulo}</strong>
       <p class="may-que num">{T.que(x)}</p>
       <p class="peq">{T.como}</p>
@@ -70,6 +73,7 @@ export function Equilibrio({ sesionId, estado = null, prueba = null }) {
   const k = claveHecho('equilibrio', sesionId);
   const [hecho, setHecho] = useState(() => leer(k));
   const [p] = useState(() => posturaDe(estado, prueba));
+  const [sube, setSube] = useState(null);     // la postura a la que acaba de pasar
   const [fase, setFase] = useState(null);     // null | { turno, prep } | { turno, quedan } | { turno, listo } | { fin }
   const reloj = useRef(null);
   useEffect(() => () => clearInterval(reloj.current), []);
@@ -97,15 +101,24 @@ export function Equilibrio({ sesionId, estado = null, prueba = null }) {
   const acabar = async (toco) => {
     const v = trasEquilibrio({ estado, prueba, toco, dia: hoyISO() });
     poner(k, 'si'); setHecho('si');
-    const { sube, ...guardado } = v;
+    const { sube: pasa, ...guardado } = v;
+    if (pasa) setSube(POSTURAS[v.p]);
     const ok = await import('../../datos/api-arbol.js').then((m) => m.guardarArbol(backend, atleta.id, CLAVE_EQUILIBRIO, guardado)).catch(() => false);
-    aviso(!ok ? 'Hecho. No se ha podido guardar por dónde vas.' : sube ? `Dos seguidas sin tocar la pared. La próxima: ${POSTURAS[v.p].nombre.toLowerCase()}.` : 'Equilibrio, hecho');
+    aviso(!ok ? 'Hecho. No se ha podido guardar por dónde vas.' : pasa ? `Dos seguidas sin tocar la pared. La próxima: ${POSTURAS[v.p].nombre.toLowerCase()}.` : 'Equilibrio, hecho');
   };
   if (hecho === 'no') return null;
-  if (hecho) return <p class="may-linea peq" role="status"><span class="may-ok"><Icono n="hecho" width="16" height="16" /></span> Equilibrio, hecho</p>;
+  if (hecho) {
+    return (
+      <div class="pila-s">
+        {sube && <Arte id="esencial-equilibrio-sube" />}
+        <p class="may-linea peq" role="status"><span class="may-ok"><Icono n="hecho" width="16" height="16" /></span> Equilibrio, hecho{sube ? `. La próxima: ${sube.nombre.toLowerCase()}` : ''}</p>
+      </div>
+    );
+  }
   return (
     <section class="may-caja" aria-labelledby={`may-e-${sesionId}`} data-equilibrio={postura.id}>
       <strong id={`may-e-${sesionId}`}>Dos minutos de equilibrio</strong>
+      <Arte id={ARTE_POSTURA[postura.id]} />
       <p class="peq"><strong>{postura.nombre}.</strong> {postura.como} {TURNOS} turnos de {TURNO_SEG} segundos.</p>
       {!fase && <p class="mini secundario">{AVISO_EQUILIBRIO}</p>}
       {fase && !fase.fin && (

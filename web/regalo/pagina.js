@@ -2,6 +2,7 @@
 // Todo va con textContent: lo que alguien escriba en «para quién» no puede ser más que texto.
 import { leerTarjeta, TEXTOS_TARJETA as T, enlaceRegalo } from '../src/logica/regalo.js';
 import { codigoQR, trazoQR } from '../src/logica/qr.js';
+import FOTOS from '../src/datos/imagenes-regalo.json';
 
 const $ = (id) => document.getElementById(id);
 const APP = new URL('./', location.href).href;
@@ -10,6 +11,10 @@ function pintar() {
   $('tarjeta').hidden = $('botones').hidden = !r;
   $('falta').hidden = !!r;
   if (!r) return;
+  // (su ilustración, según lo que dura; si no está o no carga, la tarjeta se queda sin ella)
+  const f = FOTOS[`regalo-tarjeta-${r.meses}`], foto = $('foto');
+  foto.hidden = !f; foto.onerror = () => { foto.hidden = true; };
+  if (f) foto.src = f.archivos[1080];
   $('titulo').textContent = T.titulo(r); $('que').textContent = T.que(r); $('detalle').textContent = T.detalle;
   $('de').textContent = T.de(r); $('pie').textContent = T.pie(r); $('codigo').textContent = r.codigo;
   $('pasos').replaceChildren(...T.pasos.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));

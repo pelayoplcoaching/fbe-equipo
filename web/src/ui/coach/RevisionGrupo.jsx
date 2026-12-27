@@ -7,6 +7,7 @@ import { repartirGrupo, lineaGrupo, destinatariosGrupo, normaLimpia, cualNorma, 
 import { leerNorma, guardarNorma, extrasGrupo, borradoresDe, aprobarGrupo, deshacerGrupo, enGrupoAqui } from '../../datos/api-revision-grupo.js';
 import { olvidarBandeja } from './RevisionTodo.jsx';
 import { HojaLote } from './RevisionDetalle.jsx';
+import { Imagen } from '../Imagen.jsx';
 
 const primer = (n) => String(n || '').trim().split(/\s+/)[0];
 const enumerar = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
@@ -69,8 +70,9 @@ export function GrupoSinNovedad({ g, lunes, alMarcar, alUno, alRecargar }) {
   return (
     <section class="panel panel-pad sng" aria-labelledby="sng-t" data-grupo-sin-novedad={grupo.length}>
       <div class="sng-cab">
+        <Imagen id={grupo.length ? 'coach-sin-novedad' : hechos?.length ? 'coach-sin-novedad-hecho' : 'coach-sin-novedad-nadie'} clase="sng-foto" tamanos="56px" />
         <h2 id="sng-t" class="h-panel">{grupo.length ? `Sin novedad (${grupo.length})` : hechos?.length ? 'Sin novedad' : 'Nadie va sin novedad'}</h2>
-        <button type="button" class="btn-texto mini" onClick={() => setHoja('norma')}><Icono n="ajustes" /> Qué es «sin novedad»</button>
+        <button type="button" class="btn-texto mini sng-que" onClick={() => setHoja('norma')}><Icono n="ajustes" /> Qué es «sin novedad»</button>
       </div>
       {hechos?.length > 0 && (
         <p class="sng-hecho" role="status">

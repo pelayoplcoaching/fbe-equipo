@@ -5,6 +5,7 @@
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Cargando, Segmentos } from '../comunes.jsx';
 import { LineaFases } from '../LineaFases.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { hoyISO, fmtCorta } from '../../logica/fechas.js';
 import { errorClave, fechaCorta, masDias, semanasHasta } from '../../logica/plan-anual.js';
 import { TIPOS_PRUEBA, NOMBRE_PRUEBA, caminoHasta, fraseCamino, choques, descargaFinal, rangoDias, FUENTES, LEVANTAMIENTOS, intentosDe, avisosIntentos, mensajeIntentos, SEMANAS_MARCA,
@@ -12,6 +13,9 @@ import { TIPOS_PRUEBA, NOMBRE_PRUEBA, caminoHasta, fraseCamino, choques, descarg
 import { leerPrueba, guardarPrueba, crearCamino, basicosDe } from '../../datos/api-prueba.js';
 import { HojaMandar } from './HojaMandar.jsx';
 
+// (27/12/2026) su ilustración: la de la prueba que elige y la de cada apartado (sin ella, nada)
+const FOTO = { fuerza: 'coach-fecha-fuerza', hyrox: 'coach-fecha-hibrida', oposicion: 'coach-fecha-oposicion' };
+const Franja = ({ id }) => <Imagen id={id} clase="franja-ilu pq-franja" tamanos="(min-width: 700px) 600px, 92vw" />;
 const coma = (x) => String(x).replace('.', ',');
 const EJEMPLO = { fuerza: 'el campeonato', hyrox: 'Hyrox Madrid', oposicion: 'las físicas de bomberos' };
 const primer = (n) => String(n || '').trim().split(/\s+/)[0];
@@ -21,6 +25,7 @@ export function HojaPreparar({ atleta, fases = [], clave = null, alCerrar }) {
   const { backend, aviso } = useApp();
   const hoy = hoyISO();
   const [tipo, setTipo] = useState('fuerza');
+  const [elegido, setElegido] = useState(false);
   const [fecha, setFecha] = useState(clave?.fecha && clave.fecha > hoy ? clave.fecha : '');
   const [que, setQue] = useState(clave?.fecha > hoy ? clave.que || '' : '');
   const [error, setError] = useState(null);
@@ -41,7 +46,8 @@ export function HojaPreparar({ atleta, fases = [], clave = null, alCerrar }) {
   return (
     <Hoja titulo="Preparar una fecha" alCerrar={() => alCerrar(false)} ancho={640}>
       <form class="pila" onSubmit={crear} data-preparar-fecha="">
-        <Segmentos opciones={TIPOS_PRUEBA} valor={tipo} alCambiar={(v) => { if (v) { setTipo(v); setError(null); } }} etiqueta="Qué prepara" />
+        <Franja id={elegido || fecha ? FOTO[tipo] : 'coach-fecha'} />
+        <Segmentos opciones={TIPOS_PRUEBA} valor={tipo} alCambiar={(v) => { if (v) { setTipo(v); setElegido(true); setError(null); } }} etiqueta="Qué prepara" />
         <div class="rejilla-campos">
           <div class="campo"><label for="pq-fecha">Qué día</label><input id="pq-fecha" class="entrada" type="date" required min={masDias(hoy, 1)} value={fecha} onInput={(e) => { setFecha(e.currentTarget.value); setError(null); }} /></div>
           <div class="campo"><label for="pq-que">Qué es (lo ve {primer(atleta.nombre) || 'el atleta'})</label><input id="pq-que" class="entrada" required maxLength={60} placeholder={EJEMPLO[tipo]} value={que} onInput={(e) => setQue(e.currentTarget.value)} /></div>
@@ -105,6 +111,7 @@ export function HojaPrueba({ atleta, clave, prueba, alCerrar }) {
       <div class="pila pq" data-hoja-prueba={p.tipo}>
         <p class="peq secundario">{NOMBRE_PRUEBA[p.tipo]}, el {fmtCorta(clave.fecha)}. Esto solo lo ves tú.</p>
         <section class="pila-s">
+          <Franja id="coach-descarga-final" />
           <h3 class="h-panel">Las dos últimas semanas</h3>
           <ol class="pq-pasos">{pasos.map((x) => <li key={x.titulo} class={x.hasta < hoy ? 'pq-pasado' : x.desde <= hoy ? 'pq-ahora' : ''}><span class="mini num pq-dias">{rangoDias(x)}</span><span class="pila-xs"><strong>{x.titulo}{x.desde <= hoy && hoy <= x.hasta && <span class="chip morado pq-hoy">Ahora</span>}</strong><span class="peq secundario">{x.texto}</span></span></li>)}</ol>
           <p class="mini terciario">La app no cambia sus semanas: esto se lo programas tú.</p>
@@ -127,6 +134,7 @@ function Intentos({ atleta, p, guardar, alMandar }) {
   const hay = LEVANTAMIENTOS.some(([k]) => lev[k]);
   return (
     <section class="pila-s">
+      <Franja id="coach-intentos" />
       <h3 class="h-panel">Los tres intentos</h3>
       <p class="peq secundario">Pon el objetivo, que es el tercero: el primero sale al 92 % y el segundo al 96 %, de 2,5 en 2,5 kg. Cambia lo que quieras.</p>
       <Segmentos opciones={[['hombre', 'Categoría masculina'], ['mujer', 'Categoría femenina']]} valor={p.sexo || null} alCambiar={(v) => guardar({ ...p, sexo: v || undefined })} etiqueta="Categoría" />
@@ -166,6 +174,7 @@ function Marcas({ p, guardar, hoy }) {
   const cambiar = (id, c) => guardar({ ...p, marcas: ms.map((m) => (m.id === id ? { ...m, ...c } : m)) });
   return (
     <section class="pila-s">
+      <Franja id="coach-marcas" />
       <h3 class="h-panel">Sus marcas</h3>
       <p class="peq secundario">{p.tipo === 'oposicion' ? 'Cada prueba, con la marca que pide la convocatoria y la que tiene hoy.' : 'Lo que quieras seguir: el tiempo total, el kilómetro, una estación.'}</p>
       {ms.length > 0 && <ul class="qf-lista">{ms.map((m) => <Marca key={m.id} m={m} hoy={hoy} alCambiar={(c) => cambiar(m.id, c)} alQuitar={() => guardar({ ...p, marcas: ms.filter((x) => x.id !== m.id) })} />)}</ul>}

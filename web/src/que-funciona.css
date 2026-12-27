@@ -18,3 +18,4 @@
 .qf-dentro { display: grid; gap: var(--esp-4); margin: 0 0 var(--esp-10); padding: var(--esp-8) var(--esp-12); list-style: none; border-radius: var(--r-10); background: var(--tiza); }
 .qf-dentro > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4) var(--esp-10); }
 .qf-nombre { min-height: 36px; padding: 0; font-weight: 600; }
+.qf-franja { aspect-ratio: 5 / 2; border-radius: var(--r-14); }

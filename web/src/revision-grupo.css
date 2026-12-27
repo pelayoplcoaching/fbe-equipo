@@ -2,6 +2,10 @@
 .sng:not(#n) { display: grid; gap: var(--esp-12); }
 .sng-espera:not(#n) { min-height: 64px; align-content: center; }
 .sng-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--esp-4) var(--esp-12); }
+/* (27/12/2026) su imagen, en pequeno: verde si hay grupo, y otra si todos tienen algo o si ya estan */
+.sng-cab:has(> .sng-foto) { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; }
+.sng-foto { grid-row: 1 / span 2; width: 4rem; height: 4rem; object-fit: cover; border-radius: var(--r-14); background: var(--noche-2); }
+.sng-que { justify-self: start; }
 .sng-hecho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-8) var(--esp-12); padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--ok-suave); color: var(--tinta); }
 .sng-hecho > span { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; }
 .sng-lista { display: grid; margin: 0; padding: 0; list-style: none; border-block: var(--filo-fino) solid var(--linea); }

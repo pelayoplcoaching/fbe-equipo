@@ -23,3 +23,4 @@
 .pq-apuntar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8); }
 .pq-apuntar .entrada { width: 7rem; }
 .pq-nueva { padding: var(--esp-12); border-radius: var(--r-14); background: var(--tiza); }
+.pq-franja { aspect-ratio: 5 / 2; border-radius: var(--r-14); }

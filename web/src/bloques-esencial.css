@@ -6,6 +6,7 @@
 .blo-fin[data-logrado] .blo-ico { color: var(--ok); }
 .blo-gris { margin-top: 0; color: var(--tinta-3); }
 .blo-uno { display: grid; gap: var(--esp-8); padding: var(--esp-14); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--anillo-acento); }
+.blo-uno-c { display: flex; align-items: center; gap: var(--esp-12); min-width: 0; }
 .blo-t { font-size: var(--letra-20); line-height: 1.2; text-wrap: balance; }
 .blo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-8); }
 .blo-fila {
@@ -15,7 +16,7 @@
 }
 .blo-fila:disabled { cursor: default; background: var(--hoja-2); box-shadow: none; }
 .blo-fila:focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
-.blo-fila-t { display: grid; gap: var(--esp-2); min-width: 0; overflow-wrap: anywhere; }
+.blo-fila-t { flex: 1; display: grid; gap: var(--esp-2); min-width: 0; overflow-wrap: anywhere; }
 .blo-rut { display: grid; gap: var(--esp-6); min-width: 0; padding: var(--esp-14); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--anillo); overflow-wrap: anywhere; }
 .blo-rut[data-suya] { box-shadow: var(--anillo-acento); }
 .blo-rut-t { font-size: var(--letra-16); }

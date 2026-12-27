@@ -3,8 +3,10 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTE, ARTE_HERO, ARTE_CIERRE, ARTE_NUTRI, ARTE_REVISION, ARTE_COMIDA, ARTE_GRUPOS_ALIMENTOS, arteLeccion, arteSemanaHecha } from '../web/src/logica/esencial-arte.js';
+import { ARTE, ARTE_HERO, ARTE_CIERRE, ARTE_NUTRI, ARTE_REVISION, ARTE_COMIDA, ARTE_GRUPOS_ALIMENTOS, ARTE_BLOQUE, ARTE_POSTURA, arteLeccion, arteSemanaHecha } from '../web/src/logica/esencial-arte.js';
 import { GRUPOS_ALIMENTOS } from '../web/src/logica/tus-alimentos.js';
+import { ORDEN_BLOQUES } from '../web/src/logica/bloques-esencial.js';
+import { POSTURAS } from '../web/src/logica/mayores-esencial.js';
 import { NECESITAS_COMIDA } from '../web/src/logica/esencial-comida.js';
 import { pasosNutricion } from '../web/src/logica/nutricion-cuestionario.js';
 import { estadoEsencial } from '../web/src/logica/esencial-alta.js';
@@ -16,7 +18,7 @@ const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallo
 const lee = (r) => readFileSync(join(raiz, r), 'utf8');
 
 console.log('El catálogo');
-check(new Set(ARTE).size === ARTE.length && ARTE.length === 149 && ARTE.every((id) => /^esencial-[a-z0-9-]+$/.test(id)), `149 huecos, sin repetir (las nueve del 27/12/2026: la tensión, las analíticas y traer tus pesos; las cuatro del 18/12/2026: tu primer mes, tu año, tu grupo y el pago en pausa; la de «Ya eres de FBE Esencial», de la llegada del 16/12/2026; los diez de «Tus alimentos» y la propuesta de menú y el de la pausa de dieta, del 9/12/2026; el del capítulo de nutrición, los dos del capítulo de periodización, el del capítulo de técnicas avanzadas, los tres del capítulo de descansos, los tres del capítulo de carga, el de cambiar un ejercicio atascado y los dos de la serie de referencia, del 3/12/2026; 40 ilustraciones, la de «Elige tu rutina», que es la del poste de señales de sus rutinas, y (v0.253) las 10 del plan de comida, 4 de la revisión de 4 semanas, las 8 de la comida acompañada, las 12 de «¿Qué necesitas?», las 7 de antes de tu lunes, las 3 de tu revisión y tu trimestre y, v0.254, las agujetas, la vuelta, más herramientas y tu medicación, v0.255, las 13 de «Tus pruebas», v0.256, 3 del dolor, y v0.257, 3 más del dolor y 3 de tu medicación): ${ARTE.length}`);
+check(new Set(ARTE).size === ARTE.length && ARTE.length === 170 && ARTE.every((id) => /^esencial-[a-z0-9-]+$/.test(id)), `170 huecos, sin repetir (las treinta del 27/12/2026: la tensión, las analíticas, traer tus pesos, los bloques de 12 semanas, los 60, el plan para dos y el regalo; las cuatro del 18/12/2026: tu primer mes, tu año, tu grupo y el pago en pausa; la de «Ya eres de FBE Esencial», de la llegada del 16/12/2026; los diez de «Tus alimentos» y la propuesta de menú y el de la pausa de dieta, del 9/12/2026; el del capítulo de nutrición, los dos del capítulo de periodización, el del capítulo de técnicas avanzadas, los tres del capítulo de descansos, los tres del capítulo de carga, el de cambiar un ejercicio atascado y los dos de la serie de referencia, del 3/12/2026; 40 ilustraciones, la de «Elige tu rutina», que es la del poste de señales de sus rutinas, y (v0.253) las 10 del plan de comida, 4 de la revisión de 4 semanas, las 8 de la comida acompañada, las 12 de «¿Qué necesitas?», las 7 de antes de tu lunes, las 3 de tu revisión y tu trimestre y, v0.254, las agujetas, la vuelta, más herramientas y tu medicación, v0.255, las 13 de «Tus pruebas», v0.256, 3 del dolor, y v0.257, 3 más del dolor y 3 de tu medicación): ${ARTE.length}`);
 // los estados de antes de empezar que pintan la tarjeta grande
 const c0 = { completado_en: '2027-01-02', resultado: 'sin_valoracion', experiencia: 'ninguna' };
 const estados = [
@@ -37,9 +39,10 @@ check(NECESITAS_COMIDA.every(([id]) => ARTE.includes(ARTE_COMIDA[id])) && Object
 check(arteSemanaHecha(1) === 'esencial-semana-1-hecha' && arteSemanaHecha(4) === 'esencial-cuatro-semanas' && arteSemanaHecha(8) === 'esencial-cuatro-semanas' && arteSemanaHecha(12) === 'esencial-doce-semanas'
   && arteSemanaHecha(24) === 'esencial-doce-semanas' && arteSemanaHecha(2) === null && arteSemanaHecha(0) === null, '«Semana N hecha»: la primera, cada cuatro y cada doce');
 
+check(ORDEN_BLOQUES.every((b) => ARTE.includes(ARTE_BLOQUE[b])) && POSTURAS.every((p) => ARTE.includes(ARTE_POSTURA[p.id])), '(27/12/2026) cada bloque de 12 semanas y cada postura del equilibrio, la suya');
 console.log('\nLo que usan las pantallas');
 const usados = new Set();
-for (const f of ['Esencial.jsx', 'EsencialSesion.jsx', 'EsencialRutinas.jsx', 'EsencialPeriodo.jsx', 'EsencialDiasMas.jsx', 'Checkin.jsx', 'EsencialNutricionMotor.jsx', 'NutricionRevision.jsx', 'EsencialComidaMas.jsx', 'EsencialAyuda.jsx', 'EsencialVida.jsx', 'EsencialEspera.jsx', 'EsencialCerca.jsx', 'EsencialHerramientas.jsx', 'EsencialPruebas.jsx', 'EsencialDolor.jsx', 'EsencialDolorSesion.jsx', 'SerieReferencia.jsx', 'EsencialCortas.jsx', 'SesionTuya.jsx', 'EsencialTraerPesos.jsx', '../TensionAnaliticas.jsx']) {
+for (const f of ['Esencial.jsx', 'EsencialSesion.jsx', 'EsencialRutinas.jsx', 'EsencialPeriodo.jsx', 'EsencialDiasMas.jsx', 'Checkin.jsx', 'EsencialNutricionMotor.jsx', 'NutricionRevision.jsx', 'EsencialComidaMas.jsx', 'EsencialAyuda.jsx', 'EsencialVida.jsx', 'EsencialEspera.jsx', 'EsencialCerca.jsx', 'EsencialHerramientas.jsx', 'EsencialPruebas.jsx', 'EsencialDolor.jsx', 'EsencialDolorSesion.jsx', 'SerieReferencia.jsx', 'EsencialCortas.jsx', 'SesionTuya.jsx', 'EsencialTraerPesos.jsx', 'EsencialBloques.jsx', 'EsencialMayores.jsx', 'EsencialDos.jsx', '../TensionAnaliticas.jsx']) {
   // (solo las líneas que pintan una ilustración: <Arte …>, <ArteDuo …> o foto(…) de la bienvenida)
   for (const linea of lee(`web/src/ui/atleta/${f}`).split('\n').filter((l) => /<Arte|foto\('|arte: /.test(l))) {
     for (const m of linea.matchAll(/'(esencial-[a-z0-9-]+)'|"(esencial-[a-z0-9-]+)"/g)) usados.add(m[1] || m[2]);
@@ -52,7 +55,7 @@ check(deFuera.length === 0 && usados.size >= 15, `cada ilustración escrita en u
 const deAlimentos = lee('web/src/ui/atleta/TusAlimentos.jsx'), deRellenar = lee('web/src/ui/RellenarSemana.jsx');
 check(/<Arte id="esencial-nutri-alimentos" \/>/.test(deAlimentos) && /<ArteMini id=\{`esencial-grupo-\$\{g\}`\}/.test(deAlimentos) && /<Arte id="esencial-nutri-menu" \/>/.test(deRellenar)
   && ARTE_GRUPOS_ALIMENTOS.join() === GRUPOS_ALIMENTOS.map(([g]) => `esencial-grupo-${g}`).join(), '«Tus alimentos» (la franja y una por grupo) y la propuesta de menú, con las suyas');
-const porMapa = ['esencial-nutri-alimentos', 'esencial-nutri-menu', ...(/<Arte id="esencial-nutri-pausa" \/>/.test(lee('web/src/ui/atleta/EsencialPausa.jsx')) ? ['esencial-nutri-pausa'] : []), ...ARTE_GRUPOS_ALIMENTOS, ...Object.values(ARTE_HERO), ...Object.values(ARTE_CIERRE), ...Object.values(ARTE_NUTRI), ...Object.values(ARTE_REVISION), ...Object.values(ARTE_COMIDA), ...[1, 2, 3, 4, 5, 6, 7, 8].map(arteLeccion), ...[1, 4, 12].map(arteSemanaHecha)];
+const porMapa = [...Object.values(ARTE_BLOQUE), ...Object.values(ARTE_POSTURA), 'esencial-nutri-alimentos', 'esencial-nutri-menu', ...(/<Arte id="esencial-nutri-pausa" \/>/.test(lee('web/src/ui/atleta/EsencialPausa.jsx')) ? ['esencial-nutri-pausa'] : []), ...ARTE_GRUPOS_ALIMENTOS, ...Object.values(ARTE_HERO), ...Object.values(ARTE_CIERRE), ...Object.values(ARTE_NUTRI), ...Object.values(ARTE_REVISION), ...Object.values(ARTE_COMIDA), ...[1, 2, 3, 4, 5, 6, 7, 8].map(arteLeccion), ...[1, 4, 12].map(arteSemanaHecha)];
 const sinSitio = ARTE.filter((id) => !usados.has(id) && !porMapa.includes(id));
 check(sinSitio.length === 0, `y cada ilustración del catálogo tiene su sitio en la app${sinSitio.length ? `: sin sitio, ${sinSitio.join(', ')}` : ''}`);
 

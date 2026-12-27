@@ -12,6 +12,8 @@ import { trimestreDe } from '../../logica/esencial-cerca.js';
 import { ultimasPruebas, resultadoDeFila } from '../../logica/esencial-pruebas.js';
 import { BLOQUES, ORDEN_BLOQUES, CLAVE_BLOQUE, TEXTOS_BLOQUE as T, alElegir, faltaEdad, finDeBloque, noLeVale, nombreDeBloque, proponerBloque, rutinasDeBloque, sumar, lunesDe, vaBien } from '../../logica/bloques-esencial.js';
 import { HojaRutinas } from './EsencialRutinas.jsx';
+import { Arte, ArteMini } from './EsencialArte.jsx';
+import { ARTE_BLOQUE } from '../../logica/esencial-arte.js';
 
 const apiEsencial = () => import('../../datos/api-esencial.js');
 
@@ -83,6 +85,7 @@ export default function HojaBloque({ p, b, estado = null, cuestionario = null, e
       <Hoja titulo={T.titulo} alCerrar={alCerrar}>
         <div class="pila blo-hoja" data-bloque="propuesta" aria-busy={d.cargando ? 'true' : 'false'}>
           {d.cargando && <p class="peq secundario" role="status">Mirando cómo te ha ido…</p>}
+          {fin && <Arte id={fin.logrado ? 'esencial-bloque-logrado' : 'esencial-bloque-a-medias'} />}
           {fin && (
             <section class="blo-fin" data-logrado={fin.logrado ? 'si' : null} aria-label="Lo que has conseguido">
               <span class="blo-ico"><Icono n={fin.logrado ? 'trofeo' : 'progreso'} width="20" height="20" /></span>
@@ -92,7 +95,7 @@ export default function HojaBloque({ p, b, estado = null, cuestionario = null, e
           {uno && (
             <section class="blo-uno" aria-labelledby="blo-uno-t">
               <span class="mini secundario">{T.propone}</span>
-              <strong class="blo-t" id="blo-uno-t" role="heading" aria-level="3">{uno.nombre}</strong>
+              <span class="blo-uno-c"><ArteMini id={ARTE_BLOQUE[prop.id]} /><strong class="blo-t" id="blo-uno-t" role="heading" aria-level="3">{uno.nombre}</strong></span>
               <p class="peq">{prop.porque}</p>
               <p class="peq secundario">{uno.que}</p>
               <button type="button" class="btn btn-primario" onClick={() => setId(prop.id)}>Ver sus rutinas</button>
@@ -107,6 +110,7 @@ export default function HojaBloque({ p, b, estado = null, cuestionario = null, e
                   return (
                     <li key={x}>
                       <button type="button" class="blo-fila" disabled={!!motivo} data-id={x} onClick={() => setId(x)}>
+                        <ArteMini id={ARTE_BLOQUE[x]} />
                         <span class="blo-fila-t"><strong>{BLOQUES[x].nombre}</strong><span class="peq secundario">{motivo || BLOQUES[x].que}</span></span>
                         {!motivo && <span class="blo-ico blo-gris"><Icono n="derecha" width="18" height="18" /></span>}
                       </button>
@@ -131,11 +135,13 @@ export default function HojaBloque({ p, b, estado = null, cuestionario = null, e
   return (
     <Hoja titulo={bl.nombre} alCerrar={alCerrar}>
       <div class="pila blo-hoja" data-bloque={id}>
+        <Arte id={ARTE_BLOQUE[id]} />
         <p>{bl.que}</p>
         <p class="peq secundario"><strong>Qué se mira: </strong>{bl.meta}</p>
         {pideEdad && (
           <fieldset class="blo-pregunta">
             <legend class="blo-leyenda">{T.edad}</legend>
+            <Arte id="esencial-edad" />
             <div class="opciones" role="group" aria-label={T.edad}>
               {TRAMOS_EDAD.map(([v, t]) => <button type="button" key={v} aria-pressed={edad === v ? 'true' : 'false'} disabled={ocupado} onClick={() => ponerEdad(v)}>{t}</button>)}
             </div>

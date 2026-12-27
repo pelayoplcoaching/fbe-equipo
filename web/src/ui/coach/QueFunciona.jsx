@@ -3,6 +3,7 @@
 // (Atletas, «Más»). Solo lo ve él; al atleta le llega si se lo manda, por el chat y con sus palabras. Siempre con «Orienta, no demuestra».
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Cargando, Vacio } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { NOMBRE_GRUPO } from '../../logica/calculos.js';
 import { ORIENTA, MIN_SEMANAS, UMBRAL, MIN_ATLETAS, fraseFunciona, porMusculo, cambioTxt, seriesTxt, mensajeFunciona, delEquipo } from '../../logica/que-funciona.js';
 import { funcionaDe, funcionaEquipo } from '../../datos/api-que-funciona.js';
@@ -73,6 +74,7 @@ export function QueFunciona({ atletaId, bloqueId, terminado = false }) {
   const nombre = at.datos || '';
   return (
     <section class="pila-s qf" data-que-funciona="">
+      {terminado && <Imagen id={hayAlgo ? 'coach-que-funciona' : 'coach-funciona-vacio'} clase="franja-ilu qf-franja" tamanos="(min-width: 720px) 640px, 92vw" />}
       <h3>{terminado ? 'Qué le ha funcionado' : 'Qué le está funcionando'}</h3>
       <p class="peq">{fraseFunciona(r)}</p>
       {hayAlgo && (
@@ -100,8 +102,9 @@ export function HojaEquipoFunciona({ alCerrar, abrir }) {
   return (
     <Hoja titulo="Qué ha funcionado en el equipo" alCerrar={alCerrar} ancho={720}>
       {d.error ? <div class="error" role="alert">{d.error.message}</div> : !d.datos ? <Cargando texto={avance ? `Mirando los bloques (${avance[0]} de ${avance[1]})` : 'Mirando los bloques'} />
-        : !xs.length ? <Vacio titulo="Aún no hay bloques con datos suficientes">Hacen falta {MIN_SEMANAS} semanas con marca en el mismo ejercicio.</Vacio> : (
+        : !xs.length ? <Vacio imagen="coach-funciona-vacio" ancha titulo="Aún no hay bloques con datos suficientes">Hacen falta {MIN_SEMANAS} semanas con marca en el mismo ejercicio.</Vacio> : (
           <div class="pila qf">
+            <Imagen id="coach-funciona-equipo" clase="franja-ilu qf-franja" tamanos="(min-width: 720px) 640px, 92vw" />
             <p class="peq secundario">El último bloque de {xs.length === 1 ? '1 atleta' : `${xs.length} atletas`}. Salen los ejercicios que comparten {MIN_ATLETAS} o más.</p>
             <Orienta />
             {comunes.length > 0 || busca ? (

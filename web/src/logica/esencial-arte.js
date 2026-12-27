@@ -39,6 +39,9 @@ export const ARTE_COMIDA = {
 // Todas (para comprobar que lo que se usa existe y que la lista de archivos no trae nada de más)
 // (9/12/2026) Una por grupo de alimentos (los de logica/tus-alimentos.js), junto al titulo de cada grupo
 export const ARTE_GRUPOS_ALIMENTOS = ['carne', 'pescado', 'huevos-lacteos', 'legumbres', 'cereales', 'verduras', 'frutas', 'grasas'].map((g) => `esencial-grupo-${g}`);
+// (27/12/2026) cada bloque de 12 semanas, por su clave (logica/bloques-esencial.js), y cada postura del equilibrio (logica/mayores-esencial.js)
+export const ARTE_BLOQUE = { musculo: 'esencial-bloque-musculo', fuerza: 'esencial-bloque-fuerza', 45: 'esencial-bloque-45', adelgazar: 'esencial-bloque-adelgazar' };
+export const ARTE_POSTURA = { juntos: 'esencial-equilibrio-juntos', semi: 'esencial-equilibrio-semi', tandem: 'esencial-equilibrio-tandem', una: 'esencial-equilibrio-una' };
 export const ARTE = [
   ...Object.values(ARTE_HERO), 'esencial-hoy-empiezas',
   'esencial-bienvenida-plan', 'esencial-bienvenida-lunes', 'esencial-bienvenida-serie', 'esencial-bienvenida-avisos',
@@ -104,4 +107,9 @@ export const ARTE = [
   // (EsencialTraerPesos.jsx)
   'esencial-tension-analiticas', 'esencial-tension-entreno', 'esencial-tension-toma', 'esencial-analitica', 'esencial-quien-lo-ve',
   'esencial-traer-pesos', 'esencial-traer-pesos-lista', 'esencial-traer-pesos-nada', 'esencial-una-o-dos',
+  // (27/12/2026) los bloques de 12 semanas (EsencialBloques.jsx y EsencialPeriodo.jsx), la edad, la potencia y el equilibrio desde los
+  // 60 (EsencialMayores.jsx) y el plan para dos y el regalo (EsencialDos.jsx)
+  ...Object.values(ARTE_BLOQUE), 'esencial-bloque-siguiente', 'esencial-bloque-logrado', 'esencial-bloque-a-medias', 'esencial-edad',
+  'esencial-potencia', ...Object.values(ARTE_POSTURA), 'esencial-equilibrio-sube',
+  'esencial-dos', 'esencial-dos-invitar', 'esencial-dos-esperando', 'esencial-dos-dentro', 'esencial-regalo', 'esencial-regalo-acaba', 'esencial-codigo',
 ];

@@ -118,6 +118,7 @@ export function MiBloque({ p, b, estado = null, cuestionario = null, estancados 
       )}
       {b.acaba && !callado && (
         <>
+          <Arte id="esencial-bloque-siguiente" />
           <p class="peq secundario">{TEXTOS_BLOQUE.acaba(b.semana)}</p>
           <span class="fila-envolver">
             <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja('bloque')}>Ver mi siguiente bloque</button>
