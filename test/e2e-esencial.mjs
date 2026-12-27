@@ -928,7 +928,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const hoja = p.locator('[aria-modal="true"]').last();
     await hoja.locator('.rut-gustos').waitFor();
     const tg = await hoja.textContent();
-    check(/Cuánto llevas entrenando fuerza/.test(tg) && /Cuántos días puedes entrenar/.test(tg) && /Dónde entrenas/.test(tg) && /Qué quieres priorizar/.test(tg) && /60 años o más/.test(tg),
+    check(/Cuánto llevas entrenando fuerza/.test(tg) && /Cuántos días puedes entrenar/.test(tg) && /Dónde entrenas/.test(tg) && /Qué quieres priorizar/.test(tg) && /Cuántos años tienes/.test(tg),
       'antes de cambiar: un cuestionario corto (experiencia, días y sitio) y «Tus gustos»');
     for (const q of await hoja.locator('.rut-pregunta').all()) {
       if (!(await q.locator('button[aria-pressed="true"]').count()) && !(await q.locator('input').count())) await q.locator('button').first().click();

@@ -9,8 +9,9 @@ const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fal
 const html = paginaPrivacidad();
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 check(PRIVACIDAD.every(([t]) => html.includes(`<h2>${esc(t)}</h2>`)) && html.includes(esc(VERSION_LEGAL)), `las ${PRIVACIDAD.length} secciones de la política de la app, con su versión`);
+check(!/gmail/i.test(JSON.stringify(PRIVACIDAD)) && PRIVACIDAD[0][1].includes(CORREO_PUBLICO), 'dentro de la app, también el correo público');
 check(!/gmail/i.test(html) && html.includes(`mailto:${CORREO_PUBLICO}`), 'con el correo público de contacto (el personal no sale)');
-check(PRIVACIDAD.every(([, texto]) => texto.replace(/pelayoplcoaching@gmail\.com/gi, CORREO_PUBLICO).split(/\n+/).map((p) => p.trim()).filter(Boolean).every((p) => html.includes(esc(p).slice(0, 60)))), 'y el resto del texto, igual que en la app');
+check(PRIVACIDAD.every(([, texto]) => texto.split(/\n+/).map((p) => p.trim()).filter(Boolean).every((p) => html.includes(esc(p).slice(0, 60)))), 'y el resto del texto, igual que en la app');
 let enDist = null; try { enDist = readFileSync(new URL('../dist/privacidad.html', import.meta.url), 'utf8'); } catch { /* sin compilar */ }
 check(enDist === null || enDist === html, 'la compilación la deja en dist/privacidad.html');
 // (Google Play) Borrar la cuenta sin la app

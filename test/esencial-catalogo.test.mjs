@@ -45,7 +45,7 @@ check([...deHoy].every((n) => nombres.includes(n)), `las ${deHoy.size} que ya as
 
 console.log('\nTus gustos y la criba');
 const c0 = { experiencia: 'ninguna', lugar: 'gimnasio' }, c2 = { experiencia: '1_3', lugar: 'gimnasio' }, casa = { experiencia: '1_3', lugar: 'casa' };
-check(GUSTOS.length === 7 && preguntasGustos(c0).map((p) => p.id).join() === 'prioridad,otro,mayor' && preguntasGustos(c2).length === 6 && !preguntasGustos(casa).some((p) => p.id === 'barra'),
+check(GUSTOS.length === 7 && preguntasGustos(c0).map((p) => p.id).join() === 'prioridad,otro,edad' && preguntasGustos(c2).length === 6 && !preguntasGustos(casa).some((p) => p.id === 'barra'),
   'a quien nunca ha entrenado no se le pregunta por su técnica; en casa, tampoco por la barra');
 check(JSON.stringify(limpiarGustos({ ahora: 'si', barra: 'quizá', prioridad: 'gluteo', otra: 1 }, c2)) === '{"ahora":"si","prioridad":"gluteo"}' && JSON.stringify(limpiarGustos({ ahora: 'si', prioridad: 'salud' }, c0)) === '{"prioridad":"salud"}',
   'solo se guarda lo que vale (y lo que se le pregunta)');

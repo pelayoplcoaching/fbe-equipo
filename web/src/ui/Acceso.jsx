@@ -44,7 +44,6 @@ export function TextoPrivacidad() {
   if (!texto) return <Cargando texto="Cargando la política de privacidad" />;
   return (
     <div class="pila">
-      <div class="nota">Borrador pendiente de revisión: faltan los datos de contacto del responsable.</div>
       {texto.map(([t, d]) => <div class="pila-s" key={t}><strong>{t}</strong><p class="secundario">{d}</p></div>)}
     </div>
   );

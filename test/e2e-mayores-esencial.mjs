@@ -1,4 +1,4 @@
-// (27/12/2026) FBE Esencial desde los 60, en el navegador y con la demo («?previa=1»: está apagado): Rosa (62 años, semana 12),
+// (27/12/2026) FBE Esencial desde los 60, en el navegador y con la demo («?previa=1», aunque está encendido desde el 27/12/2026): Rosa (62 años, semana 12),
 // en su sesión pendiente: las dos series rápidas antes de la pierna y los dos minutos de equilibrio al final. Apagado, nada; y a
 // Andrés, que no tiene 60, tampoco.
 //   Dentro de e2e.test.mjs:  const { probarMayoresEsencial } = await import('./e2e-mayores-esencial.mjs'); await probarMayoresEsencial({ navegador, check });
@@ -29,7 +29,7 @@ export async function probarMayoresEsencial({ navegador, check, base = 'http://l
   {
     const { ctx, p } = await abrir('?demo=esencial&como=rosa');
     await abrirSesion(p);
-    check(!(await p.locator('[data-potencia], [data-equilibrio]').count()), 'apagado: su sesión, como siempre');
+    check((await p.locator('[data-potencia]').waitFor({ timeout: 15000 }).then(() => true).catch(() => false)), 'encendido para todos: en su sesión, las series rápidas');
     await ctx.close();
   }
   {

@@ -1,13 +1,12 @@
 // La política de privacidad de la app en una página pública (dist/privacidad.html): Apple pide su dirección para la ficha
 // del App Store (https://atletas.fuerzabasadaenevidencia.com/privacidad.html). Es el mismo texto que se acepta dentro de la
-// app (web/src/legal.js, que aquí no se toca), con una sola diferencia aprobada por Pelayo el 30/11/2026: el correo de
-// contacto es el público (pelayofbe@fuerzabasadaenevidencia.com) y no el personal, que en la web no se publica nunca.
+// app (web/src/legal.js, que aquí no se toca). El correo de contacto es el público (pelayofbe@fuerzabasadaenevidencia.com), y desde el
+// 27/12/2026 también dentro de la app; el personal no se publica nunca.
 import { PRIVACIDAD, VERSION_LEGAL } from '../web/src/legal.js';
 
 export const CORREO_PUBLICO = 'pelayofbe@fuerzabasadaenevidencia.com';
-const CORREO_PERSONAL = /pelayoplcoaching@gmail\.com/gi;
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const parrafos = (t) => String(t).replace(CORREO_PERSONAL, CORREO_PUBLICO).split(/\n+/).map((p) => p.trim()).filter(Boolean)
+const parrafos = (t) => String(t).split(/\n+/).map((p) => p.trim()).filter(Boolean)
   .map((p) => `<p>${esc(p).replace(esc(CORREO_PUBLICO), `<a href="mailto:${CORREO_PUBLICO}">${CORREO_PUBLICO}</a>`)}</p>`).join('\n');
 
 export function paginaPrivacidad() {

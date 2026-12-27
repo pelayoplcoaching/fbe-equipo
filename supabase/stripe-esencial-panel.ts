@@ -50,16 +50,7 @@ var APAGADO = /* @__PURE__ */ new Set([
   "molestia_sigue",
   "molestia_frena",
   // (1.0.5, punto 9) su plan de carrera de 5 o 10 km: después del lanzamiento (Pelayo, 16/12/2026)
-  "carrera_esencial",
-  // (27/12/2026, las seis mejoras de FBE Esencial) los bloques de 12 semanas, con «Adelgazar sin perder músculo» (1 y 4); la edad
-  // por tramos y «Fuerza 45+» (3); y, desde los 60, la potencia y el equilibrio: hasta que Pelayo lo vea. Con fecha: antes del
-  // 4 de abril de 2027, cuando acaban sus 12 semanas los que empiezan en enero
-  "bloques",
-  "fuerza_45",
-  "potencia_60",
-  "equilibrio_60",
-  // (27/12/2026, las seis, 5) el plan para dos y el regalo: se enciende cuando la web los venda (pide la migración 158)
-  "dos_regalo"
+  "carrera_esencial"
 ]);
 var REMOTO = /* @__PURE__ */ new Map();
 var encendido = (clave, previa = false) => !!previa || !APAGADO.has(clave) || REMOTO.get(clave)?.encendido === true;

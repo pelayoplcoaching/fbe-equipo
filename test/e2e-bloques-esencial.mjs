@@ -1,6 +1,6 @@
-// (27/12/2026) FBE Esencial, los bloques de 12 semanas, en el navegador y con la demo («?previa=1»: está apagado):
+// (27/12/2026) FBE Esencial, los bloques de 12 semanas, en el navegador y con la demo («?previa=1», aunque está encendido desde el 27/12/2026):
 //   · Rosa (62 años, su última semana): lo conseguido, el bloque que se le propone, los otros, y elegir uno con otra rutina;
-//   · seguir con la suya: la semana que viene, suave; «adelgazar», con su pregunta; apagado, lo de siempre.
+//   · seguir con la suya: la semana que viene, suave; «adelgazar», con su pregunta; y sin «previa», encendido para todos.
 //   Dentro de e2e.test.mjs:  const { probarBloquesEsencial } = await import('./e2e-bloques-esencial.mjs'); await probarBloquesEsencial({ navegador, check });
 import { mkdirSync } from 'node:fs';
 
@@ -22,11 +22,11 @@ export async function probarBloquesEsencial({ navegador, check, base = 'http://l
   const desborda = (p) => p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   const hoja = (p, id) => p.locator(`[data-bloque="${id}"]`);
 
-  // apagado: nada de bloques
+  // encendido para todos (Pelayo, 27/12/2026): sin «previa» también sale
   {
     const { ctx, p } = await abrir('?demo=esencial&como=rosa');
     await aSemana(p);
-    check(!(await p.locator('[data-mi-bloque]').count()) && (await p.locator('.rut-tuya').first().textContent()).includes('Tu rutina'), 'apagado: «Tu rutina», como siempre');
+    check((await p.locator('[data-mi-bloque="acaba"]').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false)) && (await p.locator('.rut-tuya').first().textContent()).includes('Tu rutina'), 'encendido para todos: en «Tu rutina», su bloque, que acaba');
     await ctx.close();
   }
   // elegir otro bloque con otra rutina

@@ -57,7 +57,7 @@ console.log('\nQué se dice en cada momento');
     && resultadoCodigo({ ok: false, error: 'seguimiento' }).ok === false && /no vale/.test(resultadoCodigo(null).texto), 'al usar un código: qué ha pasado y, si sigue pagando lo suyo, que lo sepa');
   const todo = JSON.stringify([Object.values(TEXTOS_DOS), Object.values(TEXTOS_REGALO)].flat().map((x) => (typeof x === 'function' ? x({ ...r, otra: 'Marta Ruiz', caduca: '2027-01-18', estado: 'dentro' }) : x)));
   check(!/\u2014|undefined|null|NaN/.test(todo) && !/€/.test(todo), 'ninguna frase sale a medias, ni con precios (se compra en la web)');
-  check(APAGADO.has('dos_regalo'), 'apagado hasta que la web los venda');
+  check(!APAGADO.has('dos_regalo'), 'encendido (Pelayo, 27/12/2026)');
 }
 
 console.log('\nLa demo hace lo mismo que la base');

@@ -31,7 +31,7 @@ check(/para y habla con tu médico/.test(respuestaDe('dolor').r) && /La app no v
 
 console.log('\nLo apagado hasta que Pelayo lo vea');
 // (1.0.5, punto 9) y la carrera por su cuenta, hasta después del lanzamiento
-check(APAGADO.size === 8 && ['molestia_sigue', 'molestia_frena', 'carrera_esencial', 'bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60', 'dos_regalo'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
+check(APAGADO.size === 3 && ['bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60', 'dos_regalo'].every((k) => encendido(k)) && ['molestia_sigue', 'molestia_frena', 'carrera_esencial'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
   && ['dias_mas', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja', 'referencia',
     'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'mas_ligero', 'sesiones_cortas', 'arbol_tecnica', 'descarga_ofrecida', 'temporada_corta',
     'salud_nueva', 'lecciones_momento', 'checkin_responde', 'notas_lunes', 'dia_a_dia', 'enfermo', 'salud_al_dia', 'alarma', 'suave', 'dos_duras', 'variante', 'kilos_partida', 'medico',

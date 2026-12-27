@@ -1,4 +1,6 @@
-// Textos legales. BORRADOR revisable por Pelayo; datos del responsable completados el 26/10/2026.
+// Textos legales. Datos del responsable completados el 26/10/2026; el contacto, el correo público, desde el 27/12/2026 (Pelayo, 23:30:
+// «mis datos son Pelayo Fernández Cidón y ese es mi correo de contacto»). Cambia a quién escribir, no lo que se hace con los datos: sin
+// versión nueva ni aviso.
 // (v0.59) 2026-12.1: lo de la migración 037 (cómo lo has notado, recordatorios y vídeos modelo). Sin la 037, la app usa la
 // 2026-12 (la base aún no admite revisiones): ver api.versionLegal()
 // (v0.60) 2026-12.2: las respuestas en vídeo (la revisión grabada y la cámara de delante), exportar en el móvil, difuminar la
@@ -313,7 +315,7 @@
 export * from './legal-version.js';
 
 export const PRIVACIDAD = [
-  ['Quién trata tus datos', 'Pelayo Fernández Cidón (FBE Coaching Online), NIF 71777712W, calle Fernández de los Ríos 63, 2.º D, 28015 Madrid. Contacto para privacidad: pelayoplcoaching@gmail.com.'],
+  ['Quién trata tus datos', 'Pelayo Fernández Cidón (FBE Coaching Online), NIF 71777712W, calle Fernández de los Ríos 63, 2.º D, 28015 Madrid. Contacto para privacidad: pelayofbe@fuerzabasadaenevidencia.com.'],
   ['Para qué', 'Para prestarte la asesoría de entrenamiento y nutrición que has contratado: programar tus entrenamientos, ver lo que registras y ajustar el plan según tu evolución.'],
   ['Qué datos', 'Tu nombre y email; lo que registras al entrenar (cargas, repeticiones, esfuerzo); los datos de tus cobros (servicio, precio, periodos, importes, fechas y forma de pago), que lleva tu coach para la facturación (tú ves en la app hasta cuándo tienes pagado y si queda algo pendiente); las tareas que te pone tu coach y lo que contestas al hacerlas; tus vídeos de técnica, con la serie que se ve en cada uno y la corrección de tu coach (abajo); el día en que te das de baja, si llega; y, si das tu consentimiento, datos de salud: peso, medidas, sueño, frecuencia cardiaca (también el tiempo en cada zona de pulso de tus cardios), molestias, ánimo y adherencia a la alimentación; y, si lo activas en la app de iPhone, tu VO2max, el día de tu ciclo y si estás en la perimenopausia o en la menopausia.'],
   ['Base legal', 'El contrato de asesoría para los datos de cuenta y entrenamiento, y tu consentimiento explícito para los datos de salud (art. 9.2.a RGPD). Puedes retirarlo cuando quieras desde tu perfil; lo ya tratado sigue siendo lícito.'],

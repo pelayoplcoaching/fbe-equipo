@@ -15,7 +15,7 @@ const C = { experiencia: '1_3', dias_semana: 3, minutos_sesion: 60, lugar: 'gimn
 const G = { ahora: 'si', tecnica: 'si', barra: 'si', prioridad: 'equilibrado', otro: 'no', mayor: 'no' };
 
 console.log('Apagado hasta que Pelayo lo vea');
-check(['bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60'].every((k) => APAGADO.has(k) && !encendido(k) && REVISAR_POR[k]?.que), 'las cuatro claves, apagadas y con su ficha en el panel');
+check(['bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60'].every((k) => !APAGADO.has(k) && encendido(k) && REVISAR_POR[k]?.que), 'las cuatro claves, encendidas (Pelayo, 27/12/2026) y con su ficha en el panel');
 
 console.log('En qué bloque está');
 const ini = '2027-01-11';
@@ -84,8 +84,9 @@ const src = readFileSync(new URL('../web/src/logica/bloques-esencial.js', import
 check(!/medicaci|semaglut|tirzepat|ozempic|GLP/i.test(src.replace(/\/\/.*$/gm, '')), 'no se nombra la medicación en ningún sitio (11a)');
 
 console.log('La edad por tramos');
+APAGADO.add('fuerza_45');
 check(preguntasGustos(C).some((q) => q.id === 'mayor') && !preguntasGustos(C).some((q) => q.id === 'edad') && limpiarGustos({ ...G, edad: '65' }, C).edad === undefined, 'apagada, la pregunta de siempre');
-fijarAjustes([{ clave: 'fuerza_45', encendido: true }]);
+APAGADO.delete('fuerza_45');
 const con = preguntasGustos(C);
 check(con.some((q) => q.id === 'edad') && !con.some((q) => q.id === 'mayor'), 'encendida, una pregunta en lugar de la otra');
 check(limpiarGustos({ ...G, mayor: undefined, edad: '60_64' }, C).mayor === 'si' && limpiarGustos({ ...G, edad: '45_59' }, C).mayor === 'no' && mayorDeTramo('65') === 'si', 'las reglas de los 60 siguen saliendo de «mayor»');

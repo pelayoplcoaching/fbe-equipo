@@ -1,4 +1,4 @@
-// (27/12/2026) FBE Esencial para dos y de regalo, en el navegador y con la demo («?previa=1»: está apagado). Tomás paga un plan para
+// (27/12/2026) FBE Esencial para dos y de regalo, en el navegador y con la demo («?previa=1», aunque está encendido desde el 27/12/2026). Tomás paga un plan para
 // dos: invita desde Hoy, manda el enlace, quita la invitación e invita otra vez; Andrés abre ese enlace con su cuenta iniciada y se
 // une con su historial. Rosa entrena de regalo y se le acaba. Y la tarjeta para imprimir (regalo.html), con su QR.
 //   Dentro de e2e.test.mjs:  const { probarDosEsencial } = await import('./e2e-dos-esencial.mjs'); await probarDosEsencial({ navegador, check });
@@ -23,8 +23,7 @@ export async function probarDosEsencial({ navegador, check, base = 'http://local
   {
     const ctx = await contexto();
     const p = await abrir(ctx, '?demo=esencial&como=tomas');
-    await p.waitForTimeout(1200);
-    check(!(await p.locator('[data-dos]').count()), 'apagado: en Hoy, nada nuevo');
+    check(await p.locator('[data-dos]').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false), 'encendido para todos: en Hoy, «Tu plan para dos»');
     await ctx.close();
   }
   {
