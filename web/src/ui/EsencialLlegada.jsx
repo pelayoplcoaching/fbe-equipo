@@ -15,6 +15,7 @@ import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, MINUTOS } from '../logica/cu
 import { recomendar, textoMaterial } from '../logica/esencial-catalogo.js';
 import { PASOS_LLEGADA, faltaEnPaso, preguntasDeGustos, planDeLlegada, limpiarRespuestas, datosDePlan, llegadaPendiente, guardarLlegada } from '../logica/esencial-llegada.js';
 import { lunesDeInicio } from '../logica/compras-apple.js';
+import { inicioEnWeb, TEXTO_GUARDADO } from '../logica/plan-navegador.js';
 import { fechaMadrid } from '../logica/fechas.js';
 import { fechaLarga } from '../logica/esencial-alta.js';
 import { imagenPasoCuestionario, imagenObjetivo, anadirImagenes } from '../logica/imagenes.js';
@@ -202,10 +203,11 @@ const CADA_SEMANA = [
   ['editar', 'Apuntas cada serie: kilos, repeticiones y cuántas te sobraban.'],
   ['progreso', 'Con eso, te prepara la semana siguiente, con mis reglas de progresión y los cuatro frenos.'],
 ];
-// respuestas: las de las preguntas; alCuenta: crear la cuenta; alCambiar: volver a las preguntas
-export function PlanListo({ respuestas, alCuenta, alCambiar }) {
+// respuestas: las de las preguntas; alCuenta: crear la cuenta; alCambiar: volver a las preguntas; reserva: (27/12/2026, en el
+// navegador) la página donde se reserva, en lugar de crear la cuenta aquí
+export function PlanListo({ respuestas, alCuenta, alCambiar, reserva = null }) {
   const [plan] = useState(() => planDeLlegada(respuestas, recomendar));
-  const inicio = inicioPlan();
+  const inicio = reserva ? inicioEnWeb(fechaMadrid()) : inicioPlan();
   // (lo que ha visto se guarda en su iPhone: para «Tu plan te espera», la cabecera de los planes y, al pagar, su cuestionario
   // y su rutina)
   useEffect(() => { if (plan) guardarLlegada({ respuestas, ...datosDePlan(plan, textoMaterial), usada: false }); }, []);
@@ -259,7 +261,12 @@ export function PlanListo({ respuestas, alCuenta, alCambiar }) {
         </div>
       </section>
       <p class="peq secundario lle-salud"><span class="lle-tu-plan-i"><Icono n="escudo" width="16" height="16" /></span> Las preguntas de salud van después, con tu permiso. Si con ellas cambia algo, la app te lo dice.</p>
-      <button type="button" class="btn btn-primario btn-grande" onClick={() => { vibrar('toque'); alCuenta(); }}>Crear mi cuenta y guardar mi plan</button>
+      {reserva ? (
+        <>
+          <a class="btn btn-primario btn-grande" href={reserva}>Ver FBE Esencial y reservar</a>
+          <p class="mini terciario">{TEXTO_GUARDADO}</p>
+        </>
+      ) : <button type="button" class="btn btn-primario btn-grande" onClick={() => { vibrar('toque'); alCuenta(); }}>Crear mi cuenta y guardar mi plan</button>}
       <button type="button" class="btn-texto" onClick={alCambiar}><Icono n="atras" /> Cambiar mis respuestas</button>
     </section>
   );

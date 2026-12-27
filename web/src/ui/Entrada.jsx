@@ -20,8 +20,9 @@ import { useBarraDeNoche } from './barra-color.js';
 import { CieloHora } from './Cielo.jsx';
 import { CORREO_CONTACTO, SIN_CUENTA_ANDROID } from '../logica/esencial.js';
 import { invitacionDelEnlace, CLAVE_ALGUNA_VEZ, TextoPrivacidad } from './Acceso.jsx';
-import { pluginNativo, esAppAndroid } from './nativo.js';
+import { pluginNativo, esApp, esAppAndroid } from './nativo.js';
 import { leerLlegada, llegadaPendiente, resumenPlan } from '../logica/esencial-llegada.js';
+import { pidePlan, URL_ESENCIAL } from '../logica/plan-navegador.js';
 // (FBE Esencial en el App Store) la pantalla de los planes, en su trozo (solo la app de iPhone con la compra de Apple)
 const PlanesEsencial = perezoso(() => import('./EsencialCompra.jsx'), 'PlanesEsencial', { mientras: null });
 // (La llegada a FBE Esencial, 16/12/2026) la portada, las cuatro preguntas y «Tu plan está listo», en su trozo
@@ -247,7 +248,9 @@ export function Acceso() {
   // app si la compra está abierta, nada (un instante): así no asoma el formulario de entrar.
   const [llegada, setLlegada] = useState(leerLlegada);
   const llegadaPosible = !enlace && !quien && conComprasApple() && (modo !== 'demo' || probarLlegada()) && (!algunaVez() || llegadaPendiente(llegada));
-  const [vista, setVista] = useState(enlace ? 'activar' : llegadaPosible ? 'cargando' : 'entrar'); // entrar | activar | recuperar | esencial | portada | preguntas | plan
+  // (27/12/2026, apagado) «Tu plan antes de reservar»: desde la web, con «?miplan», las preguntas y su plan sin crear cuenta
+  const [planWeb] = useState(() => !enlace && pidePlan(location.search, { demo: modo === 'demo', app: esApp() }));
+  const [vista, setVista] = useState(enlace ? 'activar' : planWeb ? 'preguntas' : llegadaPosible ? 'cargando' : 'entrar'); // entrar | activar | recuperar | esencial | portada | preguntas | plan
   const [respuestas, setRespuestas] = useState(() => llegada?.respuestas || null);
   useEffect(() => {
     if (vista !== 'cargando') return;
@@ -284,9 +287,9 @@ export function Acceso() {
       {vista === 'cargando' && <div class="lle-cargando" aria-busy="true" />}
       {vista === 'portada' && <PortadaEsencial llegada={llegada} alEmpezar={() => setVista('preguntas')} alSeguir={() => setVista('esencial')}
         alEntrar={() => { setError(null); setVista('entrar'); }} alActivar={irActivar} />}
-      {vista === 'preguntas' && <PreguntasLlegada inicial={respuestas} alVolver={() => setVista('portada')}
+      {vista === 'preguntas' && <PreguntasLlegada inicial={respuestas} alVolver={() => { if (!planWeb) setVista('portada'); else if (modo === 'demo') setVista('entrar'); else location.assign(URL_ESENCIAL); }}
         alListo={(r) => { setRespuestas(r); setVista('plan'); }} />}
-      {vista === 'plan' && respuestas && <PlanListo respuestas={respuestas} alCuenta={() => { setLlegada(leerLlegada()); setVista('esencial'); }} alCambiar={() => setVista('preguntas')} />}
+      {vista === 'plan' && respuestas && <PlanListo respuestas={respuestas} reserva={planWeb ? URL_ESENCIAL : null} alCuenta={() => { setLlegada(leerLlegada()); setVista('esencial'); }} alCambiar={() => setVista('preguntas')} />}
       {vista === 'entrar' && (
         <>
           {/* (FBE Esencial en el App Store) sin cuenta: empezar con FBE Esencial (crear la cuenta y elegir el plan) */}

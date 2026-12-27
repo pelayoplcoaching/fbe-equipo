@@ -7784,6 +7784,9 @@ cerrarParte();
 if (parte('FBE Esencial: la llegada en la app')) try {
   const { probarEsencialLlegada } = await import('./e2e-esencial-llegada.mjs');
   await probarEsencialLlegada({ navegador, check });
+  // (27/12/2026) y las seis mejoras: su plan antes de reservar en el navegador y traer sus pesos de otra app (apagadas)
+  const { probarEsencialSeis } = await import('./e2e-esencial-seis.mjs');
+  await probarEsencialSeis({ navegador, check });
 } catch (e) {
   fallos++;
   console.log('  ✗ la llegada a FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));

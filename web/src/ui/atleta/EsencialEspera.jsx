@@ -28,6 +28,8 @@ import { PictoFila, MusculoFila, EnLugarDe, AltContenido } from './FilaCambiable
 
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const PasoAvisos = perezoso(() => import('./Esencial.jsx'), 'PasoAvisos', { mientras: null });
+// (27/12/2026, clave 'traer_pesos') sus pesos, de la app en la que apuntaba antes
+const HojaTraerPesos = perezoso(() => import('./EsencialTraerPesos.jsx'), 'default', { mientras: null });
 const FichaEjercicio = perezoso(() => import('../FichaEjercicio.jsx'), 'FichaEjercicio', { mientras: null });
 // (v0.260, C5) su plan B (ui/atleta/EsencialConstancia.jsx)
 const PlanB = perezoso(() => import('./EsencialConstancia.jsx'), 'PlanB', { mientras: null });
@@ -509,7 +511,9 @@ export function HojaPrimerDia({ primeras = true, alCerrar }) {
 export function HojaKilos({ lista = [], alCerrar }) {
   const { backend, atleta, aviso } = useApp();
   const guardados = useCarga(() => datos.kilosPartida(backend, atleta.id), [atleta.id]);
+  const previa = usePrevia();
   const [k, setK] = useState(null);
+  const [traer, setTraer] = useState(false);
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
   const valores = k || Object.fromEntries(Object.entries(guardados.datos || {}).map(([id, v]) => [id, String(v).replace('.', ',')]));
@@ -528,6 +532,13 @@ export function HojaKilos({ lista = [], alCerrar }) {
       <div class="pila lun-kilos">
         <Arte id="esencial-kilos-partida" />
         <p class="secundario">Con cuántos kilos haces ahora cada ejercicio, para una serie de unas diez repeticiones. En la semana 1, «¿Qué peso pongo?» te lo recordará. Deja en blanco los que no hagas.</p>
+        {/* (27/12/2026, apagado) de la app en la que apuntaba antes: rellena estas casillas y él las guarda */}
+        {encendido('traer_pesos', previa) && filas.length > 0 && (
+          <div class="lun-extra">
+            <span class="peq">¿Los tienes apuntados en otra app?{previa && !encendido('traer_pesos') ? ' (borrador)' : ''}</span>
+            <button type="button" class="btn btn-peq" onClick={() => setTraer(true)}>Traerlos</button>
+          </div>
+        )}
         <div class="lun-filas" role="list">
           {filas.map((x) => (
             <label key={x.ejercicio.id} role="listitem" class="lun-fila lun-fila-c">
@@ -539,6 +550,11 @@ export function HojaKilos({ lista = [], alCerrar }) {
         {error && <p class="error" role="alert">{error}</p>}
         <button type="button" class="btn btn-primario" disabled={ocupado} onClick={guardarlo}><Icono n="guardar" /> Guardar</button>
       </div>
+      {traer && <HojaTraerPesos ejercicios={filas.map((x) => ({ id: x.ejercicio.id, nombre: x.ejercicio.nombre }))} alCerrar={() => setTraer(false)}
+        alPoner={(nuevos) => {
+          setK({ ...valores, ...Object.fromEntries(Object.entries(nuevos).map(([id, kg]) => [id, String(kg).replace('.', ',')])) });
+          setTraer(false); aviso('Pesos puestos: repásalos y guarda');
+        }} />}
     </Hoja>
   );
 }

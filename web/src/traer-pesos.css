@@ -1,0 +1,6 @@
+/* (27/12/2026, las seis mejoras de FBE Esencial, 6) <<Traer mis pesos de otra app>> (ui/atleta/EsencialTraerPesos.jsx). Clases
+   propias (tra-): con las de espera.css, sus estilos se irian a lo que se descarga al abrir. Solo tokens; nada se mueve. */
+.tra-hoja { min-width: 0; }
+.tra-lista { display: grid; gap: var(--esp-6); }
+.tra-fila { display: grid; gap: var(--esp-6); min-width: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); overflow-wrap: anywhere; }
+.tra-cual { max-width: 100%; }

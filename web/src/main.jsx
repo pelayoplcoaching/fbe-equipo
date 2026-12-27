@@ -48,6 +48,7 @@ import './ayuda.css';
 import './cerca.css';
 import './vida.css';
 import './espera.css';
+import './traer-pesos.css';
 import './panel-esencial.css';
 import './comida.css';
 import './nutricion-motor.css';
