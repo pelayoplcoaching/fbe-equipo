@@ -9,6 +9,7 @@ import { esPorSuCuenta } from '../logica/esencial.js';
 import { conEntrenamiento } from '../logica/nivel.js';
 import * as T from '../logica/tension.js';
 import * as A from '../datos/api-tension.js';
+import { Arte } from './atleta/EsencialArte.jsx';
 
 const DIAS_CARGA = 400;
 const conAnio = (f, hoy) => (String(f).slice(0, 4) === hoy.slice(0, 4) ? fmtCorta(f) : `${fmtCorta(f)} de ${String(f).slice(0, 4)}`);
@@ -97,7 +98,8 @@ function Analitica({ a, todas, sesiones, hoy, abierta = false, alTocar = null })
 }
 
 // ---------------------------------------------------------------- apuntar (y cambiar o borrar)
-function HojaToma({ atletaId, toma = null, alCerrar }) {
+// (la imagen, solo en la primera toma: después se apunta a menudo y estorbaría)
+function HojaToma({ atletaId, toma = null, primera = false, alCerrar }) {
   const { backend, aviso } = useApp();
   const hoy = hoyISO();
   const [d, setD] = useState(() => (toma ? { fecha: toma.fecha, hora: T.horaTxt(toma), sistolica: String(toma.sistolica), diastolica: String(toma.diastolica), pulso: toma.pulso ?? '', nota: toma.nota || '' }
@@ -115,6 +117,7 @@ function HojaToma({ atletaId, toma = null, alCerrar }) {
   return (
     <Hoja titulo={toma ? 'Tu toma' : 'Apuntar tensión'} alCerrar={() => alCerrar(false)} ancho={520}>
       <form class="pila" onSubmit={guardar} data-tya="toma">
+        {primera && !toma && <Arte id="esencial-tension-toma" />}
         <div class="tya-tres">
           <div class="campo"><label for="tya-alta">Alta</label><input id="tya-alta" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} aria-describedby="tya-uni" value={d.sistolica} onInput={pon('sistolica')} /></div>
           <div class="campo"><label for="tya-baja">Baja</label><input id="tya-baja" class="entrada num" inputMode="numeric" autocomplete="off" maxLength={3} aria-describedby="tya-uni" value={d.diastolica} onInput={pon('diastolica')} /></div>
@@ -153,6 +156,7 @@ function HojaAnalitica({ atletaId, analitica = null, alCerrar }) {
   return (
     <Hoja titulo={analitica ? 'Tu analítica' : 'Apuntar analítica'} alCerrar={() => alCerrar(false)} ancho={620}>
       <form class="pila" onSubmit={guardar} data-tya="analitica">
+        {!analitica && <Arte id="esencial-analitica" />}
         <div class="campo"><label for="tya-adia">Día de la extracción</label><input id="tya-adia" class="entrada" type="date" required max={hoy} value={fecha} onInput={(e) => { setFecha(e.currentTarget.value); setError(null); }} /></div>
         <div class="pila-xs">
           <span class="etq" id="tya-anadir">Añade lo que quieras guardar</span>
@@ -224,6 +228,7 @@ function HojaQuien({ atletaId, quien, permiso, cuantos, alCerrar }) {
   return (
     <Hoja titulo="Quién lo ve" alCerrar={() => alCerrar(cambio)} ancho={520}>
       <div class="pila" data-tya="quien">
+        <Arte id="esencial-quien-lo-ve" />
         <p class="peq">Lo ves solo tú{ve ? ` y ${quien}` : ''}. {T.QUE_HACE}</p>
         <Ensenar quien={quien} si={ve} alCambiar={cambiar} disabled={ocupado} />
         {error && <p class="error" role="alert">{error}</p>}
@@ -265,6 +270,7 @@ function HojaMedico({ d, atleta, alCerrar }) {
   return (
     <Hoja titulo="Hoja para tu médico" alCerrar={() => alCerrar(false)} ancho={620}>
       <div class="pila" data-tya="hoja">
+        <Arte id="esencial-informe-medico" />
         <p class="secundario peq">Tu tensión, tus analíticas y tu entreno en una hoja, para enseñarla en la consulta. Se hace en tu móvil y solo sale si la compartes tú.</p>
         <div class="campo"><label for="tya-nombre">Tu nombre (si quieres; no se guarda)</label><input id="tya-nombre" class="entrada" autocomplete="name" maxLength={80} value={nombre} onInput={(e) => setNombre(e.currentTarget.value)} /></div>
         <pre class="tya-hoja mini" tabIndex={0} aria-label="Lo que lleva la hoja">{texto}</pre>
@@ -311,11 +317,12 @@ export function TensionProgreso() {
         {d.permiso && <button type="button" class="btn-texto" onClick={() => setHoja({ que: 'quien' })}>Quién lo ve</button>}</div>
       <div class="panel panel-pad pila">
         {!d.permiso ? (
-          <><p class="peq">Si te tomas la tensión o te haces una analítica, apúntala aquí. La verás junto a tu entreno y podrás sacar una hoja para tu médico.</p>
+          <><Arte id="esencial-tension-analiticas" />
+            <p class="peq">Si te tomas la tensión o te haces una analítica, apúntala aquí. La verás junto a tu entreno y podrás sacar una hoja para tu médico.</p>
             <button type="button" class="btn btn-peq tya-mas" onClick={() => setHoja({ que: 'empezar' })}>Empezar</button></>
         ) : (
           <>
-            {!algo && <p class="peq secundario">Aún no has apuntado nada.</p>}
+            {!algo && <><Arte id="esencial-tension-entreno" /><p class="peq secundario">Aún no has apuntado nada.</p></>}
             <span class="fila-envolver"><button type="button" class="btn btn-peq" onClick={() => setHoja({ que: 'toma' })}><Icono n="mas" /> Tensión</button>
               <button type="button" class="btn btn-peq" onClick={() => setHoja({ que: 'analitica' })}><Icono n="mas" /> Analítica</button>
               {algo > 0 && <button type="button" class="btn btn-peq" onClick={() => setHoja({ que: 'hoja' })}><Icono n="documento" /> Hoja para tu médico</button>}</span>
@@ -326,7 +333,7 @@ export function TensionProgreso() {
       </div>
       {hoja?.que === 'empezar' && <HojaEmpezar atletaId={atleta.id} quien={quien} alCerrar={cerrar} />}
       {hoja?.que === 'quien' && <HojaQuien atletaId={atleta.id} quien={quien} permiso={d.permiso} cuantos={algo} alCerrar={cerrar} />}
-      {hoja?.que === 'toma' && <HojaToma atletaId={atleta.id} toma={hoja.x || null} alCerrar={cerrar} />}
+      {hoja?.que === 'toma' && <HojaToma atletaId={atleta.id} toma={hoja.x || null} primera={!d.tomas.length} alCerrar={cerrar} />}
       {hoja?.que === 'analitica' && <HojaAnalitica atletaId={atleta.id} analitica={hoja.x || null} alCerrar={cerrar} />}
       {hoja?.que === 'hoja' && <HojaMedico d={d} atleta={atleta} alCerrar={cerrar} />}
     </section>

@@ -100,4 +100,8 @@ export const ARTE = [
   // (18/12/2026) las de la 1.0.5 que faltaban y la del pago en pausa: «Tu primer mes» y «Tu año» (antes de pagar, en
   // EsencialCerca.jsx), «Tu grupo» (miniatura) y la tarjeta de pago en pausa (Esencial.jsx)
   'esencial-primer-mes', 'esencial-anio', 'esencial-grupo-salida', 'esencial-pago-pausa',
+  // (27/12/2026) «Tu tensión y tus analíticas» (ui/TensionAnaliticas.jsx, en las dos apps) y «Traer mis pesos de otra app»
+  // (EsencialTraerPesos.jsx)
+  'esencial-tension-analiticas', 'esencial-tension-entreno', 'esencial-tension-toma', 'esencial-analitica', 'esencial-quien-lo-ve',
+  'esencial-traer-pesos', 'esencial-traer-pesos-lista', 'esencial-traer-pesos-nada', 'esencial-una-o-dos',
 ];

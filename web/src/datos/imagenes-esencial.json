@@ -1678,5 +1678,113 @@
       "1080": "imagenes/esencial/esencial-pago-pausa-1080.86787645.webp"
     },
     "color": "#30225b"
+  },
+  "esencial-analitica": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-analitica-240.4d63e46e.webp",
+      "720": "imagenes/esencial/esencial-analitica-720.a7d4c351.webp",
+      "1080": "imagenes/esencial/esencial-analitica-1080.1eb2a9f9.webp"
+    },
+    "color": "#40316b"
+  },
+  "esencial-quien-lo-ve": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-quien-lo-ve-240.7014af4e.webp",
+      "720": "imagenes/esencial/esencial-quien-lo-ve-720.799884aa.webp",
+      "1080": "imagenes/esencial/esencial-quien-lo-ve-1080.4d442cda.webp"
+    },
+    "color": "#3e3166"
+  },
+  "esencial-tension-analiticas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-tension-analiticas-240.4962efd0.webp",
+      "720": "imagenes/esencial/esencial-tension-analiticas-720.205fa91c.webp",
+      "1080": "imagenes/esencial/esencial-tension-analiticas-1080.e52ecac3.webp"
+    },
+    "color": "#503a6e"
+  },
+  "esencial-tension-entreno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-tension-entreno-240.a02ccaa6.webp",
+      "720": "imagenes/esencial/esencial-tension-entreno-720.62c9e7e1.webp",
+      "1080": "imagenes/esencial/esencial-tension-entreno-1080.cb1a8171.webp"
+    },
+    "color": "#32245c"
+  },
+  "esencial-tension-toma": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-tension-toma-240.a5c40c17.webp",
+      "720": "imagenes/esencial/esencial-tension-toma-720.c14ef0a4.webp",
+      "1080": "imagenes/esencial/esencial-tension-toma-1080.144cd6d6.webp"
+    },
+    "color": "#3b2e63"
+  },
+  "esencial-traer-pesos-lista": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-traer-pesos-lista-240.f24922e5.webp",
+      "720": "imagenes/esencial/esencial-traer-pesos-lista-720.686ed25e.webp",
+      "1080": "imagenes/esencial/esencial-traer-pesos-lista-1080.f96299d6.webp"
+    },
+    "color": "#332759"
+  },
+  "esencial-traer-pesos-nada": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-traer-pesos-nada-240.9deba50d.webp",
+      "720": "imagenes/esencial/esencial-traer-pesos-nada-720.2f76e0b2.webp",
+      "1080": "imagenes/esencial/esencial-traer-pesos-nada-1080.30dec0fb.webp"
+    },
+    "color": "#493669"
+  },
+  "esencial-traer-pesos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-traer-pesos-240.25412282.webp",
+      "720": "imagenes/esencial/esencial-traer-pesos-720.232ddd49.webp",
+      "1080": "imagenes/esencial/esencial-traer-pesos-1080.a813f95e.webp"
+    },
+    "color": "#3c3061"
+  },
+  "esencial-una-o-dos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-una-o-dos-240.dc4e8561.webp",
+      "720": "imagenes/esencial/esencial-una-o-dos-720.e4fbdd16.webp",
+      "1080": "imagenes/esencial/esencial-una-o-dos-1080.e997f4f4.webp"
+    },
+    "color": "#362757"
   }
 }

@@ -5,6 +5,7 @@
 // en logica/importar-historial.js. En su trozo: solo lo descarga quien lo abre. Estilos: traer-pesos.css (tra-*).
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { Hoja, Icono, Segmentos } from '../comunes.jsx';
+import { Arte } from './EsencialArte.jsx';
 import { hoyISO } from '../../logica/fechas.js';
 import { leerHistorial, porEjercicio, emparejar, textoDe, ERRORES, TOPE_BYTES } from '../../logica/importar-historial.js';
 
@@ -55,6 +56,7 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
         <input ref={entrada} type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values" hidden aria-label="El archivo de tu otra app" onChange={elegido} />
         {!leido || leido.error ? (
           <>
+            <Arte id="esencial-traer-pesos" />
             <p>Si apuntabas tus entrenos en otra app, elige el archivo que exporta. Busco en él los ejercicios de tu rutina y te propongo con cuántos kilos empezar.</p>
             <p class="peq secundario">El archivo suele estar en los ajustes de esa app, en «Exportar datos» o «Export data». Elige el formato CSV y guárdalo en tu móvil.</p>
             <p class="peq secundario"><Icono n="escudo" width="16" height="16" /> El archivo se lee en tu móvil y no se manda a ningún sitio. Solo se guardan los kilos que tú confirmes.</p>
@@ -63,6 +65,8 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
           </>
         ) : (
           <>
+            {/* (si además pregunta por las mancuernas, solo la de la pregunta: dos seguidas esconden la lista) */}
+            {!preguntaPar && <Arte id={filas.some((x) => x.de) ? 'esencial-traer-pesos-lista' : 'esencial-traer-pesos-nada'} />}
             <p role="status">{puestos.length || filas.some((x) => x.de)
               ? `He encontrado ${filas.filter((x) => x.de).length} de los ${filas.length} ejercicios de tu rutina. Mira de dónde sale cada peso y marca los que quieras.`
               : 'No encuentro ninguno de los ejercicios de tu rutina en ese archivo. Puedes poner tus kilos a mano.'}</p>
@@ -72,6 +76,7 @@ export default function HojaTraerPesos({ ejercicios = [], alPoner, alCerrar }) {
             )}
             {preguntaPar && (
               <div class="campo"><span class="etq">Con dos mancuernas, ¿qué peso apuntabas?</span>
+                <Arte id="esencial-una-o-dos" />
                 <Segmentos etiqueta="Peso con dos mancuernas" opciones={[['una', 'El de una'], ['dos', 'La suma']]} valor={mancuernas} alCambiar={(v) => { if (v) setMancuernas(v); }} />
                 <span class="mini secundario">Aquí se apunta el de una.</span></div>
             )}

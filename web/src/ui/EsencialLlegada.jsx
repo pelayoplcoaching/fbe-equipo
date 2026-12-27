@@ -263,6 +263,7 @@ export function PlanListo({ respuestas, alCuenta, alCambiar, reserva = null }) {
       <p class="peq secundario lle-salud"><span class="lle-tu-plan-i"><Icono n="escudo" width="16" height="16" /></span> Las preguntas de salud van después, con tu permiso. Si con ellas cambia algo, la app te lo dice.</p>
       {reserva ? (
         <>
+          {hayImagen('esencial-plan-guardado') && <span class="lle-franja"><Imagen id="esencial-plan-guardado" clase="lle-franja-img" tamanos="(min-width: 700px) 480px, 92vw" /></span>}
           <a class="btn btn-primario btn-grande" href={reserva}>Ver FBE Esencial y reservar</a>
           <p class="mini terciario">{TEXTO_GUARDADO}</p>
         </>

@@ -62,6 +62,7 @@ export async function probarTension({ navegador, check, base = 'http://localhost
   await aCuerpo();
   const s = seccion();
   check((await s.getAttribute('data-tension')) === 'no' && !(await s.getByRole('button', { name: 'Tensión', exact: true }).count()), 'en Progreso › Cuerpo, solo «Empezar» hasta que da su permiso');
+  check((await s.locator('img[data-imagen=esencial-tension-analiticas]').count()) === 1, 'con su imagen en la tarjeta');
   await s.getByRole('button', { name: 'Empezar' }).click();
   let h = p.locator('[data-tya=empezar]');
   await h.waitFor();
@@ -73,6 +74,7 @@ export async function probarTension({ navegador, check, base = 'http://localhost
 
   await s.getByRole('button', { name: 'Tensión', exact: true }).click();
   h = p.locator('[data-tya=toma]');
+  check(await hasta(async () => (await h.locator('img[data-imagen=esencial-tension-toma]').count()) === 1), 'la primera toma, con la imagen del tensiómetro');
   await h.getByLabel('Alta').fill('12'); await h.getByLabel('Baja').fill('8');
   await h.getByRole('button', { name: 'Guardar' }).click();
   check(/120 y 80/.test(await h.getByRole('alert').innerText()), '«12 y 8» se caza: en mmHg es 120 y 80');
@@ -81,6 +83,11 @@ export async function probarTension({ navegador, check, base = 'http://localhost
   await h.getByRole('button', { name: 'Guardar' }).click();
   await h.waitFor({ state: 'detached' });
   check(await hasta(async () => /128\/79/.test(await s.innerText()) && (await s.locator('.tya-toma').count()) === 1 && (await s.locator('.tya-ses').count()) >= 12), 'sale en la lista y en la gráfica, con sus sesiones de cada semana debajo');
+  await s.getByRole('button', { name: 'Tensión', exact: true }).click();
+  await h.getByLabel('Alta').waitFor();
+  check(!(await h.locator('img').count()), 'desde la segunda, sin imagen: las casillas, a mano');
+  await p.keyboard.press('Escape');
+  await h.waitFor({ state: 'detached' });
 
   await s.getByRole('button', { name: 'Analítica', exact: true }).click();
   h = p.locator('[data-tya=analitica]');

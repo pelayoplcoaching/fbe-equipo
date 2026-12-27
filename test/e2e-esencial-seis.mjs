@@ -50,6 +50,7 @@ export async function probarEsencialSeis({ navegador, check, base = 'http://loca
     check((await a.count()) === 1 && (await a.getAttribute('href')) === 'https://fuerzabasadaenevidencia.com/esencial' && !(await plan.getByRole('button', { name: /Crear mi cuenta/ }).count()),
       'su rutina y el botón a la página de FBE Esencial (sin nada suyo en la dirección), en lugar de crear la cuenta');
     check(/se queda guardado en este navegador/.test(await plan.textContent()) && /salud van después/.test(await plan.textContent()), 'dice dónde se queda y que lo de salud va después');
+    check((await plan.locator('img[data-imagen="esencial-plan-guardado"], .lle-franja img').count()) === 1, 'con la imagen del plan guardado');
     const g = await p.evaluate(() => JSON.parse(localStorage.getItem('fbe-llegada-esencial') || 'null'));
     check(!!g?.rutina && g.respuestas?.dias_semana === 3 && !g.usada, 'y queda guardado para su cuestionario');
     check(!(await desborda(p)), 'no se sale de la pantalla a 320 px');
@@ -73,6 +74,7 @@ export async function probarEsencialSeis({ navegador, check, base = 'http://loca
     const hoja = p.locator('[data-traer-pesos]');
     await hoja.waitFor();
     check(/no se manda a ningún sitio/.test(await hoja.textContent()), 'la hoja dice qué archivo es y que no sale del móvil');
+    check((await hoja.locator('img[data-imagen="esencial-traer-pesos"]').count()) === 1, 'con su imagen');
     await foto(p, 'traer-1');
     const subir = (texto, nombre = 'entrenos.csv') => hoja.locator('input[type="file"]').setInputFiles({ name: nombre, mimeType: 'text/csv', buffer: Buffer.from(texto) });
     await subir('esto no es\nuna tabla de entrenos');
@@ -113,6 +115,7 @@ export async function probarEsencialSeis({ navegador, check, base = 'http://loca
       const fm = lista.locator('[data-traido]').nth(con);
       await fm.waitFor({ timeout: 8000 });
       check(!(await fm.locator('input[type="checkbox"]').isChecked()) && (await fm.locator('input[type="checkbox"]').isDisabled()) && /Dime arriba/.test(await fm.textContent()), `con dos mancuernas (${de[con]}), primero pregunta qué peso apuntaba`);
+      check((await lista.locator('img').count()) === 1 && (await lista.locator('img[data-imagen="esencial-una-o-dos"]').count()) === 1, 'y solo la imagen de la pregunta: una o las dos');
       await foto(p, 'traer-4');
       await lista.getByRole('group', { name: 'Peso con dos mancuernas' }).getByRole('button', { name: 'La suma' }).click();
       check(/: 20 kg/.test(await fm.textContent()) && /40 kg entre las dos/.test(await fm.textContent()) && (await fm.locator('input[type="checkbox"]').isChecked()), 'si sumaba las dos, propone la mitad');

@@ -106,5 +106,17 @@
       "1080": "imagenes/cuestionario/cuestionario-tu-1080.0f7c32c5.webp"
     },
     "color": "#4f3b73"
+  },
+  "esencial-plan-guardado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/cuestionario/esencial-plan-guardado-240.75c03b4f.webp",
+      "720": "imagenes/cuestionario/esencial-plan-guardado-720.46392e37.webp",
+      "1080": "imagenes/cuestionario/esencial-plan-guardado-1080.23ac3f2a.webp"
+    },
+    "color": "#3d2d5d"
   }
 }
