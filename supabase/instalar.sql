@@ -53068,8 +53068,9 @@ create trigger atletas_aa_entra before update of perfil_id on public.atletas
   for each row when (old.perfil_id is null and new.perfil_id is not null and new.modalidad = 'por_su_cuenta') execute function fbe_privado.atleta_entra();
 
 -- Un código (del plan para dos o de un regalo) en la ficha de FBE Esencial que ya tiene, con su historial →
--- { ok, que: 'dos' | 'regalo', otra (sigue pagando otra suscripción suya), hasta } | { ok: false, error }
-create or replace function public.esencial_usar_codigo(p_codigo text) returns jsonb
+-- { ok, que: 'dos' | 'regalo', otra (sigue pagando otra suscripción suya), hasta } | { ok: false, error }. Con p_mirar, solo dice si vale
+-- (quien vuelve a abrir el enlace de su invitación, ya usada, no tiene que ver nada)
+create or replace function public.esencial_usar_codigo(p_codigo text, p_mirar boolean default false) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_uid uuid := auth.uid();
@@ -53091,13 +53092,17 @@ begin
    where i.codigo_hash = encode(sha256(convert_to(public.canon_codigo(p_codigo), 'UTF8')), 'hex') and i.usada_en is null and i.caduca_en > now()
      and a.perfil_id is null and a.modalidad = 'por_su_cuenta' for update of i;
   if not found then
-    insert into public.intentos_invitacion (perfil_id) values (v_uid);
+    -- (un código de verdad, usado o caducado, no cuenta como intento)
+    if not exists (select 1 from public.invitaciones i where i.codigo_hash = encode(sha256(convert_to(public.canon_codigo(p_codigo), 'UTF8')), 'hex')) then
+      insert into public.intentos_invitacion (perfil_id) values (v_uid);
+    end if;
     return jsonb_build_object('ok', false, 'error', 'codigo');
   end if;
 
   select * into v_s from public.stripe_suscripciones where segunda_id = v_inv.atleta_id and plan = 'dos' and estado = 'activa' for update;
   if v_s.id is not null then
     if v_s.atleta_id = v_yo.id then return jsonb_build_object('ok', false, 'error', 'propio'); end if;
+    if p_mirar then return jsonb_build_object('ok', true, 'que', 'dos'); end if;
     v_otra := exists (select 1 from public.stripe_suscripciones s where s.atleta_id = v_yo.id and s.estado in ('activa', 'impago') and not s.baja_al_final)
       or exists (select 1 from public.apple_suscripciones a where a.usuario_id = v_uid and a.estado in ('activa', 'en_gracia') and a.renueva and (a.caduca_en is null or a.caduca_en > now()));
     update public.stripe_suscripciones set segunda_id = v_yo.id, racha_en = null, actualizada_en = now() where id = v_s.id;  -- (el disparador pone su nivel y su estado)
@@ -53107,6 +53112,7 @@ begin
 
   select * into v_r from public.regalos where atleta_id = v_inv.atleta_id and canjeado_en is null and devuelto_en is null for update;
   if v_r.id is null then return jsonb_build_object('ok', false, 'error', 'codigo'); end if;
+  if p_mirar then return jsonb_build_object('ok', true, 'que', 'regalo'); end if;
   v_otra := fbe_privado.esencial_pagado(v_yo.id);
   -- (si ya tiene un regalo en marcha, este empieza cuando acabe el otro)
   v_desde := greatest(v_hoy + (8 - extract(isodow from v_hoy)::int),

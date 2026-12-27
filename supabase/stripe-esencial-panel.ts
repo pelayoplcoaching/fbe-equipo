@@ -57,7 +57,9 @@ var APAGADO = /* @__PURE__ */ new Set([
   "bloques",
   "fuerza_45",
   "potencia_60",
-  "equilibrio_60"
+  "equilibrio_60",
+  // (27/12/2026, las seis, 5) el plan para dos y el regalo: se enciende cuando la web los venda (pide la migración 158)
+  "dos_regalo"
 ]);
 var REMOTO = /* @__PURE__ */ new Map();
 var encendido = (clave, previa = false) => !!previa || !APAGADO.has(clave) || REMOTO.get(clave)?.encendido === true;

@@ -1082,7 +1082,7 @@ img.img-llega { opacity: 0; }
 .medalla-metal.tocada:not(.entra) { transform: perspective(380px) rotateY(calc(var(--mm-x, 0) * 16deg)) rotateX(calc(var(--mm-y, 0) * -13deg)) scale(1.05); transition-duration: var(--mov-instante); }
 .medalla-metal.tocada .mm-barrido { opacity: .9; animation: none !important; transform: translateX(calc(27px + var(--mm-x, 0) * 44px)); }
 @media (prefers-reduced-motion: no-preference) {
-  .logros-lista .medalla-metal:not(.fantasma):not(.brilla):not(.tocada) .mm-barrido, .logro .medalla-metal:not(.fantasma):not(.brilla):not(.tocada) .mm-barrido { animation: mm-barrido 1.3s cubic-bezier(.4, 0, .2, 1) .5s both; }
+  .logro .medalla-metal:not(.fantasma):not(.brilla):not(.tocada) .mm-barrido { animation: mm-barrido 1.3s cubic-bezier(.4, 0, .2, 1) .5s both; }
 }
 @media (prefers-reduced-motion: reduce) { .medalla-metal.tocada:not(.entra) { transform: none; } }
 
@@ -1573,7 +1573,7 @@ body { font-kerning: normal; font-optical-sizing: auto; }
    controles; con translate y scale, que no pisan sus transform. A media entrada ya están en su sitio. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .post-foto-boton, .galeria-pista, .receta-foto.vacia, .logros-lista .medalla-metal:not(.entra) { animation: entra-al-ver linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .post-foto-boton, .galeria-pista, .receta-foto.vacia { animation: entra-al-ver linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   }
 }
 @keyframes entra-al-ver { from { opacity: .2; translate: 0 22px; scale: .96; } }

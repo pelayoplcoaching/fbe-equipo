@@ -283,7 +283,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dia .detalle { font-size: var(--letra-13); color: var(--tinta-2); }
 .nota-coach { display: grid; grid-template-columns: 22px 1fr; gap: var(--esp-10); padding: var(--esp-12) var(--esp-14); border-radius: var(--r-s); background: var(--morado-suave); color: var(--tinta); font-size: var(--letra-14-5); }
 /* (27/12/2026) un aviso sin icono (la semana suave que se ofrece): lo suyo, a todo el ancho; antes caia en la columna del icono, letra a letra */
-.nota-coach > :only-child { grid-column: 1 / -1; }
+.nota-coach > :only-child, .platos-botones > :only-child { grid-column: 1 / -1; }
 .nota-coach svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); margin-top: 1px; }
 .nota-coach .btn svg { color: inherit; margin-top: 0; }
 
@@ -1428,9 +1428,6 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .nutricion-hoy.con-cifras { width: 100%; display: grid; align-items: center; text-align: left; border: 0; border-radius: var(--r-s); background: none; color: var(--tinta); cursor: pointer; font: inherit; }
 .nutricion-hoy.con-cifras:hover { background: var(--hoja-2); }
 .segmentos-dia button { min-height: 36px; font-size: var(--letra-14); }
-.barra-macro { display: grid; gap: var(--esp-4); }
-.barra-macro .barra { display: block; height: 7px; border-radius: var(--r-4); background: var(--hoja-2); overflow: hidden; }
-.barra-macro .barra i { display: block; height: 100%; border-radius: var(--r-4); background: var(--c); transition: width var(--mov-lento) cubic-bezier(.2, .8, .2, 1); }
 .si-casi-no { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); }
 /* (belleza B100) en capsula, con su icono (la forma, ademas del color) */
 .si-casi-no .btn { min-height: 48px; border-radius: var(--r-pildora); gap: var(--esp-6); }
@@ -1484,7 +1481,6 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
   .nutricion-hoy.con-cifras { grid-template-columns: 1fr; justify-items: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .barra-macro .barra i { transition: none; }
 }
 
 /* v0.12: notificaciones */
@@ -4818,7 +4814,6 @@ html[data-teclado] .pildora-descanso { display: none; }
 .nm-norma svg { flex: none; width: var(--ico-16); height: var(--ico-16); margin-top: 1px; stroke-width: 2; }
 /* (v0.174) La foto del plato y comer fuera */
 .platos-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); }
-.platos-botones > :only-child { grid-column: 1 / -1; }
 .platos-botones.en-hoy { margin-top: var(--esp-8); }
 .plato-boton { justify-content: center; min-height: 44px; }
 .plato-vista { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: var(--r-s); background: var(--hoja-2); }

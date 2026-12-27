@@ -110,7 +110,7 @@ export function Equilibrio({ sesionId, estado = null, prueba = null }) {
       {!fase && <p class="mini secundario">{AVISO_EQUILIBRIO}</p>}
       {fase && !fase.fin && (
         <p class="may-reloj num" role="timer" aria-label={fase.prep ? 'Prepárate' : fase.listo ? 'Turno hecho' : 'Quedan'}>
-          <b>{fase.prep ?? (fase.listo ? '0' : fase.quedan)}</b><span class="peq secundario">{fase.prep ? 'Prepárate' : `Turno ${fase.turno} de ${TURNOS}`}</span></p>
+          <span class="may-cifra">{fase.prep ?? (fase.listo ? '0' : fase.quedan)}</span><span class="peq secundario">{fase.prep ? 'Prepárate' : `Turno ${fase.turno} de ${TURNOS}`}</span></p>
       )}
       {fase?.fin ? (
         <>

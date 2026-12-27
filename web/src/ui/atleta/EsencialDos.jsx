@@ -11,9 +11,11 @@ import { hoyISO } from '../../logica/fechas.js';
 import { WEB_APP } from '../../logica/version-nativa.js';
 import { CORREO_CONTACTO } from '../../logica/esencial.js';
 import { URL_ESENCIAL } from '../../logica/plan-navegador.js';
-import { avisoDos, avisoRegalo, mensajeDos, resultadoCodigo, TEXTOS_DOS as D, TEXTOS_REGALO as R, TEXTOS_CODIGO as C } from '../../logica/dos-esencial.js';
+import { encendido } from '../../logica/esencial-respuestas.js';
+import { conPrevia } from '../../logica/manual-ruta.js';
+import { CLAVE_DOS, avisoDos, avisoRegalo, mensajeDos, resultadoCodigo, TEXTOS_DOS as D, TEXTOS_REGALO as R, TEXTOS_CODIGO as C } from '../../logica/dos-esencial.js';
 import { dosYRegalo, invitarSegunda, separarse, usarCodigo, valeCodigo } from '../../datos/api-dos.js';
-import { codigoParaMiCuenta, olvidarCodigoMio } from '../Acceso.jsx';
+import { invitacionDelEnlace, olvidarEnlace } from '../enlace-codigo.js';
 
 const pila = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -46,8 +48,8 @@ export function DosRegaloHoy() {
   const [visto, setVisto] = useState(0);
   // el código del enlace que acaba de abrir: solo si vale (quien vuelve a abrir el de su propia invitación no ve nada)
   useEffect(() => {
-    const c = codigoParaMiCuenta();
-    if (c) valeCodigo(backend, c).then((si) => { if (si) setCodigo(c); else olvidarCodigoMio(); });
+    const c = invitacionDelEnlace()?.codigo;
+    if (c) valeCodigo(backend, c).then((si) => { if (si) setCodigo(c); else olvidarEnlace(); });
   }, []);
   if (!d.datos) return null;   // (al releer se queda lo que había: la hoja abierta no se cierra)
   const hoy = hoyISO(), { dos, regalo } = d.datos;
@@ -64,7 +66,7 @@ export function DosRegaloHoy() {
           <span class="peq">{C.cuerpo}</span>
           <span class="fila-envolver">
             <button type="button" class="btn btn-primario btn-peq" onClick={() => setHoja('codigo')}>{C.boton}</button>
-            <button type="button" class="btn btn-peq plano" onClick={() => { olvidarCodigoMio(); setCodigo(null); }}>Ahora no</button>
+            <button type="button" class="btn btn-peq plano" onClick={() => { olvidarEnlace(); setCodigo(null); }}>Ahora no</button>
           </span>
         </section>
       )}
@@ -83,13 +85,15 @@ export function DosRegaloHoy() {
         </section>
       )}
       {hoja === 'dos' && <HojaDos dos={dos} alCerrar={cerrar} alCambiar={releer} />}
-      {hoja === 'codigo' && <HojaCodigo inicial={codigo} alCerrar={cerrar} alUsar={() => { olvidarCodigoMio(); setCodigo(null); releer(); }} />}
+      {hoja === 'codigo' && <HojaCodigo inicial={codigo} alCerrar={cerrar} alUsar={() => { olvidarEnlace(); setCodigo(null); releer(); }} />}
     </>
   );
 }
 
 // ---------- En Ajustes ----------
-export function GrupoDosRegalo() {
+// (solo encendido: se mira aquí, y no en Ajustes, para no engordar lo que se descarga al abrir la app)
+export const GrupoDosRegalo = () => (encendido(CLAVE_DOS, conPrevia()) ? <GrupoEncendido /> : null);
+function GrupoEncendido() {
   const d = useDosRegalo();
   const [hoja, setHoja] = useState(null);
   if (!d.datos) return null;   // (al releer se queda lo que había: la hoja abierta no se cierra)

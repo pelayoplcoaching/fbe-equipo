@@ -25,17 +25,6 @@ export function textoPlan(plan) {
   return partes.join(', ');
 }
 
-// Barra de un macro: lo comido frente al objetivo
-export function BarraMacro({ nombre, valor, objetivo, color, unidad = 'g' }) {
-  const frac = objetivo ? Math.max(0, Math.min(1, (Number(valor) || 0) / objetivo)) : 0;
-  return (
-    <div class="barra-macro" style={{ '--c': color }}>
-      <span class="separa"><span class="peq">{nombre}</span><span class="num peq"><b>{valor == null ? '—' : num(valor, 0)}</b><span class="terciario"> / {num(objetivo, 0)} {unidad}</span></span></span>
-      <span class="barra" role="img" aria-label={`${nombre}: ${valor == null ? 'sin apuntar' : `${num(valor, 0)} de ${num(objetivo, 0)} ${unidad}`}`}><i style={{ width: `${frac * 100}%` }} /></span>
-    </div>
-  );
-}
-
 // Un día de nutrición (v0.50): la barra de kcal (comido, objetivo y lo que queda o lo que se ha pasado) y un anillo por
 // macro con su valor y su objetivo. Cada cifra va escrita: el color ayuda, pero no es lo único que lo dice.
 // reg: lo apuntado ese día; obj: su objetivo (objetivoDelDia). Lo usan Hoy del atleta, su menú y la ficha del coach.

@@ -12,32 +12,8 @@ export const Vincular = perezoso(() => import('./Entrada.jsx'), 'Vincular', { mi
 export const NuevaPassword = perezoso(() => import('./Entrada.jsx'), 'NuevaPassword', { mientras });
 export const SegundoPaso = perezoso(() => import('./Entrada.jsx'), 'SegundoPaso', { mientras });
 
-// (alta, 1 y 2) El enlace de la invitación: «?codigo=FBE-…» (y «&plan=esencial» si es de FBE Esencial). Se lee una vez al
-// abrir, se quita de la dirección (no se queda a la vista ni en el historial) y se recuerda en esta pestaña hasta usarlo.
-const CLAVE_ENLACE = 'fbe-enlace-invitacion';
-let enlaceLeido;
-export function invitacionDelEnlace() {
-  if (enlaceLeido !== undefined) return enlaceLeido;
-  enlaceLeido = null;
-  try {
-    const u = new URL(location.href);
-    const c = u.searchParams.get('codigo');
-    if (c && /^[A-Za-z0-9 -]{6,24}$/.test(c.trim())) {
-      enlaceLeido = { codigo: c.trim().toUpperCase(), esencial: u.searchParams.get('plan') === 'esencial' };
-      try { sessionStorage.setItem(CLAVE_ENLACE, JSON.stringify(enlaceLeido)); } catch { /* sin almacenamiento: vale para esta vez */ }
-      u.searchParams.delete('codigo'); u.searchParams.delete('plan');
-      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    } else enlaceLeido = JSON.parse(sessionStorage.getItem(CLAVE_ENLACE) || 'null');
-  } catch { /* sin dirección ni almacenamiento: sin enlace */ }
-  return enlaceLeido;
-}
-// (27/12/2026, clave 'dos_regalo') el código del enlace, cuando quien lo abre ya tiene su cuenta de FBE Esencial: lo ofrece Hoy
-// (EsencialDos.jsx) para usarlo en ella. En esta pestaña, hasta que lo use o diga que no
-const CLAVE_MIO = 'fbe-codigo-mi-cuenta';
-export function guardarCodigoMio(codigo) { try { sessionStorage.setItem(CLAVE_MIO, codigo); } catch { /* sin almacenamiento */ } }
-export function codigoParaMiCuenta() { try { return sessionStorage.getItem(CLAVE_MIO); } catch { return null; } }
-export function olvidarCodigoMio() { try { sessionStorage.removeItem(CLAVE_MIO); } catch { /* */ } }
-export function olvidarEnlace() { enlaceLeido = null; try { sessionStorage.removeItem(CLAVE_ENLACE); } catch { /* */ } }
+// (27/12/2026) el enlace de la invitación (?codigo=…), en su archivo: lo leen la entrada y Hoy de FBE Esencial (EsencialDos.jsx)
+export { invitacionDelEnlace, olvidarEnlace } from './enlace-codigo.js';
 
 // (alta, 19) ¿Ha entrado alguien alguna vez en este móvil? (lo apunta App al entrar). La primera vez, «Activa tu cuenta»
 // sale arriba y bien visible; después, abajo, para quien ya tiene cuenta.

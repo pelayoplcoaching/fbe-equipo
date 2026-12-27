@@ -69,7 +69,8 @@ export const TABLAS_COPIA = ['perfiles', 'atletas', 'invitaciones', 'consentimie
   'planes_nutricion', 'registros_nutricion', 'cuestionarios', 'preguntas_checkin', ...TABLAS_OPCIONALES];
 
 // Lo que no va en la copia, a propósito (no son datos que haga falta recuperar, o no se pueden leer ni hace falta)
-export const FUERA_DE_COPIA = Object.freeze({
+// (27/12/2026) «PURE»: solo lo leen las pruebas; sin la marca, viajaba en lo que descarga cada movil al abrir la app
+export const FUERA_DE_COPIA = /* @__PURE__ */ Object.freeze({
   fbe_migraciones: 'qué migraciones tiene la base: es de la base, no de tus datos (Cuenta te avisa si falta alguna)',
   intentos_invitacion: 'los intentos fallidos de códigos de invitación: son para frenar a quien prueba códigos al azar',
   suscripciones_push: 'las direcciones de los avisos de cada móvil: cada móvil las vuelve a dar al abrir la app',
@@ -81,7 +82,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   apple_suscripciones: '(133) las suscripciones de FBE Esencial compradas con Apple: las tiene Apple y la app las vuelve a pedir al abrirse',
   apple_tokens: '(134) el permiso de Entrar con Apple de cada cuenta: solo lo lee el servidor, para retirarlo al borrar la cuenta; Apple lo vuelve a dar al entrar',
   stripe_suscripciones: '(137) las suscripciones de FBE Esencial pagadas en la web: las tiene Stripe y cada aviso suyo las vuelve a escribir',
-  regalos: '(158) los regalos de FBE Esencial comprados en la web: los tiene Stripe; aquí, cuándo se usó cada uno y hasta cuándo dura',
+  regalos: '(158) los regalos de FBE Esencial: los tiene Stripe',
   chat_cupos: 'el contador del límite de mensajes por minuto',
   comunidad_cupos: 'el contador del límite de publicaciones por minuto',
   travesia_envios: 'el registro de envíos de La travesía, solo para que no se repitan',

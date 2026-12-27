@@ -177,6 +177,14 @@ check(u.ok && u.otra === true, 'quien paga con Apple puede usar un regalo (y se 
 await apple('caducada', new Date(Date.now() - 864e5).toISOString());
 check((await de('apple@test.com')).estado === 'activo', 'al acabar lo de Apple, el regalo le mantiene dentro');
 
+console.log('\nRepetirla');
+{
+  const { readFileSync } = await import('node:fs');
+  await db.exec('reset role;');
+  const e = await falla(() => db.exec(readFileSync(new URL('../supabase/migraciones/158_esencial_dos_regalo.sql', import.meta.url), 'utf8')));
+  check(!e && (await fila(SUB)).plan === 'dos' && (await uno('select count(*)::int n from regalos')).n === 4, `se puede ejecutar otra vez sin perder nada${e ? `: ${e.message}` : ''}`);
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallos`);
 await db.close?.();
 process.exit(fallos ? 1 : 0);

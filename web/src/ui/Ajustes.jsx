@@ -34,7 +34,6 @@ import { esIOS } from './pulido.js';
 import { esApp, pluginNativo } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
 import { verManual, conPrevia } from '../logica/manual-ruta.js';
-import { encendido } from '../logica/esencial-respuestas.js';
 // (belleza 343) la hoja «Gestos», en su propio trozo
 const HojaGestos = perezoso(() => import('./HojaGestos.jsx'), 'HojaGestos', { mientras: null });
 // (IA del iPhone, 13/12/2026) «Lo que hace tu iPhone», solo en la app
@@ -115,7 +114,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   return (
     <>
     {conApple && <GrupoSuscripcionApple />}
-    {suyo && encendido('dos_regalo', conPrevia()) && <GrupoDosRegalo />}
+    {suyo && <GrupoDosRegalo />}
     {conManual && (
       <GrupoIos titulo="Ayuda" id="grupo-ayuda">
         <FilaIos icono="documento" titulo="Manual de la app" detalle="Cómo se usa cada parte de la app, paso a paso, con dibujos y capturas"

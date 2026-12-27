@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.374': {
+    // (27/12/2026: los bloques de 12 semanas, FBE Esencial 45+, adelgazar sin perder musculo, el plan para dos y el regalo, todo
+    // apagado hasta que Pelayo lo vea. Sin hoja: a nadie le cambia nada)
+  },
   '0.373': {
     // (27/12/2026: «Traer tus pesos de otra app» en «Tus kilos de partida» y «Tu plan antes de reservar» en el navegador, los dos
     // de FBE Esencial y para quien aún no ha empezado. Sin hoja: a los atletas que ya entrenan no les cambia nada)
