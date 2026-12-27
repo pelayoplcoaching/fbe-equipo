@@ -1870,5 +1870,89 @@
       "1080": "imagenes/esencial/esencial-potencia-1080.01ccc3be.webp"
     },
     "color": "#34265e"
+  },
+  "esencial-bloque-45": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-45-240.da22dc7a.webp",
+      "720": "imagenes/esencial/esencial-bloque-45-720.9ffba5e7.webp",
+      "1080": "imagenes/esencial/esencial-bloque-45-1080.4cfdff95.webp"
+    },
+    "color": "#40305b"
+  },
+  "esencial-bloque-a-medias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-a-medias-240.78f7668e.webp",
+      "720": "imagenes/esencial/esencial-bloque-a-medias-720.6152235b.webp",
+      "1080": "imagenes/esencial/esencial-bloque-a-medias-1080.ff9cb12e.webp"
+    },
+    "color": "#34245b"
+  },
+  "esencial-bloque-adelgazar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-adelgazar-240.bc861d66.webp",
+      "720": "imagenes/esencial/esencial-bloque-adelgazar-720.a64ab553.webp",
+      "1080": "imagenes/esencial/esencial-bloque-adelgazar-1080.9c99f8ba.webp"
+    },
+    "color": "#352663"
+  },
+  "esencial-bloque-fuerza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-fuerza-240.dfd635ff.webp",
+      "720": "imagenes/esencial/esencial-bloque-fuerza-720.dd9ba2a6.webp",
+      "1080": "imagenes/esencial/esencial-bloque-fuerza-1080.49b776ea.webp"
+    },
+    "color": "#352557"
+  },
+  "esencial-bloque-logrado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-logrado-240.1d828f8b.webp",
+      "720": "imagenes/esencial/esencial-bloque-logrado-720.37b28345.webp",
+      "1080": "imagenes/esencial/esencial-bloque-logrado-1080.19c92424.webp"
+    },
+    "color": "#493354"
+  },
+  "esencial-bloque-musculo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-musculo-240.f48f3e04.webp",
+      "720": "imagenes/esencial/esencial-bloque-musculo-720.fc6bd36a.webp",
+      "1080": "imagenes/esencial/esencial-bloque-musculo-1080.24abc1bd.webp"
+    },
+    "color": "#37295c"
+  },
+  "esencial-bloque-siguiente": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-bloque-siguiente-240.6468164d.webp",
+      "720": "imagenes/esencial/esencial-bloque-siguiente-720.95f8a058.webp",
+      "1080": "imagenes/esencial/esencial-bloque-siguiente-1080.0ea7e478.webp"
+    },
+    "color": "#4e3672"
   }
 }
