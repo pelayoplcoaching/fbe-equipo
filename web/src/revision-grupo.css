@@ -9,11 +9,11 @@
 .sng-lista > li + li { border-top: var(--filo-fino) solid var(--linea); }
 .sng-lista label, .sng-publicar, .sng-cond label { display: flex; align-items: center; gap: var(--esp-10); min-height: 44px; cursor: pointer; }
 .sng-lista input, .sng-publicar input, .sng-cond input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--morado); }
-.sng-lista .btn-texto { min-height: 44px; }
+.sng-lista .sng-ver { min-height: 44px; }
 .sng-dicho { grid-column: 1 / -1; display: grid; gap: var(--esp-4); margin: 0 0 var(--esp-8); padding: var(--esp-8) var(--esp-12); list-style: none; border-radius: var(--r-10); background: var(--tiza); overflow-wrap: anywhere; }
 .sng-resto summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--morado); font-weight: 600; }
 .sng-resto ul { display: grid; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
-.sng-resto li .btn-texto { display: inline; min-height: 0; padding: 0; font-weight: 600; }
+.sng-resto li .sng-quien { display: inline; min-height: 0; padding: 0; font-weight: 600; }
 .sng-cond { display: grid; margin: 0; padding: 0; border: 0; }
 .sng-norma .segmentos { width: fit-content; max-width: 100%; }
-@media (min-width: 700px) { .sng > .btn-primario { justify-self: start; } }
+@media (min-width: 700px) { .sng > .sng-dar { justify-self: start; } }

@@ -7,7 +7,7 @@
 .pq-pasos { display: grid; margin: 0; padding: 0; list-style: none; border-block: var(--filo-fino) solid var(--linea); }
 .pq-pasos > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--esp-10); padding-block: var(--esp-10); }
 .pq-pasos > li + li { border-top: var(--filo-fino) solid var(--linea); }
-.pq-pasos .chip { margin-left: var(--esp-6); }
+.pq-pasos .pq-hoy { margin-left: var(--esp-6); }
 .pq-pasado { color: var(--tinta-2); }
 .pq-ahora .pq-dias { color: var(--morado); font-weight: 600; }
 .pq-lev { display: grid; gap: var(--esp-8); min-width: 0; margin: 0; padding: var(--esp-12) 0 0; border: 0; border-top: var(--filo-fino) solid var(--linea); }

@@ -90,7 +90,7 @@ export function GrupoSinNovedad({ g, lunes, alMarcar, alUno, alRecargar }) {
                     <input type="checkbox" checked={dentro} disabled={!!avance} onChange={() => setFuera((s) => { const x = new Set(s); if (x.has(f.atleta_id)) x.delete(f.atleta_id); else x.add(f.atleta_id); return x; })} />
                     <span class="pila-xs"><strong>{f.nombre}</strong><span class="mini secundario num">{lineaGrupo(f)}{f.proxima === 'sin' ? ', sin la semana que viene' : bo?.estado === 'copia' ? ', la semana que viene sin tocar' : ''}</span></span>
                   </label>
-                  <button type="button" class="btn-texto mini" aria-label={`Ver a ${f.nombre} con calma`} onClick={() => alUno(f.atleta_id)}>Ver</button>
+                  <button type="button" class="btn-texto mini sng-ver" aria-label={`Ver a ${f.nombre} con calma`} onClick={() => alUno(f.atleta_id)}>Ver</button>
                   {dicho.length > 0 && <ul class="sng-dicho">{dicho.map((x, i) => <li key={i} class="peq"><span class="mini terciario">{x.donde}</span> «{x.texto}»</li>)}</ul>}
                 </li>
               );
@@ -103,7 +103,7 @@ export function GrupoSinNovedad({ g, lunes, alMarcar, alUno, alRecargar }) {
             </label>
           )}
           {copias.length > 0 && <p class="mini secundario">La semana que viene de {enumerar(copias.map((f) => primer(f.nombre)))} está en borrador, pero es igual que la de ahora: no se publica desde aquí, por si aún no la has tocado.</p>}
-          <button type="button" class="btn btn-primario" disabled={!!avance || !elegidos.length} aria-busy={avance ? 'true' : undefined} onClick={aprobar}>
+          <button type="button" class="btn btn-primario sng-dar" disabled={!!avance || !elegidos.length} aria-busy={avance ? 'true' : undefined} onClick={aprobar}>
             <Icono n="hecho" /> {avance ? `Un momento (${avance.n} de ${avance.de})` : elegidos.length === 1 ? `Dar por revisado a ${primer(elegidos[0].nombre)}` : `Dar por revisados a los ${elegidos.length}`}
           </button>
         </>
@@ -112,7 +112,7 @@ export function GrupoSinNovedad({ g, lunes, alMarcar, alUno, alRecargar }) {
         <details class="sng-resto">
           <summary>Por qué {resto.length === 1 ? `${primer(resto[0].f.nombre)} va` : `${resto.length} van`} uno a uno</summary>
           <ul>{resto.map(({ f, motivos: ms }) => (
-            <li key={f.atleta_id} class="peq"><button type="button" class="btn-texto" onClick={() => alUno(f.atleta_id)}>{f.nombre}</button> <span class="secundario">{ms.map((x) => x.texto).join('. ')}.</span></li>
+            <li key={f.atleta_id} class="peq"><button type="button" class="btn-texto sng-quien" onClick={() => alUno(f.atleta_id)}>{f.nombre}</button> <span class="secundario">{ms.map((x) => x.texto).join('. ')}.</span></li>
           ))}</ul>
         </details>
       )}

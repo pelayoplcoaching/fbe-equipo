@@ -181,6 +181,7 @@ console.log('\nRepetirla');
 {
   const { readFileSync } = await import('node:fs');
   await db.exec('reset role;');
+  await db.exec('delete from public.fbe_migraciones where numero > 158;');   // (como dice la propia migración si ya hay otras después)
   const e = await falla(() => db.exec(readFileSync(new URL('../supabase/migraciones/158_esencial_dos_regalo.sql', import.meta.url), 'utf8')));
   check(!e && (await fila(SUB)).plan === 'dos' && (await uno('select count(*)::int n from regalos')).n === 4, `se puede ejecutar otra vez sin perder nada${e ? `: ${e.message}` : ''}`);
 }

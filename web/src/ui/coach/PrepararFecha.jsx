@@ -106,7 +106,7 @@ export function HojaPrueba({ atleta, clave, prueba, alCerrar }) {
         <p class="peq secundario">{NOMBRE_PRUEBA[p.tipo]}, el {fmtCorta(clave.fecha)}. Esto solo lo ves tú.</p>
         <section class="pila-s">
           <h3 class="h-panel">Las dos últimas semanas</h3>
-          <ol class="pq-pasos">{pasos.map((x) => <li key={x.titulo} class={x.hasta < hoy ? 'pq-pasado' : x.desde <= hoy ? 'pq-ahora' : ''}><span class="mini num pq-dias">{rangoDias(x)}</span><span class="pila-xs"><strong>{x.titulo}{x.desde <= hoy && hoy <= x.hasta && <span class="chip morado">Ahora</span>}</strong><span class="peq secundario">{x.texto}</span></span></li>)}</ol>
+          <ol class="pq-pasos">{pasos.map((x) => <li key={x.titulo} class={x.hasta < hoy ? 'pq-pasado' : x.desde <= hoy ? 'pq-ahora' : ''}><span class="mini num pq-dias">{rangoDias(x)}</span><span class="pila-xs"><strong>{x.titulo}{x.desde <= hoy && hoy <= x.hasta && <span class="chip morado pq-hoy">Ahora</span>}</strong><span class="peq secundario">{x.texto}</span></span></li>)}</ol>
           <p class="mini terciario">La app no cambia sus semanas: esto se lo programas tú.</p>
         </section>
         {p.tipo === 'fuerza' ? <Intentos atleta={atleta} p={p} guardar={guardar} alMandar={(lev) => setMandar(mensajeIntentos(lev, { nombre: atleta.nombre, que: clave.que }))} /> : <Marcas p={p} guardar={guardar} hoy={hoy} />}
