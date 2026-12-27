@@ -34,7 +34,8 @@ export function pdfDeImagenes(paginas, titulo = 'Hoja para mi medico') {
 
 // ---------------------------------------------------------------- las páginas
 const W = 1654, H = 2339, M = 130, LETRA = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const NEGRO = '#111111', GRIS = '#555555', LINEA = '#BBBBBB', FONDO = '#EEEEEE';
+// (en papel: negro y los grises de la paleta)
+const NEGRO = '#000000', GRIS = '#4F4E5E', LINEA = '#C7C6CF', FONDO = '#EEEEF2';
 export function dibujarHoja(h, { tomas = [], sesiones = null, hoy, crear = () => document.createElement('canvas') } = {}) {
   const paginas = [];
   let x = null, y = 0;

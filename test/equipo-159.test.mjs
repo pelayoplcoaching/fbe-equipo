@@ -72,6 +72,7 @@ check(!!(await falla(() => b.insert('plan_pruebas', [{ atleta_id: ana.id, prueba
 
 console.log('\nOtra vez');
 await db.exec('reset role;');
+await db.exec('delete from public.fbe_migraciones where numero > 159;');   // (como dice la propia migración si ya hay otras después)
 await db.exec(readFileSync(new URL('../supabase/migraciones/159_revision_excepcion_y_fecha.sql', import.meta.url), 'utf8'));
 check((await uno('select prueba from plan_pruebas where atleta_id = $1', [ana.id])).prueba.tipo === 'fuerza' && (await uno('select excepcion from revision_ajustes limit 1')).excepcion.sesiones === 'todas', 'repetir la migración no rompe ni borra nada');
 await su('delete from atletas where id = $1', [ana.id]);

@@ -26,7 +26,7 @@
 .tya-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--esp-10); align-items: end; }
 .tya-valores { display: grid; gap: var(--esp-10); margin: 0; padding: 0; list-style: none; }
 .tya-val { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); padding: var(--esp-12); border-radius: var(--r-14); background: var(--tiza); align-items: end; }
-.tya-vn { grid-column: 1 / -1; padding-right: 44px; }
+.tya-vn { grid-column: 1 / -1; padding-right: var(--esp-48); }
 .tya-in { padding-inline: var(--esp-8); }
 .tya-fuera { position: absolute; top: var(--esp-4); right: var(--esp-4); }
 .tya-ver { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); min-height: 44px; }
