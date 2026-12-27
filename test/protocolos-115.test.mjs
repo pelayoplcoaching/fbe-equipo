@@ -107,7 +107,8 @@ console.log('\nEl recordatorio');
   await su();
   const pasa = async (t) => { await su(); return (await q(`select fbe_privado.recordatorios_protocolos($1::timestamptz) n`, [t]))[0].n; };
   const notis = async () => { await su(); return q(`select clave, titulo, cuerpo, url from public.notificaciones where usuario_id = $1 and tipo = 'protocolos' order by creado_en`, [B.u]); };
-  const D = '2026-12-21';
+  // (27/12/2026) El del año que viene: arriba Ana marca «hace 6 días», y el 27 de diciembre eso era este mismo día (ya hecho: no se le recuerda)
+  const ANO = Number((await hoy()).slice(0, 4)) + 1, D = `${ANO}-12-21`;
   check(await pasa(`${D} 07:40:00 Europe/Madrid`) === 0, 'a las 7:40 de un 21 de diciembre todavía es de noche: no llega');
   check(await pasa(`${D} 08:40:00 Europe/Madrid`) === 2 && (await notis()).length === 1, 'llega pasado el amanecer (8:40; a Ana también, que lo tiene a las 8:00)');
   const n1 = await notis();
@@ -115,7 +116,7 @@ console.log('\nEl recordatorio');
     'con su título, su frase y a Hoy');
   check(await pasa(`${D} 09:10:00 Europe/Madrid`) === 0 && (await notis()).length === 1, 'una vez al día');
   check(await pasa(`${D} 22:40:00 Europe/Madrid`) === 1, 'el que no espera al sol, a su hora (22:30)');
-  check(await pasa('2027-06-21 07:40:00 Europe/Madrid') === 1, 'en junio, ya de día, a su hora (7:30)');
+  check(await pasa(`${ANO}-06-21 07:40:00 Europe/Madrid`) === 1, 'en junio, ya de día, a su hora (7:30)');
   // Si ya lo ha marcado hoy, no; con el aviso apagado, tampoco
   await como(B.u);
   await q(`select public.protocolo_hecho('luz-manana')`);
