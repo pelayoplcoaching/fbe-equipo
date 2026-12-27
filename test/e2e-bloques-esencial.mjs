@@ -63,7 +63,12 @@ export async function probarBloquesEsencial({ navegador, check, base = 'http://l
     await p.locator('.rut-confirmar').getByRole('button', { name: 'Cambiar a esta rutina' }).click();
     const el = p.locator('.rut-tuya [data-mi-bloque="elegido"]');
     await el.waitFor({ timeout: 15000 });
-    check(/Desde el lunes.*Fuerza 45\+/.test(await el.textContent()) && !(await p.locator('[aria-modal="true"]').count()), 'elegido: desde el lunes, y las hojas se cierran');
+    // (las hojas se cierran con su movimiento: se espera a que acabe; si queda alguna, se dice cuál)
+    const queda = await p.waitForFunction(() => !document.querySelector('[aria-modal="true"]'), null, { timeout: 6000 }).then(() => '').catch(() => p.locator('[aria-modal="true"]').first().innerText().catch(() => '?'));
+    // (el bloque y la rutina se dicen juntos en cuanto se relee su plan; un momento antes, en la línea del bloque)
+    await p.waitForTimeout(800);
+    const dice = await p.locator('.rut-tuya').first().innerText();
+    check(/Desde el lunes[\s\S]*Fuerza 45\+/.test(dice) && !queda, `elegido: desde el lunes, y las hojas se cierran${queda ? ` (queda: ${queda.slice(0, 80)})` : ` (${dice.replace(/\s+/g, ' ').slice(0, 160)})`}`);
     await foto(p, 'bloque-5');
     await ctx.close();
   }

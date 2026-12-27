@@ -490,7 +490,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     check(/Tomás Rey/.test(await piloto.textContent().catch(() => '')) && /han entrenado/.test(await piloto.textContent().catch(() => '')), 'en Atletas, el panel «FBE Esencial»: cada uno y quién ha entrenado esta semana');
     await piloto.getByRole('button', { name: /encuesta/ }).click();
     const he = p.locator('[aria-modal="true"]').last();
-    await he.getByRole('button', { name: /Mandarla a 7 atletas/ }).click();
+    await he.getByRole('button', { name: /Mandarla a 8 atletas/ }).click();
     const mandada = await he.getByRole('button', { name: 'Ya la tienen todos' }).waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check(mandada && /Sin contestar: /.test(await he.textContent().catch(() => '')), 'la encuesta de la semana 6, mandada a los seis (y quién no ha contestado)');
     // (v0.248, 77) «Listos para el lunes»: Clara (su visto bueno, por confirmar) y Andrés empiezan el lunes que viene
