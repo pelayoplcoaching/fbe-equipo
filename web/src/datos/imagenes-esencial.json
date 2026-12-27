@@ -1954,5 +1954,89 @@
       "1080": "imagenes/esencial/esencial-bloque-siguiente-1080.0ea7e478.webp"
     },
     "color": "#4e3672"
+  },
+  "esencial-codigo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-codigo-240.7df6f891.webp",
+      "720": "imagenes/esencial/esencial-codigo-720.0d90ad37.webp",
+      "1080": "imagenes/esencial/esencial-codigo-1080.aae81c80.webp"
+    },
+    "color": "#413467"
+  },
+  "esencial-dos-dentro": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dos-dentro-240.a7f53169.webp",
+      "720": "imagenes/esencial/esencial-dos-dentro-720.ff4c2a57.webp",
+      "1080": "imagenes/esencial/esencial-dos-dentro-1080.abbb3802.webp"
+    },
+    "color": "#403266"
+  },
+  "esencial-dos-esperando": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dos-esperando-240.bf2f789c.webp",
+      "720": "imagenes/esencial/esencial-dos-esperando-720.446ac93e.webp",
+      "1080": "imagenes/esencial/esencial-dos-esperando-1080.c3141639.webp"
+    },
+    "color": "#372b61"
+  },
+  "esencial-dos-invitar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dos-invitar-240.86b444fb.webp",
+      "720": "imagenes/esencial/esencial-dos-invitar-720.9db47c1b.webp",
+      "1080": "imagenes/esencial/esencial-dos-invitar-1080.a8ce8bd1.webp"
+    },
+    "color": "#3a2b64"
+  },
+  "esencial-dos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dos-240.fe551716.webp",
+      "720": "imagenes/esencial/esencial-dos-720.23b57a04.webp",
+      "1080": "imagenes/esencial/esencial-dos-1080.1ef65456.webp"
+    },
+    "color": "#453366"
+  },
+  "esencial-regalo-acaba": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-regalo-acaba-240.01ae0551.webp",
+      "720": "imagenes/esencial/esencial-regalo-acaba-720.520c7a4a.webp",
+      "1080": "imagenes/esencial/esencial-regalo-acaba-1080.eb3771dd.webp"
+    },
+    "color": "#342857"
+  },
+  "esencial-regalo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-regalo-240.a80cb784.webp",
+      "720": "imagenes/esencial/esencial-regalo-720.5628129f.webp",
+      "1080": "imagenes/esencial/esencial-regalo-1080.64c120e4.webp"
+    },
+    "color": "#3d2d57"
   }
 }

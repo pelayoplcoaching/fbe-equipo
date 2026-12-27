@@ -152,7 +152,9 @@ console.log('\nLa lista y la carpeta');
     // y las piezas de material, hechas en 3D (scripts/material/)
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-material.json'), 'utf8')),
     // y la otra posición de cada ejercicio (scripts/posiciones/), con su ficha
-    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-posiciones.json'), 'utf8')) };
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-posiciones.json'), 'utf8')),
+    // (27/12/2026) y las dos de la tarjeta de regalo, solo en regalo.html
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-regalo.json'), 'utf8')) };
   const enLista = Object.values(lista).flatMap((x) => Object.values(x.archivos));
   const listar = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? listar(join(d, f)) : [join(d, f)])) : []);
   const enCarpeta = listar(join(raiz, 'web/imagenes')).map((f) => f.slice(join(raiz, 'web').length + 1));

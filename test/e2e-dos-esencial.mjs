@@ -115,6 +115,7 @@ export async function probarDosEsencial({ navegador, check, base = 'http://local
     await p.locator('#qr svg path').waitFor({ timeout: 8000 });
     check((await p.locator('h1').textContent()) === 'Para <b>Mamá</b>' && !(await p.locator('h1 b').count()) && /3 meses de FBE Esencial/.test(await p.locator('#que').textContent()) && /27 de diciembre de 2027/.test(await p.locator('#pie').textContent()), 'la tarjeta: para quién (solo texto), qué es y hasta cuándo vale el código');
     check(await cabe(p) && (await p.locator('#codigo').textContent()) === 'FBE-ABCDE-23456', 'con su código y su QR, y cabe en el móvil');
+    check(await p.locator('#foto').evaluate((i) => i.decode().then(() => !i.hidden && i.naturalWidth === 1080 && /regalo-tarjeta-3-/.test(i.src)).catch(() => false)), 'con la imagen de los 3 meses');
     await p.goto(`${base}/regalo.html#nada`); await p.reload();
     check(await p.locator('#falta').isVisible() && !(await p.locator('#tarjeta').isVisible()), 'sin un código de verdad, lo dice');
     await ctx.close();

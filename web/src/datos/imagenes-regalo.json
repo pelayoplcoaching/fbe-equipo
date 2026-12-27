@@ -1,1 +1,26 @@
-{}
+{
+  "regalo-tarjeta-12": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/regalo/regalo-tarjeta-12-240.9bb34bba.webp",
+      "720": "imagenes/regalo/regalo-tarjeta-12-720.05ddcbd0.webp",
+      "1080": "imagenes/regalo/regalo-tarjeta-12-1080.b6619615.webp"
+    },
+    "color": "#46346b"
+  },
+  "regalo-tarjeta-3": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/regalo/regalo-tarjeta-3-240.ad518a48.webp",
+      "720": "imagenes/regalo/regalo-tarjeta-3-720.b86adf99.webp",
+      "1080": "imagenes/regalo/regalo-tarjeta-3-1080.0f22d4f3.webp"
+    },
+    "color": "#4d3b60"
+  }
+}
