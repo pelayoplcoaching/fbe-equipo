@@ -2,7 +2,7 @@
 // Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: stripe-esencial → pega TODO este archivo →
 // Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Stripe, sin sesión; vale la firma de cada aviso).
 // Secreto: STRIPE_WEBHOOK_SECRET (el «Signing secret» del webhook en Stripe, whsec_…). Para el correo usa los de los avisos
-// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137. Código: supabase/functions/stripe-esencial.
+// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137 (y la 158: el plan para dos y los regalos). Código: supabase/functions/stripe-esencial.
 // supabase/functions/enviar-notificaciones/webpush.js
 var te = new TextEncoder();
 var CERO = new Uint8Array([0]);
@@ -42,6 +42,51 @@ function clienteBase(env, f = globalThis.fetch) {
   };
 }
 
+// web/src/logica/esencial-respuestas.js
+var APAGADO = /* @__PURE__ */ new Set([
+  // (v0.247, tanda 6) las sustituye el motor de molestias (v0.257): el seguimiento de una molestia a los 3 y 7 días y, con
+  // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar).
+  // Pelayo, 16/12/2026: «Dejar apagado» las dos
+  "molestia_sigue",
+  "molestia_frena",
+  // (1.0.5, punto 9) su plan de carrera de 5 o 10 km: después del lanzamiento (Pelayo, 16/12/2026)
+  "carrera_esencial",
+  // (27/12/2026, las seis mejoras de FBE Esencial) los bloques de 12 semanas, con «Adelgazar sin perder músculo» (1 y 4); la edad
+  // por tramos y «Fuerza 45+» (3); y, desde los 60, la potencia y el equilibrio: hasta que Pelayo lo vea. Con fecha: antes del
+  // 4 de abril de 2027, cuando acaban sus 12 semanas los que empiezan en enero
+  "bloques",
+  "fuerza_45",
+  "potencia_60",
+  "equilibrio_60"
+]);
+var REMOTO = /* @__PURE__ */ new Map();
+var encendido = (clave, previa = false) => !!previa || !APAGADO.has(clave) || REMOTO.get(clave)?.encendido === true;
+
+// web/src/logica/esencial-gustos.js
+var NIVELES = ["ninguna", "menos_1", "1_3", "3_5", "mas_5"];
+var nivelDe = (experiencia) => Math.max(0, NIVELES.indexOf(experiencia || "ninguna"));
+var enGimnasio = (c) => ["gimnasio", "gimnasio_basico"].includes(c?.lugar || "gimnasio");
+var GUSTOS = [
+  { id: "ahora", titulo: "¿Entrenas fuerza ahora mismo?", opciones: [["si", "Sí, con regularidad"], ["poco", "Lo dejé hace menos de tres meses"], ["parado", "Llevo más de tres meses sin entrenar"]], si: (c) => nivelDe(c?.experiencia) > 0 },
+  { id: "tecnica", titulo: "¿Te manejas con la sentadilla o la prensa, los empujes y los remos?", opciones: [["si", "Sí, sin problema"], ["algunos", "Con algunos"], ["no", "No mucho"]], si: (c) => nivelDe(c?.experiencia) > 0 },
+  { id: "barra", titulo: "¿Haces sentadilla, press banca y peso muerto con barra, con buena técnica?", opciones: [["si", "Sí"], ["no", "No, o no los hago"]], si: (c) => nivelDe(c?.experiencia) > 0 && enGimnasio(c) },
+  { id: "prioridad", titulo: "¿Qué quieres priorizar?", opciones: [["equilibrado", "Todo por igual"], ["gluteo", "Glúteo y pierna"], ["torso", "Torso: pecho, espalda y brazos"], ["fuerza", "Subir mis marcas en los básicos"], ["salud", "Salud y encontrarme bien"]] },
+  { id: "otro", titulo: "¿Haces otro deporte?", opciones: [["no", "No"], ["correr", "Corro"], ["deporte", "Pádel, fútbol u otro de equipo o de raqueta"]] },
+  { id: "mayor", titulo: "¿Tienes 60 años o más?", opciones: [["no", "No"], ["si", "Sí"]], si: () => !conEdad() },
+  // (27/12/2026, FBE Esencial 45+, 7a; clave 'fuerza_45') la edad por tramos, en lugar de «¿60 o más?»: desde los 45 cambia lo
+  // que se le propone; las reglas de los 60 siguen saliendo de «mayor», que se rellena solo con el tramo
+  { id: "edad", titulo: "¿Cuántos años tienes?", opciones: [["menos_45", "Menos de 45"], ["45_59", "De 45 a 59"], ["60_64", "De 60 a 64"], ["65", "65 o más"]], si: () => conEdad() }
+];
+var previaDemo = () => {
+  try {
+    return /[?&]demo/.test(location.search) && /[?&]previa=1(&|$)/.test(location.search);
+  } catch {
+    return false;
+  }
+};
+var conEdad = () => encendido("fuerza_45", previaDemo());
+var TRAMOS_EDAD = GUSTOS.find((x) => x.id === "edad").opciones;
+
 // web/src/logica/esencial-alta.js
 var DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 var MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -65,6 +110,41 @@ function mensajeInvitacion({ nombre = "", codigo, url, esencial = false, inicio 
   if (!esencial) return `Hola, ${n}. Ya tienes tu acceso a la app de FBE Coaching. Para activar tu cuenta, abre este enlace, que ya lleva tu código: ${enlace} (o entra en ${url}, toca «Activa tu cuenta» y escribe ${codigo}). ${vale}`;
   const dia = inicio ? fechaLarga(inicio) : "";
   return `Hola, ${n}. Ya tienes tu plaza en FBE Esencial. Para activar tu cuenta, abre este enlace, que ya lleva tu código: ${enlace} (o entra en ${url}, toca «Activa tu cuenta» y escribe ${codigo}). ${vale} Lo primero, tu cuestionario: con él, la app te prepara tu plan${dia ? `, que empieza el ${dia}` : ""}.`;
+}
+
+// web/src/logica/regalo.js
+var MESES_REGALO = [3, 12];
+var textoMeses = (m) => Number(m) === 12 ? "Un año" : `${Number(m)} meses`;
+var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+var fechaConAnio = (iso) => {
+  const [a, m, d] = String(iso).slice(0, 10).split("-").map(Number);
+  return `${d} de ${MESES[m - 1]} de ${a}`;
+};
+var limpio = (t, max) => String(t || "").replace(/\s+/g, " ").trim().slice(0, max);
+var nombreDe = (t) => limpio(t, 60).split(" ")[0] || "";
+function enlaceTarjeta(app, r) {
+  const q = new URLSearchParams();
+  q.set("codigo", r.codigo);
+  q.set("meses", String(r.meses));
+  if (limpio(r.para, 60)) q.set("para", limpio(r.para, 60));
+  if (nombreDe(r.de)) q.set("de", nombreDe(r.de));
+  if (r.caduca) q.set("hasta", String(r.caduca).slice(0, 10));
+  return `${String(app || "").replace(/[?#].*$/, "").replace(/\/?$/, "/")}regalo.html#${q}`;
+}
+var ASUNTO_REGALO = "Tu regalo de FBE Esencial: el código y la tarjeta";
+function mensajeRegalo(r, app) {
+  const n = nombreDe(r.nombre), tarjeta = enlaceTarjeta(app, { ...r, de: r.nombre }), dura = Number(r.meses) === 12 ? "El año cuenta" : `Los ${r.meses} meses cuentan`;
+  return {
+    tarjeta,
+    parrafos: [
+      `${n ? `Hola, ${n}. ` : "Hola. "}Gracias por regalar FBE Esencial: ${textoMeses(r.meses).toLowerCase()}${limpio(r.para, 60) ? ` para ${limpio(r.para, 60)}` : ""}.`,
+      `Su código es ${r.codigo}.${r.caduca ? ` Vale hasta el ${fechaConAnio(r.caduca)} y sirve una sola vez.` : " Sirve una sola vez."}`,
+      `Aquí tienes la tarjeta, para imprimirla o mandarla por el móvil: ${tarjeta}`,
+      `Para usarlo, basta con abrir el enlace o escanear la tarjeta y activar la cuenta. Empieza el lunes siguiente al día en que lo use. ${dura} desde ese lunes.`,
+      "Es un pago único: no se renueva y a esa persona no se le cobra nada. Si ya entrena con FBE Esencial, puede usar el código en su cuenta de siempre.",
+      "Si tienes cualquier duda, responde a este correo."
+    ]
+  };
 }
 
 // web/src/logica/fechas.js
@@ -151,6 +231,8 @@ function inicioDe(meta = {}, ancla = null, hoy = fechaMadrid()) {
   return lunes === dia ? dia : sumarDias(lunes, 7);
 }
 var deEsencial = (o) => o?.metadata?.programa === "esencial";
+var planDe = (m, pm = null) => pm?.programa === "esencial" ? pm.plan === "dos" ? "dos" : "uno" : m?.plan === "dos" ? "dos" : null;
+var conPlan = (plan) => plan ? { plan } : {};
 var nivelDe2 = (m) => m?.nivel === "nut" || m?.nivel === "ent" ? m.nivel : null;
 var pagoDe = (m) => m?.pago === "m" || m?.pago === "a" ? m.pago : null;
 var instante = (s) => Number.isFinite(Number(s)) && Number(s) > 0 ? new Date(Number(s) * 1e3).toISOString() : null;
@@ -167,7 +249,8 @@ function desdeEvento(ev, hoy = fechaMadrid()) {
       nombre: texto(o.customer_details?.name, 120),
       nivel: nivelDe2(m),
       pago: pagoDe(m),
-      inicio: inicioDe(m, null, hoy)
+      inicio: inicioDe(m, null, hoy),
+      ...conPlan(planDe(m))
     };
   }
   if (!/^sub_/.test(String(o.id || ""))) return null;
@@ -184,9 +267,19 @@ function desdeEvento(ev, hoy = fechaMadrid()) {
     evento: instante(ev.created) || (/* @__PURE__ */ new Date()).toISOString(),
     inicio: inicioDe(m, o.billing_cycle_anchor, hoy),
     fin_periodo: instante(fin),
-    baja_al_final: !!(o.cancel_at_period_end || corte)
+    baja_al_final: !!(o.cancel_at_period_end || corte),
+    ...conPlan(planDe(m, pm))
   };
 }
+var EVENTOS_REGALO = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
+function regaloDeEvento(ev) {
+  const o = ev?.data?.object, m = o?.metadata || {};
+  if (!o || !EVENTOS_REGALO.includes(ev?.type) || !deEsencial(o) || m.plan !== "regalo" || o.mode !== "payment") return null;
+  if (o.status !== "complete" || o.payment_status !== "paid" || !MESES_REGALO.includes(Number(m.meses))) return null;
+  const campo = (o.custom_fields || []).find((c) => c?.key === "para")?.text?.value;
+  return { sesion: o.id, pago: id(o.payment_intent), meses: Number(m.meses), email: texto(o.customer_details?.email || o.customer_email, 254), nombre: texto(o.customer_details?.name, 120), para: texto(m.para || campo, 60) };
+}
+var devolucionDeEvento = (ev) => ev?.type === "charge.refunded" && ev.data?.object?.refunded === true ? id(ev.data.object.payment_intent) : null;
 var escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var appDe = (env) => String(env?.APP_URL || "").split(",").map((x) => x.trim()).filter(Boolean)[0] || APP_POR_DEFECTO;
 function correoInvitacion(r, env = {}) {
@@ -201,12 +294,23 @@ function correoInvitacion(r, env = {}) {
 <p style="color:#6b6880;font-size:13px">FBE Esencial · Fuerza Basada en Evidencia</p></div>`;
   return { asunto: ASUNTO_ESENCIAL, texto: cuerpo, html };
 }
-async function mandarInvitacion(r, { env, f = globalThis.fetch, sub }) {
-  const { asunto, texto: cuerpo, html } = correoInvitacion(r, env);
+function correoRegalo(r, env = {}) {
+  const { tarjeta, parrafos } = mensajeRegalo(r, appDe(env));
+  const pastilla = `<span style="white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em;background:#efedfb;color:#2b1f7a;padding:1px 6px;border-radius:6px">${escapar(r.codigo)}</span>`;
+  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.55;color:#1d1b2e;max-width:560px">
+${parrafos.map((t) => t.includes(tarjeta) ? `<p>${escapar(t.replace(tarjeta, "").replace(/:\s*$/, "."))}</p>
+<p style="margin:24px 0"><a href="${escapar(tarjeta)}" style="display:inline-block;background:#4f3ad9;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px">Ver e imprimir la tarjeta</a></p>` : `<p>${escapar(t).split(escapar(r.codigo)).join(pastilla)}</p>`).join("\n")}
+<p style="color:#6b6880;font-size:13px">FBE Esencial · Fuerza Basada en Evidencia</p></div>`;
+  return { asunto: ASUNTO_REGALO, texto: parrafos.join("\n\n"), html };
+}
+var mandarInvitacion = (r, { env, f = globalThis.fetch, sub }) => mandarCorreo(r.email, correoInvitacion(r, env), `alta-${sub}-${r.codigo}`, { env, f });
+var mandarRegalo = (r, { env, f = globalThis.fetch, sesion }) => mandarCorreo(r.email, correoRegalo(r, env), `regalo-${sesion.slice(0, 80)}-${r.codigo}`, { env, f });
+async function mandarCorreo(para, { asunto, texto: cuerpo, html }, clave, { env, f }) {
+  if (!para || !env.RESEND_API_KEY || !env.AVISOS_REMITENTE) throw new Error("Falta la configuración del correo (RESEND_API_KEY y AVISOS_REMITENTE)");
   const resp = await f("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `alta-${sub}-${r.codigo}` },
-    body: JSON.stringify({ from: env.AVISOS_REMITENTE, to: [r.email], reply_to: RESPONDER_A, subject: asunto, text: cuerpo, html }),
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": clave },
+    body: JSON.stringify({ from: env.AVISOS_REMITENTE, to: [para], reply_to: RESPONDER_A, subject: asunto, text: cuerpo, html }),
     signal: AbortSignal.timeout(ESPERA_MS2)
   });
   const detalle = await resp.text().catch(() => "");
@@ -230,13 +334,23 @@ async function atender(req, { env = {}, f = globalThis.fetch, ahora = Date.now()
   const prueba = ev?.livemode === false || ev?.data?.object?.metadata?.tanda === TANDA_PRUEBA;
   if (prueba && env.STRIPE_PRUEBAS !== "1") return json({ ok: true, ignorado: "prueba" });
   const p = desdeEvento(ev, fechaMadrid(new Date(ahora)));
-  if (!p) return json({ ok: true, ignorado: ev?.type || "evento" });
+  const g = p ? null : regaloDeEvento(ev), devuelto = p || g ? null : devolucionDeEvento(ev);
+  if (!p && !g && !devuelto) return json({ ok: true, ignorado: ev?.type || "evento" });
   const base = clienteBase(env, f);
   try {
+    if (devuelto) return json({ ok: true, regalo_anulado: await base.rpc("regalo_anular", { p_pago: devuelto }) === true });
+    if (g) {
+      const r2 = await base.rpc("regalo_aplicar", { p: g });
+      if (!r2?.ok) return json({ ok: false, error: r2?.error || "aplicar" }, 422);
+      if (r2.codigo) {
+        await mandarRegalo(r2, { env, f, sesion: g.sesion });
+        await base.rpc("regalo_enviado", { p_sesion: g.sesion });
+      }
+      return json({ ok: true, regalo: true, meses: r2.meses, correo: !!r2.codigo });
+    }
     const r = await base.rpc("stripe_aplicar", { p });
     if (!r?.ok) return json({ ok: false, error: r?.error || "aplicar" }, 422);
     if (r.codigo) {
-      if (!r.email || !env.RESEND_API_KEY || !env.AVISOS_REMITENTE) throw new Error("Falta la configuración del correo (RESEND_API_KEY y AVISOS_REMITENTE)");
       await mandarInvitacion(r, { env, f, sub: p.sub });
       await base.rpc("stripe_invitacion_enviada", { p_sub: p.sub });
     }

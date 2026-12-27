@@ -47,7 +47,7 @@ const CABECERAS = {
     '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: stripe-esencial → pega TODO este archivo →',
     '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Stripe, sin sesión; vale la firma de cada aviso).',
     '// Secreto: STRIPE_WEBHOOK_SECRET (el «Signing secret» del webhook en Stripe, whsec_…). Para el correo usa los de los avisos',
-    '// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137. Código: supabase/functions/stripe-esencial.',
+    '// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137 (y la 158: el plan para dos y los regalos). Código: supabase/functions/stripe-esencial.',
   ],
   'animar-aviso': [
     '// FBE Equipo · función «animar-aviso» en un solo archivo (generado; no lo edites a mano).',

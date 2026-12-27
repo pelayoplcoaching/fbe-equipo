@@ -51,6 +51,7 @@ import './espera.css';
 import './traer-pesos.css';
 import './bloques-esencial.css';
 import './mayores.css';
+import './dos-esencial.css';
 import './panel-esencial.css';
 import './comida.css';
 import './nutricion-motor.css';

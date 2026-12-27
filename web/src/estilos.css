@@ -282,6 +282,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dia .nombre { font-weight: 600; }
 .dia .detalle { font-size: var(--letra-13); color: var(--tinta-2); }
 .nota-coach { display: grid; grid-template-columns: 22px 1fr; gap: var(--esp-10); padding: var(--esp-12) var(--esp-14); border-radius: var(--r-s); background: var(--morado-suave); color: var(--tinta); font-size: var(--letra-14-5); }
+/* (27/12/2026) un aviso sin icono (la semana suave que se ofrece): lo suyo, a todo el ancho; antes caia en la columna del icono, letra a letra */
+.nota-coach > :only-child { grid-column: 1 / -1; }
 .nota-coach svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); margin-top: 1px; }
 .nota-coach .btn svg { color: inherit; margin-top: 0; }
 

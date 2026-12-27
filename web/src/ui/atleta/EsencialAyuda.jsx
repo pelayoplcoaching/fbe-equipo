@@ -1105,6 +1105,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
   );
 }
 
+const BajaDos = perezoso(() => import('./EsencialDos.jsx'), 'BajaDos', { mientras: null });
 // ---------- (v0.249, 92) «¿Por qué te vas?»: antes de ir a su suscripción, si quiere, el motivo (opcional) ----------
 export function HojaBaja({ alCerrar }) {
   const { backend, atleta, aviso } = useApp();
@@ -1122,6 +1123,8 @@ export function HojaBaja({ alCerrar }) {
     <Hoja titulo="Tu suscripción" alCerrar={alCerrar}>
       <div class="pila ayu-baja">
         <Arte id="esencial-suscripcion" />
+        {/* (158) quien va en el plan para dos de otra persona, o de regalo, no tiene una suscripción que cambiar */}
+        <BajaDos>
         <p class="secundario">{gestion.startsWith('apple') ? TEXTOS_SUSCRIPCION.apple : 'Desde tu suscripción puedes cambiar la tarjeta o darte de baja, con el correo con el que reservaste. Sigues dentro hasta el final del periodo pagado.'}</p>
         {/* (v0.260, C9) antes de irse: una pausa, el plan mínimo o una rutina que encaje mejor */}
         {encendido('antes_baja', previaBaja) && <AntesDeLaBaja alCerrar={alCerrar} />}
@@ -1141,6 +1144,7 @@ export function HojaBaja({ alCerrar }) {
         {gestion === 'apple' && <button type="button" class="btn btn-primario" onClick={() => import('../esencial-compra.js').then((m) => m.gestionar()).catch(() => {})}><Icono n="ajustes" /> {TEXTOS_SUSCRIPCION.appleBoton}</button>}
         {gestion === 'apple-fuera' && <p class="peq susc-donde" data-gestion="apple-fuera">{TEXTOS_SUSCRIPCION.appleFuera}</p>}
         {gestion === 'web' && <p class="peq susc-donde" data-gestion="web">{TEXTOS_SUSCRIPCION.webAntes} <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a> {TEXTOS_SUSCRIPCION.webDespues}</p>}
+        </BajaDos>
       </div>
     </Hoja>
   );

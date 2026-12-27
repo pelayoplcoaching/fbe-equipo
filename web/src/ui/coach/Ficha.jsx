@@ -38,7 +38,7 @@ import { HabitosCoach } from './HabitosCoach.jsx';
 import { SuplementosCoach } from './SuplementosCoach.jsx';
 import { ProtocolosCoach } from './ProtocolosCoach.jsx';
 import { PausaCoach } from '../Pausas.jsx';
-import { leerBaja, textoBaja } from '../../datos/baja-esencial.js';
+import { leerBaja, leerRegalo, textoBaja, textoRegalo } from '../../datos/baja-esencial.js';
 import { CuestionarioCoach, CheckinAMedida, ParaProgramar, LoQueUsa, EsencialCoach } from './CuestionarioCoach.jsx';
 import { respuestasDe } from '../../logica/preguntas.js';
 import { NIVELES, NOMBRE_NIVEL, AYUDA_NIVEL, conNutricion, conEntrenamiento, SERVICIOS, servicioDe, CAMPOS_SERVICIO } from '../../logica/nivel.js';
@@ -181,7 +181,8 @@ function ChipsFicha({ atleta, r, cargando }) {
 function ChipBaja({ atleta }) {
   const { backend } = useApp();
   const dia = useCarga(() => leerBaja(backend, atleta), [atleta.id, atleta.perfil_id, atleta.modalidad]).datos;
-  return dia ? <li class="chip aviso chip-baja"><Icono n="calendario" />{textoBaja(dia)}</li> : null;
+  const regalo = useCarga(() => leerRegalo(backend, atleta).catch(() => null), [atleta.id, atleta.perfil_id, atleta.modalidad]).datos;   // (158)
+  return dia ? <li class="chip aviso chip-baja"><Icono n="calendario" />{textoBaja(dia)}</li> : regalo ? <li class="chip chip-baja"><Icono n="estrella" />{textoRegalo(regalo)}</li> : null;
 }
 
 function Programa({ atleta }) {

@@ -12,6 +12,7 @@
 //     en Hoy, «Tu plan de comida» le hace las preguntas y la app se lo calcula.
 //   · Lucía Vidal y Andrés Mora (v0.248): la espera. Lucía empieza de cero dentro de dos lunes; Andrés ya entrena, eligió
 //     su rutina y empieza el lunes que viene. En Hoy, la cuenta atrás, lo que les falta y una cosa pequeña cada día.
+import { masMeses } from './demo-dos.js';
 import { MODALIDAD_POR_SU_CUENTA } from '../logica/esencial.js';
 import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3, PRESS_HOMBROS, descansoNovato } from '../logica/esencial-plantilla.js';
 import { sumarDias, lunesDe } from '../logica/fechas.js';
@@ -665,6 +666,9 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
   // Tomás: las cuatro semanas hechas (la última terminó el domingo pasado); su cuestionario, sin necesidad de valoración
   const tomas = atleta({ email: 'tomas@fbe.demo', nombre: 'Tomás Rey', alta: sumarDias(lunesHoy, -31), objetivo: 'FBE Esencial · Entrenamiento', inicio: sumarDias(lunesHoy, -28) });
   cuestionario(tomas, 30, { objetivo_detalle: 'Llevo años sin hacer nada y quiero empezar bien.' });
+  // (27/12/2026, 158) Tomás paga un plan para dos y aún no ha invitado a la otra persona
+  t('stripe_suscripciones').push({ id: 'sub_DemoTomas0001', atleta_id: tomas.id, cliente: 'cus_DemoTomas0001', email: tomas.email, nombre: tomas.nombre, nivel: 'entrenamiento', pago: 'mensual', estado: 'activa', estado_stripe: 'active',
+    inicio: tomas.esencial_inicio, fin_periodo: null, baja_al_final: false, plan: 'dos', segunda_id: null, racha_en: null, creada_en: ahoraISO });
   const nombreDe = Object.fromEntries(db.ejercicios.map((e) => [e.id, e.nombre]));
   const bt = copiarPlantillaEsencial(t, { plantilla, atletaId: tomas.id, inicio: sumarDias(lunesHoy, -28), uuid, ahoraISO });
   for (const w of t('semanas').filter((x) => x.bloque_id === bt.id)) {
@@ -756,6 +760,9 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
   const iniRosa = sumarDias(lunesHoy, -77);
   const rosa = atleta({ email: 'rosa@fbe.demo', nombre: 'Rosa Vega', alta: sumarDias(iniRosa, -6), objetivo: 'FBE Esencial · Entrenamiento', inicio: iniRosa,
     extra: { esencial_plantilla: rutinaRosa, esencial_plantilla_en: `${sumarDias(iniRosa, -5)}T20:00:00.000Z` } });
+  // (158) se lo regaló su hija: tres meses, que se acaban ya
+  t('regalos').push({ id: uuid(), sesion: 'cs_DemoRosa000001', pago: 'pi_DemoRosa000001', meses: 3, comprador_email: 'marta@demo.fbe', comprador_nombre: 'Marta Vega', para: 'Mamá', atleta_id: rosa.id, enviado_en: ahoraISO,
+    canjeado_en: `${sumarDias(iniRosa, -5)}T18:00:00.000Z`, inicio: iniRosa, hasta: masMeses(iniRosa, 3), acabado_en: null, devuelto_en: null, creado_en: `${sumarDias(iniRosa, -20)}T18:00:00.000Z` });
   cuestionario(rosa, 82, { objetivo_detalle: 'Llegar a mayor con fuerza y subir las escaleras sin pensarlo.', experiencia: '1_3', objetivo: 'salud', objetivos: ['salud', 'fuerza'],
     gustos: { ahora: 'si', tecnica: 'si', barra: 'no', prioridad: 'salud', otro: 'no', mayor: 'si' } });
   const plR = t('bloques').find((x) => x.es_plantilla && x.nombre === rutinaRosa);

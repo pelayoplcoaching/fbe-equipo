@@ -31,6 +31,12 @@ export function invitacionDelEnlace() {
   } catch { /* sin dirección ni almacenamiento: sin enlace */ }
   return enlaceLeido;
 }
+// (27/12/2026, clave 'dos_regalo') el código del enlace, cuando quien lo abre ya tiene su cuenta de FBE Esencial: lo ofrece Hoy
+// (EsencialDos.jsx) para usarlo en ella. En esta pestaña, hasta que lo use o diga que no
+const CLAVE_MIO = 'fbe-codigo-mi-cuenta';
+export function guardarCodigoMio(codigo) { try { sessionStorage.setItem(CLAVE_MIO, codigo); } catch { /* sin almacenamiento */ } }
+export function codigoParaMiCuenta() { try { return sessionStorage.getItem(CLAVE_MIO); } catch { return null; } }
+export function olvidarCodigoMio() { try { sessionStorage.removeItem(CLAVE_MIO); } catch { /* */ } }
 export function olvidarEnlace() { enlaceLeido = null; try { sessionStorage.removeItem(CLAVE_ENLACE); } catch { /* */ } }
 
 // (alta, 19) ¿Ha entrado alguien alguna vez en este móvil? (lo apunta App al entrar). La primera vez, «Activa tu cuenta»

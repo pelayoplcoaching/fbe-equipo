@@ -3,7 +3,7 @@
 // crea su ficha y le llega su código, que sirve para entrar; Stripe repite el aviso y no sale otro correo; un fallo del
 // correo responde 500 (Stripe lo repite) con un código nuevo; el impago la pausa y la baja la cierra.
 import { readFileSync } from 'node:fs';
-import { atender, firmar, firmaValida, desdeEvento, inicioDe, correoInvitacion, TANDAS, TOLERANCIA_S, APP_POR_DEFECTO } from '../supabase/functions/stripe-esencial/stripe.js';
+import { atender, firmar, firmaValida, desdeEvento, regaloDeEvento, devolucionDeEvento, correoRegalo, inicioDe, correoInvitacion, TANDAS, TOLERANCIA_S, APP_POR_DEFECTO } from '../supabase/functions/stripe-esencial/stripe.js';
 import { generarFuncionPanel } from '../scripts/funcion-panel.mjs';
 import { crearPglite, crearBackendPglite } from './backend-pglite.mjs';
 import { crearApi } from '../web/src/datos/api.js';
@@ -69,6 +69,28 @@ console.log('\nQué avisos cuentan y qué se saca de ellos');
     'otros avisos, o una suscripción que no es de FBE Esencial, no');
 }
 
+console.log('\n(158) El plan para dos y el regalo: qué se saca de los avisos');
+{
+  const base = { object: 'subscription', id: 'sub_ABC123def456', customer: 'cus_ABC123def456', status: 'active' };
+  const con = (m, pm) => desdeEvento({ type: 'customer.subscription.updated', created: seg, data: { object: { ...base, metadata: { programa: 'esencial', nivel: 'ent', ...m }, items: { data: [{ price: { metadata: pm || {} } }] } } } }, '2026-12-17');
+  check(con({ plan: 'dos' }).plan === 'dos' && con({ plan: 'dos' }, { programa: 'esencial', nivel: 'nut', plan: 'dos' }).plan === 'dos', 'el plan para dos, de la suscripción o de su precio');
+  check(con({ plan: 'dos' }, { programa: 'esencial', nivel: 'ent' }).plan === 'uno' && con({}, { programa: 'esencial', plan: 'dos' }).plan === 'dos', 'si cambia en el portal, manda el precio (deja de ser para dos, o empieza a serlo)');
+  check(!('plan' in con({})), 'una suscripción de siempre, sin nada nuevo');
+  const cs = (x = {}, m = {}) => ({ type: 'checkout.session.completed', created: seg, data: { object: { object: 'checkout.session', id: 'cs_live_AbCdEf123456', mode: 'payment', status: 'complete', payment_status: 'paid', payment_intent: 'pi_AbCdEf123456',
+    customer_details: { email: 'Ana@Correo.es', name: 'Ana López' }, metadata: { programa: 'esencial', plan: 'regalo', meses: '3', para: 'Papá', ...m }, ...x } } });
+  const g = regaloDeEvento(cs());
+  check(g.sesion === 'cs_live_AbCdEf123456' && g.pago === 'pi_AbCdEf123456' && g.meses === 3 && g.email === 'Ana@Correo.es' && g.nombre === 'Ana López' && g.para === 'Papá' && desdeEvento(cs(), '2026-12-17') === null, 'un regalo pagado: su pago, los meses, quién lo compra y para quién');
+  check(regaloDeEvento(cs({ custom_fields: [{ key: 'para', text: { value: 'Mamá' } }] }, { para: undefined })).para === 'Mamá', 'para quién, también de un campo de la página de pago');
+  check([cs({ payment_status: 'unpaid' }), cs({ mode: 'subscription' }), cs({}, { meses: '5' }), cs({}, { plan: 'otro' }), cs({}, { programa: 'puesta-a-punto' })].every((x) => regaloDeEvento(x) === null), 'sin pagar, de otros meses o de otro producto, no');
+  check(regaloDeEvento({ ...cs(), type: 'checkout.session.async_payment_succeeded' })?.meses === 3, 'si el pago se confirma más tarde, entonces');
+  const dev = (x) => devolucionDeEvento({ type: 'charge.refunded', data: { object: { object: 'charge', payment_intent: 'pi_AbCdEf123456', ...x } } });
+  check(dev({ refunded: true }) === 'pi_AbCdEf123456' && dev({ refunded: false }) === null, 'una devolución entera cuenta; una parcial, no');
+  const c = correoRegalo({ codigo: 'FBE-ABCDE-23456', meses: 12, para: '<b>Papá</b>', nombre: 'Ana López', email: 'ana@correo.es', caduca: '2027-12-27' });
+  check(c.asunto === 'Tu regalo de FBE Esencial: el código y la tarjeta' && /^Hola, Ana\. Gracias por regalar FBE Esencial: un año para/.test(c.texto) && c.texto.includes('27 de diciembre de 2027') && c.texto.includes('no se renueva'),
+    'el correo a quien lo compra: el código, hasta cuándo vale y que no se renueva');
+  check(c.html.includes('regalo.html#codigo=FBE-ABCDE-23456&amp;meses=12') && c.html.includes('Ver e imprimir la tarjeta') && !c.html.includes('<b>Papá') && !/<script/i.test(c.html), 'con el botón de la tarjeta, y lo que se escribe no puede meter código');
+}
+
 console.log('\nEl correo de la invitación');
 {
   const c = correoInvitacion({ nombre: 'Lucía Pérez', email: 'lucia@correo.es', codigo: 'FBE-ABCDE-23456', inicio: '2027-01-11', caduca: '2027-01-18' }, {});
@@ -99,7 +121,7 @@ console.log('\nEn la app: su plan, en pausa hasta que se cobre');
   const tarjeta = es.slice(es.indexOf('export function TarjetaPago'), es.indexOf('export function HojaMarcas'));
   check(/const enLaApp = esApp\(\)/.test(tarjeta) && /enLaApp\s*\?[^:]*TEXTOS_PAGO\.appAntes[\s\S]*:\s*<a [^>]*href=\{PORTAL_ESENCIAL\}/.test(tarjeta) && PORTAL_ESENCIAL.startsWith('https://billing.stripe.com/'),
     'en la web, el botón al portal de Stripe; dentro de una app de tienda, sin enlace a otro cobro');
-  check(/if \(enPausaPorPago\(atleta\)\) return <TarjetaMarcas \/>;/.test(es) && es.indexOf("if (atleta.estado === 'baja') return <TarjetaMarcas />;") < es.indexOf('if (enPausaPorPago(atleta))'),
+  check(/if \(enPausaPorPago\(atleta\)\) return <TarjetaMarcas \/>;/.test(es) && es.indexOf("if (atleta.estado === 'baja') return <>{dos}<TarjetaMarcas /></>;") < es.indexOf('if (enPausaPorPago(atleta))'),
     'en Hoy, sin el cierre de la semana ni la siguiente hasta que se cobre (sus marcas, sí)');
   check(/trasHeroe=\{!propio && porSuCuenta && atleta\.estado === 'pausado' && atleta\.esencial_stripe === true \? <TarjetaPago \/>/.test(hoy) && /perezoso\(\(\) => import\('\.\/Esencial\.jsx'\), 'TarjetaPago'/.test(hoy),
     'el aviso, justo bajo el héroe de Hoy (cargado aparte, con lo de FBE Esencial)');
@@ -122,7 +144,10 @@ else {
       const nombre = u.split('/').pop(); const args = JSON.parse(o.body || '{}');
       rpcs.push([nombre, args, o.headers]);
       const filas = nombre === 'stripe_aplicar' ? await su('select public.stripe_aplicar($1::jsonb) r', [JSON.stringify(args.p)])
-        : nombre === 'stripe_invitacion_enviada' ? await su('select public.stripe_invitacion_enviada($1) r', [args.p_sub]) : null;
+        : nombre === 'stripe_invitacion_enviada' ? await su('select public.stripe_invitacion_enviada($1) r', [args.p_sub])
+        : nombre === 'regalo_aplicar' ? await su('select public.regalo_aplicar($1::jsonb) r', [JSON.stringify(args.p)])
+        : nombre === 'regalo_enviado' ? await su('select public.regalo_enviado($1) r', [args.p_sesion])
+        : nombre === 'regalo_anular' ? await su('select public.regalo_anular($1) r', [args.p_pago]) : null;
       if (!filas) return new Response('{"message":"no existe"}', { status: 404 });
       return new Response(JSON.stringify(filas[0].r), { status: 200 });
     }
@@ -200,6 +225,26 @@ else {
   check((await ficha('lucia@correo.es')).estado === 'activo', 'un aviso viejo que llega tarde no la vuelve a pausar');
   r = await mandar({ ...sus('canceled', 40), type: 'customer.subscription.deleted' });
   check(r.cuerpo.baja === true && (await ficha('lucia@correo.es')).estado === 'baja' && correos.length === 1, 'la baja: se cierra (sin correos)');
+
+  // (158) Un regalo, de punta a punta
+  const reg = { id: 'evt_reg', livemode: true, type: 'checkout.session.completed', created: seg, data: { object: { object: 'checkout.session', id: 'cs_live_Regalo12345678', mode: 'payment', status: 'complete', payment_status: 'paid', payment_intent: 'pi_Regalo12345678',
+    customer_details: { email: 'ana@correo.es', name: 'Ana López' }, metadata: { programa: 'esencial', plan: 'regalo', meses: '3', para: 'Papá' } } } };
+  resendCae = true;
+  check((await mandar(reg)).estado === 500 && correos.length === 1, 'un regalo: si el correo falla, 500 (Stripe lo repite)');
+  resendCae = false;
+  r = await mandar(reg);
+  const cr = correos[1]?.cuerpo, codR = cr?.text.match(/FBE-[A-Z2-9]{5}-[A-Z2-9]{5}/)?.[0];
+  check(r.estado === 200 && r.cuerpo.regalo === true && !JSON.stringify(r.cuerpo).includes('FBE-') && cr.to[0] === 'ana@correo.es' && /3 meses para Papá/.test(cr.text) && codR, 'y al repetirlo, el código y la tarjeta le llegan a quien lo compra (el código no va en la respuesta)');
+  check((await mandar(reg)).cuerpo.correo === false && correos.length === 2, 'el mismo aviso otra vez: no sale otro correo');
+  await b.auth.registrar('papa@correo.es', 'clave-papa', 'Paco');
+  await api.canjearCodigo(codR);
+  check((await ficha('papa@correo.es')).estado === 'activo', 'con el código, su padre entra con su propia cuenta');
+  const dv = { id: 'evt_dev', livemode: true, type: 'charge.refunded', created: seg, data: { object: { object: 'charge', payment_intent: 'pi_Regalo12345678', refunded: true } } };
+  check((await mandar(dv)).cuerpo.regalo_anulado === true && (await ficha('papa@correo.es')).estado === 'baja', 'si se devuelve el dinero, se cierra');
+  check((await mandar({ ...dv, data: { object: { ...dv.data.object, payment_intent: 'pi_DeOtraCosa1234' } } })).cuerpo.regalo_anulado === false, 'la devolución de otra cosa no toca nada');
+  // y una suscripción para dos
+  await mandar({ ...pago, id: 'evt_dos', data: { object: { ...pago.data.object, subscription: 'sub_Dos1Pareja2026', customer_details: { email: 'dos@correo.es', name: 'Dos' }, metadata: { ...meta, plan: 'dos', pago: 'm' } } } });
+  check((await su("select plan from stripe_suscripciones where id = 'sub_Dos1Pareja2026'"))[0].plan === 'dos' && correos.length === 3, 'una suscripción para dos queda apuntada como tal, y su código le llega como siempre');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

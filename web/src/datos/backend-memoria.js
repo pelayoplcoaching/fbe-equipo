@@ -2,6 +2,7 @@
 // No hay permisos por fila: la demo la usa una sola persona que puede cambiar de rol. Sí imita los
 // triggers que cambian lo que ve la app (autor de los comentarios, revisiones pendientes…).
 import { hoyISO, sumarDias as sumar, diasEntre as diasEntreIso, lunesDe, fechaMadrid } from '../logica/fechas.js';
+import { RPC_DOS, rpcDos, masMeses } from './demo-dos.js';
 import { textoVisible } from '../logica/texto.js';
 import { resumenCobros } from '../logica/cobros.js';
 import { resultadoCribado } from '../logica/cuestionario.js';
@@ -5691,6 +5692,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (t === 'pausas' && !esCoach()) return copia(tabla('pausas').filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));
       // (133) las suscripciones de Apple: el coach, todas; cada uno, las suyas (las escribe solo el servidor)
       if (t === 'stripe_suscripciones' && !esCoach()) return copia(tabla(t).filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));   // (137) las de la web, igual
+      if (t === 'regalos' && !esCoach()) return [];   // (158) la fila del regalo (con quien lo compró), solo el coach
       if (t === 'apple_suscripciones' && !esCoach()) return copia(tabla(t).filter((x) => x.usuario_id === usuario()?.id && cumple(x, f)));
       // (079) las fotos de los platos: 30 días; el coach, todas; el atleta, las suyas
       if (t === 'menu_fotos') {
@@ -6484,6 +6486,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         }
         return n;
       };
+      if (RPC_DOS.includes(nombre)) return copia(rpcDos(nombre, args, { tabla, insertar, borrar: (t, id) => { borrarCascada(t, [id]); }, persistirYa, yo: miAtletaId(), uid: usuario()?.id, uuid, hoy: fechaMadrid(), sumar, lunesDe }));   // (158)
       if (nombre === 'mis_rachas') {
         const yo = miAtletaId();
         if (!yo) return [];
@@ -7734,6 +7737,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         atleta.perfil_id = uid;
         atleta.estado = 'activo';
         inv.usada_en = ahora();
+        // (158) el correo de su cuenta, si la ficha no tenía; y, si es un regalo, su lunes y hasta cuándo dura
+        if (atleta.modalidad === 'por_su_cuenta') {
+          atleta.email = atleta.email || usuario()?.email || null;
+          const rg = tabla('regalos').find((x) => x.atleta_id === atleta.id && !x.canjeado_en && !x.devuelto_en);
+          if (rg) { rg.canjeado_en = ahora(); rg.inicio = atleta.esencial_inicio = sumar(lunesDe(fechaMadrid()), 7); rg.hasta = masMeses(rg.inicio, rg.meses); }
+        }
         persistirYa();
         return atleta.id;
       }

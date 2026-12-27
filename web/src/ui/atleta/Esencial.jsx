@@ -365,10 +365,13 @@ export function TarjetaPago() {
       <Icono n="pausa" />
       <div class="pila-s">
         <strong>{TEXTOS_PAGO.titulo}</strong>
+        {/* (158) quien va en el plan de otra persona: el cobro no es suyo, y aquí no puede arreglarlo */}
+        <PagoDos>
         <span class="peq">{TEXTOS_PAGO.cuerpo}</span>
         {enLaApp
           ? <span class="peq secundario" data-pago="app">{TEXTOS_PAGO.appAntes} <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a> {TEXTOS_PAGO.appDespues}</span>
           : <a class="btn btn-primario btn-peq" style="justify-self:start" href={PORTAL_ESENCIAL} target="_blank" rel="noopener" data-pago="web"><Icono n="enlace" /> {TEXTOS_PAGO.boton}</a>}
+        </PagoDos>
       </div>
     </section>
   );
@@ -899,6 +902,9 @@ const VidaArriba = perezoso(() => import('./EsencialVida.jsx'), 'VidaArriba', { 
 // (v0.260) la constancia: el aviso suave, el plan mínimo, antes de la baja y la semana 6 (ui/atleta/EsencialConstancia.jsx;
 // solo se descarga con alguna de sus claves encendida)
 const ConstanciaArriba = perezoso(() => import('./EsencialConstancia.jsx'), 'ConstanciaArriba', { mientras: null });
+// (27/12/2026, clave 'dos_regalo', migración 158) el plan para dos y el regalo (ui/atleta/EsencialDos.jsx)
+const DosRegaloHoy = perezoso(() => import('./EsencialDos.jsx'), 'DosRegaloHoy', { mientras: null });
+const PagoDos = perezoso(() => import('./EsencialDos.jsx'), 'PagoDos', { mientras: null });
 const CLAVES_CONSTANCIA = ['constancia_aviso', 'plan_minimo', 'antes_baja', 'revision_6'];
 export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA }) {
   const { atleta, backend, modo } = useApp();
@@ -915,7 +921,8 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
     if (pila.current) import('./pila-avisos.jsx').then((m) => { const raiz = vivo && pila.current?.closest('.contenido'); if (raiz) quitar = m.instalarPila(raiz); }).catch(() => {});
     return () => { vivo = false; quitar?.(); };
   }, [atleta.estado]);
-  if (atleta.estado === 'baja') return <TarjetaMarcas />;
+  const dos = encendido('dos_regalo', previaHoy) ? <DosRegaloHoy /> : null;
+  if (atleta.estado === 'baja') return <>{dos}<TarjetaMarcas /></>;
   // (17/12/2026, punto 5; 137) no ha entrado su cobro de la web: en pausa hasta que se cobre. El aviso va bajo el héroe
   // (Hoy.jsx, TarjetaPago); aquí, solo sus marcas: ni el cierre de la semana ni la siguiente hasta que se cobre
   if (enPausaPorPago(atleta)) return <TarjetaMarcas />;
@@ -928,6 +935,7 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
       {/* (vista 253, v0.274) los avisos que solo cuentan algo, con tres o más, se apilan (uno encima y «Ver los N»): los
           cuenta ui/atleta/pila-avisos.jsx entre las tarjetas de Hoy; esta marca le dice dónde está Hoy */}
       <span class="pav-ancla" hidden ref={pila} />
+      {dos}
       {/* (v0.246) el saludo del día y, si toca, las agujetas, la vuelta tras unos días sin entrenar o un plan más corto */}
       {conPlan && <CercaArriba p={p} cuestionario={cuestionario} recargar={recargar} abrirSesion={abrirSesion} irA={irA} />}
       {/* (v0.260) cuando se tuerce: el aviso suave, el plan mínimo, «¿Te lo ponemos más fácil?» y la semana 6 */}

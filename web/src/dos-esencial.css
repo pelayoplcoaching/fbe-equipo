@@ -1,0 +1,6 @@
+/* (27/12/2026, las seis mejoras de FBE Esencial, 5) El plan para dos y el regalo (ui/atleta/EsencialDos.jsx). Clases propias (dos-). */
+.dos-caja { display: grid; gap: var(--esp-8); min-width: 0; padding: var(--esp-14); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--anillo); overflow-wrap: anywhere; }
+.dos-bt { justify-self: start; }
+.dos-mensaje { margin: 0; padding: var(--esp-14); border-radius: var(--r-16); background: var(--tiza); white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.dos-quita { display: grid; gap: var(--esp-8); padding-top: var(--esp-12); border-top: 1px solid var(--linea); }
+.dos-listo { display: flex; align-items: center; gap: var(--esp-8); margin: 0; font-weight: 650; font-size: var(--letra-20); }

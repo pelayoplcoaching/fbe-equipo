@@ -22,7 +22,7 @@ import { Ctx, Cargando, Icono, olvidarRecuerdos, Salvavidas, Petardo } from './c
 import { recargarPorTrozo, reintentarCarga } from './recarga-trozo.js';
 import { vibrar } from './hapticos.js';
 import { aligerarFotos } from './fotos-ligeras.js';
-import { Acceso, Vincular, NuevaPassword, SegundoPaso, olvidarEnlace, CLAVE_ALGUNA_VEZ } from './Acceso.jsx';
+import { Acceso, Vincular, NuevaPassword, SegundoPaso, olvidarEnlace, invitacionDelEnlace, guardarCodigoMio, CLAVE_ALGUNA_VEZ } from './Acceso.jsx';
 import { AtletaApp } from './atleta/AtletaApp.jsx';
 import { quitarPortada } from './portada.js';
 import { desactivarPush, desactivarPushLocal, sincronizarPush } from '../datos/push.js';
@@ -204,7 +204,11 @@ export function App({ backend, api, cola }) {
           else { codigoFallido = true; borrarActivacionPendiente(); }
         }
       }
-      if (atleta) olvidarEnlace();
+      if (atleta) {
+        const enlace = invitacionDelEnlace();
+        if (enlace?.codigo && enlace.codigo !== pendiente?.codigo && esPorSuCuenta(atleta)) guardarCodigoMio(enlace.codigo);
+        olvidarEnlace();
+      }
       if (atleta && pendiente) {
         const tipos = [...(pendiente.privacidad ? ['privacidad'] : []), ...(pendiente.salud ? ['datos_salud'] : [])];
         const dados = await api.consentimientos();

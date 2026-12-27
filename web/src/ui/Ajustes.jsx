@@ -34,6 +34,7 @@ import { esIOS } from './pulido.js';
 import { esApp, pluginNativo } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
 import { verManual, conPrevia } from '../logica/manual-ruta.js';
+import { encendido } from '../logica/esencial-respuestas.js';
 // (belleza 343) la hoja «Gestos», en su propio trozo
 const HojaGestos = perezoso(() => import('./HojaGestos.jsx'), 'HojaGestos', { mientras: null });
 // (IA del iPhone, 13/12/2026) «Lo que hace tu iPhone», solo en la app
@@ -43,6 +44,7 @@ const HojaNativas = perezoso(() => import('./HojaNativas.jsx'), 'HojaNativas', {
 // (manual de la app, 14/12/2026) el manual: al atleta se le abre con #manual (AtletaApp); al coach, aquí (su vista previa)
 const HojaManual = perezoso(() => import('./Manual.jsx'), 'HojaManual', { mientras: null });
 // (FBE Esencial en el App Store, 16/12/2026) «Tu suscripción», con su estado y sus ofertas: en su trozo (EsencialSuscripcion.jsx)
+const GrupoDosRegalo = perezoso(() => import('./atleta/EsencialDos.jsx'), 'GrupoDosRegalo', { mientras: null });   // (158)
 const GrupoSuscripcionApple = perezoso(() => import('./EsencialSuscripcion.jsx'), 'GrupoSuscripcionApple', { mientras: null });
 export { Interruptor };
 
@@ -113,6 +115,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   return (
     <>
     {conApple && <GrupoSuscripcionApple />}
+    {suyo && encendido('dos_regalo', conPrevia()) && <GrupoDosRegalo />}
     {conManual && (
       <GrupoIos titulo="Ayuda" id="grupo-ayuda">
         <FilaIos icono="documento" titulo="Manual de la app" detalle="Cómo se usa cada parte de la app, paso a paso, con dibujos y capturas"

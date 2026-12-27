@@ -170,7 +170,9 @@ export const APAGADO = new Set([
   // (27/12/2026, las seis mejoras de FBE Esencial) los bloques de 12 semanas, con «Adelgazar sin perder músculo» (1 y 4); la edad
   // por tramos y «Fuerza 45+» (3); y, desde los 60, la potencia y el equilibrio: hasta que Pelayo lo vea. Con fecha: antes del
   // 4 de abril de 2027, cuando acaban sus 12 semanas los que empiezan en enero
-  'bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60']);
+  'bloques', 'fuerza_45', 'potencia_60', 'equilibrio_60',
+  // (27/12/2026, las seis, 5) el plan para dos y el regalo: se enciende cuando la web los venda (pide la migración 158)
+  'dos_regalo']);
 // (27/12/2026, las seis mejoras de FBE Esencial, 6) «Traer sus pesos de otra app» ('traer_pesos'), encendido para todos
 // (Pelayo, formulario: 15b)
 // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa ('dias_mas') nacieron

@@ -214,6 +214,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // (27/12/2026) Las páginas sueltas (la política, borrar la cuenta, la tarjeta del regalo) no son la app: van a la red tal cual. Antes se
+  // guardaban en el sitio de la página de la app, y con mala cobertura la siguiente vez salía la política en lugar de la app
+  if (e.request.mode === 'navigate' && /\/[^/]+\.html$/.test(url.pathname) && !url.pathname.endsWith('/index.html')) return;
   // La página y la configuración: primero red, para coger siempre la última versión
   // (v0.65) pero sin esperarla más de ESPERA_RED_MS si ya hay una guardada: con una cobertura que va y viene (la del gimnasio),
   // la app abre con la guardada al momento y la de la red, si llega, se queda para la próxima vez

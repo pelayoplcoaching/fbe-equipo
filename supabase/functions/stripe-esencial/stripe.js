@@ -5,6 +5,13 @@
 //     customer.subscription.created/updated el estado de la suscripción: si falla el cobro, su plan queda en pausa; si se
 //                                            vuelve a cobrar, sigue; si se da de baja, se cierra al acabar lo pagado.
 //     customer.subscription.deleted         la baja ya hecha.
+//   Y, desde la migración 158 (27/12/2026):
+//     el plan para dos                       metadata.plan = 'dos' en la suscripción y en su precio: la base lo apunta y la app deja
+//                                            invitar a la segunda persona (esencial_dos_invitar).
+//     checkout.session.completed de un regalo (mode 'payment', metadata.plan = 'regalo', metadata.meses = '3' | '12', metadata.para):
+//                                            a quien lo compra le llega el código y la tarjeta para imprimir.
+//     checkout.session.async_payment_succeeded  lo mismo, si el pago tarda en confirmarse.
+//     charge.refunded                        la devolución entera de un regalo: el código deja de valer (o se cierra, si ya lo usaba).
 //   Lo demás se responde con 200 y no se toca. Solo cuenta lo que lleva metadata.programa = 'esencial' (lo pone la web).
 // Se despliega sin verificación de JWT (Stripe no tiene sesión): lo que vale es la firma del aviso.
 // Secretos (los pone Pelayo en Supabase): STRIPE_WEBHOOK_SECRET (el «Signing secret» del webhook, whsec_…; si hay más de
@@ -14,6 +21,7 @@
 // Si algo falla responde 500: Stripe lo vuelve a mandar (durante unos días), y la base no repite lo ya hecho.
 import { clienteBase, claveServicio } from '../enviar-notificaciones/envio.js';
 import { mensajeInvitacion, enlaceInvitacion, ASUNTO_ESENCIAL } from '../../../web/src/logica/esencial-altas.js';
+import { mensajeRegalo, ASUNTO_REGALO, MESES_REGALO } from '../../../web/src/logica/regalo.js';
 import { fechaMadrid, lunesDe, sumarDias } from '../../../web/src/logica/fechas.js';
 
 const MAX_CUERPO = 256 * 1024;
@@ -72,6 +80,9 @@ export function inicioDe(meta = {}, ancla = null, hoy = fechaMadrid()) {
 }
 
 const deEsencial = (o) => o?.metadata?.programa === 'esencial';
+// (158) para uno o para dos: si el precio es de FBE Esencial, manda él (puede cambiar en el portal); si no, los datos de la suscripción
+const planDe = (m, pm = null) => (pm?.programa === 'esencial' ? (pm.plan === 'dos' ? 'dos' : 'uno') : m?.plan === 'dos' ? 'dos' : null);
+const conPlan = (plan) => (plan ? { plan } : {});
 const nivelDe = (m) => (m?.nivel === 'nut' || m?.nivel === 'ent' ? m.nivel : null);
 const pagoDe = (m) => (m?.pago === 'm' || m?.pago === 'a' ? m.pago : null);
 const instante = (s) => (Number.isFinite(Number(s)) && Number(s) > 0 ? new Date(Number(s) * 1000).toISOString() : null);
@@ -85,7 +96,7 @@ export function desdeEvento(ev, hoy = fechaMadrid()) {
     if (o.mode !== 'subscription' || o.status !== 'complete' || !id(o.subscription)) return null;
     return {
       sub: id(o.subscription), cliente: id(o.customer), email: texto(o.customer_details?.email || o.customer_email, 254),
-      nombre: texto(o.customer_details?.name, 120), nivel: nivelDe(m), pago: pagoDe(m), inicio: inicioDe(m, null, hoy),
+      nombre: texto(o.customer_details?.name, 120), nivel: nivelDe(m), pago: pagoDe(m), inicio: inicioDe(m, null, hoy), ...conPlan(planDe(m)),
     };
   }
   // customer.subscription.*: el estado (y cuándo lo dijo Stripe: los avisos pueden llegar desordenados). El nivel y el pago,
@@ -100,9 +111,21 @@ export function desdeEvento(ev, hoy = fechaMadrid()) {
   return {
     sub: o.id, cliente: id(o.customer), nivel: nivelDe(pm) || nivelDe(m), pago: pagoDe(pm) || pagoDe(m), estado_stripe: texto(o.status, 40),
     evento: instante(ev.created) || new Date().toISOString(), inicio: inicioDe(m, o.billing_cycle_anchor, hoy),
-    fin_periodo: instante(fin), baja_al_final: !!(o.cancel_at_period_end || corte),
+    fin_periodo: instante(fin), baja_al_final: !!(o.cancel_at_period_end || corte), ...conPlan(planDe(m, pm)),
   };
 }
+
+// (158) Un regalo pagado → lo que se le pasa a regalo_aplicar; o null. «para»: de los datos o de un campo del pago con esa clave
+export const EVENTOS_REGALO = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
+export function regaloDeEvento(ev) {
+  const o = ev?.data?.object, m = o?.metadata || {};
+  if (!o || !EVENTOS_REGALO.includes(ev?.type) || !deEsencial(o) || m.plan !== 'regalo' || o.mode !== 'payment') return null;
+  if (o.status !== 'complete' || o.payment_status !== 'paid' || !MESES_REGALO.includes(Number(m.meses))) return null;
+  const campo = (o.custom_fields || []).find((c) => c?.key === 'para')?.text?.value;
+  return { sesion: o.id, pago: id(o.payment_intent), meses: Number(m.meses), email: texto(o.customer_details?.email || o.customer_email, 254), nombre: texto(o.customer_details?.name, 120), para: texto(m.para || campo, 60) };
+}
+// La devolución entera de un cobro → su pago (la base mira si era de un regalo); una parcial no cambia nada
+export const devolucionDeEvento = (ev) => (ev?.type === 'charge.refunded' && ev.data?.object?.refunded === true ? id(ev.data.object.payment_intent) : null);
 
 // ---------------------------------------------------------------- el correo de la invitación
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -122,12 +145,26 @@ export function correoInvitacion(r, env = {}) {
   return { asunto: ASUNTO_ESENCIAL, texto: cuerpo, html };
 }
 
-export async function mandarInvitacion(r, { env, f = globalThis.fetch, sub }) {
-  const { asunto, texto: cuerpo, html } = correoInvitacion(r, env);
+// (158) El correo del regalo, a quien lo compra: el código en su pastilla y el botón de la tarjeta
+export function correoRegalo(r, env = {}) {
+  const { tarjeta, parrafos } = mensajeRegalo(r, appDe(env));
+  const pastilla = `<span style="white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em;background:#efedfb;color:#2b1f7a;padding:1px 6px;border-radius:6px">${escapar(r.codigo)}</span>`;
+  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.55;color:#1d1b2e;max-width:560px">
+${parrafos.map((t) => (t.includes(tarjeta)
+    ? `<p>${escapar(t.replace(tarjeta, '').replace(/:\s*$/, '.'))}</p>\n<p style="margin:24px 0"><a href="${escapar(tarjeta)}" style="display:inline-block;background:#4f3ad9;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px">Ver e imprimir la tarjeta</a></p>`
+    : `<p>${escapar(t).split(escapar(r.codigo)).join(pastilla)}</p>`)).join('\n')}
+<p style="color:#6b6880;font-size:13px">FBE Esencial · Fuerza Basada en Evidencia</p></div>`;
+  return { asunto: ASUNTO_REGALO, texto: parrafos.join('\n\n'), html };
+}
+
+export const mandarInvitacion = (r, { env, f = globalThis.fetch, sub }) => mandarCorreo(r.email, correoInvitacion(r, env), `alta-${sub}-${r.codigo}`, { env, f });
+export const mandarRegalo = (r, { env, f = globalThis.fetch, sesion }) => mandarCorreo(r.email, correoRegalo(r, env), `regalo-${sesion.slice(0, 80)}-${r.codigo}`, { env, f });
+async function mandarCorreo(para, { asunto, texto: cuerpo, html }, clave, { env, f }) {
+  if (!para || !env.RESEND_API_KEY || !env.AVISOS_REMITENTE) throw new Error('Falta la configuración del correo (RESEND_API_KEY y AVISOS_REMITENTE)');
   const resp = await f('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `alta-${sub}-${r.codigo}` },
-    body: JSON.stringify({ from: env.AVISOS_REMITENTE, to: [r.email], reply_to: RESPONDER_A, subject: asunto, text: cuerpo, html }),
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': clave },
+    body: JSON.stringify({ from: env.AVISOS_REMITENTE, to: [para], reply_to: RESPONDER_A, subject: asunto, text: cuerpo, html }),
     signal: AbortSignal.timeout(ESPERA_MS),
   });
   const detalle = await resp.text().catch(() => '');
@@ -149,14 +186,24 @@ export async function atender(req, { env = {}, f = globalThis.fetch, ahora = Dat
   const prueba = ev?.livemode === false || ev?.data?.object?.metadata?.tanda === TANDA_PRUEBA;
   if (prueba && env.STRIPE_PRUEBAS !== '1') return json({ ok: true, ignorado: 'prueba' });
   const p = desdeEvento(ev, fechaMadrid(new Date(ahora)));
-  if (!p) return json({ ok: true, ignorado: ev?.type || 'evento' });
+  const g = p ? null : regaloDeEvento(ev), devuelto = p || g ? null : devolucionDeEvento(ev);
+  if (!p && !g && !devuelto) return json({ ok: true, ignorado: ev?.type || 'evento' });
 
   const base = clienteBase(env, f);
   try {
+    if (devuelto) return json({ ok: true, regalo_anulado: (await base.rpc('regalo_anular', { p_pago: devuelto })) === true });
+    if (g) {
+      const r = await base.rpc('regalo_aplicar', { p: g });
+      if (!r?.ok) return json({ ok: false, error: r?.error || 'aplicar' }, 422);
+      if (r.codigo) {
+        await mandarRegalo(r, { env, f, sesion: g.sesion });
+        await base.rpc('regalo_enviado', { p_sesion: g.sesion });
+      }
+      return json({ ok: true, regalo: true, meses: r.meses, correo: !!r.codigo });
+    }
     const r = await base.rpc('stripe_aplicar', { p });
     if (!r?.ok) return json({ ok: false, error: r?.error || 'aplicar' }, 422);
     if (r.codigo) {
-      if (!r.email || !env.RESEND_API_KEY || !env.AVISOS_REMITENTE) throw new Error('Falta la configuración del correo (RESEND_API_KEY y AVISOS_REMITENTE)');
       await mandarInvitacion(r, { env, f, sub: p.sub });
       await base.rpc('stripe_invitacion_enviada', { p_sub: p.sub });
     }

@@ -7792,6 +7792,20 @@ if (parte('FBE Esencial: la llegada en la app')) try {
   console.log('  ✗ la llegada a FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (27/12/2026, las seis mejoras de FBE Esencial) lo que está apagado hasta que Pelayo lo vea: los bloques de 12 semanas, la potencia y
+// el equilibrio desde los 60, y el plan para dos y el regalo (con la tarjeta para imprimir)
+if (parte('FBE Esencial: los bloques, desde los 60, para dos y de regalo')) try {
+  const { probarBloquesEsencial } = await import('./e2e-bloques-esencial.mjs');
+  await probarBloquesEsencial({ navegador, check });
+  const { probarMayoresEsencial } = await import('./e2e-mayores-esencial.mjs');
+  await probarMayoresEsencial({ navegador, check });
+  const { probarDosEsencial } = await import('./e2e-dos-esencial.mjs');
+  await probarDosEsencial({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los bloques, desde los 60, para dos y de regalo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (17/12/2026, ajustes y seguimiento) «Este móvil» en cuatro apartados, «Lo que la app sabe de ti», «Tu suscripción» en Cuenta,
 // tu semana base y tus pruebas en Progreso, el Perfil de FBE Esencial sin repetir, la imagen de lo que llevas y el reloj en la app
 if (parte('Ajustes y seguimiento')) try {
