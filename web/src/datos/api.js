@@ -567,7 +567,7 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'chat_una_vez_caducar', /* (156) la limpieza de lo de ver una vez: no cambia nada de lo que se ve al abrir */
   // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
   // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
-  'cuestionario_otras_validas']);
+  'cuestionario_otras_validas', 'equipo_159']);
 // ¿Esta llamada al backend cambia algo? Todo lo que no es leer, salvo las funciones de consulta (y el latido de
 // presencia, que se manda cada minuto y no cambia nada que se enseñe; cambiar si se me ve en línea, sí cuenta)
 // (v0.155) la pregunta de si está la 066 (personal_ajustes_guardar sin datos: contesta «Faltan los datos» sin escribir
