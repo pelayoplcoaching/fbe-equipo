@@ -7,6 +7,8 @@ import { textoDiasSemana } from '../../logica/semana-natural.js';
 
 // (21/12/2026) «El bloque, resumido»: se lo pasa el coach al informe, que también ve el atleta (así su app no lo carga)
 const BloqueResumido = perezoso(() => import('./BloqueResumido.jsx'), 'BloqueResumido', { mientras: null });
+// (27/12/2026) y «Qué le ha funcionado», igual
+const QueFunciona = perezoso(() => import('./QueFunciona.jsx'), 'QueFunciona', { mientras: null });
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const corta = (iso) => { const d = desdeISO(iso); return `${d.getDate()} ${MES[d.getMonth()]}`; };
 const clase = (p) => (p == null ? '' : p >= 90 ? 'ok' : p >= 75 ? 'medio' : 'bajo');
@@ -67,7 +69,7 @@ export function CumplimientoYBloques({ atletaId, diasSemana = null }) {
         <h2>Informes de sus bloques</h2>
         <ListaInformes informes={informes} alAbrir={setAbierto} coach />
       </section>
-      {abierto && <InformeBloque informe={abierto} salud coach atletaId={atletaId} Resumen={BloqueResumido} alCerrar={() => setAbierto(null)} />}
+      {abierto && <InformeBloque informe={abierto} salud coach atletaId={atletaId} Resumen={BloqueResumido} Funciona={QueFunciona} alCerrar={() => setAbierto(null)} />}
     </>
   );
 }

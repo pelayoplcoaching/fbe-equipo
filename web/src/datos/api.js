@@ -4872,7 +4872,7 @@ export function crearApi(backend, opciones = {}) {
           pausa: r.pausa ? { hasta: r.pausa.hasta || null, motivo: r.pausa.motivo || null } : null,
           proxima: r.servicio === 'nutricion' || r.estado === 'pausado' ? null : proximas[r.atleta_id] ?? null,
           diasNutricion: r.diasNutricion ?? null, habitos: r.habitos?.pct ?? null,
-          historial: lunes8.map((l) => R[r.atleta_id]?.[l]).filter(Boolean).map((x) => ({ lunes: x.lunes, hecha: !!x.hecha, nota: x.nota || '' })),
+          historial: lunes8.map((l) => R[r.atleta_id]?.[l]).filter(Boolean).map((x) => ({ lunes: x.lunes, hecha: !!x.hecha, nota: x.nota || '', enGrupo: !!x.en_grupo })),
           // (v0.192)
           estadoRevision: esta?.estado || null, escritos: E[r.atleta_id] || 0,
           bloque: r.bloque ? { ...r.bloque, objetivo: OBJ[r.bloque.id] || null } : null, semana: r.semana || null,

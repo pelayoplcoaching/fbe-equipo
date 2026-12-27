@@ -15,6 +15,7 @@ import { IcoSalud } from '../salud-graficas.jsx';
 import { datoSalud, cifraSalud, lecturaSalud } from '../../logica/salud-vista.js';
 import { ChispaSesiones } from './Panel.jsx';
 import { Dictar } from '../Dictar.jsx';
+import { GrupoSinNovedad, useGrupo } from './RevisionGrupo.jsx';
 import { DetalleRevision, HojaBorrador, HojaLote, SemanaPasada, prefRevision, guardarPref, olvidarDetalle } from './RevisionDetalle.jsx';
 
 const SIN_SUBIR = 'fbe-revision-sin-subir';
@@ -97,7 +98,11 @@ export function RevisionSemanal({ abrirAtleta }) {
   const ordenadas = useMemo(() => ordenarRevision(filas, pref.orden, { mio: pref.mio, lunes: datos?.lunes }), [filas, pref.orden, pref.mio, datos?.lunes]);
   const hechas = filas.filter((f) => f.hecha).length;
   const deEstado = ordenadas.filter((f) => filtro === 'todos' || (filtro === 'hechos' ? f.hecha : !f.hecha));
-  const vista = filtrarRevision(deEstado, marcados);
+  // (27/12/2026, revisión por excepción) quien va sin novedad sale en su grupo, arriba, y no se repite en la lista de pendientes
+  const g = useGrupo({ filas, lunes: datos?.lunes, activo: !!datos?.revisiones && atras === 0 });
+  const conGrupo = !!datos?.revisiones && filtro === 'pendientes' && !marcados.size;
+  const enGrupo = useMemo(() => new Set(conGrupo && g ? g.grupo.map((f) => f.atleta_id) : []), [conGrupo, g]);
+  const vista = filtrarRevision(deEstado, marcados).filter((f) => !enGrupo.has(f.atleta_id));
   const cambiarPref = (c) => setPref((x) => { const n = { ...x, ...c }; guardarPref(n); subir({ frases, orden: n.mio, modo: n.orden, vista: n.vista }); return n; });
   const enTabla = ancha && pref.vista === 'tabla';
 
@@ -133,6 +138,8 @@ export function RevisionSemanal({ abrirAtleta }) {
     setPestana('semana'); setCierre(false);
     setFoco({ ids, actual: desde && ids.includes(desde) ? desde : ids[0] });
   };
+  // (desde el grupo) a ese atleta, uno a uno; después siguen los que van uno a uno
+  const empezarCon = (id) => { const ids = [id, ...vista.map((f) => f.atleta_id).filter((x) => x !== id)]; setPestana('semana'); setCierre(false); setFoco({ ids, actual: id }); };
   const mover = (delta) => { if (!foco) return; const i = foco.ids.indexOf(foco.actual), j = i + delta; if (j >= 0 && j < foco.ids.length) { setFoco({ ids: foco.ids, actual: foco.ids[j] }); setPestana('semana'); setProgramar({ modo: null, ejercicio: null }); } };
   const alternar = (id) => setAbiertos((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const moverMio = (id, delta) => cambiarPref({ mio: moverEnOrden(ordenadas.map((f) => f.atleta_id), id, delta) });
@@ -253,6 +260,10 @@ export function RevisionSemanal({ abrirAtleta }) {
             ); })()}
             <p class="peq secundario rev-atajos"><Icono n="teclado" /> Con teclado: J y K para moverte, X revisado, M mensaje, Intro para ver su semana, U uno a uno.</p>
           </div>
+          {conGrupo && filas.some((f) => !f.hecha || cambios[f.atleta_id]) && (g
+            ? <GrupoSinNovedad g={g} lunes={datos.lunes} alUno={(id) => empezarCon(id)} alRecargar={() => res.recargar(true)}
+              alMarcar={(xs) => setCambios((x) => { const n = { ...x }; for (const [id, c] of xs) n[id] = { ...(n[id] || {}), ...c }; return n; })} />
+            : <p class="panel panel-pad sng sng-espera peq secundario" role="status">Mirando quién va sin novedad…</p>)}
           <div class="selector-chips" role="group" aria-label="Qué ver">
             {[['pendientes', `Pendientes (${filas.length - hechas})`], ['hechos', `Hechos (${hechas})`], ['todos', 'Todos']].map(([k, t]) => (
               <button key={k} aria-pressed={filtro === k ? 'true' : 'false'} onClick={() => setFiltro(k)}>{t}</button>

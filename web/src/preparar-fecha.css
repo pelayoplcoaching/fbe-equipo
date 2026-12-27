@@ -1,0 +1,25 @@
+/* (27/12/2026) «Preparar una fecha», en el plan del ano de cada atleta (ui/coach/PrepararFecha.jsx). Solo del panel. */
+.pq-choca { display: flex; gap: var(--esp-8); margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); }
+.pq-choca .icono, .pq-aviso .icono { flex: none; }
+.pq-fuentes { display: grid; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.pq-fuentes a { overflow-wrap: anywhere; }
+.pq-boton { align-items: center; margin: 0; }
+.pq-pasos { display: grid; margin: 0; padding: 0; list-style: none; border-block: var(--filo-fino) solid var(--linea); }
+.pq-pasos > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--esp-10); padding-block: var(--esp-10); }
+.pq-pasos > li + li { border-top: var(--filo-fino) solid var(--linea); }
+.pq-pasos .chip { margin-left: var(--esp-6); }
+.pq-pasado { color: var(--tinta-2); }
+.pq-ahora .pq-dias { color: var(--morado); font-weight: 600; }
+.pq-lev { display: grid; gap: var(--esp-8); min-width: 0; margin: 0; padding: var(--esp-12) 0 0; border: 0; border-top: var(--filo-fino) solid var(--linea); }
+.pq-lev legend { float: left; width: 100%; padding: 0; font-weight: 700; }
+.pq-lev legend + * { clear: both; }
+.pq-lev p { margin: 0; }
+.pq-kilos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-8); }
+.pq-kilos label { display: grid; gap: var(--esp-4); }
+.pq-kilos .entrada { padding-inline: var(--esp-8); }
+.pq-aviso { display: flex; align-items: center; gap: var(--esp-6); color: var(--aviso); }
+.pq-marca { display: grid; gap: var(--esp-8); padding-block: var(--esp-10); }
+.pq-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-6) var(--esp-12); }
+.pq-apuntar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8); }
+.pq-apuntar .entrada { width: 7rem; }
+.pq-nueva { padding: var(--esp-12); border-radius: var(--r-14); background: var(--tiza); }

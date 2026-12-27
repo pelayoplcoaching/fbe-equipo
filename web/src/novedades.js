@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.375': {
+    // (27/12/2026: tres cosas del panel de FBE Equipo, revision por excepcion, que le ha funcionado a cada uno y preparar una
+    // fecha. Sin hoja: a los atletas no les cambia nada y Pelayo ya lo sabe)
+  },
   '0.374': {
     // (27/12/2026: los bloques de 12 semanas, FBE Esencial 45+, adelgazar sin perder musculo, el plan para dos y el regalo, todo
     // apagado hasta que Pelayo lo vea. Sin hoja: a nadie le cambia nada)

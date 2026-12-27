@@ -1,0 +1,20 @@
+/* (27/12/2026) «Que le ha funcionado»: el informe del bloque del coach y la hoja del equipo (ui/coach/QueFunciona.jsx). Solo del panel. */
+.qf-lista { display: grid; margin: 0; padding: 0; list-style: none; border-block: var(--filo-fino) solid var(--linea); }
+.qf-lista > li:not(.qf-comun) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-4) var(--esp-12); padding-block: var(--esp-8); }
+.qf-lista > li + li { border-top: var(--filo-fino) solid var(--linea); }
+.qf-lista strong { font-size: var(--letra-15); overflow-wrap: anywhere; }
+.qf-mas { justify-self: start; }
+.qf-tabla-env { overflow-x: auto; }
+.qf-tabla { width: 100%; border-collapse: collapse; font-size: var(--letra-14); }
+.qf-tabla :is(th, td) { padding: var(--esp-6) var(--esp-10) var(--esp-6) 0; text-align: left; vertical-align: baseline; border-bottom: var(--filo-fino) solid var(--linea); white-space: nowrap; font-weight: 500; }
+.qf-tabla thead th { color: var(--tinta-2); }
+.qf-ok { color: var(--ok); font-weight: 600; }
+.qf-mal { color: var(--aviso); font-weight: 600; }
+.qf-orienta { display: flex; gap: var(--esp-8); margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--tiza); }
+.qf-orienta .icono { flex: none; }
+.qf-como summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--morado); font-weight: 600; font-size: var(--letra-14); }
+.qf-abrir { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-4) var(--esp-12); width: 100%; min-height: 44px; padding: var(--esp-8) 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.qf-de { text-align: right; }
+.qf-dentro { display: grid; gap: var(--esp-4); margin: 0 0 var(--esp-10); padding: var(--esp-8) var(--esp-12); list-style: none; border-radius: var(--r-10); background: var(--tiza); }
+.qf-dentro > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4) var(--esp-10); }
+.qf-nombre { min-height: 36px; padding: 0; font-weight: 600; }

@@ -6,12 +6,16 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
 import { LineaFases } from '../LineaFases.jsx';
+import { perezoso } from '../perezoso.jsx';
 import '../conceptos-imagenes.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { TIPOS_FASE, NOMBRE_TIPO, PLANES, planDe as planPorId, fasesDePlan, semanasDePlan, errorFase, errorClave, dondeEnPlan, textoFaltan,
   avisoSinBloque, bloquesDeFase, faseTrasBloque, textoTocaFase, fechaCorta, lunesDe, masDias } from '../../logica/plan-anual.js';
 
 const datosPlan = () => import('../../datos/api-plan.js');
+// (27/12/2026) preparar una fecha: competición de fuerza, Hyrox u oposición. En su trozo
+const HojaPreparar = perezoso(() => import('./PrepararFecha.jsx'), 'HojaPreparar', { mientras: null });
+const BotonPrueba = perezoso(() => import('./PrepararFecha.jsx'), 'BotonPrueba', { mientras: null });
 
 // bloques: los del atleta ([{ id, numero, nombre, estado, fecha_inicio, fecha_fin, fase_id }]); alNuevoBloque(faseId)
 export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
@@ -41,6 +45,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
         <h2 id="plan-anual-t" class="sub-seccion">Plan del año</h2>
         <span class="fila-envolver">
           {vacio && <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja({ tipo: 'plan' })}>Empezar con un plan</button>}
+          <button type="button" class="btn btn-peq" onClick={() => setHoja({ tipo: 'preparar' })}><Icono n="bandera" /> Preparar una fecha</button>
           <button type="button" class="btn btn-peq" onClick={() => setHoja({ tipo: 'fase' })}><Icono n="mas" /> Añadir fase</button>
           <button type="button" class="btn btn-peq" onClick={() => setHoja({ tipo: 'clave' })}><Icono n="calendario" /> Fecha clave</button>
         </span>
@@ -48,6 +53,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
       {vacio && <p class="peq secundario">Opcional: las fases del año con sus fechas y, si la hay, una fecha clave. Tú ves cuánto falta y qué viene después; {atleta.nombre?.split(' ')[0] || 'el atleta'} ve por dónde va (sin tus notas).</p>}
       {/* (belleza 13.18) con la bandera y la frase más grande */}
       {faltan && <p class="peq fb13-faltan" data-plan-faltan=""><Icono n="bandera" width="18" height="18" style={{ verticalAlign: '-3px', marginRight: 'var(--esp-6)', color: 'var(--morado)' }} /><strong>{faltan}</strong>{clave ? <span class="terciario"> ({fechaCorta(clave.fecha)})</span> : null}</p>}
+      {clave && <BotonPrueba atleta={atleta} clave={clave} />}
       {sinBloque && <p class="mini"><span class="chip aviso" data-plan-aviso="">{sinBloque}</span></p>}
       {toca && (
         <p class="peq fila-envolver" data-plan-toca="">
@@ -80,6 +86,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
           })}
         </ol>
       )}
+      {hoja?.tipo === 'preparar' && <HojaPreparar atleta={atleta} fases={fases} clave={clave} alCerrar={cerrar} />}
       {hoja?.tipo === 'fase' && <HojaFase atleta={atleta} fase={hoja.fase || null} fases={fases} alCerrar={cerrar} />}
       {hoja?.tipo === 'clave' && <HojaClave atleta={atleta} clave={clave} alCerrar={cerrar} />}
       {hoja?.tipo === 'plan' && <HojaPlanes atleta={atleta} alCerrar={cerrar} />}

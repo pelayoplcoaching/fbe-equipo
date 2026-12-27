@@ -34,6 +34,7 @@ import { perezoso } from '../perezoso.jsx';
 
 // (nutrición, tanda 5) «Nutrición del equipo», en su propio trozo: se pide al abrirla
 const TarjetaBloques = perezoso(() => import('./BloquesNuevos.jsx'), 'TarjetaBloques', { mientras: null });
+const HojaEquipoFunciona = perezoso(() => import('./QueFunciona.jsx'), 'HojaEquipoFunciona', { mientras: null });
 const HojaNutricionEquipo = perezoso(() => import('./NutricionEquipo.jsx'), 'HojaNutricionEquipo', { mientras: null });
 // (1.0.5, punto 9; migración 136) los que te piden un plan de carrera (sin la 136 o sin ninguna, nada)
 const PeticionesCarrera = perezoso(() => import('./CarreraPeticiones.jsx'), 'PeticionesCarrera', { mientras: null });
@@ -479,6 +480,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
         alCambio={() => res.recargar(true)} />}
       {hoja === 'avisos' && <HojaUmbrales umbrales={aj.umbrales} alCambiar={(u) => ponerAjustes({ umbrales: u })} alCerrar={() => setHoja(null)} />}
       {hoja === 'tarjeta' && <HojaTarjeta tarjeta={aj.tarjeta} alCambiar={(t) => ponerAjustes({ tarjeta: t })} alCerrar={() => setHoja(null)} />}
+      {hoja === 'funciona' && <HojaEquipoFunciona abrir={abrir} alCerrar={() => setHoja(null)} />}
       {hoja === 'nutri' && <HojaNutricionEquipo filas={datos || []} abrir={abrir} alCerrar={() => setHoja(null)} />}
       {hoja === 'mas' && (
         <Hoja titulo="Más de la lista" alCerrar={() => setHoja(null)} ancho={460}>
@@ -489,6 +491,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
             {!muyEstrecha && <button type="button" class="btn" aria-pressed={aj.lateral ? 'true' : 'false'} onClick={() => { setHoja(null); ponerAjustes({ lateral: !aj.lateral }); }}><Icono n="vista" /> Panel al lado</button>}
             {/* (9/12/2026, nutrición, tanda 5) la nutrición de todos, en una pantalla */}
             <button type="button" class="btn" data-nutri-equipo-abrir="" onClick={() => setHoja('nutri')}><Icono n="nutricion" /> Nutrición del equipo</button>
+            <button type="button" class="btn" data-funciona-abrir="" onClick={() => setHoja('funciona')}><Icono n="progreso" /> Qué ha funcionado en el equipo</button>
             <button type="button" class="btn" onClick={() => setHoja('avisos')}><Icono n="alerta" /> Tus avisos</button>
             {usadas.length > 0 && <button type="button" class="btn" onClick={() => setHoja('colores')}><Icono n="paleta" /> Colores de tus etiquetas</button>}
             <button type="button" class="btn" onClick={() => { setHoja(null); exportar(); }}><Icono n="descargar" /> Exportar la lista</button>

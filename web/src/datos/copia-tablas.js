@@ -48,8 +48,8 @@ const TABLAS_122 = ['series_referencia', 'referencia_permisos'];
 // (123) lo que el árbol de FBE Esencial recuerda de cada atleta
 const TABLAS_123 = ['esencial_arbol'];
 
-// (126) el plan del año de cada atleta: sus fases y su fecha clave
-const TABLAS_126 = ['plan_fases', 'plan_fecha_clave'];
+// (126) el plan del año de cada atleta: sus fases y su fecha clave; (159) y de qué es esa fecha, con sus intentos y sus marcas
+const TABLAS_126 = ['plan_fases', 'plan_fecha_clave', 'plan_pruebas'];
 
 // (134) los votos de la pregunta del mes y las rachas compartidas (con quién y los toques de cada semana)
 const TABLAS_134 = ['esencial_votos', 'rachas', 'rachas_miembros', 'rachas_toques'];

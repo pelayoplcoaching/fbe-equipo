@@ -7806,6 +7806,15 @@ if (parte('FBE Esencial: los bloques, desde los 60, para dos y de regalo')) try 
   console.log('  ✗ los bloques, desde los 60, para dos y de regalo:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (27/12/2026) las tres de FBE Equipo: la revisión por excepción, qué le ha funcionado a cada uno y preparar una fecha
+if (parte('Revisión por excepción, qué ha funcionado y preparar una fecha')) try {
+  const { probarEquipo789 } = await import('./e2e-equipo-789.mjs');
+  await probarEquipo789({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la revisión por excepción, qué ha funcionado y preparar una fecha:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (17/12/2026, ajustes y seguimiento) «Este móvil» en cuatro apartados, «Lo que la app sabe de ti», «Tu suscripción» en Cuenta,
 // tu semana base y tus pruebas en Progreso, el Perfil de FBE Esencial sin repetir, la imagen de lo que llevas y el reloj en la app
 if (parte('Ajustes y seguimiento')) try {

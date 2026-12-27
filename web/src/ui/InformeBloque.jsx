@@ -101,7 +101,7 @@ function Semanas({ semanas }) {
   );
 }
 
-export function InformeBloque({ informe: r, salud = false, coach = false, atletaId = null, alCerrar, Resumen = null }) {
+export function InformeBloque({ informe: r, salud = false, coach = false, atletaId = null, alCerrar, Resumen = null, Funciona = null }) {
   const sinCoach = useSinCoach();
   const [compartir, setCompartir] = useState(false);
   const c = r.cumplimiento;
@@ -163,6 +163,8 @@ export function InformeBloque({ informe: r, salud = false, coach = false, atleta
         {/* (capítulo de periodización, punto 16) al acabar, para el coach: sus obligatorios de la primera semana a la
             última y, con plan del año, qué fase toca */}
         {coach && r.terminado && <CierreBloque r={r} atletaId={atletaId} />}
+        {/* (27/12/2026) qué ejercicios le han subido y con cuántas series: se lo pasa el coach, como el resumen */}
+        {coach && Funciona && atletaId && !r.vacio && <Funciona atletaId={atletaId} bloqueId={r.bloque.id} terminado={r.terminado} />}
 
         <section class="pila-s">
           <h3>Semana a semana</h3>
