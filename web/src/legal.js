@@ -200,6 +200,7 @@
 // Aprobado por Pelayo el 20/12/2026 a las 8:53 («te doy el visto bueno a todo»).
 // (160) 2026-12.89: «Tu tensión y tus analíticas»: con su propio consentimiento, quién las ve (el coach, solo si se enciende), que la app
 // no las interpreta y la hoja para su médico. Solo con la 160 (api.tension160()); sin ella, la 2026-12.88 (VERSION_LEGAL_SIN_160).
+// Los tres textos (consentimiento, aviso y apartado), aprobados por Pelayo el 27/12/2026 a las 21:08 («Doy el visto bueno, puedes publicarlo»).
 // (27/12/2026) 2026-12.88: los ajustes de las máquinas y «Cerca de mí», en «Tu gimnasio», y «Tu cromo»: las preguntas sobre él y sus gustos, quién las ve y lo que ve el equipo si lo enciende. Sin
 // migración (va en esencial_arbol, 123). Texto propuesto en el doc «claude/cuestionario-segunda-parte-cromo.md». La frase de «Cerca de mí», aprobada
 // por Pelayo el 25/12/2026 a las 17:33 («Ok a las frases»). Y en «La app de iPhone», «o el nombre de una máquina»
