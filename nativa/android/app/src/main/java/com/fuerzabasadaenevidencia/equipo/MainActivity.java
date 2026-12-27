@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FbeSaludPlugin.class);
         // (18/12/2026) La sesión en la pantalla bloqueada (FbeSesionPlugin.kt y SesionAviso.kt)
         registerPlugin(FbeSesionPlugin.class);
+        // (28/12/2026) Los widgets de la pantalla de inicio (FbeWidgets.kt y FbeWidgetsPlugin.kt)
+        registerPlugin(FbeWidgetsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

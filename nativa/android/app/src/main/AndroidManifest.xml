@@ -49,6 +49,45 @@
             android:name=".SesionReceptor"
             android:exported="false" />
 
+        <!-- (28/12/2026) Los widgets de la pantalla de inicio (FbeWidgets.kt): «Hoy», «Lo de hoy» y «Tu semana». Y quien recibe lo
+             que se toca en ellos y el cambio de día -->
+        <receiver
+            android:name=".WidgetHoy"
+            android:exported="false"
+            android:label="@string/w_hoy_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hoy" />
+        </receiver>
+        <receiver
+            android:name=".WidgetLoDeHoy"
+            android:exported="false"
+            android:label="@string/w_lodehoy_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lodehoy" />
+        </receiver>
+        <receiver
+            android:name=".WidgetSemana"
+            android:exported="false"
+            android:label="@string/w_semana_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_semana" />
+        </receiver>
+        <receiver
+            android:name=".WidgetsReceptor"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -68,6 +107,12 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- (28/12/2026) «Cerca de mí»: la ubicación, solo al tocar el botón y solo con la app abierta (web: ui/ubicacion.js). No sale
+         del móvil. En Android 12 y siguientes cada uno elige si la da exacta o aproximada. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- (Health Connect, la app Salud de Android) Solo lo que usa la app (Google pide justificar cada permiso): leer pasos,
          sueño, pulso en reposo y variabilidad (HRV) para la hoja de Salud, leer los entrenos para «Traer de Salud» al terminar
          el cardio y apuntar el peso, las sesiones (como entreno) y la respiración y la meditación (atención plena), con el plugin

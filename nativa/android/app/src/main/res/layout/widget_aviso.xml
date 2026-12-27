@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (Widgets) Sin nada de hoy que enseñar: qué hacer. Tocarlo abre la app -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_fondo"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView android:id="@+id/w_cab" style="@style/W.Cabecera" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_suave" />
+    <TextView android:id="@+id/w_aviso" style="@style/W" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="bottom" android:text="@string/w_abre" android:textSize="14sp" android:maxLines="5" android:lineSpacingMultiplier="1.15" />
+</LinearLayout>

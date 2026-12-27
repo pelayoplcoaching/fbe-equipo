@@ -18,8 +18,13 @@ const W = () => pluginNativo('FbeWidgets');
 // Android, un aviso fijo con los mismos botones (FbeSesion, nativa/android/.../FbeSesionPlugin.kt), con los mismos métodos
 const V = () => W() || (esAppAndroid() ? pluginNativo('FbeSesion') : null);
 export const hayWidgets = () => !!W();
-// (Android, 17/12/2026) En Android no hay widgets, pero las piezas se guardan igual (en memoria, sin mandarlas a ningún
-// sitio): con ellas, «Hecho» y «Me lo he comido» de los avisos saben qué marcar (marcarDesdeAviso)
+// (28/12/2026) Los tres widgets de Android («Hoy», «Lo de hoy» y «Tu semana»: nativa/android/.../FbeWidgetsPlugin.kt), con
+// guardar, recoger y borrar como los del iPhone. Con su propio nombre: lo demás de FbeWidgets es solo del iPhone
+const A = () => (esAppAndroid() ? pluginNativo('FbeWidgetsAndroid') : null);
+// Quien guarda lo que enseñan los widgets, si esta compilación los tiene
+const D = () => W() || A();
+// (Android, 17/12/2026) En una compilación de Android sin widgets las piezas se guardan igual (en memoria, sin mandarlas a
+// ningún sitio): con ellas, «Hecho» y «Me lo he comido» de los avisos saben qué marcar (marcarDesdeAviso)
 const guarda = () => !!W() || esAppAndroid();
 
 let piezas = {};
@@ -64,7 +69,7 @@ async function fotoDelPlato(P, menu, entradas) {
 
 async function mandar() {
   temporizador = null;
-  const P = W();
+  const P = D();
   if (!P || !quien) return;
   const L = await import('../logica/widgets.js');
   const listas = {};
@@ -75,7 +80,8 @@ async function mandar() {
     const foto = await fotoDelPlato(P, listas.menu, piezas.menu?.e).catch(() => null);
     if (foto) listas.menu = { ...listas.menu, foto };
   }
-  const json = JSON.stringify(L.datosWidgets(listas, { fecha: fechaMadrid() }));
+  const datos = L.datosWidgets(listas, { fecha: fechaMadrid() });
+  const json = JSON.stringify(W() ? datos : L.soloAndroid(datos));
   // (el instante no cuenta para saber si ha cambiado algo)
   const sinHora = json.replace(/"t":"[^"]*",/, '');
   if (sinHora === ultimoJson) return;
@@ -90,7 +96,7 @@ export function widgetsDe(uid) {
   if (!guarda()) return;
   if (quien && uid !== quien) { piezas = {}; ultimoJson = null; }
   quien = uid || null;
-  if (W() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
+  if (D() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 
 export function ponerPieza(nombre, valor) {
@@ -98,13 +104,13 @@ export function ponerPieza(nombre, valor) {
   const x = { e: valor ?? null, f: fechaMadrid() };
   if (JSON.stringify(piezas[nombre] ?? null) === JSON.stringify(x)) return;
   piezas = { ...piezas, [nombre]: x };
-  if (W() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
+  if (D() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 
 export function olvidarWidgets() {
   piezas = {}; quien = null; ultimoJson = null; conQue = null; fotoMandada = null;
   if (temporizador) { clearTimeout(temporizador); temporizador = null; }
-  Promise.resolve(W()?.borrar?.()).catch(() => {});
+  Promise.resolve(D()?.borrar?.()).catch(() => {});
   // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie (1.0.10: también
   // los mensajes del buscador y las sugerencias de «Compartir», que borra FbeApp.borrarIndice)
   import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
@@ -115,7 +121,7 @@ export function olvidarWidgets() {
 
 // Lo marcado en los widgets: [{ tipo, id, hecho, fecha, t }] (y la cola queda vacía)
 export async function marcasDeWidgets() {
-  const P = W();
+  const P = D();
   if (!P?.recoger) return [];
   const r = await Promise.resolve(P.recoger()).catch(() => null);
   return Array.isArray(r?.marcas) ? r.marcas : [];

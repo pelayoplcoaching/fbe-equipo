@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los widgets de Android, de noche: la noche de la app -->
+<resources>
+    <color name="w_fondo">#1E1548</color>
+    <color name="w_tinta">#F1F0F6</color>
+    <color name="w_suave">#B9B2D6</color>
+    <color name="w_linea">#24FFFFFF</color>
+    <color name="w_ficha">#16FFFFFF</color>
+    <color name="w_hoy">#F2C230</color>
+    <color name="w_verde">#5CD694</color>
+    <color name="w_verde_relleno">#1E9A5A</color>
+    <color name="w_lila">#A08CFF</color>
+    <color name="w_llama">#FF9A5C</color>
+</resources>

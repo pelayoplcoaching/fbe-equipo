@@ -107,7 +107,7 @@ check(/pedirBusqueda\('recetas', receta\[1\]\.replace\(\/-\/g, ' '\)\)/.test(lee
 console.log('\nAjustes: lo que hace tu iPhone');
 const aj = leer('web/src/ui/Ajustes.jsx');
 const hoja = leer('web/src/ui/HojaIAiPhone.jsx');
-check(/esApp\(\) && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone"/.test(aj) && /perezoso\(\(\) => import\('\.\/HojaIAiPhone\.jsx'\)/.test(aj), 'en Ajustes, solo en la app, «Lo que hace tu iPhone» (en su trozo)');
+check(/enIphone && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone"/.test(aj) && /perezoso\(\(\) => import\('\.\/HojaIAiPhone\.jsx'\)/.test(aj), 'en Ajustes, solo en la app de iPhone, «Lo que hace tu iPhone» (en su trozo)');
 check(/Todo se queda en tu móvil: no se envía nada/.test(hoja) && /Activa Apple Intelligence en Ajustes del iPhone/.test(hoja) && /Necesita iOS 27/.test(hoja), 'dice qué se hace en el móvil y qué falta si algo no está (Apple Intelligence, iOS 27)');
 // (segunda tanda) más «Busca una receta», solo con la app que ya la trae
 check((hoja.match(/en FBE Equipo'/g) || []).length === 8 && /conRecetas \? \['Busca una receta en FBE Equipo'\] : \[\]/.test(hoja) && /conTercera \? \['Qué ceno hoy en FBE Equipo', 'Pregunta a FBE Equipo'\] : \[\]/.test(hoja) && /Siri no dice tu peso en voz alta/.test(hoja), 'y las órdenes de Siri (seis, «Busca una receta» y, en la tercera tanda, «¿Qué ceno?» y «Pregunta», con la app que las trae), con su aviso del peso');

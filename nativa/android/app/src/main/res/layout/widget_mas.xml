@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (Widgets) Lo que no cabe -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_mas" style="@style/W.Suave" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="6dp" android:paddingStart="31dp" />

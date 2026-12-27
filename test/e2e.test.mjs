@@ -7834,6 +7834,15 @@ if (parte('Ajustes y seguimiento')) try {
   console.log('  ✗ ajustes y seguimiento:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (28/12/2026) los widgets de Android: lo que deja la app, Ajustes → «Widgets» y lo marcado desde el widget
+if (parte('Widgets de Android')) try {
+  const { probarWidgetsAndroid } = await import('./e2e-widgets-android.mjs');
+  await probarWidgetsAndroid({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ widgets de Android:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (18/12/2026, rendimiento) volver a abrir la app el mismo día: Hoy sale entero al momento con lo que ya se vio hoy en este móvil
 // y se pone al día por detrás; tras escribir algo, se carga como siempre
 if (parte('Volver a abrir la app el mismo día')) try {

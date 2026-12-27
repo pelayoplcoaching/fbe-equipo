@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hoy, sin hacer: un anillo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:strokeColor="@color/w_hoy" android:strokeWidth="2.6" android:pathData="M11,2.3A8.7,8.7 0 1,1 11,19.7A8.7,8.7 0 1,1 11,2.3z" />
+</vector>

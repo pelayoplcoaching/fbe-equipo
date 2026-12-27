@@ -56,8 +56,8 @@ console.log('La web: el botón tocado llega como un toque');
     'el botón, de «fbe_accion»; lo escrito en «Responder», de «fbe_texto»; el título, de «titulo»');
   check(/\(accion === 'fbe-hecho' \|\| accion === 'fbe-comido'\) && esAppAndroid\(\)[\s\S]{0,600}marcarDesdeAviso\(\{ tipo: datos\.tipo, titulo \}\)/.test(av), 'en Android, «Hecho» y «Me lo he comido» lleva a su sitio y lo apunta la app');
   const w = leer('web/src/ui/widgets-app.js');
-  check(/const guarda = \(\) => !!W\(\) \|\| esAppAndroid\(\);/.test(w) && /export function ponerPieza\(nombre, valor\) \{\n  if \(!guarda\(\)\) return;/.test(w) && /if \(W\(\) && quien && !temporizador\)/.test(w),
-    'en Android las piezas de los widgets se guardan (en memoria) sin mandarlas a ningún sitio');
+  check(/const guarda = \(\) => !!W\(\) \|\| esAppAndroid\(\);/.test(w) && /export function ponerPieza\(nombre, valor\) \{\n  if \(!guarda\(\)\) return;/.test(w) && /if \(D\(\) && quien && !temporizador\)/.test(w),
+    'en Android las piezas de los widgets se guardan (en memoria); solo se mandan si la compilación trae widgets');
   check(/export async function marcarDesdeAviso/.test(w) && /async function apuntarMarcas\(marcas, \{ api, backend \}\)/.test(w), 'marcarDesdeAviso apunta igual que los widgets (apuntarMarcas)');
 }
 

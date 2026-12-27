@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (Widgets) Un día de «Tu semana» -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+    <TextView android:id="@+id/w_dia_l" style="@style/W.Suave" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:textSize="11sp" />
+    <ImageView android:id="@+id/w_dia_i" android:layout_width="match_parent" android:layout_height="19dp" android:importantForAccessibility="no" android:scaleType="fitCenter" />
+</LinearLayout>

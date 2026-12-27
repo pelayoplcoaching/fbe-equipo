@@ -199,6 +199,102 @@ await intenta('atleta', async () => {
   await foto('06-atleta-tras-atras');
 });
 
+// (28/12/2026) «Cerca de mí»: con el permiso dado, el navegador de la app puede leer la ubicación (que el emulador tenga una
+// da igual: lo que no puede decir es «no te dejan», el código 1)
+await intenta('ubicacion', async () => {
+  for (const p of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) await device.shell(`pm grant ${PKG} android.permission.${p}`);
+  informe.ubicacion = await page.evaluate(() => new Promise((r) => navigator.geolocation.getCurrentPosition(() => r({ ok: true }), (e) => r({ codigo: e.code, motivo: e.message }), { timeout: 8000, maximumAge: 600000 })));
+  paso(`ubicación: ${JSON.stringify(informe.ubicacion)}`);
+  if (informe.ubicacion.codigo === 1) fallo('la app no puede pedir la ubicación («Cerca de mí»)');
+});
+
+// (28/12/2026) Los widgets de la pantalla de inicio: lo que deja la app, cómo se ven (PruebaWidgetsActivity, solo en esta
+// compilación: el mismo dibujo que pinta la pantalla de inicio) de día y de noche, marcar una casilla sin abrir la app, que la
+// app lo recoja, el enlace a su pantalla y ponerlos de verdad en la pantalla de inicio
+const enPantalla = async () => {
+  await device.shell('uiautomator dump /sdcard/v.xml').catch(() => {});
+  const x = (await device.shell('cat /sdcard/v.xml').catch(() => '')).toString();
+  return [...x.matchAll(/<node [^>]*>/g)].map(([n]) => {
+    const de = (k) => (n.match(new RegExp(`${k}="([^"]*)"`)) || [])[1] || '';
+    const c = (de('bounds').match(/\d+/g) || []).map(Number);
+    return { texto: de('text'), desc: de('content-desc'), x: Math.round((c[0] + c[2]) / 2), y: Math.round((c[1] + c[3]) / 2) };
+  });
+};
+const tocarEn = async (re) => {
+  const n = (await enPantalla()).find((v) => re.test(v.texto) || re.test(v.desc));
+  if (n) await device.shell(`input tap ${n.x} ${n.y}`);
+  return n ? n.desc || n.texto : null;
+};
+await intenta('widgets', async () => {
+  const estado = () => page.evaluate(async () => { const P = window.Capacitor?.Plugins?.FbeWidgetsAndroid; return P ? { plugin: true, ...(await P.estado()) } : { plugin: false }; });
+  informe.widgets = await estado();
+  paso(`widgets: ${JSON.stringify(informe.widgets)}`);
+  if (!informe.widgets.plugin) { fallo('falta el plugin de los widgets'); return; }
+  const ver = async (n, ejemplo = null) => {
+    await device.shell(`am start -W -S -n ${PKG}/.PruebaWidgetsActivity${ejemplo ? ` --es ejemplo ${Buffer.from(JSON.stringify(ejemplo)).toString('base64')}` : ''}`);
+    await espera(3500);
+    const v = await enPantalla();
+    if (!v.some((x) => /Tu semana/.test(x.texto + x.desc))) fallo(`widgets: no se ha pintado «${n}»`);
+    await foto(n);
+    return v;
+  };
+  // (sin -S se vería la de antes; -S cierra la app: por eso va detrás de lo de la atleta y se vuelve a entrar después)
+  await ver('12-widgets-con-lo-de-la-app');
+  const f = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+  const hoy = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+  const dias = [['L', 'hecho'], ['M', 'no'], ['X', 'hecho'], ['J', 'hoy'], ['V', 'no'], ['S', 'prog'], ['D', 'no']].map(([l, e]) => ({ l, e }));
+  const falta = [['s:1', 'Creatina', true], ['s:2', 'Vitamina D', false], ['s:3', 'Omega 3', false], ['p:luz', 'Luz por la mañana', false], ['p:respira', 'Respiración 4-7-8', false]].map(([id, txt, hecho]) => ({ id, txt, hecho }));
+  const base = { v: 1, rol: 'atleta', fecha: hoy };
+  const lleno = { ...base, hoy: { dia: 'jueves 10', estado: 'entreno', titulo: 'Pierna A', detalle: '55 min · 6 ejercicios', sub: null }, falta, semana: { dias, hechas: 2, total: 4, racha: 6 } };
+  await ver('13-widgets-ejemplo', lleno);
+  const toque = await tocarEn(/^Vitamina D, sin hacer/);
+  await espera(1500);
+  const v = await ver('14-widgets-marcada');
+  informe.widgets.marcar = { toque, marcada: v.some((x) => /^Vitamina D, hecho/.test(x.desc)) };
+  paso(`marcar sin abrir la app: ${JSON.stringify(informe.widgets.marcar)}`);
+  if (!informe.widgets.marcar.marcada) fallo('tocar una casilla del widget no la marca');
+  await device.shell('cmd uimode night yes');
+  await ver('15-widgets-de-noche');
+  await ver('16-widgets-descanso', { ...base, hoy: { dia: 'jueves 10', estado: 'descanso', titulo: 'Hoy descansas', detalle: null, sub: 'semana 3 de Fuerza base' }, falta: falta.map((x) => ({ ...x, hecho: true })), semana: { dias, hechas: 1, total: 4, racha: null } });
+  await device.shell('cmd uimode night no');
+  await ver('17-widgets-hecha', { ...base, hoy: { dia: 'jueves 10', estado: 'hecha', titulo: '¡Sesión hecha!', detalle: 'Torso completo con empuje y tirón', sub: null }, falta: [...falta, ...falta.map((x) => ({ ...x, id: `${x.id}b` }))], semana: { dias, hechas: 4, total: 4, racha: 12 } });
+  await ver('18-widgets-de-ayer', { ...base, fecha: '2020-01-01' });
+  // Lo de ayer con lo de mañana guardado: vale lo de mañana (que es hoy)
+  const m = await ver('19-widgets-manana', { ...lleno, fecha: '2020-01-01', manana: { fecha: hoy, hoy: { dia: 'viernes 11', estado: 'entreno', titulo: 'Torso B' }, semana: { dias, hechas: 2, total: 4 } } });
+  if (!m.some((x) => x.texto === 'Torso B')) fallo('pasada la medianoche no enseña lo de mañana');
+  await ver('13-widgets-ejemplo', lleno);
+
+  // El enlace, con la app cerrada: llega a la web al abrirse
+  await device.shell(`am start -W -S -a android.intent.action.VIEW -d fbeequipo://semana -n ${PKG}/.MainActivity`);
+  await espera(9000); await enganchar();
+  informe.widgets.enlace = await page.evaluate(() => new Promise((r) => { setTimeout(() => r(null), 6000); window.Capacitor.Plugins.App.addListener('appUrlOpen', (d) => r(d?.url || 'sin dirección')); }));
+  paso(`enlace al abrir la app: ${informe.widgets.enlace}`);
+  if (informe.widgets.enlace !== 'fbeequipo://semana') fallo('el enlace del widget no llega a la app');
+  // Lo marcado en el widget, a la app (y la cola, vacía)
+  informe.widgets.recoger = await page.evaluate(async () => { const P = window.Capacitor.Plugins.FbeWidgetsAndroid; const a = await P.recoger(), b = await P.recoger(); return { antes: a.marcas, despues: b.marcas.length }; });
+  paso(`recoger lo marcado: ${JSON.stringify(informe.widgets.recoger)}`);
+  if (informe.widgets.recoger.antes?.[0]?.id !== 's:2' || informe.widgets.recoger.antes[0].hecho !== true || informe.widgets.recoger.despues !== 0) fallo('lo marcado en el widget no llega a la app');
+  // De verdad en la pantalla de inicio (Android pregunta con su ventana)
+  for (const cual of ['semana', 'lodehoy', 'hoy']) {
+    await page.evaluate((c) => window.Capacitor.Plugins.FbeWidgetsAndroid.poner({ cual: c }), cual).catch(() => {});
+    await espera(3500);
+    if (cual === 'semana') await foto('20-poner-widget');
+    paso(`poner «${cual}»: ${await tocarEn(/^(Add automatically|Add to home screen|Add widget|Add|Añadir.*|Agregar.*)$/i)}`);
+    await espera(2500);
+    await device.shell(`am start -W -n ${PKG}/.MainActivity`); await espera(2000); await enganchar();
+  }
+  informe.widgets.despues = await estado();
+  paso(`puestos: ${JSON.stringify(informe.widgets.despues)}`);
+  await device.shell('input keyevent HOME'); await espera(3000);
+  await foto('21-pantalla-de-inicio');
+  await device.shell('input swipe 900 1200 100 1200 200'); await espera(2000);
+  await foto('22-pantalla-de-inicio-2');
+  await page.evaluate(() => window.Capacitor.Plugins.FbeWidgetsAndroid.borrar());
+  await espera(1500);
+  await foto('23-al-cerrar-sesion');
+  await device.shell(`am start -W -n ${PKG}/.MainActivity`); await espera(3000); await enganchar();
+});
+
 await intenta('coach', async () => {
   await entrar('Pelayo');
   await foto('07-coach-atletas');

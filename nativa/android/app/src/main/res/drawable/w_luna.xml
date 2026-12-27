@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El día de descanso -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
+    <path android:fillColor="@color/w_lila" android:pathData="M8.6,2.2A9,9 0 1,0 19.8,13.4A7.4,7.4 0 0,1 8.6,2.2z" />
+</vector>

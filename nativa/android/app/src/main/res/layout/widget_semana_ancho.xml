@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (Widgets) «Tu semana», ancho: las cifras con su texto y los siete días con su letra -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_fondo"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView style="@style/W.Cabecera" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/w_semana_nombre" android:textColor="@color/w_lila" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:baselineAligned="false" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/w_hechas" style="@style/W.Cifra" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:id="@+id/w_total" style="@style/W.Suave" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:textSize="15sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/w_hechas_t" style="@style/W.Suave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_racha_caja" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="19dp" android:layout_height="24dp" android:importantForAccessibility="no" android:src="@drawable/w_llama" />
+                <TextView android:id="@+id/w_racha" style="@style/W.Cifra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
+            </LinearLayout>
+            <TextView android:id="@+id/w_racha_t" style="@style/W.Suave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_dias" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" />
+</LinearLayout>

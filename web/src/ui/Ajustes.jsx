@@ -31,7 +31,7 @@ export const VERSION_APP = typeof __APP_VERSION__ === 'undefined' ? '' : String(
 // (v0.207) Interruptor, en su propio archivo (Hoy y las notificaciones lo usan y así no cargan los ajustes al abrir la app)
 import { Interruptor } from './Interruptor.jsx';
 import { esIOS } from './pulido.js';
-import { esApp, pluginNativo } from './nativo.js';
+import { esApp, esAppAndroid, pluginNativo } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
 import { verManual, conPrevia } from '../logica/manual-ruta.js';
 // (belleza 343) la hoja «Gestos», en su propio trozo
@@ -40,6 +40,8 @@ const HojaGestos = perezoso(() => import('./HojaGestos.jsx'), 'HojaGestos', { mi
 const HojaIAiPhone = perezoso(() => import('./HojaIAiPhone.jsx'), 'HojaIAiPhone', { mientras: null });
 // (nativas, 14/12/2026) «Tu iPhone y tu reloj», solo en la app
 const HojaNativas = perezoso(() => import('./HojaNativas.jsx'), 'HojaNativas', { mientras: null });
+// (28/12/2026) «Widgets», solo en la app de Android que los trae
+const HojaWidgetsAndroid = perezoso(() => import('./HojaWidgetsAndroid.jsx'), 'HojaWidgetsAndroid', { mientras: null });
 // (manual de la app, 14/12/2026) el manual: al atleta se le abre con #manual (AtletaApp); al coach, aquí (su vista previa)
 const HojaManual = perezoso(() => import('./Manual.jsx'), 'HojaManual', { mientras: null });
 // (FBE Esencial en el App Store, 16/12/2026) «Tu suscripción», con su estado y sus ofertas: en su trozo (EsencialSuscripcion.jsx)
@@ -80,6 +82,9 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   const [gestos, setGestos] = useState(false);
   const [iaHoja, setIaHoja] = useState(false);
   const [natHoja, setNatHoja] = useState(false);
+  const [widHoja, setWidHoja] = useState(false);
+  // (28/12/2026) lo del iPhone, solo en el iPhone: en la app de Android salían también, y allí no hacen nada
+  const enIphone = esApp() && !esAppAndroid();
   const [manualHoja, setManualHoja] = useState(false);
   const conManual = verManual({ coach, demo: modo === 'demo', previa: conPrevia(), porSuCuenta: suyo });
   const cambiar = (k, v) => { const n = { ...a, [k]: v }; setA(n); guardarAjustes(n); };
@@ -126,8 +131,9 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
         (no en hojas aparte) para que el buscador del perfil, el de la app y los enlaces lleguen a cada ajuste como antes. */}
     <GrupoIos titulo={`Este ${coach ? 'dispositivo' : 'móvil'}`} id="grupo-este-movil">
       {antes}
-      {esApp() && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone" detalle="Dictar, entender tu comida, pasar audios a texto y Siri, en tu propio móvil" alTocar={() => setIaHoja(true)} etiqueta="Lo que hace tu iPhone" />}
-      {esApp() && <FilaIos icono="movil" titulo="Tu iPhone y tu reloj" detalle={coach ? 'Bloquear con Face ID y los widgets al momento' : 'Cámara lenta, Apple Watch, Face ID, la sesión en la pantalla bloqueada y Salud'} alTocar={() => setNatHoja(true)} etiqueta="Tu iPhone y tu reloj" />}
+      {enIphone && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone" detalle="Dictar, entender tu comida, pasar audios a texto y Siri, en tu propio móvil" alTocar={() => setIaHoja(true)} etiqueta="Lo que hace tu iPhone" />}
+      {enIphone && <FilaIos icono="movil" titulo="Tu iPhone y tu reloj" detalle={coach ? 'Bloquear con Face ID y los widgets al momento' : 'Cámara lenta, Apple Watch, Face ID, la sesión en la pantalla bloqueada y Salud'} alTocar={() => setNatHoja(true)} etiqueta="Tu iPhone y tu reloj" />}
+      {!coach && !!pluginNativo('FbeWidgetsAndroid') && <FilaIos icono="movil" titulo="Widgets" detalle="Tu sesión, lo de hoy y tu semana en la pantalla de inicio" alTocar={() => setWidHoja(true)} etiqueta="Widgets" />}
     </GrupoIos>
     <GrupoIos titulo="Apariencia" id="grupo-apariencia">
       <FilaIos icono="tema" titulo="Tema" detalle={a.tema === 'sol' ? `Claro de día y oscuro desde la puesta de sol (ahora, ${temaConSol() === 'oscuro' ? 'oscuro' : 'claro'}).` : 'Sistema: como tu móvil. Con el sol: oscuro al anochecer.'}
@@ -213,7 +219,8 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
     {gestos && <HojaGestos a={a} cambiar={cambiar} alCerrar={() => setGestos(false)} />}
     {iaHoja && <HojaIAiPhone coach={coach} alCerrar={() => setIaHoja(false)} />}
     {natHoja && <HojaNativas coach={coach} alCerrar={() => setNatHoja(false)} />}
-    {manualHoja && <HojaManual q={{ todo: true, app: esApp() }} alCerrar={() => setManualHoja(false)} />}
+    {widHoja && <HojaWidgetsAndroid alCerrar={() => setWidHoja(false)} />}
+    {manualHoja && <HojaManual q={{ todo: true, app: enIphone }} alCerrar={() => setManualHoja(false)} />}
     </>
   );
 }

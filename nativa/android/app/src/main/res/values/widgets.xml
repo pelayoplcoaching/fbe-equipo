@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (28/12/2026) Los widgets de Android (FbeWidgets.kt): los colores de la app, de día (el papel) y de noche (values-night) -->
+<resources>
+    <color name="w_fondo">#F1F0F6</color>
+    <color name="w_tinta">#1E1548</color>
+    <color name="w_suave">#5F5788</color>
+    <color name="w_linea">#1F1E1548</color>
+    <color name="w_ficha">#121E1548</color>
+    <color name="w_hoy">#5438D8</color>
+    <color name="w_verde">#16704A</color>
+    <color name="w_verde_relleno">#1E9A5A</color>
+    <color name="w_lila">#5438D8</color>
+    <color name="w_llama">#C2501F</color>
+    <!-- (el botón, igual de día y de noche) -->
+    <color name="w_oro">#F2C230</color>
+    <color name="w_oro_hondo">#E9AE20</color>
+    <color name="w_sobre_oro">#1E1548</color>
+    <color name="w_blanco">#FFFFFF</color>
+
+    <dimen name="w_radio">24dp</dimen>
+
+    <string name="w_hoy_nombre">Hoy</string>
+    <string name="w_hoy_que">Tu sesión de hoy y lo que te falta.</string>
+    <string name="w_lodehoy_nombre">Lo de hoy</string>
+    <string name="w_lodehoy_que">Tus suplementos y protocolos de hoy: márcalos sin abrir la app.</string>
+    <string name="w_semana_nombre">Tu semana</string>
+    <string name="w_semana_que">Lo que llevas hecho esta semana y tu racha.</string>
+    <string name="w_abre">Abre la app para ver lo de hoy.</string>
+
+    <style name="W">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/w_tinta</item>
+    </style>
+    <style name="W.Cabecera">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/w_hoy</item>
+    </style>
+    <style name="W.Suave">
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/w_suave</item>
+    </style>
+    <style name="W.Titulo">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+    </style>
+    <style name="W.Cifra">
+        <item name="android:textSize">30sp</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="W.Boton">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/w_sobre_oro</item>
+    </style>
+</resources>

@@ -191,6 +191,17 @@ export function datosWidgets(piezas = {}, { fecha, ahora = new Date() } = {}) {
   return d;
 }
 
+// (28/12/2026) Los widgets de Android (nativa/android/.../FbeWidgets.kt) son tres: «Hoy», «Lo de hoy» y «Tu semana». Se les
+// deja solo lo suyo: ni el menú, ni «Cómo llegas» (el sueño), ni los mensajes, ni las listas del coach salen de la app.
+const cosaAndroid = (x) => ({ id: x.id, txt: x.txt, hecho: !!x.hecho });
+const diaAndroid = (d) => ({
+  ...(d.hoy ? { hoy: { dia: d.hoy.dia, estado: d.hoy.estado, titulo: d.hoy.titulo, detalle: d.hoy.detalle, sub: d.hoy.sub } } : {}),
+  ...(d.semana ? { semana: d.semana } : {}), ...(d.falta?.length ? { falta: d.falta.map(cosaAndroid) } : {}),
+});
+export function soloAndroid(d = {}) {
+  return { v: d.v, t: d.t, rol: d.rol, fecha: d.fecha, ...diaAndroid(d), ...(d.manana ? { manana: { fecha: d.manana.fecha, ...diaAndroid(d.manana) } } : {}) };
+}
+
 // Lo marcado desde los widgets, en órdenes para la app: [{ tipo: 'suplemento'|'protocolo'|'comida', id, hecho, fecha }].
 // Solo de los últimos 2 días (lo de antes ya no tiene sentido apuntarlo) y la última marca de cada cosa.
 export function ordenesDeMarcas(marcas = [], hoy) {

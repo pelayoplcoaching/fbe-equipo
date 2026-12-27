@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (Widgets) «Hoy»: el día, la sesión, lo que dura y «Empezar» -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView style="@style/W.Cabecera" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/w_hoy_nombre" />
+        <TextView android:id="@+id/w_dia" style="@style/W.Suave" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom" android:orientation="vertical">
+        <ImageView android:id="@+id/w_luna" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginBottom="6dp" android:importantForAccessibility="no" android:src="@drawable/w_luna" android:visibility="gone" />
+        <TextView android:id="@+id/w_titulo" style="@style/W.Titulo" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/w_detalle" style="@style/W.Suave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/w_boton" style="@style/W.Boton" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="10dp" android:text="Empezar" android:background="@drawable/w_boton" />
+    <TextView android:id="@+id/w_boton_hecha" style="@style/W.Boton" android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="10dp" android:text="Hecha" android:textColor="@color/w_tinta" android:visibility="gone" android:background="@drawable/w_boton_hecha" />
+</LinearLayout>
