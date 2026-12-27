@@ -1786,5 +1786,89 @@
       "1080": "imagenes/esencial/esencial-una-o-dos-1080.e997f4f4.webp"
     },
     "color": "#362757"
+  },
+  "esencial-edad": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-edad-240.0e10c822.webp",
+      "720": "imagenes/esencial/esencial-edad-720.3dc7765e.webp",
+      "1080": "imagenes/esencial/esencial-edad-1080.3d1e2c2a.webp"
+    },
+    "color": "#413463"
+  },
+  "esencial-equilibrio-juntos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-equilibrio-juntos-240.ff8e83c0.webp",
+      "720": "imagenes/esencial/esencial-equilibrio-juntos-720.47f1c1c7.webp",
+      "1080": "imagenes/esencial/esencial-equilibrio-juntos-1080.958bf824.webp"
+    },
+    "color": "#5b467f"
+  },
+  "esencial-equilibrio-semi": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-equilibrio-semi-240.75accf0e.webp",
+      "720": "imagenes/esencial/esencial-equilibrio-semi-720.c5701139.webp",
+      "1080": "imagenes/esencial/esencial-equilibrio-semi-1080.33368cf6.webp"
+    },
+    "color": "#5c4784"
+  },
+  "esencial-equilibrio-sube": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-equilibrio-sube-240.0b5ec985.webp",
+      "720": "imagenes/esencial/esencial-equilibrio-sube-720.b5ce08f8.webp",
+      "1080": "imagenes/esencial/esencial-equilibrio-sube-1080.0e35e842.webp"
+    },
+    "color": "#302657"
+  },
+  "esencial-equilibrio-tandem": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-equilibrio-tandem-240.89ea616c.webp",
+      "720": "imagenes/esencial/esencial-equilibrio-tandem-720.34e4ea65.webp",
+      "1080": "imagenes/esencial/esencial-equilibrio-tandem-1080.d6e1c453.webp"
+    },
+    "color": "#5b4684"
+  },
+  "esencial-equilibrio-una": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-equilibrio-una-240.97dc865e.webp",
+      "720": "imagenes/esencial/esencial-equilibrio-una-720.ce78dd0e.webp",
+      "1080": "imagenes/esencial/esencial-equilibrio-una-1080.5cdfaab0.webp"
+    },
+    "color": "#5b4686"
+  },
+  "esencial-potencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-potencia-240.ad3a8787.webp",
+      "720": "imagenes/esencial/esencial-potencia-720.dcdfccd1.webp",
+      "1080": "imagenes/esencial/esencial-potencia-1080.01ccc3be.webp"
+    },
+    "color": "#34265e"
   }
 }
