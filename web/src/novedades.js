@@ -6,6 +6,13 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.378': {
+    // (28/12/2026: los widgets de Android. Sin hoja: hacen falta la app nueva de Google Play y están en Ajustes → «Widgets»)
+  },
+  '0.377': {
+    // (28/12/2026: los bloques de 12 semanas, la edad por tramos, la potencia y el equilibrio desde los 60, el plan para dos y el
+    // regalo de FBE Esencial, encendidos. Sin hoja: cada cosa se presenta donde sale, a quien le toca)
+  },
   '0.376': {
     // (27/12/2026: «Tu tensión y tus analíticas», en Progreso. Sin hoja: ya lo cuenta el aviso de la política)
   },
