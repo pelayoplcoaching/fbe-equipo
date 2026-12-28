@@ -84,6 +84,14 @@ console.log('En Android');
   check(existsSync(new URL('../nativa/android/app/src/debug/java/com/fuerzabasadaenevidencia/equipo/PruebaWidgetsActivity.kt', import.meta.url)) && !man.includes('PruebaWidgets'), 'la pantalla de prueba, solo en la compilación de prueba');
 }
 
+console.log('En la política (frases aprobadas por Pelayo el 28/12/2026 a las 10:55)');
+{
+  const legal = await import('../web/src/legal.js');
+  const de = (t) => legal.PRIVACIDAD.find(([x]) => x === t)?.[1] || '';
+  check(de('La app de Android').endsWith('Para los widgets, la app deja en tu móvil tu sesión de hoy, lo que llevas de la semana y los nombres de tus suplementos y protocolos. No salen de él y se borran al cerrar sesión.'), 'los widgets, al final de «La app de Android»');
+  check(de('Garmin') === 'Si conectas tu cuenta de Garmin, la app manda a tu calendario de Garmin Connect las carreras de tu plan (los tramos, los ritmos y los pulsos) para que las sigas en tu reloj. No leemos nada de tu cuenta de Garmin. Puedes desconectarla cuando quieras: dejamos de mandarlas y borramos el permiso.', 'y «Garmin», tal cual');
+}
+
 console.log('«Cerca de mí», también en Android');
 {
   const man = leer(`${A}/AndroidManifest.xml`);
