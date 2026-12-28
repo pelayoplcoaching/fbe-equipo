@@ -303,6 +303,8 @@ ${marcadoPortada}
   writeFileSync(join(salida, 'borrar-cuenta.html'), paginaBorrarCuenta());
   // (27/12/2026) La tarjeta de FBE Esencial de regalo, para imprimir (web/regalo): el enlace va en el correo de quien lo compra
   copyFileSync(join(raiz, 'web/regalo/regalo.html'), join(salida, 'regalo.html'));
+  // (28/12/2026) A donde vuelve Garmin después de dar el permiso (web/garmin): sin guion ni datos de nadie
+  copyFileSync(join(raiz, 'web/garmin/garmin.html'), join(salida, 'garmin.html'));
   await esbuild.build({ entryPoints: [join(raiz, 'web/regalo/pagina.js')], bundle: true, minify: true, format: 'iife', target: 'es2019', outfile: join(salida, 'regalo.js') });
   // (app de iPhone) El manifiesto para actualizar la app sin pasar por Apple: cada archivo con su huella; la app baja solo
   // los que han cambiado (logica/version-nativa.js). Va fuera de lo que guarda el service worker (se escribe al final).

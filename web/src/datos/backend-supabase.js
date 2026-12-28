@@ -45,7 +45,7 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   plan_pruebas: 'atleta_id',
   apuntes_permiso: 'atleta_id',   // (160)
   // (133) las suscripciones de FBE Esencial compradas en la app de iPhone (una fila por compra original de Apple)
-  apple_suscripciones: 'original_id', apple_tokens: 'usuario_id',
+  apple_suscripciones: 'original_id', apple_tokens: 'usuario_id', garmin_conexiones: 'atleta_id', garmin_vueltas: 'estado', garmin_envios: 'atleta_id,sesion_id,parte',
   esencial_votos: 'pregunta_id,atleta_id', rachas_miembros: 'racha_id,atleta_id', rachas_toques: 'racha_id,de_id,para_id,lunes' };
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';

@@ -7824,6 +7824,15 @@ if (parte('Tu tensión y tus analíticas')) try {
   console.log('  ✗ tu tensión y tus analíticas:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (28/12/2026) «Tu reloj Garmin», apagado: en la demo, con «&garmin»; y la página a la que vuelve Garmin
+if (parte('Tu reloj Garmin')) try {
+  const { probarGarmin } = await import('./e2e-garmin.mjs');
+  await probarGarmin({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu reloj Garmin:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (17/12/2026, ajustes y seguimiento) «Este móvil» en cuatro apartados, «Lo que la app sabe de ti», «Tu suscripción» en Cuenta,
 // tu semana base y tus pruebas en Progreso, el Perfil de FBE Esencial sin repetir, la imagen de lo que llevas y el reloj en la app
 if (parte('Ajustes y seguimiento')) try {

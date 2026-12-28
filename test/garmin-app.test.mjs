@@ -1,0 +1,59 @@
+// (28/12/2026) El reloj Garmin en la app: apagado, lo que se enseña, lo que se pide a la función y la página de vuelta.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { GARMIN_ABIERTO, saleGarmin, filaGarmin, loQueTiene, garminDe } from '../web/src/logica/garmin.js';
+import { garminMio, garminEquipo, garminEntrar, garminQuitar, garminAlDia } from '../web/src/datos/api-garmin.js';
+
+let ok = 0, fallos = 0;
+const check = (c, t) => { if (c) { ok++; console.log('  ✓', t); } else { fallos++; console.log('  ✗', t); } };
+const leer = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const falla = async (p) => { try { await p; return null; } catch (e) { return e.message; } };
+
+console.log('Apagado');
+{
+  check(GARMIN_ABIERTO === false && !saleGarmin('supabase') && !saleGarmin('supabase', '?garmin'), 'con cuentas de verdad no sale, ni poniéndolo en la dirección');
+  check(!saleGarmin('demo', '?demo') && saleGarmin('demo', '?demo&garmin'), 'en la demo, solo con «&garmin»');
+  const c = leer('web/src/ui/atleta/Conexiones.jsx');
+  check(c.includes('conGarmin ? garminMio(backend) : Promise.resolve(null)') && c.includes("perezoso(() => import('./Garmin.jsx')"), 'apagado no pregunta nada a la base, y su hoja se baja al abrirla');
+}
+
+console.log('Lo que se enseña');
+{
+  const ya = new Date().toISOString();
+  check(filaGarmin(null).tono === '' && filaGarmin({ conectado: false }).detalle.includes('en el reloj'), 'sin conectar: qué es');
+  check(filaGarmin({ conectado: true, estado: 'bien', ultimo: ya }).tono === 'ok' && /último envío/.test(filaGarmin({ conectado: true, estado: 'bien', ultimo: ya }).detalle), 'conectado: cuándo se mandó');
+  check(filaGarmin({ conectado: true, estado: 'caducada' }).tono === 'aviso' && filaGarmin({ conectado: true, estado: 'sin_permiso' }).tono === 'aviso', 'con un problema: se avisa');
+  check(loQueTiene({ enviados: 6, sin_dia: 1 }) === '5 sesiones en tu calendario de Garmin Connect. 1 sesión sin día: está en «Entrenamientos». Ponle día en tu plan y pasa al calendario.', 'las que tienen día y las que no');
+  check(loQueTiene({ enviados: 2, sin_dia: 2 }).startsWith('2 sesiones sin día: están') && loQueTiene({ enviados: 1, sin_dia: 0 }) === '1 sesión en tu calendario de Garmin Connect.' && /no hay ninguna/.test(loQueTiene({ enviados: 0 })), 'en singular, en plural y sin ninguna');
+  check(garminDe(null) === null && /volver a conectarlo/.test(garminDe({ estado: 'caducada' })) && /permiso/.test(garminDe({ estado: 'sin_permiso' })) && /Aún no/.test(garminDe({ estado: 'bien' })), 'para su coach, en una frase');
+}
+
+console.log('Lo que se pide');
+{
+  const pedido = [];
+  const b = { modo: 'supabase', rpc: async (n) => { pedido.push(n); return n === 'garmin_mio' ? { conectado: false } : { a: { estado: 'bien' } }; }, funcion: async (n, c) => { pedido.push([n, c]); return c.accion === 'conectar' ? { url: 'https://connect.garmin.com/x?y=1' } : c.accion === 'al-dia' ? { estado: 'bien' } : { ok: true }; } };
+  check((await garminMio(b)).conectado === false && (await garminEquipo(b)).a.estado === 'bien', 'cómo está lo suyo, y lo del equipo');
+  check((await garminEntrar(b)).startsWith('https://connect.garmin.com/') && await garminAlDia(b, 'x') === 'bien' && (await garminQuitar(b)) === undefined, 'conectar, mandar ahora y desconectar');
+  check(JSON.stringify(pedido.slice(2)) === '[["garmin",{"accion":"conectar"}],["garmin",{"accion":"al-dia","atleta":"x"}],["garmin",{"accion":"desconectar"}]]', 'sin nada más que lo que hace falta');
+  check(await garminMio({ modo: 'supabase', rpc: async () => { throw new Error('schema cache'); } }) === null, 'sin la migración 161: no sale nada');
+  check(/no se puede/.test(await falla(garminEntrar({ modo: 'supabase', funcion: async () => ({ url: 'https://otro.sitio/' }) }))), 'solo se abre la página de Garmin');
+  const con = (status, error) => ({ modo: 'supabase', funcion: async () => { throw Object.assign(new Error('Edge Function returned a non-2xx status code'), { context: { status, json: async () => ({ error }) } }); } });
+  check(await falla(garminQuitar(con(502, 'Garmin no contesta ahora. Prueba en un rato.'))) === 'Garmin no contesta ahora. Prueba en un rato.' && /^Ahora no se puede/.test(await falla(garminQuitar(con(500, 'Falta la configuración'))) || ''), 'si algo falla, se dice en español');
+}
+
+console.log('La página de vuelta');
+{
+  const h = leer('web/garmin/garmin.html');
+  check(['si', 'no', 'tarde', 'otra', 'permiso', 'fallo'].every((x) => h.includes(`<section id="${x}">`)), 'dice qué ha pasado en los seis casos');
+  check(!/<script/i.test(h) && h.includes("default-src 'none'") && h.includes('noindex') && h.includes('no-referrer'), 'sin guiones, sin buscadores y sin mandar de dónde viene');
+  check(leer('scripts/build.mjs').includes("web/garmin/garmin.html"), 'se publica con la app');
+}
+
+console.log('Lo confidencial, fuera');
+{
+  // La documentación de Garmin es confidencial y este repositorio es público: ninguna dirección suya que no sea su web de siempre
+  const malos = [], ve = (d) => { for (const f of readdirSync(new URL(`../${d}/`, import.meta.url))) { const r = `${d}/${f}`; if (statSync(new URL(`../${r}`, import.meta.url)).isDirectory()) ve(r); else if (/\.(m?js|jsx|ts|sql|html|json|md)$/.test(f) && /https?:\/\/(?!connect\.garmin\.com)[a-z.-]*garmin\.com/.test(readFileSync(new URL(`../${r}`, import.meta.url), 'utf8'))) malos.push(r); } };
+  for (const d of ['web/src', 'web/garmin', 'supabase', 'scripts']) ve(d);
+  check(!malos.length, malos.length ? `con algo de la documentación: ${malos.join(', ')}` : 'ni en la app, ni en la base, ni en los guiones');
+}
+console.log(`\n${ok} correctas, ${fallos} fallidas`);
+process.exit(fallos ? 1 : 0);

@@ -9,11 +9,11 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
-export async function entrarPerfil(ctx, nombre, base, errores) {
+export async function entrarPerfil(ctx, nombre, base, errores, mas = '') {
   const { irASeccion } = await import('./secciones.mjs');
   const q = await ctx.newPage();
   q.on('pageerror', (e) => errores.push(e.message));
-  await q.goto(`${base}/?demo`);
+  await q.goto(`${base}/?demo${mas}`);
   await q.locator('button.persona', { hasText: nombre }).first().click();
   await q.locator('nav.tabs').waitFor();
   for (let i = 0; i < 6; i++) { await q.waitForTimeout(350); if (!(await q.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); }

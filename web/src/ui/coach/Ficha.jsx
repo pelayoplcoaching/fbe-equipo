@@ -55,10 +55,12 @@ import { LoSuyo, ParaHablarle } from './PersonalCoach.jsx';
 import { CromoDeAtleta } from './Cromos.jsx';
 // (24/12/2026) dónde entrena y qué hay allí (con el directorio de gimnasios, que solo se baja aquí)
 // (27/12/2026) su tensión y sus analíticas, solo si te las enseña (160)
+const GarminAtleta = perezoso(() => import('./GarminAtleta.jsx'), 'GarminAtleta', { mientras: null });
 const TensionCoach = perezoso(() => import('../TensionAnaliticas.jsx'), 'TensionCoach', { mientras: null });
 const GimnasioDeAtleta = perezoso(() => import('./Gimnasios.jsx'), 'GimnasioDeAtleta', { mientras: null });
 import { AMedida } from './AMedidaCoach.jsx';
 import { SaludDelMovil, ContactoAtleta } from './Integraciones.jsx';
+import { saleGarmin } from '../../logica/garmin.js';
 import { CarreraFicha } from './CarreraCoach.jsx';
 import { conCarrera, leerTiempo, fmtTiempo } from '../../logica/carrera.js';
 import { IndiceSeguimiento, TendenciasCheckin, ModoLlamada } from './SeguimientoPiezas.jsx';
@@ -87,7 +89,7 @@ function VecinosFicha({ lista, atletaId, nombreDe, ir }) {
 }
 
 export function Ficha({ atletaId, alVolver, pestanaInicial = 'programa', alCambiar, resumenInicial = null, lista = [], nombreDe = null, irA = null }) {
-  const { api } = useApp();
+  const { api, backend } = useApp();
   // (pulido 4) una ficha que ya se abrió se enseña al momento y se pone al día por detrás
   const ficha = useCarga(() => api.ficha(atletaId), [atletaId], { recuerdo: `ficha:${api.uid()}:${atletaId}` });
   // (v0.200) sus etiquetas de la lista: la cabecera toma el color de la primera
@@ -147,7 +149,7 @@ export function Ficha({ atletaId, alVolver, pestanaInicial = 'programa', alCambi
           {pest === 'actividad' && <Actividad atleta={a} irA={irDesdeActividad} />}
           {pest === 'registro' && <Registro atleta={a} alCambiar={alCambiar} foco={foco?.sesionId || foco?.bloqueId ? foco : null} alUsarFoco={() => setFoco(null)} />}
           {pest === 'carrera' && conCarrera(a) && <CarreraFicha atleta={a} />}
-          {pest === 'seguimiento' && <><SaludDelMovil atleta={a} /><Seguimiento atleta={a} ficha={ficha.datos} alCambiar={alCambiar} recargarFicha={() => ficha.recargar(true)} checkinInicial={foco?.checkinId || null} alUsarFoco={() => setFoco(null)} /></>}
+          {pest === 'seguimiento' && <><SaludDelMovil atleta={a} />{saleGarmin(backend.modo) && <GarminAtleta key={a.id} atleta={a} />}<Seguimiento atleta={a} ficha={ficha.datos} alCambiar={alCambiar} recargarFicha={() => ficha.recargar(true)} checkinInicial={foco?.checkinId || null} alUsarFoco={() => setFoco(null)} /></>}
           {pest === 'nutricion' && (conNutricion(a) ? <NutricionFicha atleta={a} /> : <SinNutricion irADatos={() => setPest('datos')} />)}
           {pest === 'videos' && <><MiTecnica atletaId={a.id} nombreAtleta={a.nombre} esCoach /><Diario atletaId={a.id} nombreAtleta={a.nombre} esCoach alCambiar={alCambiar} abrirInicial={foco?.archivoId || null} alUsarFoco={() => setFoco(null)} />{/* (YouTube) los vídeos de YouTube que ha visto en la app */}<VideosVistosAtleta atletaId={a.id} /></>}
           {pest === 'objetivos' && <><ParaHablarle atleta={a} /><LoSuyo atletaId={a.id} /><GimnasioDeAtleta atletaId={a.id} /><CromoDeAtleta atletaId={a.id} />{/* (080) lo que tú le escribes a este atleta: frases, imágenes y márgenes de peso */}<AMedida atleta={a} recargar={() => ficha.recargar(true)} /><Objetivos atleta={a} /></>}

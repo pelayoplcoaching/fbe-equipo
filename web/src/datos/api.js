@@ -525,7 +525,7 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
   'comunidad_retos_progreso', 'comunidad_retos_equipos', 'comunidad_sesiones_recientes', 'comunidad_entrenando_ahora', 'comunidad_personas', 'foto_grande_de', 'conversaciones_resumen', 'ultimas_series', 'biblioteca_huella', 'historial_huella', 'rendimiento_apuntar', 'rendimiento_resumen', 'personal_mio', 'personal_atletas', 'mensajes_coach', 'musica_coach_lista', 'musica_para',
-  'integraciones_mias', 'salud_diaria_de', 'atajos_lista', 'contactos',
+  'integraciones_mias', 'salud_diaria_de', 'atajos_lista', 'contactos', 'garmin_mio', 'garmin_equipo',
   // (053) lo social que solo se lee
   'comunidad_cumples', 'comunidad_duelos_mios', 'comunidad_intenciones', 'comunidad_padrinos_lista', 'comunidad_companero_semana', 'comunidad_huella', 'comunidad_sin_entrenar',
   // (054) las sesiones abiertas y la semana de un vistazo solo se leen
@@ -6661,6 +6661,7 @@ export function crearApi(backend, opciones = {}) {
       if (perfilId && perfilId === uid()) {
         out.integraciones = (await b.rpc('integraciones_mias', {}).catch(() => null)) || null;
         if (out.integraciones) delete out.integraciones.atajos;
+        out.garmin = (await b.rpc('garmin_mio', {}).catch(() => null)) || null;   // (161) si lo tiene conectado y desde cuándo (el permiso, nunca)
         out.telefono = (await b.rpc('contacto_mio', {}).catch(() => null)) || null;
       } else out.telefono = (await api.contactos().catch(() => ({})))?.[atletaId] || null;
       // (v0.57) la corrección de sus vídeos de técnica (con días, como la ve en la app; sin la 035, ninguna)

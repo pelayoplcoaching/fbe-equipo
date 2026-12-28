@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- (28/12/2026) A donde vuelve Garmin despues de dar (o no) el permiso. Lo que ha pasado va detras de la almohadilla y lo elige
+     :target: sin guion y sin nada de la persona. Quien la abre desde la app del movil solo tiene que volver a ella. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tu reloj Garmin · FBE</title>
+<link rel="icon" href="esencial.svg">
+<style>
+@font-face { font-family: 'Archivo'; src: url('fonts/archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; background: #1E1456; color: #FFFFFF; font: 400 1.0625rem/1.45 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  display: grid; align-content: center; gap: 2rem; padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left)); }
+main, p.sale { width: 100%; max-width: 26rem; margin: 0 auto; }
+section { display: none; }
+section:target { display: block; }
+section.otro { display: block; }
+main:has(section:target) section.otro { display: none; }
+h1 { margin: 0; font-size: 2.25rem; line-height: 1.02; letter-spacing: -.03em; font-weight: 800; font-stretch: 120%; text-wrap: balance; }
+section p { margin: 1rem 0 0; }
+strong { color: #EBC166; font-weight: 650; }
+a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #FFFFFF; font-weight: 650; text-underline-offset: .25em; }
+a:focus-visible { outline: 3px solid #EBC166; outline-offset: 3px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="si"><h1>Garmin conectado</h1><p><strong>Cierra esta página y vuelve a la app.</strong> Tus sesiones están yendo a Garmin Connect. Sincroniza el reloj y ya las tienes.</p></section>
+  <section id="permiso"><h1>Falta un permiso</h1><p>Has conectado tu cuenta, pero el permiso de los entrenos está apagado y así no podemos mandarte nada.</p><p><strong>Vuelve a la app</strong>, toca «Volver a conectar» y déjalo encendido.</p></section>
+  <section id="no"><h1>No se ha conectado</h1><p>No has dado el permiso, así que no se ha cambiado nada. Si quieres probar otra vez, <strong>vuelve a la app</strong>.</p></section>
+  <section id="tarde"><h1>Ha pasado demasiado tiempo</h1><p>Este permiso vale unos minutos y una sola vez. <strong>Vuelve a la app</strong> y toca otra vez «Conectar con Garmin».</p></section>
+  <section id="otra"><h1>Esa cuenta ya está en uso</h1><p>Esa cuenta de Garmin está conectada a otra persona en la app. Entra con la tuya, o dínoslo si crees que es un error.</p></section>
+  <section id="fallo"><h1>Garmin no contesta</h1><p>No se ha podido conectar. <strong>Vuelve a la app</strong> y prueba en un rato.</p></section>
+  <section class="otro"><h1>Tu reloj Garmin</h1><p>Se conecta desde la app: en tu perfil, <strong>Ajustes, Conexiones</strong>.</p></section>
+</main>
+<p class="sale"><a href="./">Abrir FBE en el navegador</a></p>
+</body>
+</html>

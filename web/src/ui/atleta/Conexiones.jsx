@@ -21,13 +21,21 @@ import { num } from '../../logica/calculos.js';
 import { miles } from '../../logica/celebracion.js';
 import { esPorSuCuenta, quienLee } from '../../logica/esencial.js';
 import { useIntegraciones } from './cargas-hoy.js';
+import { perezoso } from '../perezoso.jsx';
+import { saleGarmin, filaGarmin } from '../../logica/garmin.js';
+import { garminMio } from '../../datos/api-garmin.js';
 export { useIntegraciones };
+
+const HojaGarmin = perezoso(() => import('./Garmin.jsx'), 'HojaGarmin', { mientras: null });
 
 export const PREF_ATAJO_ENTRENO = 'fbe-atajo-entreno';
 
 export function Conexiones({ salud }) {
-  const { atleta, propio } = useApp();
+  const { atleta, propio, backend } = useApp();
   const datos = useIntegraciones();
+  // (28/12/2026) su reloj Garmin (logica/garmin.js): apagado, no se pregunta nada a la base
+  const conGarmin = saleGarmin(backend.modo, location.search);
+  const garmin = useCarga(() => (conGarmin ? garminMio(backend) : Promise.resolve(null)), [atleta?.id]);
   const [abrir, setAbrir] = useState(null);
   if (!datos.datos || datos.datos.sin) return null;
   const i = datos.datos;
@@ -43,6 +51,9 @@ export function Conexiones({ salud }) {
       {entrena && <FilaIos icono="calendario" tono={i.calendario?.activo ? 'ok' : ''} clase={`conexion-calendario ${i.calendario?.activo ? 'conectada' : ''}`} titulo="Tus entrenos en tu calendario"
         detalle={i.calendario?.activo ? `Suscrito · ${i.calendario.hora}` : 'Se actualiza solo cuando cambia el plan'}
         alTocar={() => setAbrir('calendario')} etiqueta="Tus entrenos en tu calendario: suscribirte o ver" />}
+      {entrena && garmin.datos && <FilaIos icono="reloj" tono={filaGarmin(garmin.datos).tono} clase={`conexion-garmin ${filaGarmin(garmin.datos).tono === 'ok' ? 'conectada' : ''}`} titulo="Tu reloj Garmin"
+        detalle={filaGarmin(garmin.datos).detalle} alTocar={() => setAbrir('garmin')} etiqueta="Tu reloj Garmin: conectar o ver" />}
+      {abrir === 'garmin' && <HojaGarmin datos={garmin.datos} recargar={garmin.recargar} alCerrar={() => setAbrir(null)} />}
       {abrir === 'salud' && <HojaSalud estado={i} salud={salud} alCerrar={cerrar} />}
       {abrir === 'calendario' && <HojaSuscripcion estado={i} alCerrar={cerrar} />}
     </GrupoIos>
