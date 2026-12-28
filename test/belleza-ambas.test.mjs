@@ -158,7 +158,7 @@ check(/const fondoFin = hayImagen\(cierre\) \? cierre : imagenPortada\(familia, 
   check(tras?.nombre === 'Día 3' && tras.dia === '2026-11-28' && ultima?.ultima === true && siguienteTras(null, 'b') === null && siguienteTras({ actual: sem, sesiones: { w1: [{ id: 'b' }] } }, 'b') === null
     && siguienteTras(prog, 'b', { hoy: '2026-11-26', excluir: (x) => x.id === 'c' })?.ultima === true,
     '166: tras cerrar una sesión, la siguiente de la semana con su día (sin contar la recién hecha), o que era la última');
-  check(/Lo siguiente: <strong>\{sigue\.nombre\}<\/strong>\{sigue\.dia \? `, \$\{cuandoDia\(sigue\.dia\)\}` : ''\}/.test(ses) && /Era la última de esta semana\./.test(ses) && /programa=\{programa\.datos\}/.test(src('ui/atleta/AtletaApp.jsx')), '166: y sale bajo «Volver a hoy» como en Hoy («mañana», «el jueves»), con el programa que ya tiene la app (sin pedir nada más)');
+  check(/Lo siguiente: <strong>\{sigue\.nombre\}<\/strong>\{sigue\.dia \? `, \$\{cuandoDia\(sigue\.dia\)\}` : ''\}/.test(ses) && /Era la última de esta semana\./.test(ses) && /const programa = compartido\.programa\.datos;/.test(src('ui/atleta/AtletaApp.jsx')) && /programa=\{programa\} \/>/.test(src('ui/atleta/AtletaApp.jsx')), '166: y sale bajo «Volver a hoy» como en Hoy («mañana», «el jueves»), con el programa que ya tiene la app (sin pedir nada más)');
 }
 
 check(/class=\{`ahora-nombre\$\{a\.imagen && hayImagen\(a\.imagen\) \? ' ahora-con-mini' : ''\}`\}/.test(src('ui/atleta/sesion-comun.jsx')) && /imagen: otro \? imagenDe\(se\) \|\| null : null,/.test(src('logica/ahora-toca.js'))
