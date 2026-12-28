@@ -2038,5 +2038,89 @@
       "1080": "imagenes/esencial/esencial-regalo-1080.64c120e4.webp"
     },
     "color": "#3d2d57"
+  },
+  "esencial-casa-ensayo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-ensayo-240.32b71d81.webp",
+      "720": "imagenes/esencial/esencial-casa-ensayo-720.06deefd3.webp",
+      "1080": "imagenes/esencial/esencial-casa-ensayo-1080.be0f69cc.webp"
+    },
+    "color": "#3c2865"
+  },
+  "esencial-casa-leccion-1": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-leccion-1-240.bdfe86e9.webp",
+      "720": "imagenes/esencial/esencial-casa-leccion-1-720.27796644.webp",
+      "1080": "imagenes/esencial/esencial-casa-leccion-1-1080.b1c57360.webp"
+    },
+    "color": "#3f2e61"
+  },
+  "esencial-casa-leccion-2": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-leccion-2-240.74e03c76.webp",
+      "720": "imagenes/esencial/esencial-casa-leccion-2-720.5b05be68.webp",
+      "1080": "imagenes/esencial/esencial-casa-leccion-2-1080.8aa13e62.webp"
+    },
+    "color": "#392761"
+  },
+  "esencial-casa-leccion-3": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-leccion-3-240.9f82cc86.webp",
+      "720": "imagenes/esencial/esencial-casa-leccion-3-720.e98fa252.webp",
+      "1080": "imagenes/esencial/esencial-casa-leccion-3-1080.957e7fba.webp"
+    },
+    "color": "#3f2c65"
+  },
+  "esencial-casa-leccion-4": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-leccion-4-240.08b209ad.webp",
+      "720": "imagenes/esencial/esencial-casa-leccion-4-720.e3a76fba.webp",
+      "1080": "imagenes/esencial/esencial-casa-leccion-4-1080.c123a018.webp"
+    },
+    "color": "#3e2a63"
+  },
+  "esencial-casa-primer-dia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-primer-dia-240.a465205b.webp",
+      "720": "imagenes/esencial/esencial-casa-primer-dia-720.af22c1b3.webp",
+      "1080": "imagenes/esencial/esencial-casa-primer-dia-1080.e8640ebf.webp"
+    },
+    "color": "#3c2962"
+  },
+  "esencial-casa-primera-sesion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-casa-primera-sesion-240.d2fdbfe3.webp",
+      "720": "imagenes/esencial/esencial-casa-primera-sesion-720.5fd94c1b.webp",
+      "1080": "imagenes/esencial/esencial-casa-primera-sesion-1080.3fb82177.webp"
+    },
+    "color": "#3f2c68"
   }
 }

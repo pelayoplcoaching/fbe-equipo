@@ -482,7 +482,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
       {!propio && esApp() && <VideosBloqueada programa={compartido.programa} />}
       {/* (belleza 777) la sesión y cada pestaña fallan por su cuenta: si no se pueden pintar, lo dicen ellas (con «Reintentar»
           y, en la sesión, «Volver») y la barra de abajo sigue en su sitio */}
-      {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Salvavidas key={sesionId} donde="sesion" entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={cerrarSesion} />}><Petardo donde="sesion" /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa.datos} /></Salvavidas></main> : (
+      {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Salvavidas key={sesionId} donde="sesion" entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={cerrarSesion} />}><Petardo donde="sesion" /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa} /></Salvavidas></main> : (
         <>
           <main key={`${tab}:${dia}`} class="vista" data-tirar={TIRAR.includes(tab) ? '' : undefined}>
             <BandaPendientes pendientes={pendientesArchivos} />

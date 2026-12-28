@@ -663,7 +663,7 @@ export function LeccionSemana({ p }) {
   if (!l) return null;
   return (
     <section class="nota-coach leccion-esencial" aria-labelledby="leccion-t" data-aviso="info" data-aviso-nombre="Lo de esta semana">
-      <Arte id={arteLeccion(n)} />
+      <Arte id={arteLeccion(n, planEnCasa(p?.bloques))} />
       <Icono n="biblioteca" />
       <div class="pila-s">
         <span class="mini terciario">Lo de esta semana · semana {n}</span>

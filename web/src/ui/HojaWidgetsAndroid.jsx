@@ -4,6 +4,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Hoja, Icono, useApp } from './comunes.jsx';
 import { pluginNativo } from './nativo.js';
+import { Imagen } from './Imagen.jsx';
+import { anadirImagenes } from '../logica/imagenes.js';
+import LISTA_TROZOS from '../datos/imagenes-trozos.json';
+anadirImagenes(LISTA_TROZOS);
 
 const WIDGETS = [
   ['hoy', 'hoy', 'Hoy', 'Tu sesión de hoy y lo que te falta.'],
@@ -31,6 +35,7 @@ export function HojaWidgetsAndroid({ alCerrar }) {
   };
   return (
     <Hoja titulo="Widgets" alCerrar={alCerrar}>
+      <Imagen id="widgets-android" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
       <p class="peq secundario">Tu sesión y tu semana en la pantalla de inicio del móvil, sin abrir la app.</p>
       <ul class="lista pila-xs">
         {WIDGETS.map(([id, icono, titulo, texto]) => (

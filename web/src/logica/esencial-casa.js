@@ -37,6 +37,11 @@ export function primerasEnCasa(ejercicios = [], cuestionario = {}) {
 export const planEnCasa = (bloques) => (Array.isArray(bloques) ? bloques : bloques ? [bloques] : [])
   .some((b) => b?.nombre === NOMBRE_PRIMERAS_4 && b.estado !== 'cancelado' && b.descripcion === DESCRIPCION_CASA);
 
+// ¿Lo que hace ahora se hace en casa? (su bloque: las cuatro semanas de casa o una rutina de casa del catálogo; las de viaje, no).
+// Para que la sesión abra en «Casa» y no en «Gimnasio» (test/esencial-casa.test.mjs mira que valga para todas las del catálogo)
+const RUTINA_DE_CASA = /^\d d\u00edas \u00b7 .*(en casa|con gomas|con mancuernas y banco|Calistenia)/;
+export const seHaceEnCasa = (bloque) => !!bloque && (planEnCasa(bloque) || RUTINA_DE_CASA.test(bloque.nombre || ''));
+
 // Los textos de las primeras semanas, sin lo que solo pasa en un gimnasio (se quita esa frase; lo demás, igual)
 const SOLO_GIMNASIO = [
   ['El primer día, pide a alguien de sala que te ajuste las máquinas: son cinco minutos y te ahorran un mes de dudas.', ''],

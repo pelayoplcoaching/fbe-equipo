@@ -2584,6 +2584,17 @@
     },
     "color": "#4f3586"
   },
+  "esp-remo-mochila--inicio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/posicion/esp-remo-mochila--inicio-192.b1e7198b.webp",
+      "512": "imagenes/posicion/esp-remo-mochila--inicio-512.5eb3e4db.webp"
+    },
+    "color": "#453078"
+  },
   "esp-remo-multipower--inicio": {
     "proporcion": [
       1,

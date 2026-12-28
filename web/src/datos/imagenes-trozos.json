@@ -3759,5 +3759,27 @@
       "1080": "imagenes/coach/coach-sin-novedad-1080.c00325f8.webp"
     },
     "color": "#39345b"
+  },
+  "reloj-entrenos": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/nat/reloj-entrenos-720.6c606df5.webp",
+      "1080": "imagenes/nat/reloj-entrenos-1080.346c12ca.webp"
+    },
+    "color": "#382462"
+  },
+  "widgets-android": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/nat/widgets-android-720.ac02ed51.webp",
+      "1080": "imagenes/nat/widgets-android-1080.7a6cf1c7.webp"
+    },
+    "color": "#382a61"
   }
 }

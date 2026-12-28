@@ -185,7 +185,7 @@ function EsperaTarjeta({ p, cuestionario = null, irA = null, inicio }) {
       {hoja === 'porque' && <HojaPorque alCerrar={() => setHoja(null)} alGuardar={() => hecho('porque', hoy)} />}
       {hoja === 'partida' && <HojaPartida alCerrar={() => setHoja(null)} alHecho={() => hecho('partida', hoy)} />}
       {hoja === 'calendario' && <HojaSuscripcion estado={integ.datos || {}} alCerrar={() => { setHoja(null); hecho('calendario', hoy); }} />}
-      {hoja === 'ensayo' && <HojaEnsayo lista={lista1} primeras={primeras} alCerrar={() => setHoja(null)} alHecho={() => hecho('ensayo', hoy)} />}
+      {hoja === 'ensayo' && <HojaEnsayo lista={lista1} primeras={primeras} casa={casa} alCerrar={() => setHoja(null)} alHecho={() => hecho('ensayo', hoy)} />}
       {hoja === 'primer_dia' && <HojaPrimerDia primeras={primeras} casa={casa} alCerrar={() => setHoja(null)} />}
       {hoja === 'kilos' && <HojaKilos lista={lista1} alCerrar={() => setHoja(null)} />}
       {hoja === 'medico' && <HojaMedico dias={ss1.length || 2} minutos={cuestionario?.minutos_sesion || 45} alCerrar={() => setHoja(null)} />}
@@ -447,8 +447,8 @@ export function HojaPartida({ alCerrar, alHecho = null }) {
 
 // ---------- (64) Ensaya una serie: los botones, sin guardar nada ----------
 const SOBRAN = [0, 1, 2, 3, 4, 5];
-export function HojaEnsayo({ lista = [], primeras = true, alCerrar, alHecho = null }) {
-  const nombre = lista.find((x) => !x.ejercicio?.por_tiempo)?.ejercicio?.nombre || 'Prensa de piernas';
+export function HojaEnsayo({ lista = [], primeras = true, casa = false, alCerrar, alHecho = null }) {
+  const nombre = lista.find((x) => !x.ejercicio?.por_tiempo)?.ejercicio?.nombre || (casa ? 'Sentadilla a un banco' : 'Prensa de piernas');
   const [kg, setKg] = useState(20);
   const [reps, setReps] = useState(12);
   const [sobran, setSobran] = useState(null);
@@ -457,7 +457,7 @@ export function HojaEnsayo({ lista = [], primeras = true, alCerrar, alHecho = nu
   return (
     <Hoja titulo="Ensaya una serie" alCerrar={alCerrar}>
       <div class="pila lun-ensayo">
-        <Arte id="esencial-ensayo" />
+        <Arte id={casa ? 'esencial-casa-ensayo' : 'esencial-ensayo'} />
         <p class="secundario">Así se apunta una serie. Prueba los botones: no se guarda nada.</p>
         <div class="lun-serie" aria-label="Una serie de mentira">
           <span class="pila-xs"><strong class="peq">{nombre}</strong><span class="mini terciario">{primeras ? 'Serie 1 · de 10 a 12 repeticiones · te sobran 4-5' : 'Serie 1'}</span></span>
@@ -497,7 +497,7 @@ export function HojaPrimerDia({ primeras = true, casa = false, alCerrar }) {
   return (
     <Hoja titulo="Tu primer día" alCerrar={alCerrar}>
       <div class="pila lun-primero">
-        <Arte id="esencial-primer-dia" />
+        <Arte id={casa ? 'esencial-casa-primer-dia' : 'esencial-primer-dia'} />
         <div class="lun-pasos" role="list" aria-label="Tu primer día, paso a paso">
           {pasos.map((x, i) => (
             <div key={x.id} role="listitem" class="lun-p">

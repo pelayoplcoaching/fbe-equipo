@@ -74,6 +74,7 @@ import { pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuperserie, et
   descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada, descansoTipo, descansoVuelta } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
+import { seHaceEnCasa } from '../../logica/esencial-casa.js';
 import { TEXTO_PRIMER_DIA, trasSeriePrimerDia, rpeObjetivoDe } from '../../logica/primer-dia.js';
 import { saltoDe } from '../../logica/motor/lectura.js';
 import { conCortos, CLAVE_ELEGIDO } from '../../logica/descanso-corto.js';
@@ -315,7 +316,11 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const [dolorSes, setDolorSes] = useState(null);
   const [mayores, setMayores] = useState(null);
   // v0.48: dónde entrena hoy (gimnasio, casa o viaje) y lo que se cambió por su material (para poder deshacerlo)
-  const [lugar, setLugar] = usePreferencia(`fbe-lugar-${id}`, 'gimnasio');
+  // (28/12/2026) sin decir nada, en el gimnasio; quien va por su cuenta con un plan de casa, en casa (su plan ya es para allí: no hay
+  // nada que cambiar)
+  const planDeCasa = esPorSuCuenta(atleta) && !propio && seHaceEnCasa(programa?.bloque);
+  const [lugarDicho, setLugar] = usePreferencia(`fbe-lugar-${id}`, null);
+  const lugar = lugarDicho || (planDeCasa ? 'casa' : 'gimnasio');
   const [porLugar, setPorLugar] = usePreferencia(`fbe-lugar-cambios-${id}`, {});
   const [sinAlternativa, setSinAlternativa] = usePreferencia(`fbe-lugar-sin-${id}`, []);
   // v0.63: el teclado de la app (un ajuste del móvil) y el disco más pequeño de cada sitio (gimnasio, casa, viaje), en el móvil
@@ -1261,7 +1266,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       ); })()}
       {/* (YouTube) «sigue este vídeo»: el que pone el coach a la sesión (un calentamiento, movilidad, un cardio) */}
       {sesion.video_url && <VideoDeSesion sesion={sesion} />}
-      {!sesion.completada && ejercicios.length > 0 && (esPorSuCuenta(atleta) && !propio ? <GuiaPrimeraSesion ejercicios={ejercicios} />
+      {!sesion.completada && ejercicios.length > 0 && (esPorSuCuenta(atleta) && !propio ? <GuiaPrimeraSesion ejercicios={ejercicios} casa={planDeCasa} />
         : <Pista id="sesion" icono="hoy">Apunta los kilos y las repeticiones de cada serie y márcala como hecha: el descanso arranca solo. El esfuerzo (RPE) va del 6 al 10: 10 es que no podías hacer ni una más; 8, que te quedaban dos.</Pista>)}
       <BandaConexion />
       {!sesion.completada && !propio && <JuntosSesion />}
@@ -1648,11 +1653,13 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
   const delCoach = descanso.origen === 'coach';
   const detalleDescanso = delCoach ? `${sobran ? 'El de tu plan' : 'Te lo ha puesto tu coach'}: ${textoDescanso(descanso.seg, { delCoach: true })}`
     : descanso.origen === 'propio' ? `Tuyo: ${textoDescanso(descanso.seg)}` : `Por defecto: ${textoDescanso(descanso.seg)}`;
+  // (28/12/2026) en casa no hay ninguna máquina ocupada: solo «Hacerlo luego»
+  const enCasaHoy = teclado?.lugar === 'casa', dejarlo = enCasaHoy ? 'Hacerlo luego' : 'Máquina ocupada · hacerlo luego';
   const herramientas = [
     // v0.64 (4): dejarlo para luego y cambiar el orden de lo que queda (solo hoy: la pauta de tu coach no cambia)
-    luego && !completo && { id: 'luego', ico: 'reloj', texto: 'Máquina ocupada · hacerlo luego', detalle: etiqueta ? 'La superserie entera pasa detrás de lo que te queda' : sobran ? 'Pasa detrás de lo que te queda' : 'Pasa detrás de lo que te queda; tu coach verá el orden en que lo hiciste' },
+    luego && !completo && { id: 'luego', ico: 'reloj', texto: dejarlo, detalle: etiqueta ? 'La superserie entera pasa detrás de lo que te queda' : sobran ? 'Pasa detrás de lo que te queda' : 'Pasa detrás de lo que te queda; tu coach verá el orden en que lo hiciste' },
     ordenar && { id: 'orden', ico: 'ordenar', texto: 'Cambiar el orden', detalle: 'De lo que te queda de la sesión, solo hoy' },
-    { id: 'cambiar', ico: 'intercambiar', texto: 'Cambiar', detalle: 'Por una alternativa, si la máquina está ocupada o algo no te sienta bien' },
+    { id: 'cambiar', ico: 'intercambiar', texto: 'Cambiar', detalle: enCasaHoy ? 'Por una alternativa, si algo no te sienta bien' : 'Por una alternativa, si la máquina está ocupada o algo no te sienta bien' },
     { id: 'historial', ico: 'historial', texto: 'Historial', detalle: 'Tus series, gráficas y récords de este ejercicio' },
     { id: 'descanso', ico: 'reloj', texto: 'Descanso', detalle: detalleDescanso, fijo: delCoach },
     tempo && { id: 'tempo', ico: 'altavoz', texto: `Tempo ${tempo.texto}`, nombre: `Metrónomo de tempo ${tempo.texto}`, detalle: 'Metrónomo que marca la bajada, la pausa y la subida' },
@@ -1821,7 +1828,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
             );
           })}
           <div class="series-acciones">
-            {luego && !completo && <button class="btn-texto btn-luego" onClick={luego} aria-label={`Máquina ocupada · hacerlo luego: ${etiqueta ? 'la superserie' : ej.nombre}`}><Icono n="reloj" /> Máquina ocupada{'\u00a0'}· hacerlo luego</button>}
+            {luego && !completo && <button class="btn-texto btn-luego" onClick={luego} aria-label={`${dejarlo}: ${etiqueta ? 'la superserie' : ej.nombre}`}><Icono n="reloj" /> {enCasaHoy ? dejarlo : <>Máquina ocupada{'\u00a0'}· hacerlo luego</>}</button>}
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
             {/* (IA del iPhone) dicha en voz alta, se rellena la serie que toca (no se marca sola) */}

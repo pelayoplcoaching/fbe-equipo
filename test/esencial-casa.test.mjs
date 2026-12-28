@@ -3,11 +3,11 @@
 // semana 5 sigue con una rutina de casa, no con la de novato (que es de gimnasio).
 //   node test/esencial-casa.test.mjs
 import { readFileSync, readdirSync } from 'node:fs';
-import { cambiosEnCasa, primerasEnCasa, planEnCasa, sinGimnasio, DESCRIPCION_CASA } from '../web/src/logica/esencial-casa.js';
+import { cambiosEnCasa, primerasEnCasa, planEnCasa, seHaceEnCasa, sinGimnasio, DESCRIPCION_CASA } from '../web/src/logica/esencial-casa.js';
 import { PRIMERAS_4 } from '../web/src/logica/esencial-plantilla.js';
 import { LECCIONES } from '../web/src/logica/esencial-lecciones.js';
 import { NOTAS_LUNES, DIA_A_DIA } from '../web/src/logica/esencial-cerca.js';
-import { recomendar } from '../web/src/logica/esencial-catalogo.js';
+import { recomendar, RUTINAS } from '../web/src/logica/esencial-catalogo.js';
 import { pasoDeHoy, listaListo, primerDia } from '../web/src/logica/esencial-espera.js';
 import { planDeLlegada, datosDePlan, resumenPlan } from '../web/src/logica/esencial-llegada.js';
 import { crearPglite, crearBackendPglite } from './backend-pglite.mjs';
@@ -101,6 +101,16 @@ for (const [i, [n, c, quiere]] of [CASOS[4], ...CASOS.slice(0, 4)].entries()) {
   check(igual && suyos && notas && f[0].bloque === 'Primeras 4 semanas' && planEnCasa({ nombre: f[0].bloque, descripcion: f[0].descripcion }) === (i > 0), `${n}: sus ejercicios en los ocho días, con las series, repeticiones y esfuerzo de la guía${i ? ' y las notas de la app' : ''}`);
 }
 { const f = await alta('exp', 'casa', [], '3_5', { ahora: 'si', tecnica: 'si', prioridad: 'equilibrado', otro: 'no', mayor: 'no' }); check(f[0].bloque === CASA2 && !planEnCasa({ nombre: f[0].bloque, descripcion: f[0].descripcion }), 'quien ya entrena sigue con su rutina de casa de siempre'); }
+
+console.log('\nDónde se hace: la sesión abre en «Casa»');
+{ const deCasa = RUTINAS.filter((r) => r.donde === 'c' && r.familia !== 'viaje'), resto = RUTINAS.filter((r) => !deCasa.includes(r)), mal = [...deCasa.filter((r) => !seHaceEnCasa({ nombre: r.nombre })), ...resto.filter((r) => seHaceEnCasa({ nombre: r.nombre }))];
+  check(deCasa.length >= 8 && resto.length > 30 && !mal.length, `las ${deCasa.length} rutinas de casa del catálogo, y ninguna de las otras ${resto.length}${mal.length ? `: ${mal.map((r) => r.nombre).join(', ')}` : ''}`);
+  check(seHaceEnCasa({ nombre: 'Primeras 4 semanas', descripcion: DESCRIPCION_CASA }) && !seHaceEnCasa({ nombre: 'Primeras 4 semanas', descripcion: 'La guía del vídeo' }) && !seHaceEnCasa(null) && !seHaceEnCasa({}), 'las cuatro semanas, solo en su versión para casa');
+  const ses = readFileSync(new URL('../web/src/ui/atleta/Sesion.jsx', import.meta.url), 'utf8');
+  check(/planDeCasa = esPorSuCuenta\(atleta\) && !propio && seHaceEnCasa\(programa\?\.bloque\)/.test(ses) && /lugarDicho \|\| \(planDeCasa \? 'casa' : 'gimnasio'\)/.test(ses), 'solo a quien va por su cuenta, y manda lo que elija en la sesión');
+  // (28/12/2026) a la sesión le llegaba «programa.datos» de lo que ya eran los datos, o sea, nada: ni esto ni «Lo siguiente: …» del final
+  const app = readFileSync(new URL('../web/src/ui/atleta/AtletaApp.jsx', import.meta.url), 'utf8');
+  check(/const programa = compartido\.programa\.datos;/.test(app) && /<Sesion id=\{sesionId\}[^>]* programa=\{programa\} \/>/.test(app), 'y a la sesión le llega el plan'); }
 
 console.log('\nLa semana 5, sin elegir nada');
 const semana5 = async (n) => {

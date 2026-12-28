@@ -2,11 +2,16 @@
 // deje allí sus carreras y sus entrenos de fuerza. Fuera del arranque: se baja al abrirla. Lógica en logica/garmin.js.
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, Hoja, Icono } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
 import { esApp, esAppAndroid } from '../nativo.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { loQueTiene } from '../../logica/garmin.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { garminEntrar, garminQuitar, garminAlDia, garminDemo } from '../../datos/api-garmin.js';
+
+anadirImagenes(LISTA_TROZOS);
 
 const TRAS = { bien: 'Al día: sincroniza el reloj con Garmin Connect', luego: 'Garmin va lento ahora: se manda solo en unos minutos', sin_permiso: 'Garmin no nos deja: falta encender el permiso', caducada: 'Hay que volver a conectarlo' };
 
@@ -51,6 +56,7 @@ export function HojaGarmin({ datos: d, recargar, alCerrar }) {
   return (
     <Hoja titulo="Tu reloj Garmin" alCerrar={alCerrar}>
       <div class="pila conexiones hoja-garmin">
+        <Imagen id="reloj-entrenos" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
         <p class="peq secundario">Las carreras y los entrenos de fuerza de {suyo ? 'tu plan' : 'tu plan de FBE'}, en el reloj: los tramos con sus ritmos y pulsos, o los ejercicios con sus series, sus kilos y sus descansos. Si {suyo ? 'cambia tu plan' : 'tu coach cambia algo'}, en Garmin cambia solo en unos minutos.</p>
 
         {!d?.conectado && (

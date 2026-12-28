@@ -9,7 +9,8 @@ export const ARTE_HERO = {
   revision: 'esencial-revision', preparando: 'esencial-preparando', espera: 'esencial-espera',
 };
 // E3 · La lección de cada semana (las ocho primeras)
-export const arteLeccion = (semana) => (Number.isInteger(semana) && semana >= 1 && semana <= 8 ? `esencial-leccion-${semana}` : null);
+// (28/12/2026) casa: las cuatro primeras, en su versión para quien entrena en casa (logica/esencial-casa.js)
+export const arteLeccion = (semana, casa = false) => (Number.isInteger(semana) && semana >= 1 && semana <= 8 ? `esencial-${casa && semana <= 4 ? 'casa-' : ''}leccion-${semana}` : null);
 // E4 · El cierre de la semana (logica/esencial-cierre.js: estadoCierre)
 export const ARTE_CIERRE = { pregunta: 'esencial-domingo', pasada: 'esencial-semana-lista', lista: 'esencial-semana-lista', pausa: 'esencial-pausa', repite: 'esencial-repite' };
 // «Semana N hecha»: la primera, cada cuatro y cada doce
@@ -47,7 +48,9 @@ export const ARTE = [
   'esencial-bienvenida-plan', 'esencial-bienvenida-lunes', 'esencial-bienvenida-serie', 'esencial-bienvenida-avisos',
   // (la llegada a FBE Esencial, 16/12/2026) «Ya eres de FBE Esencial», la primera pantalla de la bienvenida tras comprar con Apple
   'esencial-llegada-ya-eres',
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map(arteLeccion),
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => arteLeccion(n)),
+  // (28/12/2026) las de quien entrena en casa: las cuatro lecciones, «Tu primer día», «Ensaya una serie» y su primera sesión
+  ...[1, 2, 3, 4].map((n) => arteLeccion(n, true)), 'esencial-casa-primer-dia', 'esencial-casa-ensayo', 'esencial-casa-primera-sesion',
   'esencial-domingo', 'esencial-semana-lista', 'esencial-pausa', 'esencial-repite', 'esencial-sesion-perdida', 'esencial-otro-dia',
   'esencial-semana-1-hecha', 'esencial-marcas', 'esencial-cuatro-semanas', 'esencial-doce-semanas', 'esencial-estancado', 'esencial-descarga',
   'esencial-primera-sesion', 'esencial-que-peso', 'esencial-te-sobran', 'esencial-ajustar-maquina', 'esencial-fin-primera',

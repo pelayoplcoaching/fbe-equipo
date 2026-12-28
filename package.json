@@ -1,6 +1,6 @@
 {
   "name": "fbe-atletas",
-  "version": "0.378.6",
+  "version": "0.378.7",
   "description": "App de atletas de FBE Coaching",
   "scripts": {
     "build": "node scripts/build.mjs",

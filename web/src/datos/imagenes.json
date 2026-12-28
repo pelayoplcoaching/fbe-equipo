@@ -3855,6 +3855,17 @@
     },
     "color": "#503686"
   },
+  "esp-remo-mochila": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-remo-mochila-192.a8ba9d59.webp",
+      "512": "imagenes/ejercicio/esp-remo-mochila-512.1472ca09.webp"
+    },
+    "color": "#442f78"
+  },
   "esp-remo-multipower": {
     "proporcion": [
       1,
