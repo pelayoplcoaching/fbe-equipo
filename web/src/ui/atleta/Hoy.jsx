@@ -282,6 +282,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       {atleta.estado === 'baja' && porSuCuenta && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos ? <VolverEsencial /> : atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}
+      {/* (28/12/2026, OK de Pelayo) el cuestionario del bloque nuevo, lo primero: en «De tu coach» quedaba casi dos pantallas más
+          abajo. Aquí le sale también a quien no tiene ahora un bloque en marcha */}
+      {entrena && !propio && !porSuCuenta && !verBienvenida && atleta.estado === 'activo' && <TarjetaBloqueNuevo salud={salud} />}
       {verPasos && !esperaEsencial && !bajoHeroe && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
       {verPasos && !esperaEsencial ? !bajoHeroe && <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
       {/* (análisis 8/12, 11) quien solo lleva nutrición los tiene debajo de su tarjeta grande (ContenidoNutricion), como quien entrena */}
@@ -316,7 +319,6 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
             <>
-              {!propio && !porSuCuenta && !verBienvenida && atleta.estado === 'activo' && <TarjetaBloqueNuevo salud={salud} />}
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
               {(!verPasos || esperaEsencial) && !propio && <AvisosCoach enTramo />}
             </>

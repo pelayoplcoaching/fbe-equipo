@@ -39,6 +39,9 @@ export async function probarBloquesNuevos({ navegador, check, base = 'http://loc
     const tarjeta = p.locator('[data-bloque-nuevo]');
     await tarjeta.waitFor({ timeout: 15000 });
     check((await tarjeta.getAttribute('data-bloque-nuevo')) === 'pendiente' && /empieza el 4 de enero/.test(await tarjeta.textContent()), 'a Ana le sale «Tu próximo bloque empieza el 4 de enero» en Hoy');
+    // (28/12/2026) lo primero de Hoy: por encima de la tarjeta de la sesión y sin tener que bajar
+    const alto = await tarjeta.evaluate((e) => ({ arriba: e.getBoundingClientRect().top + scrollY, sesion: (document.querySelector('.hero, [class*=hero]')?.getBoundingClientRect().top ?? 0) + scrollY, pantalla: innerHeight }));
+    check(alto.arriba < alto.sesion && alto.arriba < alto.pantalla / 2, `la tarjeta va lo primero, encima de la sesión (${Math.round(alto.arriba)} px)`);
     await revisar('hoy');
     await tarjeta.getByRole('button').click();
     const hoja = p.getByRole('dialog');
