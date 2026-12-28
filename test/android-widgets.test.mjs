@@ -89,7 +89,7 @@ console.log('En la política (frases aprobadas por Pelayo el 28/12/2026 a las 10
   const legal = await import('../web/src/legal.js');
   const de = (t) => legal.PRIVACIDAD.find(([x]) => x === t)?.[1] || '';
   check(de('La app de Android').endsWith('Para los widgets, la app deja en tu móvil tu sesión de hoy, lo que llevas de la semana y los nombres de tus suplementos y protocolos. No salen de él y se borran al cerrar sesión.'), 'los widgets, al final de «La app de Android»');
-  check(de('Garmin') === 'Si conectas tu cuenta de Garmin, la app manda a tu calendario de Garmin Connect las carreras de tu plan (los tramos, los ritmos y los pulsos) para que las sigas en tu reloj. No leemos nada de tu cuenta de Garmin. Puedes desconectarla cuando quieras: dejamos de mandarlas y borramos el permiso.', 'y «Garmin», tal cual');
+  check(de('Garmin') === 'Si conectas tu cuenta de Garmin, la app manda a tu calendario de Garmin Connect las carreras de tu plan (los tramos, los ritmos y los pulsos) para que las sigas en tu reloj. No leemos nada de tu cuenta de Garmin. Puedes desconectarla cuando quieras: dejamos de mandarlas y borramos el permiso. El permiso se guarda en nuestra base de datos (Supabase, en Frankfurt). No lo vendemos ni lo compartimos con nadie más.', 'y «Garmin», tal cual');
 }
 
 console.log('«Cerca de mí», también en Android');
