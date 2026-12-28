@@ -6,7 +6,7 @@
 // Las frases y las reglas, en logica/dos-esencial.js. Aquí no se compra nada: se compra en la web. Estilos: dos-esencial.css (dos-*).
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, GrupoIos, FilaIos } from '../comunes.jsx';
-import { esApp } from '../nativo.js';
+import { esApp, plataformaApp } from '../nativo.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { WEB_APP } from '../../logica/version-nativa.js';
 import { CORREO_CONTACTO } from '../../logica/esencial.js';
@@ -102,12 +102,16 @@ function GrupoEncendido() {
   const [hoja, setHoja] = useState(null);
   if (!d.datos) return null;   // (al releer se queda lo que había: la hoja abierta no se cierra)
   const { dos, regalo } = d.datos, vivo = regalo && !regalo.acabado;
+  // (28/12/2026) En la app de iPhone, sin la fila del código: Apple no deja activar con un código lo que se paga fuera (norma 3.1.1).
+  // Quien tenga uno lo usa en el navegador, con su cuenta, y la app ya lo ve
+  const conCodigo = plataformaApp() !== 'ios';
+  if (!dos && !vivo && !conCodigo) return null;
   const detalle = !dos ? '' : dos.soy === 'segunda' ? `En el plan de ${pila(dos.otra)}` : dos.estado === 'sin' ? 'Falta invitar a la otra persona' : dos.estado === 'dentro' ? `Con ${pila(dos.otra)}` : `${pila(dos.otra)} aún no ha entrado`;
   return (
     <GrupoIos titulo="Tu FBE Esencial" id="grupo-esencial-dos">
       {dos && <FilaIos icono="equipo" titulo={D.titulo} detalle={detalle} alTocar={() => setHoja('dos')} etiqueta={D.titulo} />}
       {vivo && <FilaIos icono="estrella" titulo={R.titulo(regalo)} detalle={R.dura(regalo)} />}
-      <FilaIos icono="candado" titulo="Tengo un código" detalle="De un regalo o del plan de otra persona" alTocar={() => setHoja('codigo')} etiqueta="Tengo un código" />
+      {conCodigo && <FilaIos icono="candado" titulo="Tengo un código" detalle="De un regalo o del plan de otra persona" alTocar={() => setHoja('codigo')} etiqueta="Tengo un código" />}
       {hoja === 'dos' && <HojaDos dos={dos} alCerrar={() => setHoja(null)} alCambiar={() => d.recargar?.()} />}
       {hoja === 'codigo' && <HojaCodigo alCerrar={() => setHoja(null)} alUsar={() => d.recargar?.()} />}
     </GrupoIos>

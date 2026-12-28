@@ -87,6 +87,12 @@ console.log('\nLa demo hace lo mismo que la base');
   check(masMeses('2027-11-30', 3) === '2028-02-29' && masMeses('2027-01-04', 12) === '2028-01-04', 'los meses, como los cuenta la base (el 30 de noviembre más tres, el último de febrero)');
 }
 
+console.log('\nEn la app de iPhone, sin «Tengo un código» (norma 3.1.1 de Apple)');
+{
+  const dosUi = (await import('node:fs')).readFileSync(new URL('../web/src/ui/atleta/EsencialDos.jsx', import.meta.url), 'utf8');
+  check(/const conCodigo = plataformaApp\(\) !== 'ios';/.test(dosUi) && /\{conCodigo && <FilaIos icono="candado" titulo="Tengo un código"/.test(dosUi) && (dosUi.match(/titulo="Tengo un código"/g) || []).length === 1, 'la fila del código, en el navegador y en Android');
+}
+
 console.log('\nEn la ficha, lo ve Pelayo');
 {
   const g = [{ canjeado_en: 'x', hasta: '2027-04-05', acabado_en: null, devuelto_en: null }];
