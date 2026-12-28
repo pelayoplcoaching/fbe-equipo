@@ -58,6 +58,23 @@ check((await atender(pide(null, 'GET'), { env: envF, fetch: f })).status === 405
   check(panel === await generarFuncionPanel('animar-aviso') && /desactiva «Verify JWT»/.test(panel) && /AVISOS_FIRMA/.test(panel) && /Deno\.serve/.test(panel) && !/\bimport\b/.test(panel.split('\n').filter((l) => !l.startsWith('//')).join('\n')), 'en un solo archivo para el panel de Supabase, al día y diciendo cómo desplegarla');
 }
 
+// (28/12/2026) La llave la pide la app desde su navegador interno, que pregunta antes (OPTIONS) si puede: la función contestaba
+// 405 y ningún iPhone llegaba a tener su llave (45 intentos en un día, ninguno con respuesta)
+console.log('La app puede llamarla desde su navegador (CORS)');
+{
+  const env = { AVISOS_FIRMA: 'una-frase-larga-de-prueba', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'a.b.c' };
+  const u = 'https://x.supabase.co/functions/v1/animar-aviso';
+  const pre = await atender(new Request(u, { method: 'OPTIONS', headers: { origin: 'https://localhost', 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization,apikey,content-type,x-client-info' } }), { env });
+  const deja = (pre.headers.get('access-control-allow-headers') || '').toLowerCase();
+  check(pre.status === 204 && pre.headers.get('access-control-allow-origin') === '*' && ['authorization', 'apikey', 'content-type', 'x-client-info'].every((h) => deja.includes(h)) && /POST/.test(pre.headers.get('access-control-allow-methods') || ''), 'la pregunta de antes (OPTIONS) se contesta que sí');
+  const uid = '11111111-1111-4111-8111-111111111111';
+  const r = await atender(new Request(u, { method: 'POST', headers: { authorization: 'Bearer a.b.c', 'content-type': 'application/json', origin: 'https://localhost' }, body: JSON.stringify({ accion: 'llave' }) }), { env, fetch: async () => new Response(JSON.stringify({ id: uid }), { status: 200 }) });
+  const d = await r.json();
+  check(r.status === 200 && String(d.llave).startsWith('m.') && r.headers.get('access-control-allow-origin') === '*', 'y la respuesta con la llave la puede leer la app');
+  const mal = await atender(new Request(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ accion: 'llave' }) }), { env, fetch: async () => new Response('{}', { status: 401 }) });
+  check(mal.status === 401 && mal.headers.get('access-control-allow-origin') === '*' && (await atender(new Request(u), { env })).status === 405, 'sin sesión sigue sin darla; y un GET, tampoco');
+}
+
 console.log('En la base (PGlite): comunidad_reaccion_desde_aviso()');
 const db = new PGlite();
 await aplicarEsquema(db);

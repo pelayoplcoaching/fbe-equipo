@@ -40,7 +40,8 @@ async function comprobarMensaje(secreto, vale, ahora = Date.now()) {
 }
 
 // supabase/functions/animar-aviso/animar.js
-var json = (datos, estado) => new Response(JSON.stringify(datos), { status: estado, headers: { "Content-Type": "application/json" } });
+var CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-region", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+var json = (datos, estado) => new Response(JSON.stringify(datos), { status: estado, headers: { "Content-Type": "application/json", ...CORS } });
 function claveServicio(env) {
   try {
     const k = JSON.parse(env.SUPABASE_SECRET_KEYS || "null");
@@ -51,6 +52,7 @@ function claveServicio(env) {
   return env.SUPABASE_SERVICE_ROLE_KEY || "";
 }
 async function atender(req, { env = {}, fetch: f = globalThis.fetch, ahora = Date.now } = {}) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "Solo POST" }, 405);
   const secreto = String(env.AVISOS_FIRMA || "");
   if (secreto.length < 16) return json({ error: "Falta AVISOS_FIRMA en los secretos de la función" }, 500);

@@ -8,7 +8,10 @@
 // de la app (Authorization): la llave de ese móvil para compartir o escribir con Siri sin abrir la app (30 días).
 import { comprobarAnimar, comprobarMensaje, firmarMensaje, LLAVE_DIAS } from './animar-firma.js';
 
-const json = (datos, estado) => new Response(JSON.stringify(datos), { status: estado, headers: { 'Content-Type': 'application/json' } });
+// (28/12/2026) La llave la pide la app desde su navegador interno, que antes pregunta (OPTIONS) si puede llamar. Sin esto el
+// navegador cortaba la petición y ningún iPhone tenía su llave. Vale para cualquier página: lo que manda es la sesión o el vale.
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-region', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const json = (datos, estado) => new Response(JSON.stringify(datos), { status: estado, headers: { 'Content-Type': 'application/json', ...CORS } });
 
 // La clave de servicio (como enviar-notificaciones/envio.js): con las claves nuevas, en SUPABASE_SECRET_KEYS; con las antiguas,
 // en SUPABASE_SERVICE_ROLE_KEY
@@ -22,6 +25,7 @@ function claveServicio(env) {
 }
 
 export async function atender(req, { env = {}, fetch: f = globalThis.fetch, ahora = Date.now } = {}) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Solo POST' }, 405);
   const secreto = String(env.AVISOS_FIRMA || '');
   if (secreto.length < 16) return json({ error: 'Falta AVISOS_FIRMA en los secretos de la función' }, 500);
