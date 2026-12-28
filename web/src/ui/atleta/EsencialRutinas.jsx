@@ -8,6 +8,7 @@ import { useApp, useCarga, useUnaVez, Icono, Hoja, Segmentos } from '../comunes.
 import { rutinaDe, recomendar, catalogoPara, preguntasGustos, limpiarGustos, gustosCompletos, necesitaPrimeras, consejoCambio, buenMomento, textoMaterial,
   NOMBRE_NIVEL, DE_TEMPORADA, SEMANAS_RUTINA, ESTANCADOS_PARA_CAMBIAR } from '../../logica/esencial-catalogo.js';
 import { NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
+import { EN_TU_CASA } from '../../logica/esencial-casa.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { hoyISO, sumarDias, lunesDe } from '../../logica/fechas.js';
 import { EXPERIENCIA, LUGARES } from '../../logica/cuestionario.js';
@@ -275,6 +276,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
         <div class="pila" ref={cima}>
           <span class="rut-marco rut-marco-ficha"><ImagenRutina r={r} /></span>
           <p>Con lo que nos cuentas, lo mejor es empezar por las cuatro semanas de la guía: dos días, cinco ejercicios y una semana final de marcas. Así coges la técnica y el hábito sin prisa.</p>
+          {!enGimnasio(c) && <p>{EN_TU_CASA}</p>}
           <p class="secundario">Al llegar a la semana 4 eliges con qué rutina sigues: la app te recomendará dos o tres.</p>
           <button type="button" class="btn btn-primario btn-grande" onClick={cerrarPrimeras}>De acuerdo</button>
         </div>
@@ -289,7 +291,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
       <Hoja titulo="Tus rutinas recomendadas" alCerrar={alCerrar}>
         <div class="pila rut-recomendadas fb5-recomendadas" ref={cima}>
           <Franja id="rutinas-recomendadas" />
-          <p class="secundario">{trasPrimeras
+          <p class="secundario">{trasPrimeras && enGimnasio(c)
             ? 'La primera es la continuación de tus primeras semanas. Las otras, por si quieres probar otro reparto.'
             : 'Elegidas con tu cuestionario y tus gustos. La primera es la que mejor te encaja.'}</p>
           {!recomendadas.length && <p class="aviso-suave">Ahora mismo no hay rutinas en el catálogo. Vuelve a mirarlo en un rato.</p>}

@@ -289,7 +289,8 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
     for (const r of reserva) { if (out.length >= 2) break; out.push({ rutina: r, p: -99, porque: [gym ? 'Una opción segura para tu nivel' : 'Sin material: en casa o donde estés'] }); }
   }
   const lista = out.map(({ rutina, porque }) => ({ rutina, porque: porque.slice(0, 2), nota: rutina.dias !== pedidos ? `Es de ${rutina.dias} días: al elegirla, tus días pasan a ser ${rutina.dias}.` : null }));
-  if (!trasPrimeras) return lista;
+  // (28/12/2026) en casa, no: la de novato es de gimnasio
+  if (!trasPrimeras || !gym) return lista;
   // Tras «Primeras 4 semanas»: la de novato de sus días (2 o 3), la primera; después, dos de las de arriba
   const novato = RUTINAS.find((r) => r.familia === 'novato' && r.dias === (pedidos >= 3 ? 3 : 2) && hay(r) && r.nombre !== actual);
   return novato ? [{ rutina: novato, porque: ['La continuación de tus primeras semanas', 'Empiezas con los kilos de tus marcas'], nota: null }, ...lista.slice(0, 2)] : lista;

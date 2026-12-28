@@ -33,12 +33,12 @@ export const DIAS_CORTA = 4;
 // faltan: días que faltan para su lunes (1 = mañana); hechos: { id: true } (ejercicio: cuántos ha visto, en «vistos»);
 // conPlan: si ya tiene plan; corta: si entró tarde; ejercicios: cuántos tiene su semana 1; vistoHoy: si ya vio hoy su
 // ejercicio del día. → { id, …PASO, n? (el ejercicio que toca, desde 0) } o null (no queda nada: «Todo listo»)
-export function pasoDeHoy({ faltan, hechos = {}, conPlan = false, corta = false, ejercicios = 0, vistoHoy = false } = {}) {
+export function pasoDeHoy({ faltan, hechos = {}, conPlan = false, corta = false, ejercicios = 0, vistoHoy = false, casa = false } = {}) {
   const f = Number(faltan);
   if (!Number.isFinite(f) || f <= 0) return null;
-  const vale = (x) => (!x.plan || conPlan) && (!corta || PASOS_CORTA.includes(x.id)) && (x.id !== 'ejercicio' || ejercicios > 0);
+  const vale = (x) => (!x.plan || conPlan) && (!corta || PASOS_CORTA.includes(x.id)) && (x.id !== 'ejercicio' || ejercicios > 0) && !(casa && x.id === 'gimnasio');
   const hecho = (x) => (x.id === 'ejercicio' ? (Number(hechos.vistos) || 0) >= ejercicios && !vistoHoy : !!hechos[x.id]);
-  const con = (x) => (x.id === 'ejercicio' ? { ...x, n: Math.min(ejercicios - 1, Math.max(0, (Number(hechos.vistos) || 0) - (vistoHoy ? 1 : 0))), visto: vistoHoy } : { ...x });
+  const con = (x) => (x.id === 'ejercicio' ? { ...x, n: Math.min(ejercicios - 1, Math.max(0, (Number(hechos.vistos) || 0) - (vistoHoy ? 1 : 0))), visto: vistoHoy } : { ...x, ...(casa && x.id === 'primer_dia' ? { texto: 'Qué preparar, cuánto dura y con qué peso empezar.' } : {}) });
   const lista = PASOS_ESPERA.filter(vale);
   if (f === 1 && conPlan) return con(PASO_ESPERA.vispera);
   const deHoy = lista.find((x) => x.desde >= f && f >= x.hasta);
@@ -53,14 +53,14 @@ export function pasoDeHoy({ faltan, hechos = {}, conPlan = false, corta = false,
 // ---------- (62) Lo que le falta para estar listo ----------
 // estado: el de estadoEsencial ('cuestionario' | 'salud' | 'rutina' | 'visto_bueno' | 'revision' | 'preparando' | 'espera');
 // pideVistoBueno: su cribado pide valoración médica; dias, avisos, gimnasio: true si ya lo tiene.
-export function listaListo({ estado = null, pideVistoBueno = false, conPlan = false, dias = false, avisos = false, gimnasio = false } = {}) {
+export function listaListo({ estado = null, pideVistoBueno = false, conPlan = false, dias = false, avisos = false, gimnasio = false, casa = false } = {}) {
   const sinCuestionario = ['cuestionario', 'salud', 'rutina'].includes(estado);
   const items = [
     { id: 'cuestionario', titulo: estado === 'rutina' ? 'Elegir tu rutina' : 'Tu cuestionario', hecho: !sinCuestionario },
     ...(pideVistoBueno ? [{ id: 'visto_bueno', titulo: 'El visto bueno de tu médico', hecho: !['visto_bueno', 'revision'].includes(estado) && !sinCuestionario, espera: estado === 'revision' }] : []),
     { id: 'dias', titulo: 'Tus días', hecho: conPlan && !!dias, sinPlan: !conPlan },
     { id: 'avisos', titulo: 'Los avisos', hecho: !!avisos },
-    { id: 'gimnasio', titulo: 'Tu gimnasio', hecho: conPlan && !!gimnasio, sinPlan: !conPlan },
+    ...(casa ? [] : [{ id: 'gimnasio', titulo: 'Tu gimnasio', hecho: conPlan && !!gimnasio, sinPlan: !conPlan }]),   // (en casa no hay máquinas que mirar)
   ];
   const quedan = items.filter((x) => !x.hecho).length;
   return { items, quedan, listo: quedan === 0 };
@@ -96,14 +96,21 @@ export function dosCosas(ejercicio = {}, nota = null) {
 
 // ---------- (66) Tu primer día, paso a paso ----------
 // (de lo que ya dicen la guía, las preguntas frecuentes y la bienvenida: nada nuevo de salud)
-export function primerDia({ minutos = null, primeras = true } = {}) {
-  return [
+export function primerDia({ minutos = null, primeras = true, casa = false } = {}) {
+  const pasos = [
     { id: 'llevar', titulo: 'Qué llevar', texto: 'Ropa cómoda, agua y el móvil con la app: ahí tienes tu sesión y ahí apuntas cada serie. Funciona aunque el gimnasio no tenga cobertura.' },
     { id: 'dura', titulo: 'Cuánto dura', texto: minutos ? `Unos ${minutos} minutos.${primeras ? ' La semana 1 es una serie de cada ejercicio: media hora y a casa.' : ''}` : primeras ? 'La semana 1 es una serie de cada ejercicio: media hora y a casa.' : 'Lo verás en la portada de la sesión, antes de empezar.' },
     { id: 'llegar', titulo: 'Al llegar', texto: 'Pide a alguien de sala que te ajuste las máquinas: son cinco minutos y te ahorran un mes de dudas. Luego abre la sesión en Hoy y sigue el orden.' },
     { id: 'peso', titulo: 'El peso', texto: 'El primer día no lo sabe nadie: empieza con poco peso, haz doce repeticiones y pregúntate cuántas más habrías podido hacer.' },
     { id: 'ocupada', titulo: 'Si la máquina está ocupada', texto: 'Haz el siguiente ejercicio y vuelve después, o usa su alternativa: cada ejercicio trae una, con las mismas series y repeticiones.' },
   ];
+  if (!casa) return pasos;
+  // (28/12/2026) en casa: ni sala, ni máquinas, ni cobertura
+  const EN_CASA = {
+    llevar: { titulo: 'Qué preparar', texto: 'Ropa cómoda, agua, lo que uses en tus ejercicios y el móvil con la app: ahí tienes tu sesión y ahí apuntas cada serie.' },
+    llegar: { titulo: 'Al empezar', texto: 'Haz sitio y déjalo todo a mano. Luego abre la sesión en Hoy y sigue el orden.' },
+  };
+  return pasos.filter((x) => x.id !== 'ocupada').map((x) => ({ ...x, ...(EN_CASA[x.id] || {}) }));
 }
 
 // ---------- (67) ¿Te llegan los avisos? ----------

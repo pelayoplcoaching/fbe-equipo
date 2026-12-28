@@ -1261,7 +1261,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       ); })()}
       {/* (YouTube) «sigue este vídeo»: el que pone el coach a la sesión (un calentamiento, movilidad, un cardio) */}
       {sesion.video_url && <VideoDeSesion sesion={sesion} />}
-      {!sesion.completada && ejercicios.length > 0 && (esPorSuCuenta(atleta) && !propio ? <GuiaPrimeraSesion />
+      {!sesion.completada && ejercicios.length > 0 && (esPorSuCuenta(atleta) && !propio ? <GuiaPrimeraSesion ejercicios={ejercicios} />
         : <Pista id="sesion" icono="hoy">Apunta los kilos y las repeticiones de cada serie y márcala como hecha: el descanso arranca solo. El esfuerzo (RPE) va del 6 al 10: 10 es que no podías hacer ni una más; 8, que te quedaban dos.</Pista>)}
       <BandaConexion />
       {!sesion.completada && !propio && <JuntosSesion />}

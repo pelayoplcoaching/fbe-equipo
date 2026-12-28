@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, TresLineas } from '../comunes.jsx';
 import { escalaArrastrable } from '../arrastrar-escala.js';
 import { NOMBRE_PRIMERAS_4, WEB_FBE } from '../../logica/esencial.js';
+import { planEnCasa, sinGimnasio } from '../../logica/esencial-casa.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { semanaDelPlan } from '../../logica/esencial-lecciones.js';
@@ -129,9 +130,10 @@ export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA
   const saludo = !vuelta ? saludoDe({ hoy, actual: w, semanas: p?.semanas || [], sesiones: p?.sesiones || {} }) : null;
   // (30 y 24, apagados) la nota de Pelayo de su semana y su día a día
   const n = semanaDelPlan(p?.bloques, w?.fecha_inicio);
-  const nota = encendido('notas_lunes', previa) ? notaDelLunes(n) : null;
+  const casa = planEnCasa(p?.bloques);   // (28/12/2026) sus primeras semanas, en casa: sin lo del gimnasio
+  const nota = encendido('notas_lunes', previa) ? (casa ? sinGimnasio(notaDelLunes(n)) || null : notaDelLunes(n)) : null;
   const voz = nota ? VOZ_PELAYO[n] || null : null;
-  const dia = encendido('dia_a_dia', previa) && (p?.bloques || []).some((b) => b.nombre === NOMBRE_PRIMERAS_4) ? diaADia(diaDelPlan({ hoy, inicio })) : null;
+  const dia = encendido('dia_a_dia', previa) && (p?.bloques || []).some((b) => b.nombre === NOMBRE_PRIMERAS_4) ? (casa ? sinGimnasio(diaADia(diaDelPlan({ hoy, inicio }))) || null : diaADia(diaDelPlan({ hoy, inicio }))) : null;
   if (!w || !p?.bloque) return null;
   const verAg = ag && !agFuera && (como || leer(kAg) !== '1');
   return (

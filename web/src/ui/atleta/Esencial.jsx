@@ -20,6 +20,8 @@ import { Pantallas, esIosNavegador, esAppInstalada } from './Bienvenida.jsx';
 import { vibrar } from '../hapticos.js';
 import { estadoPush, activarPush, suscripcionActual, conEmail } from '../../datos/push.js';
 import { PRIMERAS_4 } from '../../logica/esencial-plantilla.js';
+import { primerasEnCasa, planEnCasa, sinGimnasio } from '../../logica/esencial-casa.js';
+import { enGimnasio } from '../../logica/esencial-gustos.js';
 import { DIAS_SEMANA, nombreDias, seguidos, PROPUESTA_DIAS, diasDeSemana, planDias, leerDias, guardarDias } from '../../logica/esencial-dias.js';
 import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 16 y 19) en su trozo
@@ -59,7 +61,8 @@ export const CONSEJOS_ANTES = [
   'El objetivo de enero es llegar a febrero.',
   'Mira los vídeos de tus ejercicios antes del primer día: irás con el gesto en la cabeza.',
 ];
-export const consejoDe = (faltan) => CONSEJOS_ANTES[Math.abs(Number(faltan) || 0) % CONSEJOS_ANTES.length];
+// (casa: sin el de las máquinas)
+export const consejoDe = (faltan, casa = false) => { const xs = casa ? CONSEJOS_ANTES.filter((x) => sinGimnasio(x)) : CONSEJOS_ANTES; return xs[Math.abs(Number(faltan) || 0) % xs.length]; };
 
 // (alta, 29) El camino del piloto, de un vistazo
 function CaminoEsencial() {
@@ -154,18 +157,20 @@ export function SemanaUnoEsencial({ p = null, cuestionario = null, mientras = fa
       return [...vistos.values()];
     }
     if (plantillaEsencial(cuestionario || {}) !== NOMBRE_PRIMERAS_4) return [];
-    const ej = await api.ejerciciosPorNombre(PRIMERAS_4.ejercicios.map((e) => e.nombre));
+    const suyos = primerasEnCasa(PRIMERAS_4.ejercicios, cuestionario || {});
+    const ej = await api.ejerciciosPorNombre(suyos.map((e) => e.nombre));
     const por = new Map((ej || []).map((x) => [x.nombre, x]));
-    return PRIMERAS_4.ejercicios.map((e) => ({ ejercicio: por.get(e.nombre) || { nombre: e.nombre }, nota: e.nota }));
-  }, [conPlan ? p.bloque.id : `sin:${cuestionario?.experiencia}`], { recuerdo: `semana1-esencial:${atleta.id}:${conPlan ? p.bloque.id : 'guia'}` });
+    return suyos.map((e) => ({ ejercicio: por.get(e.nombre) || { nombre: e.nombre }, nota: e.nota }));
+  }, [conPlan ? p.bloque.id : `sin:${cuestionario?.experiencia}:${cuestionario?.lugar}:${cuestionario?.material}`], { recuerdo: `semana1-esencial:${atleta.id}:${conPlan ? p.bloque.id : enGimnasio(cuestionario) ? 'guia' : 'casa'}` });
+  const casa = conPlan ? planEnCasa(p.bloque) : !enGimnasio(cuestionario);
   const xs = lista.datos || [];
   if (!xs.length) return null;
   return (
     <section class="panel panel-pad pila-s alta-semana1" aria-labelledby="alta-s1-t">
       <strong id="alta-s1-t">Tu semana 1, ejercicio a ejercicio</strong>
       <span class="peq secundario">{mientras
-        ? 'Mientras esperas el visto bueno, ve conociendo tus ejercicios: cómo se hace cada uno y qué hacer si no hay máquina.'
-        : 'Para verlos en casa antes de tu primer día: cómo se hace cada uno y qué hacer si no hay máquina.'}</span>
+        ? `Mientras esperas el visto bueno, ve conociendo tus ejercicios: cómo se hace cada uno${casa ? '.' : ' y qué hacer si no hay máquina.'}`
+        : casa ? 'Para verlos antes de tu primer día: cómo se hace cada uno.' : 'Para verlos en casa antes de tu primer día: cómo se hace cada uno y qué hacer si no hay máquina.'}</span>
       <ul class="alta-ejercicios">
         {xs.map(({ ejercicio, nota }) => (
           <li key={ejercicio.id || ejercicio.nombre}>
@@ -515,12 +520,12 @@ export function HeroEsencial({ p, cuestionario, abrirCuestionario, recargarProgr
   // espera: con su plan, antes de su lunes. (alta, 29 y 32) Su camino de un vistazo y un consejo de la guía cada día
   return marco(`Tu plan: ${nombreBloque(bloque.nombre)}`, 'calendario', e.faltan === 1 ? 'Mañana' : `Faltan ${e.faltan} días`, `Empiezas el ${fechaLarga(e.inicio)}`,
     bloque.nombre === NOMBRE_PRIMERAS_4
-      ? 'Tu plan ya está listo: tus cuatro primeras semanas son las de la guía. Mientras llega el día, elige tus días y mira tus ejercicios.'
+      ? `Tu plan ya está listo: tus cuatro primeras semanas son las de la guía${planEnCasa(bloque) ? ', en su versión para casa' : ''}. Mientras llega el día, elige tus días y mira tus ejercicios.`
       : 'Tu plan ya está listo. Mientras llega el día, elige tus días y mira tus ejercicios.',
     <button class="btn btn-grande btn-hero" onClick={() => irA?.('semana')}><Icono n="semana" /> Ver tu semana 1</button>,
     <>
       {bloque.nombre === NOMBRE_PRIMERAS_4 && <CaminoEsencial />}
-      <p class="peq alta-consejo"><strong>Para hoy:</strong> {consejoDe(e.faltan)}</p>
+      <p class="peq alta-consejo"><strong>Para hoy:</strong> {consejoDe(e.faltan, planEnCasa(bloque))}</p>
     </>);
 }
 
@@ -546,7 +551,7 @@ export function SemanaEsencial({ recargarPrograma, abrirSesion, hechas = 0 }) {
       setPreguntas(null);
       if (r?.semana) {
         aviso(r.tipo === 'novato' ? 'Tu plan desde la semana 5 ya está listo, con los kilos de tus marcas'
-          : r.tipo === 'cambio' ? (r.plantilla === NOVATOS[3] ? 'Tu plan de tres días ya está listo' : 'Tu plan de dos días ya está listo') : 'Tu semana siguiente ya está lista');
+          : r.tipo === 'cambio' ? (r.plantilla === NOVATOS[3] ? 'Tu plan de tres días ya está listo' : r.plantilla === NOVATOS[2] ? 'Tu plan de dos días ya está listo' : 'Tu nueva rutina ya está lista') : 'Tu semana siguiente ya está lista');
         recargarPrograma?.();
       }
     } catch { /* (si falla, lo intenta mañana: nada que enseñar) */ }
@@ -663,7 +668,7 @@ export function LeccionSemana({ p }) {
       <div class="pila-s">
         <span class="mini terciario">Lo de esta semana · semana {n}</span>
         <strong id="leccion-t">{l.titulo}</strong>
-        <TresLineas mas="Seguir leyendo">{l.texto}</TresLineas>
+        <TresLineas mas="Seguir leyendo">{planEnCasa(p?.bloques) ? sinGimnasio(l.texto) : l.texto}</TresLineas>
         {l.mas && (abierta
           ? <><strong class="peq">{l.mas.titulo}</strong><span class="peq">{l.mas.texto}</span></>
           : <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setAbierta(true)}>Leer más: {l.mas.titulo.charAt(0).toLowerCase()}{l.mas.titulo.slice(1)}</button>)}
@@ -867,7 +872,7 @@ export function FaqEsencial() {
       ? <>No hay chat ni revisión de tu semana: eso lo llevan los {enlace('programas.html', 'programas con seguimiento')}. Sí hay un directo al mes para resolver dudas y la comunidad de la app.</>
       : <>No hay chat ni revisión de tu semana: eso lo llevan los {enlace('programas.html', 'programas con seguimiento')}. Para las dudas tienes las respuestas de la app, con buscador, y la comunidad.</>],
     ['¿Cuántos días a la semana?', 'Si empiezas de cero, dos: las cuatro semanas de la guía y, desde la quinta, una plantilla de dos días (desde Hoy puedes pasar a tres). Si ya entrenas, los que pusiste en el cuestionario.'],
-    ['¿Qué material necesito?', 'Tu plantilla se elige con el material que pusiste en el cuestionario. Las cuatro semanas de la guía son de gimnasio, y cada ejercicio trae su alternativa.'],
+    ['¿Qué material necesito?', 'Tu plantilla se elige con el material que pusiste en el cuestionario. Las cuatro semanas de la guía son de gimnasio, y cada ejercicio trae su alternativa; si entrenas en casa, la app te da su versión para casa.'],
     ['¿Y si tengo una enfermedad o tomo medicación?', <>Antes de empezar contestas unas preguntas de salud. Si sale que conviene consultar, no empiezas sin el visto bueno de tu médico o una {enlace('puesta-a-punto.html', 'Puesta a punto')} con Pelayo.</>],
     ['¿Y si me duele algo?', <>La app no valora el dolor. Si con el esfuerzo notas dolor u opresión en el pecho, falta de aire que no cuadra con lo que estás haciendo, mareos o palpitaciones, para y habla con tu médico. Para las molestias al entrenar tienes el {enlace('semaforo-dolor.html', 'semáforo del dolor')}.</>],
     ['¿Cuándo se me cobra?', `Al reservar dejaste tu tarjeta, sin cobrar nada. La primera cuota se cobra ${inicio ? `el ${fechaLarga(inicio)}` : 'el día en que empieza tu tanda'} y, desde ahí, cada mes o cada año, según lo que elegiste, con el mismo precio de fundador.`],

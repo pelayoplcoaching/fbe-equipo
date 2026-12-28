@@ -7,6 +7,7 @@ import { textoQuePeso, textoSiguiente, TEXTO_AGUJETAS, parienteDe, pesoDesdePari
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { Arte, ArteMini } from './EsencialArte.jsx';
 import { hoyISO } from '../../logica/fechas.js';
+import { materialNecesario } from '../../logica/material.js';
 import { perezoso } from '../perezoso.jsx';
 
 // (v0.248, apagado) sus kilos de partida (quien ya entrena), dentro de «¿Qué peso pongo?»
@@ -17,10 +18,12 @@ const vista = (id) => { try { return localStorage.getItem(clave(id)) === '1'; } 
 
 // (41 y 45) La primera vez: cómo se apunta, qué es «te sobran», el ✓ y lo de las máquinas. «Entendido» la quita (en este
 // móvil); hasta entonces sale arriba en cada sesión.
-export function GuiaPrimeraSesion() {
+// ejercicios: los de su sesión (sin ninguna máquina ni polea, en casa, no se le manda a pedir que se las ajusten)
+export function GuiaPrimeraSesion({ ejercicios = [] }) {
   const { atleta } = useApp();
   const [fuera, setFuera] = useState(() => vista(atleta.id));
   if (fuera) return null;
+  const maquinas = ejercicios.some((e) => (materialNecesario(e?.ejercicio?.nombre) || []).some((x) => x.includes('maquinas') || x.includes('poleas')));
   const quitar = () => { try { localStorage.setItem(clave(atleta.id), '1'); } catch { /* */ } setFuera(true); };
   return (
     <section class="panel panel-pad pila-s alta-guia" aria-labelledby="alta-guia-t">
@@ -32,7 +35,7 @@ export function GuiaPrimeraSesion() {
         <li class="amb-ficha"><Arte id="esencial-te-sobran" alta tamanos="240px" /><span class="amb-ficha-n" aria-hidden="true">2</span><span class="amb-ficha-t"><strong>«Te sobran 4-5»</strong> son las repeticiones que podrías haber hecho de más al acabar la serie: no se va al límite.</span></li>
         <li class="amb-ficha"><span class="amb-ficha-ico" aria-hidden="true"><Icono n="hecho" /></span><span class="amb-ficha-n" aria-hidden="true">3</span><span class="amb-ficha-t"><strong>Si haces justo lo que te propone la app,</strong> basta con tocar ✓.</span></li>
       </ol>
-      <p class="peq secundario amb-guia-maq"><ArteMini id="esencial-ajustar-maquina" /><span>Y el primer día, pide a alguien de sala que te ajuste las máquinas: son cinco minutos y te ahorran un mes de dudas.</span></p>
+      {maquinas && <p class="peq secundario amb-guia-maq"><ArteMini id="esencial-ajustar-maquina" /><span>Y el primer día, pide a alguien de sala que te ajuste las máquinas: son cinco minutos y te ahorran un mes de dudas.</span></p>}
       <button type="button" class="btn btn-peq" style="justify-self:start" onClick={quitar}>Entendido</button>
     </section>
   );

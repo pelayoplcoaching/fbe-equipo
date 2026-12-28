@@ -16,8 +16,14 @@ export async function prepararSemana(api, b, atletaId, { hoy = fechaMadrid() } =
   const { siguientePaso } = await import('../logica/esencial-semana.js');
   const [prog, atleta] = await Promise.all([api.programa(atletaId), b.select('atletas', { eq: { id: atletaId } }).then((x) => x[0] || null)]);
   // (096) con los días que ha pedido (3 o 2): desde el lunes siguiente, la otra plantilla de novato
-  const paso = siguientePaso({ bloque: prog.bloque, semanas: prog.semanas, sesiones: prog.sesiones, hoy, dias: atleta?.esencial_dias ?? null, rutina: atleta?.esencial_plantilla ?? null });
+  let paso = siguientePaso({ bloque: prog.bloque, semanas: prog.semanas, sesiones: prog.sesiones, hoy, dias: atleta?.esencial_dias ?? null, rutina: atleta?.esencial_plantilla ?? null });
   if (!paso) return null;
+  // (163) tras sus cuatro semanas en casa, sin haber elegido rutina: la de novato es de gimnasio, así que va la primera de sus
+  // recomendadas (la misma que ve en «Tus rutinas recomendadas»)
+  if (paso.tipo === 'novato') {
+    const suya = await rutinaDeCasa(api, b, atletaId).catch(() => null);
+    if (suya && (await elegirRutina(b, suya, atletaId).catch(() => null))?.rutina === suya) paso = { ...paso, tipo: 'cambio', plantilla: suya };
+  }
   if (paso.tipo === 'cambio') {
     // (los kilos de ahora, los pone la base: la de cada ejercicio en la semana hecha; el día de alternativas, sin kilos)
     try {
@@ -45,6 +51,16 @@ export async function prepararSemana(api, b, atletaId, { hoy = fechaMadrid() } =
     if (r.arbol && Object.keys(r.arbol).length) await import('./api-arbol.js').then((R) => R.guardarVarios(b, atletaId, r.arbol)).catch(() => {});
     return { semana, tipo: paso.tipo, inicio: paso.inicio };
   } catch (e) { if (falta092(e)) return { falta092: true }; throw e; }
+}
+
+// Quien acaba «Primeras 4 semanas» y entrena en casa o al aire libre: la rutina con la que sigue si no elige otra. null: en el
+// gimnasio (la de novato de siempre) o si no hay ninguna de casa en el catálogo
+async function rutinaDeCasa(api, b, atletaId) {
+  const c = await api.cuestionario(atletaId);
+  const { enGimnasio } = await import('../logica/esencial-gustos.js');
+  if (!c || enGimnasio(c)) return null;
+  const [{ recomendar }, cat] = await Promise.all([import('../logica/esencial-catalogo.js'), catalogo(b)]);
+  return recomendar({ cuestionario: c, gustos: c.gustos || {}, disponibles: cat.map((x) => x.nombre), trasPrimeras: true })[0]?.rutina?.nombre || null;
 }
 
 // (098, el panel del coach) Las semanas de quienes van por su cuenta con algo elegido al cerrarlas desde ese lunes:

@@ -32,7 +32,7 @@ export const RESPUESTAS = [
   { id: 'dias', cat: 'empezar', q: '¿Cuántos días a la semana?',
     r: 'Si empiezas de cero, dos: las cuatro semanas de la guía y, desde la quinta, una plantilla de dos días (desde Hoy puedes pasar a tres). Si ya entrenas, los que pusiste en el cuestionario.' },
   { id: 'material', cat: 'empezar', q: '¿Qué material necesito?',
-    r: 'Tu rutina se elige con el material que pusiste en el cuestionario. Las cuatro semanas de la guía son de gimnasio, y cada ejercicio trae su alternativa.' },
+    r: 'Tu rutina se elige con el material que pusiste en el cuestionario. Las cuatro semanas de la guía son de gimnasio, y cada ejercicio trae su alternativa; si entrenas en casa, la app te da su versión para casa.' },
   { id: 'pelayo', cat: 'empezar', q: '¿Hablo con Pelayo?',
     // (v0.251) sin el directo de dudas, que está oculto; con él encendido, su texto de antes (CON_DIRECTO)
     r: 'No hay chat ni revisión de tu semana: eso lo llevan los programas con seguimiento. Para las dudas tienes estas respuestas, con buscador, y la comunidad de la app.', enlace: ['Programas con seguimiento', 'programas.html'] },

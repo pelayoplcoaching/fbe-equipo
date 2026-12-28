@@ -5,7 +5,7 @@
 // rellenan su cuestionario (solo le queda lo de salud) y su rutina sale la primera. Lo de salud nunca se pregunta aquí:
 // se pide después, con su consentimiento. Funciones puras (salvo leer y guardar), probadas en test/esencial-llegada.test.mjs.
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, MINUTOS } from './cuestionario.js';
-import { preguntasGustos, limpiarGustos, gustosCompletos, necesitaPrimeras } from './esencial-gustos.js';
+import { preguntasGustos, limpiarGustos, gustosCompletos, necesitaPrimeras, enGimnasio } from './esencial-gustos.js';
 
 export const CLAVE_LLEGADA = 'fbe-llegada-esencial';
 // (8) El vídeo de bienvenida de Pelayo en «Ya eres de FBE Esencial»: la dirección de YouTube cuando lo grabe (sin él, no sale)
@@ -48,13 +48,13 @@ export function faltaEnPaso(clave, r = {}) {
 export const respuestasCompletas = (r = {}) => PASOS_LLEGADA.every(([k]) => !faltaEnPaso(k, r));
 export const preguntasDeGustos = (r = {}) => preguntasGustos(r);
 
-// Su plan: { primeras: true } si empieza por «Primeras 4 semanas» (la misma criba que al elegir rutina), o
+// Su plan: { primeras: true, casa } si empieza por «Primeras 4 semanas» (la misma criba que al elegir rutina), o
 // { rutina, porque, nota, otras } con la que le recomienda el algoritmo (recomendar, de esencial-catalogo.js: se le pasa
 // para no cargar el catálogo en este módulo). null si faltan respuestas.
 export function planDeLlegada(r, recomendar) {
   const c = limpiarRespuestas(r);
   if (!respuestasCompletas(c)) return null;
-  if (necesitaPrimeras({ experiencia: c.experiencia, gustos: c.gustos })) return { primeras: true };
+  if (necesitaPrimeras({ experiencia: c.experiencia, gustos: c.gustos })) return { primeras: true, casa: !enGimnasio(c) };
   const lista = recomendar({ cuestionario: c, gustos: c.gustos || {} }) || [];
   if (!lista.length) return null;
   const [p, ...resto] = lista;
@@ -72,7 +72,7 @@ export function cuestionarioDeLlegada(r) {
 // { rutina, primeras, titulo, dias, sitio }
 export function datosDePlan(plan, textoMaterial = null) {
   if (!plan) return {};
-  if (plan.primeras) return { rutina: null, primeras: true, titulo: 'Primeras 4 semanas', dias: 2, sitio: null };
+  if (plan.primeras) return { rutina: null, primeras: true, titulo: 'Primeras 4 semanas', dias: 2, sitio: plan.casa ? 'En casa' : null };
   const r = plan.rutina || {};
   return { rutina: r.nombre || null, primeras: false, titulo: r.titulo || r.nombre || null, dias: Number(r.dias) || null, sitio: textoMaterial ? textoMaterial(r) : null };
 }

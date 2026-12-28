@@ -15,6 +15,7 @@
 import { masMeses } from './demo-dos.js';
 import { MODALIDAD_POR_SU_CUENTA } from '../logica/esencial.js';
 import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3, PRESS_HOMBROS, descansoNovato } from '../logica/esencial-plantilla.js';
+import { cambiosEnCasa, DESCRIPCION_CASA, REMO_MOCHILA } from '../logica/esencial-casa.js';
 import { sumarDias, lunesDe } from '../logica/fechas.js';
 import { datosComidaValidos, planComidaEsencial } from '../logica/esencial-nutricion.js';
 import { planMotor, datosMotorValidos, seguridadNutricion, adherencia, scoffPositivo } from '../logica/nutricion-motor.js';
@@ -33,6 +34,10 @@ const EJERCICIOS_GUIA = [
   ['Curl de bíceps con mancuernas', ['biceps'], ['aislamiento']],
   // (3/12/2026, capítulo de selección) el press de hombros en máquina del día 2 de las de novato (el de la biblioteca)
   [PRESS_HOMBROS, ['deltoides', 'triceps'], ['multiarticular']],
+  // (163) los de tirar de quien entrena en casa
+  ['Remo con mancuerna a una mano', ['espalda', 'biceps'], ['multiarticular']],
+  ['Remo con goma sentado', ['espalda', 'biceps'], ['multiarticular']],
+  [REMO_MOCHILA, ['espalda', 'biceps'], ['multiarticular']],
 ];
 
 // Lo que hizo Tomás cada semana (kilos de la mejor serie; la plancha, segundos): sube como dice la guía
@@ -69,6 +74,19 @@ export function copiarPlantillaEsencial(t, { plantilla, atletaId, inicio, uuid, 
     }
   }
   return b;
+}
+
+// (163) «Primeras 4 semanas» recién copiada, en su versión para casa (como fbe_privado.esencial_en_casa())
+export function primerasACasa(t, bloque, cuestionario) {
+  if (bloque?.nombre !== PRIMERAS_4.nombre) return;
+  const ss = new Set(t('semanas').filter((w) => w.bloque_id === bloque.id).map((w) => w.id)), xs = new Set(t('sesiones').filter((s) => ss.has(s.semana_id)).map((s) => s.id));
+  const busca = (n) => t('ejercicios').find((e) => e.nombre === n)?.id;
+  const suyas = t('sesion_ejercicios').filter((x) => xs.has(x.sesion_id));
+  for (const c of cambiosEnCasa(cuestionario)) {
+    const de = busca(c.de), a = c.a.map(busca).find(Boolean);
+    if (de && a) for (const x of suyas) if (x.ejercicio_id === de) { x.ejercicio_id = a; x.notas_coach = c.nota; }
+  }
+  bloque.descripcion = DESCRIPCION_CASA;
 }
 
 // La semana siguiente, como esencial_semana_siguiente() de la 092 (la demo y sus pruebas): el molde (la semana hecha o,

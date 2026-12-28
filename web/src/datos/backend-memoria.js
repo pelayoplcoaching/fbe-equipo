@@ -8,7 +8,8 @@ import { resumenCobros } from '../logica/cobros.js';
 import { resultadoCribado } from '../logica/cuestionario.js';
 import { inicialValido, saludExtraValida } from '../logica/cuestionario-inicial.js';
 import { plantillaEsencial } from '../logica/esencial-alta.js';
-import { copiarPlantillaEsencial, semanaSiguienteEsencial, planComidaEsencialDemo, ajusteComidaEsencialDemo, planMotorDemo, revisionNutricionDemo, pruebaDemo, alternativaEsencialDemo, cambiarDiasEsencialDemo, cerrarSemanaEsencialDemo, elegirRutinaEsencialDemo, rehacerSinEmpezarDemo, catalogoEsencialDemo, dolorDemo, molestiaValidaDemo } from './semilla-esencial.js';
+import { enGimnasio } from '../logica/esencial-gustos.js';
+import { copiarPlantillaEsencial, primerasACasa, semanaSiguienteEsencial, planComidaEsencialDemo, ajusteComidaEsencialDemo, planMotorDemo, revisionNutricionDemo, pruebaDemo, alternativaEsencialDemo, cambiarDiasEsencialDemo, cerrarSemanaEsencialDemo, elegirRutinaEsencialDemo, rehacerSinEmpezarDemo, catalogoEsencialDemo, dolorDemo, molestiaValidaDemo } from './semilla-esencial.js';
 import { respuestaValida } from '../logica/preguntas.js';
 import { dibujoValido } from '../logica/dibujo.js';
 import { cardioValido, cardioHechoValido, pautaValida } from '../logica/cardio.js';
@@ -6404,6 +6405,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const tarde = Math.round((Date.parse(`${hoyM}T12:00:00Z`) - Date.parse(`${lunesM}T12:00:00Z`)) / 864e5) > 2;
         const inicio = !a.esencial_inicio ? (hoyM === lunesM ? hoyM : sumar(lunesM, 7)) : a.esencial_inicio > lunesM ? a.esencial_inicio : tarde ? sumar(lunesM, 7) : lunesM;
         const nuevo = copiarPlantillaEsencial(tabla, { plantilla: pl, atletaId: id, inicio, uuid, ahoraISO: new Date().toISOString() });
+        if (!enGimnasio(c)) primerasACasa(tabla, nuevo, c);   // (163) las cuatro semanas, en su versión para casa
         // (099) las plantillas de la biblioteca no llevan esfuerzo: de partida, «te sobran 2-3» (menos en lo que va por tiempo)
         const susSemanas = new Set(tabla('semanas').filter((w) => w.bloque_id === nuevo.id).map((w) => w.id));
         const susSesiones = new Set(tabla('sesiones').filter((s) => susSemanas.has(s.semana_id)).map((s) => s.id));

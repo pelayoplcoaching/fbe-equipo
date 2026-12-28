@@ -5,13 +5,14 @@
 // imprescindible. Después de empezar: su porqué, de vuelta la primera semana que falla. Apagado hasta que Pelayo lo vea:
 // sus kilos de partida (quien ya entrena) y la hoja para su médico (es de salud).
 // Estilos: espera.css (clases lun-*, escritas tal cual en el elemento al que se aplican).
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja } from '../comunes.jsx';
 import { hoyISO } from '../../logica/fechas.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { estadoEsencial, fechaLarga, inicioEsencial } from '../../logica/esencial-alta.js';
 import { NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
-import { nivelDe } from '../../logica/esencial-gustos.js';
+import { nivelDe, enGimnasio } from '../../logica/esencial-gustos.js';
+import { planEnCasa } from '../../logica/esencial-casa.js';
 import { leerDias } from '../../logica/esencial-dias.js';
 import { esperaDe, pasoDeHoy, listaListo, tituloListo, dosCosas, primerDia, PRUEBA_AVISO, ARREGLAR_AVISOS, sistemaDe, textoCompaneros, validarPartida,
   primeraFallada, textoPorque, limpiarKilos, textoKilosPartida, textoMedico, MIENTRAS_MEDICO, diasEntre } from '../../logica/esencial-espera.js';
@@ -95,7 +96,10 @@ function EsperaTarjeta({ p, cuestionario = null, irA = null, inicio }) {
   const ss1 = w1 ? (p.sesiones?.[w1.id] || []) : [];
   const dias = !!diasPuestos || (ss1.length > 0 && ss1.every((s) => s.dia_previsto));
   const alternativas = Object.keys(atleta?.esencial_alternativas || {}).length > 0;
-  const lista = listaListo({ estado: tipo, pideVistoBueno: !!cuestionario?.resultado && cuestionario.resultado !== 'sin_valoracion', conPlan, dias, avisos: !!avisos.datos, gimnasio: gim.datos === true || alternativas || !!x.hechos.gimnasio });
+  // (28/12/2026) entrena en casa: sin «Tu gimnasio» (y para el panel del coach, hecho)
+  const casa = conPlan ? planEnCasa(p?.bloques) || !enGimnasio(cuestionario) : !!cuestionario?.lugar && !enGimnasio(cuestionario);
+  useEffect(() => { if (casa && conPlan && gim.datos === false) datos.marcarGimnasio(backend, atleta.id, []).catch(() => null); }, [casa, conPlan, gim.datos]);
+  const lista = listaListo({ casa, estado: tipo, pideVistoBueno: !!cuestionario?.resultado && cuestionario.resultado !== 'sin_valoracion', conPlan, dias, avisos: !!avisos.datos, gimnasio: gim.datos === true || alternativas || !!x.hechos.gimnasio });
   const items = e.corta ? lista.items.filter((i) => i.id !== 'gimnasio') : lista.items;
   const quedan = items.filter((i) => !i.hecho).length;
   const lista1 = ejs.datos || [];
@@ -111,7 +115,7 @@ function EsperaTarjeta({ p, cuestionario = null, irA = null, inicio }) {
     vistos: x.vistos.length,
   };
   const vistoHoy = x.vistos.includes(hoy);
-  const paso = pasoDeHoy({ faltan: e.faltan, hechos, conPlan, corta: e.corta, ejercicios: lista1.length, vistoHoy });
+  const paso = pasoDeHoy({ casa, faltan: e.faltan, hechos, conPlan, corta: e.corta, ejercicios: lista1.length, vistoHoy });
   const experto = nivelDe(cuestionario?.experiencia) > 0;
   const primeras = p?.bloque?.nombre === NOMBRE_PRIMERAS_4 || (!conPlan && !experto);
   const abrir = (id) => setHoja(id);
@@ -182,7 +186,7 @@ function EsperaTarjeta({ p, cuestionario = null, irA = null, inicio }) {
       {hoja === 'partida' && <HojaPartida alCerrar={() => setHoja(null)} alHecho={() => hecho('partida', hoy)} />}
       {hoja === 'calendario' && <HojaSuscripcion estado={integ.datos || {}} alCerrar={() => { setHoja(null); hecho('calendario', hoy); }} />}
       {hoja === 'ensayo' && <HojaEnsayo lista={lista1} primeras={primeras} alCerrar={() => setHoja(null)} alHecho={() => hecho('ensayo', hoy)} />}
-      {hoja === 'primer_dia' && <HojaPrimerDia primeras={primeras} alCerrar={() => setHoja(null)} />}
+      {hoja === 'primer_dia' && <HojaPrimerDia primeras={primeras} casa={casa} alCerrar={() => setHoja(null)} />}
       {hoja === 'kilos' && <HojaKilos lista={lista1} alCerrar={() => setHoja(null)} />}
       {hoja === 'medico' && <HojaMedico dias={ss1.length || 2} minutos={cuestionario?.minutos_sesion || 45} alCerrar={() => setHoja(null)} />}
     </section>
@@ -488,8 +492,8 @@ export function HojaEnsayo({ lista = [], primeras = true, alCerrar, alHecho = nu
 }
 
 // ---------- (66) Tu primer día, paso a paso ----------
-export function HojaPrimerDia({ primeras = true, alCerrar }) {
-  const pasos = primerDia({ primeras });
+export function HojaPrimerDia({ primeras = true, casa = false, alCerrar }) {
+  const pasos = primerDia({ primeras, casa });
   return (
     <Hoja titulo="Tu primer día" alCerrar={alCerrar}>
       <div class="pila lun-primero">

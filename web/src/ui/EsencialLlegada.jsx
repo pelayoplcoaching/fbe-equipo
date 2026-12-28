@@ -14,6 +14,7 @@ import { DibujoMaterial } from './dibujo-material.jsx';
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, MINUTOS } from '../logica/cuestionario.js';
 import { recomendar, textoMaterial } from '../logica/esencial-catalogo.js';
 import { PASOS_LLEGADA, faltaEnPaso, preguntasDeGustos, planDeLlegada, limpiarRespuestas, datosDePlan, llegadaPendiente, guardarLlegada } from '../logica/esencial-llegada.js';
+import { EN_TU_CASA } from '../logica/esencial-casa.js';
 import { lunesDeInicio } from '../logica/compras-apple.js';
 import { inicioEnWeb, TEXTO_GUARDADO } from '../logica/plan-navegador.js';
 import { fechaMadrid } from '../logica/fechas.js';
@@ -237,12 +238,13 @@ export function PlanListo({ respuestas, alCuenta, alCambiar, reserva = null }) {
           <h2 class="lle-rutina-t">{a}{b && <span class="lle-rutina-op">{b}</span>}</h2>
           <span class="lle-etiquetas">
             <span class="chip num">{ico('calendario', 14)}{r ? r.dias : 2} días</span>
-            {r && <span class="chip">{ico('ubicacion', 14)}{textoMaterial(r)}</span>}
+            {(r || plan.casa) && <span class="chip">{ico('ubicacion', 14)}{r ? textoMaterial(r) : 'En casa'}</span>}
             {inicio && <span class="chip">{ico('bandera', 14)}Empiezas el {fechaLarga(inicio)}</span>}
           </span>
           {r ? <p class="peq secundario">{r.texto}</p> : (
             <>
               <p class="peq">Con lo que nos cuentas, lo mejor es empezar por las cuatro semanas de la guía: dos días, cinco ejercicios y una semana final de marcas. Así coges la técnica y el hábito sin prisa.</p>
+              {plan.casa && <p class="peq">{EN_TU_CASA}</p>}
               <p class="peq secundario">Al llegar a la semana 4 eliges con qué rutina sigues: la app te recomendará dos o tres.</p>
             </>
           )}
