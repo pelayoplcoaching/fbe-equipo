@@ -316,6 +316,9 @@ object FbeWidgets {
         }
         val fuera = orden.size - n
         if (fuera > 0 && caben > 1) v.addView(donde, RemoteViews(ctx.packageName, R.layout.widget_mas).apply { setTextViewText(R.id.w_mas, "y $fuera más") })
+        // (el alto que dice el móvil no es exacto: las filas se reparten el que hay de verdad, y las que sobran quedan vacías)
+        val puestas = min(orden.size, n) + (if (fuera > 0 && caben > 1) 1 else 0)
+        repeat(max(0, caben - puestas)) { v.addView(donde, RemoteViews(ctx.packageName, R.layout.widget_hueco)) }
     }
 }
 
