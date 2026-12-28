@@ -153,7 +153,7 @@ console.log('\nLa demo y la política');
     check(!(await m.select('tension_tomas', {})).length, 'y al retirarlo se borra');
   }
   const sec = PRIVACIDAD.find(([t]) => t === 'Tu tensión y tus analíticas');
-  check(!!sec && /consentimiento explícito solo para esto/.test(sec[1]) && /no lo interpreta/.test(sec[1]) && /solo si lo enciendes/.test(sec[1]) && VERSION_LEGAL === '2026-12.89' && VERSION_LEGAL_SIN_160 === '2026-12.88', 'la política lo cuenta (2026-12.89; sin la 160, la 2026-12.88)');
+  check(!!sec && /consentimiento explícito solo para esto/.test(sec[1]) && /no lo interpreta/.test(sec[1]) && /solo si lo enciendes/.test(sec[1]) && VERSION_LEGAL === '2026-12.90' && VERSION_LEGAL_SIN_160 === '2026-12.88', 'la política lo cuenta (2026-12.89; sin la 160, la 2026-12.88)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

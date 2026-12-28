@@ -2,7 +2,7 @@
 // deje allí sus carreras y sus entrenos de fuerza. Fuera del arranque: se baja al abrirla. Lógica en logica/garmin.js.
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, Hoja, Icono } from '../comunes.jsx';
-import { esApp } from '../nativo.js';
+import { esApp, esAppAndroid } from '../nativo.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { loQueTiene } from '../../logica/garmin.js';
 import { fmtCorta } from '../../logica/fechas.js';
@@ -47,7 +47,7 @@ export function HojaGarmin({ datos: d, recargar, alCerrar }) {
     setOcupado(true);
     try { const r = await fn(); aviso(typeof dice === 'function' ? dice(r) : dice); await recargar(true); setQuitar(false); } catch (e) { aviso(e.message, 'error'); } finally { setOcupado(false); }
   };
-  const bien = d?.conectado && d.estado === 'bien';
+  const bien = d?.conectado && d.estado === 'bien', porSalud = esApp() && !esAppAndroid();
   return (
     <Hoja titulo="Tu reloj Garmin" alCerrar={alCerrar}>
       <div class="pila conexiones hoja-garmin">
@@ -69,7 +69,8 @@ export function HojaGarmin({ datos: d, recargar, alCerrar }) {
             <p><Icono n="hecho" /> Conectado desde el {fmtCorta(String(d.desde).slice(0, 10))}.</p>
             <p class="peq">{loQueTiene(d)}</p>
             <button type="button" class="btn btn-primario" disabled={ocupado} onClick={() => hace(() => garminAlDia(backend), (r) => TRAS[r] || TRAS.luego)}>{ocupado && !quitar ? 'Mandando…' : 'Mandar ahora'}</button>
-            <p class="mini terciario">Un ejercicio puede salir en el reloj con otro nombre, el más parecido de Garmin. El suyo va en la nota de cada serie. Apunta aquí tus series, como siempre: lo que marques en el reloj no llega a la app.</p>
+            <p class="mini terciario">Un ejercicio puede salir en el reloj con otro nombre, el más parecido de Garmin. El suyo va en la nota de cada serie.</p>
+            <p class="mini terciario">Lo que grabe el reloj se queda en tu Garmin Connect. En la app, apunta tus series como siempre.{porSalud ? ' Al terminar una carrera, «Traer de Salud» rellena sus minutos y sus kilómetros, si tienes Garmin Connect conectado con Salud.' : ''}</p>
           </>
         )}
 

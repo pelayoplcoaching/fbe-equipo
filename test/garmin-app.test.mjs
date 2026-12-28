@@ -52,6 +52,14 @@ console.log('La página de vuelta');
   check(leer('scripts/build.mjs').includes("web/garmin/garmin.html"), 'se publica con la app');
 }
 
+console.log('En la política (los dos textos, aprobados por Pelayo el 28/12/2026 a las 15:54)');
+{
+  const { PRIVACIDAD } = await import('../web/src/legal.js');
+  const { NOVEDADES_PRIVACIDAD } = await import('../web/src/logica/privacidad-novedades.js');
+  check(PRIVACIDAD.find(([t]) => t === 'Garmin')[1] === 'Si conectas tu cuenta de Garmin, la app manda a Garmin Connect las sesiones de tu plan para que las sigas en tu reloj: las carreras (los tramos, los ritmos y los pulsos) y los entrenos de fuerza (los ejercicios, las series, las repeticiones, los kilos y los descansos). De tu cuenta de Garmin solo guardamos el permiso y el número que te identifica allí: no leemos tus actividades, tu pulso ni tu sueño. Puedes desconectarla cuando quieras: dejamos de mandarlas, quitamos las que te queden por hacer y borramos el permiso. Todo eso se guarda en nuestra base de datos (Supabase, en Frankfurt). No lo vendemos ni lo compartimos con nadie más.', 'el apartado «Garmin», tal cual');
+  check(NOVEDADES_PRIVACIDAD[0][1] === 'Tu reloj Garmin' && NOVEDADES_PRIVACIDAD[0][2] === 'Si tienes un Garmin, podrás conectarlo para llevar en el reloj tus carreras y tus entrenos de fuerza. Lo iremos encendiendo poco a poco, y solo se manda tu plan si lo conectas tú.' && NOVEDADES_PRIVACIDAD[0][3] === '2026-12.90', 'y su aviso');
+}
+
 console.log('Lo confidencial, fuera');
 {
   // La documentación de Garmin es confidencial y este repositorio es público: ninguna dirección suya que no sea su web de siempre
