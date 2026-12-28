@@ -126,6 +126,7 @@ await su(); check(await uno('select fbe_privado.garmin_revisar()') === false, 's
 
 await q(`insert into public.garmin_conexiones (atleta_id, usuario, acceso, acceso_hasta, renovar, renovar_hasta) values ($1, 'G9', 'a', now(), 'r', now())`, [ana.id]);
 await q('update public.garmin_ajustes set para_todos = true');
+await db.exec('delete from public.fbe_migraciones where numero > 161');
 await db.exec(readFileSync(new URL('../supabase/migraciones/161_garmin.sql', import.meta.url), 'utf8')); await su();
 check(await uno('select count(*)::int from public.garmin_conexiones') === 1 && await uno('select para_todos from public.garmin_ajustes') === true, 'repetir la migración no desconecta a nadie ni la cierra');
 
