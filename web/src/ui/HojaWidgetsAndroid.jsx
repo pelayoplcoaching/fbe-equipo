@@ -34,7 +34,7 @@ export function HojaWidgetsAndroid({ alCerrar }) {
       <p class="peq secundario">Tu sesión y tu semana en la pantalla de inicio del móvil, sin abrir la app.</p>
       <ul class="lista pila-xs">
         {WIDGETS.map(([id, icono, titulo, texto]) => (
-          <li key={id} class="fila">
+          <li key={id} class="fila" style="padding-block:var(--esp-12)">
             <Icono n={icono} />
             <span class="pila-xs" style="flex:1;min-width:0">
               <strong>{titulo}</strong>

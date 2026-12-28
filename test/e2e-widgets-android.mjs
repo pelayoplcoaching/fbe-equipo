@@ -40,11 +40,36 @@ export async function probarWidgetsAndroid({ navegador, check, base = 'http://lo
       await p.waitForTimeout(300);
     }
   };
+  const entrarComo = async (quien) => {
+    await p.waitForTimeout(600); // (la demo guarda con un momento de margen: cambiar de cuenta antes lo perdería)
+    for (let intento = 0; intento < 3; intento++) {
+      await cerrar();
+      const cambiar = p.getByRole('button', { name: 'Cambiar de cuenta' });
+      if (await cambiar.count()) await cambiar.first().click().catch(() => {});
+      else if (!(await p.locator('button.persona').count())) await p.goto(`${base}/?demo`);
+      const boton = p.locator('button.persona', { hasText: quien }).first();
+      if (await boton.waitFor({ timeout: 6000 }).then(() => true).catch(() => false)) { await boton.click(); break; }
+    }
+    await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(800);
+    await cerrar();
+  };
+
+  // (en la demo nadie tiene suplementos: su coach le pauta la creatina)
   await p.goto(`${base}/?demo`);
-  await p.getByRole('button', { name: /Ana/ }).first().click();
-  await p.locator('nav.tabs, .bienvenida').first().waitFor({ timeout: 30000 });
-  await p.locator('.bienvenida').getByRole('button', { name: /Saltar|Empezar/ }).first().click({ timeout: 2500 }).catch(() => {});
-  await cerrar();
+  await entrarComo('Pelayo');
+  await p.locator('nav.tabs .tab', { hasText: 'Atletas' }).first().click();
+  await p.locator('tr:visible, button.tarjeta-atleta:visible', { hasText: 'Iván Prieto' }).first().click();
+  await p.getByRole('tab', { name: 'Seguimiento' }).first().click();
+  await p.locator('.suplementos-coach').getByRole('button', { name: 'Pautar' }).click();
+  const pauta = p.getByRole('dialog', { name: 'Pautar suplemento' });
+  await pauta.waitFor();
+  await pauta.getByRole('button', { name: 'Creatina monohidrato' }).click();
+  await pauta.getByRole('button', { name: /^(Pautar|Guardar)/ }).last().click();
+  await p.locator('.suplementos-coach .suplemento-coach-fila', { hasText: 'Creatina monohidrato' }).waitFor({ timeout: 8000 });
+  const antes = await p.evaluate(() => window.__wid.borrado);
+  await entrarComo('Iván');
+  check(await p.evaluate(() => window.__wid.borrado) > antes, 'al cerrar sesión se borra lo de los widgets');
 
   // ---------------------------------------------------------------- lo que deja la app
   await p.waitForFunction(() => window.__wid.json?.hoy && window.__wid.json?.falta?.length, null, { timeout: 20000 }).catch(() => {});
@@ -60,11 +85,11 @@ export async function probarWidgetsAndroid({ navegador, check, base = 'http://lo
     await p.evaluate(({ id, fecha }) => { window.__wid.marcas.push({ tipo: 'cosa', id, hecho: true, fecha, t: new Date().toISOString() }); document.dispatchEvent(new Event('visibilitychange')); }, { id: pend.id, fecha: d.fecha });
     const hecho = await p.waitForFunction((id) => window.__wid.json?.falta?.find((x) => x.id === id)?.hecho === true, pend.id, { timeout: 15000 }).then(() => true, () => false);
     check(hecho, `«${pend.txt}», marcado en el widget, queda apuntado al volver a la app`);
-  } else check(false, 'la demo tiene algo por marcar hoy');
+  } else check(false, 'la creatina que le ha pautado su coach está por marcar');
 
   // ---------------------------------------------------------------- Ajustes → Widgets
   await irAAjustes(p);
-  const fila = p.getByRole('button', { name: 'Widgets', exact: true });
+  const fila = p.getByRole('button', { name: /^Widgets/ });
   await fila.waitFor();
   check(!(await p.getByRole('button', { name: /iPhone/ }).count()), 'en Android, Ajustes no habla del iPhone');
   await fila.click();
