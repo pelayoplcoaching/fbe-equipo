@@ -33,7 +33,7 @@ export const PREF_ATAJO_ENTRENO = 'fbe-atajo-entreno';
 export function Conexiones({ salud }) {
   const { atleta, propio, backend } = useApp();
   const datos = useIntegraciones();
-  // (28/12/2026) su reloj Garmin (logica/garmin.js): apagado, no se pregunta nada a la base
+  // (28/12/2026) su reloj Garmin (logica/garmin.js): la base dice si le sale
   const conGarmin = saleGarmin(backend.modo, location.search);
   const garmin = useCarga(() => (conGarmin ? garminMio(backend) : Promise.resolve(null)), [atleta?.id]);
   const [abrir, setAbrir] = useState(null);

@@ -93,6 +93,16 @@ end $$;
 drop trigger if exists garmin_se_va on public.garmin_conexiones;
 create trigger garmin_se_va before delete on public.garmin_conexiones for each row execute function fbe_privado.garmin_se_va();
 
+-- A quién le sale en su app: a nadie, hasta que el coach lo abra a un atleta (para probarlo) o a todos (garmin_abrir)
+create table if not exists public.garmin_ajustes (
+  unico      boolean primary key default true check (unico),
+  para_todos boolean not null default false,
+  prueba     uuid[] not null default '{}'
+);
+insert into public.garmin_ajustes default values on conflict do nothing;
+alter table public.garmin_ajustes enable row level security;
+comment on table public.garmin_ajustes is '(161) A quién le sale «Tu reloj Garmin»: a los de la prueba o a todos.';
+
 -- ---------------------------------------------------------------------
 -- 2. Lo que hay que mandar
 -- ---------------------------------------------------------------------
@@ -106,6 +116,13 @@ $$;
 create or replace function public.garmin_es_coach(p_usuario uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.perfiles where id = p_usuario and rol = 'coach');
+$$;
+
+-- ¿Le sale en su app? (quien ya lo tiene conectado lo sigue viendo, para poder desconectarlo)
+create or replace function fbe_privado.garmin_abierto(p_atleta uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.garmin_ajustes g where g.para_todos or p_atleta = any (g.prueba))
+    or exists (select 1 from public.garmin_conexiones c where c.atleta_id = p_atleta);
 $$;
 
 -- Las sesiones que tienen que estar en Garmin: de semanas publicadas, sin hacer, desde esta semana hasta dentro de tres; las que
@@ -150,13 +167,13 @@ $$;
 -- ---------------------------------------------------------------------
 -- 3. Lo que ve la app
 -- ---------------------------------------------------------------------
--- Lo mío: { conectado, estado, desde, ultimo, enviados } | { conectado: false }
+-- Lo mío: { conectado, estado, desde, ultimo, enviados } | { conectado: false } | null (aún no se le ha abierto)
 create or replace function public.garmin_mio() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare c public.garmin_conexiones; v_atleta uuid;
 begin
   select a.id into v_atleta from public.atletas a where a.perfil_id = auth.uid() limit 1;
-  if v_atleta is null then return null; end if;
+  if v_atleta is null or not fbe_privado.garmin_abierto(v_atleta) then return null; end if;
   select * into c from public.garmin_conexiones where atleta_id = v_atleta;
   if not found then return jsonb_build_object('conectado', false); end if;
   return jsonb_build_object('conectado', true, 'estado', c.estado, 'desde', c.conectada_en, 'ultimo', c.ultimo_en,
@@ -165,14 +182,32 @@ begin
 end $$;
 comment on function public.garmin_mio() is '(161) Si el atleta tiene Garmin conectado y cómo va. Nunca las llaves.';
 
--- Quién lo tiene conectado: { atleta_id: { estado, ultimo } }. Solo el coach
+-- Cómo va: { para_todos, prueba: [atleta_id], conectados: { atleta_id: { estado, ultimo } } }. Solo el coach
 create or replace function public.garmin_equipo() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not public.es_coach() then raise exception 'Solo el coach'; end if;
-  return coalesce((select jsonb_object_agg(c.atleta_id, jsonb_build_object('estado', c.estado, 'ultimo', c.ultimo_en)) from public.garmin_conexiones c), '{}'::jsonb);
+  return (select jsonb_build_object('para_todos', g.para_todos, 'prueba', to_jsonb(g.prueba),
+      'conectados', coalesce((select jsonb_object_agg(c.atleta_id, jsonb_build_object('estado', c.estado, 'ultimo', c.ultimo_en)) from public.garmin_conexiones c), '{}'::jsonb))
+    from public.garmin_ajustes g);
 end $$;
-comment on function public.garmin_equipo() is '(161) Qué atletas tienen Garmin conectado y cómo les va. Solo el coach.';
+comment on function public.garmin_equipo() is '(161) A quién le sale Garmin, quién lo tiene conectado y cómo le va. Solo el coach.';
+
+-- Abrirlo (o cerrarlo) a un atleta, o a todos si no se dice cuál. A quien ya lo tiene conectado no se le quita. Solo el coach
+create or replace function public.garmin_abrir(p_atleta uuid default null, p_si boolean default true) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_coach() then raise exception 'Solo el coach'; end if;
+  if p_atleta is null then
+    update public.garmin_ajustes set para_todos = coalesce(p_si, false);
+  elsif not exists (select 1 from public.atletas where id = p_atleta) then
+    raise exception 'Ese atleta no existe';
+  else
+    update public.garmin_ajustes set prueba = array_remove(prueba, p_atleta) || case when p_si then array[p_atleta] else '{}'::uuid[] end;
+  end if;
+  return public.garmin_equipo();
+end $$;
+comment on function public.garmin_abrir(uuid, boolean) is '(161) A quién le sale «Tu reloj Garmin». Solo el coach.';
 
 -- ---------------------------------------------------------------------
 -- 4. Lo que usa la función «garmin» (solo el servidor)
@@ -181,6 +216,7 @@ create or replace function public.garmin_empezar(p_atleta uuid, p_estado text, p
 language plpgsql security definer set search_path = '' as $$
 begin
   perform fbe_privado.solo_servidor();
+  if not fbe_privado.garmin_abierto(p_atleta) then return false; end if;
   delete from public.garmin_vueltas where creada_en < now() - interval '15 minutes' or atleta_id = p_atleta;
   insert into public.garmin_vueltas (estado, atleta_id, verificador) values (p_estado, p_atleta, p_verificador);
   return true;
@@ -405,8 +441,8 @@ grant select on table public.regalos to authenticated;
 grant all on table public.regalos to service_role;
 
 -- (161) las tablas de Garmin y lo que usa su función: solo el servidor
-revoke all on table public.garmin_conexiones, public.garmin_vueltas, public.garmin_envios, public.garmin_adioses from public, anon, authenticated;
-grant all on table public.garmin_conexiones, public.garmin_vueltas, public.garmin_envios, public.garmin_adioses to service_role;
+revoke all on table public.garmin_conexiones, public.garmin_vueltas, public.garmin_envios, public.garmin_adioses, public.garmin_ajustes from public, anon, authenticated;
+grant all on table public.garmin_conexiones, public.garmin_vueltas, public.garmin_envios, public.garmin_adioses, public.garmin_ajustes to service_role;
 revoke execute on function public.garmin_atleta_de(uuid), public.garmin_es_coach(uuid), public.garmin_empezar(uuid, text, text), public.garmin_volver(text),
   public.garmin_conectar(uuid, text, text, integer, text, integer, boolean), public.garmin_renovado(uuid, text, integer, text, integer),
   public.garmin_coger(uuid), public.garmin_soltar(uuid, text, text, integer), public.garmin_apuntar(uuid, uuid, text, text, text, text, date, text),

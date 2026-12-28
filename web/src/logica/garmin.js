@@ -3,9 +3,9 @@
 // «garmin» de Supabase (su código es privado: la documentación de Garmin es confidencial y este repositorio, público).
 import { haceDias } from './integraciones.js';
 
-// APAGADO hasta que estén la migración 161 y la función, y Pelayo lo pruebe con un atleta. En la demo, con «&garmin» en la dirección
-export const GARMIN_ABIERTO = false;
-export const saleGarmin = (modo, busca = '') => (modo === 'demo' ? new URLSearchParams(busca).has('garmin') : GARMIN_ABIERTO);
+// A quién le sale lo dice la base (migración 161, garmin_abrir): a nadie, hasta que Pelayo lo abra a un atleta desde su Cuenta, y
+// luego a todos. Sin la 161 no sale nada. En la demo, solo con «&garmin» en la dirección
+export const saleGarmin = (modo, busca = '') => modo !== 'demo' || new URLSearchParams(busca).has('garmin');
 
 const n = (k, uno, varios) => (k === 1 ? `1 ${uno}` : `${k} ${varios}`);
 
@@ -27,7 +27,15 @@ export function loQueTiene(d) {
   return xs.join(' ');
 }
 
-// Cómo le va a un atleta, para su coach (lo suyo de garmin_equipo())
+// Para su coach: a quién le sale ahora. e: garmin_equipo(); nombre: (id) → su nombre
+export function quienLoVe(e, nombre) {
+  if (e?.para_todos) return 'Les sale a todos, en su perfil, en Conexiones.';
+  const xs = (e?.prueba || []).map(nombre).filter(Boolean);
+  if (!xs.length) return 'Ahora no le sale a nadie. Pruébalo primero con un atleta que tenga un Garmin.';
+  return `Ahora solo le sale a ${xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`}, en su perfil, en Conexiones.`;
+}
+
+// Cómo le va a un atleta, para su coach (lo suyo de garmin_equipo().conectados)
 export function garminDe(d) {
   if (!d) return null;
   if (d.estado === 'caducada') return 'Tiene que volver a conectarlo desde su perfil.';

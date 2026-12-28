@@ -45,7 +45,7 @@ export async function probarGarmin({ navegador, check, base = 'http://localhost:
     const ctx = await contexto();
     const p = await entrarPerfil(ctx, 'Ana López', base, errores);
     await aConexiones(p);
-    check(await p.getByRole('button', { name: /Tu reloj Garmin/ }).count() === 0, 'apagado, no sale');
+    check(await p.getByRole('button', { name: /Tu reloj Garmin/ }).count() === 0, 'sin abrirlo, no sale');
     for (const [h, t] of [['si', 'Garmin conectado'], ['permiso', 'Falta un permiso'], ['no', 'No se ha conectado'], ['tarde', 'Ha pasado demasiado tiempo'], ['otra', 'Esa cuenta ya está en uso'], ['fallo', 'Garmin no contesta'], ['', 'Tu reloj Garmin']]) {
       const q = await ctx.newPage(); q.on('pageerror', (e) => errores.push(e.message));
       await q.goto(`${base}/garmin.html${h ? `#${h}` : ''}`);
@@ -54,6 +54,26 @@ export async function probarGarmin({ navegador, check, base = 'http://localhost:
       if (h === 'si') { await axeEn(q, 'body', errores, 'la vuelta'); await foto(q, 'garmin-vuelta'); }
       await q.close();
     }
+    await ctx.close();
+  }
+  {
+    // El coach, en su Cuenta: a quién le sale
+    const ctx = await contexto();
+    const p = await ctx.newPage(); p.on('pageerror', (e) => errores.push(e.message));
+    await p.goto(`${base}/?demo&garmin`);
+    await p.locator('button.persona', { hasText: /Coach|Pelayo/ }).first().click();
+    await p.locator('nav.tabs').waitFor();
+    const { irASeccion } = await import('./secciones.mjs');
+    await irASeccion(p, 'Cuenta');
+    const caja = p.locator('.garmin-cuenta');
+    await caja.waitFor({ timeout: 15000 });
+    check(/Ahora no le sale a nadie/.test(await caja.textContent()), 'su coach: de primeras, a nadie');
+    await caja.getByLabel('Probarlo con').selectOption({ label: 'Ana López' });
+    await caja.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await caja.getByText(/Ahora solo le sale a Ana López/).waitFor({ timeout: 6000 });
+    await caja.scrollIntoViewIfNeeded(); await axeEn(p, '.garmin-cuenta', errores, 'Garmin, en la Cuenta'); await foto(p, 'garmin-coach');
+    await caja.getByRole('button', { name: 'Que les salga a todos' }).click();
+    check(await caja.getByText(/Les sale a todos/).waitFor({ timeout: 6000 }).then(() => true).catch(() => false), 'a un atleta para probarlo, y luego a todos');
     await ctx.close();
   }
   check(!errores.length, errores.length ? `sin errores: ${errores.join(' || ')}` : 'sin errores y accesible');

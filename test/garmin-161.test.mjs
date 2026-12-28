@@ -1,6 +1,7 @@
 // (28/12/2026) Garmin en la base (migración 161), con sus permisos de verdad (PGlite): qué sesiones hay que mandar, quién puede ver qué,
 // la vuelta de un solo uso, no poner al día dos veces a la vez y a quién le toca. Hablar con Garmin lo hace la función «garmin», que no está aquí.
 //   node test/garmin-161.test.mjs
+import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { aplicarEsquema } from './esquema.mjs';
 import { planFuerzaReloj } from '../web/src/logica/fuerza-reloj.js';
@@ -43,10 +44,21 @@ await q(`insert into public.carrera_atleta (atleta_id, zonas) values ($1, '{150,
 
 console.log('Quién puede qué');
 await como(ana.u);
-check((await uno('select public.garmin_mio()')).conectado === false, 'sin conectar, lo dice');
 for (const [t, sql] of [['las llaves', 'select * from public.garmin_conexiones'], ['los envíos', 'select * from public.garmin_envios'], ['coger', `select public.garmin_coger('${ana.id}')`], ['conectar', `select public.garmin_conectar('${ana.id}', 'x', 'a', 1, 'r', 1, true)`],
   ['quitar', `select public.garmin_quitar('${bea.id}')`], ['los pendientes', 'select public.garmin_pendientes()'], ['los adioses', 'select public.garmin_adioses_ver()'], ['de quién es', `select public.garmin_de_usuario('g')`]]) check(/permission denied/.test(await motivo(sql)), `con sesión, nada de ${t}`);
 check(/Solo el coach/.test(await motivo('select public.garmin_equipo()')), 'quién lo tiene conectado, solo el coach');
+
+console.log('A quién le sale');
+await como(ana.u); check(await uno('select public.garmin_mio()') === null, 'recién puesta la migración, a nadie');
+await servidor(); check(await uno('select public.garmin_empezar($1, $2, $3)', [ana.id, 'z'.repeat(43), 'v'.repeat(64)]) === false, 'ni puede empezar a conectarlo');
+await como(ana.u); check(/Solo el coach/.test(await q('select public.garmin_abrir($1)', [ana.id]).then(() => '', (e) => e.message)), 'solo lo abre el coach');
+await como(coach); const ab = await uno('select public.garmin_abrir($1)', [ana.id]);
+check(ab.para_todos === false && ab.prueba.join() === ana.id && JSON.stringify(ab.conectados) === '{}' && (await uno('select public.garmin_abrir($1)', [ana.id])).prueba.length === 1, 'a un atleta, para probarlo');
+await como(ana.u); check((await uno('select public.garmin_mio()')).conectado === false, 'a Ana ya le sale');
+await como(bea.u); check(await uno('select public.garmin_mio()') === null, 'a Bea, no');
+await como(coach); check((await uno('select public.garmin_abrir($1, false)', [ana.id])).prueba.length === 0 && (await uno('select public.garmin_abrir()')).para_todos === true, 'se quita, o se abre a todos');
+await como(bea.u); check((await uno('select public.garmin_mio()')).conectado === false, 'y entonces le sale a Bea');
+await como(coach); await q('select public.garmin_abrir(null, false)'); await q('select public.garmin_abrir($1)', [ana.id]);
 
 console.log('Conectar');
 await servidor();
@@ -80,7 +92,7 @@ await como(ana.u);
 const mio = await uno('select public.garmin_mio()');
 check(mio.conectado && mio.estado === 'bien' && mio.enviados === 1 && mio.sin_dia === 0 && !JSON.stringify(mio).includes('acceso'), 'Ana ve que está conectada y cuántas tiene, nunca las llaves');
 await como(coach);
-check((await uno('select public.garmin_equipo()'))[ana.id].estado === 'bien', 'y el coach, quién lo tiene');
+check((await uno('select public.garmin_equipo()')).conectados[ana.id].estado === 'bien', 'y el coach, quién lo tiene');
 await su(); await q('update public.sesion_ejercicios set carga_sugerida_kg = 62.5 where sesion_id = $1', [F]); await servidor();
 check((await uno('select public.garmin_pendientes()')).join() === ana.id, 'si cambia un peso, le vuelve a tocar');
 await q('select public.garmin_coger($1)', [ana.id]); await q('select public.garmin_soltar($1, null)', [ana.id]);
@@ -104,6 +116,11 @@ check(ad.length === 1 && ad[0].renovar === 'renovar-de-bea', 'quien borra su fic
 await q('select public.garmin_adios_hecho($1)', [ad[0].id]);
 check((await uno('select public.garmin_adioses_ver()')).length === 0, 'y se olvida');
 await su(); check(await uno('select fbe_privado.garmin_revisar()') === false, 'sin nada que hacer, no se llama a nadie');
+
+await q(`insert into public.garmin_conexiones (atleta_id, usuario, acceso, acceso_hasta, renovar, renovar_hasta) values ($1, 'G9', 'a', now(), 'r', now())`, [ana.id]);
+await q('update public.garmin_ajustes set para_todos = true');
+await db.exec(readFileSync(new URL('../supabase/migraciones/161_garmin.sql', import.meta.url), 'utf8')); await su();
+check(await uno('select count(*)::int from public.garmin_conexiones') === 1 && await uno('select para_todos from public.garmin_ajustes') === true, 'repetir la migración no desconecta a nadie ni la cierra');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

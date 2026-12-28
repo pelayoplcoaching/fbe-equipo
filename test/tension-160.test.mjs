@@ -127,6 +127,7 @@ const como = (q) => b.auth.entrar(`${q}160@test.com`, CLAVE);
   await su("update atletas set estado = 'activo' where id = $1", [ana.id]);
   await como('ana'); await A.darPermiso(b, ana.id, false); await A.guardarApunte(b, ana.id, 'toma', toma);
   await db.exec('reset role;');
+  await db.exec('delete from public.fbe_migraciones where numero > 160');
   await db.exec(readFileSync(new URL('../supabase/migraciones/160_tension_y_analiticas.sql', import.meta.url), 'utf8'));
   check((await su('select count(*)::int n from tension_tomas'))[0].n === 1, 'repetir la migración no borra nada');
   await su('delete from atletas where id = $1', [ana.id]);

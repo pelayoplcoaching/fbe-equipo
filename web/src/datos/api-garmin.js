@@ -8,10 +8,18 @@ export async function garminMio(b) {
   if (b.modo === 'demo') return { ...demo };
   return (await b.rpc('garmin_mio', {}).catch(() => null)) || null;
 }
-// { atleta_id: { estado, ultimo } }; solo el coach
+// { para_todos, prueba: [id], conectados: { id: { estado, ultimo } } }; null sin la 161. Solo el coach
+let equipoDemo = { para_todos: false, prueba: [], conectados: {} };
 export async function garminEquipo(b) {
-  if (b.modo === 'demo') return null;
+  if (b.modo === 'demo') return equipoDemo;
   return (await b.rpc('garmin_equipo', {}).catch(() => null)) || null;
+}
+// Abrirlo o cerrarlo a un atleta (o a todos, con null) → lo mismo que garminEquipo
+export async function garminAbrir(b, atleta, si) {
+  if (b.modo !== 'demo') return b.rpc('garmin_abrir', { p_atleta: atleta, p_si: si });
+  const prueba = equipoDemo.prueba.filter((x) => x !== atleta);
+  equipoDemo = atleta ? { ...equipoDemo, prueba: si ? [...prueba, atleta] : prueba } : { ...equipoDemo, para_todos: si };
+  return equipoDemo;
 }
 
 // Lo que contesta la función cuando algo va mal viene dentro de la respuesta: se dice eso, no «Edge Function returned…»

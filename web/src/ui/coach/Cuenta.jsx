@@ -14,9 +14,13 @@ import { RendimientoApp } from './Rendimiento.jsx';
 import { VocesCoach } from './VocesCoach.jsx';
 import { MensajesAutomaticos, AvisosZona, MusicaCoach } from './PersonalCoach.jsx';
 import { AtajosCoach } from './Integraciones.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { saleGarmin } from '../../logica/garmin.js';
 import { FilaAnioCoach } from './TuAnioCoach.jsx';
 import { separarErrores, agruparErrores } from '../../logica/errores-app.js';
 import { pendientes as solicitudesPendientes, cerrar as cerrarSolicitudBorrado, retirarApple } from '../../datos/api-borrado.js';
+
+const GarminCuenta = perezoso(() => import('./GarminAtleta.jsx'), 'GarminCuenta', { mientras: null });
 
 export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
   const { perfil, backend, salir, api, aviso } = useApp();
@@ -46,6 +50,8 @@ export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
       {/* (sonido, tanda 3) sus frases, con su voz, en la sesión de sus atletas */}
       <VocesCoach />
       <AtajosCoach />
+      {/* (28/12/2026) el reloj Garmin: a quién le sale y quién lo tiene conectado */}
+      {saleGarmin(backend.modo, location.search) && <GarminCuenta />}
       <SeccionNotificaciones coach />
       <AjustesDispositivo coach />
       <AjustesMensajes coach />

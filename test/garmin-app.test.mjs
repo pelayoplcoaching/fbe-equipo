@@ -1,19 +1,20 @@
-// (28/12/2026) El reloj Garmin en la app: apagado, lo que se enseña, lo que se pide a la función y la página de vuelta.
+// (28/12/2026) El reloj Garmin en la app: a quién le sale, lo que se enseña, lo que se pide a la función y la página de vuelta.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { GARMIN_ABIERTO, saleGarmin, filaGarmin, loQueTiene, garminDe } from '../web/src/logica/garmin.js';
-import { garminMio, garminEquipo, garminEntrar, garminQuitar, garminAlDia } from '../web/src/datos/api-garmin.js';
+import { saleGarmin, filaGarmin, loQueTiene, garminDe, quienLoVe } from '../web/src/logica/garmin.js';
+import { garminMio, garminEquipo, garminEntrar, garminQuitar, garminAlDia, garminAbrir } from '../web/src/datos/api-garmin.js';
 
 let ok = 0, fallos = 0;
 const check = (c, t) => { if (c) { ok++; console.log('  ✓', t); } else { fallos++; console.log('  ✗', t); } };
 const leer = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const falla = async (p) => { try { await p; return null; } catch (e) { return e.message; } };
 
-console.log('Apagado');
+console.log('A quién le sale');
 {
-  check(GARMIN_ABIERTO === false && !saleGarmin('supabase') && !saleGarmin('supabase', '?garmin'), 'con cuentas de verdad no sale, ni poniéndolo en la dirección');
-  check(!saleGarmin('demo', '?demo') && saleGarmin('demo', '?demo&garmin'), 'en la demo, solo con «&garmin»');
+  check(saleGarmin('supabase') && !saleGarmin('demo', '?demo') && saleGarmin('demo', '?demo&garmin'), 'con cuentas de verdad lo dice la base; en la demo, con «&garmin»');
   const c = leer('web/src/ui/atleta/Conexiones.jsx');
-  check(c.includes('conGarmin ? garminMio(backend) : Promise.resolve(null)') && c.includes("perezoso(() => import('./Garmin.jsx')"), 'apagado no pregunta nada a la base, y su hoja se baja al abrirla');
+  check(c.includes('entrena && garmin.datos && <FilaIos') && c.includes("perezoso(() => import('./Garmin.jsx')"), 'si la base dice que no, no hay fila; y su hoja se baja al abrirla');
+  const n = (id) => ({ a: 'Ana', b: 'Bea', c: 'Carlos' })[id];
+  check(/no le sale a nadie/.test(quienLoVe({ prueba: [] }, n)) && /solo le sale a Ana,/.test(quienLoVe({ prueba: ['a'] }, n)) && /Ana, Bea y Carlos,/.test(quienLoVe({ prueba: ['a', 'b', 'c'] }, n)) && /a todos/.test(quienLoVe({ para_todos: true, prueba: ['a'] }, n)), 'y a su coach se le dice en una frase');
 }
 
 console.log('Lo que se enseña');
@@ -30,11 +31,14 @@ console.log('Lo que se enseña');
 console.log('Lo que se pide');
 {
   const pedido = [];
-  const b = { modo: 'supabase', rpc: async (n) => { pedido.push(n); return n === 'garmin_mio' ? { conectado: false } : { a: { estado: 'bien' } }; }, funcion: async (n, c) => { pedido.push([n, c]); return c.accion === 'conectar' ? { url: 'https://connect.garmin.com/x?y=1' } : c.accion === 'al-dia' ? { estado: 'bien' } : { ok: true }; } };
-  check((await garminMio(b)).conectado === false && (await garminEquipo(b)).a.estado === 'bien', 'cómo está lo suyo, y lo del equipo');
+  const b = { modo: 'supabase', rpc: async (n) => { pedido.push(n); return n === 'garmin_mio' ? { conectado: false } : { prueba: [], conectados: { a: { estado: 'bien' } } }; }, funcion: async (n, c) => { pedido.push([n, c]); return c.accion === 'conectar' ? { url: 'https://connect.garmin.com/x?y=1' } : c.accion === 'al-dia' ? { estado: 'bien' } : { ok: true }; } };
+  check((await garminMio(b)).conectado === false && (await garminEquipo(b)).conectados.a.estado === 'bien', 'cómo está lo suyo, y lo del equipo');
   check((await garminEntrar(b)).startsWith('https://connect.garmin.com/') && await garminAlDia(b, 'x') === 'bien' && (await garminQuitar(b)) === undefined, 'conectar, mandar ahora y desconectar');
   check(JSON.stringify(pedido.slice(2)) === '[["garmin",{"accion":"conectar"}],["garmin",{"accion":"al-dia","atleta":"x"}],["garmin",{"accion":"desconectar"}]]', 'sin nada más que lo que hace falta');
   check(await garminMio({ modo: 'supabase', rpc: async () => { throw new Error('schema cache'); } }) === null, 'sin la migración 161: no sale nada');
+  let pide = null;
+  await garminAbrir({ modo: 'supabase', rpc: async (n, a) => { pide = [n, a]; } }, null, true);
+  check(JSON.stringify(pide) === '["garmin_abrir",{"p_atleta":null,"p_si":true}]', 'abrirlo a todos');
   check(/no se puede/.test(await falla(garminEntrar({ modo: 'supabase', funcion: async () => ({ url: 'https://otro.sitio/' }) }))), 'solo se abre la página de Garmin');
   const con = (status, error) => ({ modo: 'supabase', funcion: async () => { throw Object.assign(new Error('Edge Function returned a non-2xx status code'), { context: { status, json: async () => ({ error }) } }); } });
   check(await falla(garminQuitar(con(502, 'Garmin no contesta ahora. Prueba en un rato.'))) === 'Garmin no contesta ahora. Prueba en un rato.' && /^Ahora no se puede/.test(await falla(garminQuitar(con(500, 'Falta la configuración'))) || ''), 'si algo falla, se dice en español');

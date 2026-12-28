@@ -88,6 +88,7 @@ export const FUERA_DE_COPIA = /* @__PURE__ */ Object.freeze({
   garmin_conexiones: '(161) el permiso de cada atleta en su Garmin: solo lo lee el servidor; tras restaurar la base, se vuelve a conectar',
   garmin_vueltas: '(161) quién está dando el permiso ahora mismo en Garmin: dura 15 minutos',
   garmin_envios: '(161) qué sesiones se han mandado a Garmin: al volver a conectar se mandan otra vez',
+  garmin_ajustes: '(161) a quién le sale el reloj Garmin: se vuelve a abrir en Cuenta con un toque',
   garmin_adioses: '(161) permisos por retirar en Garmin de cuentas borradas: se vacía solo',
   stripe_suscripciones: '(137) las suscripciones de FBE Esencial pagadas en la web: las tiene Stripe y cada aviso suyo las vuelve a escribir',
   regalos: '(158) los regalos de FBE Esencial: los tiene Stripe',
