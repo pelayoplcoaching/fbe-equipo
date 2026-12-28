@@ -53773,10 +53773,12 @@ begin
       and w.fecha_inicio between v_hoy - 6 and v_hoy + 21 and coalesce(x.dia, v_hoy) >= v_hoy), '[]'::jsonb);
 end $$;
 
--- Sus zonas de correr, para el pulso y el ritmo de cada tramo (lo mismo que ve en la app)
+-- Sus zonas de correr, para el pulso y el ritmo de cada tramo: lo mismo que ve en la app. Va también si algo le cambia el pulso (089): con
+-- eso, la función calla las pulsaciones igual que las calla la app (zonasDe, en web/src/logica/carrera.js). Nada de esto sale hacia Garmin
 create or replace function fbe_privado.garmin_perfil(p_atleta uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('lthr', c.lthr, 'fc_max', c.fc_max, 'fc_reposo', c.fc_reposo, 'zonas', to_jsonb(c.zonas), 'umbral', to_jsonb(c.umbral))
+  select jsonb_build_object('lthr', c.lthr, 'fc_max', c.fc_max, 'fc_reposo', c.fc_reposo, 'zonas', to_jsonb(c.zonas), 'umbral', to_jsonb(c.umbral),
+    'farmaco_pulso', c.farmaco_pulso, 'farmaco_cambio', c.farmaco_cambio, 'test_fecha', c.test_fecha, 'test_tipo', c.test_tipo)
   from public.carrera_atleta c where c.atleta_id = p_atleta;
 $$;
 

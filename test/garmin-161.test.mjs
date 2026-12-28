@@ -82,6 +82,13 @@ const deF = x.sesiones.find((s) => s.id === F), deC = x.sesiones.find((s) => s.i
 const pf = planFuerzaReloj(deF, deF.ejercicios), pc = planReloj(deC.cardio, x.perfil, deC.nombre);
 check(deF.dia === lunes2 && pf.bloques[0].reps === 4 && pf.bloques[0].pasos[0].kg === 60 && pf.bloques[0].pasos[0].nota === '6-8 reps' && pf.bloques[0].pasos[1].seg === 180, 'la de fuerza llega entera: sus series, sus kilos y su descanso');
 check(pc.calentar.seg === 600 && pc.bloques[0].reps === 4 && pc.bloques[0].pasos[0].fc.join() === '170,179', 'y la de correr, con su pulso');
+{
+  // Si algo le cambia el pulso (089) y no hay un test de después, ni en la app ni en Garmin salen pulsaciones
+  await su(); await q(`update public.carrera_atleta set farmaco_pulso = true, farmaco_cambio = '2026-12-01' where atleta_id = $1`, [ana.id]);
+  const per = await uno('select fbe_privado.garmin_perfil($1)', [ana.id]), entera = (await q('select * from public.carrera_atleta where atleta_id = $1', [ana.id]))[0];
+  check(!JSON.stringify(planReloj(deC.cardio, per, 'x')).includes('"fc"') && JSON.stringify(planReloj(deC.cardio, per, 'x')) === JSON.stringify(planReloj(deC.cardio, entera, 'x')), 'si algo le cambia el pulso, sin pulsaciones: lo mismo que ve en la app');
+  await q('update public.carrera_atleta set farmaco_pulso = null, farmaco_cambio = null where atleta_id = $1', [ana.id]); await servidor();
+}
 check(x.sesiones.find((s) => s.nombre === 'Bici').cardio === null, 'la bici, sin pauta: no se manda');
 
 console.log('Ya mandado');
