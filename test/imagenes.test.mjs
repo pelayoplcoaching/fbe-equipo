@@ -179,7 +179,8 @@ console.log('\nLa lista y la carpeta');
     const guia = [...readFileSync(new URL('../web/src/datos/semilla-esencial.js', import.meta.url), 'utf8').matchAll(/^  \['([^']+)', \[/gm)].map((m) => m[1]);
     const nn = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     const sinFigura = guia.filter((n) => !EJ.porNombre[nn(n)]);
-    check(guia.length === 10 && sinFigura.length === 0, `los ${guia.length} ejercicios de la guía de FBE Esencial, con su figura por su nombre${sinFigura.length ? ` (faltan: ${sinFigura.join(', ')})` : ''}`); }
+    // (28/12/2026, 163) y los dos de tirar de la versión para casa; «Remo con mochila» no tiene figura: sale con su dibujo de línea
+    check(guia.length === 12 && sinFigura.length === 0, `los ${guia.length} ejercicios de la guía de FBE Esencial, con su figura por su nombre${sinFigura.length ? ` (faltan: ${sinFigura.join(', ')})` : ''}`); }
   check(HITOS_IMG.every((h) => IMAGENES.includes(imagenHito(h))) && lista[IMAGEN_ANIVERSARIO]?.proporcion.join(':') === '3:1', 'están los cinco hitos y la franja del aniversario');
   check(MODALIDADES_IMG.every((m) => IMAGENES.includes(imagenPortada('cardio', m)) && lista[imagenPortada('cardio', m)].proporcion.join(':') === '16:9'), 'están las siete portadas de cardio, apaisadas');
   check(FOCOS_IMG.every((f) => IMAGENES.includes(imagenFoco(f)) && lista[imagenFoco(f)].proporcion.join(':') === '16:9'), 'están los ocho focos de la semana, apaisados');
