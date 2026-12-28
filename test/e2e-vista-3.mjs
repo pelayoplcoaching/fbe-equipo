@@ -28,6 +28,15 @@ async function pasarHistoriaRevision(p) {
     await p.waitForTimeout(400);
   }
 }
+// «Tu semana de un vistazo» solo sale con el check-in de esa semana por enviar. El lunes, el check-in se abre en la semana que
+// acaba de terminar, y en la demo ese ya está enviado: se pasa a «Esta semana»
+async function vistazo(p) {
+  const v = p.locator('.ck-vistazo li').first();
+  if (await v.waitFor({ timeout: 5000 }).then(() => true, () => false)) return;
+  await p.getByRole('button', { name: 'Esta semana', exact: true }).first().click();
+  await v.waitFor();
+}
+
 export async function probarVista3({ navegador, check, base = 'http://localhost:4174' }) {
   const errores = [];
   let p = null;
@@ -236,7 +245,7 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       const letraCuerpo = await letraDe('.seccion-peso .cifra .v');
       check(!!letraObjetivo && letraObjetivo === letraCuerpo, `(orden 975) la cifra de tu objetivo (Resumen) y la del peso (Cuerpo), con la misma letra (${letraObjetivo} y ${letraCuerpo})`);
       await irASeccion(p, 'Check-in');
-      await p.locator('.ck-vistazo li').first().waitFor();
+      await vistazo(p);
       await p.waitForTimeout(400);
       const vz = await p.evaluate(() => { const lis = [...document.querySelectorAll('.ck-vistazo li.ck-vc')]; const c = (x) => getComputedStyle(x);
         return { n: lis.length, filas: new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top))).size, cajas: lis.filter((li) => c(li).borderTopWidth !== '0px' || !/rgba?\(0, 0, 0, 0\)|transparent/.test(c(li).backgroundColor)).length,
@@ -296,7 +305,7 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await p.locator('.contenido .pestanas').first().waitFor();
       await mirar('Comidas');
       await irASeccion(p, 'Check-in');
-      await p.locator('.ck-vistazo li').first().waitFor();
+      await vistazo(p);
       await mirar('Check-in');
       const yCheckin = { vistazo: await arriba('.ck-vistazo'), pregunta: await arriba('.ck-paso') };
       await irASeccion(p, 'Hoy');

@@ -250,7 +250,7 @@ await intenta('widgets', async () => {
   const toque = await tocarEn(/^Vitamina D, sin hacer/);
   await espera(1500);
   const v = await ver('14-widgets-marcada');
-  informe.widgets.marcar = { toque, marcada: v.some((x) => /^Vitamina D, hecho/.test(x.desc)) };
+  informe.widgets.marcar = { toque, marcada: v.some((x) => x.texto === '2 de 5') && !v.some((x) => /^Vitamina D, sin hacer/.test(x.desc)) };
   paso(`marcar sin abrir la app: ${JSON.stringify(informe.widgets.marcar)}`);
   if (!informe.widgets.marcar.marcada) fallo('tocar una casilla del widget no la marca');
   await device.shell('cmd uimode night yes');

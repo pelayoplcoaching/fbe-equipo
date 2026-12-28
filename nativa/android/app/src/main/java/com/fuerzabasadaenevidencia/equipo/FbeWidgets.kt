@@ -187,7 +187,7 @@ object FbeWidgets {
         val d = WidgetsAlmacen.deHoy(ctx)
         return when (cual) {
             "lodehoy" -> loDeHoy(ctx, d, ancho, alto)
-            "semana" -> semana(ctx, d, ancho)
+            "semana" -> semana(ctx, d, ancho, alto)
             else -> hoy(ctx, d, ancho, alto)
         }
     }
@@ -238,7 +238,8 @@ object FbeWidgets {
         if (cosas.isEmpty()) return aviso(ctx, R.string.w_lodehoy_nombre, "Hoy no tienes suplementos ni protocolos.", "hoy")
         val v = RemoteViews(ctx.packageName, R.layout.widget_lodehoy)
         val hechas = cosas.count { it.optBoolean("hecho") }
-        v.setTextViewText(R.id.w_cuantas, if (hechas == cosas.size) "Todo hecho" else "$hechas de ${cosas.size}")
+        // (en el más estrecho, «Todo hecho» no cabe al lado del título)
+        v.setTextViewText(R.id.w_cuantas, if (hechas == cosas.size && ancho >= 150) "Todo hecho" else "$hechas de ${cosas.size}")
         v.setOnClickPendingIntent(android.R.id.background, abrir(ctx, "hoy"))
         val filas = max(1, (alto - 28 - 22) / 36)
         val dos = ancho >= 250 && cosas.size > filas
@@ -252,7 +253,7 @@ object FbeWidgets {
         return v
     }
 
-    private fun semana(ctx: Context, d: JSONObject?, ancho: Int): RemoteViews {
+    private fun semana(ctx: Context, d: JSONObject?, ancho: Int, alto: Int): RemoteViews {
         val s = d?.optJSONObject("semana")
         val dias = s?.optJSONArray("dias")
         if (s == null || dias == null) return aviso(ctx, R.string.w_semana_nombre, if (d == null) sinDatos(ctx) else "Aquí verás tus sesiones de la semana cuando tengas un plan en marcha.", "semana")
@@ -276,7 +277,8 @@ object FbeWidgets {
             val x = dias.optJSONObject(i) ?: continue
             v.addView(R.id.w_dias, RemoteViews(ctx.packageName, R.layout.widget_dia).apply {
                 setTextViewText(R.id.w_dia_l, txt(x, "l") ?: "")
-                setViewVisibility(R.id.w_dia_l, if (ancha) View.VISIBLE else View.GONE)
+                // (las letras de los días, si hay alto de sobra)
+                setViewVisibility(R.id.w_dia_l, if (ancha || alto >= 180) View.VISIBLE else View.GONE)
                 setImageViewResource(R.id.w_dia_i, when (txt(x, "e")) {
                     "hecho" -> R.drawable.w_dia_hecho
                     "hoy" -> R.drawable.w_dia_hoy

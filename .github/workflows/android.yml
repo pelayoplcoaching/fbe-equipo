@@ -170,7 +170,9 @@ jobs:
           import base64, io, pathlib
           from PIL import Image
           for f in sorted(pathlib.Path('capturas-android').glob('*.png')):
-              im = Image.open(f).convert('RGB'); im.thumbnail((540, 1200))
+              im = Image.open(f).convert('RGB')
+              # (la de los widgets de ejemplo, entera: de ella salen sus muestras, res/drawable-nodpi/widget_*_muestra.png)
+              if not f.stem.startswith('13-'): im.thumbnail((540, 1200))
               b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
               # (en trozos: GitHub se salta las líneas muy largas del registro)
               t = base64.b64encode(b.getvalue()).decode()

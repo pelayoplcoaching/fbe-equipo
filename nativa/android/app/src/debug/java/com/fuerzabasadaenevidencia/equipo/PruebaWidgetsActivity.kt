@@ -30,7 +30,7 @@ class PruebaWidgetsActivity : Activity() {
             pila.addView(f, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (12 * dp).toInt() })
         }
         fila(Triple("hoy", 170, 170), Triple("lodehoy", 170, 170))
-        fila(Triple("semana", 170, 170), Triple("lodehoy", 130, 120))
+        fila(Triple("semana", 170, 200), Triple("lodehoy", 130, 120))
         fila(Triple("hoy", 352, 170))
         fila(Triple("lodehoy", 352, 130))
         fila(Triple("semana", 352, 150))
