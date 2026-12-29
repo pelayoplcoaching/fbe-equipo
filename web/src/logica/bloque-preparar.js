@@ -9,7 +9,7 @@
 //     músculo y movimiento. Lo que marca en el cuestionario manda: lo que quiere mantener, se queda (todo, si lo marca todo).
 // De la plantilla salen los días, qué músculos van juntos y el tipo de cada ejercicio (qué movimiento, grande o pequeño); en cada
 // hueco va antes uno que esa persona ya hace y no toca cambiar, para que conserve sus kilos.
-import { GRUPOS, NOMBRE_GRUPO, duracionEstimada, esPorTiempo, esBarra } from './calculos.js';
+import { GRUPOS, NOMBRE_GRUPO, duracionEstimada, esPorTiempo, esBarra, limpiarDetalle, agregadosDetalle, detalleDesdePauta } from './calculos.js';
 import { tipoDe as tipoDeE, movimientoDe as movimientoDeE, esHipThrust, faltanEnSemana, textoTeFalta } from './seleccion.js';
 import { patronEjercicio } from './diseno.js';
 import { normal } from './busqueda.js';
@@ -495,6 +495,21 @@ export function prepararBloque({ respuestas = null, gimnasio = null, marcas = {}
 
 // ---------- Los días de la primera semana ----------
 // Los días que ha marcado, con descanso entre medias si cabe: [fecha] (una por sesión), o null si le da igual
+// (29/12/2026, Pelayo: «en todos y cada uno de los ejercicios, serie a serie, no series iguales, porque él modificará la carga en las
+// diferentes series») La pauta, serie a serie: la primera, con las repeticiones de abajo del rango (la más pesada), y se sube hasta las de
+// arriba, como ya programa él. Sin kilos (los elige el atleta) y con el RPE del ejercicio en cada una. El rango no cambia, y el volumen tampoco.
+export function repsPorSerie(series, min, max) {
+  const n = Math.max(1, Math.min(20, Math.round(Number(series) || 1))), a = min ?? max ?? null, z = max ?? min ?? null;
+  if (n === 1 || a === z) return Array.from({ length: n }, () => z);
+  const medio = Math.floor((a + z) / 2);
+  return Array.from({ length: n }, (_, i) => (i === 0 ? a : i === n - 1 ? z : medio));
+}
+export function serieASerie(p, porTiempo = false) {
+  // (lo que va por tiempo, como al pasarlo en el editor: cada serie, con lo de arriba)
+  const d = porTiempo ? detalleDesdePauta(p) : limpiarDetalle(repsPorSerie(p.series, p.reps_min, p.reps_max).map((reps) => ({ reps, rpe: p.rpe_objetivo })));
+  return d ? { ...p, series_detalle: d, ...agregadosDetalle(d) } : p;
+}
+
 export function diasPrevistos(cuales = [], n = 0, lunes = null) {
   const letras = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const idx = (cuales || []).map((k) => letras.indexOf(String(k).toUpperCase())).filter((i) => i >= 0).sort((a, b) => a - b);

@@ -73,5 +73,12 @@ console.log('\nEl cuestionario por dentro (24/12/2026)');
   check(r.lugar === 'En casa | Mancuernas y gomas' && r.ejercicios === '1 que quieres, 1 que no' && r.mas === 'El volumen, bien | Una molestia', 'con el sitio, el material, los ejercicios y cómo viene');
   const v = resumenDe(limpiar({ priorizar: [], lugar: 'gimnasio' })); check(v[2].lineas.join() === 'Ninguno en especial' && v[4].lineas.join() === 'Los elige tu coach' && diasYMinutos({}) === '', 'lo que no marca también se dice, sin huecos raros'); }
 
+console.log('En la política: Claude, para preparar el bloque y las recetas (frase aprobada por Pelayo el 29/12/2026 a las 17:44)');
+{ const { PRIVACIDAD, VERSION_LEGAL } = await import('../web/src/legal.js'), PN = await import('../web/src/logica/privacidad-novedades.js');
+  const frase = 'Para preparar tu bloque y tus recetas, tu coach puede apoyarse en Claude, una herramienta de inteligencia artificial de Anthropic. Recibe tus respuestas del cuestionario, tus entrenos y tu plato favorito, nunca tus datos de salud.';
+  check(VERSION_LEGAL === '2026-12.91' && PRIVACIDAD.find(([t]) => t === 'Quién más los ve')[1].endsWith(frase), 'en «Quién más los ve», tal cual');
+  const nov = PN.novedadesDesde('2026-12.90', '2026-12.91');
+  check(nov.length === 1 && nov[0][2] === frase && frase.length <= 260, 'y en el aviso corto, la misma, una vez'); }
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

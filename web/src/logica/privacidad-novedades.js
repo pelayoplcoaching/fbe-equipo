@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.91: Claude, para preparar el bloque y las recetas (29/12/2026): la misma frase que la política
+  ['escudo', 'Tu bloque y tus recetas', 'Para preparar tu bloque y tus recetas, tu coach puede apoyarse en Claude, una herramienta de inteligencia artificial de Anthropic. Recibe tus respuestas del cuestionario, tus entrenos y tu plato favorito, nunca tus datos de salud.', '2026-12.91'],
   // 2026-12.90: «Tu reloj Garmin» (28/12/2026), se enciende poco a poco
   ['reloj', 'Tu reloj Garmin', 'Si tienes un Garmin, podrás conectarlo para llevar en el reloj tus carreras y tus entrenos de fuerza. Lo iremos encendiendo poco a poco, y solo se manda tu plan si lo conectas tú.', '2026-12.90'],
   // 2026-12.89: «Tu tensión y tus analíticas», con la 160

@@ -5,7 +5,7 @@ import { semillaDemo } from '../web/src/datos/semilla-demo.js';
 import { crearApi } from '../web/src/datos/api.js';
 import { guardarBloqueNuevo, guardarMarcas } from '../web/src/datos/api-bloque-nuevo.js';
 import { leerParaPreparar, guardarBorrador, publicarBloque, despublicarBloque, borrarBorrador, activarLosQueEmpiezan, nombreBloque, NOTA_SEMANA_1 } from '../web/src/datos/api-bloque-preparar.js';
-import { prepararBloque } from '../web/src/logica/bloque-preparar.js';
+import { prepararBloque, serieASerie, repsPorSerie } from '../web/src/logica/bloque-preparar.js';
 import { BLOQUE } from '../web/src/logica/bloque-nuevo.js';
 import { hoyISO, sumarDias } from '../web/src/logica/fechas.js';
 
@@ -53,6 +53,13 @@ let bloque;
   check(ss[0].dia_previsto === BLOQUE.inicio && ss[1].dia_previsto === sumarDias(BLOQUE.inicio, 2) && ss[2].dia_previsto === sumarDias(BLOQUE.inicio, 4), 'puestas en los días que ha marcado');
   const ps = ss.flatMap((s) => c.pautas[s.id] || []);
   check(ps.length === r.sesiones.reduce((n, s) => n + s.pautas.length, 0) && ps.every((p) => p.carga_sugerida_kg == null && [6.5, 8, null].includes(p.rpe_objetivo == null ? null : Number(p.rpe_objetivo))), 'sus ejercicios, a RPE 6-7 u 8 y sin kilos');
+  // (29/12/2026) en todos los ejercicios, serie a serie: la primera con las reps de abajo del rango y la última con las de arriba
+  const orig = r.sesiones.flatMap((s) => s.pautas);
+  check(ps.every((p) => Array.isArray(p.series_detalle) && p.series_detalle.length === p.series && p.series_detalle.every((x) => x.kg == null && Number(x.rpe ?? 0) === Number(p.rpe_objetivo ?? 0))), 'todos, serie a serie, sin kilos y con su RPE en cada una');
+  check(ps.reduce((n, p) => n + p.series, 0) === orig.reduce((n, p) => n + p.series, 0) && ps.some((p) => p.series_detalle[0].reps < p.series_detalle.at(-1).reps)
+    && ps.every((p) => p.series_detalle.every((x, i, d) => !i || x.reps == null || x.reps >= d[i - 1].reps)), 'las mismas series, de menos a más repeticiones');
+  check(repsPorSerie(4, 6, 10).join() === '6,8,8,10' && repsPorSerie(3, 10, 15).join() === '10,12,15' && repsPorSerie(2, 12, 15).join() === '12,15' && repsPorSerie(4, 10, 10).join() === '10,10,10,10' && repsPorSerie(1, 6, 8).join() === '8'
+    && JSON.stringify(serieASerie({ series: 2, reps_min: 20, reps_max: 40, rpe_objetivo: null }, true).series_detalle) === '[{"reps":40},{"reps":40}]', 'el reparto: 6-8-8-10, 10-12-15…; lo que va por tiempo, igual en todas');
   check(/borrador/.test(await falla(() => guardarBorrador(api, bd, deAna, r)) || ''), 'no crea otro encima sin querer');
   const otro = await guardarBorrador(api, bd, deAna, r, { rehacer: true });
   const del = (await api.bloquesDe(ana.id)).filter((x) => x.fecha_inicio === BLOQUE.inicio);

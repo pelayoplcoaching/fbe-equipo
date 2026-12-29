@@ -4,7 +4,7 @@
 import { BLOQUE, claveBloque, claveEjercicios, limpiar, leerMarcas } from '../logica/bloque-nuevo.js';
 import { CLAVE_CROMO } from '../logica/cromo.js';
 import { CLAVE_GIMNASIO, limpiarGimnasio, conLoDeOtros } from '../logica/gimnasios.js';
-import { SEMANAS_ATRAS, diasPrevistos } from '../logica/bloque-preparar.js';
+import { SEMANAS_ATRAS, diasPrevistos, serieASerie } from '../logica/bloque-preparar.js';
 import { mapaEvitados } from '../logica/perfil-mas.js';
 import { ZONAS_LESION } from '../logica/cuestionario.js';
 import { esCarrera } from '../logica/semana-natural.js';
@@ -124,7 +124,9 @@ export async function guardarBorrador(api, b, atleta, r, { rehacer = false } = {
     ].map((s, i) => ({ semana_id: una.id, orden: i + 1, ...s }));
     const sesiones = await b.insert('sesiones', filas);
     const de = Object.fromEntries(sesiones.map((s) => [s.orden, s.id]));
-    await b.insert('sesion_ejercicios', r.sesiones.flatMap((s, i) => s.pautas.map((p) => ({ ...p, sesion_id: de[i + 1] }))));
+    // (todo, serie a serie: el atleta cambia la carga de una serie a otra)
+    const porTiempo = new Set((await api.biblioteca()).filter((e) => e.por_tiempo).map((e) => e.id));
+    await b.insert('sesion_ejercicios', r.sesiones.flatMap((s, i) => s.pautas.map((p) => ({ ...serieASerie(p, porTiempo.has(p.ejercicio_id)), sesion_id: de[i + 1] }))));
   } catch (e) {
     await b.delete('bloques', { eq: { id: bloque.id } }).catch(() => {});
     throw e;
