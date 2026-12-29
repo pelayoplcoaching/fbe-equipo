@@ -8,10 +8,10 @@ const check = (c, m) => { if (c) { ok++; console.log('  \u2713', m); } else { fa
 const dia = (f) => new Date(`${f}T12:00:00Z`).getUTCDay();
 
 console.log('Las fechas');
-check(dia(BLOQUE.inicio) === 1 && dia(BLOQUE.abre) === 1 && dia(BLOQUE.cambia) === 3, 'empieza un lunes; el cuestionario sale el lunes de antes y se puede cambiar hasta el miércoles');
+check(dia(BLOQUE.inicio) === 1 && dia(BLOQUE.abre) === 1 && dia(BLOQUE.cambia) === 4, 'empieza un lunes; el cuestionario sale el lunes de antes y se puede cambiar hasta el jueves');
 { const fin = new Date(`${BLOQUE.inicio}T12:00:00Z`); fin.setUTCDate(fin.getUTCDate() + BLOQUE.semanas * 7 - 1); check(fin.toISOString().slice(0, 10) === '2027-04-25', `dieciséis semanas: acaba el ${fin.toISOString().slice(0, 10)}`); }
 check(estado(null, '2026-12-27') === null && estado(null, BLOQUE.abre) === 'pendiente' && estado(null, BLOQUE.cierra) === 'pendiente' && estado(null, '2027-01-03') === null, 'sin contestar, sale del lunes 28 al sábado 2');
-{ const e = { enviado: '2026-12-28T10:00:00Z' }; check(estado(e, '2026-12-28') === 'enviado' && estado(e, BLOQUE.cambia) === 'enviado' && estado(e, '2026-12-31') === null, 'enviado, se puede cambiar hasta el miércoles 30 y luego desaparece'); }
+{ const e = { enviado: '2026-12-28T10:00:00Z' }; check(estado(e, '2026-12-28') === 'enviado' && estado(e, BLOQUE.cambia) === 'enviado' && estado(e, '2027-01-01') === null, 'enviado, se puede cambiar hasta el jueves 31 y luego desaparece'); }
 check(empezado({ paso: 2 }) && !empezado({ paso: 0 }) && !empezado({ paso: 5, enviado: 'x' }) && !empezado(null), '«Seguir», solo a quien lo dejó a medias');
 
 console.log('\nLo que se guarda');

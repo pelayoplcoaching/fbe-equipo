@@ -114,7 +114,8 @@ export async function probarSalud1({ navegador, check, base = 'http://localhost:
     await graf.getByRole('button', { name: 'Ver la gráfica' }).click();
     await s.getByRole('button', { name: 'Por meses' }).click();
     check(await s.locator('.sld-graf .sld-graf-b').count() === 6, 'por meses: seis');
-    check(await s.locator('.sld-cal-dia .sld-puntos i').count() >= 8 && await s.locator('.sld-cal-dia[data-hoy]').count() === 1, 'el mes, con un puntito por día y dato, y hoy marcado');
+    // (29/12/2026) en los primeros días del mes hay pocos días que puntear
+    check(await s.locator('.sld-cal-dia .sld-puntos i').count() >= (new Date().getDate() > 4 ? 8 : 0) && await s.locator('.sld-cal-dia[data-hoy]').count() === 1, 'el mes, con un puntito por día y dato, y hoy marcado');
     await revisar(p, 'progreso', '.sld-progreso');
   } catch (e) {
     check(false, `Salud en Progreso: ${e.message.split('\n')[0]}`);

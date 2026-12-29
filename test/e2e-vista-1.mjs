@@ -77,7 +77,8 @@ export async function probarVista1({ navegador, check, base = 'http://localhost:
         `(255, 258) Hoy por tramos y en orden: la tarjeta, los diales, «Tu día» y luego ${nombres.replace(/\|/g, ', ')}`);
       // (258) el primer vistazo, sin la banda de la demo
       const vistazo = await p.evaluate(() => {
-        document.querySelector('.banda-demo')?.remove(); scrollTo(0, 0);
+        // (29/12/2026) ni la felicitación de Año Nuevo, que esos dos días baja la tarjeta una línea
+        document.querySelector('.banda-demo')?.remove(); document.querySelector('.hero-dia .fiesta')?.remove(); scrollTo(0, 0);
         const b = (s) => document.querySelector(s)?.getBoundingClientRect();
         const dial1 = [...document.querySelectorAll('.diales > .dial')].slice(0, 3).map((d) => d.getBoundingClientRect().bottom);
         return { hero: b('.hero-dia').bottom, empezar: b('[data-atajo="empezar"]')?.bottom || 0, fila1: Math.max(...dial1), tabs: (b('.tabs-flota') || b('nav.tabs')).top };
