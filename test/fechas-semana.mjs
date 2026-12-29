@@ -11,6 +11,9 @@ export function fechasDeLaSemana(dia = new Date()) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  // Con FBE_FECHAS («2027-01-03T17:30 2027-01-04T07:30»), solo esas, en las dos pruebas (a mano, desde GitHub)
+  const pedidas = (process.env.FBE_FECHAS || '').split(/[\s,]+/).filter(Boolean).map(conZona);
   const dia = process.argv[2] ? new Date(`${process.argv[2]}T12:00:00Z`) : new Date();
-  console.log(`fechas=${JSON.stringify(fechasDeLaSemana(dia))}`);
+  console.log(`fechas=${JSON.stringify(pedidas.length ? pedidas : fechasDeLaSemana(dia))}`);
+  console.log(`todas=${JSON.stringify(pedidas.length ? pedidas : FECHAS.map(conZona))}`);
 }
