@@ -18,6 +18,7 @@ const portadaPerfil = () => imagenPortadaPerfil(leerPreferencia('fbe-portada-per
 import { FORMATOS, tamanoFormato, PEGATINAS_TARJETA, pegatinaTarjeta, limpiarHandle, conArroba, handleEquipo, PREF_HANDLE, pieDeFoto, resumenTexto, nombreArchivo as nombreArchivoDe, cifrasCardio, PREF_RECORDATORIO, recordatorioCompartir,
   PALETAS, paletaDe, PREF_PALETA, limpiarFrase, PREF_FRASE, TONOS, PREF_TONO, textoAlternativo, PREF_COMPARTIDOS, anotarCompartido, textoCompartido,
   PREF_FONDO, PREF_PLANTILLA, PREF_PEGATINA, PREF_PERSONALIZAR, plantillaInicial, sorpresa } from '../logica/compartir.js';
+import { textoStrava } from '../logica/texto-strava.js';
 import { leerAjustes } from './ajustes.js';
 import { textoMensajeCoach, mensajeDe } from '../logica/personal.js';
 import { lanzarConfeti } from './confeti.js';
@@ -846,6 +847,7 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
   const [recuadro, setRecuadro] = useState(null); // (v0.190) { img, url }: tu foto en un recuadro de la tarjeta
   const entradaRec = useRef(null);
   const [verTexto, setVerTexto] = useState(false);
+  const [enStrava, setEnStrava] = useState(null);   // (29/12/2026) 'copiado' | 'amano': los pasos para pegar la sesión en Strava
   const [comoInstagram, setComoInstagram] = usePreferencia('fbe-compartir-marco', false);
   const [publicando, setPublicando] = useState(false);
   const [publicada, setPublicada] = useState(false);
@@ -987,6 +989,7 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
   const pie = pieDeFoto(datosConCita, { tipo, handle, equipo: equipoHandle, tono });
   const alternativo = textoAlternativo(datos, tipo);
   const resumen = tipo === 'sesion' && (datos.mejores || []).length ? resumenTexto(datos, { handle, equipo: equipoHandle }) : null;
+  const strava = tipo === 'sesion' ? textoStrava(datos.porSerie) : '';
   const texto = plantillas && img
     ? `Tarjeta de ${datos.nombre} (${PLANTILLAS_TARJETA.find(([k]) => k === img.pintada)?.[1] || ''}${img.plantilla === 'foto' && !img.conFoto ? ', hasta que elijas una foto' : ''}): ${(datos.cardio ? cifrasCardio(datos.cardio) : cifrasTarjeta(datos)).map((c) => `${c.v}${c.u ? ` ${c.u}` : ''} ${c.t.toLowerCase()}`).join(', ')}${img.conFoto ? ', sobre tu foto' : ''}`
     : alt || alternativo;
@@ -1241,6 +1244,22 @@ export function HojaCompartir({ datos, alCerrar, titulo = 'Compartir la sesión'
               <Segmentos etiqueta="Tono del texto" valor={tono} alCambiar={(v) => setTono(v || 'sobrio')} opciones={TONOS} clase="seg-compacto" />
               <pre class="compartir-texto">{pie}</pre>
               <button type="button" class="btn-texto mini" onClick={async () => aviso((await copiar(alternativo)) ? 'Descripción copiada: pégala en «Texto alternativo» de Instagram' : 'No se ha podido copiar')}>Copiar la descripción para accesibilidad</button>
+            </div>
+          )}
+          {strava && (
+            <div class="pila-s cpt-strava-caja">
+              <button type="button" class="btn btn-peq" onClick={async () => setEnStrava((await copiar(strava)) ? 'copiado' : 'amano')}><Icono n="copiar" /> Copiar para Strava</button>
+              {enStrava && (
+                <div class="pila-s cpt-strava" role="status">
+                  <p class="peq"><strong>{enStrava === 'copiado' ? 'Sesión copiada, serie a serie. Ahora, en Strava:' : 'No se ha podido copiar sola: mantén pulsado el texto para copiarlo. Después, en Strava:'}</strong></p>
+                  <ol class="peq cpt-strava-pasos">
+                    <li>Abre el entreno que ha grabado tu reloj. Si no tienes, toca «+» → «Actividad manual» → «Entrenamiento con pesas».</li>
+                    <li>Baja hasta «Añadir ejercicios» y elige «Texto».</li>
+                    <li>Pega y repasa lo que ha reconocido antes de guardar.</li>
+                  </ol>
+                  {enStrava === 'amano' && <pre class="compartir-texto">{strava}</pre>}
+                </div>
+              )}
             </div>
           )}
           {personalizable && puedeVideo && (

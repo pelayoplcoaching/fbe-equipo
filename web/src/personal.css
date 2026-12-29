@@ -214,6 +214,11 @@
 .tarjeta-previa.marco-ig.previa-historia .marco-ig-cab { position: absolute; top: 0; left: 0; right: 0; color: var(--blanco); z-index: 1; }
 .tarjeta-previa.marco-ig.previa-historia .marco-ig-cab .marco-ig-puntos { color: var(--blanco); }
 .compartir-texto-caja .seg-compacto { align-self: start; }
+/* (29/12/2026) los pasos para pegar la sesion en Strava, tras copiarla */
+.cpt-strava { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--fondo-2, rgba(127, 127, 127, .08)); }
+.cpt-strava-caja { justify-items: start; }
+.cpt-strava p { margin: 0; }
+.cpt-strava-pasos { margin: 0; padding-left: var(--esp-20); display: grid; gap: var(--esp-6); color: var(--tinta-2); }
 .compartir-video .video-previa { width: 110px; border-radius: var(--r-10); aspect-ratio: 4 / 5; object-fit: cover; background: var(--negro); }
 .compartir-video .fila-envolver { align-items: center; }
 .cpt-peli { display: grid; justify-items: center; gap: var(--esp-10); }

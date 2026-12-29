@@ -19,6 +19,7 @@ import { EVENTO_PENDIENTES, listarPendientes } from '../../datos/pendientes.js';
 import { Calculadora, Aproximacion, HistorialEjercicio, Placas } from '../Herramientas.jsx';
 import { HojaCompartir, dibujarTarjeta } from '../Compartir.jsx';
 import { datosRecordDeSesion, PREF_RECORDATORIO } from '../../logica/compartir.js';
+import { seriesPorEjercicio } from '../../logica/texto-strava.js';
 import { guardarPreferencia, leerPreferencia } from '../preferencias.js';
 import { leerAutoCompartir } from '../comunidad-local.js';
 import { perezoso } from '../perezoso.jsx';
@@ -2291,6 +2292,7 @@ function datosTarjeta(sesion, ejercicios, hechas, records, ejerciciosPorId, minu
     tonelaje: series.reduce((t, s) => t + (Number(s.kg) || 0) * (Number(s.reps) || 0), 0),
     minutos,
     records: lista.filter((x) => x.record).map((x) => ({ nombre: x.nombre, texto: x.record.texto })),
+    porSerie: seriesPorEjercicio(ejercicios, hechas, ejerciciosPorId),   // (29/12/2026) para «Copiar para Strava»; no sale en la tarjeta
     mejores: lista.map((x) => ({ ejercicio_id: x.ejercicio_id, nombre: x.nombre, serie: textoSerie({ ...x.mejor, rpe: null }), kg: Number(x.mejor.kg) > 0 ? Number(x.mejor.kg) : null, reps: x.mejor.reps ?? null, e1rm: e1rm({ ...x.mejor, rpe: x.mejor.rpe ?? null }) })),
   };
 }

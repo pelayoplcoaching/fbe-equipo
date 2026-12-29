@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.379': {
+    // (29/12/2026: «Copiar para Strava», al compartir la sesión)
+    atleta: ['Tu sesión, también en Strava: en «Compartir la sesión», toca «Copiar para Strava» y pégala allí, con los kilos de cada serie.'],
+  },
   '0.378': {
     // (28/12/2026: los widgets de Android. Sin hoja: hacen falta la app nueva de Google Play y están en Ajustes → «Widgets»)
   },

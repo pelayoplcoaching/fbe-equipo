@@ -1272,6 +1272,22 @@ if (parte(PRINCIPAL)) try {
   const plantillas = p.getByRole('group', { name: 'Plantilla' });
   check((await plantillas.getByRole('radio').count()) >= 5 && await plantillas.getByRole('radio', { name: 'Lista' }).count() === 1 && await plantillas.getByRole('radio', { name: 'Póster' }).count() === 1 && await plantillas.getByRole('radio', { name: 'Cifras' }).isChecked() && (await p.locator('.tarjeta-img').getAttribute('alt')).includes('(Cifras)'), 'elige entre las plantillas (con «Póster» y, v0.187, «Lista»); de entrada, «Cifras»');
   await revisar('compartir');
+  // (29/12/2026) «Copiar para Strava»: la sesión serie a serie, con los pasos para pegarla allí; y si no se puede copiar, el texto a mano
+  {
+    await p.evaluate(() => { window.__copiado = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copiado = t; } } }); });
+    const botonS = p.getByRole('button', { name: 'Copiar para Strava' });
+    await botonS.click();
+    await p.locator('.cpt-strava', { hasText: 'Sesión copiada, serie a serie' }).waitFor();
+    const copiado = await p.evaluate(() => window.__copiado);
+    check((copiado.match(/^Serie \d+: \d+ /gm) || []).length === 4 && copiado.split('\n\n').length === 2 && / con \d+(,\d+)? kg$/m.test(copiado) && !/RPE|fuerte en el press/.test(copiado),
+      `«Copiar para Strava»: las 4 series, cada una con lo suyo, sin el esfuerzo ni la nota (${copiado.replace(/\n/g, ' / ')})`);
+    check(await p.locator('.cpt-strava li').count() === 3 && await p.locator('.cpt-strava .compartir-texto').count() === 0, 'y debajo, los tres pasos para pegarla');
+    await revisar('compartir-strava');
+    await p.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('no'); }; });
+    await botonS.click();
+    await p.locator('.cpt-strava .compartir-texto').waitFor();
+    check((await p.locator('.cpt-strava .compartir-texto').textContent()) === copiado, 'si el móvil no deja copiar, sale el texto para copiarlo a mano');
+  }
   const srcAntes = await p.locator('.tarjeta-img').getAttribute('src');
   await plantillas.getByRole('radio', { name: 'Mínima' }).click();
   await p.waitForFunction((a) => document.querySelector('.tarjeta-img')?.getAttribute('src') !== a && document.querySelector('.tarjeta-previa')?.getAttribute('aria-busy') === 'false', srcAntes);
