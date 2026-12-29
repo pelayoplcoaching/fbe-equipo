@@ -136,7 +136,8 @@ export async function probarPulido3({ navegador, check, base = 'http://localhost
       const filasAntes = await filasAtletas(p).count();
       await adelantar(p, 21000);
       const pasado = await vuelta();
-      check(enseguida <= 2 && pasado >= 10, `coach: volver a la lista de atletas a los pocos segundos no vuelve a pedirlo todo; pasados 20 s, sí (${enseguida} y ${pasado} consultas)`);
+      // (tres en vez de dos la semana en que hay bloques que empiezan: mira cuáles le toca pasar, api-bloque-preparar.js)
+      check(enseguida <= 3 && pasado >= 10, `coach: volver a la lista de atletas a los pocos segundos no vuelve a pedirlo todo; pasados 20 s, sí (${enseguida} y ${pasado} consultas)`);
       check(filasAntes >= 5 && await filasAtletas(p).count() === filasAntes, `y la lista se ve igual, con sus ${filasAntes} atletas`);
       // Lo que llega de fuera (un mensaje, una notificación) hace que se pida de nuevo
       const otraVez = await vuelta();

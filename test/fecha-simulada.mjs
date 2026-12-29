@@ -64,7 +64,10 @@ if (objetivo) {
             await ctx.addInitScript(() => { globalThis.__fbeSinFechaSimulada = true; });
             for (const pg of ctx.pages()) await pg.evaluate(() => { globalThis.__fbeSinFechaSimulada = true; }).catch(() => {});
           }
-          return orig(...a);
+          // (29/12/2026) mientras Playwright apunta cuándo lo puso, la hora de verdad: con la simulada, al recargar la página su
+          // reloj volvía al principio («Hace 19 días» en vez de 20, y la pregunta recién hecha, en el futuro)
+          globalThis.__fbeSinFechaSimulada = true;
+          try { return await orig(...a); } finally { delete globalThis.__fbeSinFechaSimulada; }
         };
       }
     }

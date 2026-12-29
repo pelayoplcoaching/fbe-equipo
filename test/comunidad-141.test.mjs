@@ -110,7 +110,10 @@ const esperaAna = [L1, L2].filter(enTrimestre).length, esperaBea = [L1].filter(e
 check(t.desde === F.trimestre && t.filas.length === 3 && fila('Ana L.').semanas === esperaAna && fila('Bea R.').semanas === esperaBea && fila('Carla G.').semanas === 0 && fila('Ana L.').yo === true,
   `el trimestre en curso: las semanas completas de cada uno (Ana ${fila('Ana L.')?.semanas}, Bea ${fila('Bea R.')?.semanas}, Carla ${fila('Carla G.')?.semanas})`);
 check(t.filas[0].semanas >= t.filas[1].semanas && t.filas[1].semanas >= t.filas[2].semanas, 'ordenadas por semanas completas (luego, por sesiones)');
-check(t.anterior.podio.length === 2 && t.anterior.podio.every((x) => x.semanas === 1) && t.anterior.podio[0].nombre === 'Carla G.', 'el podio del trimestre anterior: quien completó semanas entonces (a igualdad, quien hizo más sesiones)');
+// (29/12/2026) los primeros días de un trimestre, las dos semanas pasadas aún son del anterior y suman allí
+const antes = { 'Ana L.': 2 - esperaAna, 'Bea R.': 1 + (1 - esperaBea), 'Carla G.': 1 }, podio = t.anterior.podio;
+check(podio.length === Object.values(antes).filter((n) => n > 0).length && podio.every((x, i) => x.semanas === antes[x.nombre] && (i === 0 || podio[i - 1].semanas >= x.semanas))
+  && (!enTrimestre(L2) || podio.findIndex((x) => x.nombre === 'Carla G.') < podio.findIndex((x) => x.nombre === 'Bea R.')), 'el podio del trimestre anterior: quien completó semanas entonces (a igualdad, quien hizo más sesiones)');
 await como(B.u);
 await q(`select public.comunidad_ajustes_propios(null, true)`).catch(async () => { await su(); await q(`update public.comunidad_miembros set sin_ranking = true where perfil_id = $1`, [B.u]); });
 await como(A.u);

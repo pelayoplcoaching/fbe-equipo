@@ -108,7 +108,10 @@ export async function probarComunidad141({ navegador, check, base = 'http://loca
     check(/1 persona le desea suerte/.test(await pl2.textContent()), 'y le desea suerte a Rubén en su competición');
     await foto(p, 'b-competiciones', pl2);
     await p.getByRole('tab', { name: /Ranking/ }).click();
-    await p.locator('.c41-temporada').getByRole('button', { name: /Rubén/ }).click();
+    // (29/12/2026) los primeros días del trimestre aún no ha sumado nada y no sale en la temporada: por el ranking de la semana
+    const enTemp = p.locator('.c41-temporada').getByRole('button', { name: /Rubén/ });
+    await p.locator('.c41-temporada').waitFor({ timeout: 15000 });
+    await ((await enTemp.count()) ? enTemp : p.locator('.podio-persona', { hasText: /Rubén/ })).first().click();
     const hp = p.getByRole('dialog', { name: 'Perfil en el equipo' });
     await hp.locator('.c41-ficha-perfil').waitFor({ timeout: 15000 });
     const ficha = (await hp.locator('.c41-ficha-perfil').textContent()).replace(/\s+/g, ' ');

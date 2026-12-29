@@ -59,7 +59,7 @@ export async function probarMensajesApp({ navegador, check, base = 'http://local
     await hoja.getByRole('button', { name: 'En 1 hora' }).click();
     await p.locator('.toast', { hasText: 'Te lo recordaré al abrir la app: en 1 hora' }).waitFor({ timeout: 10000 });
     const guardados = await p.evaluate(() => JSON.parse(localStorage.getItem('fbe-recordar-chat') || '[]'));
-    check(guardados.length === 1 && /^#mensajes$/.test(guardados[0].url) && guardados[0].en > Date.now(), 'en el navegador se guarda en este dispositivo (y avisará al abrir la app)');
+    check(guardados.length === 1 && /^#mensajes$/.test(guardados[0].url) && guardados[0].en > await p.evaluate(() => Date.now()), 'en el navegador se guarda en este dispositivo (y avisará al abrir la app)');
     hoja = await menuDe(ultima);
     await hoja.getByRole('button', { name: 'Quitar el recordatorio' }).click();
     await p.locator('.toast', { hasText: 'Recordatorio quitado' }).waitFor({ timeout: 10000 });

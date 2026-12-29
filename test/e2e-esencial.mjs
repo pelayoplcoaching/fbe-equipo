@@ -629,7 +629,9 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const bv = p.getByRole('dialog', { name: 'Bienvenida a FBE Esencial' });
     const conBienvenida = await bv.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
     const t1 = conBienvenida ? await bv.textContent() : '';
-    check(conBienvenida && /Hola, Nuria/.test(t1) && /Tu cuestionario/.test(t1) && /Tu plan/.test(t1) && /Empiezas el lunes/.test(t1), 'su bienvenida de FBE Esencial: los tres pasos (cuestionario, plan y su lunes)');
+    // (29/12/2026) el mismo lunes en que empieza (el 11/1, por ejemplo), dice «Empiezas.» y no hay «Hasta tu lunes»
+    const suLunes = /Empiezas\. Cada semana/.test(t1) && new Date().getDay() === 1;
+    check(conBienvenida && /Hola, Nuria/.test(t1) && /Tu cuestionario/.test(t1) && /Tu plan/.test(t1) && /Empiezas el lunes/.test(t1) !== suLunes, 'su bienvenida de FBE Esencial: los tres pasos (cuestionario, plan y su lunes)');
     const titulos = [];
     for (let i = 0; i < 6 && conBienvenida; i++) {
       titulos.push(await bv.locator('h2').textContent());
@@ -641,7 +643,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       if (await sig.count()) await sig.click(); else break;
       await p.waitForTimeout(200);
     }
-    check(titulos.join(' · ') === 'Hola, Nuria · Hasta tu lunes · Apunta cada serie · Los avisos · Tenla a mano', `sus pantallas: ${titulos.join(' · ')}`);
+    check(titulos.join(' · ') === `Hola, Nuria${suLunes ? '' : ' · Hasta tu lunes'} · Apunta cada serie · Los avisos · Tenla a mano`, `sus pantallas: ${titulos.join(' · ')}`);
     await bv.getByRole('button', { name: 'Empezar' }).click().catch(() => {});
     await cerrar(p);
     const heroN = await p.locator('section.hero-espera').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
