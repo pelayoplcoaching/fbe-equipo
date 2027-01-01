@@ -63,11 +63,23 @@ export const REGLAS_FBE = Object.freeze({
     // (reglas propias de atleta, 16/11/2026) al subir de kilos en el tope: null = vuelve al suelo del rango;
     // un número = baja solo esas repeticiones (sin pasar del suelo)
     bajaAlSubir: null,
-    sinKilos: 'solo_reps',  // donde por el nivel la carga la elige el atleta: 'no_tocar' | 'solo_reps' | 'como_los_demas'    // (1/1/2027, decision de Pelayo) La escalera (10, 12 y 15, con menos kilos en cada serie) progresa entera: una repeticion
-    // mas en cada serie y, cuando todas van `hasta` por encima de las suyas, suben los kilos de todas. Solo accesorios
-    // (no basicos) y solo con seguimiento. `basicos`: tambien en los basicos, que suben de kilos en cuanto con ellos siguen
-    // saliendo sus repeticiones (sin decidir: apagado). Ver porEscalera en modelos.js
-    escalera: { hasta: 2, basicos: false },
+    sinKilos: 'solo_reps',  // donde por el nivel la carga la elige el atleta: 'no_tocar' | 'solo_reps' | 'como_los_demas'
+  },
+  // (1/1/2027, cuestionario de Pelayo) La progresion de los bloques serie a serie (10, 12 y 15, con menos kilos en cada una): ver
+  // progresion.js. Solo con seguimiento. Semanas pensadas para un bloque de 16; con otra duracion, en proporcion
+  progresion: {
+    activa: true,
+    semanasMinimas: 8,     // en un bloque mas corto, el RPE pautado no sube solo
+    // [desde que semana, cuanto se suma al RPE de la primera]: 6,5 -> 7 -> 7,5 -> 8 en los basicos; 8 -> 8,5 -> 9 en el resto.
+    // tope: hasta donde sube (nunca baja lo que escribio el coach) · bajada: la semana en que bajan un escalon de repeticiones
+    basico: { rpe: [[4, 0.5], [7, 1], [10, 1.5]], tope: 8, bajada: 9 },
+    accesorio: { rpe: [[6, 0.5], [11, 1]], tope: 9 },
+    margen: 0.5,           // los grandes y los basicos avanzan hasta esto por encima de lo pautado esa semana…
+    techoBasico: 8.5,      // … y los basicos, nunca por encima de este RPE
+    granSaltoPct: 6,       // un salto de mas de este % de la primera serie: antes, una repeticion mas
+    muyLigeroPct: 20,      // por encima, el salto es demasiado para subir todas: de una en una
+    maxRepsGrande: 15,     // en los grandes no tiene sentido hacer mas
+    atasco: { semanas: 3, rpe: 9, pct: 10 }, // tres semanas con lo mismo a RPE 9 o mas: baja un 10 % y remonta
   },
   // Serie top + back-off y peaking en los básicos (decisiones de Pelayo del 5/11/2026, con sus datos delante; ver
   // topset.js). Top = la serie o series a la carga más alta; back-off = las demás.

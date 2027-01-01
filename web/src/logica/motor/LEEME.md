@@ -12,6 +12,7 @@ Diseño completo: «Programar según FBE: diseño detallado del motor» (documen
 | `reglas.js` | — | Reglas FBE, perfiles por nivel, herencia FBE → atleta → bloque → ejercicio, limpieza de reglas guardadas |
 | `lectura.js` | 1 | Diagnóstico de cada ejercicio (también serie a serie y top + back-off), datos raros y tendencia de 4 semanas |
 | `modelos.js` | 2 | Progresión serie a serie (el modelo de partida, con top + back-off y peaking en los básicos), doble progresión, triple progresión, lineal, solo repeticiones, «mantener» y «a mano» |
+| `progresion.js` | 2 | La progresión de los bloques serie a serie (1/1/2027): clases, saltos de kilos, plan del bloque y qué hace cada serie |
 | `topset.js` | 2 | Las cuentas de la serie top y del peaking: qué series son la top y qué kilos mantienen el esfuerzo con una repetición menos |
 | `semana.js` | 3 | Señales de descarga y sus cuatro tipos, vuelta tras un parón, mantenimiento |
 | `proponer.js` | 4 y 5 | Frenos, confianza, alternativas y `proponerSemana()` |
@@ -78,28 +79,47 @@ pautado, lo que hizo y la propuesta serie a serie (`seriesEnFilas`, `textoSerieF
   El acuerdo con lo programado baja del 69 % al 52 % en dirección: es esperable (38 de las 84 semanas se programaron con
   el motor anterior y las reglas nuevas cambian a propósito lo que Pelayo corregía).
 
-## La escalera entera en los accesorios (v0.379.4, 1/1/2027)
+## La progresión de los bloques serie a serie (v0.379.4, 1/1/2027)
 
-Por qué: los bloques de enero van serie a serie con una escalera (10, 12 y 15, con menos kilos en cada una) y la tabla de
-arriba miraba cada serie sola: al cabo de pocas semanas quedaba 8 con 55, 9 con 60 y 10 con 52,5. Ahora las series de una
-escalera progresan a la vez (`porEscalera`, en `modelos.js`; `porSerie.escalera: { hasta: 2, basicos: false }`):
+Reglas de Pelayo, del cuestionario del 1/1/2027. Viven en `progresion.js` (`progresar`) y `REGLAS_FBE.progresion`. Valen cuando
+la pauta va serie a serie (las repeticiones suben dos o más de la primera serie a la última: 10, 12 y 15) y solo con seguimiento:
+FBE Esencial sigue con la regla por RPE de arriba. Con una regla propia del ejercicio (rango, modelo), manda esa.
 
-- Es una escalera si las repeticiones no bajan de una serie a la siguiente, entre la primera y la última hay dos o más y los
-  kilos no suben (`escaleraDe`). Lo que escribió el coach es su base; se busca hacia atrás en las semanas anteriores mientras
-  sea la misma, movida. Si el coach escribe otra a mano, esa es la nueva base.
-- Una repetición más en cada serie y, cuando todas llevan `hasta` (2) más que su base, suben los kilos de todas y vuelven a la
-  base (en cargas altas, donde un salto pesa poco, bajan menos, y todas lo mismo).
-- Manda la serie más dura: ≤ 6,5 suben ya; 7-7,5 suben en pierna, en tirón con una más y en empuje con las dos; hasta 9 suben
-  al llegar a las dos; por encima de 9, igual; a RPE 10 y sin llegar, una menos en esa serie.
-- Ninguna se adelanta más de una repetición a las demás: la que va por delante espera.
-- Salto de más del 10 %: sigue sumando repeticiones hasta cuatro más, con «Subir carga» como alternativa.
-- No se aplica en los básicos (`basicos: false`), por tiempo, con regla o rango propio del ejercicio, en peaking ni en FBE
-  Esencial (`por_su_cuenta`), que siguen como estaban.
+**Las series van juntas.** Antes cada una se miraba sola: con 10, 12 y 15, la de 15 subía de kilos mientras la de 10 sumaba
+repeticiones y en pocas semanas no quedaba nada de lo programado. Se quitan la regla «a 8,5-9 suman solo las dos primeras» y las
+diferencias por músculo y por nivel.
 
-`primeraVez` (fila) y `semana.primera`: en la segunda semana de un bloque nada tiene historial y toda la confianza era baja, así
-que no venía nada marcado. `vieneMarcado` (`preparar.js`) lo tiene en cuenta en la hoja y en «Borradores de todos»
-(`datos/borradores-semana.js`), que propone y marca lo mismo que la hoja. Pruebas: `test/motor-escalera.test.mjs` y
-`test/borradores-semana.test.mjs`.
+| | Qué hace | Hasta qué RPE avanza |
+|---|---|---|
+| **Pequeño** (aislamiento, abdomen, tríceps, antebrazo, hombro posterior) | Una semana de repeticiones (11, 13 y 16) y a la siguiente, kilos y vuelta a 10, 12 y 15 | 1 punto sobre lo pautado (9; 9,5 si se pauta a 9) |
+| **Grande** (multiarticular; los fondos también) | Kilos y una repetición menos (7, 9 y 11); luego la recupera; luego kilos otra vez. Nunca más de 15 repeticiones | 0,5 sobre lo pautado |
+| **Básico** (los de la biblioteca y el que va a RPE 6,5 o menos la primera semana) | A RPE 7 o menos, kilos con las mismas repeticiones; por encima, como los grandes | 0,5 sobre lo pautado, con techo en 8,5 |
+
+- **Si le sobra** (un punto por debajo de lo pautado), kilos con las mismas repeticiones.
+- **Lo pautado sube con el bloque** (`planDe`; para 16 semanas, y en proporción con otra duración; con menos de 8, no): básicos,
+  6,5 · 7 · 7,5 · 8 desde las semanas 1, 4, 7 y 10; accesorios, 8 · 8,5 · 9 desde la 1, la 6 y la 11. Quien va más suave sube desde
+  lo suyo. Si el coach cambia un RPE a mano, el plan cuenta desde ahí.
+- **En la semana 9, los básicos bajan un escalón** (6, 8, 8 y 10 → 5, 6, 6 y 8), menos el hip thrust, con los kilos que tocan.
+- **Saltos** (`kilosSiguientes`): barra 2,5; prensa, hack, hip thrust y parecidos, 5 desde 100 kg y 10 desde 200; mancuernas de 2,5
+  en 2,5 (de 1 en 1 hasta 5 kg; de 2 en 2 si es lo que ha puesto); en una máquina, el salto que se le ve con cuatro pesos distintos
+  o más, y si no, 2,5. La regla del atleta o del ejercicio manda.
+- **Si el salto pesa mucho:** en los pequeños, entre el 10 y el 20 %, tres repeticiones de más antes de subir; con más del 20 %, a
+  las cuatro sube **una serie sola** y, cuando vuelve a las suyas, la siguiente. En los grandes con más del 6 % (mancuernas), una
+  repetición más antes y luego las que le salgan con los kilos nuevos (como mucho, tres menos).
+- **Si una serie se pasa de RPE** en un grande o un básico, suben las otras y esa repite (sin alejarse más de dos saltos). Con
+  mancuernas, no: todas a la vez, o una de 27,5 kg acaba entre dos de 22,5.
+- **RPE 10 sin llegar:** la primera semana, igual; dos seguidas, un salto menos. **Tres semanas clavado a RPE 9 o más:** un 10 %
+  menos y remonta. Cuenta el ejercicio entero si le pasa a la mitad de las series o más; si es una suelta, un salto menos en esa, que
+  luego remonta por su cuenta.
+- **Dominadas y fondos sin lastre:** a las dos de más, 2,5 kg. Asistidas: al revés, se quita ayuda.
+- Sin RPE, igual. El check-in flojo y las molestias solo avisan.
+
+«Sus repeticiones» son las que escribió el coach la última vez (`suyasDe`). Para saber qué escribió él y qué puso el motor se usa el
+registro de la semana (`propuesta_motor`; desde esta versión guarda también el RPE de cada serie, `rp`).
+
+En la segunda semana de un bloque no hay historial y todo saldría con confianza baja: `vieneMarcado` lo marca igual
+(`semana.primera`). Las reglas las usa también «Borradores de todos» (`datos/borradores-semana.js`), que propone y marca lo mismo que
+la hoja. Pruebas: `test/motor-progresion.test.mjs` y `test/borradores-semana.test.mjs`.
 
 ## Tercera pasada: descarga y peaking (v0.183, 18/11/2026)
 

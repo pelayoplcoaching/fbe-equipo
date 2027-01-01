@@ -570,7 +570,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
                 const compacta = claves.every((c) => plegado.has(c));
                 return <button class="btn btn-peq" aria-pressed={compacta ? 'true' : 'false'} title="Deja solo la fila de cada ejercicio (series, repeticiones, esfuerzo y kilos), para repasar la semana de un tirón" onClick={() => plegar(claves, !compacta)}><Icono n={compacta ? 'vista' : 'ojo'} /> {compacta ? 'Ver el detalle' : 'Vista compacta'}</button>;
               })()}
-              {conDatos && <button class="btn btn-peq cp-motor" onClick={() => setSugerir(true)}><Icono n="rayo" /> Cargas sugeridas</button>}
+              {/* (1/1/2027) donde va serie a serie, no: calcula con la doble progresión y propondría otros kilos que «Programar según FBE» */}
+              {conDatos && !sesiones.some((x) => (d.pautas[x.id] || []).some((p) => p.series_detalle?.length)) && <button class="btn btn-peq cp-motor" onClick={() => setSugerir(true)}><Icono n="rayo" /> Cargas sugeridas</button>}
               {paraFbe && <button class="btn btn-peq cp-motor" onClick={lanzarFbe}><Icono n="diana" /> {paraFbe.base.id === semana.id ? 'Programar la siguiente según FBE' : 'Programar según FBE'}</button>}
               <button class="btn btn-peq btn-icono btn-peligro cp-borrar-semana" aria-label={`Borrar semana ${semana.numero}`} onClick={() => setConfirmarBorrado({ tipo: 'semana', id: semana.id })}><Icono n="basura" /></button>
             </div>

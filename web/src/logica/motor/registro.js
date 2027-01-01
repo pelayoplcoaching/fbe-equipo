@@ -7,7 +7,7 @@
 // descarga, ni nada del check-in o de las molestias. Solo qué se propuso y qué se aplicó, en corto:
 //   { v: 1, en: '2026-11-05T21:00:00.000Z', base: '<id de la semana hecha>', tipo: 'normal', pk: 2,
 //     filas: [{ e: '<ejercicio>', p: '<pauta de destino>', t: 'subir', m: 'por_serie', c: 'alta', f: 'peaking', r: 1,
-//               d: 'aplicada' | 'alternativa' | 'no' | 'igual' | 'fuera', pr: <lo propuesto>, a: 'mantener', ap: <lo aplicado> }] }
+//               d: 'aplicada' | 'alternativa' | 'no' | 'igual' | 'fuera', pr: <lo propuesto>, rp: [RPE de cada serie aplicada], a: 'mantener', ap: <lo aplicado> }] }
 //   Una pauta en corto: { d: [[reps, kg], …] } si va serie a serie; si no, { s: series, r: [mín, máx], k: kg, b: % back-off }
 import { tieneDetalle } from '../calculos.js';
 import { tieneRegla } from './guardadas.js';
@@ -29,6 +29,8 @@ export function pautaCompacta(p) {
   if (tieneDetalle(p)) return { d: p.series_detalle.map((x) => [n(x.reps), n(x.kg)]) };
   return { s: n(p.series), r: [n(p.reps_min), n(p.reps_max)], k: n(p.carga_sugerida_kg), ...(n(p.backoff_pct) ? { b: n(p.backoff_pct) } : {}) };
 }
+// El RPE de cada serie propuesta (para saber después si el coach lo cambió a mano)
+const rpes = (p) => (tieneDetalle(p) ? p.series_detalle.map((x) => n(x.rpe ?? p.rpe_objetivo)) : [n(p?.rpe_objetivo)]);
 // El registro de una aplicación.
 //   vistas: las filas de la hoja [{ f: fila del motor, actual: pauta de destino o null, propuesta: la elegida, alternativa }]
 //   marcadas: Set de pauta_id (de la base) que se aplican · base: la semana hecha · semana: r.semana del motor
@@ -40,7 +42,7 @@ export function registroDePropuesta({ vistas = [], marcadas = new Set(), base = 
     const marcada = marcadas.has(f.pauta_id);
     const d = !actual ? 'fuera' : alternativa ? (marcada || alternativa.id === 'mantener' ? 'alternativa' : 'no') : !proponia ? 'igual' : marcada ? 'aplicada' : 'no';
     return { e: f.ejercicio_id, p: actual?.id ?? null, t: f.tipo, m: f.modelo, c: f.confianza, ...(f.fase === 'peaking' ? { f: 'peaking' } : {}), ...(tieneRegla(guardadas, f.ejercicio_id) ? { r: 1 } : {}),
-      d, pr: pautaCompacta(f.propuesta), ...(d === 'alternativa' ? { a: alternativa.id, ap: pautaCompacta(propuesta) } : {}) };
+      d, pr: pautaCompacta(f.propuesta), ...(d === 'aplicada' || d === 'alternativa' ? { rp: rpes(d === 'alternativa' ? propuesta : f.propuesta) } : {}), ...(d === 'alternativa' ? { a: alternativa.id, ap: pautaCompacta(propuesta) } : {}) };
   });
   return { v: VERSION_REGISTRO, en: new Date(ahora).toISOString(), base: base?.id ?? null, tipo: descarga ? 'descarga' : semana.tipo || 'normal', ...(semana.peaking ? { pk: semana.peaking } : {}), filas };
 }

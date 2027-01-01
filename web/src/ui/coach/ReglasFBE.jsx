@@ -54,7 +54,7 @@ export function ReglasAtleta({ nombre, nivel, guardadas, ocupado, alGuardar }) {
       </div>
       {!abierto ? <p class="mini secundario">{resumenGuardadas(guardadas)}{hayGuardadas(guardadas) ? '.' : ` (${dePartida.toLowerCase()}): progresión serie a serie.`}</p> : (
         <div class="pila">
-          <p class="mini secundario">Lo que cambia la propuesta ahora: el perfil, las mancuernas de su gimnasio y los rangos. Con la regla por RPE, «Suma una repetición hasta», «Al llegar al tope», la serie top y la casilla de la descarga ya no hacen nada (la descarga solo sale cuando pones ese foco en la semana).</p>
+          <p class="mini secundario">Lo que cambia la propuesta ahora: el perfil y las mancuernas de su gimnasio; los rangos, solo en lo que no va serie a serie (10, 12 y 15). «Suma una repetición hasta», «Al llegar al tope», la serie top y la casilla de la descarga ya no hacen nada (la descarga solo sale cuando pones ese foco en la semana).</p>
           <div class="campo">
             <label for="fbe-perfil">Perfil</label>
             <select id="fbe-perfil" class="selector" value={f.perfil} onChange={(e) => setF({ ...f, perfil: e.currentTarget.value })}>
@@ -66,10 +66,10 @@ export function ReglasAtleta({ nombre, nivel, guardadas, ocupado, alGuardar }) {
           <div class="campo">
             <label for="fbe-mancuernas">Mancuernas de su gimnasio</label>
             <select id="fbe-mancuernas" class="selector" value={f.mancuernas} onChange={(e) => setF({ ...f, mancuernas: e.currentTarget.value })}>
-              <option value="">Suben de 2,5 en 2,5 kg (de partida)</option>
+              <option value="">Lo mira la app en lo que ha puesto (si no, 2,5)</option>
               {VALORES_MANCUERNAS.map((v) => <option key={v} value={String(v)}>Suben de {v} en {v} kg</option>)}
             </select>
-            <span class="ayuda">Vale para todos sus ejercicios con mancuernas. En lo demás, la carga sube de 2,5 en 2,5 kg salvo que le pongas otro salto a un ejercicio, en su fila.</span>
+            <span class="ayuda">Vale para todos sus ejercicios con mancuernas; hasta 5 kg, de 1 en 1. En lo demás, 2,5 kg (5 o 10 en prensa, hack e hip thrust con mucho peso, y en una máquina, el salto que se le ve), salvo que le pongas otro en su fila.</span>
           </div>
           <div class="campo">
             <label for="fbe-rpe">Suma una repetición hasta</label>

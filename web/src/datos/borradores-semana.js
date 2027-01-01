@@ -6,6 +6,7 @@
 import { lunesDe, sumarDias } from '../logica/fechas.js';
 import { pausaVigente } from '../logica/pausas.js';
 import { diasSemanaValido } from '../logica/semana-natural.js';
+import { pesosPorEjercicio } from './pesos-atleta.js';
 import { AJUSTE_COPIA, semanasDelAtleta, estadoDe, deLaBase, contar, queMirar } from '../logica/borradores-semana.js';
 import { propuestaPara, vistasDe, vieneMarcado, diferencias, cambiosDePropuesta, registroDePropuesta, leerGuardadas, notaDeSemana, claseParaNota } from '../logica/motor/index.js';
 
@@ -51,7 +52,7 @@ const enTandas = async (xs, n, fn) => { for (let i = 0; i < xs.length; i += n) a
 
 // Prepara el borrador de uno. nota: escribirle también la de la semana (solo si no tiene). Devuelve { estado: 'borrador' | 'tuya' | …,
 // numero, cuenta, mirar, nota }; si la base falla, lanza (y se puede repetir)
-export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercicios, nota = false, forzar = false } = {}) {
+export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercicios, nota = false } = {}) {
   const atletaId = fila.atleta_id;
   const [[atleta], privadas] = await Promise.all([b.select('atletas', { eq: { id: atletaId } }), api.notasDeEjercicio(atletaId).catch(() => ({}))]);
   const fijos = new Set(Object.entries(privadas).filter(([, x]) => x?.fijado).map(([id]) => id));
@@ -61,7 +62,8 @@ export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercic
   const seguir = antes.copia ? deLaBase({ base, sesiones: d.sesiones, hoy }) : antes;
   // (publicada entretanto, desde otro aparato: no se toca)
   if (dest0?.programacion === 'programada') return { estado: 'publicada', numero: dest0.numero };
-  if (seguir.estado !== 'por_preparar' && !(forzar && seguir.estado === 'sin_terminar' && seguir.hechas > 0)) return { numero: dest0?.numero ?? null, ...seguir };
+  // (sin acabar la semana no hay borrador: lo decidió Pelayo el 1/1/2027)
+  if (seguir.estado !== 'por_preparar') return { numero: dest0?.numero ?? null, ...seguir };
 
   const yaTenia = !!antes.copia;
   let destino = dest0;
@@ -71,12 +73,13 @@ export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercic
     destino = d.semanas.find((w) => w.id === dest0.id);
   }
   const desde = sumarDias(base.fecha_inicio, -7);
-  const [checkins, molestias] = await Promise.all([
+  const [checkins, molestias, pesos] = await Promise.all([
     b.select('checkins', { eq: { atleta_id: atletaId }, in: { semana_inicio: [desde, base.fecha_inicio] } }).catch(() => []),
     b.select('molestias', { eq: { atleta_id: atletaId, semana_inicio: base.fecha_inicio } }).catch(() => []),
+    pesosPorEjercicio(b, atletaId).catch(() => ({})),
   ]);
   const guardadas = leerGuardadas(atleta?.reglas_motor ?? null);
-  const { r, entrada, dest, pares } = propuestaPara({ d, base: d.semanas.find((w) => w.id === base.id), destino, ejercicios, atleta, guardadas, checkins, molestias, hoy });
+  const { r, entrada, dest, pares } = propuestaPara({ d, base: d.semanas.find((w) => w.id === base.id), destino, ejercicios, atleta, guardadas, checkins, molestias, pesos, hoy });
   const vistas = vistasDe(r.filas, pares);
   // Si la semana ya tenía ejercicios, solo se sigue si es la copia tal cual (o con parte de esta misma propuesta, de un intento
   // que se cortó): con una sola cosa tuya, no se toca nada
@@ -97,7 +100,7 @@ export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercic
   return {
     estado: 'borrador', numero: destino.numero, nota: textoNota,
     cuenta: contar(vistas.filter((v) => v.actual).map((v) => ({ tipo: v.f.tipo, aplicada: puestas.includes(v) }))),
-    mirar: queMirar({ r, vistas, marcadas, fijos, checkin: checkins.some((c) => c.semana_inicio === base.fecha_inicio), hechas: seguir.hechas, total: seguir.total }),
+    mirar: queMirar({ r, vistas, marcadas, fijos, checkin: checkins.find((c) => c.semana_inicio === base.fecha_inicio) || null, hechas: seguir.hechas, total: seguir.total }),
   };
 }
 
@@ -109,7 +112,7 @@ export async function prepararTodos(ctx, filas, { hoy, nota = false, alAvanzar =
     if (parar()) break;
     let res = null;
     for (let intento = 0; intento < 2 && !res; intento++) {
-      try { res = await prepararBorrador(ctx, f, { hoy, ejercicios, nota, forzar: !!f.forzar }); } catch (e) {
+      try { res = await prepararBorrador(ctx, f, { hoy, ejercicios, nota }); } catch (e) {
         if (e?.sinConexion || intento) res = { estado: 'error', error: e?.sinConexion ? 'Sin conexión' : e?.message || 'No se ha podido preparar', sinConexion: !!e?.sinConexion };
       }
     }

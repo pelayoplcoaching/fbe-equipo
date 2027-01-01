@@ -67,7 +67,7 @@ export async function probarBorradoresTodos({ navegador, check, base = 'http://l
     await p.locator('.rev-borrador').first().waitFor();
     check(/^Borradores del \d/.test((await caja.locator('h2').innerText()).trim()) && /Nadie ve nada hasta que la publiques tú/.test(await caja.innerText()), 'dice de qué semana son y que nadie ve nada hasta publicarla');
     const fila = (re) => p.locator('.rev-borrador', { hasText: re });
-    check(/Lleva \d de \d sesiones/.test(await fila(/Rubén/).innerText()) && await fila(/Rubén/).getByRole('button', { name: /Prepararlo ya/ }).count() === 1, 'a quien no ha terminado la semana no se le prepara solo');
+    check(/Aún no ha acabado: lleva \d de \d sesiones/.test(await fila(/Rubén/).innerText()) && await fila(/Rubén/).getByRole('button').count() === 0, 'a quien no ha terminado la semana no se le prepara');
     await limpio('borradores');
     await caja.getByRole('checkbox').check();
     await caja.locator('[data-preparar-todos]').click();

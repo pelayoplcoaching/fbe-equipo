@@ -99,7 +99,7 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
     // (el historial puede venir por pauta —lo más fino: mismo hueco de la semana— o por ejercicio)
     const normales = (historial[p.id] || historial[p.ejercicio_id] || []).filter((h) => h?.pauta && h.foco !== 'descarga');
     // Tras una descarga se parte de la última semana normal, no de la de descarga
-    const base = retoma ? normales[normales.length - 1] || null : { pauta: p, series: series[p.id] || [], malDia: esMalDia(sesionDe[p.sesion_id]) };
+    const base = retoma ? normales[normales.length - 1] || null : { pauta: p, series: series[p.id] || [], malDia: esMalDia(sesionDe[p.sesion_id]), numero: contexto.numero ?? null, ...(contexto.escrito?.[p.id] || {}) };
     const previas = retoma ? normales.slice(0, -1) : normales;
     const lecturas = previas.map((h) => leerEjercicio({ pauta: h.pauta, series: h.series || [], nombre, reglas: R, malDia: !!h.malDia }));
     const previa = lecturas[lecturas.length - 1] || null;
@@ -155,7 +155,8 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
       const todasLasSeries = [...previas.map((h) => Number(h.pauta.series) || 0), Number(pautaBase.series) || 0].filter((x) => x > 0);
       const seriesMin = R.triple.seriesMin ?? (todasLasSeries.length ? Math.min(...todasLasSeries) : null);
       const seriesMax = R.triple.seriesMax ?? (seriesMin != null ? seriesMin + R.triple.seriesExtra : null);
-      r = MODELO[modelo](l, pautaBase, { nombre, reglas: R, previa, fallosPrevios, bajadasPrevias, seriesMin, seriesMax, ejercicio: ej, nivel: atleta.nivel ?? null, pautasPrevias: previas.map((h) => h.pauta),
+      r = MODELO[modelo](l, pautaBase, { nombre, reglas: R, previa, fallosPrevios, bajadasPrevias, seriesMin, seriesMax, ejercicio: ej, nivel: atleta.nivel ?? null, historial: previas, topPedido: modelo === 'top_set',
+        bloque: { semana: contexto.semana ?? null, semanas: contexto.semanas ?? null, numero: base.numero ?? null, delCoach: base.delCoach, rpeDelCoach: base.rpeDelCoach, pesos: contexto.pesos?.[p.ejercicio_id] || [] },
         peaking: pico, topSet: modelo === 'top_set' || (modelo === 'por_serie' && R.topSet.detectar && esBasico(ej)), ...(porSuCuenta ? { porSuCuenta } : {}) });
       if (retoma) { r = { ...r, motivo: `Tras la descarga, sigue desde la última semana normal. ${r.motivo}` }; frenos.push({ id: 'tras_descarga', texto: 'Tras una descarga' }); }
       if (pendiente) r = { ...r, avisos: [...r.avisos, `El modelo «${NOMBRE_MODELO[pedido]}» aún no está disponible: se usa «${NOMBRE_MODELO[modelo]}»`] };
@@ -189,7 +190,7 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
     }
     const avisos = [...r.avisos.map((texto) => ({ tipo: 'modelo', texto })),
       ...molestias.filter((m) => cargaZona(m.zona, ej)).map((m) => ({ tipo: 'molestia', zona: m.zona, intensidad: Number(m.intensidad), texto: `Molestia ${NIVEL_MOLESTIA[Number(m.intensidad)] || ''} en ${(NOMBRE_ZONA[m.zona] || m.zona).toLowerCase()}`.replace('  ', ' ') }))];
-    if (r.escalera) fila.regla.escalera = [...r.escalera];
+    if (r.progresion) fila.progresion = r.progresion;
     return { ...fila, _l: l, _r: r, _R: R, _p: p, _previa: previa, _pendiente: pendiente, _sinHistorial: !previas.length && !retoma, frenos, avisos };
   });
 

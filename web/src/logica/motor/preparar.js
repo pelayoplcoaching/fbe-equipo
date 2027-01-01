@@ -6,9 +6,9 @@ import { proponerSemana } from './proponer.js';
 import { paraElMotor } from './guardadas.js';
 
 // pico: null, lo que diga el foco de la semana de destino; true o false, probar con peaking o sin él
-export function propuestaPara({ d, base, destino, ejercicios = {}, atleta = {}, guardadas = null, checkins = [], molestias = [], pico = null, hoy }) {
+export function propuestaPara({ d, base, destino, ejercicios = {}, atleta = {}, guardadas = null, checkins = [], molestias = [], pesos = {}, pico = null, hoy }) {
   const suyas = paraElMotor(guardadas);
-  const leida = entradaDesdeBloque({ d, base, destino, ejercicios, reglas: suyas.reglas, checkins, molestias, ...(hoy ? { hoy } : {}),
+  const leida = entradaDesdeBloque({ d, base, destino, ejercicios, reglas: suyas.reglas, checkins, molestias, pesos, ...(hoy ? { hoy } : {}),
     atleta: { nivel: atleta?.nivel ?? null, perfil: suyas.perfil, volumen_objetivo: atleta?.volumen_objetivo ?? null, modalidad: atleta?.modalidad ?? null } });
   const foco = leida.contexto.focoSiguiente, conPico = pico ?? foco === 'peaking';
   const entrada = { ...leida, contexto: { ...leida.contexto, focoSiguiente: conPico ? (foco === 'descarga' ? foco : 'peaking') : foco === 'peaking' ? null : foco } };

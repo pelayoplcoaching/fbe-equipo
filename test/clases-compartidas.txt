@@ -154,7 +154,7 @@ banda-conexion: ambas-a.css capitulos.css diseno.css estilos.css pulido.css
 banda-demo: capitulos.css estilos.css
 barra: belleza.css diseno.css estilos.css progreso-visual.css
 barra-dia: belleza.css diseno.css estilos.css visual.css
-barra-editor: coach-programar.css estilos.css
+barra-editor: coach-programar.css estilos.css revision.css
 barra-equipo: comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 barra-fila: estilos.css progreso-visual.css vista-c.css
 barra-flota: ambas-a.css capitulos.css comunidad-medida.css
@@ -1250,7 +1250,7 @@ semana-habito: diseno.css estilos.css
 semana-mini: estilos.css progreso-visual.css
 semana-pill: coach-revisar.css diseno.css
 semana-resumen: belleza-c.css capitulos.css diseno.css estilos.css
-semanas-tabs: coach-programar.css diseno.css estilos.css pulido.css
+semanas-tabs: coach-programar.css diseno.css estilos.css pulido.css revision.css
 separa: ambas-b.css capitulos.css coach-programar.css coach-revisar.css comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css estrecho.css personal.css recetario-equipo.css
 serie: ambas-b.css diseno.css estilos.css serie.css sesion-bella-a.css
 serie-backoff: diseno.css estilos.css

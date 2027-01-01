@@ -5,9 +5,10 @@ import { crearBackendMemoria } from '../web/src/datos/backend-memoria.js';
 import { semillaDemo } from '../web/src/datos/semilla-demo.js';
 import { crearApi } from '../web/src/datos/api.js';
 import { leerBorradores, prepararBorrador, prepararTodos } from '../web/src/datos/borradores-semana.js';
-import { semanasDelAtleta, textoCuenta, contar } from '../web/src/logica/borradores-semana.js';
+import { semanasDelAtleta, textoCuenta, contar, queMirar } from '../web/src/logica/borradores-semana.js';
 import { propuestaPara, vieneMarcado, vistasDe, leerRegistro } from '../web/src/logica/motor/index.js';
 import { sumarDias } from '../web/src/logica/fechas.js';
+import { pesosPorEjercicio } from '../web/src/datos/pesos-atleta.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -66,7 +67,7 @@ const F = Object.fromEntries(Object.entries(A).map(([k, a]) => [k, filas.find((x
   check(F.nuevo.estado === 'bloque_nuevo' && F.nuevo.bloque_id === bn.id, 'con un bloque nuevo en borrador para ese lunes, se abre ese');
   const lunes = (await leerBorradores(ctx, PROX)).find((x) => x.atleta_id === A.a_medias.id);
   check(lunes.falta === 'esta' && lunes.estado === 'por_preparar' && lunes.objetivo === PROX, 'el lunes, la semana ya ha acabado: se le prepara con lo que hizo');
-  check((await leerBorradores(ctx, PROX)).find((x) => x.atleta_id === A.nada.id).estado === 'nada_hecho' && (await prepararBorrador(ctx, F.nada, { hoy: SAB, ejercicios: {}, forzar: true })).estado === 'sin_terminar', 'quien no hizo nada, ni pidiéndolo: no hay de dónde partir');
+  check((await leerBorradores(ctx, PROX)).find((x) => x.atleta_id === A.nada.id).estado === 'nada_hecho' && (await prepararBorrador(ctx, F.nada, { hoy: SAB, ejercicios: {} })).estado === 'sin_terminar', 'quien no hizo nada: no hay de dónde partir');
   check((await leerBorradores(ctx, '2027-01-15')).find((x) => x.atleta_id === A.ana.id).estado === 'esta_vacia', 'un viernes, sin publicar la que corre: no se prepara la de después a ciegas');
   const w = semanasDelAtleta({ semanas: A.ana.ws, falta: 'siguiente', hoy: SAB });
   check(w.base.numero === 1 && w.destino.numero === 2, 'se parte de la 1 y se prepara la 2');
@@ -107,14 +108,14 @@ console.log('Lo que no se pisa');
   const c = await prepararBorrador(ctx, F.copia, { hoy: SAB, ejercicios, nota: true });
   const sc = (await bd.select('semanas', { eq: { id: A.copia.ws[1].id } }))[0];
   check(c.estado === 'borrador' && (await pautasDe(A.copia.ws[1])).length === 3, 'una copia sin tocar, sí: y no se duplica');
-  check(/^Esta semana subes kilos en /.test(sc.nota_coach) && sc.nota_coach === c.nota && sc.programacion === 'en_programacion', `con la nota, si se pide [${sc.nota_coach}]`);
+  check(/^Esta semana subes kilos en /.test(sc.nota_coach) && !/\.\./.test(sc.nota_coach) && sc.nota_coach === c.nota && sc.programacion === 'en_programacion', `con la nota, si se pide [${sc.nota_coach}]`);
   const ya = await prepararBorrador(ctx, F.copia, { hoy: SAB, ejercicios });
   check(ya.estado === 'borrador' && ya.mirar === undefined && (await leerBorradores(ctx, SAB)).find((x) => x.atleta_id === A.copia.id).estado === 'borrador', 'repetir no cambia un borrador hecho');
   await api.publicarSemana(A.copia.ws[1].id, true);
   check((await prepararBorrador(ctx, F.copia, { hoy: SAB, ejercicios })).estado === 'publicada' && !(await leerBorradores(ctx, SAB)).some((x) => x.atleta_id === A.copia.id), 'y una vez publicada, ya no sale ni se toca');
   check((await prepararBorrador(ctx, F.a_medias, { hoy: SAB, ejercicios })).estado === 'sin_terminar' && (await pautasDe(A.a_medias.ws[1])).length === 0, 'a quien no ha terminado no se le crea nada');
-  const ma = await prepararBorrador(ctx, F.a_medias, { hoy: SAB, ejercicios, forzar: true });
-  check(ma.estado === 'borrador' && ma.mirar.some((t) => /1 de 2|a medias/.test(t)), `salvo que se pida, y entonces lo dice [${ma.mirar.join(' · ')}]`);
+  await prepararTodos(ctx, [F.a_medias], { hoy: SAB });
+  check((await pautasDe(A.a_medias.ws[1])).length === 0, 'ni con el botón de todos: hasta que no acabe la semana 1, no hay borrador de la 2');
 }
 
 console.log('Si algo falla');
@@ -140,6 +141,13 @@ console.log('Si algo falla');
   check(n === 1, 'se puede parar');
   const pub = await bd.select('semanas', { eq: { numero: 2, programacion: 'programada' } });
   check(pub.filter((w) => Object.values(A).some((a) => a.ws.some((x) => x.id === w.id))).length === 2, 'y en todo esto no se ha publicado ni una semana (solo las dos que publicó el coach)');
+}
+{
+  const v = (id, tipo, marca) => ({ f: { pauta_id: id, tipo, motivo: '', progresion: marca ? { marca } : null }, cambia: true, actual: { ejercicio_id: id } });
+  const r = { semana: { tipo: 'normal' }, descarga: {} }, vs = [v('a', 'bajar', 'atasco'), v('b', 'bajar', 'baja_salto'), v('c', 'tope')], marcadas = new Set(['a', 'b', 'c']);
+  check(igual(queMirar({ r, vistas: vs, marcadas, checkin: { energia: 2, recuperacion: 4 }, hechas: 4, total: 4 }), ['Energía o recuperación baja', '1 atascado: baja un 10 %', '1 baja un salto', '1 sin peso siguiente']), 'lo que conviene mirar: quién baja de carga, quién no tiene peso siguiente y si llega flojo');
+  const ps = await pesosPorEjercicio(bd, A.ana.id);
+  check(igual([...ps[ext.id]].sort((a, b) => a - b), [50, 55, 60]) && igual([...ps[sen.id]].sort((a, b) => a - b), [70, 72.5, 80]), 'los pesos que ha puesto en cada ejercicio, para saber el salto de su máquina');
 }
 check(textoCuenta({ kilos: 6, reps: 9, series: 0, baja: 0, igual: 2 }) === 'Más kilos en 6, más repeticiones en 9 e igual en 2' && textoCuenta({ kilos: 1, reps: 0, series: 0, baja: 1, igual: 0 }) === 'Más kilos en 1 y menos carga en 1' && textoCuenta(contar([])) === 'Sin ejercicios de fuerza', 'lo que cambia, en una frase');
 

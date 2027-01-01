@@ -14,10 +14,10 @@ import { modoCarga } from '../nivel.js';
 import { saltoDe, objetivoReserva, SIN_DATOS } from './lectura.js';
 import { esBasico, movimientoDe, REGLAS_FBE } from './reglas.js';
 import { estructuraTop, topPeaking } from './topset.js';
+import { CAMPOS, campos } from './campos.js';
+import { progresar } from './progresion.js';
 
-export const CAMPOS = ['series', 'reps_min', 'reps_max', 'rir_objetivo', 'rpe_objetivo', 'carga_sugerida_kg', 'backoff_pct', 'series_detalle'];
-// Los campos de una pauta que el motor puede tocar, copiados (el detalle, serie a serie)
-export const campos = (p) => Object.fromEntries(CAMPOS.map((c) => [c, c === 'series_detalle' && Array.isArray(p[c]) ? p[c].map((x) => ({ ...x })) : p[c] ?? null]));
+export { CAMPOS, campos };
 
 const dos = (x) => Math.round(x * 100) / 100;
 const kilos = (x) => `${num(x, 2)} kg`;
@@ -365,9 +365,11 @@ export function porSerie(l, pauta, ctx) {
     const kg = Number(h.kg) > 0 ? Number(h.kg) : 0, reserva = enReserva(h);
     return { kg, reps: Number(h.reps), rpe: reserva == null ? null : 10 - reserva, mueveKg: porRpe ? kg > 0 : o.kg != null && kg > 0 && !laEligeEl };
   });
-  // (1/1/2027) un accesorio en escalera progresa entero, no cada serie por su cuenta
-  const base = porRpe && !psc && !pico && !ejercicio?.por_tiempo && R.escalera && (!basico || R.escalera.basicos) && !Array.isArray(R.rango) ? escaleraDe(pauta, ctx.pautasPrevias) : null;
-  if (base) return porEscalera(l, pauta, ctx, { base, datos });
+  // (1/1/2027) un ejercicio programado serie a serie (10, 12 y 15) avanza entero, con las reglas de progresion.js
+  if (porRpe && !psc && !pico && !ejercicio?.por_tiempo && detalle && reglas.progresion?.activa && !Array.isArray(R.rango) && !ctx.topPedido) {
+    const r = progresar({ pauta, hechas: l.hechas, previas: ctx.historial || [], ejercicio, reglas, ...(ctx.bloque || {}) });
+    if (r) return r;
+  }
   // Top y back-off: la top es la serie (o series) a la carga más alta; se mira lo que movió y, si falta, lo pautado
   const est = pico || ctx.topSet ? estructuraTop(objetivos.map((o, i) => (datos[i]?.kg > 0 ? datos[i].kg : o.kg ?? null))) : null;
   // La serie top fuera del peaking (la primera, la más pesada): puede llevar su rango y su RPE propios (topSet.rango, topSet.rpeSube)
@@ -556,106 +558,6 @@ export function porSerie(l, pauta, ctx) {
     ...(usados.size ? { frenos: [...usados].map((id) => ({ id, texto: FRENO_POR_SU_CUENTA[id] })) } : {}) };
 }
 
-// ---------- La escalera entera (1/1/2027, decisión de Pelayo) ----------
-// Un accesorio programado en escalera (10, 12 y 15, con menos kilos en cada serie) lleva su última serie en el tope del
-// rango. Con cada serie por su cuenta, esa subía de kilos cada semana y las primeras solo sumaban repeticiones: a las ocho
-// semanas las tres eran casi iguales. Ahora van juntas: una repetición más en cada una y, cuando todas llevan `hasta` por
-// encima de las suyas, suben los kilos de todas. Ninguna se adelanta más de una repetición a la que va más atrás.
-//
-// Las repeticiones «suyas» (la base) no se guardan en ningún sitio: salen de las semanas anteriores del bloque. Se va
-// hacia atrás mientras la pauta sea la misma escalera desplazada y, de ese tramo, vale lo más bajo de cada serie. Si el
-// coach escribe otra escalera a mano, esa es la nueva base.
-const repsDe = (pauta) => (tieneDetalle(pauta) ? pauta.series_detalle.map((x) => (x.reps == null ? NaN : Number(x.reps))) : []);
-// Escalera: cada serie con las mismas repeticiones que la anterior o más, y al menos dos de diferencia de la primera a la
-// última. Mientras progresa, alguna puede ir una por delante (`casi`): eso no la deshace
-const enEscalera = (reps, casi = false) => reps.length >= 2 && reps.every((x) => x > 0) && reps.every((x, i) => i === 0 || x >= reps[i - 1] - (casi ? 1 : 0)) && reps[reps.length - 1] - reps[0] >= (casi ? 1 : 2);
-export function escaleraDe(pauta, previas = []) {
-  const reps = repsDe(pauta);
-  if (!enEscalera(reps, true)) return null;
-  const kgs = pauta.series_detalle.map((x) => x.kg).filter((x) => x != null).map(Number);
-  if (kgs.length && kgs[kgs.length - 1] > kgs[0]) return null;   // pirámide hacia arriba: no es esto
-  const base = [...reps];
-  for (let i = (previas || []).length - 1; i >= 0; i--) {
-    const suyas = repsDe(previas[i]);
-    if (suyas.length !== reps.length || !enEscalera(suyas, true)) break;
-    const dif = suyas.map((x, k) => x - reps[k]);
-    if (Math.max(...dif) - Math.min(...dif) > 2) break;
-    suyas.forEach((x, k) => { base[k] = Math.min(base[k], x); });
-  }
-  return enEscalera(base) ? base : null;
-}
-const lista = (reps) => reps.join(' \u00b7 ');
-function porEscalera(l, pauta, ctx, { base, datos }) {
-  const { reglas, nombre = '', ejercicio = null, nivel = null } = ctx;
-  const R = reglas.porSerie, hasta = R.escalera.hasta, n = base.length, pautado = pauta.series_detalle;
-  const hechas = datos.map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
-  const conRpe = hechas.filter((i) => datos[i].rpe != null);
-  // Igual: lo que hizo si cumplió lo pautado; si no, lo pautado
-  const igual = (i) => {
-    const o = pautado[i], x = datos[i];
-    if (!x || (o.reps != null && x.reps < Number(o.reps)) || (o.kg != null && x.kg < Number(o.kg) - 0.001)) return { ...o };
-    return { ...o, ...(x.kg > 0 ? { kg: x.kg } : {}), reps: x.reps };
-  };
-  const cerrar = (tipo, d, motivo, { avisos = [], alternativas = [] } = {}) => {
-    const sinCambios = JSON.stringify(limpiarDetalle(d)) === JSON.stringify(limpiarDetalle(pautado));
-    return { tipo: sinCambios && tipo !== 'tope' ? 'mantener' : tipo, propuesta: sinCambios ? campos(pauta) : conDetalle({ ...pauta, backoff_pct: null }, d), motivo, orientativa: null, escalera: base,
-      alternativas: [...alternativas, ...(sinCambios ? [] : [alt('mantener', 'Mantener', desdeLoHecho(l, pauta, ctx))])], avisos };
-  };
-  // Sin RPE en la mitad de las series o más: se queda igual (decisión del 18/11/2026). En las que falte, vale el más duro
-  if (conRpe.length * 2 <= n) return cerrar('mantener', pautado.map((_, i) => igual(i)), conRpe.length ? 'Falta el RPE en la mitad de las series: igual' : 'Sin RPE apuntado: igual');
-  const dura = Math.max(...conRpe.map((i) => datos[i].rpe)), rpeDe = (i) => datos[i].rpe ?? dura;
-  const k = datos.map((x, i) => (x ? x.reps : Number(pautado[i].reps)) - base[i]);
-  const atras = Math.min(...k), completa = hechas.length === n, mueve = completa && datos.every((x) => x.kg > 0);
-  const pasos = datos.map((x) => (x?.kg > 0 ? saltoDe(nombre, x.kg, reglas) : 0));
-  const pesaMucho = datos.some((x, i) => x?.kg > 0 && (pasos[i] / x.kg) * 100 > R.cargaBajaPct);
-  const movimiento = movimientoDe(ejercicio);
-  // ¿Suben los kilos? Las mismas puertas que la regla por RPE, mirando la serie más dura y la que va más atrás
-  const puerta = dura <= 6.5 ? 0 : dura <= 7.5 ? (movimiento === 'pierna' ? 0 : movimiento === 'empuje' ? hasta : hasta / 2) : hasta;
-  // Las repeticiones de más que quedan, las mismas en todas, con un salto más y el esfuerzo en rpeObjetivo (el novato, una menos)
-  const quedan = mueve ? Math.min(...datos.map((x, i) => {
-    const rm = x.kg * (1 + (x.reps + (10 - rpeDe(i))) / 30);
-    return Math.round(30 * (rm / dos(x.kg + pasos[i]) - 1) - (10 - R.rpeObjetivo)) - (nivel === 'novato' ? 1 : 0) - base[i];
-  })) : 0;
-  // Un básico sube en cuanto con los kilos nuevos le siguen saliendo las suyas, sin esperar a sumar repeticiones
-  const toca = mueve && dura <= 9 && (atras >= puerta || (esBasico(ejercicio) && dura <= 8 && atras >= 0)) && (!esBasico(ejercicio) || dura <= 6.5 || atras >= hasta || quedan >= 0);
-  const techo = !mueve || pesaMucho ? hasta + R.sobreTope : hasta;
-  const ligera = toca && pesaMucho && atras < techo && !ctx.subirLigera;
-  const conSubir = ligera ? { alternativas: [alt('subir_carga', 'Subir carga', porEscalera(l, pauta, { ...ctx, subirLigera: true }, { base, datos }).propuesta)] } : {};
-  if (toca && !ligera) {
-    // Con los kilos nuevos, las repeticiones que dejan el esfuerzo en rpeObjetivo, las mismas de más en todas: con un salto
-    // que pesa, vuelve a las suyas; en una prensa de 200 kg, baja menos. A RPE 9, a las suyas. El novato, una menos
-    const kg2 = datos.map((x, i) => dos(x.kg + pasos[i]));
-    const de = dura >= 9 ? 0 : Math.max(0, Math.min(atras, quedan));
-    const reps = base.map((b) => b + de), salto = Math.max(...pasos);
-    const baja = reps.some((x, i) => x < datos[i].reps);
-    return cerrar('subir', pautado.map((o, i) => ({ ...o, kg: kg2[i], reps: reps[i] })),
-      `Las ${n} series a la vez: suben ${kilos(salto)} ${baja ? `y ${de ? 'bajan' : 'vuelven'} a ${lista(reps)}` : 'con las mismas repeticiones'}`);
-  }
-  // No suben: una repetición más en las que van más atrás (todas, si van a la par)
-  let duras = 0;
-  const acciones = [], d = pautado.map((o, i) => {
-    const x = datos[i];
-    if (!x) { acciones.push('falta'); return { ...o }; }
-    const con = (reps) => ({ ...o, ...(x.kg > 0 ? { kg: x.kg } : {}), reps });
-    const rpe = rpeDe(i);
-    if (rpe >= 10 && o.reps != null && x.reps < Number(o.reps)) { acciones.push('menos'); return con(Math.max(1, x.reps - 1)); }
-    if (rpe > 9) { acciones.push('igual'); return igual(i); }
-    if (k[i] > atras && k[i] >= 0) { acciones.push('espera'); return con(x.reps); }
-    if (k[i] >= techo) { acciones.push(mueve ? 'igual' : 'tope'); return con(x.reps); }
-    if (rpe >= R.soloPrimeraDesde && duras++ >= R.cuantasDuras) { acciones.push('espera_rep'); return con(x.reps); }
-    acciones.push('rep'); return con(x.reps + 1);
-  });
-  const TEXTO = { falta: 'sin hacer, igual', menos: 'a RPE 10 y sin llegar a lo pautado, una repetición menos', igual: 'igual (RPE por encima de 9)', espera: 'espera a que la alcancen las demás',
-    tope: 'ya va muy por encima: le toca más carga', espera_rep: `a RPE ${num(R.soloPrimeraDesde)} o más, espera a las ${R.cuantasDuras} primeras`, rep: 'una repetición más' };
-  const grupos = [];
-  acciones.forEach((a, i) => { const g = grupos.find((x) => x.a === a); if (g) g.ns.push(i + 1); else grupos.push({ a, ns: [i + 1] }); });
-  const todas = grupos.length === 1 ? grupos[0].a : null;
-  const meta = mueve && todas === 'rep' ? ` (kilos, al llegar a ${lista(base.map((b) => b + techo))})` : '';
-  const texto = todas ? `las ${n} series: ${TEXTO[todas]}${meta}` : grupos.map((g) => `${listaSeries(g.ns)}: ${TEXTO[g.a]}`).join(' \u00b7 ');
-  const motivo = `${texto.charAt(0).toUpperCase()}${texto.slice(1)}${ligera ? `. Carga baja: el salto pesa más del ${num(R.cargaBajaPct)} %` : ''}`;
-  return cerrar(acciones.includes('rep') ? 'reps' : acciones.includes('menos') ? 'menos' : todas === 'tope' ? 'tope' : 'mantener', d, motivo,
-    { ...conSubir, avisos: todas === 'tope' ? ['Ha sumado cuatro repeticiones en todas las series sin carga que subir: le toca lastre o una variante más difícil'] : [] });
-}
 // Lo que se enseña al coach de cada freno de «por su cuenta» que ha actuado en la fila
 export const FRENO_POR_SU_CUENTA = {
   desde_lo_hecho: 'Movió menos kilos de los pautados: se parte de lo que hizo',

@@ -16,6 +16,7 @@
 export * from './reglas.js';
 export * from './lectura.js';
 export * from './modelos.js';
+export { progresar, suyasDe, claseDe, planDe, unEscalonMenos, kilosSiguientes, saltoVisto } from './progresion.js';
 export * from './topset.js';
 export * from './volumen.js';
 export * from './semana.js';

@@ -5,7 +5,8 @@
 import { num, cargaSemanal, cambioCarga, tieneDetalle, esTopBackoff, enReserva } from '../calculos.js';
 import { hoyISO } from '../fechas.js';
 import { esMalDia, diasParado } from './semana.js';
-import { CAMPOS, campos } from './modelos.js';
+import { CAMPOS, campos } from './campos.js';
+import { leerRegistro } from './registro.js';
 
 const numero = (v) => (v == null || v === '' ? null : Number(v));
 const pautaLimpia = (p) => ({ ...p, series: numero(p.series), reps_min: numero(p.reps_min), reps_max: numero(p.reps_max), carga_sugerida_kg: numero(p.carga_sugerida_kg),
@@ -14,6 +15,8 @@ const pautaLimpia = (p) => ({ ...p, series: numero(p.series), reps_min: numero(p
 // límite a propósito: cuenta con su peso y sus repeticiones (lo de más va aparte, en reps_extra, y no se suma), pero su
 // esfuerzo no dice nada de cómo le va con ese peso: se lee como el pautado (ni «se queda corto» ni «se pasa»)
 const serieLimpia = (s) => ({ ...s, numero: numero(s.numero), kg: numero(s.kg), reps: numero(s.reps), rpe: s.tecnica ? null : numero(s.rpe), rir: s.tecnica ? null : numero(s.rir) });
+const repsDe = (p) => (Array.isArray(p?.series_detalle) ? p.series_detalle.map((x) => (x.reps == null ? null : Number(x.reps))) : null);
+const rpesDe = (p) => (Array.isArray(p?.series_detalle) ? p.series_detalle.map((x) => (x.rpe ?? p.rpe_objetivo) == null ? null : Number(x.rpe ?? p.rpe_objetivo)) : [p?.rpe_objetivo == null ? null : Number(p.rpe_objetivo)]);
 const deFuerza = (s) => (s.tipo || 'fuerza') === 'fuerza';
 
 // Las pautas de una semana, en orden (sesión y, dentro, su orden), solo de las sesiones de fuerza
@@ -42,13 +45,24 @@ export function emparejar(pautasA, sesionesA, pautasB, sesionesB) {
 
 // La entrada de proponerSemana para programar la semana que sigue a `base`.
 //   ejercicios: { id: ejercicio } · atleta: { nivel, perfil, volumen_objetivo } · reglas: capas ya limpias
+//   pesos: { ejercicio_id: [kilos que ha puesto ahi alguna vez] } (para saber el salto de su maquina)
 //   checkins: los del atleta (cualquier semana) · molestias: las del atleta (cualquier semana) · destino: la semana a programar
-export function entradaDesdeBloque({ d, base, destino = null, ejercicios = {}, atleta = {}, reglas = {}, checkins = [], molestias = [], hoy = hoyISO() }) {
+export function entradaDesdeBloque({ d, base, destino = null, ejercicios = {}, atleta = {}, reglas = {}, checkins = [], molestias = [], pesos = {}, hoy = hoyISO() }) {
   const { sesiones, pautas } = pautasDeSemana(d, base);
   const series = Object.fromEntries(pautas.map((p) => [p.id, (d.series?.[p.id] || []).map(serieLimpia)]));
   // Historial por pauta: lo que hizo en las semanas anteriores del bloque en ese mismo hueco (sesión y ejercicio)
   const historial = Object.fromEntries(pautas.map((p) => [p.id, []]));
   const anteriores = (d.semanas || []).filter((w) => w.numero < base.numero).sort((a, b) => a.numero - b.numero);
+  // (1/1/2027) de cada semana, si las repeticiones y el RPE los escribio el coach o los dejo el motor: de ahi salen «sus»
+  // repeticiones (ver suyasDe). `ultima`: la pauta de ese hueco en la semana anterior
+  const ultima = {}, escrito = {};
+  const quien = (w, q, antes) => {
+    if (!antes) return { delCoach: true, rpeDelCoach: true };
+    const f = (leerRegistro(w.propuesta_motor)?.filas || []).find((x) => x.p === q.id), puso = f?.d === 'aplicada' ? f.pr : f?.d === 'alternativa' ? f.ap : null;
+    const reps = repsDe(q), igualA = (xs) => !!xs && JSON.stringify(xs) === JSON.stringify(reps);
+    const rpe = rpesDe(q), suRpe = puso && Array.isArray(f.rp) ? f.rp : null;
+    return { delCoach: !igualA(repsDe(antes)) && !igualA(puso?.d?.map((x) => x[0])), rpeDelCoach: JSON.stringify(rpe) !== JSON.stringify(rpesDe(antes)) && (!suRpe || JSON.stringify(rpe) !== JSON.stringify(suRpe)) };
+  };
   for (const w of anteriores) {
     const previa = pautasDeSemana(d, w);
     const sesionDe = Object.fromEntries(previa.sesiones.map((s) => [s.id, s]));
@@ -60,9 +74,11 @@ export function entradaDesdeBloque({ d, base, destino = null, ejercicios = {}, a
       const sesion = sesionDe[q.sesion_id];
       // Una semana sin nada de ese ejercicio (ni hecho ni con la sesión cerrada) no cuenta como historial
       if (!hechas.length && !sesion?.completada) continue;
-      historial[p.id].push({ foco: w.foco || null, pauta: q, series: hechas, malDia: esMalDia(sesion) });
+      historial[p.id].push({ foco: w.foco || null, pauta: q, series: hechas, malDia: esMalDia(sesion), numero: w.numero, ...quien(w, q, ultima[p.id]) });
+      ultima[p.id] = q;
     }
   }
+  for (const p of pautas) escrito[p.id] = quien(base, p, ultima[p.id]);
   const todas = Object.values(d.sesiones || {}).flat();
   const lunes = base.fecha_inicio || null;
   const carga = cambioCarga(cargaSemanal(todas, hoy));
@@ -75,6 +91,7 @@ export function entradaDesdeBloque({ d, base, destino = null, ejercicios = {}, a
       diasSinEntrenar: diasParado(todas.filter((s) => s.completada).map((s) => s.fecha_realizada), hoy),
       focoAnterior: base.foco || null,
       focoSiguiente: destino?.foco || null,
+      numero: base.numero ?? null, semana: destino?.numero ?? (base.numero != null ? base.numero + 1 : null), semanas: Math.max(0, ...(d.semanas || []).map((w) => Number(w.numero) || 0)), escrito, pesos: pesos || {},
     },
   };
 }

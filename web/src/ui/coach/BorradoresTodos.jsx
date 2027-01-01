@@ -11,7 +11,7 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 const semanaDel = (lunes) => { const a = desdeISO(lunes), b = desdeISO(sumarDias(lunes, 6)); return `del ${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ` de ${MES[a.getMonth()]}`} al ${b.getDate()} de ${MES[b.getMonth()]}`; };
 // Por qué no se le prepara solo, y qué se puede hacer
 const PORQUE = {
-  sin_terminar: (x) => `Lleva ${x.hechas} de ${x.total} sesiones de esta semana`,
+  sin_terminar: (x) => `Aún no ha acabado: lleva ${x.hechas} de ${x.total} sesiones`,
   nada_hecho: () => 'No hizo ninguna sesión de la semana anterior: no hay de dónde partir',
   tuya: (x) => `Su semana ${x.numero ?? ''} ya la has empezado tú: no la toco`.replace('  ', ' '),
   acaba: () => 'Su bloque termina esta semana: le toca uno nuevo',
@@ -71,11 +71,11 @@ export function BorradoresTodos({ hoy, abrirAtleta, alVolver }) {
     } catch (e) { aviso(e?.message || 'No se ha podido preparar', 'error'); } finally { if (vivo.current) setMarcha(null); }
   };
   const fila = (x, accion) => (
-    <li key={x.atleta_id} class="rev-borrador" data-estado={x.estado} data-borrador-de={x.atleta_id}>
-      <span class="rev-borrador-txt">
+    <li key={x.atleta_id} class="rev-borrador fila-entre" data-estado={x.estado} data-borrador-de={x.atleta_id}>
+      <span class="rev-bor-txt pila-xs">
         <strong>{x.nombre}</strong>
         <span class="peq secundario">{PORQUE[x.estado] ? PORQUE[x.estado](x) : x.estado === 'publicada' ? 'Publicada' : textoCuenta(x.cuenta)}</span>
-        {x.mirar?.length > 0 && x.estado === 'borrador' && <span class="fila-envolver rev-borrador-mirar">{x.mirar.map((t) => <span key={t} class="chip aviso">{t}</span>)}</span>}
+        {x.mirar?.length > 0 && x.estado === 'borrador' && <span class="fila-envolver">{x.mirar.map((t) => <span key={t} class="chip aviso">{t}</span>)}</span>}
       </span>
       {accion}
     </li>
@@ -85,7 +85,7 @@ export function BorradoresTodos({ hoy, abrirAtleta, alVolver }) {
       <div class="panel panel-pad pila-s rev-borradores">
         <div><button type="button" class="btn btn-peq" disabled={!!marcha} onClick={alVolver}><span aria-hidden="true">‹</span> Volver a la revisión</button></div>
         <h2>{titulo}</h2>
-        <p class="peq secundario">La app prepara la semana de cada uno con tus reglas, igual que si abrieras «Programar según FBE» en su ficha, y la deja en borrador. Nadie ve nada hasta que la publiques tú.</p>
+        <p class="peq secundario">Un botón prepara la semana de todos los que ya han acabado la suya, igual que si abrieras «Programar según FBE» en cada ficha, y la deja en borrador. Nadie ve nada hasta que la publiques tú.</p>
         {!filas ? <Cargando texto="Mirando a quién le falta la semana" /> : !filas.length ? <p class="peq">Todos tienen ya publicada la semana que viene.</p> : marcha ? (
           <>
             <p class="peq" role="status"><strong class="num">{marcha.hechos} de {marcha.total}</strong> preparados. No cierres la app.</p>
@@ -109,7 +109,7 @@ export function BorradoresTodos({ hoy, abrirAtleta, alVolver }) {
       {resto.length > 0 && (
         <section class="pila-s" aria-label="Sin preparar">
           <h2 class="sub-seccion">Sin preparar ({resto.length})</h2>
-          <div class="panel"><ul class="lista">{resto.map((x) => fila(x, x.estado === 'sin_terminar' && x.hechas > 0 ? <button type="button" class="btn btn-peq" disabled={!!marcha} aria-label={`Prepararlo ya: ${x.nombre}`} onClick={() => lanzar([{ ...x, forzar: true }])}>Prepararlo ya</button>
+          <div class="panel"><ul class="lista">{resto.map((x) => fila(x, x.estado === 'sin_terminar' ? null
             : x.estado === 'error' ? <button type="button" class="btn btn-peq" disabled={!!marcha} aria-label={`Reintentar con ${x.nombre}`} onClick={() => lanzar([x])}>Reintentar</button>
               : <button type="button" class="btn btn-peq" disabled={!!marcha} aria-label={`Abrir el programa de ${x.nombre}`} onClick={() => setAbierta(x)}>Abrir</button>))}</ul></div>
         </section>

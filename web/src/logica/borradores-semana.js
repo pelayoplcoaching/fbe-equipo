@@ -18,7 +18,7 @@ export function semanasDelAtleta({ semanas = [], falta, hoy }) {
 
 // Cómo está cada uno antes de tocar nada:
 //   por_preparar   se le prepara
-//   sin_terminar   le quedan sesiones de la semana y la semana no ha acabado (si ya ha hecho alguna, se puede preparar igual)
+//   sin_terminar   le quedan sesiones de la semana y la semana no ha acabado: aún no se le prepara
 //   borrador       ya tiene borrador hecho con las reglas FBE
 //   tuya           su semana ya la has empezado tú a mano: no se toca
 //   nada_hecho     acabó la semana sin hacer ninguna sesión: no hay de dónde partir
@@ -65,12 +65,17 @@ export function textoCuenta(c) {
 
 // Lo que conviene mirar en el borrador de cada uno, en corto
 const SEMANA = { repetir: 'Semana a medias: sin cambios', vuelta: 'Vuelve de un parón: sin cambios', mantenimiento: 'En mantenimiento: sin cambios', descarga: 'Semana de descarga' };
-export function queMirar({ r, vistas = [], marcadas = new Set(), fijos = new Set(), checkin = true, hechas = 0, total = 0 }) {
+export function queMirar({ r, vistas = [], marcadas = new Set(), fijos = new Set(), checkin = null, hechas = 0, total = 0 }) {
   const out = [], n = (k, uno, varios) => k > 0 && out.push(k === 1 ? uno : `${k} ${varios}`);
   if (SEMANA[r.semana.tipo]) out.push(SEMANA[r.semana.tipo]);
   if (r.descarga.propuesta) out.push(r.descarga.recomendada ? 'Descarga recomendada' : 'Podría tocar descarga');
   if (total > hechas && r.semana.tipo !== 'repetir') out.push(`Hizo ${hechas} de ${total} sesiones`);
   if (!checkin) out.push('Sin check-in todavía');
+  else if ([checkin.energia, checkin.recuperacion].some((x) => x != null && Number(x) <= 2)) out.push('Energía o recuperación baja');
+  const marca = (m) => vistas.filter((v) => marcadas.has(v.f.pauta_id) && v.f.progresion?.marca === m).length;
+  n(marca('atasco'), '1 atascado: baja un 10 %', 'atascados: bajan un 10 %');
+  n(marca('baja_salto'), '1 baja un salto', 'bajan un salto');
+  n(vistas.filter((v) => v.f.tipo === 'tope').length, '1 sin peso siguiente', 'sin peso siguiente');
   n(vistas.filter((v) => (v.f.avisos || []).some((a) => a.tipo === 'molestia')).length, 'Molestias en 1 ejercicio', 'ejercicios con molestias');
   n(vistas.filter((v) => v.cambia && !marcadas.has(v.f.pauta_id) && !(v.actual && fijos.has(v.actual.ejercicio_id)) && r.semana.tipo === 'normal').length, '1 dudoso, sin tocar', 'dudosos, sin tocar');
   n(vistas.filter((v) => /sin RPE|falta el RPE/i.test(v.f.motivo || '')).length, '1 sin RPE apuntado', 'sin RPE apuntado');

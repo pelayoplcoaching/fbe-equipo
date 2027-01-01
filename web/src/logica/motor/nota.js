@@ -10,7 +10,7 @@ import { claseDeSerie, seriesPautadas } from './sombra.js';
 const MAX_NOMBRES = 3;
 
 // «Press banca» → «press banca»; «RDL con barra» se queda como está
-const enFrase = (nombre) => { const n = String(nombre || '').trim(); return n.length > 1 && n[1] === n[1].toLowerCase() && n[1] !== n[1].toUpperCase() ? n[0].toLowerCase() + n.slice(1) : n; };
+const enFrase = (nombre) => { const n = String(nombre || '').trim().replace(/\.+$/, ''); return n.length > 1 && n[1] === n[1].toLowerCase() && n[1] !== n[1].toUpperCase() ? n[0].toLowerCase() + n.slice(1) : n; };
 // «a», «a y b», «a, b y c»; con muchos, «a, b, c y 3 más»
 export function enumerar(nombres) {
   const u = [...new Set(nombres.map(enFrase).filter(Boolean))];
