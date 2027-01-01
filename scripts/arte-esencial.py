@@ -40,6 +40,7 @@ def una(png, lista):
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 4): sys.exit('uso: arte-esencial.py <carpeta> [<lista.json> <carpeta de web/imagenes>]')
     if len(sys.argv) == 4: ruta, destino = ruta.with_name(sys.argv[2]), raiz / 'imagenes' / sys.argv[3]
+    destino.mkdir(parents=True, exist_ok=True)
     lista = json.loads(ruta.read_text())
     hechas = [una(p, lista) for p in sorted(pathlib.Path(sys.argv[1]).glob('*.png'))]
     ruta.write_text(json.dumps(lista, ensure_ascii=False, indent=2) + '\n')

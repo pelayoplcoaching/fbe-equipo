@@ -2256,7 +2256,7 @@ export function PreguntasEquipo({ coach = false }) {
   const lista = useCarga(() => api.preguntasEquipo(), [vuelta]);
   const [ocupado, una] = useUnaVez();
   if (lista.datos === null && lista.cargando) return <Siluetas forma="tarjetas" n={2} texto="Cargando las preguntas" />;
-  if (lista.datos === null) return <Vacio ilustracion="espera" icono="pregunta" titulo="Preguntas del equipo">{AVISO_043}.</Vacio>;
+  if (lista.datos === null) return <Vacio ilustracion="espera" imagen="vacio-preguntas" icono="pregunta" titulo="Preguntas del equipo">{AVISO_043}.</Vacio>;
   const filas = lista.datos || [];
   const quitar = (q) => una(async () => {
     try { await api.borrarPreguntaFrecuente(q.id); aviso('Pregunta quitada de la lista'); setVuelta((v) => v + 1); } catch (e) { aviso(e.message, 'error'); }

@@ -2,6 +2,7 @@
 // atletas les sale como una franja encima de su chat (no es un mensaje automático) y se quita sola pasado ese día.
 import { useState } from 'preact/hooks';
 import { useApp, Icono, Hoja } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { fechaMadrid, sumarDias } from '../../logica/fechas.js';
 import { MAX_TEXTO_AUSENCIA, textoAusencia } from '../../logica/chat-tanda2.js';
 
@@ -26,6 +27,7 @@ export function HojaAusencia({ actual = null, nombre = 'Pelayo', alCerrar, alCam
   };
   return (
     <Hoja titulo="Aviso de ausencia" alCerrar={alCerrar} medio>
+      <Escena id="coach-ausencia" />
       <form class="pila" onSubmit={guardar}>
         <p class="peq secundario">A tus atletas les sale encima de su chat hasta ese día (incluido). No les manda ningún mensaje.</p>
         <div class="campo"><label for="ausencia-hasta">Estás fuera hasta el</label>

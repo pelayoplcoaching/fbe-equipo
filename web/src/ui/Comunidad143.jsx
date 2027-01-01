@@ -3,6 +3,7 @@
 // pregunta primero si la base tiene la 143; sin ella, no sale nada.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Avatar } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
 import { fmtConDia, hoyISO, lunesDe } from '../logica/fechas.js';
@@ -165,6 +166,7 @@ function HojaGracias({ personas, alCerrar, alDar }) {
   return (
     <Hoja titulo="Dar las gracias" alCerrar={alCerrar}>
       <form class="pila" onSubmit={dar}>
+        <LoboCom id="gracias" />
         <div class="campo"><label for="c43-gr-para">A quién</label>
           <select id="c43-gr-para" class="entrada" required value={para} onChange={(e) => setPara(e.currentTarget.value)}>
             <option value="">Elige a alguien</option>
@@ -201,7 +203,7 @@ export function BingoMes({ coach = false }) {
   return (
     <section class={`c43-bingo${bingo ? ' c43-bingo-si' : ''}`} aria-labelledby="c43-bg-t">
       <div class="c43-bg-cab">
-        <span class="c43-bg-sello" aria-hidden="true">🎲</span>
+        <LoboCom id="bingo" peq alternativa={<span class="c43-bg-sello" aria-hidden="true">🎲</span>} />
         <div class="pila-xs">
           <h2 id="c43-bg-t" class="c43-bg-tit">Bingo de {mes}</h2>
           <span class="mini terciario">{coach ? 'Cada atleta tiene este cartón. Se marca solo con lo que hace; nadie apunta nada.' : 'Se marca solo con lo que haces. Tres en raya: línea; las nueve: bingo.'}</span>

@@ -10,6 +10,7 @@
 // Sin la 045, lo que la necesita no sale (las tres reacciones de siempre, sin pegatinas, momentos ni hitos).
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, cuando, useSinCoach } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { vibrar } from './hapticos.js';
 import { HojaCompartir } from './compartir-perezoso.jsx';
 import { reducirFoto } from './FotoPerfil.jsx';
@@ -148,11 +149,11 @@ export function CelebrarHito({ pausado = false, alCompartir }) {
   return (
     <Hoja titulo="¡Hito del equipo!" alCerrar={cerrar}>
       <form class="pila celebracion" onSubmit={compartir}>
-        <div class="celebracion-medalla" aria-hidden="true">
+        <LoboCom id="hito-equipo" alternativa={<div class="celebracion-medalla" aria-hidden="true">
           <span class="cm-rayos" />
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <span key={i} class={`cm-confeti c${i}`} />)}
           <span class="cm-disco"><Icono n="equipo" /></span>
-        </div>
+        </div>} />
         <p class="celebracion-titulo">{abierto.hito.titulo}</p>
         <p class="secundario celebracion-texto">{linea} Gracias a cada sesión de cada uno.</p>
         <div class="campo"><label for="eq-hito-texto">Unas palabras (opcional)</label>

@@ -3,6 +3,7 @@
 // base tiene la 145; sin ella, no sale nada (y el formulario no ofrece lo nuevo).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PROTOCOLOS_RETO, nombreProtocolo, PUNTOS_MENSAJE, textoPunto, textoCerrado, mensajesDe, MAX_MENSAJE,
   TIPOS_CLUB, META_CLUB, MAX_CLUBES, PLANTILLAS_CLUB, cifraClub, comoSeEntra, faltaClub, nombresClub, textoMiembrosClub } from '../logica/comunidad-145.js';
@@ -83,6 +84,7 @@ function HojaMensajes({ r, mios, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Mensajes por el camino" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="mensaje-camino" />
         <p class="peq secundario">{`Hasta tres mensajes para «${r.titulo}». ${quien} Antes, solo verán que hay un mensaje esperando.`}</p>
         {PUNTOS_MENSAJE.map((p) => (
           <div class="campo" key={p}>
@@ -162,6 +164,7 @@ function HojaMiembrosClub({ c, coach, alCerrar, alSacar }) {
   return (
     <Hoja titulo={c.titulo} alCerrar={alCerrar}>
       <div class="pila-s">
+        <LoboCom id="club" />
         <p class="peq secundario">{comoSeEntra(c)}</p>
         <ul class="lista c45-miembros">
           {c.personas.map((x) => (
@@ -190,6 +193,7 @@ function HojaClub({ alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Nuevo club" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="club" />
         <div class="campo">
           <span class="etiqueta" id="c45-pl-t">Ideas de un toque</span>
           <div class="plantillas-reto" role="group" aria-labelledby="c45-pl-t">

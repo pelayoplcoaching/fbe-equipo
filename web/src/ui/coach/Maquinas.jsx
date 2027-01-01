@@ -41,7 +41,7 @@ export function Maquinas({ alEjercicio }) {
         <>
           <p class="peq secundario" role="status">{!xs.length ? 'No sale ninguna con esa búsqueda.' : xs.length > MAX ? `Salen ${MAX} de ${miles(xs.length)}. Escribe algo más.` : xs.length === 1 ? 'Sale una.' : `Salen ${xs.length}.`}</p>
           {xs.length > 0 ? <div class="panel"><Modelos xs={xs.slice(0, MAX)} suelta marcaDe={(y) => nombreDe(y.marca)} alVer={(y) => setVer({ tipos: y.tipos, modelo: y })} /></div>
-            : <Vacio ilustracion="filtro" titulo="Ninguna máquina coincide">Prueba con el nombre en inglés, como viene en la máquina: «chest press», «hack squat».</Vacio>}
+            : <Vacio ilustracion="filtro" imagen="vacio-buscar" titulo="Ninguna máquina coincide">Prueba con el nombre en inglés, como viene en la máquina: «chest press», «hack squat».</Vacio>}
         </>
       ) : zonas.map((z) => (
         <section key={z.zona} class="seccion" aria-label={z.nombre}>

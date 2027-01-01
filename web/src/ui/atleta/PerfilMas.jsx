@@ -10,6 +10,7 @@
 //     Trimestre (Datos)
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, FilaIos, Vacio } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { hoyISO, fmtCorta } from '../../logica/fechas.js';
 import { pesoNum, etiquetaPeso } from '../../logica/unidades.js';
 import { textoManual } from '../../logica/respeto.js';
@@ -124,6 +125,7 @@ function HojaCorrecciones({ alCerrar }) {
   return (
     <Hoja titulo="Lo que te ha corregido tu coach" alCerrar={alCerrar}>
       <div class="pila correcciones-hoja">
+        <Escena id="tecnica-correcciones" />
         <p class="peq secundario">Lo que tu coach te ha fijado como recordatorio y lo que marcó a mejorar en tu último vídeo de cada ejercicio. Para repasarlo antes de entrenar.</p>
         {d.cargando && !d.datos ? <p class="peq terciario" role="status">Cargando…</p> : !d.datos?.length ? (
           <p class="peq terciario">Aún no hay correcciones. Cuando tu coach revise un vídeo tuyo, lo que te marque saldrá aquí.</p>

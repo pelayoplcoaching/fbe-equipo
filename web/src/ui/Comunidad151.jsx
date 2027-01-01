@@ -3,6 +3,7 @@
 // chocar la mano. El coach, en su Panel, los ve y puede quitarlos. En la sesión, una tira aparte (ui/JuntosSesion151.jsx).
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
 import { horaCorta, tituloJuntos, textoMiembros, companeros, completo, instanteHoy, horaPropuesta } from '../logica/comunidad-151.js';
@@ -58,6 +59,7 @@ export function EntrenamosALaVez({ coach = false, cambios = 0 }) {
   }
   return (
     <PlegableEquipo id="a-la-vez" titulo="Entrenamos a la vez" icono="reloj" abiertaDeEntrada={lista.some((j) => j.en_marcha && j.dentro)}>
+      <LoboCom id="a-la-vez" apartado />
       <p class="peq secundario">Di a qué hora entrenas hoy y quien quiera se suma. Mientras dura, cada uno ve cuántas series lleva el otro (solo cuántas, nunca los kilos) y os podéis chocar la mano entre series.</p>
       {filas}
       {!mio && (abrir

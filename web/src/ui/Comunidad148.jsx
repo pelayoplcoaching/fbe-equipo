@@ -4,6 +4,7 @@
 // Sin la 148, nada.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { useComunidad114 } from './ComunidadTanda2.jsx';
 import { reducirFoto } from './FotoPerfil.jsx';
@@ -57,7 +58,7 @@ function Tira({ fotos, etiqueta, alAbrir = null }) {
 }
 
 // Elegir una foto (de la cámara o del carrete), con unas palabras si quiere, y subirla
-function HojaFoto148({ titulo, ayuda, ejemplo, alSubir, alCerrar }) {
+function HojaFoto148({ lobo = null, titulo, ayuda, ejemplo, alSubir, alCerrar }) {
   const { aviso } = useApp();
   const [foto, setFoto] = useState(null);
   const [texto, setTexto] = useState('');
@@ -77,7 +78,7 @@ function HojaFoto148({ titulo, ayuda, ejemplo, alSubir, alCerrar }) {
     <Hoja titulo={titulo} alCerrar={alCerrar}>
       <form class="pila" onSubmit={subir}>
         <p class="peq secundario">{ayuda}</p>
-        {foto ? <img class="c48-grande" src={foto.url} alt="La foto que vas a subir" /> : null}
+        {foto ? <img class="c48-grande" src={foto.url} alt="La foto que vas a subir" /> : lobo && <LoboCom id={lobo} />}
         <label class="btn c48-elegir"><Icono n="camara" /> {foto ? 'Cambiar la foto' : 'Elegir una foto'}
           <input type="file" accept="image/*" class="sr" onChange={elegir} /></label>
         <div class="campo"><label for="c48-texto">Unas palabras (si quieres)</label>
@@ -172,7 +173,7 @@ function RecetaSemana({ r, coach, fotos, alAbrir, alCambiar }) {
       <Tira fotos={fotos} etiqueta="Las fotos de quien la ha hecho" alAbrir={alAbrir} />
       {!coach && !r.yo && <button type="button" class="btn btn-peq btn-primario c48-hecha" onClick={() => setHoja(true)}><Icono n="camara" /> La he hecho</button>}
       {hoja && (
-        <HojaFoto148 titulo="La he hecho" ayuda={`Sube una foto de tu «${r.nombre}»: la ve el equipo en el muro, con tu nombre. Una por semana.`} ejemplo="Me ha salido de diez"
+        <HojaFoto148 lobo="cocinamos" titulo="La he hecho" ayuda={`Sube una foto de tu «${r.nombre}»: la ve el equipo en el muro, con tu nombre. Una por semana.`} ejemplo="Me ha salido de diez"
           alSubir={async (blob, texto) => { await c19.subirFotoReceta(blob, texto); aviso('Foto compartida: el equipo ya la ve'); alCambiar(); }} alCerrar={() => setHoja(false)} />
       )}
     </section>
@@ -199,7 +200,7 @@ export function FotosQuedada({ e, coach = false, gestiona = false, alCambiar }) 
       <Tira fotos={fotos} etiqueta="Fotos de la quedada" />
       {puede && <button type="button" class="btn btn-peq c48-anadir" onClick={() => setHoja(true)}><Icono n="mas" /> Añadir una foto</button>}
       {hoja && (
-        <HojaFoto148 titulo="Una foto de la quedada" ayuda={`La ve el equipo en el muro y en el álbum de «${e.titulo}», con tu nombre. Hasta tres tuyas, hasta tres días después.`}
+        <HojaFoto148 lobo="album" titulo="Una foto de la quedada" ayuda={`La ve el equipo en el muro y en el álbum de «${e.titulo}», con tu nombre. Hasta tres tuyas, hasta tres días después.`}
           ejemplo={coach ? 'Gracias por venir' : '¡Qué buena quedada!'}
           alSubir={async (blob, texto) => { await c19.subirFotoQuedada(e.id, blob, texto || (coach ? `Fotos de «${e.titulo}»` : '')); aviso('Foto subida al álbum de la quedada'); olvidarFotos(); setV((n) => n + 1); alCambiar?.(); }}
           alCerrar={() => setHoja(false)} />

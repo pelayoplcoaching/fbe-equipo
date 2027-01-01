@@ -5,6 +5,7 @@
 // la voz, si la enciendes (el móvil suele quedarse fuera de la ducha). Nada se guarda por el camino.
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
 import { DURACIONES_FRIO, MINIMO_FRIO, consejoFrio, textoRatoFrio } from '../logica/protocolos.js';
@@ -46,11 +47,13 @@ export function FrioGuiado({ puedeMarcar = false, alMarcar, alCerrar }) {
   const marcar = async () => { await alMarcar?.(); setMarcado(true); };
   const cerrar = () => { callar(); alCerrar(); };
   const cuenta = ganas === 1 ? 'Te has quedado 1 vez con ganas de salir' : `Te has quedado ${ganas} veces con ganas de salir`;
+  const sello = <span class="prot-frio-sello" data-ok={seg >= MINIMO_FRIO ? '' : undefined} aria-hidden="true"><Icono n={seg >= MINIMO_FRIO ? 'hecho' : 'reloj'} style={ico(32)} /></span>;
   return (
     <Hoja titulo="Agua fría, conmigo" alCerrar={cerrar}>
       <div class="pila prot-frio" data-fase={fase}>
         {fase === 'listo' && (
           <>
+            <Escena id="protocolo-frio" />
             <p class="peq">¿Cuánto rato? Si es la primera vez, 30 segundos al final de la ducha. Como mucho, 3 minutos.</p>
             <div class="prot-frio-elige" role="radiogroup" aria-label="Cuánto rato">
               {DURACIONES_FRIO.map(([s, t]) => <button key={s} type="button" role="radio" class="prot-frio-rato" aria-checked={total === s ? 'true' : 'false'} onClick={() => setTotal(s)}>{t}</button>)}
@@ -73,7 +76,7 @@ export function FrioGuiado({ puedeMarcar = false, alMarcar, alCerrar }) {
         )}
         {fase === 'fin' && (
           <>
-            <span class="prot-frio-sello" data-ok={seg >= MINIMO_FRIO ? '' : undefined} aria-hidden="true"><Icono n={seg >= MINIMO_FRIO ? 'hecho' : 'reloj'} style={ico(32)} /></span>
+            {seg >= MINIMO_FRIO ? <Escena id="guiado-frio-hecho" alternativa={sello} /> : sello}
             <strong>{seg >= MINIMO_FRIO ? `Hecho: ${textoRatoFrio(seg)} de agua fría` : `${textoRatoFrio(seg)}: la próxima, un poco más`}</strong>
             {ganas > 0 && <p class="peq">{cuenta}.</p>}
             <p class="peq secundario">Sécate y abrígate. Si tiritas un buen rato, la próxima vez, menos rato o menos fría.</p>

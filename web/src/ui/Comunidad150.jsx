@@ -2,6 +2,7 @@
 // cuántos) y la cápsula del tiempo (en enero y febrero se escribe; el 1 de diciembre se abre). Sin la 150, nada.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
 import { estadoPareja, textoParejasCoach, vistaCapsula, capsulaValida, MAX_CAPSULA } from '../logica/comunidad-150.js';
@@ -26,6 +27,7 @@ export function ParejaMes({ cambios = 0 }) {
   const hacer = (fn, ok) => una(async () => { try { await fn(); if (ok) aviso(ok); setV((n) => n + 1); } catch (err) { aviso(err.message, 'error'); } });
   return (
     <PlegableEquipo id="pareja" titulo="La pareja del mes" icono="equipo" abiertaDeEntrada={!!p.pareja && !p.saludada}>
+      <LoboCom id="pareja-mes" apartado />
       <div class={p.pareja ? 'c50-pareja c50-con' : 'c50-pareja'}>
         {p.pareja && <span class="c50-cara" aria-hidden="true">{p.pareja.nombre.split(' ').map((x) => x[0]).join('').slice(0, 2)}</span>}
         <span class="pila-xs c50-texto">
@@ -84,6 +86,7 @@ export function CapsulaTiempo({ donde = 'arriba' }) {
   if (vista === 'abierta') {
     return (
       <section class="c50-capsula c50-abierta" aria-labelledby="c50-cap-t">
+        <LoboCom id="capsula-abierta" />
         <span class="mini c50-k">Tu cápsula del tiempo se ha abierto</span>
         <strong id="c50-cap-t" class="c50-t">Lo que te escribiste a principios de año</strong>
         <p class="c50-carta">{c.texto}</p>
@@ -98,6 +101,7 @@ export function CapsulaTiempo({ donde = 'arriba' }) {
   };
   return (
     <section class="c50-capsula" aria-labelledby="c50-cap-t">
+      <LoboCom id="capsula" />
       <span class="mini c50-k">Cápsula del tiempo</span>
       <strong id="c50-cap-t" class="c50-t">Escribe a tu yo de diciembre</strong>
       <p class="peq secundario">Qué quieres haber conseguido, cómo estás ahora, lo que sea. Se abre el 1 de diciembre y solo lo lees tú (tampoco tu coach).</p>

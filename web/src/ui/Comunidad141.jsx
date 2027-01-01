@@ -4,6 +4,7 @@
 import { createContext } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Avatar } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { useSinComparar } from './Comunidad1219.jsx';
 import { ESTADOS_MIEMBRO, DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
@@ -139,6 +140,7 @@ function HojaRetoAmigos({ alCerrar, alCrear }) {
     <Hoja titulo="Reto entre amigos" alCerrar={alCerrar}>
       {hecho ? (
         <div class="pila">
+          <LoboCom id="reto-amigos" />
           <p>Reto creado. Pásales este código a quien quieras que entre (hasta 10 personas del equipo):</p>
           <p class="c41-codigo-grande num" aria-label={`Código ${hecho.codigo.split('').join(' ')}`}>{hecho.codigo}</p>
           <div class="fila-envolver">
@@ -148,6 +150,7 @@ function HojaRetoAmigos({ alCerrar, alCrear }) {
         </div>
       ) : (
         <form class="pila" onSubmit={crear}>
+          <LoboCom id="reto-amigos" />
           <div class="campo"><label for="c41-ra-titulo">Título</label>
             <input id="c41-ra-titulo" class="entrada" maxLength={60} placeholder="Diciembre sin fallar" value={f.titulo} onInput={(e) => setF({ ...f, titulo: e.currentTarget.value })} /></div>
           <div class="campo"><span class="etiqueta">Cómo se juega</span>{seg('tipo', [['meta', 'Meta común', 'diana'], ['ranking', 'Clasificación', 'trofeo']], 'Cómo se juega')}
@@ -178,6 +181,7 @@ function HojaCodigoReto({ alCerrar, alEntrar }) {
   return (
     <Hoja titulo="Entrar en un reto" alCerrar={alCerrar}>
       <form class="pila" onSubmit={entrar}>
+        <LoboCom id="entrar-reto" />
         <div class="campo"><label for="c41-cod">Código del reto</label>
           <input id="c41-cod" class="entrada c41-cod-entrada" maxLength={6} autoCapitalize="characters" autoComplete="off" placeholder="ABC234" value={codigo} onInput={(e) => setCodigo(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></div>
         <p class="mini c41-priv"><Icono n="ojo" class="c41-priv-i" /><span>Al entrar, los demás del reto verán lo que llevas (sesiones o semanas completas), salgas o no en el ranking.</span></p>
@@ -416,6 +420,7 @@ function HojaCompeticion({ alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Apuntar una competición" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="competicion" />
         <div class="campo"><label for="c41-co-t">Qué competición</label><input id="c41-co-t" class="entrada" maxLength={80} placeholder="Campeonato regional" value={f.titulo} onInput={(e) => setF({ ...f, titulo: e.currentTarget.value })} /></div>
         <div class="campo"><label for="c41-co-d">Deporte</label>
           <select id="c41-co-d" class="entrada" value={f.deporte} onChange={(e) => setF({ ...f, deporte: e.currentTarget.value })}>{DEPORTES_COMPETICION.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
@@ -436,6 +441,7 @@ function HojaResultado({ c, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Cómo fue" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="como-fue" />
         <div class="campo"><label for="c41-res">Tu resultado en «{c.titulo}»</label>
           <textarea id="c41-res" class="area" rows={3} maxLength={200} placeholder="Tercera de mi categoría, y con buenas sensaciones" value={t} onInput={(e) => setT(e.currentTarget.value)} />
           <span class="ayuda">Lo ve el equipo. Solo lo que quieras contar; déjalo vacío para quitarlo.</span></div>

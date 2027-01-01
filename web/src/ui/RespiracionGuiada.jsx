@@ -4,6 +4,7 @@
 // enciendes. Con «reducir movimiento», el círculo no crece: quedan el texto y la cuenta. Nada se guarda por el camino.
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
 import { FASES_SUSPIRO, MODOS_SUSPIRO, ciclosSuspiro, segundosSuspiro } from '../logica/protocolos.js';
@@ -58,6 +59,7 @@ export function RespiracionGuiada({ modo = 'ahora', puedeMarcar = false, alMarca
       <div class="pila prot-sp" data-fase={fase} data-modo={modo}>
         {fase === 'listo' && (
           <>
+            <Escena id="protocolo-suspiro" />
             <p class="peq">{modo === 'cinco'
               ? 'Un suspiro tras otro durante cinco minutos: dos inspiraciones por la nariz y una espiración larga por la boca. Siéntate cómodo.'
               : 'Tres suspiros, unos 30 segundos: dos inspiraciones por la nariz y una espiración larga por la boca.'}</p>
@@ -79,7 +81,7 @@ export function RespiracionGuiada({ modo = 'ahora', puedeMarcar = false, alMarca
         )}
         {fase === 'fin' && (
           <>
-            <span class="prot-sp-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>
+            <Escena id="guiado-suspiro-hecho" alternativa={<span class="prot-sp-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>} />
             <strong>{modo === 'cinco' ? 'Hecho: cinco minutos de suspiros' : 'Hecho. Si aún notas tensión, uno más.'}</strong>
             {modo === 'cinco' && puedeMarcar && !marcado
               ? <div class="prot-hoja-pie"><button type="button" class="btn btn-primario btn-grande" onClick={marcar}><Icono n="hecho" /> Marcar hecho hoy</button></div>

@@ -645,3 +645,11 @@ i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#
 .c52v-cta-t:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; font-size: var(--letra-18); }
 .c52v-cta-b:not(#e#e#e#e#e#e#e#e#e#e#e#e) { justify-self: start; }
 .c52v-pie:not(#e#e#e#e#e#e#e#e#e#e#e#e) { margin: 0; text-align: center; }
+
+/* (1/1/2027) Los lobos de la comunidad (ui/LoboCom.jsx): todos a la misma altura, con los pies abajo, centrados arriba de su hoja
+   o de su apartado; los de una cabecera, al lado del titulo. Ya traen su borde blanco y su sombra: ni fondo ni marco
+   (en oscuro, las escenas llevan un filo y bajan un poco de luz: un lobo recortado, no) */
+.lobo-com:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: block; justify-self: center; align-self: center; width: auto; max-width: 100%; height: 148px; margin: 0 auto; object-fit: contain; pointer-events: none; outline: 0; filter: none; }
+.lobo-com-peq:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; align-self: center; justify-self: start; height: 76px; margin: 0; }
+@media (max-height: 620px) { .lobo-com:not(.lobo-com-peq):not(#e#e#e#e#e#e#e#e#e#e#e#e) { height: 104px; } }
+@media (forced-colors: active) { .lobo-com:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: none; } }

@@ -3,6 +3,7 @@
 // estar y fijan comentarios útiles; el coach ve lo que hacen). Sin la 152, nada.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { Interruptor } from './Ajustes.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
@@ -79,6 +80,7 @@ export function InvitarAmigo({ cambios = 0 }) {
       {hoja && (
         <Hoja titulo="Invitar a alguien una semana" alCerrar={() => setHoja(false)}>
           <form class="pila" onSubmit={pedir}>
+            <LoboCom id="invitado" />
             <div class="campo">
               <label for="c52-para">Su nombre (para tu coach)</label>
               <input id="c52-para" class="entrada" maxLength={40} placeholder="Por ejemplo: Marta" value={para} onInput={(ev) => setPara(ev.currentTarget.value)} />
@@ -221,6 +223,7 @@ export function PanelAyudante({ cambios = 0 }) {
   });
   return (
     <PlegableEquipo id="ayudante" titulo="Eres ayudante del equipo" icono="escudo">
+      <LoboCom id="ayudante" apartado />
       <p class="peq secundario">En cada publicación o comentario de otro atleta tienes «Ocultar» y, en las publicaciones de atletas, puedes fijar un comentario útil. No borras nada. Tu coach ve lo que haces.</p>
       {ocultos.length > 0
         ? (

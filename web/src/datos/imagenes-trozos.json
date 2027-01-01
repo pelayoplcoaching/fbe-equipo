@@ -3781,5 +3781,209 @@
       "1080": "imagenes/nat/widgets-android-1080.7a6cf1c7.webp"
     },
     "color": "#382a61"
+  },
+  "coach-ausencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/coach-ausencia-240.af7ed98d.webp",
+      "720": "imagenes/escenas/coach-ausencia-720.1eb65422.webp",
+      "1080": "imagenes/escenas/coach-ausencia-1080.853f9c45.webp"
+    },
+    "color": "#443364"
+  },
+  "coach-pausa": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/coach-pausa-240.9d867850.webp",
+      "720": "imagenes/escenas/coach-pausa-720.582b8592.webp",
+      "1080": "imagenes/escenas/coach-pausa-1080.997b8cf8.webp"
+    },
+    "color": "#463467"
+  },
+  "coach-plan-anual": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/coach-plan-anual-240.ac6cbbef.webp",
+      "720": "imagenes/escenas/coach-plan-anual-720.150e4254.webp",
+      "1080": "imagenes/escenas/coach-plan-anual-1080.77a5674e.webp"
+    },
+    "color": "#42305a"
+  },
+  "comida-no-como": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/comida-no-como-240.f0fec6b6.webp",
+      "720": "imagenes/escenas/comida-no-como-720.04171453.webp",
+      "1080": "imagenes/escenas/comida-no-como-1080.7dfa7002.webp"
+    },
+    "color": "#4b3651"
+  },
+  "comida-semana-papel": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/comida-semana-papel-240.49aba77e.webp",
+      "720": "imagenes/escenas/comida-semana-papel-720.76c55021.webp",
+      "1080": "imagenes/escenas/comida-semana-papel-1080.36a48756.webp"
+    },
+    "color": "#564977"
+  },
+  "comida-taper": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/comida-taper-240.928b8e3f.webp",
+      "720": "imagenes/escenas/comida-taper-720.f3dc9e4c.webp",
+      "1080": "imagenes/escenas/comida-taper-1080.3eff5ff4.webp"
+    },
+    "color": "#5d405d"
+  },
+  "guiado-frio-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/guiado-frio-hecho-240.a1ab8400.webp",
+      "720": "imagenes/escenas/guiado-frio-hecho-720.0df874c0.webp",
+      "1080": "imagenes/escenas/guiado-frio-hecho-1080.199bc6d7.webp"
+    },
+    "color": "#4a3664"
+  },
+  "guiado-meditar-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/guiado-meditar-hecho-240.1f589645.webp",
+      "720": "imagenes/escenas/guiado-meditar-hecho-720.4aa9da03.webp",
+      "1080": "imagenes/escenas/guiado-meditar-hecho-1080.d3bd12db.webp"
+    },
+    "color": "#504175"
+  },
+  "guiado-movilidad-hecha": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/guiado-movilidad-hecha-240.25d38acb.webp",
+      "720": "imagenes/escenas/guiado-movilidad-hecha-720.e896459f.webp",
+      "1080": "imagenes/escenas/guiado-movilidad-hecha-1080.6fa59792.webp"
+    },
+    "color": "#593e67"
+  },
+  "guiado-suspiro-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/guiado-suspiro-hecho-240.273ba168.webp",
+      "720": "imagenes/escenas/guiado-suspiro-hecho-720.2ef35cd8.webp",
+      "1080": "imagenes/escenas/guiado-suspiro-hecho-1080.cd316dad.webp"
+    },
+    "color": "#54487c"
+  },
+  "progreso-apuntar-marca": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/progreso-apuntar-marca-240.25cdff8a.webp",
+      "720": "imagenes/escenas/progreso-apuntar-marca-720.12842dc7.webp",
+      "1080": "imagenes/escenas/progreso-apuntar-marca-1080.39749d83.webp"
+    },
+    "color": "#503f66"
+  },
+  "sesion-aproximacion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/sesion-aproximacion-240.e6ccc27b.webp",
+      "720": "imagenes/escenas/sesion-aproximacion-720.452c90c8.webp",
+      "1080": "imagenes/escenas/sesion-aproximacion-1080.8d2f00ea.webp"
+    },
+    "color": "#3d3166"
+  },
+  "sesion-calculadora": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/sesion-calculadora-240.e105fa71.webp",
+      "720": "imagenes/escenas/sesion-calculadora-720.cdbacbc7.webp",
+      "1080": "imagenes/escenas/sesion-calculadora-1080.f211b557.webp"
+    },
+    "color": "#3e306b"
+  },
+  "sesion-orden": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/sesion-orden-240.b818c4f1.webp",
+      "720": "imagenes/escenas/sesion-orden-720.3d1841e6.webp",
+      "1080": "imagenes/escenas/sesion-orden-1080.81cfe190.webp"
+    },
+    "color": "#38295f"
+  },
+  "tecnica-correcciones": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/tecnica-correcciones-240.e850e143.webp",
+      "720": "imagenes/escenas/tecnica-correcciones-720.fb7b4458.webp",
+      "1080": "imagenes/escenas/tecnica-correcciones-1080.10e461ab.webp"
+    },
+    "color": "#40346b"
+  },
+  "tecnica-otro-angulo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/tecnica-otro-angulo-240.3904f8d6.webp",
+      "720": "imagenes/escenas/tecnica-otro-angulo-720.5db27dd2.webp",
+      "1080": "imagenes/escenas/tecnica-otro-angulo-1080.d164b71f.webp"
+    },
+    "color": "#3c2e66"
+  },
+  "man-comida-compra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-compra-240.d17b7ced.webp",
+      "480": "imagenes/manual/man-comida-compra-480.576ec3cb.webp",
+      "720": "imagenes/manual/man-comida-compra-720.3224fe5f.webp"
+    },
+    "color": "#51427a"
   }
 }

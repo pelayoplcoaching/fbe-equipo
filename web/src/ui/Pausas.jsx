@@ -59,6 +59,7 @@ export function PausaCoach({ atleta, alCambiar }) {
       {f && (
         <Hoja titulo={f.id ? 'Cambiar la pausa' : 'Poner en pausa'} alCerrar={() => setF(null)}>
           <form class="pila" onSubmit={(e) => { e.preventDefault(); hacer(() => api.guardarPausa(atleta.id, f), f.id ? 'Pausa cambiada' : 'En pausa'); }} noValidate>
+            <Imagen id="coach-pausa" clase="franja-ilu franja-hoja franja-escena" tamanos="(min-width: 640px) 560px, 92vw" />
             <div class="campo"><label for="pa-motivo">Motivo</label>
               <select id="pa-motivo" class="selector" value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.currentTarget.value })}>{MOTIVOS_PAUSA.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
             <div class="rejilla-campos">

@@ -4,6 +4,7 @@
 // movimiento», el aro no se anima: quedan el texto y la cuenta. Nada se guarda por el camino.
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
 import { DURACIONES_MEDITAR, avisoMeditar } from '../logica/protocolos.js';
@@ -48,11 +49,13 @@ export function MeditacionGuiada({ puedeMarcar = false, alMarcar, alCerrar }) {
   const marcar = async () => { await alMarcar?.(); setMarcado(true); };
   const cerrar = () => { callar(); alCerrar(); };
   const bastante = seg >= total / 2;
+  const sello = <span class="prot-md-sello" data-ok={bastante ? '' : undefined} aria-hidden="true"><Icono n={bastante ? 'hecho' : 'reloj'} style={ico(32)} /></span>;
   return (
     <Hoja titulo="Meditar, conmigo" alCerrar={cerrar}>
       <div class="pila prot-md" data-fase={fase}>
         {fase === 'listo' && (
           <>
+            <Escena id="protocolo-meditar" />
             <p class="peq">Siéntate o quédate tumbado si no te vas a dormir. Respira por la nariz y lleva la atención al aire que entra y sale. Cuando te vayas a otras cosas, vuelve.</p>
             <div class="prot-md-elige" role="radiogroup" aria-label="Cuánto rato">
               {DURACIONES_MEDITAR.map(([s, t]) => <button key={s} type="button" role="radio" class="prot-md-rato" aria-checked={total === s ? 'true' : 'false'} onClick={() => setTotal(s)}>{t}</button>)}
@@ -75,7 +78,7 @@ export function MeditacionGuiada({ puedeMarcar = false, alMarcar, alCerrar }) {
         )}
         {fase === 'fin' && (
           <>
-            <span class="prot-md-sello" data-ok={bastante ? '' : undefined} aria-hidden="true"><Icono n={bastante ? 'hecho' : 'reloj'} style={ico(32)} /></span>
+            {bastante ? <Escena id="guiado-meditar-hecho" alternativa={sello} /> : sello}
             <strong>{seg >= total ? `Hecho: ${total / 60} minutos` : `${mmss(seg)}: mañana, un poco más`}</strong>
             {bastante && puedeMarcar && !marcado
               ? <div class="prot-hoja-pie"><button type="button" class="btn btn-primario btn-grande" onClick={marcar}><Icono n="hecho" /> Marcar hecho hoy</button></div>

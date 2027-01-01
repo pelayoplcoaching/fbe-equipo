@@ -317,6 +317,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 .tiempo-hoy-t:has(> .ico-ilu), .hace-un-ano:has(> .ico-ilu), .hoy-como-estas:has(> .ico-ilu), .vida-fila:has(> .ico-ilu) { align-items: center; gap: var(--esp-12); }
 /* Una franja arriba de una hoja (o dentro del calentamiento): la proporción la da la imagen */
 .franja-hoja { border-radius: var(--r); object-position: 50% 50%; }
+.franja-escena { aspect-ratio: 2 / 1; }
 .calentamiento > .franja-hoja { margin: var(--esp-10) 0 var(--esp-4); }
 /* La explicación de una hoja con su dibujo al lado (cambiar ejercicio, lo que no quieres ver, tu ciclo) */
 .intro-ilu { display: flex; gap: var(--esp-12); align-items: center; }

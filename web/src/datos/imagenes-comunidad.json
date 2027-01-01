@@ -1,0 +1,242 @@
+{
+"com-a-la-vez": {
+"proporcion": [
+1280,
+1151
+],
+"archivos": {
+"320": "imagenes/comunidad/com-a-la-vez-320.ad5dafcb.webp",
+"640": "imagenes/comunidad/com-a-la-vez-640.b7967807.webp"
+}
+},
+"com-album": {
+"proporcion": [
+1265,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-album-320.06c3bd50.webp",
+"640": "imagenes/comunidad/com-album-640.a97513e0.webp"
+}
+},
+"com-ayudante": {
+"proporcion": [
+775,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-ayudante-320.9a8bd057.webp",
+"640": "imagenes/comunidad/com-ayudante-640.1e7588f0.webp"
+}
+},
+"com-bingo": {
+"proporcion": [
+1003,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-bingo-320.2180083c.webp",
+"640": "imagenes/comunidad/com-bingo-640.d1ee6777.webp"
+}
+},
+"com-capsula": {
+"proporcion": [
+1158,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-capsula-320.1b303c04.webp",
+"640": "imagenes/comunidad/com-capsula-640.815025c5.webp"
+}
+},
+"com-capsula-abierta": {
+"proporcion": [
+924,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-capsula-abierta-320.3032c35b.webp",
+"640": "imagenes/comunidad/com-capsula-abierta-640.d9d57644.webp"
+}
+},
+"com-club": {
+"proporcion": [
+1280,
+1132
+],
+"archivos": {
+"320": "imagenes/comunidad/com-club-320.b2318ea7.webp",
+"640": "imagenes/comunidad/com-club-640.63a79a0d.webp"
+}
+},
+"com-cocinamos": {
+"proporcion": [
+1280,
+1246
+],
+"archivos": {
+"320": "imagenes/comunidad/com-cocinamos-320.f8ccda77.webp",
+"640": "imagenes/comunidad/com-cocinamos-640.e06fabd2.webp"
+}
+},
+"com-como-fue": {
+"proporcion": [
+1280,
+1118
+],
+"archivos": {
+"320": "imagenes/comunidad/com-como-fue-320.c886c708.webp",
+"640": "imagenes/comunidad/com-como-fue-640.2a477de7.webp"
+}
+},
+"com-companero-semana": {
+"proporcion": [
+1169,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-companero-semana-320.1c808773.webp",
+"640": "imagenes/comunidad/com-companero-semana-640.ce7fa0a6.webp"
+}
+},
+"com-competicion": {
+"proporcion": [
+838,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-competicion-320.7aaeeb5c.webp",
+"640": "imagenes/comunidad/com-competicion-640.114c6574.webp"
+}
+},
+"com-compromiso": {
+"proporcion": [
+1072,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-compromiso-320.8750c51e.webp",
+"640": "imagenes/comunidad/com-compromiso-640.72378cd5.webp"
+}
+},
+"com-cuando-entrenas": {
+"proporcion": [
+863,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-cuando-entrenas-320.b56b8e05.webp",
+"640": "imagenes/comunidad/com-cuando-entrenas-640.7e0763ab.webp"
+}
+},
+"com-duelo": {
+"proporcion": [
+1258,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-duelo-320.6879157a.webp",
+"640": "imagenes/comunidad/com-duelo-640.e637b653.webp"
+}
+},
+"com-entrar-reto": {
+"proporcion": [
+1280,
+1103
+],
+"archivos": {
+"320": "imagenes/comunidad/com-entrar-reto-320.9d7363aa.webp",
+"640": "imagenes/comunidad/com-entrar-reto-640.f28cc75e.webp"
+}
+},
+"com-gracias": {
+"proporcion": [
+1280,
+1259
+],
+"archivos": {
+"320": "imagenes/comunidad/com-gracias-320.ac0d71f9.webp",
+"640": "imagenes/comunidad/com-gracias-640.2ebb5e56.webp"
+}
+},
+"com-hito-equipo": {
+"proporcion": [
+1185,
+1280
+],
+"archivos": {
+"320": "imagenes/comunidad/com-hito-equipo-320.3a68609c.webp",
+"640": "imagenes/comunidad/com-hito-equipo-640.f6e56121.webp"
+}
+},
+"com-invitado": {
+"proporcion": [
+1280,
+1080
+],
+"archivos": {
+"320": "imagenes/comunidad/com-invitado-320.c851fab0.webp",
+"640": "imagenes/comunidad/com-invitado-640.46fae074.webp"
+}
+},
+"com-mensaje-camino": {
+"proporcion": [
+1280,
+1161
+],
+"archivos": {
+"320": "imagenes/comunidad/com-mensaje-camino-320.10684585.webp",
+"640": "imagenes/comunidad/com-mensaje-camino-640.5b245721.webp"
+}
+},
+"com-pareja-mes": {
+"proporcion": [
+1280,
+1055
+],
+"archivos": {
+"320": "imagenes/comunidad/com-pareja-mes-320.ecc0b4a5.webp",
+"640": "imagenes/comunidad/com-pareja-mes-640.39673748.webp"
+}
+},
+"com-presentate": {
+"proporcion": [
+1280,
+1112
+],
+"archivos": {
+"320": "imagenes/comunidad/com-presentate-320.fda73fa5.webp",
+"640": "imagenes/comunidad/com-presentate-640.364eec81.webp"
+}
+},
+"com-quedada": {
+"proporcion": [
+1280,
+1128
+],
+"archivos": {
+"320": "imagenes/comunidad/com-quedada-320.98366d0a.webp",
+"640": "imagenes/comunidad/com-quedada-640.5e9750e4.webp"
+}
+},
+"com-reto-amigos": {
+"proporcion": [
+1280,
+1257
+],
+"archivos": {
+"320": "imagenes/comunidad/com-reto-amigos-320.25fcf4f7.webp",
+"640": "imagenes/comunidad/com-reto-amigos-640.9fb0eeb2.webp"
+}
+},
+"com-sabe-de": {
+"proporcion": [
+1280,
+1240
+],
+"archivos": {
+"320": "imagenes/comunidad/com-sabe-de-320.e64ab049.webp",
+"640": "imagenes/comunidad/com-sabe-de-640.78046a9d.webp"
+}
+}
+}

@@ -8,6 +8,7 @@ import { tomarBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
 import { pluginNativo } from './nativo.js';
 import { IndiceLateral } from './IndiceLateral.jsx';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, usePorTramos } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { FotoReceta } from './ComidasComun.jsx';
 import { useFotoCasa, fotosCasaListas, cargarFotosCasa } from './fotos-casa.js';
 import { useAlimentos, HojaAlimentos } from './atleta/TusAlimentos.jsx';
@@ -304,6 +305,7 @@ function HojaNoComo({ valor, alGuardar, alCerrar }) {
   const lista = limpiarNoComo(texto);
   return (
     <Hoja titulo="Lo que no comes" alCerrar={alCerrar}>
+      <Escena id="comida-no-como" />
       <p class="peq secundario">Escribe los alimentos que no quieres ver, separados por comas. Las recetas que los lleven en el nombre o en los ingredientes dejan de salir en el recetario.</p>
       <div class="campo"><label for="no-como">Alimentos</label>
         <input id="no-como" class="entrada" maxLength={240} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="champiñones, atún, picante" autocomplete="off" /></div>

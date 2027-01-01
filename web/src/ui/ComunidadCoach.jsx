@@ -7,6 +7,7 @@
 //   · Moderación: silenciar, palabras filtradas, modo lento y lo retenido.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Cargando, Siluetas, descargar, Avatar } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { HojaProgramar } from './Programar.jsx';
 import {
   eventosProximos, estadoEvento, plazasLibres, datosICSEvento, quienes, textoDestacado, SILENCIOS, MODOS_LENTO, MAX_TITULO_EVENTO, MAX_LUGAR_EVENTO,
@@ -361,6 +362,7 @@ export function HojaEvento({ evento = null, alCerrar, alGuardar, quedada = false
   return (
     <Hoja titulo={evento ? (quedada ? 'Cambiar la quedada' : 'Cambiar el evento') : quedada ? 'Proponer una quedada' : 'Nuevo evento'} alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        {!evento && <LoboCom id="quedada" />}
         <div class="campo"><label for="ev-titulo">Título</label>
           <input id="ev-titulo" class="entrada" maxLength={MAX_TITULO_EVENTO} required value={f.titulo} onInput={c('titulo')} placeholder="Quedada en el parque" /></div>
         <div class="rejilla-campos">
@@ -557,7 +559,7 @@ export function ModerarComunidad() {
   const [ocupado, una] = useUnaVez();
   if (datos.cargando && !datos.datos) return <Siluetas forma="tarjetas" n={2} texto="Cargando la moderación" />;
   const [mod, retenidos, silenciados] = datos.datos || [null, [], []];
-  if (!mod) return <Vacio ilustracion="espera" icono="escudo" titulo="Moderar">{AVISO_044}.</Vacio>;
+  if (!mod) return <Vacio ilustracion="espera" imagen="equipo-normas" icono="escudo" titulo="Moderar">{AVISO_044}.</Vacio>;
   const palabras = texto ?? (mod.palabras || []).join('\n');
   const minutos = lento ?? mod.lento_min ?? 0;
   const recargar = () => setVuelta((v) => v + 1);
@@ -660,7 +662,7 @@ export function PanelComunidad() {
   const { aviso } = useApp();
   if (panel.cargando && !panel.datos) return <Siluetas forma="tarjetas" n={3} texto="Cargando el panel" />;
   const x = panel.datos;
-  if (!x) return <Vacio ilustracion="espera" icono="progreso" titulo="Panel de la comunidad">{AVISO_044}.</Vacio>;
+  if (!x) return <Vacio ilustracion="espera" imagen="vacio-comunidad" icono="progreso" titulo="Panel de la comunidad">{AVISO_044}.</Vacio>;
   const actual = dest.datos?.actual || null;
   const historial = (dest.datos?.historial || []).filter((d) => d.id !== actual?.id).slice(0, 8);
   const quitar = () => una(async () => { try { await api.quitarDestacado(); aviso('Ya no hay atleta de la semana'); setVuelta((v) => v + 1); } catch (e) { aviso(e.message, 'error'); } });

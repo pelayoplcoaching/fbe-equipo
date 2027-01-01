@@ -5,6 +5,7 @@
 // desfase con la corrección (el atleta lo ve; el suyo, si lo cambia, solo en su móvil). Se dibuja en cualquiera de los dos.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, usePreferencia } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { reproductorDe } from '../Video.jsx';
 import { VerArchivo, SubirArchivo } from '../Archivos.jsx';
 import { AVISO_038 } from '../../datos/api.js';
@@ -48,6 +49,7 @@ function AnadirAngulo({ video, alCerrar, alHecho }) {
   };
   return (
     <Hoja titulo="Añadir otro ángulo" alCerrar={alCerrar}>
+      <Escena id="tecnica-otro-angulo" />
       <p class="peq secundario">El mismo momento grabado desde otro sitio (por ejemplo, de lado y de frente): tu coach los verá a la vez.</p>
       <SubirArchivo atletaId={video.atleta_id} tipo="video_tecnica" ejercicioId={video.ejercicio?.id || video.ejercicio_id || null} ejercicio={video.ejercicio || null}
         sesionEjercicioId={video.sesion_ejercicio_id || null} serieInicial={video.serie_numero || null} anguloDe={video.id}

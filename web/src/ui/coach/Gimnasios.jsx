@@ -73,7 +73,7 @@ export function Gimnasios() {
       {vista === 'todos' ? <div class="panel panel-pad"><BuscarGimnasio filtros mapa={MapaProvincias} alElegir={(g) => setVer({ id: g.id, nombre: g.nombre, g, quienes: de[g.id] || [] })} /></div>
         : vista === 'fuera' ? <div class="panel panel-pad"><EntrenarFuera inicial="parques" solo={['parques', 'pistas']} /></div>
         : c.error ? <div class="error" role="alert">{c.error.message}</div> : !c.datos ? <Cargando />
-          : !lista.length ? <Vacio icono="ubicacion" titulo="Nadie ha dicho todavía dónde entrena">Lo eligen en su perfil, en «Tu gimnasio», y en el cuestionario del bloque.</Vacio>
+          : !lista.length ? <Vacio icono="ubicacion" imagen="donde-gimnasio" titulo="Nadie ha dicho todavía dónde entrena">Lo eligen en su perfil, en «Tu gimnasio», y en el cuestionario del bloque.</Vacio>
             : (
               <>
                 <ul class="pila gim-de">{lista.map((g) => <UnGimnasio key={g.clave} g={g} alVer={g.id ? () => setVer({ id: g.id, nombre: g.nombre, quienes: g.quienes }) : null} />)}</ul>

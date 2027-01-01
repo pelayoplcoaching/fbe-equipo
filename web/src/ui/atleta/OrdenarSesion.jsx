@@ -4,6 +4,7 @@
 // ahora el 1.º de 4»). Lo ya hecho no sale (no se mueve).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Hoja, Icono, useSinCoach } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { bloquesPendientes } from '../../logica/orden-sesion.js';
 import { basicoTrasPequenos, LINEA_ORDEN } from '../../logica/seleccion.js';
 
@@ -87,6 +88,7 @@ export function OrdenarSesion({ ejercicios, hechas, etiquetas = {}, nombreDe, re
 
   return (
     <Hoja titulo="Cambiar el orden" alCerrar={alCerrar}>
+      <Escena id="sesion-orden" />
       <p class="peq secundario">Lo que te queda de hoy. Arrastra por el asa o usa las flechas. Solo cambia esta sesión: {sinCoach ? 'tu plan se queda como está.' : 'la pauta de tu coach se queda como está y verá el orden en que lo hiciste.'}</p>
       {pend.length < 2 ? <p class="peq">No queda nada que reordenar.</p> : (
         <ol class={`lista ord-lista ${arr ? 'arrastrando' : ''}`} ref={lista} aria-label="Lo que te queda, en orden">

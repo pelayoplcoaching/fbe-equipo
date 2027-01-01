@@ -1,6 +1,7 @@
 import { sonarFBE } from './sonido.js';   // (sonido 2) las aproximaciones, más suaves que las efectivas
 import { useState } from 'preact/hooks';
 import { Hoja, Paso, Segmentos } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { e1rm, tablaRpe, RPE_TABLA, discosPorLado, aproximaciones, num } from '../logica/calculos.js';
 import { enLibras, etiquetaPeso, nombrePeso, barraVista, DISCOS_LB, vista, pesoTxt } from '../logica/unidades.js';
 import { KG_BARRA, enVista } from '../logica/barras.js';
@@ -46,6 +47,7 @@ export function Calculadora({ inicial = {}, alCerrar, discos = undefined, delEje
   const tabla = unoRM ? tablaRpe(unoRM, { paso: salto }) : [];
   return (
     <Hoja titulo="Calculadora" alCerrar={alCerrar} ancho={640}>
+      <Escena id="sesion-calculadora" />
       <section class="pila">
         <h3 class="peq secundario">1RM estimado de una serie</h3>
         <div class="rejilla-3">
@@ -94,6 +96,7 @@ export function Aproximacion({ nombre, kg, reps, conBarra: lleva = true, delEjer
   const lista = aproximaciones(vista(kg), reps, conBarra ? { barra: pesa, paso: lb ? 5 : 2.5 } : { barra: 0, paso: lb ? 5 : /mancuerna/i.test(nombre) ? 2 : 2.5 });
   return (
     <Hoja titulo="Series de aproximación" alCerrar={alCerrar}>
+      <Escena id="sesion-aproximacion" />
       <p class="peq secundario">{nombre}: hasta {pesoTxt(kg, 2)} × {reps}. Descansa lo justo entre ellas (1–2 min) y no las registres.</p>
       {!lista.length ? <p class="secundario">Con esta carga no hacen falta: calienta con 1 o 2 series ligeras.</p> : (
         <ul class="lista aproximaciones">

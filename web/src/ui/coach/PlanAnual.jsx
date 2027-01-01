@@ -4,6 +4,7 @@
 // acabar un bloque, qué fase toca, con «Nuevo bloque» apuntando a ella. Opcional: sin la 126 o sin plan, como siempre.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { Imagen } from '../Imagen.jsx';
 import { LineaFases } from '../LineaFases.jsx';
 import { perezoso } from '../perezoso.jsx';
@@ -195,6 +196,7 @@ function HojaPlanes({ atleta, alCerrar }) {
   }
   return (
     <Hoja titulo="Empezar con un plan" alCerrar={() => alCerrar(false)}>
+      <Escena id="coach-plan-anual" />
       <form class="pila" onSubmit={crear} data-plan-hoja-planes="">
         <div class="campo"><label for="pp-plan">Plan</label>
           <select id="pp-plan" class="selector" value={id} onChange={(e) => { setId(e.currentTarget.value); setError(null); }}>{PLANES.map((p) => <option key={p.id} value={p.id}>{p.titulo}</option>)}</select></div>

@@ -3,6 +3,7 @@
 // enciendes). Al terminar, si lo tienes activado y no lo has marcado, se marca con un toque. Nada se guarda por el camino.
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
@@ -82,7 +83,7 @@ export function MovilidadGuiada({ puedeMarcar = false, alMarcar, alCerrar }) {
         )}
         {fase === 'fin' && (
           <>
-            <span class="prot-hc-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>
+            <Escena id="guiado-movilidad-hecha" alternativa={<span class="prot-hc-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>} />
             <strong>Hecho: diez minutos de movilidad</strong>
             {puedeMarcar && !marcado
               ? <div class="prot-hoja-pie"><button type="button" class="btn btn-primario btn-grande" onClick={marcar}><Icono n="hecho" /> Marcar hecho hoy</button></div>

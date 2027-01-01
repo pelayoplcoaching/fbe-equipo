@@ -27,6 +27,7 @@ import { usePestanasDeslizables } from '../deslizar.js';
 import { tendenciaFuerza, textoTendencia } from '../../logica/tendencia-fuerza.js';
 import { EstadoEjercicio } from './Progresar.jsx';
 import { FinDePagina, CabeceraGrande, Siluetas, Reserva, useApp, useCarga, ErrorCaja, Grafica, GraficaPeso, GraficaFantasma, Vacio, Icono, Hoja, Paso, Segmentos, Pista, pistaHecha, useAncho, Odometro, CifraSube, Pestanas } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { metaFuerza, metaPeso, ritmoFrenteMeta, CuerpoEnCifras, MiniLinea, BloqueAros, LineaAncha } from './ProgresoPiezas.jsx';
 import { Ampliable, GraficaComparar, FlechaCifra, DiasSemanaMini, EscaleraRecords, PodioRecords, useTrofeosNuevos } from './ProgresoPiezas2.jsx';
 import { periodoAnterior, compararEjercicios, cifrasFrente, serieCifras, escaleraRecords, musculosRecord, diasCheckin } from '../../logica/progreso-visual-2.js';
@@ -844,6 +845,7 @@ function NuevaMarca({ atletaId, ejercicios, alCerrar }) {
   const ejercicioId = f.ejercicio_id || opciones[0]?.id || '';
   return (
     <Hoja titulo="Apuntar marca" alCerrar={() => alCerrar(false)}>
+      <Escena id="progreso-apuntar-marca" />
       <form class="pila" onSubmit={async (e) => {
         e.preventDefault();
         if (!f.kg || !ejercicioId) return;

@@ -138,6 +138,8 @@ console.log('\nLa lista y la carpeta');
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8')),
     // (24/12/2026) los lobos del cuestionario del bloque nuevo (scripts/lobos-cuestionario.py), con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuest.json'), 'utf8')),
+    // (1/1/2027) los lobos de la comunidad (scripts/lobos-cuestionario.py comunidad), con la pantalla Equipo
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-comunidad.json'), 'utf8')),
     // (9/12/2026) las fotos de la casa del recetario, con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-casa.json'), 'utf8')),
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-basicos.json'), 'utf8')),
@@ -163,6 +165,21 @@ console.log('\nLa lista y la carpeta');
   check(enLista.every((f) => /^imagenes\/[a-z0-9-]+\/[a-z0-9-]+-\d+\.[0-9a-f]{8}\.webp$/.test(f)), 'todos con el nombre que espera la construcción (bloque, id, ancho y huella)');
   const pesos = enLista.map((f) => statSync(join(raiz, 'web', f)).size);
   check(Math.max(...pesos) <= 120 * 1024, `ninguno pasa de 120 KB (el mayor, ${(Math.max(...pesos) / 1024).toFixed(0)} KB)`);
+  // (1/1/2027) Cada lista de datos/ se copia al construir: si no, la imagen no llega a dist/ y no sale (le paso a la comunidad)
+  { const build = readFileSync(join(raiz, 'scripts/build.mjs'), 'utf8');
+    const listas = readdirSync(join(raiz, 'web/src/datos')).filter((f) => /^imagenes.*\.json$/.test(f));
+    check(listas.every((f) => build.includes(`'${f}'`)), `las ${listas.length} listas de imágenes las copia la construcción`);
+    const ui = listar(join(raiz, 'web/src/ui')).filter((f) => f.endsWith('.jsx')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const lobos = Object.keys(JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-comunidad.json'), 'utf8')));
+    const puesto = (id) => ui.includes(`<LoboCom id="${id.slice(4)}"`) || ui.includes(`lobo="${id.slice(4)}"`);
+    check(lobos.length === 24 && lobos.every(puesto), `los ${lobos.length} lobos de la comunidad salen en algún sitio${lobos.every(puesto) ? '' : `: falta ${lobos.filter((x) => !puesto(x)).join(', ')}`}`);
+    const pedidos = [...ui.matchAll(/<LoboCom id="([a-z-]+)"|<HojaFoto148 lobo="([a-z-]+)"/g)].map((m) => `com-${m[1] || m[2]}`);
+    check(pedidos.every((x) => lobos.includes(x)), 'y ninguna pantalla pide uno que no está');
+    const trozos = JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-trozos.json'), 'utf8'));
+    const escenas = [...ui.matchAll(/<Escena id="([a-z0-9-]+)"/g)].map((m) => m[1]);
+    check(escenas.length >= 19 && escenas.every((x) => trozos[x]), `las ${escenas.length} escenas que piden las hojas están en su lista`);
+    const nuevas = Object.entries(trozos).filter(([, x]) => x.archivos[240]?.startsWith('imagenes/escenas/')).map(([id]) => id);
+    check(nuevas.length === 16 && nuevas.every((x) => ui.includes(`id="${x}"`)), 'y las dieciséis del 1/1/2027 salen todas'); }
   const pasosCk = ['peso', 'sueno', 'motivacion', 'molestias', 'adherencia', 'reloj'].map((p) => imagenPasoCheckin(p)).concat(imagenPasoCheckin(null, { revision: true, enviado: true }));
   check(pasosCk.every((id) => IMAGENES.includes(id)), 'están las imágenes del check-in');
   check(CELEBRACIONES.every((c) => IMAGENES.includes(`celebra-${c}`)), 'y las cinco celebraciones');

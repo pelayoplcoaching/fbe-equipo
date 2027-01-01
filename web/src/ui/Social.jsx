@@ -13,6 +13,7 @@
 //   · Huella (en Perfil → En el equipo): tus cifras sociales en frases.
 import { useMemo, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Avatar, Cargando, Segmentos } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { Interruptor } from './Ajustes.jsx';
 import { quienes } from '../logica/comunidad.js';
 import { mismaSesion, loMejorDeLaSemana, albumPorMeses, textoIntencion, textoDuelo, resultadoDuelo, huellaFrases, candidatosDuelo, limpiarNotaIntencion, textoCumples } from '../logica/social.js';
@@ -135,6 +136,7 @@ function HojaIntencion({ mia, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="¿Cuándo entrenas?" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="cuando-entrenas" />
         <Segmentos etiqueta="Día" valor={fecha} alCambiar={(v) => setFecha(v || hoy)} opciones={[[hoy, 'Hoy'], [sumarDias(hoy, 1), 'Mañana']]} />
         <div class="rejilla-campos">
           <div class="campo"><label for="he-hora">Hora (opcional)</label><input id="he-hora" type="time" class="entrada" step="300" value={hora} onInput={(e) => setHora(e.currentTarget.value)} /></div>
@@ -215,6 +217,7 @@ function HojaRetar({ duelos, yo, alCerrar, alHecho }) {
   return (
     <Hoja titulo="Retar a un duelo" alCerrar={alCerrar}>
       <div class="pila">
+        <LoboCom id="duelo" />
         <p class="peq secundario">Quién hace más sesiones de lunes a domingo. Cuentan las sesiones terminadas de la semana publicada; empate si hacéis las mismas. Como mucho tres duelos a la vez.</p>
         {!domingo && <Segmentos etiqueta="Semana" valor={proxima ? 'proxima' : 'esta'} alCambiar={(v) => setProxima(v === 'proxima')} opciones={[['esta', 'Esta semana'], ['proxima', 'La que viene']]} />}
         {domingo && <p class="mini terciario">Hoy es domingo: el duelo es para la semana que viene.</p>}
@@ -320,6 +323,7 @@ export function CompaneroSemana({ cambios = 0 }) {
       {votar && (
         <Hoja titulo="¿Quién ha sido tu compañero de la semana?" alCerrar={() => setVotar(false)}>
           <div class="pila">
+            <LoboCom id="companero-semana" />
             <p class="peq secundario">Quien más te ha animado, ayudado o acompañado esta semana. Un voto por semana (se puede cambiar hasta el domingo). Nadie ve a quién votas.</p>
             <ul class="lista sc-lista">
               {personas.map((p) => (
@@ -437,7 +441,7 @@ export function AlbumEquipo({ Foto, cambios = 0 }) {
   const [abierto, setAbierto] = useState(null);
   const meses = albumPorMeses(fotos.datos || []);
   if (fotos.cargando && !fotos.datos) return <Cargando texto="Cargando el álbum" />;
-  if (!meses.length) return <div class="album-vacio"><Icono n="imagen" /><p class="peq secundario">Aún no hay fotos en el muro. Las que publique el equipo irán saliendo aquí, por meses.</p></div>;
+  if (!meses.length) return <div class="album-vacio"><LoboCom id="album" apartado alternativa={<Icono n="imagen" />} /><p class="peq secundario">Aún no hay fotos en el muro. Las que publique el equipo irán saliendo aquí, por meses.</p></div>;
   const mes = meses.find((m) => m.mes === abierto) || meses[0];
   return (
     <div class="pila-s album">

@@ -3,6 +3,7 @@
 // la base, en datos/api-comunidad1219.js. Estilos: comunidad-1219.css (clases c19-…).
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, usePreferencia, Siluetas, Vacio, ErrorCaja } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { Interruptor } from './Interruptor.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import {
@@ -129,6 +130,7 @@ export function HojaPresentacion({ nombre = '', alCerrar, alPublicar }) {
     <Hoja titulo="Preséntate al equipo" alCerrar={alCerrar}>
       {texto == null ? (
         <form class="pila" onSubmit={(e) => { e.preventDefault(); setTexto(textoPresentacion({ nombre, ...r })); }}>
+          <LoboCom id="presentate" />
           <p class="peq secundario">Tres respuestas cortas y sale escrito. Lo ves antes de publicarlo.</p>
           {PREGUNTAS_PRESENTACION.map(([k, t, ej]) => (
             <div class="campo" key={k}><label for={`c19-pr-${k}`}>{t}</label>
@@ -330,7 +332,7 @@ export function CanalAvisos({ Tarjeta, cambios = 0, tuCoach = 'tu coach' }) {
       <p class="peq secundario">Solo lo que publica {tuCoach}: los avisos, sin el resto del muro. Los fijados, arriba.</p>
       <ErrorCaja error={muro.error} reintentar={() => muro.recargar()} />
       {muro.cargando && !muro.datos ? <Siluetas forma="tarjetas" n={2} texto="Cargando los avisos" />
-        : !posts.length ? <Vacio icono="campana" titulo="Aún no hay avisos">Cuando {tuCoach} publique uno, saldrá aquí y en el muro.</Vacio>
+        : !posts.length ? <Vacio icono="campana" imagen="avisos-vacio" titulo="Aún no hay avisos">Cuando {tuCoach} publique uno, saldrá aquí y en el muro.</Vacio>
           : posts.map((post) => <Tarjeta key={post.id} post={post} personas={muro.datos.personas} alCambiar={() => setV((n) => n + 1)} />)}
     </div>
   );

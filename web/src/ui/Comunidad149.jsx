@@ -3,6 +3,7 @@
 // Sin la 149, nada.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja } from './comunes.jsx';
+import { LoboCom } from './LoboCom.jsx';
 import { useComunidad1219 } from './AnioEquipo.jsx';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
 import { hoyISO, sumarDias, fmtCorta } from '../logica/fechas.js';
@@ -83,6 +84,7 @@ function HojaCompromiso({ alCerrar, alHecho }) {
   return (
     <Hoja titulo="Me comprometo a…" alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar}>
+        <LoboCom id="compromiso" />
         <div class="campo"><label for="c49-texto">Tu compromiso</label>
           <input id="c49-texto" class="entrada" maxLength={MAX_COMPROMISO} value={texto} placeholder="Hacer mi primera dominada" onInput={(e) => setTexto(e.currentTarget.value)} /></div>
         <div class="campo"><label for="c49-fecha">Para cuándo</label>
@@ -139,6 +141,7 @@ export function QuienSabe({ cambios = 0 }) {
   const temas = porTema(lista.datos);
   return (
     <PlegableEquipo id="sabe" titulo="Quién sabe de qué" icono="pregunta" cuenta=".c49-sabe-item">
+      <LoboCom id="sabe-de" apartado />
       {temas.length ? (
         <ul class="lista c49-sabe">
           {temas.map((x) => <li key={x.tema} class="c49-sabe-item"><strong class="peq">{x.nombre}</strong><span class="peq secundario">{x.personas.join(', ')}</span></li>)}

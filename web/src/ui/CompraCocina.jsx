@@ -7,6 +7,7 @@
 // guarda en su movil; el coach, que mira la lista de otro, no lo ve ni lo cambia.
 import { useRef, useState } from 'preact/hooks';
 import { useApp, Hoja, Icono, Paso, usePreferencia, copiar } from './comunes.jsx';
+import { Escena } from './Escena.jsx';
 import { porSecciones, lineaCompra } from '../logica/comidas.js';
 import { hoyISO, desdeISO, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
@@ -77,7 +78,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, platos
           <div style="max-width:150px"><Paso valor={casa} paso={1} min={1} max={MAX_CASA} dec={0} etiqueta="personas en casa" alCambiar={(v) => v && setCasa(limpiarCasa(v))} /></div>
         </div>
       )}
-      {vacia ? <p class="peq secundario">{'No hay comidas en el menú para esos días.'}</p> : (
+      {vacia ? <><Escena id="man-comida-compra" /><p class="peq secundario">{'No hay comidas en el menú para esos días.'}</p></> : (
         <>
           {quedan && <p class="mini secundario num compra-quedan" data-compra-quedan="" aria-live="polite">{quedan}</p>}
           {porSecciones(lista.comprar).map(({ seccion, items }) => (
@@ -191,6 +192,7 @@ export function HojaTaper({ entradas, recetario, lunes, casa = 1, esCoach = fals
   const alternar = (id) => setHechas(hechas.includes(id) ? hechas.filter((x) => x !== id) : [...hechas, id]);
   return (
     <Hoja titulo={'Tu tarde de táper'} alCerrar={alCerrar}>
+      <Escena id="comida-taper" />
       {!lista.length ? <p class="peq secundario">{'Con el menú de estos días no hay nada que convenga dejar hecho de antemano.'}</p> : (
         <div class="pila">
           <p class="peq">{lista.length === 1 ? 'Una receta de tu menú se puede dejar hecha de una vez.' : `${lista.length} recetas de tu menú se pueden dejar hechas de una vez.`} {lista.length > 1 && 'Empieza por la que más tarda y, mientras se hace, prepara las demás.'}</p>
@@ -247,6 +249,7 @@ export function HojaMenuPapel({ entradas, recetario, lunes, planes = [], nombre 
   return (
     <Hoja titulo={'Tu semana, en papel'} alCerrar={alCerrar} ancho>
       <div class="pila">
+        <Escena id="comida-semana-papel" />
         <article class="menu-papel" ref={papel} aria-label={'El menú de la semana'}>
           <h3>{'Menú de la semana'}</h3>
           <p class="peq">{[nombre, rangoSemana(lunes)].filter(Boolean).join(' · ')}</p>
