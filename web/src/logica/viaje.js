@@ -98,7 +98,7 @@ function dentro(esp, min, max) {
 }
 export const RECORDATORIOS_VIAJE = [
   { campo: 'hora_manana', min: '05:00', max: '12:00', tipos: ['sesion_hoy'], nombre: 'La de la sesión de hoy' },
-  { campo: 'hora_tarde', min: '12:00', max: '23:30', tipos: ['habitos', 'nutricion', 'checkin'], nombre: 'Las de la tarde (hábitos, nutrición y check-in)' },
+  { campo: 'hora_tarde', min: '12:00', max: '23:30', tipos: ['habitos', 'checkin'], nombre: 'Las de la tarde (hábitos y check-in)' },
 ];
 // El ajuste para no recibir nada de noche aquí: { cambios (para guardar), apagados (tipos que se apagan), lineas (qué queda) }
 export function ajusteDeViaje(prefs, desfase) {

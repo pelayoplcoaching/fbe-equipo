@@ -914,8 +914,8 @@ await su();
 const nHab = (await q(`select count(*)::int n from habitos where atleta_id = $1 and activo`, [aLuis.id]))[0].n;
 const recT = await notis(`clave = $1`, [`recordatorio_tarde:${dom2}`]);
 const recC = await notis(`clave = $1`, [`recordatorio_checkin:${dom2}`]);
-check(nHab > 0 && recT.length === 1 && recT[0].titulo === (nHab === 1 ? 'Te queda un hábito y la nutrición de hoy' : `Te quedan ${nHab} hábitos y la nutrición de hoy`),
-  `por la tarde, una sola con lo que le falta de hoy («${recT[0]?.titulo}»)`);
+check(nHab > 0 && recT.length === 1 && recT[0].titulo === (nHab === 1 ? 'Te queda un hábito de hoy' : `Te quedan ${nHab} hábitos de hoy`) && recT[0].tipo === 'habitos',
+  `por la tarde, una sola con los hábitos que le faltan de hoy, sin la nutrición (migración 164) («${recT[0]?.titulo}»)`);
 check(recC.length === 1 && recC[0].titulo === '¿Haces el check-in?' && recC[0].url === '#checkin', 'y el domingo, el check-in de la semana si aún no lo ha hecho');
 await como(luis);
 await q(`update preferencias_notificaciones set desactivados = '{habitos}', dia_checkin = 6`);
@@ -923,7 +923,7 @@ const lun3 = await dia(14);
 await servidor();
 await q(`select crear_recordatorios(${enMadrid(lun3, '21:15')})`);
 const recT3 = await notis(`clave = $1`, [`recordatorio_tarde:${lun3}`]);
-check(recT3.length === 1 && recT3[0].titulo === '¿Apuntas lo que has comido hoy?' && recT3[0].tipo === 'nutricion', 'sin los hábitos, solo la nutrición');
+check(recT3.length === 0, 'sin los hábitos, nada: «¿Apuntas lo que has comido hoy?» ya no existe (migración 164)');
 check((await notis(`clave = $1`, [`recordatorio_checkin:${lun3}`])).length === 0, 'el check-in, el día que elige');
 await como(luis);
 await q(`update preferencias_notificaciones set desactivados = '{}', dia_checkin = 7`);
@@ -936,7 +936,7 @@ check((await notis(`clave = $1 and usuario_id = $2`, [`recordatorio_tarde:${mar3
 await como(pelayo, 'aal2');
 await q(`update atletas set estado = 'activo' where id = $1`, [aLuis.id]);
 check((await notis(`usuario_id = $1 and clave like 'recordatorio%'`, [ana])).length === 0, 'ni los de hábitos, nutrición o check-in a quien no ha dado el consentimiento de salud');
-// Migración 018: con «solo entrenamiento», sin recordatorios de nutrición (los hábitos, igual)
+// Migración 164: tampoco a quien solo le llevas el entrenamiento, ni al volver a llevarle la nutrición
 await como(luis);
 await q(`update preferencias_notificaciones set desactivados = '{habitos}'`);
 await como(pelayo, 'aal2');
@@ -944,13 +944,13 @@ await q(`update atletas set nutricion = false where id = $1`, [aLuis.id]);
 const mie3 = await dia(16);
 await servidor();
 await q(`select crear_recordatorios(${enMadrid(mie3, '21:15')})`);
-check((await notis(`clave = $1 and usuario_id = $2`, [`recordatorio_tarde:${mie3}`, luis])).length === 0, 'a quien solo le llevas el entrenamiento no le llega «¿Apuntas lo que has comido hoy?» (migración 018)');
+check((await notis(`clave = $1 and usuario_id = $2`, [`recordatorio_tarde:${mie3}`, luis])).length === 0, 'a quien solo le llevas el entrenamiento, tampoco');
 await como(pelayo, 'aal2');
 await q(`update atletas set nutricion = true where id = $1`, [aLuis.id]);
 const jue3 = await dia(17);
 await servidor();
 await q(`select crear_recordatorios(${enMadrid(jue3, '21:15')})`);
-check((await notis(`clave = $1 and usuario_id = $2 and tipo = 'nutricion'`, [`recordatorio_tarde:${jue3}`, luis])).length === 1, 'y al volver a llevarle la nutrición, vuelve a llegarle');
+check((await notis(`clave = $1 and usuario_id = $2 and tipo = 'nutricion'`, [`recordatorio_tarde:${jue3}`, luis])).length === 0, 'ni al volver a llevarle la nutrición');
 await como(luis);
 await q(`update preferencias_notificaciones set desactivados = '{}'`);
 // =====================================================================

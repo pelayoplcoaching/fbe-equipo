@@ -6359,6 +6359,15 @@ if (parte('v0.67: «Revisión semanal»')) try {
   console.log('  ✗ la revisión semanal de la v0.67:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 
+// v0.379.4: «Borradores de todos» en la revisión semanal (test/e2e-borradores-todos.mjs)
+if (parte('v0.379.4: los borradores de todos')) try {
+  const { probarBorradoresTodos } = await import('./e2e-borradores-todos.mjs');
+  await probarBorradoresTodos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los borradores de todos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+
 // v0.68: la bienvenida del día (atleta y coach) (test/e2e-bienvenida-068.mjs)
 if (parte('v0.68: la bienvenida del día')) try {
   const { probarBienvenida068 } = await import('./e2e-bienvenida-068.mjs');

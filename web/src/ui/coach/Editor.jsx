@@ -239,12 +239,13 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   async function lanzarFbe() {
     if (!paraFbe) return;
     let destino = paraFbe.destino;
-    if (!destino) {
-      // La semana siguiente aún no existe: se crea igual que esta, en borrador, y sobre ella va la propuesta
+    if (!destino || !(d.sesiones[destino.id] || []).length) {
+      // La semana siguiente aún no existe, o está creada y vacía (los bloques nacen con las suyas): se copia esta, en borrador,
+      // y sobre ella va la propuesta
       const nuevas = await estructura(() => api.prepararSemanas(paraFbe.base.id, { n: 1, kg: 'igual', rpe: 0, rir: 0, reps: 0 }));
       destino = nuevas?.[0] || null;
       if (!destino) return;
-      aviso(`Semana ${destino.numero} creada en borrador`);
+      aviso(`Semana ${destino.numero} ${paraFbe.destino ? 'preparada' : 'creada'} en borrador`);
     }
     setSemanaId(destino.id);
     setFbe({ base: paraFbe.base.id, destino: destino.id });
@@ -253,6 +254,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   alEntrarRef.current = () => {
     if (entrado.current || !semana) return;
     if (alEntrar === 'fbe') { if (!paraFbe) return; entrado.current = true; lanzarFbe(); return; }
+    // (1/1/2027) desde «Borradores de todos»: directo a la semana que toca, sin pasar por la cabecera del bloque
+    if (alEntrar === 'semana') { entrado.current = true; setTimeout(() => document.querySelector('.rev-editor .semanas-tabs')?.scrollIntoView({ block: 'start' }), 150); return; }
     if (ejercicioFoco) {
       entrado.current = true;
       setTimeout(() => { const el = document.querySelector(`tr[data-ejercicio="${ejercicioFoco}"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('fila-foco'); } }, 150);

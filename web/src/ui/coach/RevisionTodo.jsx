@@ -176,7 +176,7 @@ export function VideosRevision({ f, alCambiar = null }) {
 }
 
 // ---------------------------------------------------------------- el editor de su programa, sin salir
-// modo: null | 'fbe' (lanza «Programar según FBE» al abrir); ejercicio: el que se quiere retocar (se va a su fila)
+// modo: null | 'fbe' (lanza «Programar según FBE» al abrir) | 'semana' (se va a la semana que toca); ejercicio: el que se quiere retocar (se va a su fila)
 export function ProgramarRevision({ f, atleta = null, modo = null, ejercicio = null, abrirAtleta, alCambiar = null }) {
   const { api } = useApp();
   const datos = useCarga(() => (atleta ? Promise.resolve(atleta) : api.atletas().then((xs) => xs.find((x) => x.id === f.atleta_id) || null).catch(() => null)), [f.atleta_id]);

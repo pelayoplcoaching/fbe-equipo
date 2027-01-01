@@ -105,6 +105,10 @@ export async function comprobarVapid({ publica, privada }) {
   }
 }
 
+// (1/1/2027) El tema, como lo quiere Apple: base64url de verdad, que nunca mide un múltiplo de 4 más uno. Con «nutricion» (9 letras)
+// contestaba 400 BadWebPushTopic y el aviso no llegaba a ningún iPhone con la web instalada.
+export const temaPush = (t) => (t && String(t).length % 4 === 1 ? `${t}AAA` : t ? String(t) : null);
+
 // Envía una notificación a una suscripción ({ endpoint, p256dh, auth }). Devuelve { estado, ok, texto, esperar }
 // (esperar: los segundos que pide el servicio con Retry-After, si los pide).
 // ttl: segundos que el servicio de push la guarda si el móvil está apagado; tema: las que comparten tema se
@@ -127,7 +131,7 @@ export async function enviarPush(sub, mensaje, vapid, { ttl = 86400, urgencia = 
     Urgency: urgencia,
     Authorization: autorizacion,
   };
-  if (tema) cabeceras.Topic = tema;
+  if (tema) cabeceras.Topic = temaPush(tema);
   // Sin seguir redirecciones: el mensaje solo va a la dirección del servicio de push
   const r = await f(sub.endpoint, { method: 'POST', headers: cabeceras, body: cuerpo, redirect: 'error', signal: AbortSignal.timeout(espera) });
   const ok = r.status >= 200 && r.status < 300;

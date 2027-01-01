@@ -63,7 +63,11 @@ export const REGLAS_FBE = Object.freeze({
     // (reglas propias de atleta, 16/11/2026) al subir de kilos en el tope: null = vuelve al suelo del rango;
     // un número = baja solo esas repeticiones (sin pasar del suelo)
     bajaAlSubir: null,
-    sinKilos: 'solo_reps',  // donde por el nivel la carga la elige el atleta: 'no_tocar' | 'solo_reps' | 'como_los_demas'
+    sinKilos: 'solo_reps',  // donde por el nivel la carga la elige el atleta: 'no_tocar' | 'solo_reps' | 'como_los_demas'    // (1/1/2027, decision de Pelayo) La escalera (10, 12 y 15, con menos kilos en cada serie) progresa entera: una repeticion
+    // mas en cada serie y, cuando todas van `hasta` por encima de las suyas, suben los kilos de todas. Solo accesorios
+    // (no basicos) y solo con seguimiento. `basicos`: tambien en los basicos, que suben de kilos en cuanto con ellos siguen
+    // saliendo sus repeticiones (sin decidir: apagado). Ver porEscalera en modelos.js
+    escalera: { hasta: 2, basicos: false },
   },
   // Serie top + back-off y peaking en los básicos (decisiones de Pelayo del 5/11/2026, con sus datos delante; ver
   // topset.js). Top = la serie o series a la carga más alta; back-off = las demás.

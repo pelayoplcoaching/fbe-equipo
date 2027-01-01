@@ -155,7 +155,7 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
       const todasLasSeries = [...previas.map((h) => Number(h.pauta.series) || 0), Number(pautaBase.series) || 0].filter((x) => x > 0);
       const seriesMin = R.triple.seriesMin ?? (todasLasSeries.length ? Math.min(...todasLasSeries) : null);
       const seriesMax = R.triple.seriesMax ?? (seriesMin != null ? seriesMin + R.triple.seriesExtra : null);
-      r = MODELO[modelo](l, pautaBase, { nombre, reglas: R, previa, fallosPrevios, bajadasPrevias, seriesMin, seriesMax, ejercicio: ej, nivel: atleta.nivel ?? null,
+      r = MODELO[modelo](l, pautaBase, { nombre, reglas: R, previa, fallosPrevios, bajadasPrevias, seriesMin, seriesMax, ejercicio: ej, nivel: atleta.nivel ?? null, pautasPrevias: previas.map((h) => h.pauta),
         peaking: pico, topSet: modelo === 'top_set' || (modelo === 'por_serie' && R.topSet.detectar && esBasico(ej)), ...(porSuCuenta ? { porSuCuenta } : {}) });
       if (retoma) { r = { ...r, motivo: `Tras la descarga, sigue desde la última semana normal. ${r.motivo}` }; frenos.push({ id: 'tras_descarga', texto: 'Tras una descarga' }); }
       if (pendiente) r = { ...r, avisos: [...r.avisos, `El modelo «${NOMBRE_MODELO[pedido]}» aún no está disponible: se usa «${NOMBRE_MODELO[modelo]}»`] };
@@ -189,6 +189,7 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
     }
     const avisos = [...r.avisos.map((texto) => ({ tipo: 'modelo', texto })),
       ...molestias.filter((m) => cargaZona(m.zona, ej)).map((m) => ({ tipo: 'molestia', zona: m.zona, intensidad: Number(m.intensidad), texto: `Molestia ${NIVEL_MOLESTIA[Number(m.intensidad)] || ''} en ${(NOMBRE_ZONA[m.zona] || m.zona).toLowerCase()}`.replace('  ', ' ') }))];
+    if (r.escalera) fila.regla.escalera = [...r.escalera];
     return { ...fila, _l: l, _r: r, _R: R, _p: p, _previa: previa, _pendiente: pendiente, _sinHistorial: !previas.length && !retoma, frenos, avisos };
   });
 
@@ -226,8 +227,10 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
     const cambios = cambiosDe(f.antes, propuesta);
     propuesta = r.tipo === 'sin_tocar' ? propuesta : enEscala(propuesta, R.escala);
     const { _l, _r, _R, _p, _previa, _pendiente, _sinHistorial, ...publica } = f;
+    // (1/1/2027) primeraVez: si la confianza es baja solo porque es la primera semana de ese ejercicio en el bloque
+    const de = (sinHistorial) => confianzaDe({ modo, l: _l, r, frenos, previa: _previa, pendiente: _pendiente, sinHistorial });
     return { ...publica, tipo: r.tipo, ...(r.fase ? { fase: r.fase } : {}), propuesta, cambios, cambia: cambios.length > 0, motivo: r.motivo, orientativa: r.orientativa ?? null,
-      confianza: confianzaDe({ modo, l: _l, r, frenos, previa: _previa, pendiente: _pendiente, sinHistorial: _sinHistorial }), frenos,
+      confianza: de(_sinHistorial), ...(_sinHistorial && !porSuCuenta && de(false) !== 'baja' ? { primeraVez: true } : {}), frenos,
       alternativas: (r.alternativas || []).slice(0, 2).map((a) => ({ ...a, propuesta: r.tipo === 'sin_tocar' ? a.propuesta : enEscala(conTope(a.propuesta, R.rpeMax ?? null)[0], R.escala) })) };
   };
   const normales = filas.map((f) => cerrar(f, f._r));
@@ -266,6 +269,8 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
     semana: {
       tipo: esDescarga ? 'descarga' : modo,
       ...(retoma ? { retoma: true } : {}),
+      // (1/1/2027) la segunda semana del bloque: nada tiene historial todavía, y no por eso deja de venir marcado
+      ...(!porSuCuenta && modo === 'normal' && filas.length && filas.every((f) => f._sinHistorial) ? { primera: true } : {}),
       ...(pico && !esDescarga ? { peaking: finales.filter((f) => f.fase === 'peaking').length } : {}),
       motivo: esDescarga ? (pedida ? 'La semana está marcada como descarga' : `Toca descarga programada (cada ${d.cadaSemanas} semanas)`)
         : modo === 'vuelta' ? `Parón de ${dias} días` : modo === 'repetir' ? `Hizo ${hechas} de ${total} sesiones` : modo === 'mantenimiento' ? 'Mantenimiento activo' : null,

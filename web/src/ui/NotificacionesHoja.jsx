@@ -288,7 +288,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
   const tipos = tiposDe(coach, atleta, equipo);
   const grupos = enGrupos(tipos, { coach, sinCoach: suyo });
   const conNut = coach || conNutricion(atleta);
-  const tarde = quiere('habitos') || (conNut && quiere('nutricion')) || quiere('checkin');
+  const tarde = quiere('habitos') || quiere('checkin');  // (164) la nutricion, solo a las horas que encienda cada uno
   // Este móvil, el primero
   const moviles = [...(subs.datos || [])].sort((a, b) => (a.endpoint === esta ? -1 : b.endpoint === esta ? 1 : 0));
   return (
@@ -338,7 +338,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
                       <Hora id="nt-manana" valor={p.hora_manana} min="05:00" max="12:00" alCambiar={(v) => guardar({ hora_manana: v })} /></li>
                   )}
                   {tarde && (
-                    <li class="panel-pad separa"><label for="nt-tarde">{quiere('habitos') || (conNut && quiere('nutricion')) ? (conNut ? 'Hábitos y nutrición, a las' : 'Hábitos, a las') : 'Check-in, a las'}</label>
+                    <li class="panel-pad separa"><label for="nt-tarde">{quiere('habitos') ? 'Hábitos, a las' : 'Check-in, a las'}</label>
                       <Hora id="nt-tarde" valor={p.hora_tarde} min="12:00" max="23:30" alCambiar={(v) => guardar({ hora_tarde: v })} /></li>
                   )}
                   {quiere('checkin') && (

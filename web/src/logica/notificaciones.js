@@ -11,7 +11,7 @@ export const TIPOS_ATLETA = [
   ['sesion_hoy', 'Sesión de hoy', 'Por la mañana, si la planificaste para ese día'],
   ['checkin', 'Check-in de la semana', 'El día que elijas, si aún no lo has hecho'],
   ['habitos', 'Hábitos', 'Por la tarde, los que te falten de hoy'],
-  ['nutricion', 'Nutrición', 'Por la tarde, si aún no la has apuntado'],
+  ['nutricion', 'Nutrición', 'Tus comidas, a la hora que elijas'],
   ['cuestionario', 'Peticiones de tu coach', 'Si te pide que rellenes o actualices tu cuestionario'],
   ['tarea', 'Tareas de tu coach', 'Cuando te pone una (sin el texto: la ves en «Tu día»)'],
   ['suplementos', 'Tus suplementos', 'A la hora que elijas en cada uno, si aún no lo has marcado'],

@@ -20,8 +20,8 @@ import { valeParaReferencia } from '../../logica/calibracion.js';
 import { consejoPreparacion } from '../../logica/preparacion.js';
 import { datoReparto } from '../../logica/reparto.js';
 import { semanasSinDescarga, avisoDescarga, textoSinDescarga } from '../../logica/periodo-equipo.js';
-import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
-  leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
+import { propuestaPara, vieneMarcado, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
+  leerGuardadas, paraGuardar, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
 import { ReglasAtleta, ReglaEjercicio } from './ReglasFBE.jsx';
 
@@ -105,14 +105,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
   const [pico, setPico] = useState(destino.foco === 'peaking');
   const calculo = useMemo(() => {
     if (!contexto.datos) return null;
-    const suyas = paraElMotor(guardadas);
-    const leida = entradaDesdeBloque({ d, base, destino, ejercicios, atleta: { nivel: atleta?.nivel ?? null, perfil: suyas.perfil, volumen_objetivo: atleta?.volumen_objetivo ?? null, modalidad: atleta?.modalidad ?? null }, reglas: suyas.reglas,
-      checkins: contexto.datos.checkins, molestias: contexto.datos.molestias });
-    const foco = leida.contexto.focoSiguiente;
-    const entrada = { ...leida, contexto: { ...leida.contexto, focoSiguiente: pico ? (foco === 'descarga' ? foco : 'peaking') : foco === 'peaking' ? null : foco } };
-    const r = proponerSemana(entrada);
-    const dest = pautasDeSemana(d, destino);
-    return { r, entrada, dest, pares: emparejar(entrada.pautas, entrada.sesiones, dest.pautas, dest.sesiones) };
+    return propuestaPara({ d, base, destino, ejercicios, atleta, guardadas, checkins: contexto.datos.checkins, molestias: contexto.datos.molestias, pico });
   }, [contexto.datos, d, base.id, destino.id, pico, guardadas]);
 
   // otra: la versión alternativa de la semana (la de descarga si hay señales; la normal si la semana está marcada como descarga)
@@ -160,8 +153,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
     return { f, actual, propuesta, cambia, alternativa, arbol, parada, reparto };
   });
   // (v0.186) los ejercicios con candado no vienen marcados: se quedan como están salvo que los marques
-  const conCandado = (v) => !!v.actual && fijos.has(v.actual.ejercicio_id);
-  const dePartida = new Set(vistas.filter((v) => v.cambia && v.f.confianza !== 'baja' && !conCandado(v)).map((v) => v.f.pauta_id));
+  const dePartida = new Set(vistas.filter((v) => vieneMarcado(v, { fijos, semana: r.semana })).map((v) => v.f.pauta_id));
   const marcadas = new Set([...(marcas || dePartida)].filter((id) => vistas.find((v) => v.f.pauta_id === id)?.cambia));
   const alternar = (id) => { const n = new Set(marcadas); if (n.has(id)) n.delete(id); else n.add(id); setMarcas(n); };
   const aplicables = vistas.filter((v) => v.cambia);
@@ -307,7 +299,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                               : diferencias(actual, f.antes).length > 0 ? <span class="mini secundario fb7-ojo"><Icono n="alerta" />Ojo: en la semana {destino.numero} este ejercicio ya no está como en la {base.numero} ({textoPauta(actual)}). Si lo marcas, se cambia por la propuesta.</span> : null}
                           <span class="mini secundario">{f.motivo}{f.orientativa != null ? ` (carga orientativa: ${String(f.orientativa).replace('.', ',')} kg)` : ''}</span>
                           {notas.length > 0 && <span class="fila-envolver" style="gap:6px">{notas.map((t) => <span key={t} class="chip aviso">{t}</span>)}</span>}
-                          {editando !== f.pauta_id && f.regla && <span class="mini secundario fb7-reglas">Sus reglas aquí: <span>de {f.regla.rango[0]} a {f.regla.rango[1]} repeticiones</span> · <span>sube de {num(f.regla.salto, 2)} kg en {num(f.regla.salto, 2)} kg</span>.</span>}
+                          {editando !== f.pauta_id && f.regla && <span class="mini secundario fb7-reglas">Sus reglas aquí: {f.regla.escalera ? <span>{f.regla.escalera.join(' · ')} y hasta dos más en cada serie</span> : <span>de {f.regla.rango[0]} a {f.regla.rango[1]} repeticiones</span>} · <span>sube de {num(f.regla.salto, 2)} kg en {num(f.regla.salto, 2)} kg</span>.</span>}
                           {tieneRegla(guardadas, f.ejercicio_id) && editando !== f.pauta_id && <span class="mini secundario">Regla propia: {resumenRegla(guardadas, f.ejercicio_id)}.</span>}
                           {atleta?.id && (editando === f.pauta_id
                             ? <ReglaEjercicio clave={f.pauta_id} ejercicioId={f.ejercicio_id} nombre={f.ejercicio} atleta={contexto.datos?.nombre} efectiva={f.regla} guardadas={guardadas} ocupado={ocupado} alGuardar={guardarReglas} alCerrar={() => setEditando(null)} />

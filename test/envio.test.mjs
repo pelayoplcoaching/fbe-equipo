@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import nodeCrypto from 'node:crypto';
 import { PGlite, types } from '@electric-sql/pglite';
 import { aplicarEsquema } from './esquema.mjs';
-import { cifrar, cabeceraVapid, enviarPush, b64url, deB64url, MAX_MENSAJE } from '../supabase/functions/enviar-notificaciones/webpush.js';
+import { cifrar, cabeceraVapid, enviarPush, b64url, deB64url, MAX_MENSAJE, temaPush } from '../supabase/functions/enviar-notificaciones/webpush.js';
 import { atender, enviarPendientes, componerEmail, iguales, clienteBase, tocaRecordar } from '../supabase/functions/enviar-notificaciones/envio.js';
 
 const ece = createRequire(import.meta.url)('http_ece');
@@ -89,6 +89,12 @@ console.log('\nEnvío a un móvil');
   check(r.ok && url === nav.sub.endpoint && op.method === 'POST', 'POST a la dirección del navegador');
   check(op.headers['Content-Encoding'] === 'aes128gcm' && op.headers.TTL === '3600' && op.headers.Urgency === 'normal' && op.headers.Topic === 'habitos' && /^vapid t=/.test(op.headers.Authorization),
     'con cifrado aes128gcm, TTL, urgencia, tema y VAPID');
+  // (1/1/2027) Apple descodifica el tema como base64url: uno de 9 letras («nutricion») no lo es, y contestaba 400 BadWebPushTopic
+  const tipos = ['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos', 'descanso'];
+  check(tipos.every((t) => temaPush(t).length % 4 !== 1 && temaPush(t).startsWith(t) && /^[\w-]{1,32}$/.test(temaPush(t))) && temaPush('habitos') === 'habitos' && temaPush(null) === null,
+    'el tema de cada recordatorio es base64url de verdad: el de nutrición también llega a un iPhone');
+  await enviarPush(nav.sub, '{}', vapid, { tema: 'nutricion', fetch: f });
+  check(peticiones.pop().op.headers.Topic === 'nutricionAAA', 'y así sale en la cabecera');
   check(nav.descifrar(op.body) === '{"titulo":"Hola"}', 'y el móvil puede leerlo');
   check(await lanza(() => enviarPush({ ...nav.sub, endpoint: 'https://atacante.example.com/x' }, 'x', vapid, { fetch: f })) && peticiones.length === 1,
     'a una dirección que no es de un servicio de push no se envía nada');

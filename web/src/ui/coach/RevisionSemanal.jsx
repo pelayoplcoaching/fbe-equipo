@@ -16,7 +16,11 @@ import { datoSalud, cifraSalud, lecturaSalud } from '../../logica/salud-vista.js
 import { ChispaSesiones } from './Panel.jsx';
 import { Dictar } from '../Dictar.jsx';
 import { GrupoSinNovedad, useGrupo } from './RevisionGrupo.jsx';
+import { perezoso } from '../perezoso.jsx';
 import { DetalleRevision, HojaBorrador, HojaLote, SemanaPasada, prefRevision, guardarPref, olvidarDetalle } from './RevisionDetalle.jsx';
+
+// (1/1/2027) los borradores de la semana que viene de todos, de una vez (en su trozo: se carga al abrirlo)
+const BorradoresTodos = perezoso(() => import('./BorradoresTodos.jsx'), 'BorradoresTodos');
 
 const SIN_SUBIR = 'fbe-revision-sin-subir';
 
@@ -86,6 +90,7 @@ export function RevisionSemanal({ abrirAtleta }) {
   const [cita, setCita] = useState(null);
   const [programar, setProgramar] = useState({ modo: null, ejercicio: null });
   const [cierre, setCierre] = useState(false);
+  const [borradores, setBorradores] = useState(false);
   const [chatVersion, setChatVersion] = useState(0);
   const datos = res.datos;
   // (079) cuántas fotos de sus platos ha subido cada uno esta semana
@@ -189,12 +194,14 @@ export function RevisionSemanal({ abrirAtleta }) {
         )}</div>
       </CabeceraGrande>
       {/* (imágenes, bloque S) las carpetas de la semana */}
-      {!foco && atras === 0 && <CabCoach id="coach-revision-semanal" titulo="El repaso de la semana"><span class="peq">Uno a uno: sesiones, check-in, molestias y vídeos. Escríbele y márcalo como revisado.</span></CabCoach>}
+      {!foco && atras === 0 && !borradores && <CabCoach id="coach-revision-semanal" titulo="El repaso de la semana"><span class="peq">Uno a uno: sesiones, check-in, molestias y vídeos. Escríbele y márcalo como revisado.</span></CabCoach>}
       {res.cargando && !datos ? <Siluetas forma="lista" n={6} texto="Cargando la revisión" /> : res.error ? (
         <ErrorCaja error={res.error} reintentar={() => res.recargar()} />
       ) : atras > 0 ? <SemanaPasada lunes={lunesVisto} abrirAtleta={abrirAtleta} />
         : !todas.length ? (
         <div class="panel"><Vacio ilustracion="atletas" imagen="vacio-comunidad" titulo="Aún no tienes atletas">Cuando des de alta a alguien, saldrá aquí para tu revisión de cada semana.</Vacio></div>
+      ) : borradores ? (
+        <BorradoresTodos hoy={fechaMadrid()} abrirAtleta={abrirAtleta} alVolver={() => { setBorradores(false); res.recargar(true); }} />
       ) : cierre ? (
         <CierreRevision filas={filas} abrirAtleta={abrirAtleta} alSeguir={() => setCierre(false)} />
       ) : foco && enFoco ? (
@@ -242,6 +249,7 @@ export function RevisionSemanal({ abrirAtleta }) {
             {!datos.revisiones && <p class="peq secundario">La casilla de revisado y las notas, disponibles tras la migración 040 (supabase/migraciones/040_revision_semanal.sql). Lo demás ya funciona.</p>}
             <div class="fila-envolver rev-arranque">
               {vista.length > 0 && <button type="button" class="btn btn-primario btn-peq" onClick={() => empezar(null)}><Icono n="play" /> Revisar uno a uno</button>}
+              {(() => { const n = filas.filter((f) => f.servicio !== 'nutricion' && (f.proxima === 'sin' || f.proxima === 'borrador')).length; return n > 0 && <button type="button" class="btn btn-peq" data-borradores-todos="" onClick={() => setBorradores(true)}><Icono n="diana" /> Borradores de todos ({n})</button>; })()}
               {Object.keys(LOTES).map((tipo) => { const n = destinatariosLote(filas, tipo).length; return n > 0 && <button key={tipo} type="button" class="btn btn-peq" onClick={() => setLote(tipo)}><Icono n="enviar" /> {LOTES[tipo].titulo} ({n})</button>; })}
             </div>
             {datos.revisiones && <label class="rev-marcar rev-opcion"><input type="checkbox" checked={!!pref.revisarTodo} onChange={(e) => cambiarPref({ revisarTodo: e.currentTarget.checked })} /> <span>Al dar a alguien por revisado, dar también por revisado lo suyo que espera en «Revisar» (sesiones, check-in y vídeos)</span></label>}

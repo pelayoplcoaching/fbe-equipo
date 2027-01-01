@@ -78,6 +78,29 @@ pautado, lo que hizo y la propuesta serie a serie (`seriesEnFilas`, `textoSerieF
   El acuerdo con lo programado baja del 69 % al 52 % en dirección: es esperable (38 de las 84 semanas se programaron con
   el motor anterior y las reglas nuevas cambian a propósito lo que Pelayo corregía).
 
+## La escalera entera en los accesorios (v0.379.4, 1/1/2027)
+
+Por qué: los bloques de enero van serie a serie con una escalera (10, 12 y 15, con menos kilos en cada una) y la tabla de
+arriba miraba cada serie sola: al cabo de pocas semanas quedaba 8 con 55, 9 con 60 y 10 con 52,5. Ahora las series de una
+escalera progresan a la vez (`porEscalera`, en `modelos.js`; `porSerie.escalera: { hasta: 2, basicos: false }`):
+
+- Es una escalera si las repeticiones no bajan de una serie a la siguiente, entre la primera y la última hay dos o más y los
+  kilos no suben (`escaleraDe`). Lo que escribió el coach es su base; se busca hacia atrás en las semanas anteriores mientras
+  sea la misma, movida. Si el coach escribe otra a mano, esa es la nueva base.
+- Una repetición más en cada serie y, cuando todas llevan `hasta` (2) más que su base, suben los kilos de todas y vuelven a la
+  base (en cargas altas, donde un salto pesa poco, bajan menos, y todas lo mismo).
+- Manda la serie más dura: ≤ 6,5 suben ya; 7-7,5 suben en pierna, en tirón con una más y en empuje con las dos; hasta 9 suben
+  al llegar a las dos; por encima de 9, igual; a RPE 10 y sin llegar, una menos en esa serie.
+- Ninguna se adelanta más de una repetición a las demás: la que va por delante espera.
+- Salto de más del 10 %: sigue sumando repeticiones hasta cuatro más, con «Subir carga» como alternativa.
+- No se aplica en los básicos (`basicos: false`), por tiempo, con regla o rango propio del ejercicio, en peaking ni en FBE
+  Esencial (`por_su_cuenta`), que siguen como estaban.
+
+`primeraVez` (fila) y `semana.primera`: en la segunda semana de un bloque nada tiene historial y toda la confianza era baja, así
+que no venía nada marcado. `vieneMarcado` (`preparar.js`) lo tiene en cuenta en la hoja y en «Borradores de todos»
+(`datos/borradores-semana.js`), que propone y marca lo mismo que la hoja. Pruebas: `test/motor-escalera.test.mjs` y
+`test/borradores-semana.test.mjs`.
+
 ## Tercera pasada: descarga y peaking (v0.183, 18/11/2026)
 
 - `descarga.cuando: 'manual'` de partida: sin el foco «Descarga» no hay señales ni propuesta (la hoja ya no enseña «Podría

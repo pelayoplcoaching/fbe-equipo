@@ -8,6 +8,7 @@
 //   semana.js    paso 3: descarga por señales, vuelta tras un parón y mantenimiento
 //   proponer.js  pasos 4 y 5: frenos, confianza y la propuesta de la semana
 //   adaptador.js del bloque del editor a la entrada del motor, y de la propuesta a lo que se guarda
+//   preparar.js  la propuesta de una semana con lo del atleta delante, y qué viene marcado (la hoja y los borradores de todos)
 //   guardadas.js las reglas que el coach guarda para un atleta (perfil, rangos, RPE y reglas por ejercicio)
 //   nota.js      el borrador de la nota de la semana para el atleta (solo lo que cambia)
 //   registro.js  las propuestas guardadas: qué propuso el motor, qué aplicó el coach y el acuerdo real
@@ -20,6 +21,7 @@ export * from './volumen.js';
 export * from './semana.js';
 export { proponerSemana, cargaZona } from './proponer.js';
 export * from './adaptador.js';
+export * from './preparar.js';
 export * from './sombra.js';
 export * from './guardadas.js';
 export * from './nota.js';

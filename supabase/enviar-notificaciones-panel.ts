@@ -85,6 +85,7 @@ async function comprobarVapid({ publica, privada }) {
     throw new Error("VAPID_PUBLICA y VAPID_PRIVADA no son pareja: vuelve a ponerlas con lo que dio «npm run claves-push»");
   }
 }
+var temaPush = (t) => t && String(t).length % 4 === 1 ? `${t}AAA` : t ? String(t) : null;
 async function enviarPush(sub, mensaje, vapid, { ttl = 86400, urgencia = "normal", tema = null, fetch: f = globalThis.fetch, espera = 1e4 } = {}) {
   let cuerpo, autorizacion;
   try {
@@ -102,7 +103,7 @@ async function enviarPush(sub, mensaje, vapid, { ttl = 86400, urgencia = "normal
     Urgency: urgencia,
     Authorization: autorizacion
   };
-  if (tema) cabeceras.Topic = tema;
+  if (tema) cabeceras.Topic = temaPush(tema);
   const r = await f(sub.endpoint, { method: "POST", headers: cabeceras, body: cuerpo, redirect: "error", signal: AbortSignal.timeout(espera) });
   const ok = r.status >= 200 && r.status < 300;
   const texto = ok ? "" : (await r.text().catch(() => "")).slice(0, 120);
