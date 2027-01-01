@@ -48,6 +48,23 @@ export async function leerBorradores({ api, backend: b }, hoy) {
   }).filter(Boolean);
 }
 
+// Las copias que se están haciendo: { semana: [sesiones que ya tenía] }. Copiar una semana son muchas escrituras; si se corta la conexión
+// a medias, al repetir se sabe que lo que hay es nuestro (y no algo empezado por el coach), se quita y se copia de nuevo. Se guarda
+// también en el aparato, por si se cierra la app justo entonces
+const CLAVE = 'fbe-copias-a-medias';
+let copias = null;
+const leerCopias = () => { if (!copias) { try { copias = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { copias = {}; } } return copias; };
+const apuntarCopia = (id, previas) => { const c = leerCopias(); if (previas) c[id] = previas; else delete c[id]; try { localStorage.setItem(CLAVE, JSON.stringify(c)); } catch { /* sin almacenamiento */ } };
+// Lo que hay, ¿es esa copia tal cual? (cada sesión, como la suya de la semana anterior y sin ejercicios o con los mismos). Si entretanto el
+// coach ha cambiado algo a mano, no: se queda como está
+const DE_PAUTA = ['ejercicio_id', 'orden', 'series', 'reps_min', 'reps_max', 'rpe_objetivo', 'rir_objetivo', 'carga_sugerida_kg', 'series_detalle', 'notas_coach'];
+const huella = (ps) => JSON.stringify((ps || []).map((p) => DE_PAUTA.map((k) => p[k] ?? null)).sort());
+function loCopiado(d, base, destino, previas) {
+  const de = new Set(previas), nuevas = (d.sesiones[destino.id] || []).filter((s) => !de.has(s.id));
+  const intacta = nuevas.every((s) => { const o = (d.sesiones[base?.id] || []).find((x) => x.orden === s.orden && x.nombre === s.nombre), ps = d.pautas[s.id] || []; return o && !s.completada && (!ps.length || huella(ps) === huella(d.pautas[o.id])); });
+  return intacta ? nuevas.map((s) => s.id) : [];
+}
+
 const enTandas = async (xs, n, fn) => { for (let i = 0; i < xs.length; i += n) await Promise.all(xs.slice(i, i + n).map(fn)); };
 
 // Prepara el borrador de uno. nota: escribirle también la de la semana (solo si no tiene). Devuelve { estado: 'borrador' | 'tuya' | …,
@@ -57,6 +74,12 @@ export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercic
   const [[atleta], privadas] = await Promise.all([b.select('atletas', { eq: { id: atletaId } }), api.notasDeEjercicio(atletaId).catch(() => ({}))]);
   const fijos = new Set(Object.entries(privadas).filter(([, x]) => x?.fijado).map(([id]) => id));
   let d = await api.bloqueCompleto(fila.bloque_id);
+  const { base: deAntes, destino: aMedias } = semanasDelAtleta({ semanas: d.semanas, falta: fila.falta, hoy });
+  if (aMedias && aMedias.programacion !== 'programada' && !aMedias.propuesta_motor && leerCopias()[aMedias.id]) {
+    const sobran = loCopiado(d, deAntes, aMedias, leerCopias()[aMedias.id]);
+    if (sobran.length) { await b.delete('sesiones', { in: { id: sobran } }); d = await api.bloqueCompleto(fila.bloque_id); }
+    apuntarCopia(aMedias.id, null);
+  }
   const { base, destino: dest0 } = semanasDelAtleta({ semanas: d.semanas, falta: fila.falta, hoy });
   const antes = estadoDe({ falta: fila.falta, hoy, base, destino: dest0, sesiones: d.sesiones, carril: carrilDe(atleta) });
   const seguir = antes.copia ? deLaBase({ base, sesiones: d.sesiones, hoy }) : antes;
@@ -68,7 +91,9 @@ export async function prepararBorrador({ api, backend: b }, fila, { hoy, ejercic
   const yaTenia = !!antes.copia;
   let destino = dest0;
   if (!yaTenia) {
+    apuntarCopia(dest0.id, (d.sesiones[dest0.id] || []).map((s) => s.id));
     await api.prepararSemanas(base.id, { ...AJUSTE_COPIA, fijos: [...fijos] });
+    apuntarCopia(dest0.id, null);
     d = await api.bloqueCompleto(fila.bloque_id);
     destino = d.semanas.find((w) => w.id === dest0.id);
   }
