@@ -337,7 +337,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
   const frase = (frases, v) => (v ? `${v}: ${frases[v - 1]}` : null);
   // (2/1/2027) FBE Equipo: el corto casi siempre y el completo una vez al mes. Ya enviado, se ve lo que mandó
   const corto = !suyo && !todo && cabeCorto(datos.datos.apartados) && (yaEnviado ? !esCompleto(datos.datos.checkin) : !tocaCompleto(datos.datos.recientes, lunes));
-  const pasos = [
+  const todosPasos = [
     ver('peso') && {
       id: 'peso', titulo: 'Tu peso de hoy', resumen: peso ? `${num(peso)} kg` : ultimoPeso ? `Sin apuntar (el último, ${num(ultimoPeso.kg)} kg)` : null,
       cuerpo: () => (
@@ -477,7 +477,8 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
       id: 'notas', titulo: suyo ? 'Algo más de tu semana' : 'Algo más para tu coach', resumen: f.notas?.trim() ? (f.notas.trim().length > 90 ? `${f.notas.trim().slice(0, 88)}…` : f.notas.trim()) : null,
       cuerpo: () => <div class="campo"><label for="ck-notas" class="sr">{suyo ? 'Algo más de tu semana' : 'Algo más para tu coach'}</label><textarea id="ck-notas" class="area" value={f.notas || ''} onInput={(e) => set('notas')(e.currentTarget.value)} placeholder="Viajes, cambios de horario, cómo te has sentido…" /></div>,
     },
-  ].filter(Boolean).filter((x) => !corto || esPasoCorto(x.id));
+  ].filter(Boolean);
+  const pasos = corto ? todosPasos.filter((x) => esPasoCorto(x.id)) : todosPasos;
   const total = pasos.length;
   const enRevision = paso >= total;
   const actual = enRevision ? null : pasos[Math.max(0, paso)];
@@ -548,8 +549,10 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
             setF((x) => ({ ...(x || {}), ...res.f, notas: res.f.notas ? (x?.notas?.trim() ? `${x.notas.trimEnd()}\n${res.f.notas}` : res.f.notas) : x?.notas }));
             if (res.peso != null) setPeso(res.peso);
             const n = res.rellenas.length;
+            // (2/1/2027) si ha contado más de lo que pregunta el corto (el sueño, la motivación, su peso), el completo, para repasarlo
+            const mas = corto && (res.peso != null || Object.entries(res.f).some(([k, v]) => v != null && v !== '' && !['energia', 'recuperacion', 'notas'].includes(k)));
             aviso(`Rellenado con lo que has dicho (${n} ${n === 1 ? 'respuesta' : 'respuestas'}): repásalo y envíalo.${dolor ? ' Has hablado de una molestia: márcala en su pregunta.' : ''}`);
-            ir(total);
+            if (mas) { setTodo(true); enfocar.current = true; setPaso(todosPasos.length); } else ir(total);
           }} />
       )}
       <div class="ck-progreso">

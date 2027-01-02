@@ -2,7 +2,7 @@
 // dijiste la última vez de ese ejercicio y cómo va, con un toque. Se guarda al tocarlo y deja la respuesta escrita, para
 // cambiarla o enviarla tal cual; lo que ya hubieras escrito no se toca. Lo pone Hilo.jsx, así que sale igual en Revisar,
 // «Revisar la sesión», «Revisar seguidos», la revisión semanal y la ficha.
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icono, useApp, useCarga } from '../comunes.jsx';
 import { circuloDe, guardarEstado, hay165 } from '../../datos/api-circulo.js';
 import { AVISO_IGUAL, NOMBRE_ESTADO, citaDe, esDeFabrica, estadosPara, textoDe, vecesIgual } from '../../logica/circulo-tecnica.js';
@@ -12,6 +12,17 @@ export function EstadoTecnica({ video, alTexto }) {
   const { api, backend, aviso } = useApp();
   const d = useCarga(async () => ((await hay165(backend)) ? circuloDe(api, backend, video) : null), [video.id]);
   const [tocado, setTocado] = useState(undefined);
+  // En el ordenador va debajo del vídeo, con la respuesta: el vídeo le deja sitio (revision.css, --revdos-video, menos lo que ocupa esto)
+  const caja = useRef(null);
+  useLayoutEffect(() => {
+    // (la columna: lo más cercano que tenga el vídeo dentro y baje por su cuenta; sin nombrar su clase, que es solo del coach)
+    let col = caja.current?.parentElement;
+    while (col && !col.querySelector('video')) col = col.parentElement;
+    if (!col || getComputedStyle(col).overflowY !== 'auto') return undefined;
+    const suyo = getComputedStyle(col.parentElement).getPropertyValue('--revdos-video').trim() || 'calc(100dvh - 26rem)';
+    col.style.setProperty('--revdos-video', `calc(${suyo} - ${caja.current.offsetHeight + 10}px)`);
+    return () => col.style.removeProperty('--revdos-video');
+  });
   const x = d.datos;
   if (!x || !video.ejercicio_id) return null;
   const previo = x.anteriores.find((v) => v.texto) || null;
@@ -27,7 +38,7 @@ export function EstadoTecnica({ video, alTexto }) {
     try { await guardarEstado(backend, video, nuevo); } catch (err) { setTocado(antes); aviso(err.message, 'error'); }
   }
   return (
-    <div class="pila-xs estado-tecnica">
+    <div class="pila-xs estado-tecnica" ref={caja}>
       {cita && <p class="peq secundario">La última vez ({fmtCorta(previo.fecha)}) le dijiste: «{cita}»</p>}
       <div class="fila-envolver" role="group" aria-label={opciones.length === 3 ? 'Cómo va lo que le corregiste' : 'Cómo lo hace'}>
         {opciones.map((e) => (

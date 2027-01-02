@@ -183,6 +183,8 @@ export async function probarVivas({ navegador, check, base = 'http://localhost:4
     await irASeccion(p, 'Check-in');
     await aLosPasosDelCheckin(p, cerrarDialogos, irASeccion);
     await cerrarDialogos(p);
+    // (v0.380) en la semana del check-in corto, sus dos primeros pasos llevan la misma imagen: con el completo
+    const completo = p.getByRole('button', { name: 'Hacer el completo' }); if (await completo.count()) await completo.click();
     const marco = p.locator('.ck-paso .ck-ilu-marco');
     await marco.waitFor();
     const caja = () => marco.evaluate((el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });

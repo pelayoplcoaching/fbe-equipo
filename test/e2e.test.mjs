@@ -2802,6 +2802,8 @@ if (parte(PRINCIPAL)) try {
   console.log('\nNivel y servicio (v0.22)');
   check(await p.locator('.seccion-nutricion').count() === 0 && !(await p.locator('.contenido').textContent()).includes('Nutrición'), 'a Carlos solo le llevas el entrenamiento: en su Progreso no hay nada de nutrición');
   await irASeccion(p, 'Check-in');
+  // (v0.380) si esta semana le toca el corto, el completo, que es donde iría la alimentación
+  { const c = p.getByRole('button', { name: 'Hacer el completo' }); await p.locator('.ck-paso, .ck-repaso').first().waitFor().catch(() => {}); if (await c.count()) await c.click(); }
   await repasoCheckin();
   check(await p.locator('.ck-repaso-fila', { hasText: 'Alimentación' }).count() === 0 && await p.locator('.ck-repaso-fila', { hasText: 'Motivación' }).count() + await p.locator('.ck-repaso-fila', { hasText: 'motivación' }).count() >= 1,
     'ni el check-in le pregunta por su alimentación');
