@@ -1998,6 +1998,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   // Como la 035 (video_revision_preparar): de un vídeo de técnica; el tempo, dentro del vídeo; la voz, una nota de voz de
   // ese atleta subida por el coach; «Visto», el día de hoy (y se queda); «Corregido», la primera vez que lleva algo
   function prepararRevision(f, antes) {
+    // Como la 165: cómo va lo que corrigió
+    if (f.estado != null && !['corregido', 'mejor', 'igual', 'bien', 'corregir'].includes(f.estado)) throw new Error('new row for relation "video_revisiones" violates check constraint "video_revisiones_estado_valido"');
     if (antes && f.archivo_id !== antes.archivo_id) throw new Error('Una corrección no cambia de vídeo');
     const a = buscar('archivos', f.archivo_id);
     if (!a || a.tipo !== 'video_tecnica') throw new Error('Solo se corrige un vídeo de técnica');
@@ -7934,7 +7936,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           .map((r) => ({ archivo_id: r.archivo_id, atleta_id: r.atleta_id, puntuacion: r.puntuacion ?? null, checklist: r.checklist ?? null, tempo: r.tempo ?? null,
             voz_archivo_id: r.voz_archivo_id ?? null, voz_inicio: r.voz_inicio ?? null, visto_el: r.visto_el ?? null, corregido_el: r.corregido_en ? fMadrid(new Date(r.corregido_en)) : null,
             // (036) y el análisis automático que guardó el coach
-            analisis: r.analisis ?? null, dos_angulos: r.dos_angulos ?? null })));
+            // (165) y cómo va lo que le corrigió
+            analisis: r.analisis ?? null, dos_angulos: r.dos_angulos ?? null, estado: r.estado ?? null })));
       }
       // Como la 037: los recordatorios activos de un atleta (el atleta, los suyos; sin horas) y los vídeos modelo
       if (nombre === 'recordatorios_activos') {

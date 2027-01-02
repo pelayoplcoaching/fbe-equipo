@@ -124,11 +124,12 @@ export function CambiosCheckin({ c }) {
   );
 }
 
-// En un vídeo: lo que le dijiste de ese ejercicio la última vez y, si hay, comparar con su vídeo anterior
+// En un vídeo: lo que le dijiste de ese ejercicio en una sesión y, si hay, comparar con su vídeo anterior (lo que le dijiste en
+// el vídeo anterior va con los botones de cómo va, encima de la respuesta: tecnica/EstadoTecnica.jsx, 2/1/2027)
 export function LoQueLeDijiste({ a }) {
   const { api, aviso } = useApp();
   const ej = a.ejercicio?.id || a.ejercicio_id || null;
-  const d = useCarga(() => (ej ? api.dichoPorCoach(a.atleta.id, [ej], null, a.ejercicio ? { [ej]: a.ejercicio } : {}).then((x) => (x[ej]?.lista || []).slice(0, 2)).catch(() => []) : Promise.resolve([])), [a.id]);
+  const d = useCarga(() => (ej ? api.dichoPorCoach(a.atleta.id, [ej], null, a.ejercicio ? { [ej]: a.ejercicio } : {}).then((x) => (x[ej]?.lista || []).filter((c) => !c.donde.startsWith('En tu vídeo')).slice(0, 2)).catch(() => []) : Promise.resolve([])), [a.id]);
   const [comparar, setComparar] = useState(null);
   const verAnterior = async () => {
     try {

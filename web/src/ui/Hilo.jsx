@@ -5,6 +5,8 @@ import { perezoso } from './perezoso.jsx';
 import { pluginNativo } from './nativo.js';
 // (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: solo en la app de iPhone, en su propio trozo
 const TusFrasesIA = perezoso(() => import('./TusFrasesIA.jsx'), 'TusFrasesIA', { mientras: null });
+// (165) cómo va lo que le corrigió la última vez: solo el coach, en un vídeo de técnica, en su propio trozo
+const EstadoTecnica = perezoso(() => import('./tecnica/EstadoTecnica.jsx'), 'EstadoTecnica', { mientras: null });
 import { RESPUESTAS_EJEMPLO } from '../datos/respuestas.js';
 import { TextoConMomentos, BotonDibujo, reproductorDe, textoMomento } from './Video.jsx';
 import { describirDibujo, dibujoValido } from '../logica/dibujo.js';
@@ -119,6 +121,8 @@ export function useHilo({ atletaId, sesionId = null, checkinId = null, archivoId
   );
   const formulario = (
     <>
+      {/* (2/1/2027, 165) el coach, en un vídeo de técnica: cómo va lo que le corrigió la última vez */}
+      {yo === 'coach' && delVideo.datos && <EstadoTecnica video={delVideo.datos.video} alTexto={setTexto} />}
       <form class="responder" onSubmit={enviar}>
         <textarea ref={area} class="area" rows={2} aria-label={yo === 'coach' ? `Responder a ${nombreAtleta.split(' ')[0]}` : 'Escribir a tu coach'}
           placeholder={placeholder || (yo === 'coach' ? 'Responder…' : 'Escribe a tu coach…')} value={texto}

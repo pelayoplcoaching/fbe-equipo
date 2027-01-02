@@ -479,10 +479,12 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const idsEjSesion = [...new Set((det.datos?.ejercicios || []).map((e) => e.ejercicio?.id).concat(Object.values(sustitutos || {})).filter(Boolean))];
   const tecnica037 = useCarga(async () => {
     if (!idsEjSesion.length || propio) return { recs: {}, modelos: {} };
-    const [recs, mods] = await Promise.all([api.recordatoriosActivos(atleta.id).catch(() => []), api.videosModelo(idsEjSesion).catch(() => [])]);
+    // (2/1/2027, 165) y qué merece la pena grabar hoy, por lo que dijo el coach del último vídeo de cada ejercicio
+    const [recs, mods, grabar] = await Promise.all([api.recordatoriosActivos(atleta.id).catch(() => []), api.videosModelo(idsEjSesion).catch(() => []),
+      esPorSuCuenta(atleta) ? {} : import('../../datos/api-circulo.js').then((m) => m.paraSesion(api, backend, atleta.id, idsEjSesion.map((x) => ({ id: x, nuevo: (det.datos?.ejercicios || []).some((e) => e.ejercicio?.id === x && !e.ultimas) })))).catch(() => ({}))]);
     const modelos = {};
     for (const m of mods) (modelos[m.ejercicio_id] ||= []).push(m);
-    return { recs: recordatoriosPorEjercicio(recs), modelos };
+    return { recs: recordatoriosPorEjercicio(recs), modelos, grabar };
   }, [id, idsEjSesion.join(',')]);
   // «¿Cómo llegas hoy?»: lo contestado (se guarda en la sesión), si se saltó y si se está cambiando
   const [prep, setPrep] = useState(undefined);
@@ -709,7 +711,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.51: antes de empezar, la portada (no en las hechas, ni con series, ni de baja)
   if (!sesion.completada && !empezada && todas.length === 0 && atleta.estado !== 'baja') {
     return (
-      <Portada sesion={sesion} semana={semana} ejercicios={ejercicios} etiquetas={etiquetas} alCerrar={alCerrar} salud={salud} prep={prep}
+      <Portada sesion={sesion} semana={semana} ejercicios={ejercicios} etiquetas={etiquetas} alCerrar={alCerrar} salud={salud} prep={prep} grabar={tecnica037.datos?.grabar || null}
         corta={cortaOn ? corta : null} alCorta={cortaOn ? setCorta : null}
         alEmpezar={() => {
           // (diseño, tanda 45) la escena de empezar: la noche se abre desde el botón pulsado (si se empieza desde él)
@@ -1356,7 +1358,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
               referencia={cambiado ? null : referencia.de(e.id)} alReferencia={referencia}
               nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)} alli={alli}
               coach={det.datos.coach?.[actual.id] || null}
-              recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []}
+              recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []} grabar={tecnica037.datos?.grabar?.[actual.id] || null}
               avisoZona={conocerte.avisoDe(actual)} diaMalo={consejo?.nivel === 'malo'} haceAno={haceAno.datos?.[actual.id] || null}
               descanso={infoDescanso(e)} descansoPropio={descansosPropios[actual.id] ?? null} descansoDefecto={defectoDe(actual)} elegirDescanso={(seg) => elegirDescanso(actual, seg)}
               lugar={porLugar[e.id] && sustitutos[e.id] === porLugar[e.id] ? lugar : null} deshacerLugar={() => deshacerLugar(e.id)}
@@ -1548,7 +1550,7 @@ function serieDeAntes(ultimas, numero) {
   return { kg: kg && enLibras() ? vista(kg) : kg, reps: Number(x.reps) };
 }
 
-function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, alli = null, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
+function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, alli = null, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [], grabar = null,
   descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, diaMalo = false, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
   // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
@@ -1752,6 +1754,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {lugar && <p class="cambio-lugar"><span>Cambiado por tu material. Lo que apuntes queda como {ej.nombre}.</span><button class="btn-texto" onClick={deshacerLugar}><Icono n="reiniciar" /> Deshacer</button></p>}
           {sinMaterial && <p class="cambio-lugar"><span>{sobran ? 'No hay una alternativa marcada que puedas hacer con tu material. Hazlo como puedas o cámbialo tú.' : 'Tu coach no ha marcado una alternativa que puedas hacer con tu material. Hazlo como puedas, cámbialo tú o coméntaselo.'}</span></p>}
           {coach?.lista?.length > 0 && <LoQueTeDijo coach={coach} nombre={ej.nombre} />}
+          {/* (2/1/2027, 165) si hoy merece la pena grabarlo o ya lo hace bien (hasta que manda el vídeo) */}
+          {grabar && !completo && !(videos + videosPendientes) && <p class={`fila peq que-grabar ${grabar.toca ? '' : 'secundario'}`}><Icono n={grabar.toca ? 'video' : 'hecho'} /><span>{grabar.texto}</span></p>}
           {(e.notas_coach || e.prioridad === 'muy_baja' || planchaConPeso || tecnicas.length > 0) && (
             <div class="ejercicio-extra">
               {e.notas_coach && <p><strong>Nota: </strong><TextoConEnlaces texto={e.notas_coach} como="span" /></p>}

@@ -43,7 +43,7 @@ function ejemploSobran(ejercicios = []) {
   return `Cuando veas «Te sobran ${q}», significa que acabes la serie cuando aún podrías hacer ${q.replace('-', ' o ')} repeticiones más.`;
 }
 
-export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, alEmpezar, salud = false, prep = null, corta = null, alCorta = null }) {
+export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, alEmpezar, salud = false, prep = null, corta = null, alCorta = null, grabar = null }) {
   // (personalización 2) «Ana, hoy toca»: con su nombre (o su apodo), encima del nombre de la sesión
   useMarcaPagina('hay-portada-sesion');
   useBarraDeNoche();
@@ -64,6 +64,7 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
   // (FBE Esencial) quien va por su cuenta lee «te sobran»; en las semanas de aprender (te sobran 3 o más) no sale el porqué
   // de su objetivo («las primeras series, las pesadas…»), que no encaja con ir sobrado
   const suyo = esPorSuCuenta(atleta);
+  const aGrabar = ejercicios.filter((e) => grabar?.[e.ejercicio_id]?.toca).map((e) => e.ejercicio.nombre);
   const aprender = suyo && ejercicios.some((e) => Number(e.rir_objetivo) >= 3);
   const porQue = sesion.completada || aprender ? null : porQueSesion({ objetivos: objetivosDe(cuest.datos), tipo, conCardio: !!cardio, meta: metaDe(trato.personal) }, trato);
   const familia = familiaPortada({ tipo, pautas: ejercicios, cardio: !!cardio });
@@ -113,6 +114,8 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
           </div>
         </figure>
       )}
+      {/* (2/1/2027, 165) qué merece la pena grabar hoy, por lo que dijo su coach de los últimos vídeos */}
+      {!sesion.completada && aGrabar.length > 0 && <p class="fila peq que-grabar"><Icono n="video" /><span>Hoy graba: {aGrabar.join(', ')}.</span></p>}
       {cardio && <TarjetaCardio pauta={cardio} hecho={sesion.cardio_hecho} completada={sesion.completada} sesionId={sesion.id} />}
       {/* (v0.104) la carga que batiría su récord, si lo reciente dice que la tiene a mano */}
       {!sesion.completada && !propio && ejercicios.length > 0 && <RecordAlAlcance ejercicios={ejercicios} />}

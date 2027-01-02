@@ -11,6 +11,7 @@ import { CompararVideos } from '../Archivos.jsx';
 import { DetalleArchivo } from '../Diario.jsx';
 import { fmtCorta, fmtConDia } from '../../logica/fechas.js';
 import { NOMBRE_PUNTUACION } from '../../logica/tecnica.js';
+import { resumenCirculo } from '../../logica/circulo-tecnica.js';
 import { serieVelocidad, textoVel, serieAngulos, ANGULO_POR_PATRON } from '../../logica/analisis.js';
 import { patronEjercicio } from '../../logica/diseno.js';
 import { PerfilVelocidad } from './PerfilVelocidad.jsx';
@@ -31,6 +32,7 @@ export function MiTecnica({ atletaId, nombreAtleta, esCoach = false }) {
   const todos = grupos.flatMap((x) => x.videos);
   const elegir = (id) => setElegidos((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id].slice(-2)));
   const recargar = () => datos.recargar(true);
+  const circulo = resumenCirculo(grupos);   // (165) por lo que dijo el coach del último vídeo de cada ejercicio
   const vistos = elegidos.map((id) => todos.find((v) => v.id === id)).filter(Boolean);
   return (
     <section class="seccion mi-tecnica" aria-labelledby="mi-tecnica-t">
@@ -38,6 +40,8 @@ export function MiTecnica({ atletaId, nombreAtleta, esCoach = false }) {
         <h2 id="mi-tecnica-t">{esCoach ? 'Su técnica' : 'Mi técnica'}</h2>
         <span class="peq terciario num">{todos.length} {todos.length === 1 ? 'vídeo' : 'vídeos'}</span>
       </div>
+      {circulo.bien.length > 0 && <p class="peq"><strong>{esCoach ? 'Ya lo hace bien' : 'Ya lo haces bien'}: </strong>{circulo.bien.join(', ')}.</p>}
+      {circulo.abiertos.length > 0 && <p class="peq"><strong>Queda por corregir: </strong>{circulo.abiertos.join(', ')}.</p>}
       {grupos.length > 1 && (
         <div class="selector-chips" role="group" aria-label="Ejercicio">
           {grupos.map((x) => <button key={x.id} aria-pressed={x.id === g.id ? 'true' : 'false'} onClick={() => { setEj(x.id); setElegidos([]); }}>{x.nombre} ({x.videos.length})</button>)}
