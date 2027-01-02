@@ -7542,7 +7542,12 @@ export function crearApi(backend, opciones = {}) {
     },
     consentimientos: () => conCopia(CLAVES_COPIA.consentimientos(), sinCopia.consentimientos, { alInstante: true, vale: (x) => Array.isArray(x) }),
     programa: (atletaId, opciones) => (opciones === undefined && propia(atletaId) ? conCopia(CLAVES_COPIA.programa(atletaId), () => sinCopia.programa(atletaId), { alInstante: true, vale: (x) => !!x }) : sinCopia.programa(atletaId, opciones)),
-    sesion: (sesionId, atletaId) => (propia(atletaId) ? conCopia(CLAVES_COPIA.sesion(sesionId), () => sinCopia.sesion(sesionId, atletaId)) : sinCopia.sesion(sesionId, atletaId)),
+    // (2/1/2027) alInstante (lo pide Hoy para la sesión de hoy): la primera vez desde que se abrió la app, si hay copia, sale
+    // la copia sin esperar a la base (antes se le daban 1,2 s y la tarjeta de arriba de Hoy tardaba eso en decir cuántos
+    // ejercicios son); lo de la base llega enseguida por «fbe-copia». La copia lleva lo apuntado en este móvil (enLaCopia)
+    sesion: (sesionId, atletaId, opciones) => (propia(atletaId)
+      ? conCopia(CLAVES_COPIA.sesion(sesionId), () => sinCopia.sesion(sesionId, atletaId), opciones?.alInstante ? { alInstante: true, vale: (x) => !!x?.sesion?.id && Array.isArray(x.ejercicios) } : {})
+      : sinCopia.sesion(sesionId, atletaId)),
     marcasPrevias: (atletaId, sesionId = null) => (propia(atletaId) && sesionId ? conCopia(CLAVES_COPIA.marcas(sesionId), () => sinCopia.marcasPrevias(atletaId, sesionId)) : sinCopia.marcasPrevias(atletaId, sesionId)),
     // (con la copia, sin red no vale «ninguno»: la de antes no se pisa con una lista vacía)
     recordatoriosActivos: (atletaId) => (!propia(atletaId) ? sinCopia.recordatoriosActivos(atletaId) : conCopia(CLAVES_COPIA.recordatorios(atletaId), async () => {
@@ -7598,7 +7603,7 @@ export function crearApi(backend, opciones = {}) {
   const sesionDeEjercicio = new Map(); // sesion_ejercicio_id → sesion id (de las sesiones propias que se han abierto)
   const anotarSesion = (sesionId, d) => { for (const e of d?.ejercicios || []) sesionDeEjercicio.set(e.id, sesionId); };
   const leerSesion = api.sesion;
-  api.sesion = async (sesionId, atletaId) => { const d = await leerSesion(sesionId, atletaId); if (propia(atletaId)) anotarSesion(sesionId, d); return d; };
+  api.sesion = async (sesionId, atletaId, opciones) => { const d = await leerSesion(sesionId, atletaId, opciones); if (propia(atletaId)) anotarSesion(sesionId, d); return d; };
   let ponerAlDia = Promise.resolve();
   const enLaCopia = (sesionId, op) => {
     const id = uid();

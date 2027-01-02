@@ -1101,10 +1101,13 @@ export function useCarga(fn, deps = [], opciones = {}) {
   if (reserva) reserva.cargas.set(yo.current, estado.cargando);
   useLayoutEffect(() => { reserva?.revisar(); }, [reserva, estado.datos, estado.cargando, estado.error]);
   useEffect(() => () => { reserva?.cargas.delete(yo.current); }, [reserva]);
+  // (sinPisar) cuánto se había escrito al montarse o al empezar la última carga: lo que llegue de antes no pisa lo escrito
+  const escritoAlPedir = useRef(escrituras);
   const cargar = useCallback(async (silencioso = false) => {
     const n = ++ultima.current;
     const clave = claveRecuerdo.current;
     const antes = escrituras, epocaAntes = epoca;
+    escritoAlPedir.current = antes;
     if (!silencioso) setEstado((e) => ({ ...e, cargando: true, error: null }));
     // (pulido 4, rendimiento) una carga a la vista: la pantalla no está «lista» hasta que acabe
     const lista = silencioso ? null : cargaVisible();
@@ -1153,6 +1156,8 @@ export function useCarga(fn, deps = [], opciones = {}) {
     if (!copia) return undefined;
     const al = (e) => {
       if (e.detail?.clave !== copia || !vivo.current) return;
+      // (sinPisar) lo de la base que se pidió antes de escribir algo desde aquí no se pone: se vuelve a pedir, ya con lo escrito
+      if (sinPisar && escrituras !== escritoAlPedir.current) { setTimeout(() => { if (vivo.current) cargar(true); }, 1500); return; }
       ultima.current++;
       base.current = transformar ? transformar(e.detail.datos) : e.detail.datos;
       // (lo que se recuerda para la vuelta es lo de la base, no la copia que se enseñó mientras llegaba)

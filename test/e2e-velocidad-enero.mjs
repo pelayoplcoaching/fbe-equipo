@@ -130,5 +130,56 @@ export async function probarVelocidadEnero({ navegador, check, base = 'http://lo
     await p.evaluate(() => localStorage.removeItem('fbe-demo-retraso')).catch(() => {});
     await ctx.close();
   }
+
+  // 5. Al abrir la app, lo de la sesión de hoy sale de la copia del móvil sin esperar a la base (la tarjeta de arriba de Hoy dice
+  // enseguida cuántos ejercicios son); y si se entra en la sesión antes de que conteste la base, lo de la base se pone al llegar
+  {
+    const ctx2 = await navegador.newContext(MOVIL);
+    const q = await ctx2.newPage();
+    q.on('pageerror', (e) => errores.push(e.message));
+    const cerrar2 = async () => { for (let i = 0; i < 5; i++) { if (!(await q.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); await q.waitForTimeout(250); } };
+    try {
+      await q.goto(`${base}/?demo`);
+      await q.getByRole('button', { name: /^Ana/ }).first().click();
+      await q.locator('nav.tabs').waitFor({ timeout: 20000 });
+      await q.locator('.hero-dia').getByText(/\d+ ejercicios/).first().waitFor({ timeout: 20000 });
+      // (un momento, para que la copia de la sesión quede guardada en el móvil)
+      await q.waitForTimeout(2500); await cerrar2();
+      // En la base, la sesión de hoy cambia de nombre (como si el coach la hubiera tocado); la copia del móvil sigue con el de antes
+      const nombres = await q.evaluate(() => {
+        const db = JSON.parse(localStorage.getItem('fbe-demo-v2'));
+        const titulo = document.querySelector('.hero-dia h2, .hero-dia h1, .hero-dia .hero-titulo')?.textContent?.trim() || '';
+        const s = db.sesiones.find((x) => x.nombre === titulo && !x.completada) || null;
+        if (s) { s.nombre = `${titulo} (base)`; localStorage.setItem('fbe-demo-v2', JSON.stringify(db)); }
+        localStorage.setItem('fbe-demo-retraso', '1500');
+        return { titulo, hay: !!s };
+      });
+      await q.addInitScript(() => {
+        window.__hero = null; window.__chips = null;
+        const mira = () => {
+          const h = document.querySelector('.hero-dia');
+          if (h && window.__hero == null && h.querySelector('.btn-hero')) window.__hero = performance.now();
+          if (h && window.__chips == null && /\d+\s*ejercicios/.test(h.textContent || '')) window.__chips = performance.now();
+          if (window.__chips == null) requestAnimationFrame(mira);
+        };
+        requestAnimationFrame(mira);
+      });
+      await q.reload();
+      await q.locator('.hero-dia .btn-hero').first().waitFor({ timeout: 20000 });
+      await q.waitForFunction(() => window.__chips != null, null, { timeout: 20000 });
+      const espera = await q.evaluate(() => Math.round(window.__chips - window.__hero));
+      check(nombres.hay && espera < 700, `al abrir, la tarjeta de arriba dice cuántos ejercicios son sin esperar a la base (${espera} ms después de salir, con la base a 1,5 s por consulta; antes, 1200 como poco)`);
+      await cerrar2();
+      await q.locator('.hero-dia .btn-hero').first().click();
+      await q.locator('.portada-sesion, .sesion-vista').first().waitFor({ timeout: 6000 });
+      const titulo = () => q.evaluate(() => document.querySelector('.portada-sesion h1, .sesion-vista > .cabecera h1, .sesion-vista h1')?.textContent?.trim() || '');
+      const deCopia = await titulo();
+      const llego = await q.waitForFunction((n) => (document.querySelector('.portada-sesion h1, .sesion-vista > .cabecera h1, .sesion-vista h1')?.textContent || '').includes(n), `${nombres.titulo} (base)`, { timeout: 30000 }).then(() => true, () => false);
+      check(deCopia.includes(nombres.titulo) && llego, `la sesión se abre con la copia del móvil («${deCopia}») y lo de la base se pone en su sitio al llegar, sin recargar («${await titulo()}»)`);
+    } finally {
+      await q.evaluate(() => localStorage.removeItem('fbe-demo-retraso')).catch(() => {});
+      await ctx2.close();
+    }
+  }
   check(errores.length === 0, `sin errores en la consola${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }

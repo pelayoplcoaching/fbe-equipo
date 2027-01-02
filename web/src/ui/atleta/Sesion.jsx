@@ -144,7 +144,7 @@ import { tramosDeCarrera, faseDeSesion } from '../../logica/musica.js';
 import { AnadirASalud } from './Conexiones.jsx';
 import { prepMarcadas, marcarPrepHoy, desmarcarPrepHoy } from './prep-hoy.js';
 import { apuntarRecord } from '../Bienvenida.jsx';
-import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
+import { sesionConCola, enColaDe, CLAVES_COPIA } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
@@ -214,9 +214,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (v0.65) sin cobertura, de la copia del móvil; y en los dos casos, con lo que espera en la cola encima (lo apuntado sin
   // conexión sigue ahí al volver a abrir la sesión, aunque se haya cerrado la app)
   // (2/1/2027) si Hoy ya la ha traído (es la misma consulta, con la misma clave), se abre con eso al momento y se pone al
-  // día por detrás, como Hoy. Si antes de que llegue ya se ha apuntado una serie, lo que llega no pisa lo apuntado (sinPisar)
+  // día por detrás, como Hoy. Si antes de que llegue ya se ha apuntado una serie, lo que llega no pisa lo apuntado (sinPisar).
+  // Y si lo que Hoy había traído era la copia del móvil (al abrir la app), lo de la base se pone aquí cuando llega (copia)
   const det = useCarga(() => api.sesion(id, atleta.id).then((d) => sesionConCola(d, cola.operaciones())), [id],
-    { recuerdo: `sesion-hoy:${atleta.id}:${id}`, sinPisar: true });
+    { recuerdo: `sesion-hoy:${atleta.id}:${id}`, sinPisar: true, copia: CLAVES_COPIA.sesion(id), transformar: (d) => sesionConCola(d, cola.operaciones()) });
   // Mejores marcas hasta hoy (sin esta sesión): para avisar de un récord en cuanto se registra la serie
   const previas = useCarga(() => api.marcasPrevias(atleta.id, id).catch(() => null), [id]);
   const [hechas, setHechas] = useState({});        // sesion_ejercicio_id → { numero → serie }

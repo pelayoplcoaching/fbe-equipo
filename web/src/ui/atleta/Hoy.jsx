@@ -735,7 +735,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const siguiente = toca.siguiente;
   // (v0.65) con lo apuntado sin conexión encima («Continuar sesión» y las series hechas, también sin cobertura)
   const conCola = (d) => sesionConCola(d, cola.operaciones());
-  const det = useCarga(() => (siguiente ? api.sesion(siguiente.id, atleta.id).then(conCola) : Promise.resolve(null)), [siguiente?.id],
+  // (2/1/2027) al abrir la app, de la copia del móvil sin esperar a la base (alInstante); lo de la base llega enseguida y se pone en su sitio
+  const det = useCarga(() => (siguiente ? api.sesion(siguiente.id, atleta.id, { alInstante: true }).then(conCola) : Promise.resolve(null)), [siguiente?.id],
     { copia: siguiente ? CLAVES_COPIA.sesion(siguiente.id) : null, transformar: conCola, recuerdo: siguiente ? `sesion-hoy:${atleta.id}:${siguiente.id}` : null });
   // (2/1/2027) la tarjeta de arriba está entera cuando llega lo de la sesión de hoy: se apunta cuánto ha tardado desde que se abrió la app
   useEffect(() => { if (!det.cargando) hitoPortada(); }, [det.cargando]);
