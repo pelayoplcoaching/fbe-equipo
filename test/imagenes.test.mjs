@@ -179,7 +179,7 @@ console.log('\nLa lista y la carpeta');
     const escenas = [...ui.matchAll(/<Escena id="([a-z0-9-]+)"/g)].map((m) => m[1]);
     check(escenas.length >= 19 && escenas.every((x) => trozos[x]), `las ${escenas.length} escenas que piden las hojas están en su lista`);
     const nuevas = Object.entries(trozos).filter(([, x]) => x.archivos[240]?.startsWith('imagenes/escenas/')).map(([id]) => id);
-    check(nuevas.length === 16 && nuevas.every((x) => ui.includes(`id="${x}"`)), 'y las dieciséis del 1/1/2027 salen todas'); }
+    check(nuevas.length === 18 && nuevas.every((x) => ui.includes(`id="${x}"`)), 'y las dieciséis del 1/1/2027 y las dos del 2/1 salen todas'); }
   const pasosCk = ['peso', 'sueno', 'motivacion', 'molestias', 'adherencia', 'reloj'].map((p) => imagenPasoCheckin(p)).concat(imagenPasoCheckin(null, { revision: true, enviado: true }));
   check(pasosCk.every((id) => IMAGENES.includes(id)), 'están las imágenes del check-in');
   check(CELEBRACIONES.every((c) => IMAGENES.includes(`celebra-${c}`)), 'y las cinco celebraciones');

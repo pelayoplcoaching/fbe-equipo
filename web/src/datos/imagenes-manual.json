@@ -860,5 +860,29 @@
       "600": "imagenes/manual/manual-cap-sesion-empezar-600.d35d7fd4.webp"
     },
     "color": "#3c3753"
+  },
+  "man-tecnica-que-grabar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-tecnica-que-grabar-240.e42e787d.webp",
+      "480": "imagenes/manual/man-tecnica-que-grabar-480.5537646e.webp",
+      "720": "imagenes/manual/man-tecnica-que-grabar-720.a69e1011.webp"
+    },
+    "color": "#4d3a66"
+  },
+  "man-checkin-corto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-checkin-corto-240.164ffcbd.webp",
+      "480": "imagenes/manual/man-checkin-corto-480.ed09e36f.webp",
+      "720": "imagenes/manual/man-checkin-corto-720.ffac0230.webp"
+    },
+    "color": "#382e5f"
   }
 }

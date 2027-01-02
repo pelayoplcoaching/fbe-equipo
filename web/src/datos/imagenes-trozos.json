@@ -3985,5 +3985,29 @@
       "720": "imagenes/manual/man-comida-compra-720.3224fe5f.webp"
     },
     "color": "#51427a"
+  },
+  "checkin-corto-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/checkin-corto-hecho-240.662e7c91.webp",
+      "720": "imagenes/escenas/checkin-corto-hecho-720.c8800ac1.webp",
+      "1080": "imagenes/escenas/checkin-corto-hecho-1080.1069f098.webp"
+    },
+    "color": "#412f62"
+  },
+  "record-anio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/escenas/record-anio-240.a4be8a92.webp",
+      "720": "imagenes/escenas/record-anio-720.4c23b1ce.webp",
+      "1080": "imagenes/escenas/record-anio-1080.4c562a6e.webp"
+    },
+    "color": "#3d2e61"
   }
 }

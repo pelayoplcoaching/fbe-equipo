@@ -3,6 +3,7 @@
 // consentimiento de salud. Si ya lo envió, no sale; lo enviado se ve y se cambia en Check-in, como siempre.
 import { useState } from 'preact/hooks';
 import { Icono, Segmentos, useApp, useCarga } from '../comunes.jsx';
+import { Escena } from '../Escena.jsx';
 import { ESCALAS, ZONAS } from '../../logica/calculos.js';
 import { hoyISO, semanaCheckin, lunesDe } from '../../logica/fechas.js';
 import { cabeCorto, datosCorto, listoCorto, semanaDelCorto, tocaCompleto } from '../../logica/checkin-corto.js';
@@ -58,6 +59,7 @@ export function CheckinCorto({ sigue = null, conSemana = true, alCompleto = null
   if (enviado) {
     return (
       <section class="panel panel-pad pila-s checkin-corto" role="status">
+        <Escena id="checkin-corto-hecho" />
         <p><Icono n="hecho" /> <strong>Enviado a tu coach.</strong></p>
         {completo && alCompleto && (
           <>
