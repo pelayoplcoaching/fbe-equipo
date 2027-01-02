@@ -253,7 +253,7 @@ const falta049 = (e) => {
 };
 const falta048 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
-  return /conversaciones_resumen|ultimas_series|biblioteca_huella|historial_huella/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible/i.test(m);
+  return /conversaciones_resumen|ultimas_series|biblioteca_huella|historial_huella|sesion_entera/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible/i.test(m);
 };
 // La comunidad (v0.43) sin la migración 027
 const falta027 = (e) => {
@@ -522,6 +522,7 @@ export const FOTO_MINI_MAX = 16000;
 // (073) animo_mios y portada_de solo leen
 const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'protocolos_de', 'protocolos_115', 'protocolos_117', 'protocolos_128', 'protocolos_equipo' /* (115, 117, 128) los protocolos FBE: solo consultan */, 'android_135', 'nutricion_avisos_129', 'constancia_111', 'carrera_136' /* (135, 129, 111, 136) solo dicen si está su migración (era «android_131»: al renumerarse la 135, la pregunta contaba como escritura y olvidaba lo recordado de Hoy) */, 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
   'storage_pendiente', 'storage_pendiente_cubos', 'chat_buscar', 'chat_privado_disponible', 'bloque_semanas', 'registrar_error', 'presencia_marcar',
+  'sesion_entera', /* (166) la sesión, de un viaje: solo lee */
   'voz_limite_seg', /* (2/1/2027) cuánto puede durar una nota de voz: solo pregunta. Contaba como escritura y, al abrir el chat, se olvidaba todo lo recordado */
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
@@ -642,6 +643,7 @@ export const METODOS_COACH = [
 export function crearApi(backend, opciones = {}) {
   // Cualquier escritura invalida lo que se haya guardado en memoria (el historial compartido, abajo)
   let generacion = 0;
+  let escritas = 0;   // (2/1/2027) cuántas escrituras se han mandado desde aquí (conCopia: lo pedido antes de una no pisa lo apuntado)
   let personalMemo = null, mensajesMemo = null, personalAtletasMemo = null;  // (050) lo de personal_mio, mensajes_coach y personal_atletas, un minuto
   let contactosMemo = null;  // (051) los teléfonos de los atletas, un minuto
   const huecosMemo = new Map(), imagenesMemo = new Map();  // (080) «A su medida»: qué imágenes tiene cada atleta (diez minutos) y las imágenes
@@ -721,7 +723,7 @@ export function crearApi(backend, opciones = {}) {
     backend[m] = (...a) => {
       // (las que apuntan el propio rendimiento no se miden: cada envío dejaría algo nuevo que enviar)
       if (!esEscritura(m, a)) return m === 'rpc' && /^rendimiento_/.test(a[0]) ? directo(...a) : cronometrar('consulta', directo(...a));
-      generacion++;
+      generacion++; escritas++;
       const r = enVuelo(cronometrar('guardar', directo(...a)));
       // (pulido 3.4) también lo que se escribe directo en el backend (algunas pantallas lo usan así) avisa a las pantallas
       // de que lo recordado ya no vale; menos marcar como leídos los mensajes que se están viendo (pasa solo al abrir un chat)
@@ -851,6 +853,7 @@ export function crearApi(backend, opciones = {}) {
   }
   // (pulido 3, migración 048) ¿Están las funciones de las listas ligeras? Se sabe al primer intento (null: aún no)
   let con048 = null;
+  let con166 = null;   // (166) ¿está sesion_entera? Se sabe al primer intento
   let con049 = null;   // (pulido 4) lo mismo para las funciones del rendimiento
   const CLAVE_HISTORIAL = (atletaId) => `historial:${atletaId}`;
   // (v0.212, rendimiento) Cada copia del historial lleva, escondida (con un símbolo: no sale en JSON ni en las copias),
@@ -2344,23 +2347,32 @@ export function crearApi(backend, opciones = {}) {
       // las notas, las últimas series (para «la última vez») y los mensajes del coach (para «lo que te dijo»). Antes eran seis
       // o siete esperas a la base una detrás de otra; ahora, tres. (Lo que se pide antes de saber si hace falta no deja errores
       // sin recoger: si la sesión no existe, se descarta.)
-      const sesionP = b.select('sesiones', { eq: { id: sesionId } });
-      const pautadosP = callar(b.select('sesion_ejercicios', { eq: { sesion_id: sesionId }, order: [['orden', 'asc']] }));
+      // (166) Con la migración 166, la sesión, su semana, lo pautado, sus series y los ejercicios (con sus alternativas) llegan
+      // en un viaje (sesion_entera) a la vez que lo demás; antes eran tres viajes seguidos. Sin ella, como hasta ahora.
       const atletaP = callar(b.select('atletas', { eq: { id: atletaId } }));
       const notasP = callar(api.notasEjercicio(atletaId));
       const recientesP = callar(recientesParaUltimas(atletaId));
       const comentP = callar(comentariosDelCoach(atletaId));
-      const [sesion] = await sesionP;
-      if (!sesion) throw new Error('No se encuentra la sesión.');
-      const pautados = await pautadosP;
-      const [[semana], [atleta], base, hechasLista] = await Promise.all([
-        b.select('semanas', { eq: { id: sesion.semana_id } }),
-        atletaP,
-        b.select('ejercicios', { in: { id: unicos(pautados.map((p) => p.ejercicio_id)) } }).then(porId),
-        b.select('series', { in: { sesion_ejercicio_id: pautados.map((p) => p.id) }, order: [['numero', 'asc']] }),
-      ]);
+      const e166 = con166 === false ? null : await b.rpc('sesion_entera', { p_sesion: sesionId }).then((x) => { con166 = true; return x || {}; }, (err) => { if (!falta048(err)) throw err; con166 = false; return null; });
+      let sesion, semana, atleta, pautados, base, hechasLista;
+      if (e166) {
+        ({ sesion, semana, pautados = [], series: hechasLista = [] } = e166);
+        if (!sesion) throw new Error('No se encuentra la sesión.');
+        const suyos = new Set(pautados.map((p) => p.ejercicio_id));
+        base = porId((e166.ejercicios || []).filter((x) => suyos.has(x.id)));
+        [atleta] = await atletaP;
+      } else {
+        [[sesion], pautados] = await Promise.all([b.select('sesiones', { eq: { id: sesionId } }), b.select('sesion_ejercicios', { eq: { sesion_id: sesionId }, order: [['orden', 'asc']] })]);
+        if (!sesion) throw new Error('No se encuentra la sesión.');
+        [[semana], [atleta], base, hechasLista] = await Promise.all([
+          b.select('semanas', { eq: { id: sesion.semana_id } }),
+          atletaP,
+          b.select('ejercicios', { in: { id: unicos(pautados.map((p) => p.ejercicio_id)) } }).then(porId),
+          b.select('series', { in: { sesion_ejercicio_id: pautados.map((p) => p.id) }, order: [['numero', 'asc']] }),
+        ]);
+      }
       const extraIds = unicos([...Object.values(base).flatMap((e) => e.alternativas || []), ...hechasLista.map((s) => s.sustituto_id)]).filter((id) => !base[id]);
-      const extra = extraIds.length ? porId(await b.select('ejercicios', { in: { id: extraIds } })) : {};
+      const extra = e166 ? porId((e166.ejercicios || []).filter((x) => !base[x.id])) : extraIds.length ? porId(await b.select('ejercicios', { in: { id: extraIds } })) : {};
       const todos = { ...base, ...extra };
       const hechas = agrupar(hechasLista, 'sesion_ejercicio_id');
       const [ultimas, notas, coach] = await Promise.all([
@@ -7510,16 +7522,20 @@ export function crearApi(backend, opciones = {}) {
   const abiertas = new Set();
   async function conCopia(clave, pedir, { alInstante = false, vale = null } = {}) {
     const id = uid();
+    // (2/1/2027) lo que se pidió a la base ANTES de guardar algo desde aquí puede llegar DESPUÉS y no traerlo (una serie
+    // recién apuntada): ni se guarda como copia (la del móvil ya lleva lo apuntado) ni se da por bueno al avisar («viejo»:
+    // quien lo reciba lo vuelve a pedir). Con la sesión en un viaje las series se leen en el primero, así que pasaba más
+    const e0 = escritas;
     const red = Promise.resolve().then(pedir);
     if (!id) return red;
     const almacen = copiaDelMovil();
-    red.then((d) => { redFlojaHasta = 0; avisarServidor(false); if (uid() === id) almacen.guardar(id, clave, d); }, (e) => { if (esTemporal(e)) { redFlojaHasta = Date.now() + 20000; if (e?.sinConexion && !sinRedAhora()) avisarServidor(true); } });
+    red.then((d) => { redFlojaHasta = 0; avisarServidor(false); if (uid() === id && e0 === escritas) almacen.guardar(id, clave, d); }, (e) => { if (esTemporal(e)) { redFlojaHasta = Date.now() + 20000; if (e?.sinConexion && !sinRedAhora()) avisarServidor(true); } });
     const guardada = await almacen.leer(id, clave);
     const primera = !abiertas.has(`${id}|${clave}`);
     abiertas.add(`${id}|${clave}`);
     if (!guardada) return red;
     let deCopia = false;
-    red.then((d) => { if (deCopia && uid() === id && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('fbe-copia', { detail: { clave, datos: d } })); }, () => {});
+    red.then((d) => { if (deCopia && uid() === id && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('fbe-copia', { detail: { clave, datos: d, viejo: e0 !== escritas } })); }, () => {});
     let instante = false;
     try { instante = alInstante && primera && (!vale || !!vale(guardada.datos)); } catch { instante = false; }
     const espera = instante || sinRedAhora() || Date.now() < redFlojaHasta ? 0 : ESPERA_RED_MS;

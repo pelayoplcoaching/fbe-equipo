@@ -7741,6 +7741,20 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           };
         });
       }
+      // (166) la sesión, de un viaje: lo mismo que se ve pidiéndolo tabla a tabla
+      if (nombre === 'sesion_entera') {
+        const copia = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)));
+        const porIdAsc = (x, y) => String(x.id).localeCompare(String(y.id));
+        const ses = veo048('sesiones').find((x) => x.id === args?.p_sesion) || null;
+        const pa = veo048('sesion_ejercicios').filter((x) => x.sesion_id === args?.p_sesion).sort((x, y) => (x.orden ?? Infinity) - (y.orden ?? Infinity) || porIdAsc(x, y));
+        const idsPa = new Set(pa.map((x) => x.id));
+        const se = veo048('series').filter((x) => idsPa.has(x.sesion_ejercicio_id)).sort((x, y) => (x.numero ?? Infinity) - (y.numero ?? Infinity) || porIdAsc(x, y));
+        const ejs = veo048('ejercicios');
+        const ids = new Set(pa.map((x) => x.ejercicio_id));
+        for (const e of ejs.filter((x) => ids.has(x.id))) for (const alt of e.alternativas || []) ids.add(alt);
+        for (const x of se) if (x.sustituto_id) ids.add(x.sustituto_id);
+        return copia({ sesion: ses, semana: ses ? veo048('semanas').find((x) => x.id === ses.semana_id) || null : null, pautados: pa, series: se, ejercicios: ejs.filter((x) => ids.has(x.id)).sort(porIdAsc) });
+      }
       if (nombre === 'historial_huella') {
         const antes = Date.parse(args?.p_antes);
         const P = new Map(veo048('sesion_ejercicios').map((p) => [p.id, p])), S = new Map(veo048('sesiones').map((x) => [x.id, x]));

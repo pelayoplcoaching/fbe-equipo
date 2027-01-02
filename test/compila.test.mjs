@@ -205,7 +205,11 @@ const PRESUPUESTO = {
   // que pinta Progreso, ui/Logros.jsx; lo demás va en sus trozos) y el tope se había quedado a 8 bytes: los nombres de los
   // trozos cambian con cada versión y mueven el comprimido unas decenas de bytes, más en GitHub que aquí. El bloque 4 no
   // añade nada al arranque y aun así se pasó. Medido: 1611079 y 566752 bytes aquí; 566798 en GitHub (15 por encima de 553)
-  js: { crudo: 1590, gz: 554 },
+  // (2/1/2027, v0.381.0) código a 555 comprimido, a propósito: +1 KB. En el día: las lecturas directas del iPhone (lo que hay al
+  // abrir es solo decidir el camino; el resto va en su trozo), las lecturas que ya no se repiten, la sesión en un viaje (166) y
+  // que lo que llega tarde de la base no pise lo recién apuntado. Con la sesión en un viaje quedaban 6 bytes, y el comprimido
+  // se mueve unas decenas entre aquí y GitHub. Medido: 1611537 y 567802 bytes antes de lo último
+  js: { crudo: 1590, gz: 555 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la

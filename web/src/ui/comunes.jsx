@@ -1157,7 +1157,8 @@ export function useCarga(fn, deps = [], opciones = {}) {
     const al = (e) => {
       if (e.detail?.clave !== copia || !vivo.current) return;
       // (sinPisar) lo de la base que se pidió antes de escribir algo desde aquí no se pone: se vuelve a pedir, ya con lo escrito
-      if (sinPisar && escrituras !== escritoAlPedir.current) { setTimeout(() => { if (vivo.current) cargar(true); }, 1500); return; }
+      // (2/1/2027) ni lo que la propia capa de datos marca como pedido antes de una escritura («viejo»), lo tenga o no sinPisar
+      if (e.detail.viejo || (sinPisar && escrituras !== escritoAlPedir.current)) { setTimeout(() => { if (vivo.current) cargar(true); }, 1500); return; }
       ultima.current++;
       base.current = transformar ? transformar(e.detail.datos) : e.detail.datos;
       // (lo que se recuerda para la vuelta es lo de la base, no la copia que se enseñó mientras llegaba)
