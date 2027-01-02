@@ -218,15 +218,25 @@ export function sesionGuardada(clave, almacen = (() => { try { return globalThis
 // quedaba cargando. Así sale lo guardado en el móvil (o el aviso de siempre, con «Reintentar»). Solo lecturas (GET) de la
 // base: lo que guarda, las subidas y la sesión siguen sin tope (cortarlas a medias podría guardar dos veces).
 export const TOPE_LECTURA_MS = 15000;
-export function fetchConTope(entrada, opciones = {}, { tope = TOPE_LECTURA_MS, hacer = (...a) => fetch(...a) } = {}) {
+// (2/1/2027, prueba) En la app del iPhone, si este móvil lo tiene encendido («fbe-red-nativa», Cuenta → Cómo va la app), las
+// lecturas van por la red del propio móvil (datos/red-nativa.js, que se trae solo entonces): sin la pregunta previa que el
+// navegador manda antes de cada consulta nueva. Si por ahí no sale, por la de siempre.
+const porWeb = (...a) => fetch(...a);
+let redNativa = null;
+export function lecturaDirecta(entrada, opciones) {
+  let si = false;
+  try { si = globalThis.Capacitor?.getPlatform?.() === 'ios' && localStorage.getItem('fbe-red-nativa') === '1'; } catch { /* sin almacenamiento */ }
+  return si ? (redNativa ||= import('./red-nativa.js')).then((m) => m.leerNativo(entrada, opciones, porWeb), () => porWeb(entrada, opciones)) : porWeb(entrada, opciones);
+}
+export function fetchConTope(entrada, opciones = {}, { tope = TOPE_LECTURA_MS, hacer = null } = {}) {
   const metodo = String(opciones.method || entrada?.method || 'GET').toUpperCase();
   const dir = typeof entrada === 'string' ? entrada : String(entrada?.url || entrada || '');
-  if ((metodo !== 'GET' && metodo !== 'HEAD') || !/\/rest\/v1\//.test(dir) || typeof AbortController !== 'function') return hacer(entrada, opciones);
+  if ((metodo !== 'GET' && metodo !== 'HEAD') || !/\/rest\/v1\//.test(dir) || typeof AbortController !== 'function') return (hacer || porWeb)(entrada, opciones);
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), tope);
   const suya = opciones.signal;
   if (suya) { if (suya.aborted) c.abort(); else suya.addEventListener('abort', () => c.abort(), { once: true }); }
-  return Promise.resolve().then(() => hacer(entrada, { ...opciones, signal: c.signal })).finally(() => clearTimeout(t));
+  return Promise.resolve().then(() => (hacer || (metodo === 'GET' ? lecturaDirecta : porWeb))(entrada, { ...opciones, signal: c.signal })).finally(() => clearTimeout(t));
 }
 
 export function crearBackendSupabase({ url, anonKey }) {

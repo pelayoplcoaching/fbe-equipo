@@ -77,6 +77,7 @@ export async function probarRendimiento({ navegador, check, base = 'http://local
     const corto = await seccion.innerText();
     check(/Abrir la app/.test(corto) && /Abrir Hoy/.test(corto) && /Cada consulta a la base/.test(corto) && /normal/.test(corto) && /lento/.test(corto) && !/Ana|López/.test(corto),
       'el coach ve en Cuenta → Cómo va la app cuánto tarda abrir, cada pantalla y cada consulta (lo normal y lo lento), sin nombres');
+    check((await seccion.getByText(/Lecturas directas/).count()) === 0, 'en la web no sale la prueba de las lecturas directas (solo en la app del iPhone)');
     // Lo medido con la cuenta de Ana en este mismo dispositivo no se le apunta a la del coach
     const filas = await p.evaluate(() => globalThis.__fbeDemo.rpc('rendimiento_resumen', { p_dias: 14 }));
     const delCoach = filas.find((x) => x.rol === 'coach'), deAtleta = filas.find((x) => x.rol === 'atleta');

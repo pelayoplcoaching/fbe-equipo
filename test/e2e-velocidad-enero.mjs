@@ -181,5 +181,42 @@ export async function probarVelocidadEnero({ navegador, check, base = 'http://lo
       await ctx2.close();
     }
   }
+  // 6. (2/1/2027, prueba) Las lecturas directas: en la app del iPhone, el coach las prueba y las enciende en su móvil desde
+  //    Cuenta → Cómo va la app. Apagadas de entrada. (En la demo no hay base a la que pedir: la prueba dice que no ha salido)
+  {
+    const ctx3 = await navegador.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale: 'es-ES', bypassCSP: true });
+    await ctx3.addInitScript(() => {
+      const nada = () => Promise.resolve({}); const oir = () => Promise.resolve({ remove() {} });
+      const FbeApp = new Proxy({}, { get: (_, k) => (k === 'addListener' ? oir : k === 'then' ? undefined : nada) });
+      window.__nativas = 0;
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FbeApp, App: { addListener: oir, getLaunchUrl: nada, getInfo: nada }, CapacitorHttp: { request: () => { window.__nativas++; return Promise.reject(new Error('sin red en la prueba')); } } } };
+    });
+    const q = await ctx3.newPage();
+    q.on('pageerror', (e) => errores.push(e.message));
+    try {
+      const { irASeccion } = await import('./secciones.mjs');
+      await q.goto(`${base}/?demo`);
+      await q.getByRole('button', { name: /Pelayo/ }).first().click();
+      await q.locator('nav.tabs').waitFor({ timeout: 20000 });
+      await q.waitForTimeout(800);
+      for (let i = 0; i < 6; i++) { const d = q.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); await q.waitForTimeout(300); }
+      await irASeccion(q, 'Cuenta');
+      const seccion = q.locator('section.seccion', { has: q.getByRole('heading', { name: 'Cómo va la app' }) });
+      await seccion.getByText(/Lecturas directas/).waitFor({ timeout: 10000 });
+      const interruptor = seccion.locator('#red-nativa');
+      check(!(await interruptor.isChecked()) && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null && (await q.evaluate(() => window.__nativas)) === 0,
+        'en la app del iPhone, el coach tiene en Cuenta → Cómo va la app las «Lecturas directas», apagadas y sin haber pedido nada por ahí');
+      await seccion.getByRole('button', { name: /Probar ahora/ }).click();
+      const dicho = await seccion.locator('p[role=status]').first().textContent({ timeout: 15000 }).catch(() => '');
+      check(/No ha salido por la red del iPhone \(0 directas/.test(dicho) && /No lo enciendas/.test(dicho) && !(await interruptor.isChecked()) && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null,
+        `«Probar ahora» dice si ha salido por la red del iPhone y deja el interruptor como estaba («${dicho.slice(0, 90)}»)`);
+      await interruptor.check();
+      const puesta = await q.evaluate(() => localStorage.getItem('fbe-red-nativa'));
+      await interruptor.uncheck();
+      check(puesta === '1' && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null, 'el interruptor lo enciende y lo apaga solo en este móvil');
+      const ancho = await q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      check(ancho <= 0, `y nada se sale de la pantalla (${ancho})`);
+    } finally { await ctx3.close(); }
+  }
   check(errores.length === 0, `sin errores en la consola${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }

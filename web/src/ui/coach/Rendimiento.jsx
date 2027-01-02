@@ -5,6 +5,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, copiar } from '../comunes.jsx';
 import { enviarRendimiento } from '../../rendimiento.js';
 import { resumenRendimiento, medidasDe, textoRendimiento, textoMs, percentil } from '../../logica/rendimiento.js';
+import { plataformaApp } from '../nativo.js';
+import { perezoso } from '../perezoso.jsx';
+
+// (2/1/2027, prueba) en la app del iPhone: probar y encender las lecturas directas en este móvil
+const RedNativa = perezoso(() => import('./RedNativa.jsx'), 'RedNativa', { mientras: null });
 
 const DIAS = 14;
 
@@ -49,6 +54,7 @@ export function RendimientoApp() {
         </div>
         {r?.filas > 0 && <Medidas datos={r.todo.datos} corto={!abierto} />}
         <p class="mini terciario">La app apunta sola cuánto tarda en abrir, en enseñar cada pantalla, en contestar la base y en guardar, en el móvil de cada uno. Solo tiempos y el tipo de dispositivo: ni nombres ni nada de lo que se hace. «Normal»: la mitad de las veces tarda eso o menos. «Lento»: una de cada diez tarda eso o más.</p>
+        {plataformaApp() === 'ios' && <RedNativa />}
         {abierto && r?.filas > 0 && (
           <>
             {r.porClase.length > 1 && r.porClase.map((g) => (
