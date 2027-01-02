@@ -221,11 +221,14 @@ export const TOPE_LECTURA_MS = 15000;
 // (2/1/2027) En la app del iPhone, las lecturas van por la red del propio móvil (datos/red-nativa.js, que se trae solo ahí):
 // sin la pregunta previa que el navegador manda antes de cada consulta nueva. Si por ahí no sale, por la de siempre. Se apaga
 // en un móvil con «fbe-red-nativa» a 0 (Cuenta → Cómo va la app), y sola si falla (ver red-nativa.js).
+// (PLAN B, 3/1/2027) DIRECTAS_PARA_TODOS a false: apagadas para todos, salvo en el iPhone que las encienda a mano en
+// Cuenta → Cómo va la app («fbe-red-nativa» a 1). Tiene que decir lo mismo que PARA_TODOS en datos/red-nativa.js.
+const DIRECTAS_PARA_TODOS = false;
 const porWeb = (...a) => fetch(...a);
 let redNativa = null;
 export function lecturaDirecta(entrada, opciones) {
   let si = false;
-  try { si = globalThis.Capacitor?.getPlatform?.() === 'ios' && localStorage.getItem('fbe-red-nativa') !== '0'; } catch { /* sin almacenamiento */ }
+  try { si = globalThis.Capacitor?.getPlatform?.() === 'ios' && (DIRECTAS_PARA_TODOS ? localStorage.getItem('fbe-red-nativa') !== '0' : localStorage.getItem('fbe-red-nativa') === '1'); } catch { /* sin almacenamiento */ }
   return si ? (redNativa ||= import('./red-nativa.js')).then((m) => m.leerNativo(entrada, opciones, porWeb), () => porWeb(entrada, opciones)) : porWeb(entrada, opciones);
 }
 export function fetchConTope(entrada, opciones = {}, { tope = TOPE_LECTURA_MS, hacer = null } = {}) {

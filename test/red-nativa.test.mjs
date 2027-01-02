@@ -5,7 +5,7 @@
 //   node test/red-nativa.test.mjs
 import { readFileSync } from 'node:fs';
 import { fetchConTope, lecturaDirecta } from '../web/src/datos/backend-supabase.js';
-import { leerNativo, cuerpoDe, encendida, encender, apagadaAqui, enPausa, reanudar, contado, borrarContado, cuenta, compararRedes, CLAVE_RED, CLAVE_PAUSA, PAUSA_MS } from '../web/src/datos/red-nativa.js';
+import { leerNativo, cuerpoDe, encendida, encender, apagadaAqui, enPausa, reanudar, contado, borrarContado, cuenta, compararRedes, CLAVE_RED, CLAVE_PAUSA, PAUSA_MS, PARA_TODOS } from '../web/src/datos/red-nativa.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -31,9 +31,20 @@ console.log('Solo en la app del iPhone, y en el que no las haya apagado');
   enIphone(Http);
   encender(false);
   const apagada = await (await fetchConTope(`${B}/rest/v1/atletas?select=id`, { method: 'GET' })).json();
-  check(apagada[0].id === 'web' && pedidas.length === 0 && !encendida() && apagadaAqui() && guardado.get(CLAVE_RED) === '0', 'en un iPhone que las ha apagado (Cuenta → Cómo va la app): por el navegador');
+  check(apagada[0].id === 'web' && pedidas.length === 0 && !encendida() && apagadaAqui() && guardado.get(CLAVE_RED) === (PARA_TODOS ? '0' : undefined), 'en un iPhone que las ha apagado (Cuenta → Cómo va la app): por el navegador');
   encender(true);
-  check(encendida() && !apagadaAqui() && !guardado.has(CLAVE_RED), 'en la app del iPhone, sin tocar nada (como están todos): encendidas');
+  // (PLAN B) PARA_TODOS dice si van encendidas en todos (salvo quien las apague) o apagadas en todos (salvo quien las encienda)
+  if (PARA_TODOS) check(encendida() && !apagadaAqui() && !guardado.has(CLAVE_RED), 'en la app del iPhone, sin tocar nada (como están todos): encendidas');
+  else {
+    check(encendida() && !apagadaAqui() && guardado.get(CLAVE_RED) === '1', 'apagadas para todos: en el iPhone que las enciende a mano en Cuenta, encendidas');
+    guardado.delete(CLAVE_RED);
+    const sinTocar = await (await fetchConTope(`${B}/rest/v1/atletas?select=id`, { method: 'GET' })).json();
+    guardado.set(CLAVE_RED, '0');
+    const conCero = await (await fetchConTope(`${B}/rest/v1/atletas?select=id`, { method: 'GET' })).json();
+    guardado.delete(CLAVE_RED);
+    check(sinTocar[0].id === 'web' && conCero[0].id === 'web' && pedidas.length === 0 && !encendida() && apagadaAqui(), 'apagadas para todos: en la app del iPhone, sin tocar nada (como están todos) o con ellas apagadas de antes, por el navegador');
+  }
+  check(new RegExp(`const DIRECTAS_PARA_TODOS = ${PARA_TODOS};`).test(readFileSync(new URL('../web/src/datos/backend-supabase.js', import.meta.url), 'utf8')), `los dos archivos dicen lo mismo: ${PARA_TODOS ? 'encendidas en todos' : 'apagadas en todos'}`);
   guardado.set(CLAVE_RED, '1');
   check(encendida(), 'y en el iPhone que las encendió con la versión anterior, también');
   enIphone(Http);

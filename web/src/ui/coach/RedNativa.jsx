@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { useApp, Icono, copiar } from '../comunes.jsx';
 import { Interruptor } from '../Interruptor.jsx';
 import { textoMs } from '../../logica/rendimiento.js';
-import { encendida, encender, apagadaAqui, enPausa, reanudar, contado, borrarContado, cuenta, compararRedes } from '../../datos/red-nativa.js';
+import { encendida, encender, apagadaAqui, enPausa, reanudar, contado, borrarContado, cuenta, compararRedes, PARA_TODOS } from '../../datos/red-nativa.js';
 
 export const textoPrueba = (r) => (!r ? '' : r.error ? `La prueba no ha terminado: ${r.error}`
   : r.directas < 1 || r.vueltas > 0
@@ -27,7 +27,7 @@ export function RedNativa() {
   return (
     <div class="pila-s">
       <h3 class="etq">Lecturas directas · en este iPhone</h3>
-      <p class="mini terciario">La app pide los datos a través de su navegador, que antes de cada consulta nueva manda una pregunta previa y espera la respuesta. Por la red del propio iPhone esa pregunta no hace falta. Desde la versión 0.380.5 va encendido en todos los iPhone con la app. Solo cambia cómo se leen los datos: lo que se guarda va como siempre, y si una lectura no sale por aquí, se hace por el navegador. Si en un iPhone falla tres veces seguidas, ese iPhone deja de usarlo un día y te sale en «Errores de la app».</p>
+      <p class="mini terciario">La app pide los datos a través de su navegador, que antes de cada consulta nueva manda una pregunta previa y espera la respuesta. Por la red del propio iPhone esa pregunta no hace falta. {PARA_TODOS ? 'Desde la versión 0.380.5 va encendido en todos los iPhone con la app.' : 'Ahora está apagado en todos los iPhone; aquí se puede encender solo en este para probarlo.'} Solo cambia cómo se leen los datos: lo que se guarda va como siempre, y si una lectura no sale por aquí, se hace por el navegador. Si en un iPhone falla tres veces seguidas, ese iPhone deja de usarlo un día y te sale en «Errores de la app».</p>
       <div class="fila-acciones" style="justify-content:flex-start">
         <button class="btn btn-peq" disabled={probando} onClick={probar}><Icono n="reloj" /> {probando ? 'Probando…' : 'Probar ahora'}</button>
         {r && <button class="btn btn-peq" onClick={async () => aviso((await copiar(`Lecturas directas. ${textoPrueba(r)} Encendido: ${si ? 'sí' : 'no'}. Desde que se apunta: ${directas} directas, ${vueltas} de vuelta${c.motivo ? ` (${c.motivo})` : ''}.`)) ? 'Copiado: pégaselo a Claude' : 'No se ha podido copiar')}><Icono n="copiar" /> Copiar para Claude</button>}

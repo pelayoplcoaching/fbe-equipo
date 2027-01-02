@@ -204,16 +204,18 @@ export async function probarVelocidadEnero({ navegador, check, base = 'http://lo
       const seccion = q.locator('section.seccion', { has: q.getByRole('heading', { name: 'Cómo va la app' }) });
       await seccion.getByText(/Lecturas directas/).waitFor({ timeout: 10000 });
       const interruptor = seccion.locator('#red-nativa');
-      check((await interruptor.isChecked()) && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null,
-        'en la app del iPhone, el coach tiene en Cuenta → Cómo va la app las «Lecturas directas», encendidas como en todos los iPhone');
+      // (PLAN B) PARA_TODOS: encendidas en todos (el interruptor sale puesto) o apagadas en todos (sale quitado)
+      const { PARA_TODOS } = await import('../web/src/datos/red-nativa.js');
+      check((await interruptor.isChecked()) === PARA_TODOS && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null,
+        `en la app del iPhone, el coach tiene en Cuenta → Cómo va la app las «Lecturas directas», ${PARA_TODOS ? 'encendidas' : 'apagadas'} como en todos los iPhone`);
       await seccion.getByRole('button', { name: /Probar ahora/ }).click();
       const dicho = await seccion.locator('p[role=status]').first().textContent({ timeout: 15000 }).catch(() => '');
-      check(/No ha salido por la red del iPhone \(0 directas/.test(dicho) && /Apágalo aquí/.test(dicho) && (await interruptor.isChecked()) && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null,
+      check(/No ha salido por la red del iPhone \(0 directas/.test(dicho) && /Apágalo aquí/.test(dicho) && (await interruptor.isChecked()) === PARA_TODOS && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null,
         `«Probar ahora» dice si ha salido por la red del iPhone y deja el interruptor como estaba («${dicho.slice(0, 90)}»)`);
-      await interruptor.uncheck();
-      const quitada = await q.evaluate(() => localStorage.getItem('fbe-red-nativa'));
-      await interruptor.check();
-      check(quitada === '0' && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null, 'el interruptor las apaga y las vuelve a encender solo en este móvil');
+      if (PARA_TODOS) await interruptor.uncheck(); else await interruptor.check();
+      const cambiada = await q.evaluate(() => localStorage.getItem('fbe-red-nativa'));
+      if (PARA_TODOS) await interruptor.check(); else await interruptor.uncheck();
+      check(cambiada === (PARA_TODOS ? '0' : '1') && (await q.evaluate(() => localStorage.getItem('fbe-red-nativa'))) === null, `el interruptor las ${PARA_TODOS ? 'apaga y las vuelve a encender' : 'enciende y las vuelve a apagar'} solo en este móvil`);
       const ancho = await q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check(ancho <= 0, `y nada se sale de la pantalla (${ancho})`);
     } finally { await ctx3.close(); }

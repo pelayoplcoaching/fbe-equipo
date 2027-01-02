@@ -15,6 +15,9 @@
 // salen bien por el navegador, ese iPhone deja de usarla un día entero y queda apuntado en los errores de la app.
 
 export const CLAVE_RED = 'fbe-red-nativa';
+// (PLAN B, 3/1/2027) false: apagadas para todos, salvo en el iPhone que las encienda a mano (la clave a 1). true: encendidas
+// en todos, salvo en el que las apague (la clave a 0). Tiene que decir lo mismo que DIRECTAS_PARA_TODOS en backend-supabase.js.
+export const PARA_TODOS = false;
 export const CLAVE_CUENTA = 'fbe-red-nativa-cuenta';
 // cuántas han ido por el móvil y cuántas han tenido que volver al navegador, desde que se abrió la app
 export const cuenta = { directas: 0, vueltas: 0, motivo: '' };
@@ -31,11 +34,11 @@ export function enPausa(ahora = Date.now()) {
   return pausa;
 }
 export function reanudar() { pausa = null; seguidos = 0; enTotal = 0; try { almacen()?.removeItem(CLAVE_PAUSA); } catch { /* */ } }
-const puesta = () => { try { return globalThis.Capacitor?.getPlatform?.() === 'ios' && almacen()?.getItem(CLAVE_RED) !== '0'; } catch { return false; } };
+const puesta = () => { try { const v = almacen()?.getItem(CLAVE_RED); return globalThis.Capacitor?.getPlatform?.() === 'ios' && (PARA_TODOS ? v !== '0' : v === '1'); } catch { return false; } };
 // ¿Van ahora las lecturas por el móvil? En la app del iPhone, salvo que este móvil lo haya apagado o esté en pausa por fallos
 export const encendida = () => puesta() && !enPausa();
-export const apagadaAqui = () => { try { return almacen()?.getItem(CLAVE_RED) === '0'; } catch { return false; } };
-export function encender(si) { try { if (si) almacen()?.removeItem(CLAVE_RED); else almacen()?.setItem(CLAVE_RED, '0'); } catch { /* sin almacenamiento */ } }
+export const apagadaAqui = () => { try { const v = almacen()?.getItem(CLAVE_RED); return PARA_TODOS ? v === '0' : v !== '1'; } catch { return !PARA_TODOS; } };
+export function encender(si) { try { if (si === PARA_TODOS) almacen()?.removeItem(CLAVE_RED); else almacen()?.setItem(CLAVE_RED, si ? '1' : '0'); } catch { /* sin almacenamiento */ } }
 
 // Un fallo que es de la red del móvil (por el navegador, la misma lectura ha salido): a la tercera seguida, o a la décima
 // del rato, este iPhone deja de usarla un día. Queda apuntado en los errores de la app (sin nada de nadie: el motivo y la tabla)
