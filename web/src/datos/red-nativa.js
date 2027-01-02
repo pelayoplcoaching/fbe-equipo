@@ -1,4 +1,4 @@
-// (2/1/2027, prueba) Lecturas de la base por la red del propio iPhone (CapacitorHttp), no por la del navegador de la app.
+// (2/1/2027) Lecturas de la base por la red del propio iPhone (CapacitorHttp), no por la del navegador de la app.
 //
 // Por qué: la app pide los datos a otro dominio, y el navegador, antes de cada consulta que no ha hecho ya, manda una
 // pregunta previa (OPTIONS) y espera su respuesta. Medido en los registros de la base (24 h, 2/1/2027): en la app del
@@ -7,7 +7,12 @@
 //
 // Solo lecturas (GET de /rest/v1/). Lo que guarda, las subidas, la sesión y el tiempo real siguen como siempre. Si algo
 // falla por aquí, la misma lectura se hace por el navegador (una lectura se puede repetir sin riesgo).
-// Apagado salvo que este móvil tenga «fbe-red-nativa» a 1 (Cuenta, Cómo va la app; solo el coach, solo en el iPhone).
+//
+// (v0.380.4) Apagado salvo en el iPhone que lo encendía. Pelayo lo probó en el suyo el 2/1/2027 a las 17:24: 99 ms por
+// consulta por el navegador y 60 directas, los mismos datos y ninguna vuelta al navegador.
+// (v0.380.5, con su «Hoy mismo») Encendido en todos los iPhone con la app. Se apaga en un móvil con «fbe-red-nativa» a 0
+// (Cuenta → Cómo va la app, solo el coach). Y SOLA: si tres lecturas seguidas (o diez en un rato) fallan por el móvil y
+// salen bien por el navegador, ese iPhone deja de usarla un día entero y queda apuntado en los errores de la app.
 
 export const CLAVE_RED = 'fbe-red-nativa';
 export const CLAVE_CUENTA = 'fbe-red-nativa-cuenta';
@@ -15,8 +20,37 @@ export const CLAVE_CUENTA = 'fbe-red-nativa-cuenta';
 export const cuenta = { directas: 0, vueltas: 0, motivo: '' };
 
 const almacen = () => { try { return globalThis.localStorage || null; } catch { return null; } };
-export const encendida = () => { try { return globalThis.Capacitor?.getPlatform?.() === 'ios' && almacen()?.getItem(CLAVE_RED) === '1'; } catch { return false; } };
-export function encender(si) { try { if (si) almacen()?.setItem(CLAVE_RED, '1'); else almacen()?.removeItem(CLAVE_RED); } catch { /* sin almacenamiento */ } }
+export const CLAVE_PAUSA = 'fbe-red-nativa-pausa';
+export const PAUSA_MS = 24 * 3600 * 1000;
+const SEGUIDOS = 3, EN_TOTAL = 10;
+// La pausa por fallos de este móvil: { t, motivo } o null. Se lee una vez y se recuerda
+let pausa;
+export function enPausa(ahora = Date.now()) {
+  if (pausa === undefined) { try { const x = JSON.parse(almacen()?.getItem(CLAVE_PAUSA) || 'null'); pausa = x && Number.isFinite(Number(x.t)) ? { t: Number(x.t), motivo: String(x.motivo || '') } : null; } catch { pausa = null; } }
+  if (pausa && !(ahora - pausa.t >= 0 && ahora - pausa.t < PAUSA_MS)) { pausa = null; try { almacen()?.removeItem(CLAVE_PAUSA); } catch { /* */ } }
+  return pausa;
+}
+export function reanudar() { pausa = null; seguidos = 0; enTotal = 0; try { almacen()?.removeItem(CLAVE_PAUSA); } catch { /* */ } }
+const puesta = () => { try { return globalThis.Capacitor?.getPlatform?.() === 'ios' && almacen()?.getItem(CLAVE_RED) !== '0'; } catch { return false; } };
+// ¿Van ahora las lecturas por el móvil? En la app del iPhone, salvo que este móvil lo haya apagado o esté en pausa por fallos
+export const encendida = () => puesta() && !enPausa();
+export const apagadaAqui = () => { try { return almacen()?.getItem(CLAVE_RED) === '0'; } catch { return false; } };
+export function encender(si) { try { if (si) almacen()?.removeItem(CLAVE_RED); else almacen()?.setItem(CLAVE_RED, '0'); } catch { /* sin almacenamiento */ } }
+
+// Un fallo que es de la red del móvil (por el navegador, la misma lectura ha salido): a la tercera seguida, o a la décima
+// del rato, este iPhone deja de usarla un día. Queda apuntado en los errores de la app (sin nada de nadie: el motivo y la tabla)
+let seguidos = 0, enTotal = 0;
+function falloDelMovil(motivo, url) {
+  seguidos++; enTotal++;
+  if (pausa || (seguidos < SEGUIDOS && enTotal < EN_TOTAL)) return;
+  const tabla = String(url).split('?')[0].split('/').pop() || '';
+  pausa = { t: Date.now(), motivo: `${String(motivo || '').slice(0, 100)} (${tabla})` };
+  try { almacen()?.setItem(CLAVE_PAUSA, JSON.stringify(pausa)); } catch { /* */ }
+  try {
+    const m = `Lecturas directas en pausa un dia en este iPhone: ${pausa.motivo}`;
+    if (typeof window !== 'undefined' && typeof ErrorEvent === 'function') window.dispatchEvent(new ErrorEvent('error', { message: m, error: new Error(m) }));
+  } catch { /* */ }
+}
 
 // Lo contado, guardado en el móvil (para verlo en Cuenta otro día): { directas, vueltas, motivo }
 export function contado() { try { const x = JSON.parse(almacen()?.getItem(CLAVE_CUENTA) || 'null'); return x && typeof x === 'object' ? { directas: Number(x.directas) || 0, vueltas: Number(x.vueltas) || 0, motivo: String(x.motivo || '') } : { directas: 0, vueltas: 0, motivo: '' }; } catch { return { directas: 0, vueltas: 0, motivo: '' }; } }
@@ -55,10 +89,11 @@ function abortada() { try { return new DOMException('The operation was aborted.'
 
 // Como fetch(entrada, opciones), pero por la red del móvil. porWeb(entrada, opciones): la de siempre, si por aquí no sale.
 export async function leerNativo(entrada, opciones = {}, porWeb, Http = globalThis.Capacitor?.Plugins?.CapacitorHttp) {
-  const web = (motivo) => { apuntar(false, motivo); return porWeb(entrada, opciones); };
   const metodo = String(opciones.method || entrada?.method || 'GET').toUpperCase();
   const url = typeof entrada === 'string' ? entrada : String(entrada?.url || entrada || '');
-  if (metodo !== 'GET' || !/^https:\/\//.test(url) || typeof Http?.request !== 'function' || typeof Response !== 'function') return porWeb(entrada, opciones);
+  // (si por el navegador sí sale, el fallo era de la red del móvil; si tampoco, es la cobertura y no cuenta)
+  const web = (motivo) => { apuntar(false, motivo); const p = Promise.resolve().then(() => porWeb(entrada, opciones)); p.then(() => falloDelMovil(motivo, url), () => {}); return p; };
+  if (metodo !== 'GET' || !/^https:\/\//.test(url) || typeof Http?.request !== 'function' || typeof Response !== 'function' || enPausa()) return porWeb(entrada, opciones);
   const senal = opciones.signal || null;
   if (senal?.aborted) return porWeb(entrada, opciones);
   const cabeceras = {};
@@ -87,8 +122,13 @@ export async function leerNativo(entrada, opciones = {}, porWeb, Http = globalTh
       try { cab.set(k, String(v)); } catch { /* una cabecera que el navegador no admite: sin ella */ }
     }
     const sinCuerpo = estado === 204 || estado === 205 || estado === 304;
-    const res = new Response(sinCuerpo ? null : cuerpoDe(r.data, cab.get('content-type') || ''), { status: estado, headers: cab });
+    const tipo = cab.get('content-type') || '';
+    const cuerpo = sinCuerpo ? null : cuerpoDe(r.data, tipo);
+    // (una lectura de una tabla es siempre una lista o un objeto: si llega otra cosa, no se ha entendido la respuesta del móvil)
+    if (estado < 300 && cuerpo != null && /json/i.test(tipo) && !/^\s*[[{]/.test(cuerpo)) return web('cuerpo que no es una lista');
+    const res = new Response(cuerpo, { status: estado, headers: cab });
     apuntar(true);
+    seguidos = 0;
     return res;
   } catch (e) {
     return web(e?.message || 'respuesta');
@@ -100,7 +140,7 @@ export async function leerNativo(entrada, opciones = {}, porWeb, Http = globalTh
 // al azar): una dirección nueva cada vez, como al abrir una pantalla, y ni un dato de nadie.
 // → { web, directa, grandeWeb, grandeDirecta, iguales, directas, vueltas, motivo, filas }
 export async function compararRedes(leer, { veces = 8, reloj = () => performance.now(), uuid = () => crypto.randomUUID() } = {}) {
-  const estaba = encendida();
+  const estaba = !apagadaAqui();
   const total = () => { const g = contado(); return { directas: g.directas + cuenta.directas, vueltas: g.vueltas + cuenta.vueltas }; };
   const mediana = (l) => { const o = [...l].sort((a, b) => a - b); return o.length ? o[Math.floor((o.length - 1) / 2)] : null; };
   const firma = (lista) => (lista || []).map((x) => `${x.id}|${x.nombre}`).join('\n');

@@ -218,14 +218,14 @@ export function sesionGuardada(clave, almacen = (() => { try { return globalThis
 // quedaba cargando. Así sale lo guardado en el móvil (o el aviso de siempre, con «Reintentar»). Solo lecturas (GET) de la
 // base: lo que guarda, las subidas y la sesión siguen sin tope (cortarlas a medias podría guardar dos veces).
 export const TOPE_LECTURA_MS = 15000;
-// (2/1/2027, prueba) En la app del iPhone, si este móvil lo tiene encendido («fbe-red-nativa», Cuenta → Cómo va la app), las
-// lecturas van por la red del propio móvil (datos/red-nativa.js, que se trae solo entonces): sin la pregunta previa que el
-// navegador manda antes de cada consulta nueva. Si por ahí no sale, por la de siempre.
+// (2/1/2027) En la app del iPhone, las lecturas van por la red del propio móvil (datos/red-nativa.js, que se trae solo ahí):
+// sin la pregunta previa que el navegador manda antes de cada consulta nueva. Si por ahí no sale, por la de siempre. Se apaga
+// en un móvil con «fbe-red-nativa» a 0 (Cuenta → Cómo va la app), y sola si falla (ver red-nativa.js).
 const porWeb = (...a) => fetch(...a);
 let redNativa = null;
 export function lecturaDirecta(entrada, opciones) {
   let si = false;
-  try { si = globalThis.Capacitor?.getPlatform?.() === 'ios' && localStorage.getItem('fbe-red-nativa') === '1'; } catch { /* sin almacenamiento */ }
+  try { si = globalThis.Capacitor?.getPlatform?.() === 'ios' && localStorage.getItem('fbe-red-nativa') !== '0'; } catch { /* sin almacenamiento */ }
   return si ? (redNativa ||= import('./red-nativa.js')).then((m) => m.leerNativo(entrada, opciones, porWeb), () => porWeb(entrada, opciones)) : porWeb(entrada, opciones);
 }
 export function fetchConTope(entrada, opciones = {}, { tope = TOPE_LECTURA_MS, hacer = null } = {}) {
