@@ -289,10 +289,12 @@ function DentroDelEquipo({ m, normasEquipo = null, reloj = null, alCambiar }) {
           if (k === 'anima') setVista('ranking'); else if (k === 'reacciona') setVista('muro');
           requestAnimationFrame(() => document.querySelector(k === 'cuando' ? '.hoy-entrenan' : '#eq-panel')?.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }));
         }} />
-      {ver('momentos') && <TiraMomentos silencio={silenciadoHasta(m)} cambios={cambios} />}
+      {/* (2/1/2027) lo de arriba, con su sitio guardado: el muro llega ahora antes y no lo empuja al ir saliendo */}
+      {ver('momentos') && <Reserva id="eq-momentos"><TiraMomentos silencio={silenciadoHasta(m)} cambios={cambios} /></Reserva>}
       {/* (belleza B) lo de al lado del muro: en el móvil, todo seguido (sin caja); en el escritorio, la columna de la derecha.
           El muro (pestañas y panel) no va envuelto: deslizar.js recorta el panel con su padre mientras se mueve */}
       <div class="eq-lado">
+      <Reserva id="eq-arriba">
       {/* (social, 053) los cumpleaños de hoy */}
       {ver('cumples') && <CumplesEquipo cambios={cambios} />}
       {ver('animos') && deBienvenida.length > 0 && (
@@ -306,6 +308,7 @@ function DentroDelEquipo({ m, normasEquipo = null, reloj = null, alCambiar }) {
       {ver('hoy_entrenan') && <HoyEntrenan cambios={cambios} />}
       {ver('padrinos') && <Padrinos cambios={cambios} />}
       {ver('empujon') && <NecesitanAnimo cambios={cambios} />}
+      </Reserva>
       {/* (v0.104) la lista colaborativa del equipo, si el coach la ha enlazado */}
       <EnSuTurno id="eq-luego">
       {ver('lista') && <ListaEquipo />}

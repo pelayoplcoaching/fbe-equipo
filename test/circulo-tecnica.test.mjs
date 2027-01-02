@@ -93,7 +93,7 @@ async function conBase(nombre, b, { ana, ej, entrarCoach, entrarAna, avisos }) {
   const M = readFileSync(new URL('../supabase/migraciones/165_circulo_tecnica.sql', import.meta.url), 'utf8');
   const acl = async () => (await db.query(`select proacl::text a, prosecdef d, proconfig::text c from pg_proc where proname = 'video_correcciones'`)).rows;
   const p = await acl();
-  await db.exec('reset role'); await db.exec(M); await db.exec(M.replace(/\n/g, '\r\n'));
+  await db.exec('reset role'); await db.exec('delete from public.fbe_migraciones where numero > 165;'); await db.exec(M); await db.exec(M.replace(/\n/g, '\r\n'));
   check(p.length === 1 && igual(await acl(), p) && p[0].d && !/(^|[{,])=X/.test(p[0].a) && !/anon=/.test(p[0].a) && /authenticated=X/.test(p[0].a), 'repetir la 165 no cambia nada; la función sigue con sus permisos (sin anónimos)');
 }
 {

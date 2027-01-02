@@ -12,6 +12,7 @@ const lee = (n) => readFileSync(new URL(`../supabase/migraciones/${n}`, import.m
 const M164 = lee('164_sin_aviso_nocturno.sql'), M111 = lee('111_constancia.sql');
 const db = new PGlite();
 await aplicarEsquema(db);
+await db.exec('delete from public.fbe_migraciones where numero > 164;');   // (como si acabara en la 164, para poder repetirla)
 const fuente = async () => (await db.query("select prosrc from pg_proc where proname = 'crear_recordatorios'")).rows[0].prosrc;
 const acl = async () => (await db.query("select proacl::text a, prosecdef d, proconfig::text c from pg_proc where proname = 'crear_recordatorios'")).rows[0];
 
