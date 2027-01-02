@@ -26,7 +26,7 @@ const tokenDe = (m) => (typeof m?.endpoint === 'string' && m.endpoint.startsWith
 export const tokenValido = (v, android = esAppAndroid()) => (typeof v !== 'string' ? null
   : android ? (/^[A-Za-z0-9_:-]{32,1000}$/.test(v) ? v : null)
   : (/^[0-9a-fA-F]{64,200}$/.test(v) ? v.toLowerCase() : null));
-const registrar = (api, token, anterior) => (esAppAndroid() ? api.registrarAndroid(token, anterior) : api.registrarIphone(token, anterior));
+const registrar = (api, token, anterior, alAbrir = false) => (esAppAndroid() ? api.registrarAndroid(token, anterior, alAbrir) : api.registrarIphone(token, anterior, alAbrir));
 
 // (Android) Los canales de avisos, uno por grupo (los nombres, los de la hoja de Notificaciones) y uno para lo suelto. Crear
 // uno que ya existe solo le cambia el nombre; lo que cada uno haya silenciado en Ajustes se respeta.
@@ -214,7 +214,7 @@ export async function sincronizarApp(api) {
   escucharAvisos();
   const token = await tokenApns();
   if (!token) return false;
-  try { await registrar(api, token, tokenDe(m)); } catch { return false; }
+  try { await registrar(api, token, tokenDe(m), true); } catch { return false; }
   guardarMarca({ uid: m.uid, endpoint: `${prefijo()}${token}` });
   return true;
 }

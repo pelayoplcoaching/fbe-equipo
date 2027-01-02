@@ -21,7 +21,7 @@ import {
 } from '../logica/mensajes.js';
 import {
   soloEmojis, recortarLargo, etiquetaDia, estadoEnvio, TEXTO_ESTADO, conPendientes, reenviable, accionesSeleccion, textoCopiado,
-  esPdf, paginasPdf, PDF_MAX_MB, tamanoTexto, nombreSeguroPdf, DURACIONES_FIJAR, fijadoVigente, silenciado, textoSilencio,
+  esPdf, paginasPdf, PDF_MAX_MB, tamanoTexto, nombreSeguroPdf, DURACIONES_FIJAR, fijadoVigente, silenciado, textoSilencio, apuntarLeidos, ecoDeLeido,
 } from '../logica/chat.js';
 import { apuntarReciente, insertarEnTexto } from '../logica/emojis.js';
 import { textoPlano } from '../logica/formato.js';
@@ -264,13 +264,22 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     let t = null;
     const pronto = () => { clearTimeout(t); t = setTimeout(() => recargar.current?.(true), 250); };
     const visible = () => { if (document.visibilityState === 'visible') pronto(); };
-    for (const ev of ['fbe-mensaje', 'fbe-notificacion']) window.addEventListener(ev, pronto);
+    // (2/1/2027) el eco de «leído»: al abrir un chat con mensajes sin leer se marcan como leídos y la base avisa de ese
+    // mismo cambio, uno por mensaje. Con cada aviso se volvía a pedir la conversación entera (400 mensajes, sus reacciones,
+    // sus archivos…) sin que hubiera nada nuevo: en los registros, casi cada chat abierto se pedía dos veces
+    const mensaje = (e) => { const f = e?.detail; if (f && ecoDeLeido(leidosAqui.current, f, (datosAhora.current || []).find((c) => c.id === f.id) || null)) return; pronto(); };
+    window.addEventListener('fbe-mensaje', mensaje);
+    window.addEventListener('fbe-notificacion', pronto);
     document.addEventListener('visibilitychange', visible);
-    return () => { clearTimeout(t); for (const ev of ['fbe-mensaje', 'fbe-notificacion']) window.removeEventListener(ev, pronto); document.removeEventListener('visibilitychange', visible); };
+    return () => { clearTimeout(t); window.removeEventListener('fbe-mensaje', mensaje); window.removeEventListener('fbe-notificacion', pronto); document.removeEventListener('visibilitychange', visible); };
   }, []);
 
   // v0.54: el separador «N MENSAJES SIN LEER», calculado una vez al abrir (antes de marcarlos leídos); se va al enviar
   const separador = useRef(undefined);
+  // (los que se acaban de marcar como leídos desde aquí: su eco no recarga la conversación, y no se marcan dos veces)
+  const leidosAqui = useRef(new Map());
+  const datosAhora = useRef(null);
+  datosAhora.current = conv.datos;
   if (separador.current === undefined && conv.datos) separador.current = separadorNoLeidos(conv.datos, yo);
 
   // Lo que escribió la otra parte queda leído al verlo: solo con la pantalla a la vista (un mensaje que llega
@@ -278,8 +287,10 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   useEffect(() => {
     const marcar = () => {
       if (document.visibilityState !== 'visible') return;
-      const ids = (conv.datos || []).filter((c) => c.autor !== yo && !c.leido_en).map((c) => c.id);
-      if (ids.length) api.marcarLeidos(ids).then(() => alLeer?.()).catch(() => {});
+      const ids = (conv.datos || []).filter((c) => c.autor !== yo && !c.leido_en && !leidosAqui.current.has(c.id)).map((c) => c.id);
+      if (!ids.length) return;
+      apuntarLeidos(leidosAqui.current, ids);
+      api.marcarLeidos(ids).then(() => alLeer?.()).catch(() => { for (const id of ids) leidosAqui.current.delete(id); });
     };
     marcar();
     document.addEventListener('visibilitychange', marcar);

@@ -130,9 +130,12 @@ export function CoachApp() {
   }, [tab, ficha?.atletaId]);
   // La insignia de Mensajes se pone al día al momento (Realtime) y al leer
   useEffect(() => {
-    const al = () => sinLeer.recargar(true);
+    // (2/1/2027) una vez por ráfaga: al leer una conversación con muchos mensajes sin leer llega un aviso por mensaje, y con
+    // cada uno se pedía la misma cuenta (en los registros, hasta 37 veces en 10 segundos)
+    let t = null;
+    const al = () => { clearTimeout(t); t = setTimeout(() => sinLeer.recargar(true), 250); };
     for (const ev of ['fbe-mensaje', 'fbe-cambio']) window.addEventListener(ev, al);
-    return () => { for (const ev of ['fbe-mensaje', 'fbe-cambio']) window.removeEventListener(ev, al); };
+    return () => { clearTimeout(t); for (const ev of ['fbe-mensaje', 'fbe-cambio']) window.removeEventListener(ev, al); };
   }, []);
   // Al tocar una notificación con la app abierta, se va a su sección (y la bandeja se pone al día)
   useEffect(() => {

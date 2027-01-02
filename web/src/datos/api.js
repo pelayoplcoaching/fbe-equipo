@@ -522,6 +522,7 @@ export const FOTO_MINI_MAX = 16000;
 // (073) animo_mios y portada_de solo leen
 const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'protocolos_de', 'protocolos_115', 'protocolos_117', 'protocolos_128', 'protocolos_equipo' /* (115, 117, 128) los protocolos FBE: solo consultan */, 'android_135', 'nutricion_avisos_129', 'constancia_111', 'carrera_136' /* (135, 129, 111, 136) solo dicen si está su migración (era «android_131»: al renumerarse la 135, la pregunta contaba como escritura y olvidaba lo recordado de Hoy) */, 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
   'storage_pendiente', 'storage_pendiente_cubos', 'chat_buscar', 'chat_privado_disponible', 'bloque_semanas', 'registrar_error', 'presencia_marcar',
+  'voz_limite_seg', /* (2/1/2027) cuánto puede durar una nota de voz: solo pregunta. Contaba como escritura y, al abrir el chat, se olvidaba todo lo recordado */
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
   'comunidad_retos_progreso', 'comunidad_retos_equipos', 'comunidad_sesiones_recientes', 'comunidad_entrenando_ahora', 'comunidad_personas', 'foto_grande_de', 'conversaciones_resumen', 'ultimas_series', 'biblioteca_huella', 'historial_huella', 'rendimiento_apuntar', 'rendimiento_resumen', 'personal_mio', 'personal_atletas', 'mensajes_coach', 'musica_coach_lista', 'musica_para',
@@ -573,7 +574,13 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
 // (v0.155) la pregunta de si está la 066 (personal_ajustes_guardar sin datos: contesta «Faltan los datos» sin escribir
 // nada) tampoco cuenta: si contara, lo recordado de Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían
 const esSondeo = (m, a) => m === 'rpc' && a[0] === 'personal_ajustes_guardar' && a[1]?.p_datos == null;
-const esEscritura = (m, a) => (m !== 'rpc' || !RPC_DE_CONSULTA.has(a[0]) || (a[0] === 'presencia_marcar' && !!a[1] && Object.keys(a[1]).length > 0)) && !esSondeo(m, a);
+// (2/1/2027) al abrir la app, el móvil le repite a la base el mismo token de avisos que ya tenía (registrar_iphone_push,
+// registrar_android_push): no cambia nada de lo que se ve. Contaba como escritura y partía en dos la ráfaga de consultas de
+// abrir Hoy: lo pedido antes no se compartía con lo pedido después (en los registros, 20 iPhone al día). Se apuntan aquí los
+// datos de esas llamadas (los de esa llamada en concreto: activar los avisos, o un token nuevo, sí cuentan)
+const SIN_CAMBIO = new WeakSet();
+const esEscritura = (m, a) => (m !== 'rpc' || !RPC_DE_CONSULTA.has(a[0]) || (a[0] === 'presencia_marcar' && !!a[1] && Object.keys(a[1]).length > 0)) && !esSondeo(m, a)
+  && !(m === 'rpc' && !!a[1] && typeof a[1] === 'object' && SIN_CAMBIO.has(a[1]));
 
 // (v0.207, rendimiento) Lo que solo hace falta en algunas pantallas (la lista de Atletas del coach, «A quién escribir»,
 // Registro y Actividad) se carga al usarlo, no al abrir la app
@@ -803,7 +810,7 @@ export function crearApi(backend, opciones = {}) {
   // COMPARTIR_MS (al abrir Hoy, la agenda se pedía tres veces). Las que hacen algo aunque no cambien lo que se ve
   // (apuntar el rendimiento o un error, marcar presencia, limpiar fotos, los «entregado»), cada vez.
   const rpcsCompartidas = new Map();
-  const NO_COMPARTIR = /^(rendimiento_|registrar_error$|presencia_marcar$|platos_limpiar$|marcar_entregados$)/;
+  const NO_COMPARTIR = /^(rendimiento_|registrar_error$|presencia_marcar$|platos_limpiar$|marcar_entregados$|registrar_(iphone|android)_push$)/;
   const rpcCompartida = (f, a) => {
     let clave;
     try { clave = `${uid() || ''}|${a[0]}|${JSON.stringify(a[1] ?? null)}`; } catch { return f(...a); }
@@ -2206,8 +2213,11 @@ export function crearApi(backend, opciones = {}) {
       return b.rpc('actualizar_suscripcion_push', { p_anterior: anterior, p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_vapid: vapid });
     },
     // (112) la app de iPhone: su token de Apple (anterior: el que tenía, si ha cambiado)
-    async registrarIphone(token, anterior = null) {
-      return b.rpc('registrar_iphone_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' });
+    // (2/1/2027) alAbrir: la puesta al día de cada arranque. Con el mismo token de siempre no cuenta como escritura (SIN_CAMBIO)
+    async registrarIphone(token, anterior = null, alAbrir = false) {
+      const datos = { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' };
+      if (alAbrir && token && anterior === token) SIN_CAMBIO.add(datos);
+      return b.rpc('registrar_iphone_push', datos);
     },
     // (135, rama app-android; era la 131 hasta que main usó ese número) la app de Android: su token de Google (FCM)
     // (135) ¿Está la 135? android_135() la puede llamar cualquiera con sesión: true; sin la 135, false
@@ -2215,8 +2225,10 @@ export function crearApi(backend, opciones = {}) {
       if (!api._v135) api._v135 = b.rpc('android_135', {}).then((r) => r === true).catch(() => false);
       return api._v135;
     },
-    async registrarAndroid(token, anterior = null) {
-      return b.rpc('registrar_android_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'Android · app' });
+    async registrarAndroid(token, anterior = null, alAbrir = false) {
+      const datos = { p_token: token, p_anterior: anterior, p_dispositivo: 'Android · app' };
+      if (alAbrir && token && anterior === token) SIN_CAMBIO.add(datos);
+      return b.rpc('registrar_android_push', datos);
     },
     // (nativas 7, migración 131) el token de la tarjeta en vivo de este iPhone (null: quitarla)
     async registrarVivo(iphone, token = null) {

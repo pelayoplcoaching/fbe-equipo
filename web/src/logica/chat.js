@@ -327,3 +327,17 @@ export function ampliarVentana(v, desde, todo = false) {
 export const NOTA_VIDEO = 'Nota de vídeo';
 export const NOTA_VIDEO_MAX_SEG = 60;
 export const esNotaVideo = (a) => !!a && a.tipo === 'adjunto' && /^video\//.test(a.mime || '') && a.nombre === NOTA_VIDEO;
+
+// (2/1/2027) El eco de «leído». Al abrir un chat con mensajes sin leer, la app los marca como leídos y la base avisa de ese
+// mismo cambio, una vez por mensaje. Ese aviso no trae nada nuevo: no hace falta volver a pedir la conversación.
+// mapa: id → { t, eco } de los que se acaban de marcar desde aquí. fila: el mensaje como lo manda el aviso. local: como se
+// tenía en pantalla. Es eco (true) solo la primera vez, si llega pronto y el mensaje no ha cambiado en nada más.
+export const ECO_LEIDO_MS = 60000;
+export function apuntarLeidos(mapa, ids, ahora = Date.now()) { for (const id of ids || []) mapa.set(id, { t: ahora, eco: false }); return mapa; }
+export function ecoDeLeido(mapa, fila, local = null, ahora = Date.now()) {
+  const e = fila && fila.id != null ? mapa.get(fila.id) : null;
+  if (!e || e.eco || !fila.leido_en || ahora - e.t > ECO_LEIDO_MS) return false;
+  if (local && ((fila.texto ?? null) !== (local.texto ?? null) || (fila.editado_en ?? null) !== (local.editado_en ?? null) || (fila.eliminado_en ?? null) !== (local.eliminado_en ?? null))) return false;
+  e.eco = true;
+  return true;
+}
