@@ -35,7 +35,8 @@ import { esAppAndroid } from '../nativo.js';
 const kgTxt = (kg) => `${pesoNum(kg, 1)} ${etiquetaPeso()}`;
 export function useHistorial() {
   const { api, atleta } = useApp();
-  return useCarga(() => api.historial(atleta.id).catch(() => []), [atleta.id]);
+  // (2/1/2027) recordado mientras la app está abierta (mem:): al volver a esta pantalla sale al momento y se pone al día por detrás
+  return useCarga(() => api.historial(atleta.id).catch(() => []), [atleta.id], { recuerdo: `mem:historial:${api.uid()}:${atleta.id}` });
 }
 
 // ---------- 1. El día 1 y hoy ----------

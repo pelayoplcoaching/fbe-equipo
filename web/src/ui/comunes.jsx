@@ -1078,8 +1078,11 @@ export function useSondeo(fn, cadaMs, { si = () => true } = {}) {
 
 // (v0.211) frescoMs: cuánto vale lo recordado sin volver a pedirlo (de serie, FRESCO_MS), para lo que solo cambia con lo
 // que se hace desde aquí (cualquier escritura lo olvida igual) y es caro de calcular, como las medallas de Hoy
+// (2/1/2027) sinPisar: lo que llega por detrás (al ponerse al día en silencio) no se pone en la pantalla si mientras se ha
+// escrito algo desde aquí: podría ser de antes de ese cambio. Para la sesión, que se abre con lo que Hoy ya había traído:
+// si se apunta una serie antes de que llegue la puesta al día, manda lo apuntado
 export function useCarga(fn, deps = [], opciones = {}) {
-  const { recuerdo = null, frescoMs = FRESCO_MS } = opciones;
+  const { recuerdo = null, frescoMs = FRESCO_MS, sinPisar = false } = opciones;
   const recordado = () => (recuerdo && recuerdos.has(recuerdo) ? recuerdos.get(recuerdo) : null);
   const [estado, setEstado] = useState(() => { const datos = recordado(); return { datos, error: null, cargando: datos == null }; });
   const vivo = useRef(true);
@@ -1109,6 +1112,12 @@ export function useCarga(fn, deps = [], opciones = {}) {
       const datos = await fn();
       // (solo se recuerda lo que se cargó entero sin que se escribiera nada mientras)
       if (clave && datos != null && antes === escrituras) { recordar(clave, datos); cargados.set(clave, { t: Date.now(), epoca: epocaAntes }); }
+      // (sinPisar) lo que llega en silencio y es de antes de algo escrito desde aquí no se pone; se vuelve a pedir enseguida,
+      // ya con lo escrito guardado (y si entonces se está escribiendo otra vez, lo mismo)
+      if (sinPisar && silencioso && antes !== escrituras) {
+        if (vivo.current && n === ultima.current) setTimeout(() => { if (vivo.current && n === ultima.current) cargar(true); }, 1500);
+        return;
+      }
       if (vivo.current && n === ultima.current) { base.current = datos; setEstado({ datos: conPendientes(datos), error: null, cargando: false }); }
     } catch (error) {
       reportarError(error, 'carga');

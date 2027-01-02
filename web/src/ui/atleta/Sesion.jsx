@@ -213,7 +213,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const trato = useTrato();
   // (v0.65) sin cobertura, de la copia del móvil; y en los dos casos, con lo que espera en la cola encima (lo apuntado sin
   // conexión sigue ahí al volver a abrir la sesión, aunque se haya cerrado la app)
-  const det = useCarga(() => api.sesion(id, atleta.id).then((d) => sesionConCola(d, cola.operaciones())), [id]);
+  // (2/1/2027) si Hoy ya la ha traído (es la misma consulta, con la misma clave), se abre con eso al momento y se pone al
+  // día por detrás, como Hoy. Si antes de que llegue ya se ha apuntado una serie, lo que llega no pisa lo apuntado (sinPisar)
+  const det = useCarga(() => api.sesion(id, atleta.id).then((d) => sesionConCola(d, cola.operaciones())), [id],
+    { recuerdo: `sesion-hoy:${atleta.id}:${id}`, sinPisar: true });
   // Mejores marcas hasta hoy (sin esta sesión): para avisar de un récord en cuanto se registra la serie
   const previas = useCarga(() => api.marcasPrevias(atleta.id, id).catch(() => null), [id]);
   const [hechas, setHechas] = useState({});        // sesion_ejercicio_id → { numero → serie }
@@ -1242,7 +1245,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
                   <li key={t.id}>
                     <a href={`#ej-${t.id}`} class={`${t.completo ? 'completo' : ''}${t.id === recienTramo ? ' recien' : ''}`} aria-current={t.actual ? 'step' : undefined}
                       aria-label={`${nombre}: ${t.hechas} de ${t.series} series${t.actual ? ', ahora' : ''}`} onClick={(ev) => { ev.preventDefault(); irAEjercicio(t.id); }}>
-                      <span class="tramo-barra" aria-hidden="true"><span class="tramo-lleno" style={{ width: `${t.frac * 100}%` }} /></span>
+                      <span class="tramo-barra" aria-hidden="true"><span class="tramo-lleno" style={{ transform: `translateX(${(Math.min(1, Math.max(0, t.frac)) * 100 - 100).toFixed(2)}%)` }} /></span>
                     </a>
                   </li>
                 );
@@ -1251,7 +1254,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           </nav>
         ) : totalPautadas > 0 && (
           <div class="barra-sesion" role="progressbar" aria-label="Series hechas" aria-valuemin="0" aria-valuemax={totalPautadas} aria-valuenow={Math.min(todas.length, totalPautadas)}>
-            <span style={{ width: `${Math.min(100, (todas.length / totalPautadas) * 100)}%` }} />
+            <span style={{ transform: `translateX(${(Math.min(100, (todas.length / totalPautadas) * 100) - 100).toFixed(2)}%)` }} />
           </div>
         )}
         {/* (belleza B59, v0.285) lo que falta, a la derecha de los tramos, como el tiempo junto a la barra de un vídeo: dentro

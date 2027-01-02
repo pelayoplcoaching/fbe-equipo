@@ -709,8 +709,8 @@ img.medio { background: var(--hoja-2); }
 .calendario { display: grid; grid-template-columns: 16px repeat(12, minmax(0, 1fr)); gap: var(--esp-4); max-width: 440px; align-items: center; }
 .cal-dia { font-size: var(--letra-11); color: var(--tinta-3); text-align: center; }
 /* Barra fina de progreso de la sesión, bajo la cabecera */
-.barra-sesion { position: absolute; left: 0; right: 0; bottom: 0; background: var(--linea); }
-.barra-sesion span { display: block; height: 100%; background: var(--morado); border-radius: 0 var(--r-4) var(--r-4) 0; transition: width var(--mov-lento) ease; }
+.barra-sesion { position: absolute; left: 0; right: 0; bottom: 0; background: var(--linea); overflow: hidden; }
+.barra-sesion span { display: block; height: 100%; background: var(--morado); border-radius: 0 var(--r-4) var(--r-4) 0; transition: transform var(--mov-lento) ease; }
 /* Al marcar una serie, el check da un pequeño salto */
 .serie.recien .hecho-btn { animation: check-pop .42s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes check-pop { 0% { transform: scale(.82); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
@@ -3188,7 +3188,8 @@ html.hay-portada-sesion body::before { background: transparent !important; backd
 .tramos a { display: flex; align-items: center; min-height: 44px; padding: 0 1px; border-radius: var(--r-xs); text-decoration: none; }
 .tramos a:focus-visible { outline-offset: -2px; }
 .tramo-barra { position: relative; display: block; width: 100%; height: 5px; border-radius: var(--r-4); background: var(--linea); overflow: hidden; transition: height var(--mov-breve) ease; }
-.tramo-lleno { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: color-mix(in srgb, var(--morado) 55%, var(--hoja)); transition: width var(--mov-lento) cubic-bezier(.2, .8, .2, 1); }
+/* (2/1/2027) se llena desplazandose (translate), no cambiando de ancho: lo mueve la tarjeta grafica, sin recolocar nada */
+.tramo-lleno { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--morado) 55%, var(--hoja)); transition: transform var(--mov-lento) cubic-bezier(.2, .8, .2, 1); }
 .tramos a.completo .tramo-lleno { background: var(--morado); }
 .tramos a[aria-current="step"] .tramo-barra { height: 8px; box-shadow: 0 0 0 1.5px var(--morado); }
 .tramos a[aria-current="step"] .tramo-lleno { background: var(--morado); }

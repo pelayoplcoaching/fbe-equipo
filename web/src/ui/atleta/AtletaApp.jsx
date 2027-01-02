@@ -6,7 +6,7 @@ import { useWidgetsDe, esApp, esAppAndroid, pluginNativo } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo, activarRecuerdosGuardados, cuandoQuieta } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
-import { hitoArranque, hitoArranqueEntero } from '../../rendimiento.js';
+import { hitoArranque, hitoArranqueEntero, enPantalla } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
 import { useAtras, ponerRuta } from '../atras.js';
@@ -162,7 +162,9 @@ export function AtletaApp() {
   // (pulido 2.10) con la app ya quieta, se van trayendo por detrás las pantallas que se cargan al abrirlas
   // (v0.208) la etapa del día de La travesía que se quedó sin mandar (sin conexión), si es de hoy
   useEffect(() => { api.enviarEtapaPendiente?.().catch(() => {}); }, []);
-  useEffect(() => precargarEnReposo([Sesion, Semana, ...precargarHoy, Progreso, Mensajes, Perfil, Comidas, Recetas, Aprende, ...(comunidad.datos?.activa ? [Equipo] : []), Checkin, VideoEnlazado, HojaCompartir]), [!!comunidad.datos?.activa]);
+  // (2/1/2027) la sesión, enseguida (es a donde se va desde Hoy); el resto, cuando Hoy ya tiene lo suyo
+  useEffect(() => precargarEnReposo([Sesion]), []);
+  useEffect(() => precargarEnReposo([Semana, ...precargarHoy, Progreso, Mensajes, Perfil, Comidas, Recetas, Aprende, ...(comunidad.datos?.activa ? [Equipo] : []), Checkin, VideoEnlazado, HojaCompartir], { quieta: true }), [!!comunidad.datos?.activa]);
   useEffect(() => {
     const al = () => { if (document.visibilityState === 'visible') comunidad.recargar(true); };
     document.addEventListener('visibilitychange', al);
@@ -238,6 +240,8 @@ export function AtletaApp() {
     return () => { vivo = false; window.removeEventListener('fbe-equipo-visto', contar); document.removeEventListener('visibilitychange', al); };
   }, [equipo, propio, tab]);
   const [sesionId, setSesionId] = useState(null);
+  // (2/1/2027) en qué pantalla se está, para apuntar dónde pasan los toques que tardan (rendimiento.js)
+  useEffect(() => { enPantalla(sesionId ? 'sesion' : tab); }, [tab, sesionId]);
   // (13/12/2026) para «#sesion» (el widget «Hoy» y la sesión en vivo): si ya hay una sesión abierta, no se cambia
   const sesionAbierta = useRef(null);
   sesionAbierta.current = sesionId;

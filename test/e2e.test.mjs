@@ -938,10 +938,10 @@ if (parte(PRINCIPAL)) try {
   const tramos = p.locator('nav.tramos a');
   const datosTramos = await p.evaluate(() => {
     const as = [...document.querySelectorAll('nav.tramos a')];
-    return { n: as.length, actual: as.findIndex((a) => a.getAttribute('aria-current') === 'step'), primero: as[0]?.getAttribute('aria-label'), lleno: as[0]?.querySelector('.tramo-lleno').style.width, alto: Math.min(...as.map((a) => a.getBoundingClientRect().height)),
+    return { n: as.length, actual: as.findIndex((a) => a.getAttribute('aria-current') === 'step'), primero: as[0]?.getAttribute('aria-label'), lleno: as[0]?.querySelector('.tramo-lleno').style.transform, alto: Math.min(...as.map((a) => a.getBoundingClientRect().height)),
       lista: document.querySelector('nav.tramos').getAttribute('aria-label'), ol: !!document.querySelector('nav.tramos ol > li > a') };
   });
-  check(datosTramos.n === await p.locator('.ejercicio').count() && datosTramos.actual === 0 && /: 1 de 3 series, ahora$/.test(datosTramos.primero) && datosTramos.lleno.startsWith('33.3') && datosTramos.alto >= 44 && datosTramos.ol,
+  check(datosTramos.n === await p.locator('.ejercicio').count() && datosTramos.actual === 0 && /: 1 de 3 series, ahora$/.test(datosTramos.primero) && datosTramos.lleno === 'translateX(-66.67%)' && datosTramos.alto >= 44 && datosTramos.ol,
     `arriba, un tramo por ejercicio: el primero lleno a un tercio y marcado como el actual («${datosTramos.primero}») ${JSON.stringify(datosTramos)}`);
   await tramos.nth(2).click();
   await p.waitForFunction(() => { const r = document.querySelectorAll('.ejercicio')[2].getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; });
@@ -6377,6 +6377,15 @@ if (parte('v0.380: las cuatro de enero')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ las cuatro de enero:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+
+// v0.380.2: la sesión al instante desde Hoy, el movimiento que no repinta y los toques lentos por pantalla (test/e2e-velocidad-enero.mjs)
+if (parte('v0.380.2: velocidad que se nota')) try {
+  const { probarVelocidadEnero } = await import('./e2e-velocidad-enero.mjs');
+  await probarVelocidadEnero({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ velocidad que se nota:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 
 // v0.68: la bienvenida del día (atleta y coach) (test/e2e-bienvenida-068.mjs)

@@ -2,7 +2,7 @@ import { adelantarFicha, empiezaFicha } from './adelantar-ficha.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useWidgetsDe, usePiezaWidget, esApp } from '../nativo.js';
 import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
-import { hitoArranque } from '../../rendimiento.js';
+import { hitoArranque, enPantalla } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
 import { vibrar } from '../hapticos.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
@@ -96,6 +96,8 @@ export function CoachApp() {
   // (#equipo con la comunidad cerrada, o sin la migración 027: a Atletas)
   useEffect(() => { if (comunidad.datos && tab === 'equipo' && !comunidad.datos.activa) setTab('atletas'); }, [comunidad.datos]);
   const [ficha, setFicha] = useState(() => (pedidoCoach ? { atletaId: pedidoCoach.atletaId, pestana: pedidoCoach.pestana || 'programa' } : null)); // { atletaId, pestana }
+  // (2/1/2027) en qué pantalla se está, para apuntar dónde pasan los toques que tardan (rendimiento.js)
+  useEffect(() => { enPantalla(ficha ? 'ficha' : tab); }, [tab, !!ficha]);
   useEffect(() => { if (pedidoCoach) consumirPedidoCoach(); }, []);
   // v0.54 (revisión): al abrir, lo que quedó en la cola de Storage (fotos y vídeos ya quitados de la tabla) se borra
   useEffect(() => { Promise.resolve(api.limpiarAlmacenamiento?.()).catch(() => {}); }, []);

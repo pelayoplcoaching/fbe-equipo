@@ -118,7 +118,7 @@ export function SiCasiNo({ valor, alElegir, ocupado = false }) {
 // En Progreso: las 4 últimas semanas, cada día frente a lo que tocaba, y el gasto estimado
 export function NutricionProgreso() {
   const { api, atleta } = useApp();
-  const res = useCarga(() => api.resumenNutricion(atleta.id).catch(() => null), [atleta.id]);
+  const res = useCarga(() => api.resumenNutricion(atleta.id).catch(() => null), [atleta.id], { recuerdo: `mem:nutricion-progreso:${atleta.id}:${hoyISO()}` });
   const r = res.datos;
   if (!r || !r.planes.length) return null;
   const semanas = [r.semana, ...r.anteriores].reverse();

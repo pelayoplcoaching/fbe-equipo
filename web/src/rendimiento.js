@@ -86,7 +86,7 @@ const fases = {};
 export function faseArranque(nombre) {
   try { if (!arrancada && !(nombre in fases) && typeof performance !== 'undefined') fases[nombre] = performance.now(); } catch { /* */ }
 }
-let arranqueCuenta = false, entera = false;
+let arranqueCuenta = false, entera = false, portada = false;
 export function hitoArranque() {
   if (arrancada) return;
   arrancada = true;
@@ -94,6 +94,8 @@ export function hitoArranque() {
     if (!fueOculta && typeof performance !== 'undefined') {
       arranqueCuenta = true;
       medir('arranque', performance.now());
+      // (2/1/2027) y cuántas de esas veces iba en modo ligero (el móvil lento, o elegido en Ajustes)
+      if (typeof document !== 'undefined' && document.documentElement?.hasAttribute('data-ligero')) medir('arranque-ligero', performance.now());
       for (const [k, ms] of Object.entries(fases)) medir(`arranque-${k}`, ms);
     }
   } catch { /* */ }
@@ -106,6 +108,20 @@ export function hitoArranqueEntero() {
   entera = true;
   try { if (!fueOculta && typeof performance !== 'undefined') medir('arranque-entero', performance.now()); } catch { /* */ }
 }
+
+// (2/1/2027) Y hasta ver entera la tarjeta de arriba de Hoy (con lo de la sesión de hoy): lo que se mira nada más abrir.
+// «Hoy entero» cuenta también lo que queda más abajo, fuera de la pantalla
+export function hitoPortada() {
+  if (portada || !arranqueCuenta) return;
+  portada = true;
+  try { if (!fueOculta && typeof performance !== 'undefined') medir('arranque-portada', performance.now()); } catch { /* */ }
+}
+
+// (2/1/2027) En qué pantalla se está (la dicen AtletaApp y CoachApp): los toques que tardan en responder se apuntan
+// también por pantalla («toque:hoy»), para saber dónde pasan
+let donde = '';
+export function enPantalla(nombre) { donde = String(nombre || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
+export function toqueLento(ms) { medir('toque-lento', ms); if (donde) medir(`toque:${donde}`, ms); }
 
 // Si al abrir no había sesión (hay que escribir la contraseña o elegir cuenta), el arranque no dice nada: no se apunta
 export function sinArranque() { arrancada = true; }
@@ -156,7 +172,7 @@ export function instalarRendimiento(enviar, v = '', { automatico = true, ahora =
       const tipos = PerformanceObserver.supportedEntryTypes || [];
       if (tipos.includes('longtask')) new PerformanceObserver((l) => { for (const x of l.getEntries()) medir('bloqueo', x.duration); }).observe({ type: 'longtask', buffered: true });
       if (tipos.includes('event')) {
-        new PerformanceObserver((l) => { for (const x of l.getEntries()) if (x.interactionId && /^(pointerup|click|keydown)$/.test(x.name)) medir('toque-lento', x.duration); })
+        new PerformanceObserver((l) => { for (const x of l.getEntries()) if (x.interactionId && /^(pointerup|click|keydown)$/.test(x.name)) toqueLento(x.duration); })
           .observe({ type: 'event', durationThreshold: 100, buffered: true });
       }
     }
@@ -181,4 +197,4 @@ export function rendimientoDe(uid) {
 }
 
 // Para las pruebas: empezar de cero
-export function reiniciarRendimiento() { estado = null; destino = null; arrancada = false; enviando = null; clearTimeout(guardarEn); guardarEn = null; reloj = () => new Date(); }
+export function reiniciarRendimiento() { estado = null; destino = null; arrancada = false; donde = ''; enviando = null; clearTimeout(guardarEn); guardarEn = null; reloj = () => new Date(); }

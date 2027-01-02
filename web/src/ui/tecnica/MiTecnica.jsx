@@ -19,7 +19,7 @@ import { InformesMes } from './InformeMes.jsx';
 
 export function MiTecnica({ atletaId, nombreAtleta, esCoach = false }) {
   const { api, aviso } = useApp();
-  const datos = useCarga(() => api.miTecnica(atletaId).catch(() => []), [atletaId]);
+  const datos = useCarga(() => api.miTecnica(atletaId).catch(() => []), [atletaId], { recuerdo: `mem:mi-tecnica:${api.uid()}:${atletaId}` });
   const [ej, setEj] = useState(null);
   const [abierto, setAbierto] = useState(null);
   const [elegidos, setElegidos] = useState([]);

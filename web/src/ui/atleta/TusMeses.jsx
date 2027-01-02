@@ -15,7 +15,9 @@ export function TusMeses({ atletaId = null, atleta: deQuien = null, salud = true
   const { api, atleta: yo } = useApp();
   const a = deQuien || yo;
   const id = atletaId || a.id;
-  const lista = useCarga(() => api.resumenesMensuales(id, { n: 6, salud, nutricion: conNutricion(a), entrenamiento: conEntrenamiento(a) }).catch(() => []), [id, salud]);
+  // (2/1/2027) recordado mientras la app está abierta (mem:): al volver a esta pantalla sale al momento y se pone al día por detrás
+  const lista = useCarga(() => api.resumenesMensuales(id, { n: 6, salud, nutricion: conNutricion(a), entrenamiento: conEntrenamiento(a) }).catch(() => []), [id, salud],
+    { recuerdo: `mem:tus-meses:${api.uid()}:${id}:${salud ? 1 : 0}:${new Date().getMonth()}` });
   const [abierto, setAbierto] = useState(null);
   if (lista.cargando && !lista.datos) return esCoach ? <section class="seccion"><h2>Sus meses</h2><div class="panel panel-pad"><Cargando /></div></section> : null;
   if (!lista.datos?.length) return null;

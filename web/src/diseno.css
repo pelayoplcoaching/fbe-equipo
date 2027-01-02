@@ -732,7 +732,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
    la curva de la casa en vez de a tirones. Todo cabe en los 600 ms que dura «recien» (FilaSerie.jsx). */
 .serie.hecha { background: color-mix(in srgb, var(--ok) 7%, transparent); }
 .serie-desliza.arrastrando > .serie.hecha { background: var(--hoja); }
-.barra-sesion span { transition: width var(--mov-pausado) cubic-bezier(.2, .8, .2, 1); }
+.barra-sesion span { transition: transform var(--mov-pausado) cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: no-preference) {
   .serie.recien.hecha { isolation: isolate; }
   .serie.recien.hecha::before {
@@ -2407,13 +2407,18 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 172 · La siguiente serie te llama (tanda 31) ─────────────────────────────────────────────────────────────────────
    Cuando una serie pasa a ser la que toca, su ✓ suelta una onda del acento una sola vez (la animación empieza al
    cumplirse el selector, sin código). */
+/* (2/1/2027) La onda ya no es una sombra que crece (se repintaba en cada fotograma, en el mismo hilo que atiende los
+   toques: medido, un cuarto de lo que costaba marcar una serie): es una capa del color del acento, detras del visto, que
+   crece y se desvanece (solo escala y opacidad: la mueve la tarjeta grafica). Se ve igual. */
 @media (prefers-reduced-motion: no-preference) {
-  .serie.siguiente:not(.hecha) .hecho-btn { animation: te-llama 1s var(--curva-casa) .3s backwards; }
+  .serie.siguiente:not(.hecha) .hecho-btn { isolation: isolate; }
+  .serie.siguiente:not(.hecha) .hecho-btn::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--filo-fuerte) * -1); border-radius: inherit; background: var(--acento-a45); opacity: 0; pointer-events: none; animation: te-llama 1s var(--curva-casa) .3s backwards; }
 }
 @keyframes te-llama {
-  from { box-shadow: 0 0 0 0 var(--acento-a45), var(--sombra-accion); }
-  to { box-shadow: 0 0 0 14px color-mix(in srgb, var(--morado) 0%, transparent), var(--sombra-accion); }
+  from { transform: none; opacity: 1; }
+  to { transform: scale(1.56, 1.54); opacity: 0; }
 }
+@media (forced-colors: active) { .serie.siguiente:not(.hecha) .hecho-btn::before { display: none; } }
 
 /* ── 173 · La insignia gira a verde (tanda 31) ────────────────────────────────────────────────────────────────────────
    Al marcar una serie, su insignia (bloque 157) da media vuelta mientras cambia al verde. */

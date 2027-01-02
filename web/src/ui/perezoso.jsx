@@ -6,7 +6,7 @@
 //   <Equipo …/>   ·   Equipo.precargar()
 import { useEffect, useState } from 'preact/hooks';
 import { estilosPendientes } from './estilos-trozo.js';
-import { Siluetas, cargaVisible } from './comunes.jsx';
+import { Siluetas, cargaVisible, cuandoQuieta } from './comunes.jsx';
 import { recargarPorTrozo, reintentarCarga } from './recarga-trozo.js';
 
 // cargar: () => import(…); nombre: lo que exporta el módulo; mientras: lo que se pinta mientras llega (de serie, unas
@@ -44,11 +44,15 @@ export function perezoso(cargar, nombre, { mientras } = {}) {
 
 // Pide por detrás, una a una y sin prisa, las pantallas perezosas (o cualquier función que devuelva una promesa),
 // cuando la app lleva un momento quieta. Devuelve cómo cancelarlo.
-export function precargarEnReposo(lista, { espera = 2500 } = {}) {
+// (2/1/2027) quieta: además, espera a que no quede nada cargándose a la vista (o 15 s): al abrir la app, Hoy tarda unos
+// segundos en traer lo suyo y traer a la vez el código de una docena de pantallas le quitaba sitio
+export function precargarEnReposo(lista, { espera = 2500, quieta = false } = {}) {
   if (typeof window === 'undefined') return () => {};
-  let vivo = true;
+  let vivo = true, t2 = null;
   const reposo = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 300));
   const t = setTimeout(async () => {
+    if (quieta) await new Promise((ok) => { t2 = setTimeout(ok, 15000); cuandoQuieta(ok, 15000); });
+    clearTimeout(t2);
     for (const x of lista) {
       if (!vivo) return;
       await new Promise((ok) => { reposo(ok); });
@@ -56,5 +60,5 @@ export function precargarEnReposo(lista, { espera = 2500 } = {}) {
       try { await (x.precargar ? x.precargar() : x()); } catch { /* ya se pedirá al abrirla */ }
     }
   }, espera);
-  return () => { vivo = false; clearTimeout(t); };
+  return () => { vivo = false; clearTimeout(t); clearTimeout(t2); };
 }

@@ -568,7 +568,8 @@ export function MapaConstancia({ atletaId, esCoach = false, records = null, chec
   const { api } = useApp();
   const hoy = hoyISO();  // (v0.143) el día del móvil, como la fecha de las sesiones hechas
   // Solo las sesiones de estas 16 semanas (no el historial entero)
-  const datos = useCarga(() => api.sesionesHechas(atletaId, { desde: sumarDias(lunesDe(hoy), -7 * 15) }).catch(() => []), [atletaId]);
+  // (2/1/2027) recordado mientras la app está abierta (mem:): al volver a esta pantalla sale al momento y se pone al día por detrás
+  const datos = useCarga(() => api.sesionesHechas(atletaId, { desde: sumarDias(lunesDe(hoy), -7 * 15) }).catch(() => []), [atletaId], { recuerdo: `mem:mapa-constancia:${api.uid()}:${atletaId}:${lunesDe(hoy)}` });
   const [elegido, setElegido] = useState(null);
   const [foco, setFoco] = useState(hoy);
   const rejilla = useRef(null);
@@ -799,7 +800,7 @@ function HojaRecord({ atletaId, x, reciente, alCerrar, abrirHistorial, esCoach =
 // (v0.203) cada una como tarjeta con su sello (Test o Competición) y el 1RM que supone; borrarla, desde su hoja
 function Marcas({ atletaId, ejercicios, esCoach, marcas: dadas = null, llamada = false }) {
   const { api, aviso } = useApp();
-  const propias = useCarga(() => (dadas ? Promise.resolve(null) : api.marcas(atletaId).catch(() => [])), [atletaId, !!dadas]);
+  const propias = useCarga(() => (dadas ? Promise.resolve(null) : api.marcas(atletaId).catch(() => [])), [atletaId, !!dadas], dadas ? {} : { recuerdo: `mem:marcas:${api.uid()}:${atletaId}` });
   const marcas = dadas || propias;
   const [nueva, setNueva] = useState(false);
   const [abierta, setAbierta] = useState(null);
@@ -976,7 +977,7 @@ function SelloSemana({ hechas, total, records }) {
 
 function TusBloques({ salud }) {
   const { api, atleta } = useApp();
-  const lista = useCarga(() => api.informes(atleta.id, { salud }).catch(() => []), [atleta.id, salud]);
+  const lista = useCarga(() => api.informes(atleta.id, { salud }).catch(() => []), [atleta.id, salud], { recuerdo: `mem:tus-bloques:${api.uid()}:${atleta.id}:${salud ? 1 : 0}` });
   const [abierto, setAbierto] = useState(null);
   const informes = (lista.datos || []).filter((r) => !r.vacio);
   if (!informes.length) return null;
@@ -1043,7 +1044,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
   // (v0.204) 8 semanas: las 4 últimas (las que se ven) y las 4 de antes (para la flecha de cada cifra)
   const semanas = useCarga(() => (entrena ? api.resumenesSemanales(atleta.id, 8).catch(() => []) : Promise.resolve([])), [atleta.id, entrena], rec('semanas8'));
   // (v0.203) sus objetivos, una vez: para la cifra de arriba (su camino) y para las gráficas (la meta)
-  const objetivos = useCarga(() => api.objetivos(atleta.id).catch(() => []), [atleta.id]);
+  const objetivos = useCarga(() => api.objetivos(atleta.id).catch(() => []), [atleta.id], { recuerdo: `mem:objetivos:${api.uid()}:${atleta.id}` });
   const llegando = [progreso, constancia, semanas].some((c) => c.cargando && !c.datos);
   // La sub-pestaña: Resumen, salvo que se haya pedido otra al venir («Ver la gráfica» del peso, «Ver mis logros»)
   const [sub, setSub] = useState(() => tomarSubProgreso() || 'resumen');

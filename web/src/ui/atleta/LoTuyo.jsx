@@ -35,7 +35,7 @@ export const textoCumple = (p) => (p?.cumple_mes && p?.cumple_dia ? `${p.cumple_
 export function LoTuyo({ salud = false }) {
   const { api, backend, atleta, propio } = useApp();
   const delEquipo = !esPorSuCuenta(atleta) && !propio && conEntrenamiento(atleta);
-  const gim = useCarga(() => (delEquipo ? import('../../datos/api-gimnasios.js').then((m) => m.leerGimnasio(backend, atleta.id)).then((d) => ({ d })).catch(() => ({ d: null })) : Promise.resolve({ d: null })), [atleta.id]);
+  const gim = useCarga(() => (delEquipo ? import('../../datos/api-gimnasios.js').then((m) => m.leerGimnasio(backend, atleta.id)).then((d) => ({ d })).catch(() => ({ d: null })) : Promise.resolve({ d: null })), [atleta.id], { recuerdo: `mem:lo-tuyo-gim:${api.uid()}:${atleta.id}:${delEquipo ? 1 : 0}` });
   // (api.personal: undefined sin la 050; null sin nada guardado)
   const datos = useCarga(() => api.personal().then((p) => (p === undefined ? { sin: true } : { p: p || {} })).catch(() => ({ sin: true })), [atleta.id]);
   const [editar, setEditar] = useState(null);

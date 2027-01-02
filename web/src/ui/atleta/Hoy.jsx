@@ -27,6 +27,7 @@ import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord, FranjaSaludo } 
 import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
+import { hitoPortada } from '../../rendimiento.js';
 import { LOBO } from '../marca-lobo.js';
 import { cabeCorto, tocaCompleto } from '../../logica/checkin-corto.js';
 import { semanaCheckin, diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe, fechaMadrid } from '../../logica/fechas.js';
@@ -736,6 +737,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const conCola = (d) => sesionConCola(d, cola.operaciones());
   const det = useCarga(() => (siguiente ? api.sesion(siguiente.id, atleta.id).then(conCola) : Promise.resolve(null)), [siguiente?.id],
     { copia: siguiente ? CLAVES_COPIA.sesion(siguiente.id) : null, transformar: conCola, recuerdo: siguiente ? `sesion-hoy:${atleta.id}:${siguiente.id}` : null });
+  // (2/1/2027) la tarjeta de arriba está entera cuando llega lo de la sesión de hoy: se apunta cuánto ha tardado desde que se abrió la app
+  useEffect(() => { if (!det.cargando) hitoPortada(); }, [det.cargando]);
   // v0.50: la tarjeta de arriba según cómo va el día (entreno, descanso, hecha, semana completa o sin semana)
   const e0 = estadoHoy({ bloque: p.bloque, semana, sesiones, hoy });
   // v0.53: con objetivo de días por semana (microciclos), la semana de lunes a domingo con ese objetivo: la de la

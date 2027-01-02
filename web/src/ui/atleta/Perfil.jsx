@@ -94,7 +94,7 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
   }, []);
   const p = programa.datos;
   const consSalud = (consentimientos.datos || []).find((c) => c.tipo === 'datos_salud' && !c.revocado_en);
-  const recursos = useCarga(() => api.recursos().catch(() => []), []);
+  const recursos = useCarga(() => api.recursos().catch(() => []), [], { recuerdo: `recursos:${api.uid()}` });
   // (FBE Esencial) quien va por su cuenta no ve las guías ni las preguntas frecuentes que hablan de «tu coach» (Pelayo, 25/11)
   const suyo = esPorSuCuenta(atleta);
   // (17/12/2026) ni los directos: FBE Esencial no tiene directos (Pelayo, 26/11/2026; en Hoy ya no salían)
@@ -232,9 +232,11 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
 function CabezaPerfil({ p, correo }) {
   const { api, atleta, perfil } = useApp();
   const entrena = conEntrenamiento(atleta);
-  const constancia = useCarga(() => (entrena ? api.constancia(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena]);
-  const sesiones = useCarga(() => (entrena ? api.cuantasSesionesHechas(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena]);
-  const records = useCarga(() => (entrena ? api.cuantosRecords(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena]);
+  // (2/1/2027) recordado mientras la app está abierta (mem:): al volver a esta pantalla sale al momento y se pone al día por detrás
+  const mem = (que) => ({ recuerdo: `mem:perfil:${api.uid()}:${atleta.id}:${que}:${entrena ? 1 : 0}` });
+  const constancia = useCarga(() => (entrena ? api.constancia(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena], mem('constancia'));
+  const sesiones = useCarga(() => (entrena ? api.cuantasSesionesHechas(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena], mem('sesiones'));
+  const records = useCarga(() => (entrena ? api.cuantosRecords(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id, entrena], mem('records'));
   const cifras = entrena ? [
     ['semanas', 'Semanas completas', constancia.datos?.semanasCompletas],
     ['sesiones', 'Sesiones', sesiones.datos],

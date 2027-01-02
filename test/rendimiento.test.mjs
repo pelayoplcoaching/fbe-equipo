@@ -165,6 +165,21 @@ console.log('\nEl módulo que mide en el dispositivo');
   const de = enviadas.at(-1).datos;
   check(!da.arranque ? !de['arranque-entero'] : (de['arranque-entero']?.n || 0) <= 1, 'hasta ver Hoy entero, una vez por carga (y nada si el arranque no contó)');
   check(nombreMedida('arranque-entero') === 'Abrir la app: hasta ver Hoy entero', 'con su nombre en Cómo va la app');
+  // (2/1/2027) hasta ver la tarjeta de arriba de Hoy (una vez, si el arranque contó) y los toques lentos, por pantalla
+  R.hitoPortada(); R.hitoPortada();
+  R.toqueLento(300);
+  R.enPantalla('Hoy'); R.toqueLento(250); R.toqueLento(900);
+  R.enPantalla('sesion'); R.toqueLento(120);
+  R.enPantalla(''); R.toqueLento(130);
+  await R.enviarRendimiento();
+  const dt = enviadas.at(-1).datos;
+  check(!da.arranque ? !dt['arranque-portada'] : (dt['arranque-portada']?.n || 0) <= 1, 'hasta ver la tarjeta de arriba de Hoy, una vez por carga (y nada si el arranque no contó)');
+  check(dt['toque-lento']?.n === 5 && dt['toque:hoy']?.n === 2 && dt['toque:sesion']?.n === 1 && Object.keys(dt).filter((k) => k.startsWith('toque:')).length === 2,
+    'los toques que tardan se apuntan todos juntos y, además, en la pantalla en la que pasan (sin pantalla dicha, solo juntos)');
+  check(nombreMedida('toque:hoy') === 'Toques que tardan, en Hoy' && nombreMedida('toque:ficha') === 'Toques que tardan, en la ficha de un atleta' && nombreMedida('arranque-ligero') === 'Abrir la app, en modo ligero'
+    && nombreMedida('arranque-portada') === 'Abrir la app: hasta ver la tarjeta de arriba de Hoy', 'cada una con su nombre en Cómo va la app');
+  const mt = medidasDe({ arranque: dt.arranque || { n: 1, h: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], max: 10 }, 'toque-lento': dt['toque-lento'], 'toque:hoy': dt['toque:hoy'], 'toque:sesion': dt['toque:sesion'] }).map((x) => x.k);
+  check(mt.join() === 'arranque,toque-lento,toque:hoy,toque:sesion', 'y salen al final de la lista, de la pantalla con más a la que menos');
 
   // (18/12/2026) Ponerse al día «por si acaso», cada vez menos sin tocar nada
   check(ritmoSondeo(30000, 0) === 30000 && ritmoSondeo(30000, 119000) === 30000 && ritmoSondeo(30000, 120000) === 120000 && ritmoSondeo(30000, 600000) === 300000

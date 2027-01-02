@@ -302,8 +302,8 @@ export function EnElEquipo() {
   const { api, atleta } = useApp();
   const yo = api.uid();
   const perfil = useCarga(() => api.perfilComunidad(yo).catch(() => null), [yo]);
-  const animos = useCarga(() => api.animosComunidad().catch(() => null), [yo]);
-  const parejas = useCarga(() => api.companerosComunidad().catch(() => null), [yo]);
+  const animos = useCarga(() => api.animosComunidad().catch(() => null), [yo], { recuerdo: `mem:en-el-equipo:${yo}:animos` });
+  const parejas = useCarga(() => api.companerosComunidad().catch(() => null), [yo], { recuerdo: `mem:en-el-equipo:${yo}:parejas` });
   const [ver, setVer] = useState(false);
   const x = perfil.datos;
   if (!x || atleta.estado === 'baja') return null;

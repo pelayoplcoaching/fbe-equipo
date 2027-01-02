@@ -100,7 +100,9 @@ export const MEDIDAS = [
   // (18/12/2026) en qué se va lo de abrir: desde que se toca el icono hasta tener la app cargada, y hasta tener la sesión
   ['arranque-codigo', 'Abrir la app: hasta tenerla cargada'],
   ['arranque-sesion', 'Abrir la app: hasta tener tu sesión'],
+  ['arranque-portada', 'Abrir la app: hasta ver la tarjeta de arriba de Hoy'],
   ['arranque-entero', 'Abrir la app: hasta ver Hoy entero'],
+  ['arranque-ligero', 'Abrir la app, en modo ligero'],
   ['consulta', 'Cada consulta a la base'],
   ['guardar', 'Guardar algo'],
   ['sin-red', 'Consultas que fallan por la conexión'],
@@ -114,6 +116,9 @@ export function nombreMedida(k) {
   if (fija) return fija[1];
   const p = /^pantalla:([a-z0-9_-]+)$/.exec(k);
   if (p) return `Abrir ${PANTALLAS[p[1]] || p[1]}`;
+  // (2/1/2027) los toques que tardan, por la pantalla en la que pasan
+  const t = /^toque:([a-z0-9_-]+)$/.exec(k);
+  if (t) return `Toques que tardan, en ${PANTALLAS[t[1]] || t[1]}`;
   return k;
 }
 export const textoMs = (ms) => (ms == null ? '—' : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0).replace('.', ',')} s`);
@@ -155,7 +160,8 @@ export function resumenRendimiento(filas) {
 export function medidasDe(datos) {
   const fijas = MEDIDAS.map(([k]) => k).filter((k) => datos?.[k]?.n);
   const pantallas = Object.keys(datos || {}).filter((k) => k.startsWith('pantalla:') && datos[k].n).sort((a, b) => datos[b].n - datos[a].n);
-  return [...fijas.slice(0, 1), ...pantallas, ...fijas.slice(1)].map((k) => ({ k, nombre: nombreMedida(k), ...cifras(datos[k]) }));
+  const toques = Object.keys(datos || {}).filter((k) => k.startsWith('toque:') && datos[k].n).sort((a, b) => datos[b].n - datos[a].n);
+  return [...fijas.slice(0, 1), ...pantallas, ...fijas.slice(1), ...toques].map((k) => ({ k, nombre: nombreMedida(k), ...cifras(datos[k]) }));
 }
 
 // Para pegárselo a Claude: solo cifras

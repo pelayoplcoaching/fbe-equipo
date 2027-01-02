@@ -59,8 +59,8 @@ export function CheckinCorto({ sigue = null, conSemana = true, alCompleto = null
   if (enviado) {
     return (
       <section class="panel panel-pad pila-s checkin-corto" role="status">
-        <Escena id="checkin-corto-hecho" />
-        <p><Icono n="hecho" /> <strong>Enviado a tu coach.</strong></p>
+        <Escena id="checkin-corto-hecho" clase="ckc-escena" />
+        <p><span class="ckc-ok"><Icono n="hecho" /></span> <strong>Enviado a tu coach.</strong></p>
         {completo && alCompleto && (
           <>
             <p class="peq secundario">Este mes toca también el completo: sueño, motivación y alguna medida.</p>
@@ -82,12 +82,12 @@ export function CheckinCorto({ sigue = null, conSemana = true, alCompleto = null
         <strong class="peq">¿Te ha molestado algo?</strong>
         <Segmentos etiqueta="¿Te ha molestado algo?" valor={molesta} alCambiar={setMolesta} opciones={[[false, 'No'], [true, 'Sí']]} />
         {molesta && (
-          <div class="zonas" role="group" aria-label="Zonas con molestias">
+          <div class="zonas ckc-zonas" role="group" aria-label="Zonas con molestias">
             {ZONAS.map(([z, nombre]) => <button type="button" key={z} aria-pressed={zonas[z] > 0 ? 'true' : 'false'} onClick={() => setZonas((m) => ({ ...m, [z]: m[z] > 0 ? 0 : 1 }))}>{nombre}</button>)}
           </div>
         )}
         {molesta && marcadas.map(([z, nombre]) => (
-          <div class="zona-intensidad" key={z}>
+          <div class="zona-intensidad ckc-fila" key={z}>
             <span class="peq">{nombre}</span>
             <Segmentos clase="dolor" etiqueta={`Intensidad en ${nombre}`} valor={zonas[z]} alCambiar={(v) => setZonas((m) => ({ ...m, [z]: v ?? 1 }))}
               opciones={ESCALAS.molestia.slice(1).map((t, i) => [i + 1, ['Leve', 'Moderada', 'Grave'][i], t])} />
@@ -96,7 +96,7 @@ export function CheckinCorto({ sigue = null, conSemana = true, alCompleto = null
         {molesta && marcadas.length > 0 && <p class="peq secundario">Si un dolor es agudo o no mejora, avisa a tu coach directamente.</p>}
       </div>
       {conNota
-        ? <div class="campo"><label for="ckc-nota">Algo más para tu coach</label><textarea id="ckc-nota" class="area" value={notas} onInput={(e) => setNotas(e.currentTarget.value)} placeholder="Viajes, cambios de horario, cómo te has sentido…" /></div>
+        ? <div class="campo ckc-nota"><label for="ckc-nota">Algo más para tu coach</label><textarea id="ckc-nota" class="area" value={notas} onInput={(e) => setNotas(e.currentTarget.value)} placeholder="Viajes, cambios de horario, cómo te has sentido…" /></div>
         : <button type="button" class="btn-texto mini" style="justify-self:start" onClick={() => setConNota(true)}>Añadir una nota</button>}
       <button type="button" class="btn btn-primario btn-grande" disabled={enviando || falta || !listoCorto({ energia, recuperacion, molesta })} onClick={enviar}>
         {enviando ? 'Enviando…' : falta ? 'Marca la zona' : 'Enviar a tu coach'}

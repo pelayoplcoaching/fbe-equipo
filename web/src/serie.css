@@ -22,7 +22,7 @@
 }
 .serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn::after { background: var(--morado); }
 @media (prefers-reduced-motion: no-preference) {
-  .serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn { animation: te-llama 1s var(--curva-casa) 2; }
+  .serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn::before { animation: te-llama 1s var(--curva-casa) 2; }
 }
 @media (forced-colors: active) { .serie.siguiente[data-sj-descansa]:not(.hecha):not(#n):not(#n):not(#n) { background-image: none; } }
 
@@ -158,3 +158,13 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 .barras-todas:not(#n):not(#n)[open] > summary::after { content: "\2212"; }
 .barras-todas:not(#n):not(#n) li { padding-block: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
 .barras-cab:not(#n):not(#n) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-4) var(--esp-12); }
+
+/* (2/1/2027) El check-in corto, con su movimiento. Entro sin el: las zonas, la fila de cada zona y la nota aparecian de
+   golpe, y "Enviado" no tenia su momento. Solo escala y desplazamiento (lo mueve la tarjeta grafica); nada entra cambiando
+   de opacidad. Con animaciones que ya habia (plegable-baja, prm-posa, casilla-salta) y clases propias (ckc-*), para que
+   vayan con el trozo de la sesion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ckc-zonas:not(#k#k#k#k#k), .ckc-fila:not(#k#k#k#k#k), .ckc-nota:not(#k#k#k#k#k) { animation: plegable-baja var(--mov-medio) var(--curva-casa) backwards; }
+  .ckc-escena:not(#k#k#k#k#k) { animation: prm-posa var(--mov-lento) var(--curva-llega) backwards; }
+  .ckc-ok:not(#k#k#k#k#k) { display: inline-grid; vertical-align: middle; animation: casilla-salta var(--mov-medio) var(--curva-rebote) .2s backwards; }
+}
