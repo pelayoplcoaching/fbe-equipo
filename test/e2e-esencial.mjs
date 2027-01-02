@@ -2106,6 +2106,9 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const portada = p.locator('.portada-vista');
     await portada.waitFor({ timeout: 10000 });
     if (primera) {
+      // («Lo de hoy, en 20 segundos» se trae aparte y llega un momento despues que la portada: en una maquina lenta, leer el
+      // texto nada mas verla lo pillaba sin la tarjeta; pasaba tambien con lo publicado, 2 de cada 8 veces con la CPU a 1/6)
+      await portada.locator('.ayu-hoy').waitFor({ timeout: 10000 }).catch(() => {});
       const tp = await portada.textContent();
       const arriba = tp.match(/unos\s*(\d+)\s*min/)?.[1], tarjeta = tp.match(/Unos (\d+) minutos:/)?.[1];
       check(!!arriba && arriba === tarjeta, `la portada dice los mismos minutos arriba y en «Lo de hoy, en 20 segundos» (${arriba} y ${tarjeta})`);
