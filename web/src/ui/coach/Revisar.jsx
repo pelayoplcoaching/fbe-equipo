@@ -11,6 +11,7 @@ import { BandaDemo } from '../App.jsx';
 import { Hilo } from '../Hilo.jsx';
 import { VerArchivo, CompararVideos } from '../Archivos.jsx';
 import { PanelCorreccion } from '../tecnica/Correccion.jsx';
+import { esCompleto, cabeCorto } from '../../logica/checkin-corto.js';
 import { RevisionSeguida } from '../tecnica/RevisionSeguida.jsx';
 import { RevisionSesion } from '../tecnica/RevisionSesion.jsx';
 import { RevisionEnColumnas } from '../tecnica/RevisionColumnas.jsx';
@@ -948,6 +949,7 @@ function TarjetaCheckin({ c, recargar, quitar, abrirAtleta }) {
     <article tabIndex={-1} class="panel panel-pad pila-s tarjeta-revisar">
       <Cabecera atleta={c.atleta} tipo="Check-in" cuando={rangoSemana(c.semana_inicio)} abrirAtleta={abrirAtleta} pestana="seguimiento" />
       <div class="fila-envolver">
+        {!esCompleto(c) && cabeCorto(c.atleta?.checkin_apartados) && <span class="chip">Corto</span>}
         {c.horas_sueno && <span class="chip">Sueño {c.horas_sueno.replace('-', '–')} h</span>}
         {c.energia && <span class={`chip ${c.energia <= 2 ? 'aviso' : ''}`}>Energía {c.energia}/5</span>}
         {c.recuperacion && <span class={`chip ${c.recuperacion <= 2 ? 'aviso' : ''}`}>Recuperación {c.recuperacion}/5</span>}

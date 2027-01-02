@@ -2807,19 +2807,22 @@ export function crearApi(backend, opciones = {}) {
     // Con lo que le pregunta su coach: los apartados (null = todos) y sus preguntas
     async checkin(atletaId, lunes) {
       const [checkin] = await b.select('checkins', { eq: { atleta_id: atletaId, semana_inicio: lunes } });
-      const [molestias, pesos, medidas, atleta, preguntas, anterior, molestiasAnterior] = await Promise.all([
+      const [molestias, pesos, medidas, atleta, preguntas, recientes, molestiasAnterior] = await Promise.all([
         b.select('molestias', { eq: { atleta_id: atletaId, semana_inicio: lunes } }),
         b.select('pesos', { eq: { atleta_id: atletaId }, order: [['fecha', 'desc']], limit: 2 }),
         b.select('medidas', { eq: { atleta_id: atletaId }, order: [['fecha', 'desc']], limit: 2 }),
         // Toda la fila (sin nombrar columnas: así funciona también sin la migración 018)
         b.select('atletas', { eq: { id: atletaId } }).then((x) => x[0] || null).catch(() => null),
         api.preguntasCheckin(atletaId).catch(() => []),
-        // (054) el de la semana anterior, para «igual que la semana pasada»
-        b.select('checkins', { eq: { atleta_id: atletaId, semana_inicio: sumarDias(lunes, -7) } }).then((x) => x[0] || null).catch(() => null),
+        // (054) los de las tres semanas anteriores (2/1/2027: antes, solo la última): la última, para «igual que la semana
+        // pasada»; las tres, para saber si ya toca el completo (logica/checkin-corto.js)
+        b.select('checkins', { eq: { atleta_id: atletaId }, gte: { semana_inicio: sumarDias(lunes, -21) }, order: [['semana_inicio', 'desc']], limit: 8 })
+          .then((xs) => xs.filter((x) => x.semana_inicio < lunes)).catch(() => []),
         // (personalización 3) las molestias de la semana anterior, para preguntarle cómo siguen
         b.select('molestias', { eq: { atleta_id: atletaId, semana_inicio: sumarDias(lunes, -7) } }).catch(() => []),
       ]);
-      return { checkin: checkin || null, molestias, pesos, medidas, apartados: atleta?.checkin_apartados ?? null, nutricion: atleta?.nutricion !== false, preguntas, anterior, molestiasAnterior };
+      return { checkin: checkin || null, molestias, pesos, medidas, apartados: atleta?.checkin_apartados ?? null, nutricion: atleta?.nutricion !== false, preguntas,
+        anterior: recientes.find((x) => x.semana_inicio === sumarDias(lunes, -7)) || null, recientes, molestiasAnterior };
     },
     // (v0.256, 109) escala10: quien va por su cuenta apunta sus molestias de 0 a 10, con las zonas del cuestionario de
     // lesiones; se guarda el valor y, con él, la intensidad de siempre (0, 1-2 leve, 3-5 moderada, 6-10 grave)

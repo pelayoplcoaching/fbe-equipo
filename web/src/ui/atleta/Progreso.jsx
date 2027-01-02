@@ -31,6 +31,7 @@ import { Escena } from '../Escena.jsx';
 import { metaFuerza, metaPeso, ritmoFrenteMeta, CuerpoEnCifras, MiniLinea, BloqueAros, LineaAncha } from './ProgresoPiezas.jsx';
 import { Ampliable, GraficaComparar, FlechaCifra, DiasSemanaMini, EscaleraRecords, PodioRecords, useTrofeosNuevos } from './ProgresoPiezas2.jsx';
 import { periodoAnterior, compararEjercicios, cifrasFrente, serieCifras, escaleraRecords, musculosRecord, diasCheckin } from '../../logica/progreso-visual-2.js';
+import { mejorDelAnio } from '../../logica/record-anio.js';
 import { SUBS_PROGRESO, EVENTO_SUB_PROGRESO, tomarSubProgreso } from './sub-progreso.js';
 import { Conexiones } from './Conexiones.jsx';
 import { GrupoReloj } from './Reloj.jsx';
@@ -751,7 +752,7 @@ function Vitrina({ datos, ejercicios = [], esCoach, atletaId, abrirHistorial, ir
 // La evolución de un récord: su mejor marca hasta cada día en que subió y la lista de cada vez que lo batió
 function HojaRecord({ atletaId, x, reciente, alCerrar, abrirHistorial, esCoach = false }) {
   const { api } = useApp();
-  const h = useCarga(() => api.historial(atletaId).then((series) => historiaRecords(series, x.id)), [atletaId, x.id]);
+  const h = useCarga(() => api.historial(atletaId).then((series) => ({ ...historiaRecords(series, x.id), anio: mejorDelAnio(series, x.id) })), [atletaId, x.id]);
   const d = h.datos;
   // (compartir) el récord como tarjeta: para redes o para el equipo (el atleta, no el coach)
   const [compartir, setCompartir] = useState(false);
@@ -765,6 +766,8 @@ function HojaRecord({ atletaId, x, reciente, alCerrar, abrirHistorial, esCoach =
         </span>
         {reciente && <span class="chip morado">Nuevo</span>}
       </div>
+      {/* (2/1/2027) la mejor de este año, al lado de la de siempre (desde febrero, si no es la misma) */}
+      {d?.anio && <p class="peq record-anio"><Icono n="calendario" /> {esCoach ? 'Su' : 'Tu'} mejor marca de {d.anio.anio}: <b class="num">{d.anio.tipo === 'e1rm' ? pesoTxt(d.anio.valor, 1) : `${d.anio.valor} repeticiones`}</b><span class="terciario">{d.anio.tipo === 'e1rm' ? `, de ${pesoTxt(d.anio.serie.kg, 2)} × ${d.anio.serie.reps}` : ''}, el {fmtCorta(d.anio.serie.fecha)}</span></p>}
       {h.cargando && !d ? <Siluetas forma="grafica" texto="Cargando sus récords" /> : d && (
         <>
           {d.puntos.length > 1 ? <Grafica records puntos={d.unidad === 'kg' ? d.puntos.map((p) => ({ ...p, y: difVista(p.y) })) : d.puntos} unidad={d.unidad === 'kg' ? etiquetaPeso() : d.unidad} etiqueta={`Récord de ${x.nombre}: cómo ha subido`} />

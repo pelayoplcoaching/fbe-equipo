@@ -28,7 +28,8 @@ import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
 import { LOBO } from '../marca-lobo.js';
-import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe, fechaMadrid } from '../../logica/fechas.js';
+import { cabeCorto, tocaCompleto } from '../../logica/checkin-corto.js';
+import { semanaCheckin, diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe, fechaMadrid } from '../../logica/fechas.js';
 import { cicloDeHoy } from '../../logica/ciclo-hoy.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
 import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
@@ -834,6 +835,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const cardioCal = carril ? null : cardioDelCalendario(p, hoy);
   const proximaCarrera = carreras.find((x) => !x.sesion.completada && x.sesion.dia_previsto === hoy) || carreras.find((x) => !x.sesion.completada && (!x.sesion.dia_previsto || x.sesion.dia_previsto >= hoy)) || null;
   const checkinHecho = !!checkinSemana.datos?.checkin;
+  const checkinCorto = !esPorSuCuenta(atleta) && !!checkinSemana.datos?.recientes && cabeCorto(checkinSemana.datos.apartados) && !tocaCompleto(checkinSemana.datos.recientes, semanaCheckin(hoyISO()));
   const conMensajes = new Set(noLeidos.map((c) => c.sesion_id).filter(Boolean));
   // (belleza 570) la sesión prevista para mañana, de noche (dentro de la semana que se ve)
   const manana = enSemana && atleta.estado !== 'baja' && new Date().getHours() >= MANANA_DESDE_H
@@ -1133,7 +1135,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
 
       {salud && !propio && !checkinHecho && siguiente && diaDeCheckin() && (
         <button class="nota-coach" style="border:0;text-align:left;cursor:pointer" onClick={() => irA('checkin')}>
-          <Icono n="checkin" /><div><strong>Check-in semanal pendiente.</strong> Un minuto: peso, sueño, energía y molestias.</div>
+          <Icono n="checkin" /><div><strong>Check-in semanal pendiente.</strong> {checkinCorto ? 'Tres toques: energía, recuperación y molestias.' : 'Un minuto: peso, sueño, energía y molestias.'}</div>
         </button>
       )}
       {ocultasHoy.length > 0 && (

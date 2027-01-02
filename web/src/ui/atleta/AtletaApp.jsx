@@ -273,6 +273,12 @@ export function AtletaApp() {
     return () => { vivo = false; };
   }, [atleta.id, dia]);
   const checkinSemana = useCarga(() => (propio ? Promise.resolve(null) : api.checkin(atleta.id, semanaCheckin(hoyISO()))), [atleta.id, dia], { recuerdo: propio ? null : `checkin-semana:${atleta.id}:${semanaCheckin(dia)}` });
+  // (2/1/2027) enviado desde el resumen de la sesión (CheckinCorto.jsx): que Hoy no lo siga dando por pendiente
+  useEffect(() => {
+    const al = () => checkinSemana.recargar(true);
+    window.addEventListener('fbe-checkin', al);
+    return () => window.removeEventListener('fbe-checkin', al);
+  }, []);
   const noLeidos = useCarga(() => (propio ? Promise.resolve([]) : api.noLeidos(atleta.id).catch(() => [])), [atleta.id, dia], { recuerdo: propio ? null : `no-leidos:${atleta.id}` });
   // v0.48: las tareas del coach que ya tocan (para el número del icono de la app)
   const tareas = useCarga(() => (propio ? Promise.resolve([]) : api.tareas(atleta.id)), [atleta.id, dia, tab], { recuerdo: propio ? null : `tareas-mias:${atleta.id}` });

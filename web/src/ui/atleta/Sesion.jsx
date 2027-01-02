@@ -153,6 +153,9 @@ import { PulsoSesion } from './PulsoSesion.jsx';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
+import { RecordAnio } from './RecordAnio.jsx';
+import { CheckinCorto } from './CheckinCorto.jsx';
+import { pedirCompleto } from '../../logica/checkin-corto.js';
 import { rpeParaBloqueo } from '../../logica/plan-bloqueo.js';
 // (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
 const MaterialEjercicio = perezoso(() => import('../MaterialEjercicio.jsx'), 'MaterialEjercicio', { mientras: null });
@@ -663,7 +666,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const ejercicios = conAjusteDolor(aplicarPropuesta(enOrdenHoy, propPm || propDia, hechas), sesion.completada ? null : dolorSes?.ajustes);
   const ejerciciosPorId = { ...det.datos.ejerciciosPorId, ...extra.ejercicios };
   const ultimas = { ...det.datos.ultimas, ...extra.ultimas };
-  if (resumen) return <>{escena && <EscenaFinal key="escena" nombre={sesion?.nombre} records={escena.records} semana={escena.semana} primero={!!escena.primero} alSalir={() => setEscena((x) => x && { ...x, saliendo: true })} alAcabar={() => setEscena(null)} />}{(!escena || escena.saliendo) && <Resumen key="resumen" resumen={resumen} sesion={sesion} pautas={det.datos.ejercicios} familia={familiaPortada({ tipo: sesion?.tipo || 'fuerza', pautas: ejercicios, cardio: !!cardioHechoValido(resumen.cardio) })} alCerrar={alCerrar} programa={programa} />}{historia && !escena && <HistoriaSesion resumen={resumen} nombre={sesion?.nombre} alCerrar={() => setHistoria(false)} />}</>;
+  if (resumen) return <>{escena && <EscenaFinal key="escena" nombre={sesion?.nombre} records={escena.records} semana={escena.semana} primero={!!escena.primero} alSalir={() => setEscena((x) => x && { ...x, saliendo: true })} alAcabar={() => setEscena(null)} />}{(!escena || escena.saliendo) && <Resumen key="resumen" resumen={resumen} sesion={sesion} pautas={det.datos.ejercicios} familia={familiaPortada({ tipo: sesion?.tipo || 'fuerza', pautas: ejercicios, cardio: !!cardioHechoValido(resumen.cardio) })} alCerrar={alCerrar} programa={programa} salud={salud} />}{historia && !escena && <HistoriaSesion resumen={resumen} nombre={sesion?.nombre} alCerrar={() => setHistoria(false)} />}</>;
 
 
   const todas = Object.values(hechas).flatMap((m) => Object.values(m));
@@ -2261,6 +2264,8 @@ async function calcularResumen(api, atletaId, ejercicios, hechas, cambios, enCol
   return {
     huella,
     series: series.length, tonelaje, minutos: cambios.duracion_min, rpe: cambios.rpe_sesion, cardio: cardioHechoPublico(cambios.cardio_hecho), records: Object.values(porEjercicio), enCola, musculos,
+    // (récord del año) lo de hoy y los ejercicios que ya llevan récord de siempre
+    deHoy: series, conRecord: Object.keys(porEjercicio),
     // (compartir) la tarjeta de una sesión de cardio lleva lo hecho (minutos, km y ritmo)
     tarjeta: { ...datosTarjeta({ ...sesion, ...cambios }, ejercicios, hechas, records, ejerciciosPorId, cambios.duracion_min), cardio: cardioHechoPublico(cambios.cardio_hecho) },
   };
@@ -2314,7 +2319,7 @@ function MiniTarjeta({ datos }) {
   return url ? <img class="resumen-mini" src={url} alt="" aria-hidden="true" width="36" height="45" /> : null;
 }
 
-function Resumen({ resumen, sesion, pautas = [], familia, alCerrar, programa = null }) {
+function Resumen({ resumen, sesion, pautas = [], familia, alCerrar, programa = null, salud = false }) {
   // (música 3) la imagen del récord lleva su canción (el nombre de su ficha), si la tiene
   const personalR = usePersonal();
   // (música 3, tanda 2) «Lo batiste con…»: la última música que abrió en esta sesión; si no abrió ninguna, su canción
@@ -2423,6 +2428,8 @@ function Resumen({ resumen, sesion, pautas = [], familia, alCerrar, programa = n
               : <><Icono n="estrella" /><span>La primera vez que haces esta sesión: la próxima te dirá cómo vas.</span></>}
         </p>
       )}
+      {/* (2/1/2027) el check-in corto, al acabar la última de la semana (FBE Equipo) */}
+      {salud && !propio && !esPorSuCuenta(atleta) && !resumen.enCola && <CheckinCorto sigue={sigue} conSemana={!!programa?.actual} alCompleto={() => { pedirCompleto(); alCerrar(); setTimeout(() => { location.hash = '#checkin'; }, 0); }} />}
       {/* (alta, 46 y 49) FBE Esencial: su primera sesión, cuándo es la siguiente y las agujetas */}
       {esPorSuCuenta(atleta) && !propio && !cardio && <FinPrimeraSesion sesion={sesion} />}
       {esPorSuCuenta(atleta) && !propio && !cardio && <TrasLaSesion sesion={sesion} enCola={!!resumen.enCola} />}
@@ -2459,6 +2466,8 @@ function Resumen({ resumen, sesion, pautas = [], familia, alCerrar, programa = n
           <CancionRecord />
         </section>
       )}
+      {/* (2/1/2027) y la mejor marca del año, donde hoy no hay récord de siempre */}
+      {!resumen.enCola && resumen.deHoy && <RecordAnio series={resumen.deHoy} conSiempre={resumen.conRecord} sesionId={sesion.id} fecha={sesion.fecha_realizada || null} />}
       {/* (v0.104) «Hace seis meses…»: el ejercicio de hoy que más ha subido desde entonces */}
       {!cardio && resumen.series > 0 && !resumen.enCola && <div style={{ '--i': 6 }} class="resumen-recuerdo"><RecuerdoProgreso sesionId={sesion.id} /></div>}
       {/* (v0.105) apuntar el entreno en Salud del iPhone, con su atajo */}

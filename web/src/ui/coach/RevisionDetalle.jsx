@@ -10,6 +10,7 @@ import { Hilo } from '../Hilo.jsx';
 import { VideosRevision, AudiosSinEscuchar } from './RevisionTodo.jsx';
 import { useGrabadora, PanelGrabando, PanelRevisar, AyudaMicro, ActivarMicro } from '../chat/NotaVoz.jsx';
 import { perezoso } from '../perezoso.jsx';
+import { esCompleto } from '../../logica/checkin-corto.js';
 
 // (IA del iPhone, 13/12/2026) las marcas del check-in y «Su semana, resumida», en su trozo
 const MarcasCheckin = perezoso(() => import('./IACoach.jsx'), 'MarcasCheckin', { mientras: null });
@@ -99,7 +100,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
       )}
 
       <section class="rev-bloque" aria-label="Su check-in">
-        <h2>Check-in{x.checkin && !x.checkinDeEstaSemana ? ' (el de la semana pasada)' : ''}</h2>
+        <h2>Check-in{x.checkin && !esCompleto(x.checkin) ? ' corto' : ''}{x.checkin && !x.checkinDeEstaSemana ? ' (el de la semana pasada)' : ''}</h2>
         {!x.checkin ? <p class="peq secundario">No ha enviado el check-in.</p> : (
           <div class="pila-xs">
             <dl class="rev-checkin">

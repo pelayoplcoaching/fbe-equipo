@@ -16,6 +16,7 @@ import { semanaCheckin, hoyISO, lunesDe, sumarDias, rangoSemana, fmtCorta, diasE
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../../legal-version.js';
 import { conNutricion } from '../../logica/nivel.js';
 import { pregunta, limpiarRespuestas, respuestasNoValidas } from '../../logica/preguntas.js';
+import { cabeCorto, esCompleto, esPasoCorto, pidioCompleto, tocaCompleto } from '../../logica/checkin-corto.js';
 import { vibrar } from '../hapticos.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenPasoCheckin } from '../../logica/imagenes.js';
@@ -134,6 +135,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
   const [medidas, setMedidas] = useState({});
   const [verMedidas, setVerMedidas] = useState(false);
   const [verOpcionales, setVerOpcionales] = useState(false);
+  const [todo, setTodo] = useState(false);   // (2/1/2027) ha pedido el completo en una semana de corto
   const [pasosHabito, setPasosHabito] = useState(null);
   const [deSalud, setDeSalud] = useState(null);   // (v0.105) lo que llegó de Salud del iPhone esa semana
   const [kcalNutricion, setKcalNutricion] = useState(null);
@@ -183,6 +185,9 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
     clearTimeout(temporizador.current);
     setPaso(datos.datos.checkin ? 999 : 0);
     setDesdeRepaso(false);
+    const pidio = pidioCompleto();
+    setTodo(pidio);
+    if (pidio) setPaso(0);
     // Las respuestas, como se escriben (los números con coma)
     setResp(Object.fromEntries(Object.entries(c.respuestas || {}).map(([k, v]) => [k, typeof v === 'number' && datos.datos.preguntas?.find((q) => q.id === k)?.tipo === 'numero' ? num(v, 2) : v])));
     setMolestias(Object.fromEntries(ZONAS.map(([z]) => [z, bor?.molestias?.[z] ?? datos.datos.molestias.find((m) => m.zona === z)?.intensidad ?? 0])));
@@ -330,6 +335,8 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
   // Cada paso: su título (el encabezado que recibe el foco), lo que se ve, y cómo se resume en la revisión. Los de una
   // sola respuesta pasan solos al siguiente (con un momento para ver lo elegido).
   const frase = (frases, v) => (v ? `${v}: ${frases[v - 1]}` : null);
+  // (2/1/2027) FBE Equipo: el corto casi siempre y el completo una vez al mes. Ya enviado, se ve lo que mandó
+  const corto = !suyo && !todo && cabeCorto(datos.datos.apartados) && (yaEnviado ? !esCompleto(datos.datos.checkin) : !tocaCompleto(datos.datos.recientes, lunes));
   const pasos = [
     ver('peso') && {
       id: 'peso', titulo: 'Tu peso de hoy', resumen: peso ? `${num(peso)} kg` : ultimoPeso ? `Sin apuntar (el último, ${num(ultimoPeso.kg)} kg)` : null,
@@ -470,7 +477,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
       id: 'notas', titulo: suyo ? 'Algo más de tu semana' : 'Algo más para tu coach', resumen: f.notas?.trim() ? (f.notas.trim().length > 90 ? `${f.notas.trim().slice(0, 88)}…` : f.notas.trim()) : null,
       cuerpo: () => <div class="campo"><label for="ck-notas" class="sr">{suyo ? 'Algo más de tu semana' : 'Algo más para tu coach'}</label><textarea id="ck-notas" class="area" value={f.notas || ''} onInput={(e) => set('notas')(e.currentTarget.value)} placeholder="Viajes, cambios de horario, cómo te has sentido…" /></div>,
     },
-  ].filter(Boolean);
+  ].filter(Boolean).filter((x) => !corto || esPasoCorto(x.id));
   const total = pasos.length;
   const enRevision = paso >= total;
   const actual = enRevision ? null : pasos[Math.max(0, paso)];
@@ -507,6 +514,10 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
         </button>
       </CabeceraGrande>
       <Pista id="checkin" icono="checkin">Un minuto a la semana. No hace falta rellenarlo todo.</Pista>
+      {corto && (
+        <p class="peq secundario ck-corto">{yaEnviado ? 'Enviaste el corto. Si quieres contar más, sigue con el completo.' : 'Esta semana, el corto: energía, recuperación y molestias.'}{' '}
+          <button type="button" class="btn-texto mini" onClick={() => { const n = yaEnviado ? 0 : paso; setTodo(true); setPaso(n); }}>Hacer el completo</button></p>
+      )}
       {/* (alta, 50) quien va por su cuenta: para qué es su check-in (nadie lo contesta uno a uno) */}
       {suyo && !yaEnviado && <p class="peq secundario alta-checkin">Tu check-in queda en tu progreso: así ves cómo duermes, cómo llegas y cómo vas de una semana a otra. Pelayo no lo contesta uno a uno; {escala10 ? 'si marcas una molestia de 3 o más sobre 10' : 'si marcas una molestia moderada o grave'}, le sale como aviso.</p>}
       {/* (054) su semana de un vistazo, para que conteste con los datos delante */}
@@ -525,7 +536,7 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
       {/* (054) lo que dejó a medias en este móvil */}
       {borrador && !yaEnviado && <p class="peq secundario ck-borrador" role="status"><Icono n="guardar" /> Hemos recuperado lo que dejaste a medias. {' '}<button type="button" class="btn-texto mini" onClick={() => { borrarBorradorCheckin(atleta.id, lunes); setBorrador(null); datos.recargar(true); }}>Empezar de cero</button></p>}
       {/* (054) una semana igual que la anterior: las escalas y los números, copiados de un toque (el peso y las notas, no) */}
-      {!yaEnviado && !copiado && paso === 0 && respuestasSemanaPasada(datos.datos.anterior) && (
+      {!yaEnviado && !corto && !copiado && paso === 0 && respuestasSemanaPasada(datos.datos.anterior) && (
         <p class="peq secundario ck-borrador"><button type="button" class="btn btn-peq" onClick={() => { const a = respuestasSemanaPasada(datos.datos.anterior); setF((x) => ({ ...a, ...Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v != null && v !== '')) })); setCopiado(true); aviso('Copiadas las respuestas de la semana pasada; cambia lo que sea distinto'); ir(total); }}><Icono n="duplicar" /> Igual que la semana pasada</button></p>
       )}
 
