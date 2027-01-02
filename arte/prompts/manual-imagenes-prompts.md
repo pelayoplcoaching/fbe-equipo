@@ -147,6 +147,11 @@ FBE style. Square. Compact scene in the center with wide empty margins: a small 
 FBE style. Square. Compact scene in the center with wide empty margins: a paused video frame showing a simple barbell resting on a squat rack, with two thin lavender guide lines and a small angle arc drawn over it, like a coach's annotation; a tiny warm gold dot at the vertex of the angle. No letters, no numbers, no logos, no people.
 ```
 
+**man-tecnica-que-grabar** (qué grabar; 2/1/2027)
+```
+FBE style. Square. Compact scene in the center with wide empty margins: three blank video cards standing in a row on a gym floor, each one with a different simple silhouette, a barbell, a kettlebell and a dumbbell. The first and the third lie slightly back in a soft violet shade, each with a small fresh green tick on its corner. The middle one stands forward in a warm gold light, framed by four thin corner brackets, with a small round gold record dot below. Use fresh green only for the two ticks. No letters, no numbers, no logos, no people.
+```
+
 ## 5. Tu semana y tu plan (4)
 
 **man-semana** (portada)
@@ -179,6 +184,11 @@ FBE style. Landscape 16:9. A weekly planner open on a desk on a calm Sunday even
 **man-checkin-cuando** (cuándo se hace)
 ```
 FBE style. Square. Compact scene in the center with wide empty margins: a small desk calendar page with a grid of blank squares; one square is circled with a warm gold ring, and a small paper plane rests beside the calendar. No letters, no numbers, no logos, no people.
+```
+
+**man-checkin-corto** (el corto y el completo; 2/1/2027)
+```
+FBE style. Square. Compact scene in the center with wide empty margins: on the left, in front, a small rounded card with only three large round buttons in a column, all three softly lit in lavender as if they had just been pressed. Behind it, to the right and in a quiet violet shade, a much taller card with many thin blank rows. A small warm gold spark above the short card. No letters, no numbers, no logos, no people.
 ```
 
 **man-checkin-responder** (responder, pregunta a pregunta)

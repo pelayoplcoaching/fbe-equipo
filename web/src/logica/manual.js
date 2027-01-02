@@ -124,7 +124,7 @@ export const MANUAL = [
         'Tu coach te contesta en el mismo vídeo, con sus marcas encima.',
         'En Perfil, «Lo que te ha corregido tu coach» junta sus correcciones, ejercicio a ejercicio.',
       ] },
-      { id: 'que-grabar', ilu: 'man-tecnica-correccion', titulo: 'Qué grabar', res: 'herr-camara', si: 'coach', pasos: [
+      { id: 'que-grabar', titulo: 'Qué grabar', res: 'herr-camara', si: 'coach', pasos: [
         'Antes de empezar una sesión verás «Hoy graba», con los ejercicios que tu coach quiere volver a ver.',
         'Lo que ya haces bien no hace falta que lo grabes cada semana.',
         'En Progreso, «Mi técnica» te dice qué haces ya bien y qué queda por corregir.',
@@ -162,7 +162,7 @@ export const MANUAL = [
         'Pésate en ayunas, después de ir al baño.',
         'Si notas una molestia fuerte o que no mejora, no esperes al check-in: avisa a tu coach.',
       ] },
-      { id: 'corto', ilu: 'man-checkin-cuando', titulo: 'El corto y el completo', res: 'checkin-inicio', si: 'coach', pasos: [
+      { id: 'corto', titulo: 'El corto y el completo', res: 'checkin-inicio', si: 'coach', pasos: [
         'Al acabar la última sesión de la semana te sale el corto: energía, recuperación y si te ha molestado algo.',
         'Una vez al mes toca el completo, con el sueño, la motivación y alguna medida.',
         'Si una semana quieres contar más, entra en el check-in y toca «Hacer el completo».',
