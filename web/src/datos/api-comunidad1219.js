@@ -2,6 +2,7 @@
 // lo que piden las piezas nuevas de Equipo que no necesitan nada nuevo en la base. Va aparte de datos/api.js, que se carga al
 // abrir la app: la pantalla lo usa con comunidad1219(api, backend) (useComunidad1219, en ui/Comunidad1219.jsx).
 import { hoyISO } from '../logica/fechas.js';
+import { deNEnN } from './api.js';
 import { videoEquipo } from './api-video-equipo.js';
 import { mesesDeAnio, resumenAnioEquipo } from '../logica/anio-equipo.js';
 import { preguntasPendientes, resumenAusencia, compararConstancia } from '../logica/comunidad-1219.js';
@@ -193,7 +194,8 @@ function crear(api, b) {
     async anioEquipo(anio, hoy = hoyISO()) {
       const meses = mesesDeAnio(anio, hoy);
       const [porMes, eventos, miembros] = await Promise.all([
-        Promise.all(meses.map((m) => api.mesEquipoComunidad(m))),
+        // (2/1/2027) de tres en tres: los doce a la vez ocupaban la base más de un segundo y el muro esperaba detrás
+        deNEnN(meses, 3, (m) => api.mesEquipoComunidad(m)),
         api.eventosComunidad({ desde: `${anio}-01-01T00:00:00.000Z` }).catch(() => null),
         api.miembrosComunidad(),
       ]);

@@ -18,12 +18,13 @@ export function compararApp(a, b) {
 export const MAX_NOVEDADES = 5;
 // Las frases que tocan al pasar de «vista» a «actual»: las de las versiones posteriores a la vista hasta la actual, de la más
 // nueva a la más antigua, del rol que toque (al coach, solo las suyas), como mucho max. Sin versión vista (primera vez), nada.
-export function novedadesQueVer(novedades, { vista, actual, rol = 'atleta', max = MAX_NOVEDADES } = {}) {
+// equipo (2/1/2027): además, las que son solo de los atletas con coach («equipo»); a quien va por su cuenta no le salen
+export function novedadesQueVer(novedades, { vista, actual, rol = 'atleta', equipo = false, max = MAX_NOVEDADES } = {}) {
   if (!versionCorta(vista) || !versionCorta(actual) || compararApp(vista, actual) >= 0) return [];
   return Object.keys(novedades || {})
     .filter((v) => versionCorta(v) && compararApp(v, vista) > 0 && compararApp(v, actual) <= 0)
     .sort((a, b) => compararApp(b, a))
-    .flatMap((v) => (Array.isArray(novedades[v]?.[rol]) ? novedades[v][rol] : []).filter((t) => typeof t === 'string' && t.trim()))
+    .flatMap((v) => [rol, ...(equipo ? ['equipo'] : [])].flatMap((r) => (Array.isArray(novedades[v]?.[r]) ? novedades[v][r] : [])).filter((t) => typeof t === 'string' && t.trim()))
     .slice(0, max);
 }
 

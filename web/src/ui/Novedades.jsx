@@ -18,7 +18,7 @@ export function prepararVersionVista(uid) {
 // La hoja «Novedades», una vez por versión (cerrarla de cualquier forma cuenta como vista, en este móvil)
 // (v0.207, rendimiento) La lista de novedades (novedades.js, unos 55 KB) solo se pide si esta versión aún no se ha visto en
 // este móvil: casi siempre ni se carga
-export function AvisoNovedades({ uid, rol = 'atleta' }) {
+export function AvisoNovedades({ uid, rol = 'atleta', equipo = false }) {
   const [lista, setLista] = useState([]);
   const [ver, setVer] = useState(false);
   const hecho = useRef(false);
@@ -32,7 +32,7 @@ export function AvisoNovedades({ uid, rol = 'atleta' }) {
     Promise.all([import('../novedades.js'), import('../logica/novedades-donde.js')]).then(([{ NOVEDADES }, { dondeNovedad }]) => {
       if (!vivo) return;
       donde.current = dondeNovedad;
-      const l = novedadesQueVer(NOVEDADES, { vista, actual: VERSION_APP, rol });
+      const l = novedadesQueVer(NOVEDADES, { vista, actual: VERSION_APP, rol, equipo });
       // Sin nada que contar de esta versión (un arreglo, o nada para el coach), queda vista igualmente
       if (!l.length) { guardar(claveVersionVista(uid), VERSION_APP); return; }
       setLista(l);

@@ -5796,6 +5796,7 @@ export function crearApi(backend, opciones = {}) {
       f = { ...f, neq: { ...(f.neq || {}), tipo: 'momento' } };
       const busca = !id && con043 && busquedaValida(buscar);
       let fijadas, sueltas, personas, hayMas;
+      const destacada = con114 && !id && !antes && !busca && filtro === 'todo' ? c114(api, b).then((m) => m.destacadaDeHoy(cols)).catch(() => []) : null;
       if (busca) {
         // (la base da los que coinciden, de limite en limite; después se leen como siempre, con el filtro encima)
         const halladas = (await b.rpc('comunidad_buscar', { p_texto: String(buscar).trim(), p_limite: limite + 1, p_antes: antes }).catch(falta043)) || [];
@@ -5820,7 +5821,7 @@ export function crearApi(backend, opciones = {}) {
       if (!busca) hayMas = resto.length > limite;
       // (114) lo que el coach ha destacado hoy, arriba (en «Todo», sin búsqueda)
       const lista = [...fijadas, ...resto.slice(0, limite)];
-      const posts = con114 && !id && !antes && !busca && filtro === 'todo' ? await (await c114(api, b)).conDestacada(lista, cols) : lista;
+      const posts = destacada ? await (await c114(api, b)).conDestacada(lista, destacada) : lista;
       const ids = posts.map((x) => x.id);
       const encuestas = posts.filter((x) => x.tipo === 'encuesta').map((x) => x.id);
       const [reacciones, comentarios, votos, guardados, seguidas] = ids.length ? await Promise.all([

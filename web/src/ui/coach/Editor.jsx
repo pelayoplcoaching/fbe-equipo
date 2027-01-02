@@ -1,3 +1,4 @@
+import { acabaFicha } from './adelantar-ficha.js';
 import { movimientoDe, nombreMovimiento, textoTeFalta, faltanEnSemana } from '../../logica/seleccion.js';
 import { AyudaFicha } from '../Guias.jsx';
 import { enlacesFichas, todasLasFichas } from '../../datos/guias.js';
@@ -110,6 +111,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   useEffect(() => {
     if (!carga.datos) return;
     setD(carga.datos);
+    acabaFicha();
     if (!semanaId || !carga.datos.semanas.some((s) => s.id === semanaId)) {
       const sem = carga.datos.semanas;
       const borrador = sem.find((s) => s.programacion !== 'programada');

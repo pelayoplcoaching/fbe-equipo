@@ -16,7 +16,8 @@
 import { AfinesCompanero } from './atleta/Compania.jsx';
 import { createContext, Fragment } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { CabeceraGrande, useApp, useCarga, useUnaVez, Icono, Avatar, Hoja, Siluetas, Vacio, ErrorCaja, Pestanas, Cargando, cuando, Capa, useAtraparFoco, useSinCoach } from './comunes.jsx';
+import { CabeceraGrande, useApp, useCarga, useUnaVez, Icono, Avatar, Hoja, Siluetas, Vacio, ErrorCaja, Pestanas, Cargando, cuando, Capa, useAtraparFoco, useSinCoach, Reserva, hayRecuerdo } from './comunes.jsx';
+import { cronometro } from '../rendimiento.js';
 import { Interruptor } from './Ajustes.jsx';
 import { usePestanasDeslizables } from './deslizar.js';
 import { sinMovimiento } from './transiciones.js';
@@ -152,11 +153,36 @@ export function BotonPersona({ perfilId, nombre, foto = null, clase = '', avatar
 }
 
 // La pestaña Equipo del atleta: la primera vez (o tras salir), la entrada; dentro, muro, retos y ranking
+// (2/1/2027, medido en los móviles: una de cada dos veces, más de 3 s) Equipo por turnos. Al abrirlo se pedían más de 60 cosas
+// a la vez y el muro hacía cola detrás de todas (en la base, 1,2 s esperando). Ahora, primero el muro y lo que se ve arriba; el
+// resto (las filas plegadas, los resúmenes, la música, el año del equipo) cuando el muro ya está, guardándole su sitio.
+// En la primera apertura, además, el muro se pide a la vez que la ficha de miembro, no después (adelantarMuro); y al volver a
+// Equipo con la app abierta sale lo de antes al momento y se pone al día por detrás.
+const Turno = createContext({ listo: true, muroListo: null });
+const TURNO_MAX_MS = 3000;   // si el muro tarda más (o no se ve), el resto no espera
+function EnSuTurno({ id, children }) {
+  const { listo } = useContext(Turno);
+  return <Reserva id={id} cargando={!listo}>{listo ? children : null}</Reserva>;
+}
+const claveMuro = (uid) => `mem:eq-muro:${uid}`;
+let adelanto = null;   // { uid, pr, t }
+function adelantarMuro(api) {
+  const uid = api.uid();
+  // (solo a quien ya ha visto el muro alguna vez en este dispositivo, o sea, a quien está en el equipo)
+  if (!uid || !leerVistoEquipo(uid) || hayRecuerdo(claveMuro(uid))) return;
+  const pr = api.muro({ limite: 20 });
+  pr.catch(() => {});
+  adelanto = { uid, pr, t: Date.now() };
+}
+const tomarAdelanto = (uid) => { const a = adelanto; adelanto = null; return a && a.uid === uid && Date.now() - a.t < 15000 ? a.pr : null; };
+
 export function Equipo() {
   const { api } = useApp();
-  const miembro = useCarga(() => api.miembroComunidad(), []);
+  const miembro = useCarga(() => api.miembroComunidad(), [], { recuerdo: `eq-miembro:${api.uid()}` });
+  useState(() => adelantarMuro(api));
+  const [reloj] = useState(() => cronometro('pantalla:equipo-muro'));   // cuánto tarda en verse el muro, para «Cómo va la app»
   // (113) las normas propias del equipo (las escribe el coach): se aceptan al entrar y, si cambian, otra vez
-  const ajustesEq = useCarga(() => api.comunidad().catch(() => null), []);
+  const ajustesEq = useCarga(() => api.comunidad().catch(() => null), [], { recuerdo: `eq-ajustes:${api.uid()}` });
   // (y las normas del equipo, la primera vez: si no, el muro se vería un momento antes de pedirlas)
   if ((miembro.cargando && !miembro.datos) || (ajustesEq.cargando && ajustesEq.datos == null)) return <div class="contenido"><Siluetas forma="tarjetas" n={3} texto="Cargando el equipo" /></div>;
   const m = miembro.datos;
@@ -175,14 +201,18 @@ export function Equipo() {
       </div>
     );
   }
-  return <ConFichas><ConPerfiles><DentroDelEquipo m={m} normasEquipo={ajustesEq.datos?.normas_equipo || null} alCambiar={() => miembro.recargar(true)} /></ConPerfiles></ConFichas>;
+  return <ConFichas><ConPerfiles><DentroDelEquipo m={m} normasEquipo={ajustesEq.datos?.normas_equipo || null} reloj={reloj} alCambiar={() => miembro.recargar(true)} /></ConPerfiles></ConFichas>;
 }
 
-function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
+function DentroDelEquipo({ m, normasEquipo = null, reloj = null, alCambiar }) {
   const { api } = useApp();
   const abrirPerfil = usePerfil();
   const yo = api.uid();
   const [vista, setVista] = useState('muro');
+  // (2/1/2027) el turno de lo demás: cuando el muro ya se ve
+  const [listo, setListo] = useState(false);
+  const turno = useMemo(() => ({ listo, muroListo: () => { reloj?.(); setListo(true); } }), [listo]);
+  useEffect(() => { const t = setTimeout(() => setListo(true), TURNO_MAX_MS); return () => clearTimeout(t); }, []);
   const [ajustes, setAjustes] = useState(false);
   const con043 = useCarga(() => api.comunidad043().catch(() => null), []);
   const desliz = usePestanasDeslizables(con043.datos ? VISTAS_043 : VISTAS, vista, setVista);
@@ -237,6 +267,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
   const [tuCoach] = useTuCoach();
   const vistas = (con043.datos ? VISTAS_043 : VISTAS).map(([k, t]) => [k, punto(k) || (k === 'avisos' && puntoAvisos) ? <>{t}<span class="pestana-punto"><span class="sr"> (hay algo nuevo)</span></span></> : t]);
   return (
+    <Turno.Provider value={turno}>
     <div class="contenido equipo muro-cielo">
       <CabeceraGrande>
         <div class="titulo">
@@ -276,6 +307,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {ver('padrinos') && <Padrinos cambios={cambios} />}
       {ver('empujon') && <NecesitanAnimo cambios={cambios} />}
       {/* (v0.104) la lista colaborativa del equipo, si el coach la ha enlazado */}
+      <EnSuTurno id="eq-luego">
       {ver('lista') && <ListaEquipo />}
       {/* (música 3) lo que suena en el equipo y el reto musical del mes */}
       {ver('musica') && <RetoMusical cambios={cambios} />}
@@ -309,6 +341,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
         <HorasEquipo />
         {ver('album') && <PlegableEquipo id="album" titulo="Álbum" icono="imagen"><AlbumEquipo Foto={FotoPost} cambios={cambios} /></PlegableEquipo>}
       </div>
+      </EnSuTurno>
       </div>
       <Pestanas opciones={vistas} valor={vista} alCambiar={desliz.cambiar} etiqueta="Equipo" idBase="eq" clase={con043.datos ? 'pestanas-justas c19-pestanas' : ''} />
       <div class="pestana-panel deslizable" role="tabpanel" id="eq-panel" aria-labelledby={`eq-${vista}`} key={vista} ref={desliz.panel} {...desliz.gesto}>
@@ -321,8 +354,9 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
       {ajustes && <HojaAjustesComunidad miembro={m} normasEquipo={normasEquipo} alCerrar={() => setAjustes(false)} alCambiar={alCambiar} />}
       {celebrar && <HojaCelebracion reto={celebrar.reto} celebracion={celebrar.celebracion} alCerrar={() => cerrarCelebracion(false)} alCompartir={() => cerrarCelebracion(true)} />}
       {/* v0.73: los hitos del equipo, uno a la vez y nunca encima de la celebración de un logro */}
-      <CelebrarHito pausado={!!celebrar || !logros.datos} alCompartir={() => setCambios((c) => c + 1)} />
+      {listo && <CelebrarHito pausado={!!celebrar || !logros.datos} alCompartir={() => setCambios((c) => c + 1)} />}
     </div>
+    </Turno.Provider>
   );
 }
 
@@ -509,9 +543,13 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
   // (141) «Mis personas»: lo de quienes sigo de cerca (como «Mi grupo»: «Todo», solo con sus autores)
   const misPersonas = useMisPersonas(cambios);
   const idsPersonas = Object.keys(misPersonas || {});
-  const muro = useCarga(() => api.muro({ limite: 20 * paginas, filtro: ['nuevo', 'grupo', 'personas'].includes(filtro) ? 'todo' : filtro, buscar, autores: filtro === 'grupo' ? grupo.datos?.autores || [] : filtro === 'personas' ? idsPersonas : null }), [paginas, filtro, cambios, buscar, filtro === 'personas' ? idsPersonas.join() : '']);
+  // (2/1/2027) el muro de siempre, pedido ya al abrir Equipo (adelantarMuro) y recordado mientras la app esté abierta
+  const deSiempre = !coach && filtro === 'todo' && paginas === 1 && !buscar && !cambios;
+  const muro = useCarga(() => (deSiempre && tomarAdelanto(yo)) || api.muro({ limite: 20 * paginas, filtro: ['nuevo', 'grupo', 'personas'].includes(filtro) ? 'todo' : filtro, buscar, autores: filtro === 'grupo' ? grupo.datos?.autores || [] : filtro === 'personas' ? idsPersonas : null }), [paginas, filtro, cambios, buscar, filtro === 'personas' ? idsPersonas.join() : ''], { recuerdo: deSiempre ? claveMuro(yo) : null });
   const visto = useRef(coach ? null : leerVistoEquipo(yo)); // la visita anterior (al abrir el muro)
   const d = muro.datos;
+  const { muroListo } = useContext(Turno);
+  useEffect(() => { if (d || muro.error) muroListo?.(); }, [!!d, !!muro.error]);
   useEffect(() => {
     if (coach || !d || filtro !== 'todo' || buscar) return;
     const ultima = d.posts.filter((x) => !x.mio).map((x) => x.creado_en).sort().at(-1);
@@ -626,8 +664,9 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {nuevas > 0 && !volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo hay-nuevas" onClick={verNuevas}><Icono n="arriba" /> Hay publicaciones nuevas</button>}
       {enTodo && destacado.datos?.actual && <TarjetaDestacado d={destacado.datos.actual} alAbrirPerfil={abrirPerfil} />}
       {/* (19/12/2026) «El año del equipo», en diciembre y enero, hasta que se abre o se quita */}
-      {enTodo && <TarjetaAnioEquipo />}
+      {enTodo && <EnSuTurno id="eq-anio"><TarjetaAnioEquipo /></EnSuTurno>}
       {!coach && enTodo && <MientrasNoEstabas alVer={(a) => { setFiltro(a); setPaginas(1); }} />}
+      <EnSuTurno id="eq-recuentos">
       {/* (diseño) los recuentos, plegados; los del mes (solo salen del 1 al 7) vienen abiertos hasta que se cierran */}
       <div class="equipo-filas">
         {enTodo && <PlegableEquipo id="mes" titulo="Resumen del mes" icono="trofeo" abiertaDeEntrada><MesEnEquipo cambios={cambios} /></PlegableEquipo>}
@@ -635,6 +674,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         {enTodo && <PlegableEquipo id="mes-curso" titulo="Lo que va de mes" icono="trofeo"><MesEnCurso cambios={cambios} /></PlegableEquipo>}
         <PlegableEquipo id="semana" titulo="Resumen de la semana" icono="progreso"><ResumenSemana cambios={cambios} /></PlegableEquipo>
       </div>
+      </EnSuTurno>
       {filtro === 'todo' && !buscar && <BienvenidaNuevos />}
       {/* (social, 053) lo mejor de la semana pasada (lunes y martes) y quienes han hecho hoy la misma sesión */}
       {enTodo && d?.con053 && <LoMejorSemana posts={d.posts} Foto={FotoPost} />}

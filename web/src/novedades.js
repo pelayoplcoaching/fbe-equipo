@@ -1,11 +1,23 @@
 // «Novedades»: lo que sale UNA vez al abrir la app tras actualizarla (una hoja con estas frases y «Vale»). Para editar a mano.
 // · La clave es la versión sin el último número (la de package.json: 0.65.0 → '0.65'); los arreglos (0.63.1) no tienen hoja.
 // · atleta: hasta tres frases cortas y claras para los atletas. coach: las del coach, solo si hay algo para él (si no, no le
-//   sale nada).
+//   sale nada). equipo: como «atleta», pero solo para los que llevan coach (no salen en FBE Esencial).
 // · Si alguien se ha saltado versiones, ve las de todas juntas, de la más nueva a la más antigua (como mucho 5 frases).
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.380': {
+    // (2/1/2027: las cuatro de enero)
+    equipo: [
+      'El check-in, más corto: al acabar la última sesión de la semana, tres toques. El completo, una vez al mes.',
+      'Antes de entrenar, qué merece la pena grabar: lo que ya haces bien no hace falta grabarlo cada semana.',
+      'Desde febrero, tu mejor marca del año en cada ejercicio, aunque no sea la mejor de siempre.',
+    ],
+    coach: [
+      'En los vídeos, lo que le dijiste la última vez y tres botones: «Corregido», «Mejor» y «Sigue igual».',
+      'Equipo y la ficha de cada atleta se abren antes.',
+    ],
+  },
   '0.379': {
     // (29/12/2026: «Copiar para Strava», al compartir la sesión)
     atleta: ['Tu sesión, también en Strava: en «Compartir la sesión», toca «Copiar para Strava» y pégala allí, con los kilos de cada serie.'],

@@ -6368,6 +6368,15 @@ if (parte('v0.379.4: los borradores de todos')) try {
   console.log('  ✗ los borradores de todos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 
+// v0.380: los vídeos que cierran el círculo, el check-in corto, la mejor marca del año y Equipo por turnos (test/e2e-cuatro-enero.mjs)
+if (parte('v0.380: las cuatro de enero')) try {
+  const { probarCuatroEnero } = await import('./e2e-cuatro-enero.mjs');
+  await probarCuatroEnero({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ las cuatro de enero:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+
 // v0.68: la bienvenida del día (atleta y coach) (test/e2e-bienvenida-068.mjs)
 if (parte('v0.68: la bienvenida del día')) try {
   const { probarBienvenida068 } = await import('./e2e-bienvenida-068.mjs');

@@ -1017,8 +1017,10 @@ const recordar = (clave, datos) => {
   recuerdos.delete(clave);
   recuerdos.set(clave, datos);
   if (recuerdos.size > MAX_RECUERDOS) for (const k of [...recuerdos.keys()].slice(0, recuerdos.size - MAX_RECUERDOS)) { recuerdos.delete(k); cargados.delete(k); }
-  guardado.recordado(clave);
+  // (2/1/2027) lo que empieza por «mem:» se recuerda solo con la app abierta, nunca en el móvil (el muro del equipo: lo de los demás)
+  if (!clave.startsWith('mem:')) guardado.recordado(clave);
 };
+export const hayRecuerdo = (clave) => recuerdos.has(clave);
 // (rendimiento, 18/12/2026) y, en la app del atleta, también en el móvil para volver a abrirla el mismo día (ui/recuerdos-guardados.js)
 const guardado = crearGuardado({ mapa: recuerdos, almacen: () => copia() });
 let escrituras = 0;

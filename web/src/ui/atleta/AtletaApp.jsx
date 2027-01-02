@@ -414,7 +414,7 @@ export function AtletaApp() {
       {/* (v0.56) las novedades de la política, una vez (el coach en su modo atleta, no) */}
       {!propio && <AvisoPrivacidad alTerminar={() => setPrivacidadLista(true)} />}
       {/* (v0.65) y después, las de la app tras actualizarla: en Hoy, nunca en mitad de una sesión */}
-      {!propio && privacidadLista && !sesionId && tab === 'hoy' && (verEscena200 ? !bienvenidaAbierta && <Escena200 rol="atleta" alCerrar={cerrarEscena200} /> : <AvisoNovedades uid={api.uid()} rol="atleta" />)}
+      {!propio && privacidadLista && !sesionId && tab === 'hoy' && (verEscena200 ? !bienvenidaAbierta && <Escena200 rol="atleta" alCerrar={cerrarEscena200} /> : <AvisoNovedades uid={api.uid()} rol="atleta" equipo={!esPorSuCuenta(atleta)} />)}
     </>
   );
 }

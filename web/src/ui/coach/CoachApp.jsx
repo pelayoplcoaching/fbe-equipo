@@ -1,3 +1,4 @@
+import { adelantarFicha, empiezaFicha } from './adelantar-ficha.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useWidgetsDe, usePiezaWidget, esApp } from '../nativo.js';
 import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
@@ -153,6 +154,8 @@ export function CoachApp() {
   // v0.52: desde el panel, su foto pasa a la de la cabecera de la ficha (elemento compartido)
   const abrirAtleta = (atletaId, pestana = 'programa', foto = null) => {
     medirPantalla('ficha');
+    empiezaFicha(pestana === 'programa');
+    if (pestana === 'programa') adelantarFicha(api, atletaId);
     conTransicion(() => { setTab('atletas'); setFicha({ atletaId, pestana }); setPeticion(null); }, 'abrir',
       foto ? [{ nombre: 'vt-avatar', desde: foto, hasta: '.avatar-estado .avatar' }] : null);
   };
@@ -162,7 +165,7 @@ export function CoachApp() {
   // (v0.198) el orden de la lista de Atletas tal y como la dejaste (filtro, búsqueda y orden): para ir al anterior y al
   // siguiente desde la ficha
   const ordenLista = useRef([]);
-  const irAVecino = (atletaId, pestana) => conTransicion(() => { setFicha({ atletaId, pestana }); setPeticion(null); }, 'adelante');
+  const irAVecino = (atletaId, pestana) => { if (pestana === 'programa') adelantarFicha(api, atletaId); return conTransicion(() => { setFicha({ atletaId, pestana }); setPeticion(null); }, 'adelante'); };
   // (tanda 11 de diseño) el panel de tu bienvenida, con lo que ya está cargado: la bandeja, los mensajes sin leer y, si
   // la lista de atletas ha llegado, cuántos han entrenado hoy y cuántos necesitan atención. Ni una consulta más.
   const [resumenesDia, setResumenesDia] = useState(null);

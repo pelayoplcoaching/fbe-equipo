@@ -1,3 +1,4 @@
+import { bloqueQueSeAbre } from './adelantar-ficha.js';
 import { PropuestasDe } from './PropuestasObjetivo.jsx';
 import { tipoDeObjetivo, textoPropuesta } from '../../logica/objetivos-atleta.js';
 import { VideosVistosAtleta } from '../Videos.jsx';
@@ -201,8 +202,7 @@ function Programa({ atleta }) {
     if (!bloques.datos) return;
     if (pedido.current && bloques.datos.some((b) => b.id === pedido.current)) { setBloqueId(pedido.current); pedido.current = null; return; }
     if (!bloqueId || !bloques.datos.some((b) => b.id === bloqueId)) {
-      const activo = bloques.datos.find((b) => ['activo', 'ajustado'].includes(b.estado)) || bloques.datos[0];
-      setBloqueId(activo?.id || null);
+      setBloqueId(bloqueQueSeAbre(bloques.datos)?.id || null);
     }
   }, [bloques.datos]);
   if (bloques.cargando && !bloques.datos) return <Siluetas forma="tarjetas" n={2} texto="Cargando sus bloques" />;

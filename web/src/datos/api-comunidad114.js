@@ -153,8 +153,10 @@ function crear(api, b) {
       return filas.filter((x) => x.creado_en > desde && x.autor_id !== yo && x.tipo !== 'momento' && Date.parse(x.creado_en) <= Date.now() + 20000).length;
     },
     // (15) El muro con lo que el coach ha destacado hoy arriba (lo llama api.muro, en «Todo» y sin búsqueda): una como mucho
-    async conDestacada(lista, cols) {
-      const d = await b.select('comunidad_posts', { gte: { destacada_hasta: new Date().toISOString() }, cols, limit: 1 }).catch(() => []);
+    // (2/1/2027) se pide a la vez que la lista (destacadaDeHoy), no después: una espera menos al abrir Equipo
+    destacadaDeHoy: (cols) => b.select('comunidad_posts', { gte: { destacada_hasta: new Date().toISOString() }, cols, limit: 1 }).catch(() => []),
+    async conDestacada(lista, pedida) {
+      const d = await pedida;
       return [...d.map((x) => ({ ...x, destacada: true })), ...lista.filter((x) => !d.some((y) => y.id === x.id))];
     },
     // (6) Las reacciones de un comentario (las filas de comunidad_comentario_reacciones con su tipo) por tipo, con los nombres, y la mía

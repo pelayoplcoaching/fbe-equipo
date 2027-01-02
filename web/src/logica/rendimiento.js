@@ -107,8 +107,8 @@ export const MEDIDAS = [
   ['bloqueo', 'Bloqueos (la app sin responder)'],
   ['toque-lento', 'Toques que tardan en responder'],
 ];
-const PANTALLAS = { hoy: 'Hoy', semana: 'Semana', progreso: 'Progreso', mensajes: 'Mensajes', comidas: 'Comidas', equipo: 'Equipo', perfil: 'Perfil', sesion: 'una sesión',
-  atletas: 'la lista de atletas', ficha: 'la ficha de un atleta', revisar: 'Revisar', revision: 'Revisión semanal', radar: 'A quién escribir', plantillas: 'Plantillas', biblioteca: 'Biblioteca', cuenta: 'Cuenta' };
+const PANTALLAS = { hoy: 'Hoy', semana: 'Semana', progreso: 'Progreso', mensajes: 'Mensajes', comidas: 'Comidas', equipo: 'Equipo', 'equipo-muro': 'Equipo, hasta ver el muro', perfil: 'Perfil', sesion: 'una sesión',
+  atletas: 'la lista de atletas', ficha: 'la ficha de un atleta', 'ficha-bloque': 'la ficha, hasta ver su programa', revisar: 'Revisar', revision: 'Revisión semanal', radar: 'A quién escribir', plantillas: 'Plantillas', biblioteca: 'Biblioteca', cuenta: 'Cuenta' };
 export function nombreMedida(k) {
   const fija = MEDIDAS.find(([id]) => id === k);
   if (fija) return fija[1];

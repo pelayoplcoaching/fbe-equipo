@@ -1,3 +1,4 @@
+import { adelantarFicha } from './adelantar-ficha.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { HojaAvisos } from '../Avisos.jsx';
 import { useEstrecha } from '../BarraMas.jsx';
@@ -106,17 +107,19 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
   const res = useCarga(() => api.resumenes(), [], { recuerdo: `resumenes:${api.uid()}` });
   // (pulido 3.10) Al poner el dedo sobre un atleta (unas décimas antes de que se abra su ficha) se empieza a pedir:
   // cuando la pantalla se abre, la respuesta ya está de camino (las consultas iguales se comparten). Solo si el dedo
-  // se queda quieto un instante (si es para desplazar la lista, no se pide nada) y una vez por atleta cada pocos segundos
+  // se queda quieto un instante (si es para desplazar la lista, no se pide nada) y una vez por atleta cada pocos segundos.
+  // (2/1/2027) en el ordenador, al dejar el ratón encima; y hasta el bloque que se va a abrir (adelantar-ficha.js)
   const adelanto = useRef({ t: null, x: 0, y: 0, hechos: new Map() });
   const soltarAdelanto = () => { clearTimeout(adelanto.current.t); adelanto.current.t = null; };
-  const adelantar = (id, e) => {
+  const adelantar = (id, e, espera = 80) => {
     const a = adelanto.current;
     soltarAdelanto();
     if (Date.now() - (a.hechos.get(id) || 0) < 8000) return;
     a.x = e.clientX; a.y = e.clientY;
-    a.t = setTimeout(() => { a.t = null; a.hechos.set(id, Date.now()); api.ficha(id).catch(() => {}); api.bloquesDe(id).catch(() => {}); }, 80);
+    a.t = setTimeout(() => { a.t = null; a.hechos.set(id, Date.now()); adelantarFicha(api, id); }, espera);
   };
-  const moverAdelanto = (e) => { const a = adelanto.current; if (a.t && Math.hypot(e.clientX - a.x, e.clientY - a.y) > 6) soltarAdelanto(); };
+  const encima = (id) => ({ onPointerEnter: (e) => { if (e.pointerType === 'mouse') adelantar(id, e, 150); }, onPointerLeave: soltarAdelanto });
+  const moverAdelanto = (e) => { const a = adelanto.current; if (e.pointerType !== 'mouse' && a.t && Math.hypot(e.clientX - a.x, e.clientY - a.y) > 6) soltarAdelanto(); };
   useEffect(() => soltarAdelanto, []);
   // (pulido 2.9) al abrir la app, mientras llega la lista de ahora se enseña la última que se cargó en este
   // dispositivo (datos/api.js, resumenesGuardados): la lista sale al momento y se pone al día sola
@@ -268,7 +271,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
     const abierto = abiertos.includes(r.atleta_id);
     return (
                     <div key={r.atleta_id} class={`tarjeta-atleta-env ${elegidos.includes(r.atleta_id) ? 'elegida' : ''} ${enLateral && sel === r.atleta_id ? 'seleccionada' : ''}`}>
-                      <button class="tarjeta-atleta" data-atleta={r.atleta_id} data-estado={estadoAtleta(r)} onPointerDown={(e) => adelantar(r.atleta_id, e)} onPointerMove={moverAdelanto} onPointerCancel={soltarAdelanto} onClick={(e) => (enLateral ? setSel(r.atleta_id) : abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar')))} aria-pressed={enLateral ? (sel === r.atleta_id ? 'true' : 'false') : undefined}>
+                      <button class="tarjeta-atleta" data-atleta={r.atleta_id} data-estado={estadoAtleta(r)} {...encima(r.atleta_id)} onPointerDown={(e) => adelantar(r.atleta_id, e)} onPointerMove={moverAdelanto} onPointerCancel={soltarAdelanto} onClick={(e) => (enLateral ? setSel(r.atleta_id) : abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar')))} aria-pressed={enLateral ? (sel === r.atleta_id ? 'true' : 'false') : undefined}>
                         <div class="cab">
                           <span class="avatar-env"><ConAro hechas={r.sesiones?.completadas} total={r.estado === 'activo' && r.servicio !== 'nutricion' ? r.sesiones?.total : 0}><Avatar nombre={r.nombre} foto={r.foto} /></ConAro>{(extra.novedades[r.atleta_id] || []).length > 0 && <span class="punto-nuevo" title={extra.novedades[r.atleta_id].join(', ')}><span class="sr">Novedades: {extra.novedades[r.atleta_id].join(', ')}</span></span>}</span>
                           <span><strong>{r.nombre}</strong>{fijadoDe(r, extra) && <Icono n="chincheta" class="ico-fijado" titulo="Fijado arriba" />}{sinLeerDe(r, extra) > 0 && <span class="cuenta-sin-leer num">{sinLeerDe(r, extra)}<span class="sr"> sin leer</span></span>}{r.estado === 'pausado' && <span class="chip aviso mini chip-pausa"> En pausa</span>}{r.modalidad === 'por_su_cuenta' && <span class="chip mini"> Esencial</span>}<span class="sr">. {r.estado === 'pausado' ? 'En pausa' : NOMBRE_ESTADO[estadoAtleta(r)]}.</span>{r.servicio === 'nutricion' && r.estado === 'activo' ? <span class="mini terciario">Solo nutrición</span> : r.semana ? <span class="mini terciario">Semana {r.semana.numero} de {r.semana.total}{r.semana.foco ? `, ${NOMBRE_FOCO[r.semana.foco].toLowerCase()}` : r.bloque?.nombre ? `, ${r.bloque.nombre}` : ''}</span> : r.estado === 'invitado' ? <span class="mini terciario">Sin activar</span> : r.estado === 'baja' ? <span class="mini terciario">De baja</span> : null}</span>
@@ -436,7 +439,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
                     {g.items.map((r) => {
                       const abierto = abiertos.includes(r.atleta_id);
                       return [
-                        <tr key={r.atleta_id} data-atleta={r.atleta_id} data-estado={estadoAtleta(r)} class={elegidos.includes(r.atleta_id) ? 'elegida' : ''} onPointerDown={(e) => adelantar(r.atleta_id, e)} onPointerMove={moverAdelanto} onPointerCancel={soltarAdelanto} onClick={(e) => abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar'))} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar')); }}>
+                        <tr key={r.atleta_id} data-atleta={r.atleta_id} data-estado={estadoAtleta(r)} class={elegidos.includes(r.atleta_id) ? 'elegida' : ''} {...encima(r.atleta_id)} onPointerDown={(e) => adelantar(r.atleta_id, e)} onPointerMove={moverAdelanto} onPointerCancel={soltarAdelanto} onClick={(e) => abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar'))} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) abrir(r.atleta_id, undefined, e.currentTarget.querySelector('.avatar')); }}>
                           <td class="celda-estado">{nombreCelda(r, <AccionesRapidas r={r} acciones={acciones} telefono={ex.telefonos[r.atleta_id]} todas={false} abierto={abierto} alDesplegar={() => desplegar(r.atleta_id)} detalleId={`detalle-${r.atleta_id}`} clase="en-tabla" />)}</td>
                           {columnas.map((c) => <Celda key={c} c={c} r={r} extra={extra} pendientes={pendientes} hoy={hoy} />)}
                         </tr>,
