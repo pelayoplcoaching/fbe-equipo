@@ -7742,7 +7742,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         });
       }
       // (166) la sesión, de un viaje: lo mismo que se ve pidiéndolo tabla a tabla
-      if (nombre === 'sesion_entera') {
+      if (nombre === 'sesion_entera' || nombre === 'sesion_con_ultimas') {
         const copia = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)));
         const porIdAsc = (x, y) => String(x.id).localeCompare(String(y.id));
         const ses = veo048('sesiones').find((x) => x.id === args?.p_sesion) || null;
@@ -7753,7 +7753,18 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const ids = new Set(pa.map((x) => x.ejercicio_id));
         for (const e of ejs.filter((x) => ids.has(x.id))) for (const alt of e.alternativas || []) ids.add(alt);
         for (const x of se) if (x.sustituto_id) ids.add(x.sustituto_id);
-        return copia({ sesion: ses, semana: ses ? veo048('semanas').find((x) => x.id === ses.semana_id) || null : null, pautados: pa, series: se, ejercicios: ejs.filter((x) => ids.has(x.id)).sort(porIdAsc) });
+        const entera = { sesion: ses, semana: ses ? veo048('semanas').find((x) => x.id === ses.semana_id) || null : null, pautados: pa, series: se, ejercicios: ejs.filter((x) => ids.has(x.id)).sort(porIdAsc) };
+        if (nombre === 'sesion_entera') return copia(entera);
+        // (167) y, de cada ejercicio de la sesión, las series de la última sesión anterior en que el atleta lo hizo
+        const P = new Map(veo048('sesion_ejercicios').map((p) => [p.id, p]));
+        const ef = veo048('series').filter((x) => x.atleta_id === args?.p_atleta).map((x) => { const p = P.get(x.sesion_ejercicio_id); return p && p.sesion_id !== args?.p_sesion ? { x, sesion_id: p.sesion_id, ej: x.sustituto_id || p.ejercicio_id } : null; })
+          .filter((f) => f && ids.has(f.ej)).sort((f, g) => String(g.x.registrada_en).localeCompare(String(f.x.registrada_en)) || porIdAsc(f.x, g.x));
+        const ult = new Map();
+        for (const f of ef) if (!ult.has(f.ej)) ult.set(f.ej, f.sesion_id);
+        const rec = [...new Map(ef.filter((f) => ult.get(f.ej) === f.sesion_id).map((f) => [f.x.id, f.x])).values()];
+        const idsRec = new Set(rec.map((x) => x.sesion_ejercicio_id)), sesRec = new Set(ult.values());
+        return copia({ ...entera, recientes: rec, pautas_recientes: [...P.values()].filter((p) => idsRec.has(p.id)).sort(porIdAsc),
+          sesiones_recientes: veo048('sesiones').filter((x) => sesRec.has(x.id)).sort(porIdAsc).map((x) => ({ id: x.id, fecha_realizada: x.fecha_realizada ?? null })) });
       }
       if (nombre === 'historial_huella') {
         const antes = Date.parse(args?.p_antes);

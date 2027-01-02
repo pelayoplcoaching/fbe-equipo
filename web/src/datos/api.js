@@ -253,7 +253,7 @@ const falta049 = (e) => {
 };
 const falta048 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
-  return /conversaciones_resumen|ultimas_series|biblioteca_huella|historial_huella|sesion_entera/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible/i.test(m);
+  return /conversaciones_resumen|ultimas_series|biblioteca_huella|historial_huella|sesion_entera|sesion_con_ultimas/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible/i.test(m);
 };
 // La comunidad (v0.43) sin la migración 027
 const falta027 = (e) => {
@@ -522,7 +522,7 @@ export const FOTO_MINI_MAX = 16000;
 // (073) animo_mios y portada_de solo leen
 const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'protocolos_de', 'protocolos_115', 'protocolos_117', 'protocolos_128', 'protocolos_equipo' /* (115, 117, 128) los protocolos FBE: solo consultan */, 'android_135', 'nutricion_avisos_129', 'constancia_111', 'carrera_136' /* (135, 129, 111, 136) solo dicen si está su migración (era «android_131»: al renumerarse la 135, la pregunta contaba como escritura y olvidaba lo recordado de Hoy) */, 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
   'storage_pendiente', 'storage_pendiente_cubos', 'chat_buscar', 'chat_privado_disponible', 'bloque_semanas', 'registrar_error', 'presencia_marcar',
-  'sesion_entera', /* (166) la sesión, de un viaje: solo lee */
+  'sesion_entera', 'sesion_con_ultimas', /* (166, 167) la sesión, de un viaje: solo leen */
   'voz_limite_seg', /* (2/1/2027) cuánto puede durar una nota de voz: solo pregunta. Contaba como escritura y, al abrir el chat, se olvidaba todo lo recordado */
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
@@ -853,7 +853,7 @@ export function crearApi(backend, opciones = {}) {
   }
   // (pulido 3, migración 048) ¿Están las funciones de las listas ligeras? Se sabe al primer intento (null: aún no)
   let con048 = null;
-  let con166 = null;   // (166) ¿está sesion_entera? Se sabe al primer intento
+  let con166 = null;   // (167) ¿está sesion_con_ultimas? Se sabe al primer intento
   let con049 = null;   // (pulido 4) lo mismo para las funciones del rendimiento
   const CLAVE_HISTORIAL = (atletaId) => `historial:${atletaId}`;
   // (v0.212, rendimiento) Cada copia del historial lleva, escondida (con un símbolo: no sale en JSON ni en las copias),
@@ -2347,13 +2347,14 @@ export function crearApi(backend, opciones = {}) {
       // las notas, las últimas series (para «la última vez») y los mensajes del coach (para «lo que te dijo»). Antes eran seis
       // o siete esperas a la base una detrás de otra; ahora, tres. (Lo que se pide antes de saber si hace falta no deja errores
       // sin recoger: si la sesión no existe, se descarta.)
-      // (166) Con la migración 166, la sesión, su semana, lo pautado, sus series y los ejercicios (con sus alternativas) llegan
-      // en un viaje (sesion_entera) a la vez que lo demás; antes eran tres viajes seguidos. Sin ella, como hasta ahora.
+      // (166 y 167) Con la migración 167, la sesión, su semana, lo pautado, sus series, los ejercicios (con sus alternativas) y
+      // las series de «la última vez» de cada uno llegan en un viaje (sesion_con_ultimas) a la vez que lo demás. Antes eran
+      // tres viajes seguidos y, para «la última vez», las 800 últimas series del atleta. Sin ella, como hasta ahora.
       const atletaP = callar(b.select('atletas', { eq: { id: atletaId } }));
       const notasP = callar(api.notasEjercicio(atletaId));
-      const recientesP = callar(recientesParaUltimas(atletaId));
       const comentP = callar(comentariosDelCoach(atletaId));
-      const e166 = con166 === false ? null : await b.rpc('sesion_entera', { p_sesion: sesionId }).then((x) => { con166 = true; return x || {}; }, (err) => { if (!falta048(err)) throw err; con166 = false; return null; });
+      const e166 = con166 === false ? null : await b.rpc('sesion_con_ultimas', { p_sesion: sesionId, p_atleta: atletaId ?? null }).then((x) => { con166 = true; return x || {}; }, (err) => { if (!falta048(err)) throw err; con166 = false; return null; });
+      const recientesP = e166?.recientes ? { recientes: e166.recientes, pautas: porId(e166.pautas_recientes || []), sesiones: e166.sesiones_recientes || [] } : callar(recientesParaUltimas(atletaId));
       let sesion, semana, atleta, pautados, base, hechasLista;
       if (e166) {
         ({ sesion, semana, pautados = [], series: hechasLista = [] } = e166);
@@ -2444,7 +2445,8 @@ export function crearApi(backend, opciones = {}) {
         }
       };
       // Lo normal: está entre sus últimas 800 series
-      const { recientes, pautas: pautasRecientes } = await (previas || recientesParaUltimas(atletaId));
+      // (167) previas.sesiones: las fechas de esas sesiones, si ya vienen (sesion_con_ultimas)
+      const { recientes, pautas: pautasRecientes, sesiones: fechas } = await (previas || recientesParaUltimas(atletaId));
       if (!recientes.length) return {};
       repasar(recientes, pautasRecientes);
       // Si no (un ejercicio que no hace desde hace meses), se busca solo ese
@@ -2460,7 +2462,7 @@ export function crearApi(backend, opciones = {}) {
         repasar(viejas, pautas);
       }
       // La fecha es la del día en que hizo la sesión (si se apuntó otro día, la que eligió)
-      const sesiones = porId(await b.select('sesiones', { in: { id: unicos(Object.values(res).map((r) => r.sesion_id)) }, cols: 'id,fecha_realizada' }));
+      const sesiones = porId(fechas || await b.select('sesiones', { in: { id: unicos(Object.values(res).map((r) => r.sesion_id)) }, cols: 'id,fecha_realizada' }));
       for (const r of Object.values(res)) {
         r.series.sort((a, c) => a.numero - c.numero);
         if (sesiones[r.sesion_id]?.fecha_realizada) r.fecha = sesiones[r.sesion_id].fecha_realizada;
